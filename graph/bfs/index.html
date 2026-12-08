@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>廣度優先搜尋 BFS 視覺化教學：在迷宮裡找最短路徑｜演算法，慢慢來</title>
+<meta name="description" content="在可以自己畫牆壁的迷宮裡，看廣度優先搜尋像水波一樣一圈圈擴散，理解佇列的角色、為什麼 BFS 能找到最短路徑，以及 O(V + E) 的時間複雜度。">
+<link rel="canonical" href="https://stwater20.github.io/algorithm/graph/bfs/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="廣度優先搜尋（BFS）">
+<meta property="og:description" content="在可以自己畫牆壁的迷宮裡，看廣度優先搜尋像水波一樣一圈圈擴散，理解佇列的角色、為什麼 BFS 能找到最短路徑，以及 O(V + E) 的時間複雜度。">
+<meta property="og:url" content="https://stwater20.github.io/algorithm/graph/bfs/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "廣度優先搜尋（BFS）",
+      "description": "在可以自己畫牆壁的迷宮裡，看廣度優先搜尋像水波一樣一圈圈擴散，理解佇列的角色、為什麼 BFS 能找到最短路徑，以及 O(V + E) 的時間複雜度。",
+      "url": "https://stwater20.github.io/algorithm/graph/bfs/",
+      "inLanguage": "zh-Hant-TW",
+      "dateModified": "2026-12-09",
+      "isPartOf": {
+        "@id": "https://stwater20.github.io/algorithm/#website"
+      },
+      "isAccessibleForFree": true,
+      "educationalLevel": "入門",
+      "about": "廣度優先搜尋"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://stwater20.github.io/algorithm/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "廣度優先搜尋",
+          "item": "https://stwater20.github.io/algorithm/graph/bfs/"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://stwater20.github.io/algorithm/#website",
+      "name": "演算法，慢慢來",
+      "description": "用看得見的方式，溫柔地學演算法",
+      "url": "https://stwater20.github.io/algorithm/",
+      "inLanguage": "zh-Hant-TW"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../">演算法，慢慢來</a>
+    <nav class="site-nav" aria-label="主要導覽">
+      <a href="../../#topics">全部主題</a>
+      <a href="../../about/">關於</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+<main id="main">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li>圖論</li><li aria-current="page">廣度優先搜尋</li></ol></nav>
+<article class="prose">
+<h1>廣度優先搜尋（BFS）</h1>
+<p class="lede">廣度優先搜尋（Breadth-First Search，常簡稱為 BFS）是探索「圖」最基本的方法之一。它的動作很像丟進池塘裡的一顆小石頭，漣漪從中心開始，一圈一圈地往外擴散，溫和而且有條不紊。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像你站在一座迷宮的入口，想知道最少要走幾步才能到出口。你可以請一群朋友幫忙：第一分鐘，先探索所有「走一步」就能到的地方；第二分鐘，再從那些地方出發，探索所有「走兩步」能到的地方；第三分鐘，探索「走三步」的地方……</p>
+<p>這樣一圈一圈地往外探索，當某一圈第一次碰到出口時，你就可以很有把握地說：「最少需要這麼多步。」因為比它更少步就能到的地方，在前面幾圈都已經全部探索過了，裡面並沒有出口。</p>
+<p>這就是廣度優先搜尋的核心：<strong>先把近的地方全部看完，再去看遠的地方。</strong>「廣度優先」這個名字，指的正是它先往「寬」的方向展開，而不是一條路走到底。</p>
+
+<h2>什麼是「圖」？</h2>
+<p>在演算法裡，「圖」指的是一群<strong>點</strong>，以及連接這些點的<strong>邊</strong>。城市和道路、網頁和超連結、人和人之間的朋友關係，都可以畫成一張圖。</p>
+<p>迷宮也是一種圖：每一個可以走的格子是一個點，相鄰（上下左右）而且都不是牆的兩個格子之間，就有一條邊。所以在迷宮裡找最短的路，就是在圖上找兩個點之間最短的路徑。</p>
+
+<h2>互動圖解</h2>
+<p>這是一座可以自己設計的迷宮。<strong>點一下任何格子，就可以放上或移除牆壁</strong>，每次修改後，圖解都會從頭重新計算。黃色的格子正在佇列裡排隊等待，紅色是正在處理的格子，淺綠色是已經探索過的地方，最後的深綠色則是找到的最短路徑。</p>
+<p>播放的時候，請留意黃色的那一圈：它就是不斷往外擴散的漣漪。也試試把終點用牆壁完全圍起來，看看 BFS 怎麼確定「到不了」。</p>
+
+<figure class="viz" data-viz="bfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="廣度優先搜尋的虛擬碼">
+<li>BFS(起點, 終點)</li>
+<li>  queue = [起點]；標記起點為「已發現」</li>
+<li>  while queue 不是空的</li>
+<li>    u = 從 queue 的最前面取出一格</li>
+<li>    if u 是終點：沿著 parent 走回起點，得到路徑</li>
+<li>    for u 的每一個鄰居 v</li>
+<li>      if v 不是牆，而且還沒被發現</li>
+<li>        標記 v 為已發現；parent[v] = u；把 v 放到 queue 的最後面</li>
+<li>  return 到不了</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2>一步一步拆解</h2>
+<p>BFS 最重要的幫手，是一種叫做<strong>佇列（queue）</strong>的資料結構。佇列就像在店門口排隊：新來的人排在最後面，而最早來的人最先被服務。這個「先進先出」的特性，正好保證了我們會先處理離起點比較近的格子。</p>
+<p>一開始，我們把起點放進佇列。接著不斷重複一件事：從佇列的最前面取出一個格子，看看它的上下左右四個鄰居。對於每一個不是牆、而且還沒被發現過的鄰居，我們做三件事：把它標記為「已發現」、記下「它是從哪一格過來的」（也就是 <code>parent</code>），再把它放到佇列的最後面。</p>
+<p>「標記為已發現」這一步非常重要。如果少了它，同一個格子可能會被重複放進佇列很多次，甚至讓程式在兩個格子之間來回打轉，永遠停不下來。</p>
+<p>當我們從佇列取出的格子就是終點時，就可以停下來了。這時候，沿著每一格記錄的 <code>parent</code>，從終點一路走回起點，就能把整條最短路徑描繪出來。</p>
+
+<h2>為什麼找到的一定是最短的？</h2>
+<p>因為佇列先進先出，BFS 會先處理完所有距離為 0 的格子（只有起點），再處理所有距離為 1 的格子，然後是距離為 2 的格子，依此類推。換句話說，格子被取出的順序，距離一定是由近到遠、不會倒退的。</p>
+<p>所以終點第一次被取出的時候，它的距離就是所有可能走法裡最短的。如果有更短的路，終點早就會在更前面的那一圈被發現了。</p>
+<div class="note">要特別提醒的是，這個保證只在「每一步的代價都一樣」的時候成立，就像迷宮裡每走一格都算一步。如果不同的路有不同的長度，就需要下一篇要介紹的 Dijkstra 演算法。</div>
+
+<h2>它需要多少時間？</h2>
+<p>假設圖有 <var>V</var> 個點和 <var>E</var> 條邊。每個點最多只會被放進佇列一次、取出一次；而每條邊最多只會在它的兩端各被檢查一次。所以 BFS 的時間複雜度是 <strong>O(<var>V</var> + <var>E</var>)</strong>，也就是和圖的大小成正比。佇列、標記和 <code>parent</code> 需要的空間則是 O(<var>V</var>)。</p>
+<p>以迷宮來說，每個格子最多有 4 個鄰居，所以邊的數量不會超過格子數量的 4 倍，整體的時間就和格子的數量成正比。</p>
+
+<h2>它還能用在哪裡？</h2>
+<ul>
+  <li><strong>社群網路裡的「幾度分隔」。</strong>從你出發做 BFS，就能知道每個人和你之間隔了幾層朋友關係。</li>
+  <li><strong>網路爬蟲。</strong>從一個網頁出發，先把它連到的網頁都看過，再看那些網頁連到的網頁。</li>
+  <li><strong>遊戲與謎題。</strong>把每一種盤面狀態當作一個點，就能用 BFS 找出最少需要幾步才能解開謎題。</li>
+  <li><strong>檢查圖是否連通。</strong>從任一個點開始 BFS，如果最後沒有探索到所有的點，就代表圖被分成了好幾塊。</li>
+</ul>
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>如果把佇列換成「後進先出」的堆疊（stack），會發生什麼事？</summary>
+  <p>探索的順序會變成「一條路先走到底，走不通再回頭」，這就是另一種方法：深度優先搜尋（DFS）的味道。它依然能走遍所有可以到達的格子，但第一次碰到終點時，走的就不一定是最短的路了。</p>
+</details>
+<details class="exercise">
+  <summary>在一個沒有任何牆壁、5 × 5 的格子迷宮裡，從左上角走到右下角，最短需要幾步？</summary>
+  <p>需要 8 步：往右 4 步、往下 4 步，順序可以任意交錯。這種只能上下左右移動的距離，叫做曼哈頓距離。</p>
+</details>
+<details class="exercise">
+  <summary>為什麼要在「放進佇列」的時候就標記為已發現，而不是等到「取出來」的時候才標記？</summary>
+  <p>如果等到取出時才標記，同一個格子在被取出之前，可能會被好幾個鄰居重複放進佇列，浪費很多時間和空間。放進去的當下就標記，可以保證每個格子只會進佇列一次。</p>
+</details>
+
+<h2>接下來</h2>
+<p>BFS 假設每一步的代價都相同。但在真實的地圖上，有的路比較長、有的路比較短。下一篇的 <a href="../dijkstra/">Dijkstra 最短路徑演算法</a>，會把 BFS 的想法再往前推一步，讓我們在有距離的地圖上，也能找到真正最短的路。</p>
+</article>
+<nav class="pager" aria-label="上下篇"><a class="prev" href="../../searching/binary-search/"><small>上一篇</small>二分搜尋</a><a class="next" href="../../graph/dijkstra/"><small>下一篇</small>Dijkstra 最短路徑</a></nav>
+</main>
+<aside class="sidebar">
+<nav aria-label="章節目錄">
+<p class="sidebar-title">章節目錄</p>
+<div class="sidebar-group"><p>入門</p><ul>
+<li><a href="../../basics/big-o/">時間複雜度</a></li>
+</ul></div>
+<div class="sidebar-group"><p>排序</p><ul>
+<li><a href="../../sorting/bubble-sort/">泡沫排序</a></li>
+<li><a href="../../sorting/insertion-sort/">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/">合併排序</a></li>
+<li><a href="../../sorting/quick-sort/">快速排序</a></li>
+</ul></div>
+<div class="sidebar-group"><p>搜尋</p><ul>
+<li><a href="../../searching/binary-search/">二分搜尋</a></li>
+</ul></div>
+<div class="sidebar-group"><p>圖論</p><ul>
+<li><a href="../../graph/bfs/" aria-current="page">廣度優先搜尋</a></li>
+<li><a href="../../graph/dijkstra/">Dijkstra 最短路徑</a></li>
+</ul></div>
+<div class="sidebar-group"><ul><li><a href="../../about/">關於本站</a></li></ul></div>
+</nav>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
+    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="../../about/">關於本站</a></p>
+    <p class="fine">© 2026 演算法，慢慢來</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://stwater20.github.io/algorithm/</loc><lastmod>2026-12-09</lastmod><priority>1.0</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/basics/big-o/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/sorting/bubble-sort/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/sorting/insertion-sort/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/sorting/merge-sort/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/sorting/quick-sort/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/searching/binary-search/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/graph/bfs/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/graph/dijkstra/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://stwater20.github.io/algorithm/about/</loc><lastmod>2026-12-09</lastmod><priority>0.4</priority></url>
+</urlset>

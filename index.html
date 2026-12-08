@@ -1,23 +1,120 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Algorithm</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      max-width: 720px;
-      margin: 60px auto;
-      padding: 0 20px;
-      line-height: 1.6;
-      color: #24292f;
-    }
-    h1 { border-bottom: 1px solid #d0d7de; padding-bottom: 8px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演算法，慢慢來｜用互動視覺化溫柔學習演算法</title>
+<meta name="description" content="一個用互動動畫與溫柔文字解說演算法的學習網站。從時間複雜度、排序、二分搜尋，到廣度優先搜尋與 Dijkstra 最短路徑，每一步都能自己操作、慢慢看懂。">
+<link rel="canonical" href="https://stwater20.github.io/algorithm/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="演算法，慢慢來">
+<meta property="og:description" content="一個用互動動畫與溫柔文字解說演算法的學習網站。從時間複雜度、排序、二分搜尋，到廣度優先搜尋與 Dijkstra 最短路徑，每一步都能自己操作、慢慢看懂。">
+<meta property="og:url" content="https://stwater20.github.io/algorithm/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://stwater20.github.io/algorithm/#website",
+  "name": "演算法，慢慢來",
+  "description": "用看得見的方式，溫柔地學演算法",
+  "url": "https://stwater20.github.io/algorithm/",
+  "inLanguage": "zh-Hant-TW"
+}
+</script>
 </head>
 <body>
-  <h1>Algorithm</h1>
-  <p>演算法筆記與練習。</p>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">演算法，慢慢來</a>
+    <nav class="site-nav" aria-label="主要導覽">
+      <a href="./#topics">全部主題</a>
+      <a href="about/">關於</a>
+    </nav>
+  </div>
+</header>
+<div class="layout layout-single">
+<main id="main" class="home">
+<article class="prose">
+<section class="hero">
+  <p class="eyebrow">Algorithms, gently visualized</p>
+  <h1>演算法，慢慢來</h1>
+  <p class="lede">演算法並不是只屬於天才的東西。它其實是一套「把事情好好做完」的方法，就像整理書架、在字典裡找一個字，或是在陌生的城市裡找路一樣。這個網站想陪你用眼睛看、用手去按、用自己的步調，一點一點地把這些想法看懂。</p>
+  <p class="hero-actions">
+    <a class="button primary" href="basics/big-o/">從第一課開始</a>
+    <a class="button" href="#topics">看看全部主題</a>
+  </p>
+</section>
+
+<section>
+  <h2>這裡是什麼樣的地方</h2>
+  <p>很多人第一次接觸演算法，是在一本厚厚的教科書裡，或是在準備考試、準備面試的深夜。滿頁的符號和證明，很容易讓人忍不住懷疑：「是不是只有我看不懂？」其實不是的。大部分的演算法背後，都藏著一個很樸素、很生活化的直覺，只是那個直覺常常被擺在公式的後面，需要有人幫忙把它找出來。</p>
+  <p>所以在這裡，每一個主題都會先從一個日常的情境說起，接著用可以自己操作的動畫，把演算法的每一個步驟攤開來給你看。你可以按「下一步」一格一格地走，也可以倒帶、調整速度，或是換一組新的數字重新來過。看不懂的地方就多看幾次，看懂了就繼續往下走。這裡沒有人在旁邊計時，也沒有人會覺得你慢。</p>
+</section>
+
+<section>
+  <h2>建議的使用方式</h2>
+  <ol class="steps">
+    <li><strong>先讀故事，再看動畫。</strong>每一篇開頭的比喻，是理解整個演算法的鑰匙。先在腦海裡有了畫面，動畫就會變得好懂很多。</li>
+    <li><strong>多用「下一步」，少用「播放」。</strong>自動播放看起來很舒服，但如果每按一次之前，先猜猜看接下來會發生什麼，學到的東西會牢固得多。猜錯了也沒關係，那正是最有收穫的時候。</li>
+    <li><strong>試著讓它遇到困難。</strong>給它一組已經排好的數字、把迷宮的路堵起來、找一個根本不存在的數字。看演算法在特殊情況下怎麼反應，往往能讓你真正理解它的個性。</li>
+    <li><strong>最後，自己寫一次。</strong>每篇文章都附有虛擬碼和小練習。用你喜歡的程式語言把它寫出來，是把知識真正變成自己的最後一步。</li>
+  </ol>
+</section>
+
+<section id="topics">
+  <h2>全部主題</h2>
+  <p>主題的順序是特別安排過的：從「怎麼衡量快慢」開始，接著是排序、搜尋，最後走進圖的世界。如果你是第一次學，照著順序走會最輕鬆；如果已經有一些基礎，也可以直接挑有興趣的開始讀。</p>
+  <div class="topic-group"><h3>入門</h3><ul class="topic-list">
+<li><a href="basics/big-o/"><span class="t">時間複雜度</span><span class="d">怎麼說一個方法比較快？從數步驟開始，建立對 Big-O 的直覺。</span></a></li>
+</ul></div>
+<div class="topic-group"><h3>排序</h3><ul class="topic-list">
+<li><a href="sorting/bubble-sort/"><span class="t">泡沫排序</span><span class="d">一次只看相鄰的兩個數字，讓大的慢慢浮到最後面。</span></a></li>
+<li><a href="sorting/insertion-sort/"><span class="t">插入排序</span><span class="d">像整理手上的撲克牌，把每張牌插進它該在的位置。</span></a></li>
+<li><a href="sorting/merge-sort/"><span class="t">合併排序</span><span class="d">先拆成小份、再兩兩合併，穩定又可靠的分治法。</span></a></li>
+<li><a href="sorting/quick-sort/"><span class="t">快速排序</span><span class="d">選一個基準點，讓比它小的站左邊、其他的站右邊。</span></a></li>
+</ul></div>
+<div class="topic-group"><h3>搜尋</h3><ul class="topic-list">
+<li><a href="searching/binary-search/"><span class="t">二分搜尋</span><span class="d">在排好的資料裡，每猜一次就排除一半的可能。</span></a></li>
+</ul></div>
+<div class="topic-group"><h3>圖論</h3><ul class="topic-list">
+<li><a href="graph/bfs/"><span class="t">廣度優先搜尋</span><span class="d">像水波一樣一圈圈往外擴散，在迷宮裡找出最短的路。</span></a></li>
+<li><a href="graph/dijkstra/"><span class="t">Dijkstra 最短路徑</span><span class="d">路有長有短時，每次先確定目前最近的那個地方。</span></a></li>
+</ul></div>
+</section>
+
+<section>
+  <h2>寫給正在學習的你</h2>
+  <p>學演算法的路上，卡住是一件再正常不過的事。很多現在看起來理所當然的方法，當初也是許多聰明的人花了很長的時間才想出來的。所以如果某一篇讀了兩三次還是有點模糊，請不要責怪自己。先休息一下、喝杯水，隔天再回來看看，常常就會突然懂了。</p>
+  <p>這個網站會一直慢慢地長大，之後也會陸續加入更多主題。希望它能成為你學習路上一個安靜、舒服、隨時都可以回來的地方。</p>
+</section>
+
+<section>
+  <h2>延伸資源</h2>
+  <p>學會演算法之後，你也許會開始需要評估機器學習模型、整理研究資料，或是把程式能力用在資訊安全上。下面這幾個姊妹站同樣是免費、用繁體中文寫成的，或許能在下一段路上陪你一程。</p>
+  <ul class="link-list">
+    <li><a href="https://research.sectools.tw/"><span class="t">研知 SecTools</span><span class="d">給研究生與研究者的免費研究工具箱：混淆矩陣計算（Precision、Recall、F1）、訓練／驗證／測試資料集切分與資料洩漏檢查、LaTeX 表格與 BibTeX 產生器，還有 Overleaf 中文教學。工具都在瀏覽器裡運算。</span><span class="u">research.sectools.tw</span></a></li>
+    <li><a href="https://sectools.tw/"><span class="t">SecTools.tw</span><span class="d">繁體中文的資訊安全網站，整理開源資安工具教學、資安新聞與研究論文，也有一些輕鬆的網頁小遊戲和生活小工具。</span><span class="u">sectools.tw</span></a></li>
+    <li><a href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 繁體中文實戰手冊</span><span class="d">從 Docker 安裝、STIX 資料模型，到用 Python 與 GraphQL API 自動化威脅情資分析，一共 23 章。</span><span class="u">octi-zh.sectools.tw</span></a></li>
+    <li><a href="https://misp-zh.sectools.tw/"><span class="t">MISP 繁體中文實戰手冊</span><span class="d">MISP 威脅情資分享平台的部署、事件建模，以及用 Python 呼叫 REST API 做自動化，一共 18 章。</span><span class="u">misp-zh.sectools.tw</span></a></li>
+  </ul>
+</section>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
+    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="about/">關於本站</a></p>
+    <p class="fine">© 2026 演算法，慢慢來</p>
+  </div>
+</footer>
 </body>
 </html>
