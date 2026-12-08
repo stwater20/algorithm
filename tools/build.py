@@ -27,8 +27,8 @@ CONTENT = ROOT / "content"
 
 SITE_NAME = "演算法，慢慢來"
 SITE_TAGLINE = "用看得見的方式，溫柔地學演算法"
-SITE_URL = "https://stwater20.github.io/algorithm/"
-BASE_PATH = "/algorithm/"
+SITE_URL = "https://algorithm.sectools.tw/"
+BASE_PATH = "/"
 REPO_URL = "https://github.com/stwater20/algorithm"
 LANG = "zh-Hant-TW"
 TODAY = datetime.date.today().isoformat()
@@ -396,6 +396,8 @@ def main() -> None:
         print("wrote", out.relative_to(ROOT))
     (ROOT / "sitemap.xml").write_text(sitemap(), "utf-8")
     print("wrote sitemap.xml")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
+    print("wrote robots.txt")
 
 
 if __name__ == "__main__":

@@ -2,14 +2,14 @@
 
 用互動視覺化與溫柔的文字，一步一步學演算法。
 
-網站：<https://stwater20.github.io/algorithm/>
+網站：<https://algorithm.sectools.tw/>
 
 ## 結構
 
 | 路徑 | 說明 |
 | --- | --- |
 | `content/` | 每一頁的內文（HTML 片段），文章都在這裡編輯 |
-| `tools/build.py` | 產生器：套上共用版型、SEO 標籤與結構化資料，輸出 HTML 與 `sitemap.xml` |
+| `tools/build.py` | 產生器：套上共用版型、SEO 標籤與結構化資料，輸出 HTML、`sitemap.xml` 與 `robots.txt` |
 | `assets/style.css` | 全站樣式（支援深色模式與減少動態效果） |
 | `assets/viz.js` | 互動圖解：先記錄演算法的每一步，再由播放器逐格畫出 |
 | 其餘 `index.html` | 產生出來的頁面，GitHub Pages 直接提供 |
