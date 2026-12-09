@@ -608,6 +608,7 @@ class Site:
     def footer(self, href) -> str:
         return f"""<footer class="site-footer">
   <p>由 <a href="{SECTOOLS}">SecTools.tw</a> 維護</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">網站策劃：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
 </footer>"""
 
     def sidebar(self, page, href) -> str:

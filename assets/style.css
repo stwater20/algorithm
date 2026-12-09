@@ -737,6 +737,8 @@ ol.code li.active::before { color: var(--accent-ink); font-weight: 700; }
 
 .site-footer { margin: 48px auto 0; padding: 22px 16px 34px; text-align: center; font-size: 0.86rem; color: var(--muted); }
 .site-footer p { margin: 0; }
+.site-footer .credit { margin-top: 6px; font-size: 0.8rem; }
+.site-footer .credit a { font-weight: 500; color: var(--muted); }
 .site-footer a { color: var(--ink-2); font-weight: 600; }
 
 /* ------------------------------------------------------------------ */
