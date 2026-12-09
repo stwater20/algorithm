@@ -2,100 +2,252 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>時間複雜度與 Big-O 入門：互動圖解｜演算法，慢慢來</title>
-<meta name="description" content="用生活化的例子與互動工具理解時間複雜度與 Big-O 記號：為什麼要數步驟而不是計時、O(n log n) 和 O(n²) 差在哪裡，以及資料量變大時各種演算法需要多少時間。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>時間複雜度與 Big-O、Ω、Θ：從直覺到精確定義的互動圖解｜演算法，慢慢來</title>
+<meta name="description" content="用生活化的例子建立時間複雜度的直覺，再一步步認識 O、Ω、Θ、o、ω 的精確定義與常數 c、n₀ 的意思，用互動圖解親手找出 n₀，並整理多項式、對數、指數、階乘與迭代對數的成長速度。">
 <link rel="canonical" href="https://algorithm.sectools.tw/basics/big-o/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
-<meta property="og:title" content="時間複雜度：用直覺理解「快」與「慢」">
-<meta property="og:description" content="用生活化的例子與互動工具理解時間複雜度與 Big-O 記號：為什麼要數步驟而不是計時、O(n log n) 和 O(n²) 差在哪裡，以及資料量變大時各種演算法需要多少時間。">
+<meta property="og:title" content="刻畫執行時間：從直覺到 O、Ω、Θ">
+<meta property="og:description" content="用生活化的例子建立時間複雜度的直覺，再一步步認識 O、Ω、Θ、o、ω 的精確定義與常數 c、n₀ 的意思，用互動圖解親手找出 n₀，並整理多項式、對數、指數、階乘與迭代對數的成長速度。">
 <meta property="og:url" content="https://algorithm.sectools.tw/basics/big-o/">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
 <script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/foundations.js" defer></script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@graph": [
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "刻畫執行時間：從直覺到 O、Ω、Θ",
+   "description": "用生活化的例子建立時間複雜度的直覺，再一步步認識 O、Ω、Θ、o、ω 的精確定義與常數 c、n₀ 的意思，用互動圖解親手找出 n₀，並整理多項式、對數、指數、階乘與迭代對數的成長速度。",
+   "url": "https://algorithm.sectools.tw/basics/big-o/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "時間複雜度",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT17M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
     {
-      "@type": "TechArticle",
-      "headline": "時間複雜度：用直覺理解「快」與「慢」",
-      "description": "用生活化的例子與互動工具理解時間複雜度與 Big-O 記號：為什麼要數步驟而不是計時、O(n log n) 和 O(n²) 差在哪裡，以及資料量變大時各種演算法需要多少時間。",
-      "url": "https://algorithm.sectools.tw/basics/big-o/",
-      "inLanguage": "zh-Hant-TW",
-      "dateModified": "2026-12-09",
-      "isPartOf": {
-        "@id": "https://algorithm.sectools.tw/#website"
-      },
-      "isAccessibleForFree": true,
-      "educationalLevel": "入門",
-      "about": "時間複雜度"
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
     },
     {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "首頁",
-          "item": "https://algorithm.sectools.tw/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "時間複雜度",
-          "item": "https://algorithm.sectools.tw/basics/big-o/"
-        }
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://algorithm.sectools.tw/#website",
-      "name": "演算法，慢慢來",
-      "description": "用看得見的方式，溫柔地學演算法",
-      "url": "https://algorithm.sectools.tw/",
-      "inLanguage": "zh-Hant-TW"
+     "@type": "ListItem",
+     "position": 2,
+     "name": "時間複雜度",
+     "item": "https://algorithm.sectools.tw/basics/big-o/"
     }
-  ]
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
 }
 </script>
 </head>
-<body>
+<body data-root="../../" data-page="ch03" class="kind-chapter">
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="../../">演算法，慢慢來</a>
-    <nav class="site-nav" aria-label="主要導覽">
-      <a href="../../#topics">全部主題</a>
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
       <a href="../../about/">關於</a>
     </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
   </div>
 </header>
-<div class="layout">
-<main id="main">
-<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li>入門</li><li aria-current="page">時間複雜度</li></ol></nav>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03" aria-current="page"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-I">第一部　基礎</a></li><li aria-current="page">時間複雜度</li></ol></nav>
+<p class="eyebrow">第 3 章 · 第一部 基礎</p>
+<h1>刻畫執行時間：從直覺到 O、Ω、Θ</h1>
+<p class="en">Characterizing Running Times</p>
+<ul class="chips"><li>約 17 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
 <article class="prose">
-<h1>時間複雜度：用直覺理解「快」與「慢」</h1>
 <p class="lede">在認識任何一個演算法之前，我們先來聊一件看似簡單的小事：要怎麼說一個方法「比較快」？這個問題的答案，藏著整個演算法世界裡最重要的一個想法。</p>
 
-<h2>從一個生活裡的問題開始</h2>
+<h2 id="s1">從一個生活裡的問題開始</h2>
 <p>想像你有一疊照片，想從裡面找出某一張。如果照片只有 10 張，不管用什麼方法，大概幾秒鐘就找到了。可是如果照片有一萬張、一百萬張呢？這時候，「方法」本身的差別就會被放大：有的方法依然從容，有的方法則會慢到讓人想放棄。</p>
 <p>所以當我們談演算法的快慢時，真正關心的往往不是「處理 10 筆資料要花幾秒」，而是「當資料越來越多的時候，需要的時間會怎麼跟著長大」。這個「長大的樣子」，就是時間複雜度想要描述的事情。</p>
 
-<h2>數步驟，而不是按碼錶</h2>
+<h2 id="s2">數步驟，而不是按碼錶</h2>
 <p>你可能會想：那直接用碼錶計時不就好了嗎？計時當然有它的用處，但它很容易受到其他因素的影響，例如電腦的新舊、當下有沒有其他程式在執行、用的是哪一種程式語言。同一段程式，在不同的電腦上可能會差到好幾倍。</p>
 <p>因此，我們換一個比較穩定的角度：數一數演算法大約需要做幾個「基本動作」，例如比較兩個數字、交換兩個位置、讀取一個格子。如果資料的數量是 <var>n</var>，我們就試著把需要的動作數，寫成一個和 <var>n</var> 有關的式子。這樣一來，不管在哪一台電腦上，我們都能用同一把尺來比較不同的方法。</p>
 
-<h2>Big-O 想說的，其實是「大方向」</h2>
+<h2 id="s3">Big-O 想說的，其實是「大方向」</h2>
 <p>假設某個方法需要 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 個動作。當 <var>n</var> 很小的時候，每一項都有影響；但是當 <var>n</var> 變成一萬、一百萬時，<var>n</var><sup>2</sup> 那一項會大到讓其他部分幾乎可以忽略。前面的係數 3 雖然也有影響，卻不會改變「資料變成兩倍，時間大約變成四倍」這個成長的樣子。</p>
-<p>Big-O 記號，就是把這個大方向抓出來的寫法。我們會說這個方法的時間複雜度是 <strong>O(<var>n</var><sup>2</sup>)</strong>，意思大致是：「當資料量夠大的時候，它需要的動作數，最多也就是和 <var>n</var><sup>2</sup> 差不多的規模。」嚴格的數學定義會再精確一些，但在剛開始學習的時候，抓住「只看成長最快的那一項，並且忽略常數倍數」這個直覺，就已經非常夠用了。</p>
+<p>Big-O 記號，就是把這個大方向抓出來的寫法。我們會說這個方法的時間複雜度是 <strong>O(<var>n</var><sup>2</sup>)</strong>，意思大致是：「當資料量夠大的時候，它需要的動作數，最多也就是和 <var>n</var><sup>2</sup> 差不多的規模。」嚴格的數學定義會再精確一些（這一頁後半的「從直覺到精確的定義」會仔細說明），但在剛開始學習的時候，抓住「只看成長最快的那一項，並且忽略常數倍數」這個直覺，就已經非常夠用了。</p>
 
-<h2>動手看看：當 n 慢慢變大</h2>
+<h2 id="s4">動手看看：當 n 慢慢變大</h2>
 <p>下面這個小工具，會幫你算出幾種常見的複雜度在不同資料量下大約需要多少個動作。我們也假設電腦每秒可以做一億個基本動作，順便幫你換算成大約需要的時間。試著把資料量慢慢往右拉，看看哪些方法依然輕鬆，哪些方法開始吃力。</p>
 
 <figure class="viz" data-viz="growth">
@@ -106,7 +258,7 @@
 
 <p>你大概會注意到一件有點驚人的事：當資料量來到一百萬時，O(<var>n</var> log <var>n</var>) 的方法還不到一秒，O(<var>n</var><sup>2</sup>) 的方法卻要等上好幾個小時，而 O(2<sup><var>n</var></sup>) 的方法，就算等到宇宙結束也做不完。這就是我們願意花時間學習更好的演算法的原因：在資料量很大的時候，好的方法不只是「快一點點」，而是「做得到」和「做不到」的差別。</p>
 
-<h2>常見的幾種成長速度</h2>
+<h2 id="s5">常見的幾種成長速度</h2>
 <div class="table-wrap">
 <table>
   <thead><tr><th>複雜度</th><th>白話的意思</th><th>生活或本站裡的例子</th></tr></thead>
@@ -121,12 +273,178 @@
 </table>
 </div>
 
-<h2>幾個溫柔的提醒</h2>
+<h2 id="s6">幾個溫柔的提醒</h2>
 <p><strong>常數並不是不重要，只是不在 Big-O 關心的範圍裡。</strong>兩個同樣是 O(<var>n</var>) 的方法，實際速度仍然可能差上好幾倍。Big-O 幫我們分辨的是「等級」上的差別；至於同一個等級裡誰比較快，還是需要實際測量才知道。</p>
 <p><strong>同一個演算法，可能會有好幾種情況。</strong>例如插入排序在資料幾乎排好的時候非常快，在資料完全反過來的時候卻很慢。所以我們常常會分開討論「最好情況」、「平均情況」和「最壞情況」。沒有特別說明的時候，大家通常指的是最壞情況，因為它像是一種保證：就算再怎麼不走運，也不會比這更慢。</p>
 <p><strong>時間不是唯一的成本。</strong>演算法除了花時間，也會佔用記憶體。描述記憶體用量的方式叫做「空間複雜度」，寫法和時間複雜度一樣。有時候，我們會用多一點的空間來換取更快的速度，這也是設計演算法時很常見的取捨。</p>
 
-<h2>小練習</h2>
+<h2 id="s7">從直覺到精確的定義</h2>
+<p>到這裡為止，我們用的都是直覺：「只看成長最快的那一項，並且忽略常數倍數」。這個直覺在大部分的時候都夠用，可是一旦遇到比較微妙的問題，例如「<var>n</var> log <var>n</var> 和 <var>n</var><sup>1.1</sup> 誰比較大？」或是「插入排序到底是 O(<var>n</var><sup>2</sup>) 還是 O(<var>n</var>)？」，直覺就不太夠了。這時候需要把話說得精確一點。</p>
+<p>這一節要介紹五個<strong>漸近記號（asymptotic notation）</strong>：O、Ω、Θ、o、ω。「漸近」的意思是「只在乎 <var>n</var> 越來越大時的樣子」。它們描述的對象都是函數，例如某個演算法的最壞情況執行時間 <var>T</var>(<var>n</var>)。我們只考慮在 <var>n</var> 夠大以後不會是負數的函數，執行時間和記憶體用量都符合這個條件。</p>
+<p>請不要被符號嚇到。每一個定義其實都只是把一句白話說得更仔細：「從某個地方開始（<var>n</var><sub>0</sub>），允許乘上一個固定的倍數（<var>c</var>），一個函數就能一直壓住另一個。」</p>
+
+<h2 id="s8">上界：O 記號</h2>
+<aside class="callout def"><p class="callout-title">定義：O 記號</p><p>如果存在正的常數 <var>c</var> 和 <var>n</var><sub>0</sub>，使得對所有 <var>n</var> ≥ <var>n</var><sub>0</sub> 都有 0 ≤ <var>f</var>(<var>n</var>) ≤ <var>c</var> · <var>g</var>(<var>n</var>)，我們就說 <var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>))，讀作「<var>f</var> 是 big-O of <var>g</var>」。</p></aside>
+<p>兩個常數各有各的工作。<var>c</var> 允許我們把 <var>g</var> 放大幾倍，因為我們本來就不在乎常數倍數；<var>n</var><sub>0</sub> 允許我們忽略前面一小段，因為我們只在乎 <var>n</var> 很大時的樣子。只要找得到<strong>一組</strong>這樣的 <var>c</var> 和 <var>n</var><sub>0</sub>，定義就成立了。這組數字常被叫做「證人（witness）」，因為它們能替這句話作證。</p>
+<p>拿前面的例子 <var>f</var>(<var>n</var>) = 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 來試試看，我們想證明它是 O(<var>n</var><sup>2</sup>)。</p>
+<ul>
+  <li><strong>證人一：<var>c</var> = 4。</strong>要讓 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 ≤ 4<var>n</var><sup>2</sup>，等於要 <var>n</var><sup>2</sup> − 5<var>n</var> − 20 ≥ 0。解這個二次不等式，得到 <var>n</var> ≥ 7.62… 就成立，所以取 <var>n</var><sub>0</sub> = 8。實際檢查：<var>n</var> = 7 時左邊是 202、右邊是 196，還不行；<var>n</var> = 8 時左邊是 252、右邊是 256，從這裡開始就一直成立了。</li>
+  <li><strong>證人二：<var>c</var> = 28。</strong>當 <var>n</var> ≥ 1 時，5<var>n</var> ≤ 5<var>n</var><sup>2</sup>，20 ≤ 20<var>n</var><sup>2</sup>，所以 <var>f</var>(<var>n</var>) ≤ 3<var>n</var><sup>2</sup> + 5<var>n</var><sup>2</sup> + 20<var>n</var><sup>2</sup> = 28<var>n</var><sup>2</sup>，取 <var>n</var><sub>0</sub> = 1 就好。</li>
+</ul>
+<p>兩組證人都對。<var>c</var> 取得越大，<var>n</var><sub>0</sub> 通常就可以越小；證明時挑一組最好算的就行了。</p>
+<p>反過來，要說明某個函數<strong>不是</strong> O(<var>g</var>)，就要說明「不管 <var>c</var> 和 <var>n</var><sub>0</sub> 怎麼選都不行」。例如 <var>n</var><sup>3</sup>/6 不是 O(<var>n</var><sup>2</sup>)：如果 <var>n</var><sup>3</sup>/6 ≤ <var>c</var><var>n</var><sup>2</sup>，兩邊除以 <var>n</var><sup>2</sup> 就得到 <var>n</var> ≤ 6<var>c</var>。可是 <var>c</var> 是固定的，只要 <var>n</var> 比 6<var>c</var> 大（也比 <var>n</var><sub>0</sub> 大），不等式就破功了。不管你把 <var>c</var> 調得多大，它都只能撐一陣子。</p>
+<aside class="callout think"><p class="callout-title">這裡的「=」不是等號</p><p><var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>)) 裡的等號只能從左往右讀。比較精確的想法是：O(<var>g</var>(<var>n</var>)) 是「所有被 <var>c</var> · <var>g</var>(<var>n</var>) 壓得住的函數」組成的集合，而 <var>f</var> 是其中一員。所以 <var>n</var> = O(<var>n</var><sup>2</sup>) 是對的，但反過來寫成 O(<var>n</var><sup>2</sup>) = <var>n</var> 就沒有意義了。大家習慣用等號，只是因為它寫起來比較方便。</p></aside>
+
+<h2 id="s9">下界：Ω 記號</h2>
+<aside class="callout def"><p class="callout-title">定義：Ω 記號</p><p>如果存在正的常數 <var>c</var> 和 <var>n</var><sub>0</sub>，使得對所有 <var>n</var> ≥ <var>n</var><sub>0</sub> 都有 0 ≤ <var>c</var> · <var>g</var>(<var>n</var>) ≤ <var>f</var>(<var>n</var>)，我們就說 <var>f</var>(<var>n</var>) = Ω(<var>g</var>(<var>n</var>))，讀作「big-omega」。</p></aside>
+<p>Ω 和 O 剛好相反：它說的是「<var>f</var> 至少有 <var>g</var> 這麼大」。例如 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 ≥ 3<var>n</var><sup>2</sup> 對每一個 <var>n</var> ≥ 1 都成立，所以取 <var>c</var> = 3、<var>n</var><sub>0</sub> = 1，它就是 Ω(<var>n</var><sup>2</sup>)。</p>
+<p>再看一個比較有趣的例子：2<sup><var>n</var></sup> = Ω(<var>n</var><sup>3</sup>)。取 <var>c</var> = 1，看看 2<sup><var>n</var></sup> ≥ <var>n</var><sup>3</sup> 從哪裡開始成立。<var>n</var> = 1 時 2 ≥ 1 是對的，可是 <var>n</var> = 2 到 9 都不對（例如 <var>n</var> = 9 時，512 比 729 小）；到了 <var>n</var> = 10，1,024 ≥ 1,000，之後就再也不會輸了。定義要求「對所有 <var>n</var> ≥ <var>n</var><sub>0</sub>」都成立，所以 <var>n</var><sub>0</sub> 要取 10，而不是 1。</p>
+<p>Ω 在分析演算法時很有用：它可以說「這個演算法至少要花這麼多時間」。例如任何排序演算法至少都要把每個數字看過一次，所以執行時間一定是 Ω(<var>n</var>)。第 8 章還會證明一個更強的結果：只靠「比較大小」來排序的演算法，最壞情況一定是 Ω(<var>n</var> log <var>n</var>)。</p>
+
+<h2 id="s10">剛剛好：Θ 記號</h2>
+<aside class="callout def"><p class="callout-title">定義：Θ 記號</p><p>如果存在正的常數 <var>c</var><sub>1</sub>、<var>c</var><sub>2</sub> 和 <var>n</var><sub>0</sub>，使得對所有 <var>n</var> ≥ <var>n</var><sub>0</sub> 都有 0 ≤ <var>c</var><sub>1</sub> · <var>g</var>(<var>n</var>) ≤ <var>f</var>(<var>n</var>) ≤ <var>c</var><sub>2</sub> · <var>g</var>(<var>n</var>)，我們就說 <var>f</var>(<var>n</var>) = Θ(<var>g</var>(<var>n</var>))，讀作「big-theta」。</p></aside>
+<p>Θ 是把 <var>f</var> 夾在兩條曲線中間：上面是 <var>c</var><sub>2</sub> · <var>g</var>，下面是 <var>c</var><sub>1</sub> · <var>g</var>。直接從定義就能看出一個很重要的事實：</p>
+<div class="formula"><var>f</var>(<var>n</var>) = Θ(<var>g</var>(<var>n</var>))　⇔　<var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>)) 而且 <var>f</var>(<var>n</var>) = Ω(<var>g</var>(<var>n</var>))</div>
+<p>例如 4<var>n</var> log<sub>2</sub> <var>n</var> + 10 = Θ(<var>n</var> log <var>n</var>)。下界取 <var>c</var><sub>1</sub> = 4：多出來的 10 只會讓 <var>f</var> 更大，所以從 <var>n</var> = 1 開始就成立。上界取 <var>c</var><sub>2</sub> = 5：需要 4<var>n</var> log<sub>2</sub> <var>n</var> + 10 ≤ 5<var>n</var> log<sub>2</sub> <var>n</var>，也就是 <var>n</var> log<sub>2</sub> <var>n</var> ≥ 10。<var>n</var> = 4 時是 8，還差一點；<var>n</var> = 5 時大約是 11.6，夠了。所以 <var>n</var><sub>0</sub> = 5。</p>
+
+<h3>說「插入排序是 O(n²)」時要小心</h3>
+<p>有了精確的定義，我們就能分辨下面幾句話哪些是對的：</p>
+<ul>
+  <li>「插入排序的執行時間是 O(<var>n</var><sup>2</sup>)。」<strong>對。</strong>不管輸入長什麼樣子，它都不會超過某個 <var>c</var><var>n</var><sup>2</sup>。</li>
+  <li>「插入排序的執行時間是 Ω(<var>n</var>)。」<strong>對。</strong>就算輸入已經排好，也要把每個數字看一次。</li>
+  <li>「插入排序的執行時間是 Θ(<var>n</var><sup>2</sup>)。」<strong>不對</strong>，至少不能對每一種輸入都這樣說：已經排好的輸入只要 Θ(<var>n</var>)。</li>
+  <li>「插入排序的<strong>最壞情況</strong>執行時間是 Θ(<var>n</var><sup>2</sup>)。」<strong>對。</strong>這是描述它最精確的一句話。</li>
+</ul>
+<p>在日常對話、面試和許多網路文章裡，大家常常用 O 來表達 Θ 的意思，例如說「合併排序是 O(<var>n</var> log <var>n</var>)」時，其實想說的是它剛好就是這個等級。這沒有什麼大問題，只是讀到的時候要知道：O 本身只保證「不會比這更慢」，它允許實際上快得多。</p>
+
+<h2 id="s11">動手找 c 與 n₀</h2>
+<p>下面的工具會把 <var>f</var>(<var>n</var>) 和 <var>c</var> · <var>g</var>(<var>n</var>) 畫在同一張圖上。選好 <var>f</var>、<var>g</var> 和想檢查的關係，再拖動 <var>c</var> 的滑桿。圖上綠色的區域是「從這裡開始，不等式就一直成立」的部分，最左邊的那條虛線就是 <var>n</var><sub>0</sub>；紅色的區域則是不等式不成立的 <var>n</var>。選 Θ 的時候會多出一個 <var>c</var><sub>1</sub>，要同時把 <var>f</var> 夾在 <var>c</var><sub>1</sub> · <var>g</var> 和 <var>c</var><sub>2</sub> · <var>g</var> 之間。</p>
+
+<figure class="viz" data-viz="ch03-bounds">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">選一組 f、g 和關係，再拖動 c 的滑桿，看看 n₀ 會落在哪裡。</p>
+  <figcaption>圖解檢查的範圍遠比畫出來的還大（一直到 10¹⁵ 左右），所以它不會被「畫面外才翻盤」的情況騙過去。</figcaption>
+  <noscript><p>這個互動工具需要開啟 JavaScript 才能使用，不過上面的例子已經把同樣的計算寫出來了。</p></noscript>
+</figure>
+
+<p>幾個值得試的實驗：</p>
+<ul>
+  <li>用預設的 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 和 <var>n</var><sup>2</sup>，把 <var>c</var> 從 4 慢慢調大，看 <var>n</var><sub>0</sub> 怎麼往左移；再把 <var>c</var> 調到 3 以下，你會發現不管 <var>n</var> 多大都壓不住。</li>
+  <li>按「<var>n</var><sup>3</sup>/6 不是 O(<var>n</var><sup>2</sup>)」，把 <var>c</var> 一路調到 1,000。每調大一次，綠色區域都會短暫出現在左邊，但最後總會被紅色追上，這就是前面那段證明在說的事。</li>
+  <li>選 Θ，再試著讓 <var>f</var> 和 <var>g</var> 不在同一個等級，例如 50<var>n</var> + 300 和 <var>n</var><sup>2</sup>。上界很容易，下界卻怎麼都夾不住。</li>
+</ul>
+
+<h2 id="s12">寬鬆的界：o 與 ω</h2>
+<p>O 的上界可以「剛好貼著」，也可以「寬鬆很多」：3<var>n</var><sup>2</sup> = O(<var>n</var><sup>2</sup>) 是貼著的，2<var>n</var> = O(<var>n</var><sup>2</sup>) 則差了一大截。小寫的 o 專門用來表達「寬鬆很多、一定不會貼著」的那種上界。</p>
+<aside class="callout def"><p class="callout-title">定義：o 與 ω</p><p><var>f</var>(<var>n</var>) = o(<var>g</var>(<var>n</var>))：對<strong>每一個</strong>正的常數 <var>c</var>，都找得到 <var>n</var><sub>0</sub>，使得對所有 <var>n</var> ≥ <var>n</var><sub>0</sub> 都有 0 ≤ <var>f</var>(<var>n</var>) &lt; <var>c</var> · <var>g</var>(<var>n</var>)。<br><var>f</var>(<var>n</var>) = ω(<var>g</var>(<var>n</var>))：對每一個正的常數 <var>c</var>，都找得到 <var>n</var><sub>0</sub>，使得對所有 <var>n</var> ≥ <var>n</var><sub>0</sub> 都有 0 ≤ <var>c</var> · <var>g</var>(<var>n</var>) &lt; <var>f</var>(<var>n</var>)。</p></aside>
+<p>和 O 的差別在於「存在一個 <var>c</var>」變成了「每一個 <var>c</var>」。也就是說，不管把 <var>g</var> 縮小成原來的百分之一、萬分之一，<var>f</var> 最後還是會比它小。例如 2<var>n</var> = o(<var>n</var><sup>2</sup>)：給任何 <var>c</var>，只要 <var>n</var> &gt; 2/<var>c</var>，就有 2<var>n</var> &lt; <var>c</var><var>n</var><sup>2</sup>。但 2<var>n</var><sup>2</sup> 不是 o(<var>n</var><sup>2</sup>)：取 <var>c</var> = 1，2<var>n</var><sup>2</sup> &lt; <var>n</var><sup>2</sup> 永遠不會成立。</p>
+<p>如果 <var>g</var>(<var>n</var>) 在 <var>n</var> 夠大以後都是正的，還有一個很好用的判斷方法：看比值 <var>f</var>(<var>n</var>) / <var>g</var>(<var>n</var>) 在 <var>n</var> 趨近無限大時的極限。極限是 0，就是 <var>f</var> = o(<var>g</var>)；極限是無限大，就是 <var>f</var> = ω(<var>g</var>)；極限是一個正的常數，就是 <var>f</var> = Θ(<var>g</var>)。</p>
+<p>五個記號可以和數字的大小比較放在一起記：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>記號</th><th>像是數字的</th><th>白話</th><th>例子</th></tr></thead>
+  <tbody>
+    <tr><td><var>f</var> = O(<var>g</var>)</td><td><var>a</var> ≤ <var>b</var></td><td><var>f</var> 不會比 <var>g</var> 成長得快</td><td>3<var>n</var><sup>2</sup> = O(<var>n</var><sup>2</sup>)，2<var>n</var> = O(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td><var>f</var> = Ω(<var>g</var>)</td><td><var>a</var> ≥ <var>b</var></td><td><var>f</var> 不會比 <var>g</var> 成長得慢</td><td>2<sup><var>n</var></sup> = Ω(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td><var>f</var> = Θ(<var>g</var>)</td><td><var>a</var> = <var>b</var></td><td>同一個等級</td><td>4<var>n</var> log<sub>2</sub> <var>n</var> + 10 = Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td><var>f</var> = o(<var>g</var>)</td><td><var>a</var> &lt; <var>b</var></td><td><var>f</var> 成長得嚴格比較慢</td><td>2<var>n</var> = o(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td><var>f</var> = ω(<var>g</var>)</td><td><var>a</var> &gt; <var>b</var></td><td><var>f</var> 成長得嚴格比較快</td><td><var>n</var><sup>2</sup>/2 = ω(<var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>這個類比有一個地方不成立：任意兩個數字一定比得出大小，但兩個函數不一定。例如讓 <var>f</var>(<var>n</var>) 在 <var>n</var> 是偶數時等於 <var>n</var>、是奇數時等於 <var>n</var><sup>3</sup>，它和 <var>n</var><sup>2</sup> 就沒辦法比：偶數時它小得多，奇數時它大得多，所以既不是 O(<var>n</var><sup>2</sup>)，也不是 Ω(<var>n</var><sup>2</sup>)。還好，演算法分析裡遇到的函數，幾乎都比得出來。</p>
+
+<h2 id="s13">記號的性質</h2>
+<p>證明每一句話時都回到定義、重新找 <var>c</var> 和 <var>n</var><sub>0</sub>，會很累。下面這些性質能幫我們省下很多力氣，它們都可以直接從定義推出來。</p>
+<ul>
+  <li><strong>遞移性（transitivity）</strong>：如果 <var>f</var> = O(<var>g</var>) 而且 <var>g</var> = O(<var>h</var>)，那麼 <var>f</var> = O(<var>h</var>)。理由是：前者給我們 <var>f</var> ≤ <var>c</var><sub>1</sub><var>g</var>（從 <var>n</var><sub>1</sub> 開始），後者給我們 <var>g</var> ≤ <var>c</var><sub>2</sub><var>h</var>（從 <var>n</var><sub>2</sub> 開始），所以從 max(<var>n</var><sub>1</sub>, <var>n</var><sub>2</sub>) 開始就有 <var>f</var> ≤ <var>c</var><sub>1</sub><var>c</var><sub>2</sub><var>h</var>。Ω、Θ、o、ω 也都有遞移性。</li>
+  <li><strong>反身性（reflexivity）</strong>：<var>f</var> = Θ(<var>f</var>)，所以也是 O(<var>f</var>) 和 Ω(<var>f</var>)。</li>
+  <li><strong>對稱性（symmetry）</strong>：<var>f</var> = Θ(<var>g</var>) 若且唯若 <var>g</var> = Θ(<var>f</var>)。同一個等級是互相的。</li>
+  <li><strong>轉置對稱（transpose symmetry）</strong>：<var>f</var> = O(<var>g</var>) 若且唯若 <var>g</var> = Ω(<var>f</var>)；<var>f</var> = o(<var>g</var>) 若且唯若 <var>g</var> = ω(<var>f</var>)。「我不比你快」和「你不比我慢」是同一件事。</li>
+  <li><strong>相加只看大的</strong>：如果 <var>f</var><sub>1</sub> = O(<var>g</var><sub>1</sub>)、<var>f</var><sub>2</sub> = O(<var>g</var><sub>2</sub>)，那麼 <var>f</var><sub>1</sub> + <var>f</var><sub>2</sub> = O(max(<var>g</var><sub>1</sub>, <var>g</var><sub>2</sub>))。一個程式先花 O(<var>n</var> log <var>n</var>) 排序、再花 O(<var>n</var>) 掃一遍，整體就是 O(<var>n</var> log <var>n</var>)。</li>
+  <li><strong>相乘就相乘</strong>：<var>f</var><sub>1</sub> · <var>f</var><sub>2</sub> = O(<var>g</var><sub>1</sub> · <var>g</var><sub>2</sub>)。外層迴圈跑 <var>n</var> 次、每次裡面做一次 O(log <var>n</var>) 的二分搜尋，整體就是 O(<var>n</var> log <var>n</var>)。</li>
+</ul>
+<p>記號也常常出現在式子的中間，例如合併排序的遞迴式寫成 <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + Θ(<var>n</var>)。這時候的 Θ(<var>n</var>) 代表「某一個屬於 Θ(<var>n</var>) 的函數」，我們不在乎它確切是 7<var>n</var> + 3 還是 <var>n</var> − 1，只在乎它是線性的。這種寫法可以把不重要的細節藏起來，讓式子的重點更清楚。</p>
+
+<h2 id="s14">常見函數的性質</h2>
+<p>分析演算法時，同一群函數會一再出現。這一節把它們的性質整理在一起，之後的章節會常常回來用。</p>
+
+<h3>取整：⌊x⌋ 與 ⌈x⌉</h3>
+<p>⌊<var>x</var>⌋ 是不超過 <var>x</var> 的最大整數（無條件捨去），⌈<var>x</var>⌉ 是不小於 <var>x</var> 的最小整數（無條件進位）。對任何實數 <var>x</var> 都有 <var>x</var> − 1 &lt; ⌊<var>x</var>⌋ ≤ <var>x</var> ≤ ⌈<var>x</var>⌉ &lt; <var>x</var> + 1。對任何整數 <var>n</var>，⌈<var>n</var>/2⌉ + ⌊<var>n</var>/2⌋ = <var>n</var>，這正是合併排序把 <var>n</var> 個數字切成兩半的方式：7 個數字切成 4 個和 3 個。取餘數也可以用它來寫：<var>a</var> mod <var>n</var> = <var>a</var> − <var>n</var>⌊<var>a</var>/<var>n</var>⌋，例如 17 mod 5 = 17 − 5 × 3 = 2。</p>
+
+<h3>多項式</h3>
+<p>形如 <var>p</var>(<var>n</var>) = <var>a</var><sub><var>d</var></sub><var>n</var><sup><var>d</var></sup> + … + <var>a</var><sub>1</sub><var>n</var> + <var>a</var><sub>0</sub>、而且最高次係數 <var>a</var><sub><var>d</var></sub> &gt; 0 的函數，叫做 <var>d</var> 次多項式（polynomial）。它一定是 Θ(<var>n</var><sup><var>d</var></sup>)，這就是「只留最高次項、忽略係數」這個直覺的正式版本。如果一個演算法的執行時間是 O(<var>n</var><sup><var>k</var></sup>)，其中 <var>k</var> 是某個常數，我們說它是<strong>多項式時間（polynomial time）</strong>的演算法。第 34 章會看到，「有沒有多項式時間的解法」是區分問題難易的一條重要界線。</p>
+
+<h3>指數</h3>
+<p>指數函數 <var>a</var><sup><var>n</var></sup>（<var>a</var> &gt; 1）成長得比任何多項式都快：對任何常數 <var>a</var> &gt; 1 和 <var>b</var>，都有 <var>n</var><sup><var>b</var></sup> = o(<var>a</var><sup><var>n</var></sup>)。就算多項式的次方很高、指數的底數只比 1 大一點點，例如 <var>n</var><sup>10</sup> 和 1.01<sup><var>n</var></sup>，指數終究會追上，只是要等很久。比較好想像的例子：2<sup><var>n</var></sup> 從 <var>n</var> = 10 開始超過 <var>n</var><sup>3</sup>，1.5<sup><var>n</var></sup> 從 <var>n</var> = 8 開始超過 <var>n</var><sup>1.5</sup>。</p>
+<p>還要注意，底數不同的指數函數<strong>不是</strong>同一個等級：3<sup><var>n</var></sup> / 2<sup><var>n</var></sup> = 1.5<sup><var>n</var></sup> 會一直長大，所以 2<sup><var>n</var></sup> = o(3<sup><var>n</var></sup>)。</p>
+
+<h3>對數</h3>
+<p>這個網站用 log<sub>2</sub> <var>n</var> 表示以 2 為底的對數，有些書會簡寫成 lg <var>n</var>；ln <var>n</var> 是以 <var>e</var> 為底的自然對數。(log<sub>2</sub> <var>n</var>)<sup><var>k</var></sup> 是「先取對數再取 <var>k</var> 次方」，和 log<sub>2</sub>(<var>n</var><sup><var>k</var></sup>) = <var>k</var> log<sub>2</sub> <var>n</var> 不一樣。</p>
+<p>換底公式 log<sub><var>a</var></sub> <var>n</var> = log<sub><var>b</var></sub> <var>n</var> / log<sub><var>b</var></sub> <var>a</var> 告訴我們：不同底數的對數只差一個常數倍。所以在 O、Θ 裡面，底數不重要，通常直接寫 O(log <var>n</var>)。但對數一旦跑到指數上，底數就重要了：2<sup>log<sub>2</sub> <var>n</var></sup> = <var>n</var>，2<sup>log<sub>4</sub> <var>n</var></sup> 卻只有 √<var>n</var>。一個常用的換算是 <var>a</var><sup>log<sub><var>b</var></sub> <var>n</var></sup> = <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup>，例如 3<sup>log<sub>2</sub> <var>n</var></sup> = <var>n</var><sup>log<sub>2</sub> 3</sup> ≈ <var>n</var><sup>1.585</sup>，第 4 章分析分治法時會用到它。</p>
+<p>對數成長得比任何多項式都慢：對任何常數 <var>k</var> 和任何 <var>ε</var> &gt; 0，(log <var>n</var>)<sup><var>k</var></sup> = o(<var>n</var><sup><var>ε</var></sup>)。同樣地，要等的 <var>n</var> 可能很大：(log<sub>2</sub> <var>n</var>)<sup>3</sup> 從 <var>n</var> = 3 一直到大約 6.2 億，都比 √<var>n</var> 大，之後才永遠被追過。</p>
+
+<h3>階乘</h3>
+<p><var>n</var>! = 1 × 2 × … × <var>n</var>。它長得非常快：10! = 3,628,800，20! 大約是 2.4 × 10<sup>18</sup>。排列 <var>n</var> 個東西一共有 <var>n</var>! 種方式，所以「把每一種排列都試一遍」的演算法，幾乎沒有實用的價值。它和指數的關係是 2<sup><var>n</var></sup> = o(<var>n</var>!)，而 <var>n</var>! = o(<var>n</var><sup><var>n</var></sup>)。</p>
+<p>階乘的對數有一個很重要的結果：log(<var>n</var>!) = Θ(<var>n</var> log <var>n</var>)。上界很直接：<var>n</var>! 的每一個因數都不超過 <var>n</var>，所以 <var>n</var>! ≤ <var>n</var><sup><var>n</var></sup>，取對數得到 log(<var>n</var>!) ≤ <var>n</var> log <var>n</var>。下界只要看比較大的那一半因數：從 ⌈<var>n</var>/2⌉ 到 <var>n</var> 至少有 <var>n</var>/2 個因數，每一個都至少是 <var>n</var>/2，所以 <var>n</var>! ≥ (<var>n</var>/2)<sup><var>n</var>/2</sup>，取對數得到 log(<var>n</var>!) ≥ (<var>n</var>/2) log(<var>n</var>/2)，這是 Ω(<var>n</var> log <var>n</var>)。第 8 章證明「比較排序至少要 Ω(<var>n</var> log <var>n</var>)」時，靠的正是這個結果。</p>
+
+<h3>迭代對數</h3>
+<p><strong>迭代對數（iterated logarithm）</strong>log* <var>n</var> 的意思是：對 <var>n</var> 一直取 log<sub>2</sub>，要取幾次才會小於或等於 1。例如 16 → 4 → 2 → 1，取了 3 次，所以 log* 16 = 3。它長得慢到不可思議：</p>
+<div class="formula">log* 2 = 1，log* 4 = 2，log* 16 = 3，log* 65,536 = 4，log* 2<sup>65,536</sup> = 5</div>
+<p>2<sup>65,536</sup> 是一個將近兩萬位數的數字，遠遠超過宇宙中原子的數量。所以在任何實際會遇到的輸入上，log* <var>n</var> 都不超過 5，可以把它當成一個很小的常數。第 19 章的不相交集合會遇到一個比它還慢的函數。</p>
+
+<h2 id="s15">成長速度大排名</h2>
+<p>最後，把這一頁出現過的函數由慢到快排好，並且在三個 <var>n</var> 上算出它們的值。選 2 的次方是為了讓對數剛好是整數。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>函數</th><th><var>n</var> = 16</th><th><var>n</var> = 1,024</th><th><var>n</var> = 1,048,576（2<sup>20</sup>）</th></tr></thead>
+  <tbody>
+    <tr><td>log* <var>n</var></td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><td>log<sub>2</sub> <var>n</var></td><td>4</td><td>10</td><td>20</td></tr>
+    <tr><td>(log<sub>2</sub> <var>n</var>)<sup>2</sup></td><td>16</td><td>100</td><td>400</td></tr>
+    <tr><td>√<var>n</var></td><td>4</td><td>32</td><td>1,024</td></tr>
+    <tr><td><var>n</var></td><td>16</td><td>1,024</td><td>1,048,576</td></tr>
+    <tr><td><var>n</var> log<sub>2</sub> <var>n</var></td><td>64</td><td>10,240</td><td>約 2.1 × 10<sup>7</sup></td></tr>
+    <tr><td><var>n</var><sup>2</sup></td><td>256</td><td>1,048,576</td><td>約 1.1 × 10<sup>12</sup></td></tr>
+    <tr><td><var>n</var><sup>3</sup></td><td>4,096</td><td>約 1.1 × 10<sup>9</sup></td><td>約 1.2 × 10<sup>18</sup></td></tr>
+    <tr><td>2<sup><var>n</var></sup></td><td>65,536</td><td>約 1.8 × 10<sup>308</sup></td><td>一個 315,653 位數的數字</td></tr>
+    <tr><td><var>n</var>!</td><td>約 2.1 × 10<sup>13</sup></td><td>一個 2,640 位數的數字</td><td>一個大約 586 萬位數的數字</td></tr>
+  </tbody>
+</table></div>
+<p>注意 <var>n</var> = 16 這一欄：(log<sub>2</sub> <var>n</var>)<sup>2</sup> 和 <var>n</var> 一樣大，√<var>n</var> 和 log<sub>2</sub> <var>n</var> 也一樣大，2<sup><var>n</var></sup> 甚至比 <var>n</var>! 小得多。<var>n</var> 很小的時候，排名常常和「最終的排名」不一樣，這正是定義裡需要 <var>n</var><sub>0</sub> 的原因。可是只要 <var>n</var> 夠大，表格的順序就再也不會改變。</p>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch03-big-o.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">linear_steps</span>(n):
+    <span class="tok-s">&quot;&quot;&quot;從頭到尾看過一次：O(n)&quot;&quot;&quot;</span>
+    steps = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        steps += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> steps
+
+
+<span class="tok-k">def</span> <span class="tok-f">quadratic_steps</span>(n):
+    <span class="tok-s">&quot;&quot;&quot;每個人都和每個人握一次手：O(n²)&quot;&quot;&quot;</span>
+    steps = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+            steps += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> steps
+
+
+<span class="tok-k">def</span> <span class="tok-f">halving_steps</span>(n):
+    <span class="tok-s">&quot;&quot;&quot;每次把範圍砍一半，直到只剩一個：O(log n)&quot;&quot;&quot;</span>
+    steps = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> n &gt; <span class="tok-n">1</span>:
+        n //= <span class="tok-n">2</span>
+        steps += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> steps
+
+
+<span class="tok-k">for</span> n <span class="tok-k">in</span> [<span class="tok-n">10</span>, <span class="tok-n">100</span>, <span class="tok-n">1000</span>]:
+    <span class="tok-b">print</span>(<span class="tok-s">f&quot;n = {n:&gt;4}：O(log n) 走了 {halving_steps(n):&gt;2} 步，&quot;</span>
+          <span class="tok-s">f&quot;O(n) 走了 {linear_steps(n):&gt;4} 步，O(n²) 走了 {quadratic_steps(n):&gt;9,} 步&quot;</span>)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>時間複雜度：數一數步驟，量一量時間</strong><span>ch03-big-o.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch03-big-o.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch03-big-o.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch03-big-o.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch03-big-o.ipynb" download="ch03-big-o.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s16">小練習</h2>
 <details class="exercise">
   <summary>如果一個方法需要 <var>n</var><sup>2</sup> / 2 + 100<var>n</var> 個動作，它的時間複雜度是多少？</summary>
   <p>是 O(<var>n</var><sup>2</sup>)。當 <var>n</var> 超過 200 之後，<var>n</var><sup>2</sup> / 2 就會比 100<var>n</var> 還要大，而且差距會越來越明顯；係數 1/2 也不會改變成長的樣子，所以最後只留下 <var>n</var><sup>2</sup>。</p>
@@ -140,40 +458,51 @@
   <p>當 <var>n</var> 小於 100 的時候，<var>n</var><sup>2</sup> 反而比較少，所以 O(<var>n</var><sup>2</sup>) 的方法會比較快。這也是為什麼許多實際的程式，在資料量很小的時候，會刻意改用看起來比較「慢」的簡單方法。</p>
 </details>
 
-<h2>接下來</h2>
+<details class="exercise">
+  <summary>請替「7<var>n</var> + 30 = O(<var>n</var>)」找一組證人 <var>c</var> 和 <var>n</var><sub>0</sub>，再說明為什麼 <var>n</var><sup>2</sup> 不是 O(<var>n</var>)。</summary>
+  <p>取 <var>c</var> = 8：7<var>n</var> + 30 ≤ 8<var>n</var> 等於 <var>n</var> ≥ 30，所以 <var>n</var><sub>0</sub> = 30。也可以取 <var>c</var> = 37、<var>n</var><sub>0</sub> = 1，因為 <var>n</var> ≥ 1 時 30 ≤ 30<var>n</var>，7<var>n</var> + 30 ≤ 37<var>n</var>。兩組都正確。</p>
+  <p>如果 <var>n</var><sup>2</sup> = O(<var>n</var>)，就會有 <var>c</var> 和 <var>n</var><sub>0</sub> 讓 <var>n</var><sup>2</sup> ≤ <var>c</var><var>n</var> 對所有 <var>n</var> ≥ <var>n</var><sub>0</sub> 成立，兩邊除以 <var>n</var> 得到 <var>n</var> ≤ <var>c</var>。可是只要取 <var>n</var> = max(<var>n</var><sub>0</sub>, <var>c</var> + 1)，這個不等式就不成立，所以這樣的 <var>c</var> 不存在。</p>
+</details>
+<details class="exercise">
+  <summary>把這八個函數依照成長速度由慢到快排好：<var>n</var> log<sub>2</sub> <var>n</var>、1.5<sup><var>n</var></sup>、100、√<var>n</var>、log<sub>2</sub>(<var>n</var><sup>2</sup>)、<var>n</var>!、(log<sub>2</sub> <var>n</var>)<sup>2</sup>、<var>n</var><sup>1.5</sup>。</summary>
+  <p>由慢到快是：100、log<sub>2</sub>(<var>n</var><sup>2</sup>)、(log<sub>2</sub> <var>n</var>)<sup>2</sup>、√<var>n</var>、<var>n</var> log<sub>2</sub> <var>n</var>、<var>n</var><sup>1.5</sup>、1.5<sup><var>n</var></sup>、<var>n</var>!。</p>
+  <p>幾個需要想一下的地方：log<sub>2</sub>(<var>n</var><sup>2</sup>) = 2 log<sub>2</sub> <var>n</var>，只是對數的兩倍，所以比 (log<sub>2</sub> <var>n</var>)<sup>2</sup> 慢；(log<sub>2</sub> <var>n</var>)<sup>2</sup> 是對數的次方，比任何 <var>n</var><sup><var>ε</var></sup> 都慢，所以排在 √<var>n</var> 前面；<var>n</var> log<sub>2</sub> <var>n</var> 和 <var>n</var><sup>1.5</sup> 都可以先除以 <var>n</var>，變成比較 log<sub>2</sub> <var>n</var> 和 √<var>n</var>，所以 <var>n</var><sup>1.5</sup> 比較快；1.5<sup><var>n</var></sup> 是指數，比任何多項式都快，但又比 <var>n</var>! 慢。</p>
+</details>
+<details class="exercise">
+  <summary>log<sub>2</sub>(<var>n</var><sup>3</sup>) 和 log<sub>2</sub> <var>n</var> 是同一個等級嗎？3<sup><var>n</var></sup> 和 2<sup><var>n</var></sup> 呢？為什麼兩個問題的答案不一樣？</summary>
+  <p>log<sub>2</sub>(<var>n</var><sup>3</sup>) = 3 log<sub>2</sub> <var>n</var>，只差常數倍 3，所以是同一個等級：log<sub>2</sub>(<var>n</var><sup>3</sup>) = Θ(log <var>n</var>)。</p>
+  <p>3<sup><var>n</var></sup> / 2<sup><var>n</var></sup> = 1.5<sup><var>n</var></sup>，這個比值會一直長大，不是常數，所以兩者不同等級：2<sup><var>n</var></sup> = o(3<sup><var>n</var></sup>)。</p>
+  <p>差別在於「常數放在哪裡」。對數裡面的次方，會被對數拉出來變成前面的係數，而係數在 Θ 裡可以忽略；指數的底數不同，則相當於多乘了一個會長大的函數 1.5<sup><var>n</var></sup>，這就不能忽略了。</p>
+</details>
+
+
+
+<h2 id="s17">接下來</h2>
 <p>有了衡量快慢的這把尺，我們就可以開始認識真正的演算法了。下一篇，我們會從最容易想像的<a href="../../sorting/bubble-sort/">泡沫排序</a>開始，一起看看一排亂七八糟的數字，是怎麼一步一步變得整整齊齊的。</p>
+<p>如果你是照著章節順序閱讀，下一章是<a href="../../basics/divide-and-conquer/">分治法</a>：我們會用這一頁的記號解開 <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + Θ(<var>n</var>) 這類的遞迴式，並且學會可以直接套用的主定理。</p>
 </article>
-<nav class="pager" aria-label="上下篇"><a class="prev" href="../../"><small>回到</small>首頁</a><a class="next" href="../../sorting/bubble-sort/"><small>下一篇</small>泡沫排序</a></nav>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch03"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../searching/binary-search/"><small>上一頁 · 小節</small><span>二分搜尋</span></a><a class="next" href="../../basics/divide-and-conquer/"><small>下一頁 · 第 4 章</small><span>分治法</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
 </main>
-<aside class="sidebar">
-<nav aria-label="章節目錄">
-<p class="sidebar-title">章節目錄</p>
-<div class="sidebar-group"><p>入門</p><ul>
-<li><a href="../../basics/big-o/" aria-current="page">時間複雜度</a></li>
-</ul></div>
-<div class="sidebar-group"><p>排序</p><ul>
-<li><a href="../../sorting/bubble-sort/">泡沫排序</a></li>
-<li><a href="../../sorting/insertion-sort/">插入排序</a></li>
-<li><a href="../../sorting/merge-sort/">合併排序</a></li>
-<li><a href="../../sorting/quick-sort/">快速排序</a></li>
-</ul></div>
-<div class="sidebar-group"><p>搜尋</p><ul>
-<li><a href="../../searching/binary-search/">二分搜尋</a></li>
-</ul></div>
-<div class="sidebar-group"><p>圖論</p><ul>
-<li><a href="../../graph/bfs/">廣度優先搜尋</a></li>
-<li><a href="../../graph/dijkstra/">Dijkstra 最短路徑</a></li>
-</ul></div>
-<div class="sidebar-group"><ul><li><a href="../../about/">關於本站</a></li></ul></div>
-</nav>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">從一個生活裡的問題開始</a></li><li><a href="#s2">數步驟，而不是按碼錶</a></li><li><a href="#s3">Big-O 想說的，其實是「大方向」</a></li><li><a href="#s4">動手看看：當 n 慢慢變大</a></li><li><a href="#s5">常見的幾種成長速度</a></li><li><a href="#s6">幾個溫柔的提醒</a></li><li><a href="#s7">從直覺到精確的定義</a></li><li><a href="#s8">上界：O 記號</a></li><li><a href="#s9">下界：Ω 記號</a></li><li><a href="#s10">剛剛好：Θ 記號</a></li><li><a href="#s11">動手找 c 與 n₀</a></li><li><a href="#s12">寬鬆的界：o 與 ω</a></li><li><a href="#s13">記號的性質</a></li><li><a href="#s14">常見函數的性質</a></li><li><a href="#s15">成長速度大排名</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s16">小練習</a></li><li><a href="#s17">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
 </aside>
 </div>
 <footer class="site-footer">
-  <div class="wrap">
-    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
-    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="../../about/">關於本站</a></p>
-    <p class="fine">© 2026 演算法，慢慢來</p>
-  </div>
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
 </footer>
 </body>
 </html>

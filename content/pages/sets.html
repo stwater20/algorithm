@@ -1,0 +1,244 @@
+<!--
+{
+  "id": "appB",
+  "kind": "chapter",
+  "chapter": "appB",
+  "slug": "math/sets/",
+  "title": "集合、關係、函數、圖與樹 視覺化教學：等價關係、偏序、握手定理與自由樹",
+  "h1": "集合、關係、函數、圖與樹（Sets, Etc.）",
+  "nav": "集合與圖",
+  "desc": "用互動圖解複習演算法最常用的數學語言：集合的運算與笛卡兒積、關係的四個性質與等價關係、偏序、單射與滿射、圖的度數與握手定理、連通元件與環、自由樹的幾種等價說法，以及有根樹的深度與高度。",
+  "card": "演算法書裡最常用的數學語言：集合、關係、圖和樹。",
+  "notebooks": ["appB-sets"]
+}
+-->
+<p class="lede">讀演算法的書時，常常會遇到「令 <var>G</var> = (<var>V</var>, <var>E</var>) 是一張連通的無向圖」、「這是一個等價關係」、「這個函數是一對一的」這樣的句子。它們都來自同一套數學語言。這一篇把這套語言從頭整理一次：集合、關係、函數、圖，最後是樹。每一個概念都配上一個小例子，三個互動圖解則讓你可以自己動手點點看，觀察定義到底在說什麼。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像你在整理一個班級的資料。全班同學是一個<strong>集合</strong>；「誰和誰坐同一排」是一種<strong>關係</strong>，而且同一排的人自然地分成一組一組；「每個同學的座號」是一個<strong>函數</strong>，每個人剛好對到一個號碼；「誰和誰是朋友」可以畫成一張<strong>圖</strong>，同學是點，朋友關係是線；班上的緊急聯絡網，班長通知幾個人、這幾個人再各自通知幾個人，就是一棵<strong>樹</strong>。</p>
+<p>這些概念平常就在我們身邊，數學只是把它們說得更精確。演算法需要這種精確：要證明一個演算法是對的，得先把「對」說清楚；要分析它跑多快，得先知道輸入的形狀。接下來一節一節看。</p>
+
+<h2>集合</h2>
+<p><strong>集合（set）</strong>就是一堆不重複的東西，不在乎順序。寫成 {1, 2, 3} 和 {3, 1, 2} 是同一個集合，{1, 1, 2} 也就是 {1, 2}。<var>x</var> 屬於集合 <var>A</var> 寫成 <var>x</var> ∈ <var>A</var>；一個元素都沒有的集合叫<strong>空集合（empty set）</strong>，寫成 ∅。如果 <var>A</var> 的每個元素都在 <var>B</var> 裡，就說 <var>A</var> 是 <var>B</var> 的<strong>子集合（subset）</strong>，寫成 <var>A</var> ⊆ <var>B</var>。</p>
+<p>集合之間有三種基本的運算：<strong>聯集（union）</strong> <var>A</var> ∪ <var>B</var> 是在 <var>A</var> 或在 <var>B</var> 裡的元素；<strong>交集（intersection）</strong> <var>A</var> ∩ <var>B</var> 是同時在兩邊的元素；<strong>差集（difference）</strong> <var>A</var> − <var>B</var> 是在 <var>A</var> 裡但不在 <var>B</var> 裡的元素。如果所有討論的元素都來自一個大集合 <var>U</var>，<var>A</var> 的<strong>補集（complement）</strong>就是 <var>U</var> − <var>A</var>，寫成 <var>Ā</var>。</p>
+
+<figure class="diagram"><svg viewBox="0 0 420 200" role="img" aria-label="全集 U 是 1 到 6。圓 A 裡有 1、2、3、4，圓 B 裡有 3、4、5，兩個圓重疊的地方是 3 和 4，6 在兩個圓的外面">
+  <rect x="10" y="10" width="400" height="180" rx="14" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="32" y="38" fill="var(--muted)" font-size="16" font-weight="700">U</text>
+  <circle cx="165" cy="102" r="72" fill="var(--c-key)" fill-opacity="0.12" stroke="var(--c-key)" stroke-width="2.5"/>
+  <circle cx="255" cy="102" r="72" fill="var(--c-found)" fill-opacity="0.12" stroke="var(--c-found)" stroke-width="2.5"/>
+  <text x="112" y="46" fill="currentColor" font-size="17" font-weight="700">A</text>
+  <text x="300" y="46" fill="currentColor" font-size="17" font-weight="700">B</text>
+  <text x="135" y="108" text-anchor="middle" fill="currentColor" font-size="18">1　2</text>
+  <text x="210" y="108" text-anchor="middle" fill="currentColor" font-size="18">3　4</text>
+  <text x="290" y="108" text-anchor="middle" fill="currentColor" font-size="18">5</text>
+  <text x="378" y="170" text-anchor="middle" fill="currentColor" font-size="18">6</text>
+</svg><figcaption>A = {1, 2, 3, 4}、B = {3, 4, 5}，全集 U = {1, 2, 3, 4, 5, 6}。重疊的部分就是交集 {3, 4}。</figcaption></figure>
+
+<p>用上面的例子：<var>A</var> ∪ <var>B</var> = {1, 2, 3, 4, 5}，<var>A</var> ∩ <var>B</var> = {3, 4}，<var>A</var> − <var>B</var> = {1, 2}。有一組很常用的規則叫做<strong>笛摩根定律（De Morgan's laws）</strong>：</p>
+<div class="formula">(<var>A</var> ∪ <var>B</var>) 的補集 = <var>Ā</var> ∩ <var>B̄</var>　　　(<var>A</var> ∩ <var>B</var>) 的補集 = <var>Ā</var> ∪ <var>B̄</var></div>
+<p>白話地說：「不在 <var>A</var> 也不在 <var>B</var>」就是「不在 <var>A</var>，而且不在 <var>B</var>」；「不是同時在兩邊」就是「至少不在其中一邊」。寫程式時把 <code>not (x or y)</code> 改寫成 <code>not x and not y</code>，用的就是這條定律。Python 的 <code>set</code> 直接支援這些運算：</p>
+<pre data-title="set_ops.py"><code class="language-python">A = {1, 2, 3, 4}
+B = {3, 4, 5}
+U = set(range(1, 7))
+print(A | B, A &amp; B, A - B)            # {1, 2, 3, 4, 5} {3, 4} {1, 2}
+print({3, 4} &lt;= A)                     # 子集合：True
+print(U - (A | B) == (U - A) &amp; (U - B))   # 笛摩根定律：True</code></pre>
+<p>集合的元素個數叫做它的<strong>大小（cardinality）</strong>，寫成 |<var>A</var>|。兩個由集合造出新集合的方法，在分析演算法時特別常用：</p>
+<ul>
+  <li><strong>冪集合（power set）</strong>：<var>A</var> 的所有子集合組成的集合。每個元素都可以選擇「放進來」或「不放」，所以 |<var>A</var>| = <var>n</var> 時，一共有 2<sup><var>n</var></sup> 個子集合。窮舉所有子集合的演算法，至少要花 2<sup><var>n</var></sup> 的時間，就是這個原因。</li>
+  <li><strong>笛卡兒積（Cartesian product）</strong>：<var>A</var> × <var>B</var> 是所有「先從 <var>A</var> 挑一個、再從 <var>B</var> 挑一個」的<strong>有序對（ordered pair）</strong> (<var>a</var>, <var>b</var>) 組成的集合，大小是 |<var>A</var>| × |<var>B</var>|。有序對和集合不同，順序是有意義的：(1, 2) 和 (2, 1) 是兩個不同的有序對。</li>
+</ul>
+
+<h2>關係</h2>
+<p>集合 <var>A</var> 上的一個<strong>二元關係（binary relation）</strong> <var>R</var>，就是 <var>A</var> × <var>A</var> 的一個子集合：一堆有序對。如果 (<var>a</var>, <var>b</var>) ∈ <var>R</var>，就寫成 <var>a</var> <var>R</var> <var>b</var>，讀作「<var>a</var> 和 <var>b</var> 有關係」。例如在 {1, 2, …, 6} 上，「<var>a</var> ≤ <var>b</var>」就是一個關係，它包含 (1, 1)、(1, 2)、(2, 5) 這些有序對，但不包含 (5, 2)。</p>
+<p>關係可以畫成一張表：第 <var>a</var> 列、第 <var>b</var> 行打勾，代表 <var>a</var> <var>R</var> <var>b</var>。我們最關心關係有沒有下面四個性質：</p>
+<ul>
+  <li><strong>自反（reflexive）</strong>：每個 <var>a</var> 都有 <var>a</var> <var>R</var> <var>a</var>。表格上，對角線全部打勾。</li>
+  <li><strong>對稱（symmetric）</strong>：<var>a</var> <var>R</var> <var>b</var> 時一定有 <var>b</var> <var>R</var> <var>a</var>。表格上，以對角線為鏡子，兩邊打勾的樣子一模一樣。</li>
+  <li><strong>反對稱（antisymmetric）</strong>：<var>a</var> <var>R</var> <var>b</var> 而且 <var>b</var> <var>R</var> <var>a</var> 時，一定 <var>a</var> = <var>b</var>。表格上，對角線以外，鏡子兩邊不會同時打勾。</li>
+  <li><strong>遞移（transitive）</strong>：<var>a</var> <var>R</var> <var>b</var> 而且 <var>b</var> <var>R</var> <var>c</var> 時，一定有 <var>a</var> <var>R</var> <var>c</var>。像接力一樣，能從 <var>a</var> 到 <var>b</var>、從 <var>b</var> 到 <var>c</var>，就要能從 <var>a</var> 直接到 <var>c</var>。</li>
+</ul>
+<p>下面的圖解會一項一項檢查。可以從選單換不同的關係，也可以直接點表格的格子，打勾或取消，自己造一個關係出來。</p>
+
+<figure class="viz" data-viz="appB-relation">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="檢查關係四個性質的 Python 程式碼">
+<li>def relation_properties(elements, pairs):</li>
+<li>    R = set(pairs)</li>
+<li>    refl = all((a, a) in R for a in elements)</li>
+<li>    sym = all((b, a) in R for (a, b) in R)</li>
+<li>    antisym = all(a == b or (b, a) not in R for (a, b) in R)</li>
+<li>    after = {x: set() for x in elements}   # x 能直接到的</li>
+<li>    for (b, c) in R:</li>
+<li>        after[b].add(c)</li>
+<li>    trans = all(after[b] &lt;= after[a] for (a, b) in R)</li>
+<li>    return (refl, sym, antisym, trans)</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>同時是自反、對稱、遞移的關係，叫做<strong>等價關係（equivalence relation）</strong>，它表達的是「在某個角度上一樣」。圖解預設的「除以 3 的餘數相同」就是一個例子：1 和 4 一樣、2 和 5 一樣、3 和 6 一樣。等價關係最重要的性質，是它會把集合切成互不重疊的幾塊，每一塊叫做一個<strong>等價類（equivalence class）</strong>，同一塊裡的元素兩兩都有關係，不同塊之間完全沒有關係。反過來，任何一種「把集合切成幾塊」的分法，也都對應到一個等價關係：「在同一塊裡」。之後的<a href="{{link:ch19}}">互斥集合</a>，就是一個專門用來維護「現在切成哪幾塊」的資料結構。</p>
+<p>如果等價關係是「某個特徵相同」，找出等價類就只是「依照特徵分組」，用 <code>dict</code> 一次就能做完：</p>
+<pre data-title="classes.py"><code class="language-python">def classes_by(elements, key):
+    groups = {}
+    for x in elements:
+        groups.setdefault(key(x), []).append(x)   # 特徵相同的放同一組
+    return list(groups.values())
+
+print(classes_by(range(1, 7), lambda x: x % 3))   # [[1, 4], [2, 5], [3, 6]]
+print(classes_by(["cat", "dog", "cow", "ant"], lambda w: w[0]))
+# [['cat', 'cow'], ['dog'], ['ant']]</code></pre>
+<p>同時是自反、反對稱、遞移的關係，叫做<strong>偏序（partial order）</strong>，它表達的是「某種排名」。「<var>a</var> 整除 <var>b</var>」是一個偏序：1 整除每個數，2 整除 4 和 6。可是 2 和 3 誰也不整除誰，它們「無法比較」，這就是「偏」的意思。如果任意兩個元素都能比較，像 ≤ 那樣，就叫做<strong>全序（total order）</strong>，所有元素可以排成一直線。排序演算法之所以能把東西排好，前提就是鍵之間有一個全序。</p>
+<p>換個角度，一個關係其實就是一張有向圖：元素是點，<var>a</var> <var>R</var> <var>b</var> 就畫一條從 <var>a</var> 指向 <var>b</var> 的箭頭。自反代表每個點都有一條繞回自己的箭頭；對稱代表每條箭頭都有一條反方向的搭檔，乾脆可以看成沒有方向的邊；遞移則代表只要能沿著箭頭走兩步從 <var>a</var> 到 <var>c</var>，就一定有一條從 <var>a</var> 直接到 <var>c</var> 的捷徑。一張圖裡「從 <var>a</var> 走得到 <var>b</var>」這個關係，天生就是遞移的；把任意一個關係補上所有缺少的捷徑，讓它變成遞移的，結果叫做它的<strong>遞移閉包（transitive closure）</strong>，之後在<a href="{{link:ch23}}">全點對最短路徑</a>裡會再遇到它。</p>
+<aside class="callout think"><p class="callout-title">想一想：對稱和反對稱是相反詞嗎？</p>
+<p>不是。「相等」這個關係（只有對角線打勾）同時是對稱的，也是反對稱的；「|<var>a</var> − <var>b</var>| ≤ 1」是對稱的，但不是反對稱的；而在 {1, 2, 3} 上只包含 (1, 2)、(2, 1)、(2, 3) 的關係，兩個性質都沒有：(1, 2) 和 (2, 1) 同時存在，所以不反對稱，(2, 3) 卻沒有對應的 (3, 2)，所以也不對稱。在圖解裡選「自己點格子決定」，試著造出這幾種情況。</p>
+</aside>
+
+<h2>函數</h2>
+<p>從集合 <var>A</var> 到集合 <var>B</var> 的一個<strong>函數（function）</strong> <var>f</var>：<var>A</var> → <var>B</var>，是替 <var>A</var> 的<strong>每一個</strong>元素，指定<strong>剛好一個</strong> <var>B</var> 裡的元素。<var>A</var> 叫做<strong>定義域（domain）</strong>，<var>B</var> 叫做<strong>對應域（codomain）</strong>，實際被對到的那些元素叫做<strong>值域（range）</strong>。換個角度看，函數也是一種特別的關係：<var>A</var> × <var>B</var> 的子集合，而且每個 <var>a</var> 剛好出現在一個有序對裡。</p>
+<p>函數有三個值得認識的性質：</p>
+<ul>
+  <li><strong>單射（injective）</strong>，也叫一對一：不同的元素一定對到不同的值。座號是單射，兩個同學不會有同一個座號。</li>
+  <li><strong>滿射（surjective）</strong>：<var>B</var> 的每一個元素都有人對到，值域就是整個 <var>B</var>。</li>
+  <li><strong>對射（bijective）</strong>：同時是單射和滿射。這時候 <var>A</var> 和 <var>B</var> 的元素一個對一個，剛好配完，所以兩個有限集合一樣大；而且可以把箭頭反過來，得到<strong>反函數（inverse function）</strong>。</li>
+</ul>
+<p>在 Python 裡，一個 <code>dict</code> 就是一個定義在有限集合上的函數：每個鍵剛好對到一個值。檢查單射和滿射，只要看看值有沒有重複、有沒有涵蓋整個對應域：</p>
+<pre data-title="injective.py"><code class="language-python">def is_injective(f):
+    return len(set(f.values())) == len(f)      # 值沒有重複
+
+def is_surjective(f, codomain):
+    return set(f.values()) == set(codomain)    # 每個值都有人對到
+
+seat = {"小明": 1, "小華": 2, "小美": 3}
+print(is_injective(seat), is_surjective(seat, [1, 2, 3, 4]))   # True False</code></pre>
+<p>「對射代表一樣大」這件事，是很多計數論證的核心。想知道一堆東西有幾個，常見的技巧是找一個和它們一一對應、但比較好數的東西。例如 <var>n</var> 個元素的子集合，和長度 <var>n</var> 的 0/1 字串一一對應（第 <var>i</var> 位是 1 代表第 <var>i</var> 個元素有選），所以子集合剛好有 2<sup><var>n</var></sup> 個。下一篇的<a href="{{link:appC}}">計數與機率</a>會大量使用這種想法。</p>
+
+<h2>圖</h2>
+<p>一張<strong>圖（graph）</strong> <var>G</var> = (<var>V</var>, <var>E</var>) 由一個點的集合 <var>V</var> 和一個邊的集合 <var>E</var> 組成。點叫做<strong>頂點（vertex）</strong>，每條<strong>邊（edge）</strong>連著兩個點。如果邊有方向，像單行道，就是<strong>有向圖（directed graph）</strong>，邊是有序對 (<var>u</var>, <var>v</var>)；如果邊沒有方向，像雙向的馬路，就是<strong>無向圖（undirected graph）</strong>，邊是無序的 {<var>u</var>, <var>v</var>}。這一節談的都是無向圖，而且不允許一條邊連回自己。</p>
+<p>和一個點相連的邊數，叫做這個點的<strong>度數（degree）</strong>。把所有點的度數加起來，會發生一件很巧的事：</p>
+<div class="formula">所有點的度數總和 = 2 × |<var>E</var>|</div>
+<p>這叫做<strong>握手定理（handshake lemma）</strong>。理由是每條邊都有兩個端點，在加總度數時，它會被兩端各算一次，所以每條邊剛好貢獻 2。就像一群人互相握手，把「每個人握了幾次」加起來，一定是「握手總次數」的兩倍。由此立刻得到一個推論：度數是奇數的點，一定有偶數個，因為總和必須是偶數。</p>
+<p>從一個點出發，沿著邊一步一步走，經過的點排成一串，叫做一條<strong>路徑（path）</strong>；如果路上的點都不重複，就是<strong>簡單路徑（simple path）</strong>。一條至少有三個點、走完又回到起點、中間的點不重複的路，叫做<strong>環（cycle）</strong>。如果任兩個點之間都有路徑，這張圖就是<strong>連通的（connected）</strong>；不連通的圖會自然地分成幾塊，每一塊內部互相連通、塊和塊之間沒有邊，叫做<strong>連通元件（connected component）</strong>。仔細想想，「兩個點之間有路徑」正是一個等價關係，連通元件就是它的等價類。</p>
+<p>在下面的圖解裡，先點一個點、再點另一個點，就能在它們之間加上一條邊，或是拿掉已經有的邊。每次修改之後，圖解會算出每個點的度數、找出連通元件和環，最後判斷這是不是一棵樹或一座森林。</p>
+
+<figure class="viz" data-viz="appB-graph">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="描述一張無向圖的 Python 程式碼">
+<li>def describe_graph(n, edges):</li>
+<li>    deg = [0] * n</li>
+<li>    for u, v in edges:                 # 每條邊讓兩端各加 1</li>
+<li>        deg[u] += 1</li>
+<li>        deg[v] += 1</li>
+<li>    c = count_components(n, edges)</li>
+<li>    has_cycle = len(edges) &gt; n - c    # 沒有環時，邊數剛好是 n − c</li>
+<li>    if has_cycle:</li>
+<li>        return deg, c, "有環"</li>
+<li>    return deg, c, "樹" if c == 1 else "森林"</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>程式第 7 行用到的「沒有環的時候，邊數剛好是 <var>n</var> − <var>c</var>」，下一節會說明為什麼。<code>count_components</code> 在筆記本裡會親手寫一次，它從每個還沒見過的點出發，把走得到的點全部標記起來，數總共出發了幾次。</p>
+<p>還有兩種特別的圖值得認識。每兩個點之間都有邊的圖叫做<strong>完全圖（complete graph）</strong>，<var>n</var> 個點的完全圖有 <var>n</var>(<var>n</var> − 1)/2 條邊，這也是一張簡單無向圖最多能有的邊數。如果點可以分成兩群，所有的邊都橫跨兩群、群內沒有邊，就叫做<strong>二部圖（bipartite graph）</strong>，例如「學生」和「社團」之間的參加關係。</p>
+<p>有向圖的度數要分兩種：指向這個點的箭頭數叫做<strong>入度（in-degree）</strong>，從這個點出去的箭頭數叫做<strong>出度（out-degree）</strong>。每條箭頭剛好貢獻一個出度和一個入度，所以所有點的入度總和、出度總和，都剛好等於邊數，這是握手定理在有向圖上的版本。有向圖裡的環必須順著箭頭的方向走回起點；完全沒有這種環的有向圖，叫做<strong>有向無環圖（directed acyclic graph，DAG）</strong>，它用來表示「先後順序」再適合不過：課程的先修關係、工作流程裡哪件事要先做完，都是 DAG。</p>
+
+<h2>自由樹</h2>
+<p>連通而且沒有環的無向圖，叫做<strong>自由樹（free tree）</strong>，或者就叫樹。不一定連通、但沒有環的圖，叫做<strong>森林（forest）</strong>，它的每一個連通元件都是一棵樹。</p>
+<p>樹之所以重要，是因為它剛好站在「連通」和「沒有環」的交界上：它用最少的邊把所有點連起來。下面這幾句話，對一張 <var>n</var> 個點的無向圖 <var>G</var> 來說，是完全等價的，知道其中一句成立，其他句也全部成立：</p>
+<aside class="callout def"><p class="callout-title">自由樹的幾種說法</p>
+<p>1. <var>G</var> 連通，而且沒有環。<br>
+2. <var>G</var> 的任兩個點之間，剛好只有一條簡單路徑。<br>
+3. <var>G</var> 連通，但拿掉任何一條邊，就會變得不連通。<br>
+4. <var>G</var> 連通，而且剛好有 <var>n</var> − 1 條邊。<br>
+5. <var>G</var> 沒有環，而且剛好有 <var>n</var> − 1 條邊。<br>
+6. <var>G</var> 沒有環，但加上任何一條新的邊，就會出現環。</p>
+</aside>
+<p>為什麼一棵樹剛好有 <var>n</var> − 1 條邊？先觀察：至少有兩個點的樹，一定有<strong>葉子</strong>，也就是度數為 1 的點。理由是從任何一個點出發，沿著還沒走過的邊一直往前走，因為沒有環，不會走回已經經過的點，而點只有有限個，總會走到一個「除了來時的那條邊，沒有別的邊」的點，那就是葉子。把這片葉子和它唯一的那條邊一起拿掉，剩下的圖仍然連通、仍然沒有環，是一棵 <var>n</var> − 1 個點的樹。重複這個動作，每拿掉一個點就拿掉一條邊，拿到最後只剩一個點、零條邊。所以邊數比點數少 1。</p>
+<p>同樣的道理用在森林上：一座有 <var>c</var> 棵樹的森林，每棵樹的邊數都比點數少 1，加起來就是 <var>n</var> − <var>c</var> 條邊。反過來，如果一張圖有 <var>c</var> 個連通元件，邊數卻比 <var>n</var> − <var>c</var> 多，某個元件裡的邊就比「剛好連通」需要的還多，一定有環。這就是上面程式碼判斷 <code>has_cycle</code> 的依據，在筆記本裡，<code>is_tree</code> 也只要檢查「邊數是 <var>n</var> − 1」和「只有一個連通元件」兩件事。</p>
+
+<h2>有根樹與二元樹</h2>
+<p>自由樹沒有上下之分。挑一個點當作<strong>根（root）</strong>，把它「提起來」，其他的點自然垂下來，就變成一棵<strong>有根樹（rooted tree）</strong>。這時候每條邊都有了方向：靠近根的那一端是<strong>父節點（parent）</strong>，另一端是<strong>子節點（child）</strong>。從根到某個點的路徑上，所有的點都是它的<strong>祖先（ancestor）</strong>；沒有孩子的點叫做<strong>葉子（leaf）</strong>，有孩子的點叫做<strong>內部節點（internal node）</strong>。</p>
+<p>一個點的<strong>深度（depth）</strong>，是從根走到它要經過的邊數；整棵樹的<strong>高度（height）</strong>，是所有點裡最大的深度。在下面的圖解裡點選不同的點當根，看看同一棵自由樹，提起來的樣子可以差多少。</p>
+
+<figure class="viz" data-viz="appB-rooted-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="從根開始一層一層算出深度的 Python 程式碼">
+<li>def depths(adj, root):</li>
+<li>    depth = {root: 0}</li>
+<li>    level = [root]</li>
+<li>    while level:</li>
+<li>        nxt = []</li>
+<li>        for u in level:</li>
+<li>            for v in adj[u]:</li>
+<li>                if v not in depth:      # v 是 u 的孩子</li>
+<li>                    depth[v] = depth[u] + 1</li>
+<li>                    nxt.append(v)</li>
+<li>        level = nxt</li>
+<li>    return depth</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>選樹的中心當根，樹會又矮又寬；選邊緣的葉子當根，樹會變得又高又瘦。點的數量和邊都沒有變，變的只是我們看它的方式。這段一層一層往外擴散的程式碼，其實就是之後<a href="{{link:ch20}}">基本圖演算法</a>裡的廣度優先搜尋。</p>
+<p>如果每個點的孩子之間有先後順序，例如「第一個孩子、第二個孩子」，就叫做<strong>有序樹（ordered tree）</strong>。更進一步，<strong>二元樹（binary tree）</strong>的每個點最多有兩個孩子，而且明確區分是<strong>左孩子</strong>還是<strong>右孩子</strong>：只有一個孩子的時候，它在左邊還是右邊，是兩棵不同的二元樹。</p>
+<p>關於二元樹，有兩個計數的結果非常常用：</p>
+<ul>
+  <li>深度為 <var>d</var> 的那一層最多有 2<sup><var>d</var></sup> 個點，所以高度為 <var>h</var> 的二元樹最多有 1 + 2 + 4 + ⋯ + 2<sup><var>h</var></sup> = 2<sup><var>h</var>+1</sup> − 1 個點。反過來說，<var>n</var> 個點的二元樹，高度至少是 ⌊log<sub>2</sub> <var>n</var>⌋。這就是為什麼平衡的搜尋樹能做到 O(log <var>n</var>)。</li>
+  <li>如果每個內部節點都剛好有兩個孩子（這種樹叫做<strong>滿二元樹（full binary tree）</strong>），那麼葉子永遠比內部節點多一個。設內部節點 <var>i</var> 個、葉子 <var>L</var> 個，邊數一方面是點數減一 <var>i</var> + <var>L</var> − 1，另一方面每個內部節點往下連兩條邊，是 2<var>i</var>。兩者相等，得到 <var>L</var> = <var>i</var> + 1。</li>
+</ul>
+<p>把「最多兩個孩子」換成「最多 <var>k</var> 個孩子」，就得到 <var>k</var> 元樹。每一層都填滿、葉子全在最底層的 <var>k</var> 元樹，高度 <var>h</var> 時有 <var>k</var><sup><var>h</var></sup> 片葉子，總共 1 + <var>k</var> + <var>k</var><sup>2</sup> + ⋯ + <var>k</var><sup><var>h</var></sup> = (<var>k</var><sup><var>h</var>+1</sup> − 1)/(<var>k</var> − 1) 個點。<var>k</var> 越大，同樣的點數需要的高度就越小，這正是<a href="{{link:ch18}}">B 樹</a>故意讓每個節點有很多孩子的原因。</p>
+
+<h2>重點整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>對象</th><th>值得記住的數字或性質</th><th>為什麼</th></tr></thead>
+  <tbody>
+    <tr><td><var>n</var> 個元素的集合</td><td>有 2<sup><var>n</var></sup> 個子集合</td><td>每個元素「選或不選」</td></tr>
+    <tr><td><var>A</var> × <var>B</var></td><td>|<var>A</var>| × |<var>B</var>| 個有序對</td><td>兩邊各挑一個</td></tr>
+    <tr><td>等價關係</td><td>把集合切成互不重疊的等價類</td><td>自反＋對稱＋遞移</td></tr>
+    <tr><td>偏序、全序</td><td>偏序允許「無法比較」，全序不允許</td><td>自反＋反對稱＋遞移</td></tr>
+    <tr><td>無向圖</td><td>度數總和 = 2|<var>E</var>|，奇數度的點有偶數個</td><td>每條邊被兩端各算一次</td></tr>
+    <tr><td><var>n</var> 個點的完全圖</td><td><var>n</var>(<var>n</var> − 1)/2 條邊</td><td>每兩個點一條邊</td></tr>
+    <tr><td><var>n</var> 個點的樹</td><td><var>n</var> − 1 條邊，任兩點間剛好一條簡單路徑</td><td>一片一片拿掉葉子</td></tr>
+    <tr><td><var>c</var> 棵樹的森林</td><td><var>n</var> − <var>c</var> 條邊</td><td>每棵樹少一條</td></tr>
+    <tr><td>高度 <var>h</var> 的二元樹</td><td>最多 2<sup><var>h</var>+1</sup> − 1 個點</td><td>每往下一層最多加倍</td></tr>
+    <tr><td>滿二元樹</td><td>葉子 = 內部節點 + 1</td><td>用兩種方法數邊</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>令全集 <var>U</var> = {1, 2, …, 8}、<var>A</var> = {2, 4, 6, 8}、<var>B</var> = {1, 2, 3, 4}。算出 <var>A</var> ∪ <var>B</var>、<var>A</var> ∩ <var>B</var>、<var>B</var> − <var>A</var>，並用這個例子驗證 (<var>A</var> ∩ <var>B</var>) 的補集 = <var>Ā</var> ∪ <var>B̄</var>。|<var>A</var> × <var>B</var>| 和 <var>A</var> 的子集合個數各是多少？</summary>
+  <p><var>A</var> ∪ <var>B</var> = {1, 2, 3, 4, 6, 8}，<var>A</var> ∩ <var>B</var> = {2, 4}，<var>B</var> − <var>A</var> = {1, 3}。</p>
+  <p>左邊：<var>A</var> ∩ <var>B</var> 的補集是 {1, 3, 5, 6, 7, 8}。右邊：<var>Ā</var> = {1, 3, 5, 7}，<var>B̄</var> = {5, 6, 7, 8}，聯集是 {1, 3, 5, 6, 7, 8}。兩邊相同。|<var>A</var> × <var>B</var>| = 4 × 4 = 16，<var>A</var> 有 2<sup>4</sup> = 16 個子集合（包含空集合和 <var>A</var> 自己）。</p>
+</details>
+<details class="exercise">
+  <summary>在 {1, 2, …, 6} 上定義關係「<var>a</var> 是 <var>b</var> 的真因數」，也就是 <var>a</var> 整除 <var>b</var> 而且 <var>a</var> ≠ <var>b</var>。它有哪些性質？它是哪一種關係？</summary>
+  <p>不自反：沒有任何數是自己的真因數，對角線一格都沒勾（這叫做反自反）。不對稱：1 是 2 的真因數，2 卻不是 1 的真因數。</p>
+  <p>反對稱：如果 <var>a</var> 是 <var>b</var> 的真因數，那麼 <var>a</var> &lt; <var>b</var>，<var>b</var> 就不可能反過來是 <var>a</var> 的真因數，所以「兩邊都成立」的情況根本不會發生，反對稱的條件自動成立。遞移：<var>a</var> 整除 <var>b</var>、<var>b</var> 整除 <var>c</var>，則 <var>a</var> 整除 <var>c</var>；又因為 <var>a</var> &lt; <var>b</var> &lt; <var>c</var>，<var>a</var> ≠ <var>c</var>，所以 <var>a</var> 是 <var>c</var> 的真因數。反自反加上遞移，這是一個嚴格偏序，就像「小於」和「小於或等於」的差別，它是「整除」這個偏序拿掉對角線的版本。</p>
+</details>
+<details class="exercise">
+  <summary>從一個 3 個元素的集合到一個 5 個元素的集合，一共有幾個函數？其中幾個是單射？有沒有滿射？從 5 個元素的集合到它自己，有幾個對射？</summary>
+  <p>每個元素都有 5 種選擇，彼此獨立，所以一共有 5 × 5 × 5 = 125 個函數。單射要求三個元素對到不同的值：第一個有 5 種選擇，第二個剩 4 種，第三個剩 3 種，共 60 個。</p>
+  <p>滿射一個都沒有：3 個元素最多只能對到 3 個不同的值，蓋不滿 5 個。從 5 個元素的集合到自己的對射，就是把 5 個元素重新排列，有 5! = 120 個。這個「定義域比對應域小就不可能滿射、比較大就不可能單射」的觀察，正是鴿籠原理。</p>
+</details>
+<details class="exercise">
+  <summary>有沒有一張 7 個點的無向圖，每個點的度數都是 3？如果改成 8 個點呢？</summary>
+  <p>7 個點時不可能。度數總和會是 7 × 3 = 21，是奇數，可是握手定理說度數總和一定是邊數的兩倍，必須是偶數。</p>
+  <p>8 個點時可以，度數總和 24，需要 12 條邊。一個例子：把 8 個點排成一圈，每個點連到左右兩個鄰居（8 條邊），再把每個點連到圈上正對面的那個點（4 條邊），每個點的度數剛好是 2 + 1 = 3。立方體的 8 個頂點和 12 條稜，也是一個例子。</p>
+</details>
+<details class="exercise">
+  <summary>一座有 20 個點、14 條邊的森林，由幾棵樹組成？一棵滿二元樹有 10 片葉子，它有幾個內部節點、幾條邊？</summary>
+  <p>森林的邊數是 <var>n</var> − <var>c</var>，所以 <var>c</var> = 20 − 14 = 6 棵樹。</p>
+  <p>滿二元樹的葉子比內部節點多一個，所以內部節點有 10 − 1 = 9 個，總共 19 個點。它也是一棵樹，邊數是點數減一，共 18 條；用另一種方法數，每個內部節點往下連兩條邊，9 × 2 = 18，兩種算法一致。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這一篇的語言會一直跟著你：<a href="{{link:ch10}}">基本資料結構</a>用指標表示樹，<a href="{{link:ch12}}">二元搜尋樹</a>的效率由高度決定，<a href="{{link:ch19}}">互斥集合</a>維護的是等價類，<a href="{{link:ch20}}">基本圖演算法</a>則從這裡定義的圖、路徑和連通元件出發。如果你想繼續補數學的底子，下一篇的<a href="{{link:appC}}">計數與機率</a>會從「有幾種選法」開始，一路談到分析隨機演算法需要的期望值。</p>

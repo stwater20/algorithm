@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>解題練習：CPE（UVa）與 LeetCode 題解、每章 Jupyter 筆記本｜演算法，慢慢來</title>
+<meta name="description" content="依照 CLRS 章節整理的 CPE（UVa）與 LeetCode 題目，每一題都附有原創的中文解說與可執行的 Python 解法；另外提供每一章的 Jupyter 筆記本練習版與解答版，以及在自己電腦上執行的步驟。">
+<link rel="canonical" href="https://algorithm.sectools.tw/practice/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="解題練習">
+<meta property="og:description" content="依照 CLRS 章節整理的 CPE（UVa）與 LeetCode 題目，每一題都附有原創的中文解說與可執行的 Python 解法；另外提供每一章的 Jupyter 筆記本練習版與解答版，以及在自己電腦上執行的步驟。">
+<meta property="og:url" content="https://algorithm.sectools.tw/practice/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "headline": "解題練習",
+   "description": "依照 CLRS 章節整理的 CPE（UVa）與 LeetCode 題目，每一題都附有原創的中文解說與可執行的 Python 解法；另外提供每一章的 Jupyter 筆記本練習版與解答版，以及在自己電腦上執行的步驟。",
+   "url": "https://algorithm.sectools.tw/practice/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "解題練習",
+     "item": "https://algorithm.sectools.tw/practice/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../" data-page="practice" class="kind-page">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../#contents">完整目錄</a>
+      <a href="../practice/">解題練習</a>
+      <a href="../practice/templates/">解題模板</a>
+      <a href="../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../practice/">解題練習與筆記本</a><a href="../practice/templates/">解題模板</a><a href="../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../">首頁</a></li><li aria-current="page">解題練習</li></ol></nav>
+<p class="eyebrow">PRACTICE</p>
+<h1>解題練習</h1>
+
+
+</header>
+<article class="prose">
+<p class="lede">讀懂一個演算法和寫得出來之間，還隔著一小段路。這一頁整理了全站所有可以動手的東西：每一章的 Jupyter 筆記本、CPE（UVa）題解和 LeetCode 題解。挑一個你喜歡的開始就好，不必全部做完。</p>
+
+<aside class="callout key"><p class="callout-title">建議的順序</p><p>先讀網站上的那一章 → 打開筆記本的「練習版」把空格寫完，看到每一格都出現綠色的 ✓ → 再挑一兩題 CPE 或 LeetCode 試試看。題解只在真的卡住的時候才打開，先自己想十五分鐘，收穫會多很多。</p></aside>
+
+<h2 id="setup">在自己電腦上執行筆記本</h2>
+<p>筆記本（<code>.ipynb</code>）是一種把文字說明、程式碼和執行結果放在一起的檔案。每一章都有兩個版本：<strong>練習版</strong>會把關鍵的程式碼留空，旁邊附有自動檢查的測試；<strong>解答版</strong>則是完整的參考寫法。兩個版本都只用 Python 標準函式庫，不需要安裝其他套件（少數畫圖的格子會用到 matplotlib，沒有安裝也沒關係，它會溫柔地跳過）。</p>
+
+<h3>方法一：在瀏覽器裡用 Google Colab（不用安裝任何東西）</h3>
+<p>在下面的筆記本列表裡按「Colab」，就會在 Google Colab 打開那一本筆記本。登入 Google 帳號後，按上方選單的「執行階段 → 全部執行」，就可以開始練習了。在 Colab 裡做的修改，記得用「檔案 → 在雲端硬碟中儲存複本」保存下來。</p>
+
+<h3>方法二：在自己電腦上用 Jupyter</h3>
+<ol>
+  <li>安裝 Python 3.8 以上的版本（到 python.org 下載，或是安裝 Anaconda 都可以）。</li>
+  <li>打開終端機（Windows 是「命令提示字元」或 PowerShell），安裝 JupyterLab：</li>
+</ol>
+<figure class="codeblock" data-lang="bash"><figcaption><span class="cb-title">終端機</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-bash">python3 -m pip install jupyterlab</code></pre></figure>
+<ol start="3">
+  <li>下載本站的程式碼。會用 git 的話可以直接複製整個專案；不會也沒關係，到 GitHub 頁面按「Code → Download ZIP」再解壓縮就好。</li>
+</ol>
+<figure class="codeblock" data-lang="bash"><figcaption><span class="cb-title">終端機</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-bash">git clone https://github.com/stwater20/algorithm.git
+cd algorithm
+python3 -m jupyter lab code/notebooks</code></pre></figure>
+<ol start="4">
+  <li>瀏覽器會自動打開 JupyterLab。點開任何一本筆記本，按上方選單的「Run → Run All Cells」，再從第一個 ✏️ 的地方開始寫。</li>
+</ol>
+<p>習慣用 VS Code 的話，安裝官方的「Jupyter」擴充功能之後，直接打開 <code>.ipynb</code> 檔案也可以執行。</p>
+
+<h2 id="notebooks">全部的 Python 筆記本</h2>
+<p>檔名開頭的 <code>ch06</code> 代表第 6 章，<code>ch02a</code>、<code>ch02b</code> 是第 2 章底下的小節，<code>ext</code> 是第三版才有的補充章節，<code>app</code> 是附錄。</p>
+<div class="table-wrap"><table class="nb-table"><thead><tr><th>檔名</th><th>主題</th><th>開啟</th></tr></thead><tbody><tr><td><code>appA-summations</code></td><td>附錄 A：求和（Summations）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/appA-summations.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/appA-summations.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/appA-summations.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/appA-summations.ipynb" download="appA-summations.ipynb">下載</a></td></tr><tr><td><code>appB-sets</code></td><td>集合、關係、函數、圖與樹</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/appB-sets.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/appB-sets.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/appB-sets.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/appB-sets.ipynb" download="appB-sets.ipynb">下載</a></td></tr><tr><td><code>appC-counting-and-probability</code></td><td>附錄 C：計數與機率</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/appC-counting-and-probability.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/appC-counting-and-probability.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/appC-counting-and-probability.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/appC-counting-and-probability.ipynb" download="appC-counting-and-probability.ipynb">下載</a></td></tr><tr><td><code>appD-matrices</code></td><td>附錄 D：矩陣</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/appD-matrices.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/appD-matrices.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/appD-matrices.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/appD-matrices.ipynb" download="appD-matrices.ipynb">下載</a></td></tr><tr><td><code>ch01-role-of-algorithms</code></td><td>演算法在計算中的角色</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch01-role-of-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch01-role-of-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch01-role-of-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch01-role-of-algorithms.ipynb" download="ch01-role-of-algorithms.ipynb">下載</a></td></tr><tr><td><code>ch02-getting-started</code></td><td>開始入門：證明它對，數出它多快</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch02-getting-started.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch02-getting-started.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch02-getting-started.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch02-getting-started.ipynb" download="ch02-getting-started.ipynb">下載</a></td></tr><tr><td><code>ch02a-insertion-sort</code></td><td>插入排序（Insertion Sort）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch02a-insertion-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch02a-insertion-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch02a-insertion-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch02a-insertion-sort.ipynb" download="ch02a-insertion-sort.ipynb">下載</a></td></tr><tr><td><code>ch02b-merge-sort</code></td><td>合併排序（Merge Sort）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch02b-merge-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch02b-merge-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch02b-merge-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch02b-merge-sort.ipynb" download="ch02b-merge-sort.ipynb">下載</a></td></tr><tr><td><code>ch02c-bubble-sort</code></td><td>泡沫排序（Bubble Sort）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch02c-bubble-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch02c-bubble-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch02c-bubble-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch02c-bubble-sort.ipynb" download="ch02c-bubble-sort.ipynb">下載</a></td></tr><tr><td><code>ch02d-binary-search</code></td><td>二分搜尋</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch02d-binary-search.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch02d-binary-search.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch02d-binary-search.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch02d-binary-search.ipynb" download="ch02d-binary-search.ipynb">下載</a></td></tr><tr><td><code>ch03-big-o</code></td><td>時間複雜度：數一數步驟，量一量時間</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch03-big-o.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch03-big-o.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch03-big-o.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch03-big-o.ipynb" download="ch03-big-o.ipynb">下載</a></td></tr><tr><td><code>ch04-divide-and-conquer</code></td><td>分治法（Divide-and-Conquer）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch04-divide-and-conquer.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch04-divide-and-conquer.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch04-divide-and-conquer.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch04-divide-and-conquer.ipynb" download="ch04-divide-and-conquer.ipynb">下載</a></td></tr><tr><td><code>ch05-probabilistic-analysis</code></td><td>機率分析與隨機演算法</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch05-probabilistic-analysis.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch05-probabilistic-analysis.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch05-probabilistic-analysis.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch05-probabilistic-analysis.ipynb" download="ch05-probabilistic-analysis.ipynb">下載</a></td></tr><tr><td><code>ch06-heapsort</code></td><td>堆積排序（Heapsort）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch06-heapsort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch06-heapsort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch06-heapsort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch06-heapsort.ipynb" download="ch06-heapsort.ipynb">下載</a></td></tr><tr><td><code>ch07-quick-sort</code></td><td>快速排序（Quick Sort）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch07-quick-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch07-quick-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch07-quick-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch07-quick-sort.ipynb" download="ch07-quick-sort.ipynb">下載</a></td></tr><tr><td><code>ch08-linear-time-sorting</code></td><td>線性時間排序（Sorting in Linear Time）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch08-linear-time-sorting.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch08-linear-time-sorting.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch08-linear-time-sorting.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch08-linear-time-sorting.ipynb" download="ch08-linear-time-sorting.ipynb">下載</a></td></tr><tr><td><code>ch09-order-statistics</code></td><td>中位數與順序統計量（Medians and Order Statistics）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch09-order-statistics.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch09-order-statistics.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch09-order-statistics.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch09-order-statistics.ipynb" download="ch09-order-statistics.ipynb">下載</a></td></tr><tr><td><code>ch10-elementary-data-structures</code></td><td>基本資料結構：陣列、堆疊、佇列與鏈結串列</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch10-elementary-data-structures.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch10-elementary-data-structures.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch10-elementary-data-structures.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch10-elementary-data-structures.ipynb" download="ch10-elementary-data-structures.ipynb">下載</a></td></tr><tr><td><code>ch11-hash-tables</code></td><td>雜湊表（Hash Tables）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch11-hash-tables.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch11-hash-tables.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch11-hash-tables.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch11-hash-tables.ipynb" download="ch11-hash-tables.ipynb">下載</a></td></tr><tr><td><code>ch12-binary-search-trees</code></td><td>二元搜尋樹（Binary Search Tree）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch12-binary-search-trees.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch12-binary-search-trees.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch12-binary-search-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch12-binary-search-trees.ipynb" download="ch12-binary-search-trees.ipynb">下載</a></td></tr><tr><td><code>ch13-red-black-trees</code></td><td>紅黑樹（Red-Black Tree）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch13-red-black-trees.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch13-red-black-trees.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch13-red-black-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch13-red-black-trees.ipynb" download="ch13-red-black-trees.ipynb">下載</a></td></tr><tr><td><code>ch14-dynamic-programming</code></td><td>動態規劃（Dynamic Programming）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch14-dynamic-programming.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch14-dynamic-programming.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch14-dynamic-programming.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch14-dynamic-programming.ipynb" download="ch14-dynamic-programming.ipynb">下載</a></td></tr><tr><td><code>ch15-greedy</code></td><td>貪婪演算法（Greedy Algorithms）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch15-greedy.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch15-greedy.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch15-greedy.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch15-greedy.ipynb" download="ch15-greedy.ipynb">下載</a></td></tr><tr><td><code>ch16-amortized-analysis</code></td><td>攤銷分析（Amortized Analysis）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch16-amortized-analysis.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch16-amortized-analysis.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch16-amortized-analysis.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch16-amortized-analysis.ipynb" download="ch16-amortized-analysis.ipynb">下載</a></td></tr><tr><td><code>ch17-augmenting-data-structures</code></td><td>擴充資料結構（Augmenting Data Structures）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch17-augmenting-data-structures.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch17-augmenting-data-structures.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch17-augmenting-data-structures.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch17-augmenting-data-structures.ipynb" download="ch17-augmenting-data-structures.ipynb">下載</a></td></tr><tr><td><code>ch18-b-trees</code></td><td>B 樹（B-Trees）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch18-b-trees.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch18-b-trees.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch18-b-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch18-b-trees.ipynb" download="ch18-b-trees.ipynb">下載</a></td></tr><tr><td><code>ch19-disjoint-sets</code></td><td>不相交集合（Disjoint Sets）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch19-disjoint-sets.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch19-disjoint-sets.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch19-disjoint-sets.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch19-disjoint-sets.ipynb" download="ch19-disjoint-sets.ipynb">下載</a></td></tr><tr><td><code>ch20-elementary-graph-algorithms</code></td><td>基本圖論演算法：DFS、拓撲排序與強連通分量</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch20-elementary-graph-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch20-elementary-graph-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch20-elementary-graph-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch20-elementary-graph-algorithms.ipynb" download="ch20-elementary-graph-algorithms.ipynb">下載</a></td></tr><tr><td><code>ch20a-bfs</code></td><td>廣度優先搜尋（BFS）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch20a-bfs.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch20a-bfs.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch20a-bfs.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch20a-bfs.ipynb" download="ch20a-bfs.ipynb">下載</a></td></tr><tr><td><code>ch21-minimum-spanning-trees</code></td><td>最小生成樹（Minimum Spanning Tree）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch21-minimum-spanning-trees.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch21-minimum-spanning-trees.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch21-minimum-spanning-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch21-minimum-spanning-trees.ipynb" download="ch21-minimum-spanning-trees.ipynb">下載</a></td></tr><tr><td><code>ch22-shortest-paths</code></td><td>單源最短路徑（Single-Source Shortest Paths）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch22-shortest-paths.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch22-shortest-paths.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch22-shortest-paths.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch22-shortest-paths.ipynb" download="ch22-shortest-paths.ipynb">下載</a></td></tr><tr><td><code>ch22a-dijkstra</code></td><td>Dijkstra 最短路徑演算法</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch22a-dijkstra.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch22a-dijkstra.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch22a-dijkstra.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch22a-dijkstra.ipynb" download="ch22a-dijkstra.ipynb">下載</a></td></tr><tr><td><code>ch23-all-pairs-shortest-paths</code></td><td>全點對最短路徑（All-Pairs Shortest Paths）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch23-all-pairs-shortest-paths.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch23-all-pairs-shortest-paths.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch23-all-pairs-shortest-paths.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch23-all-pairs-shortest-paths.ipynb" download="ch23-all-pairs-shortest-paths.ipynb">下載</a></td></tr><tr><td><code>ch24-maximum-flow</code></td><td>最大流（Maximum Flow）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch24-maximum-flow.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch24-maximum-flow.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch24-maximum-flow.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch24-maximum-flow.ipynb" download="ch24-maximum-flow.ipynb">下載</a></td></tr><tr><td><code>ch25-bipartite-matching</code></td><td>二分圖匹配（Matchings in Bipartite Graphs）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch25-bipartite-matching.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch25-bipartite-matching.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch25-bipartite-matching.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch25-bipartite-matching.ipynb" download="ch25-bipartite-matching.ipynb">下載</a></td></tr><tr><td><code>ch26-parallel-algorithms</code></td><td>平行演算法（Parallel Algorithms）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch26-parallel-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch26-parallel-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch26-parallel-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch26-parallel-algorithms.ipynb" download="ch26-parallel-algorithms.ipynb">下載</a></td></tr><tr><td><code>ch27-online-algorithms</code></td><td>線上演算法（Online Algorithms）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch27-online-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch27-online-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch27-online-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch27-online-algorithms.ipynb" download="ch27-online-algorithms.ipynb">下載</a></td></tr><tr><td><code>ch28-matrix-operations</code></td><td>矩陣運算：解線性方程組、LUP 分解與最小平方法</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch28-matrix-operations.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch28-matrix-operations.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch28-matrix-operations.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch28-matrix-operations.ipynb" download="ch28-matrix-operations.ipynb">下載</a></td></tr><tr><td><code>ch29-linear-programming</code></td><td>線性規劃（Linear Programming）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch29-linear-programming.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch29-linear-programming.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch29-linear-programming.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch29-linear-programming.ipynb" download="ch29-linear-programming.ipynb">下載</a></td></tr><tr><td><code>ch30-fft</code></td><td>多項式與快速傅立葉轉換（FFT）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch30-fft.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch30-fft.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch30-fft.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch30-fft.ipynb" download="ch30-fft.ipynb">下載</a></td></tr><tr><td><code>ch31-number-theory</code></td><td>數論演算法（Number-Theoretic Algorithms）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch31-number-theory.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch31-number-theory.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch31-number-theory.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch31-number-theory.ipynb" download="ch31-number-theory.ipynb">下載</a></td></tr><tr><td><code>ch32-string-matching</code></td><td>字串比對（String Matching）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch32-string-matching.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch32-string-matching.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch32-string-matching.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch32-string-matching.ipynb" download="ch32-string-matching.ipynb">下載</a></td></tr><tr><td><code>ch33-machine-learning</code></td><td>機器學習演算法（Machine-Learning Algorithms）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch33-machine-learning.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch33-machine-learning.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch33-machine-learning.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch33-machine-learning.ipynb" download="ch33-machine-learning.ipynb">下載</a></td></tr><tr><td><code>ch34-np-completeness</code></td><td>NP 完備性（NP-Completeness）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch34-np-completeness.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch34-np-completeness.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch34-np-completeness.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch34-np-completeness.ipynb" download="ch34-np-completeness.ipynb">下載</a></td></tr><tr><td><code>ch35-approximation</code></td><td>近似演算法（Approximation Algorithms）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch35-approximation.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch35-approximation.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch35-approximation.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch35-approximation.ipynb" download="ch35-approximation.ipynb">下載</a></td></tr><tr><td><code>ext-computational-geometry</code></td><td>計算幾何（Computational Geometry）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ext-computational-geometry.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ext-computational-geometry.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ext-computational-geometry.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ext-computational-geometry.ipynb" download="ext-computational-geometry.ipynb">下載</a></td></tr><tr><td><code>ext-fibonacci-heaps</code></td><td>費氏堆積（Fibonacci Heaps）</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ext-fibonacci-heaps.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ext-fibonacci-heaps.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ext-fibonacci-heaps.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ext-fibonacci-heaps.ipynb" download="ext-fibonacci-heaps.ipynb">下載</a></td></tr><tr><td><code>ext-van-emde-boas</code></td><td>van Emde Boas 樹</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ext-van-emde-boas.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ext-van-emde-boas.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ext-van-emde-boas.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ext-van-emde-boas.ipynb" download="ext-van-emde-boas.ipynb">下載</a></td></tr></tbody></table></div>
+
+<h2 id="cpe">CPE（UVa）題解</h2>
+<p>CPE（大學程式能力檢定）的題目大多來自 UVa Online Judge。這裡的每一份解法都是一個完整的程式：從標準輸入讀資料、把答案印到標準輸出，檔案開頭用我們自己的話說明題意和解題想法。每一題也附有我們自己出的測資，可以這樣在自己電腦上測試：</p>
+<figure class="codeblock" data-lang="bash"><figcaption><span class="cb-title">終端機</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-bash">cd code/problems/cpe
+python3 uva10810_ultra_quicksort.py &lt; tests/uva10810_ultra_quicksort/1.in</code></pre></figure>
+<p>題目的完整敘述、輸入輸出格式與官方範例，請到 UVa 或 CPE 的官方網站閱讀。</p>
+<h3>插入排序 <a class="more" href="../sorting/insertion-sort/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/101/10107.pdf">UVa 10107 - What is the Median?</a><span class="p-algo">插入排序的想法（用 bisect.insort 把新數字插進一直排好的串列）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10107_what_is_the_median.py">看解法 →</a></li>
+</ul>
+<h3>合併排序 <a class="more" href="../sorting/merge-sort/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/108/10810.pdf">UVa 10810 - Ultra-QuickSort</a><span class="p-algo">合併排序（一邊合併、一邊數逆序），用由下而上的迴圈寫法</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10810_ultra_quicksort.py">看解法 →</a></li>
+</ul>
+<h3>泡沫排序 <a class="more" href="../sorting/bubble-sort/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/2/299.pdf">UVa 299 - Train Swapping</a><span class="p-algo">泡沫排序（計算相鄰交換的次數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva299_train_swapping.py">看解法 →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/103/10327.pdf">UVa 10327 - Flip Sort</a><span class="p-algo">泡沫排序（相鄰交換的次數，也就是逆序數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10327_flip_sort.py">看解法 →</a></li>
+</ul>
+<h3>二分搜尋 <a class="more" href="../searching/binary-search/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/104/10474.pdf">UVa 10474 - Where is the Marble?</a><span class="p-algo">先排序，再用二分搜尋找「第一個大於或等於 x 的位置」（lower_bound）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10474_where_is_the_marble.py">看解法 →</a></li>
+</ul>
+<h3>快速排序 <a class="more" href="../sorting/quick-sort/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10041.pdf">UVa 10041 - Vito&#x27;s Family</a><span class="p-algo">快速選擇（借用快速排序「選基準點、分成兩邊」的想法來找中位數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10041_vitos_family.py">看解法 →</a></li>
+</ul>
+<h3>線性時間排序 <a class="more" href="../sorting/linear-time-sorting/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/114/11462.pdf">UVa 11462 - Age Sort</a><span class="p-algo">計數排序（數字的範圍很小，只要數每個值出現幾次）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva11462_age_sort.py">看解法 →</a></li>
+</ul>
+<h3>基本資料結構 <a class="more" href="../data-structures/elementary/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/514.pdf">UVa 514 - Rails</a><span class="p-algo">堆疊（stack）模擬</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva514_rails.py">看解法 →</a></li>
+</ul>
+<h3>動態規劃 <a class="more" href="../techniques/dynamic-programming/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/6/674.pdf">UVa 674 - Coin Change</a><span class="p-algo">動態規劃（數組合數：一種一種面額加進來，避免把同一組硬幣的不同順序重複計算）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva674_coin_change.py">看解法 →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/104/10405.pdf">UVa 10405 - Longest Common Subsequence</a><span class="p-algo">動態規劃（最長共同子序列，只保留表格的兩列）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10405_longest_common_subsequence.py">看解法 →</a></li>
+</ul>
+<h3>不相交集合 <a class="more" href="../advanced-ds/disjoint-sets/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/105/10583.pdf">UVa 10583 - Ubiquitous Religions</a><span class="p-algo">不相交集合（Union-Find，按秩合併 + 路徑壓縮）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10583_ubiquitous_religions.py">看解法 →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/106/10608.pdf">UVa 10608 - Friends</a><span class="p-algo">不相交集合（Union-Find，依照大小合併 + 路徑壓縮），順便記錄每一組有幾個人</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10608_friends.py">看解法 →</a></li>
+</ul>
+<h3>基本圖論演算法 <a class="more" href="../graph/elementary/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/572.pdf">UVa 572 - Oil Deposits</a><span class="p-algo">圖的搜尋（DFS，用自己的堆疊）、連通分量</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva572_oil_deposits.py">看解法 →</a></li>
+</ul>
+<h3>廣度優先搜尋 <a class="more" href="../graph/bfs/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/439.pdf">UVa 439 - Knight Moves</a><span class="p-algo">廣度優先搜尋（BFS），在 8 × 8 的棋盤上找最少步數</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva439_knight_moves.py">看解法 →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/532.pdf">UVa 532 - Dungeon Master</a><span class="p-algo">立體（三維）的廣度優先搜尋（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva532_dungeon_master.py">看解法 →</a></li>
+</ul>
+<h3>最小生成樹 <a class="more" href="../graph/minimum-spanning-trees/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10034.pdf">UVa 10034 - Freckles</a><span class="p-algo">最小生成樹（稠密圖上 O(V²) 的 Prim）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10034_freckles.py">看解法 →</a></li>
+</ul>
+<h3>單源最短路徑 <a class="more" href="../graph/shortest-paths/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/558.pdf">UVa 558 - Wormholes</a><span class="p-algo">Bellman–Ford 偵測負環</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva558_wormholes.py">看解法 →</a></li>
+</ul>
+<h3>Dijkstra 最短路徑 <a class="more" href="../graph/dijkstra/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/109/10986.pdf">UVa 10986 - Sending email</a><span class="p-algo">Dijkstra 最短路徑演算法（用 heapq 當作優先佇列）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10986_sending_email.py">看解法 →</a></li>
+</ul>
+<h3>全點對最短路徑 <a class="more" href="../graph/all-pairs-shortest-paths/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/101/10171.pdf">UVa 10171 - Meeting Prof. Miguel...</a><span class="p-algo">Floyd–Warshall 全點對最短路徑（兩張圖各跑一次）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10171_meeting_prof_miguel.py">看解法 →</a></li>
+</ul>
+<h3>最大流 <a class="more" href="../graph/maximum-flow/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/8/820.pdf">UVa 820 - Internet Bandwidth</a><span class="p-algo">最大流（Edmonds–Karp：在殘餘網路上用 BFS 找增廣路徑）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva820_internet_bandwidth.py">看解法 →</a></li>
+</ul>
+<h3>二分圖匹配 <a class="more" href="../graph/bipartite-matching/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10080.pdf">UVa 10080 - Gopher II</a><span class="p-algo">二分圖最大匹配（增廣路徑）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10080_gopher_ii.py">看解法 →</a></li>
+</ul>
+<h3>數論演算法 <a class="more" href="../topics/number-theory/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/3/374.pdf">UVa 374 - Big Mod</a><span class="p-algo">反覆平方求冪（modular exponentiation by repeated squaring）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva374_big_mod.py">看解法 →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/102/10235.pdf">UVa 10235 - Simply Emirp</a><span class="p-algo">埃拉托斯特尼篩法（先建好質數表，之後每次查詢 O(1)）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10235_simply_emirp.py">看解法 →</a></li>
+</ul>
+<h3>字串比對 <a class="more" href="../topics/string-matching/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/455.pdf">UVa 455 - Periodic Strings</a><span class="p-algo">KMP 的前綴函數 π（最長的相同前後綴決定最小週期）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva455_periodic_strings.py">看解法 →</a></li>
+</ul>
+
+<h2 id="leetcode">LeetCode 題解</h2>
+<p>每一份 LeetCode 題解都包含 <code>class Solution</code> 和一段只在自己電腦上用的測試。提交到 LeetCode 時，只要複製 <code>class Solution</code> 那一段就好；在自己電腦上直接執行檔案，看到「全部測試通過 ✓」就代表解法正確。</p>
+<figure class="codeblock" data-lang="bash"><figcaption><span class="cb-title">終端機</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-bash">python3 code/problems/leetcode/0743_network_delay_time.py</code></pre></figure>
+<h3>插入排序 <a class="more" href="../sorting/insertion-sort/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/insertion-sort-list/">147. Insertion Sort List</a><span class="p-algo">插入排序</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0147_insertion_sort_list.py">看解法 →</a></li>
+</ul>
+<h3>合併排序 <a class="more" href="../sorting/merge-sort/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/merge-sorted-array/">88. Merge Sorted Array</a><span class="p-algo">合併排序裡的「合併」步驟（從後面往前填）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0088_merge_sorted_array.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-list/">148. Sort List</a><span class="p-algo">合併排序（由下而上、不用遞迴的版本）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0148_sort_list.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/reverse-pairs/">493. Reverse Pairs</a><span class="p-algo">合併排序（在合併之前順便計數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0493_reverse_pairs.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-an-array/">912. Sort an Array</a><span class="p-algo">合併排序</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0912_sort_an_array.py">看解法 →</a></li>
+</ul>
+<h3>二分搜尋 <a class="more" href="../searching/binary-search/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/search-in-rotated-sorted-array/">33. Search in Rotated Sorted Array</a><span class="p-algo">二分搜尋</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0033_search_in_rotated_sorted_array.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/">34. Find First and Last Position of Element in Sorted Array</a><span class="p-algo">二分搜尋（lower_bound / upper_bound）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0034_find_first_and_last_position_of_element_in_sorted_array.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/search-insert-position/">35. Search Insert Position</a><span class="p-algo">二分搜尋</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0035_search_insert_position.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sqrtx/">69. Sqrt(x)</a><span class="p-algo">二分搜尋（對答案做二分搜尋）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0069_sqrtx.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/first-bad-version/">278. First Bad Version</a><span class="p-algo">二分搜尋（找分界點）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0278_first_bad_version.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/binary-search/">704. Binary Search</a><span class="p-algo">二分搜尋</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0704_binary_search.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/koko-eating-bananas/">875. Koko Eating Bananas</a><span class="p-algo">二分搜尋（對答案做二分搜尋）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0875_koko_eating_bananas.py">看解法 →</a></li>
+</ul>
+<h3>分治法 <a class="more" href="../basics/divide-and-conquer/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/powx-n/">50. Pow(x, n)</a><span class="p-algo">分治法（快速冪，反覆平方）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0050_powx_n.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/maximum-subarray/">53. Maximum Subarray</a><span class="p-algo">Kadane 演算法（另附分治法 O(n log n) 的寫法對照）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0053_maximum_subarray.py">看解法 →</a></li>
+</ul>
+<h3>機率與隨機化 <a class="more" href="../basics/probabilistic-analysis/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/linked-list-random-node/">382. Linked List Random Node</a><span class="p-algo">蓄水池抽樣（reservoir sampling）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0382_linked_list_random_node.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shuffle-an-array/">384. Shuffle an Array</a><span class="p-algo">Fisher–Yates 洗牌</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0384_shuffle_an_array.py">看解法 →</a></li>
+</ul>
+<h3>堆積排序 <a class="more" href="../sorting/heapsort/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/top-k-frequent-elements/">347. Top K Frequent Elements</a><span class="p-algo">雜湊表計數 + 大小為 k 的最小堆積（前 k 名）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0347_top_k_frequent_elements.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/">703. Kth Largest Element in a Stream</a><span class="p-algo">大小為 k 的最小堆積（隨時維護前 k 名）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0703_kth_largest_element_in_a_stream.py">看解法 →</a></li>
+</ul>
+<h3>快速排序 <a class="more" href="../sorting/quick-sort/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-colors/">75. Sort Colors</a><span class="p-algo">快速排序的三向分割</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0075_sort_colors.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-an-array/">215. Kth Largest Element in an Array</a><span class="p-algo">快速選擇 Quickselect（隨機基準點 + 三向分割）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0215_kth_largest_element_in_an_array.py">看解法 →</a></li>
+</ul>
+<h3>線性時間排序 <a class="more" href="../sorting/linear-time-sorting/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/maximum-gap/">164. Maximum Gap</a><span class="p-algo">桶子排序的想法 + 鴿籠原理（只記每個桶子的最小值與最大值）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0164_maximum_gap.py">看解法 →</a></li>
+</ul>
+<h3>中位數與順序統計量 <a class="more" href="../sorting/order-statistics/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/k-closest-points-to-origin/">973. K Closest Points to Origin</a><span class="p-algo">Quickselect（以距離的平方為準，只分割、不排序）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0973_k_closest_points_to_origin.py">看解法 →</a></li>
+</ul>
+<h3>基本資料結構 <a class="more" href="../data-structures/elementary/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/valid-parentheses/">20. Valid Parentheses</a><span class="p-algo">堆疊（stack）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0020_valid_parentheses.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/implement-queue-using-stacks/">232. Implement Queue using Stacks</a><span class="p-algo">用兩個堆疊做出佇列（攤銷分析）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0232_implement_queue_using_stacks.py">看解法 →</a></li>
+</ul>
+<h3>雜湊表 <a class="more" href="../data-structures/hash-tables/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/two-sum/">1. Two Sum</a><span class="p-algo">雜湊表（Python 的 dict）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0001_two_sum.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/lru-cache/">146. LRU Cache</a><span class="p-algo">雜湊表 + 有哨兵的雙向鏈結串列</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0146_lru_cache.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/design-hashset/">705. Design HashSet</a><span class="p-algo">雜湊表（鏈結法），負載因子太高時把表加倍</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0705_design_hashset.py">看解法 →</a></li>
+</ul>
+<h3>二元搜尋樹 <a class="more" href="../data-structures/binary-search-trees/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/validate-binary-search-tree/">98. Validate Binary Search Tree</a><span class="p-algo">二元搜尋樹的中序走訪（用堆疊的迴圈版）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0098_validate_binary_search_tree.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/">230. Kth Smallest Element in a BST</a><span class="p-algo">二元搜尋樹的中序走訪（走到第 k 個就停下來）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0230_kth_smallest_element_in_a_bst.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/delete-node-in-a-bst/">450. Delete Node in a BST</a><span class="p-algo">二元搜尋樹的刪除（三種情況＋用後繼接手）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0450_delete_node_in_a_bst.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/insert-into-a-binary-search-tree/">701. Insert into a Binary Search Tree</a><span class="p-algo">二元搜尋樹的插入（搜尋到找不到為止）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0701_insert_into_a_binary_search_tree.py">看解法 →</a></li>
+</ul>
+<h3>動態規劃 <a class="more" href="../techniques/dynamic-programming/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/edit-distance/">72. Edit Distance</a><span class="p-algo">動態規劃（二維表格，只保留兩列節省空間）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0072_edit_distance.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/longest-increasing-subsequence/">300. Longest Increasing Subsequence</a><span class="p-algo">動態規劃的想法，加上二分搜尋加速（「每種長度的結尾最小可以多小」）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0300_longest_increasing_subsequence.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/coin-change/">322. Coin Change</a><span class="p-algo">動態規劃（由下而上填表：湊出每個金額最少要幾枚硬幣）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0322_coin_change.py">看解法 →</a></li>
+</ul>
+<h3>貪婪演算法 <a class="more" href="../techniques/greedy/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/non-overlapping-intervals/">435. Non-overlapping Intervals</a><span class="p-algo">貪婪演算法（活動選擇：依照結束時間排序，每次留下最早結束的）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0435_non_overlapping_intervals.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/assign-cookies/">455. Assign Cookies</a><span class="p-algo">貪婪演算法（排序之後雙指標：每塊餅乾給「吃得飽、胃口又最小」的小孩）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0455_assign_cookies.py">看解法 →</a></li>
+</ul>
+<h3>擴充資料結構 <a class="more" href="../advanced-ds/augmenting/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/my-calendar-i/">729. My Calendar I</a><span class="p-algo">區間樹的重疊搜尋（替搜尋樹的節點多記子樹裡最晚的結束時間）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0729_my_calendar_i.py">看解法 →</a></li>
+</ul>
+<h3>不相交集合 <a class="more" href="../advanced-ds/disjoint-sets/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/number-of-provinces/">547. Number of Provinces</a><span class="p-algo">不相交集合（Union-Find，按秩合併 + 路徑壓縮）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0547_number_of_provinces.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/redundant-connection/">684. Redundant Connection</a><span class="p-algo">不相交集合（Union-Find），用來偵測「加上這條邊會不會形成環」</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0684_redundant_connection.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/accounts-merge/">721. Accounts Merge</a><span class="p-algo">不相交集合（Union-Find），以 email 為點、同一個帳號裡的 email 互相合併</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0721_accounts_merge.py">看解法 →</a></li>
+</ul>
+<h3>基本圖論演算法 <a class="more" href="../graph/elementary/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule/">207. Course Schedule</a><span class="p-algo">拓撲排序（Kahn 演算法，入度 + 佇列）、有向圖找環</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0207_course_schedule.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule-ii/">210. Course Schedule II</a><span class="p-algo">拓撲排序（DFS 依結束時間由大到小排）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0210_course_schedule_ii.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/all-paths-from-source-to-target/">797. All Paths From Source to Target</a><span class="p-algo">深度優先搜尋（DFS）＋回溯、有向無環圖</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0797_all_paths_from_source_to_target.py">看解法 →</a></li>
+</ul>
+<h3>廣度優先搜尋 <a class="more" href="../graph/bfs/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/binary-tree-level-order-traversal/">102. Binary Tree Level Order Traversal</a><span class="p-algo">廣度優先搜尋（BFS，一次處理一整層）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0102_binary_tree_level_order_traversal.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/word-ladder/">127. Word Ladder</a><span class="p-algo">廣度優先搜尋（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0127_word_ladder.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/number-of-islands/">200. Number of Islands</a><span class="p-algo">廣度優先搜尋（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0200_number_of_islands.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/rotting-oranges/">994. Rotting Oranges</a><span class="p-algo">多起點的廣度優先搜尋（multi-source BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0994_rotting_oranges.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-path-in-binary-matrix/">1091. Shortest Path in Binary Matrix</a><span class="p-algo">廣度優先搜尋（BFS，8 個方向）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1091_shortest_path_in_binary_matrix.py">看解法 →</a></li>
+</ul>
+<h3>最小生成樹 <a class="more" href="../graph/minimum-spanning-trees/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/min-cost-to-connect-all-points/">1584. Min Cost to Connect All Points</a><span class="p-algo">最小生成樹（稠密圖上 O(V²) 的 Prim）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1584_min_cost_to_connect_all_points.py">看解法 →</a></li>
+</ul>
+<h3>單源最短路徑 <a class="more" href="../graph/shortest-paths/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">787. Cheapest Flights Within K Stops</a><span class="p-algo">Bellman–Ford（限制輪數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0787_cheapest_flights_within_k_stops.py">看解法 →</a></li>
+</ul>
+<h3>Dijkstra 最短路徑 <a class="more" href="../graph/dijkstra/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/network-delay-time/">743. Network Delay Time</a><span class="p-algo">Dijkstra 最短路徑</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0743_network_delay_time.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/path-with-maximum-probability/">1514. Path with Maximum Probability</a><span class="p-algo">Dijkstra 最短路徑（改成找成功機率最大的路）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1514_path_with_maximum_probability.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/path-with-minimum-effort/">1631. Path With Minimum Effort</a><span class="p-algo">Dijkstra 最短路徑（把路徑的成本換成「沿路最大的高度差」）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1631_path_with_minimum_effort.py">看解法 →</a></li>
+</ul>
+<h3>全點對最短路徑 <a class="more" href="../graph/all-pairs-shortest-paths/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/">1334. Find the City With the Smallest Number of Neighbors at a Threshold Distance</a><span class="p-algo">Floyd–Warshall 全點對最短路徑</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1334_find_the_city_with_the_smallest_number_of_neighbors_at_a_threshold_distance.py">看解法 →</a></li>
+</ul>
+<h3>平行演算法 <a class="more" href="../topics/parallel-algorithms/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/print-in-order/">1114. Print in Order</a><span class="p-algo">fork-join 平行模型、計算 DAG 的先後關係（用 threading.Event 同步）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1114_print_in_order.py">看解法 →</a></li>
+</ul>
+<h3>多項式與 FFT <a class="more" href="../topics/fft/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/multiply-strings/">43. Multiply Strings</a><span class="p-algo">直式乘法（把數字看成係數，做多項式乘法再進位）；超長輸入時可改用 FFT</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0043_multiply_strings.py">看解法 →</a></li>
+</ul>
+<h3>數論演算法 <a class="more" href="../topics/number-theory/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/count-primes/">204. Count Primes</a><span class="p-algo">埃拉托斯特尼篩法（Sieve of Eratosthenes）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0204_count_primes.py">看解法 →</a></li>
+</ul>
+<h3>字串比對 <a class="more" href="../topics/string-matching/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/">28. Find the Index of the First Occurrence in a String</a><span class="p-algo">KMP 字串比對（前綴函數 π）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0028_find_the_index_of_the_first_occurrence_in_a_string.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-palindrome/">214. Shortest Palindrome</a><span class="p-algo">KMP 的前綴函數 π（找最長的迴文開頭）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0214_shortest_palindrome.py">看解法 →</a></li>
+</ul>
+<h3>NP 完備性 <a class="more" href="../topics/np-completeness/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/partition-to-k-equal-sum-subsets/">698. Partition to K Equal Sum Subsets</a><span class="p-algo">位元遮罩動態規劃（bitmask DP）；子集合加總類的 NP 完備問題</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0698_partition_to_k_equal_sum_subsets.py">看解法 →</a></li>
+</ul>
+<h3>近似演算法 <a class="more" href="../topics/approximation/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-shortest-superstring/">943. Find the Shortest Superstring</a><span class="p-algo">位元遮罩動態規劃（類似旅行推銷員的 Held–Karp）；貪婪合併是常用的近似演算法</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0943_find_the_shortest_superstring.py">看解法 →</a></li>
+</ul>
+<h3>計算幾何 <a class="more" href="../topics/computational-geometry/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/erect-the-fence/">587. Erect the Fence</a><span class="p-algo">凸包（Andrew 單調鏈），保留邊上的共線點</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0587_erect_the_fence.py">看解法 →</a></li>
+</ul>
+<h3>矩陣 <a class="more" href="../math/matrices/">回到教學 →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/rotate-image/">48. Rotate Image</a><span class="p-algo">矩陣的轉置 + 每一列左右反轉（原地、O(1) 額外空間）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0048_rotate_image.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s1">寫題目的小建議</h2>
+<ul>
+  <li><strong>先想清楚再寫。</strong>在紙上用一個小例子手算一次，確定自己知道「每一步要做什麼」，再開始打字。這個習慣能省下大量除錯的時間。</li>
+  <li><strong>先估算複雜度。</strong>看看資料量有多大：十萬筆資料通常需要 O(<var>n</var> log <var>n</var>) 以內的方法，幾千筆的話 O(<var>n</var><sup>2</sup>) 也許就夠了。</li>
+  <li><strong>特別留意邊界。</strong>空的輸入、只有一個元素、全部一樣大、答案超過 32 位元整數……很多錯誤都藏在這些地方。</li>
+  <li><strong>錯了也很好。</strong>每一次 Wrong Answer 都在告訴你一件你還沒想到的事。把它記下來，下一次就不會再錯了。</li>
+</ul>
+<p>想要直接套用的程式碼骨架，可以看看<a href="../practice/templates/">解題模板</a>。</p>
+</article>
+
+
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#setup">在自己電腦上執行筆記本</a></li><li><a href="#notebooks">全部的 Python 筆記本</a></li><li><a href="#cpe">CPE（UVa）題解</a></li><li><a href="#leetcode">LeetCode 題解</a></li><li><a href="#s1">寫題目的小建議</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

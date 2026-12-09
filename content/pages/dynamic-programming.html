@@ -1,0 +1,351 @@
+<!--
+{
+  "id": "ch14",
+  "kind": "chapter",
+  "chapter": "ch14",
+  "slug": "techniques/dynamic-programming/",
+  "title": "動態規劃 Dynamic Programming 視覺化教學：備忘錄、切鋼條、最長共同子序列、矩陣鏈乘法",
+  "h1": "動態規劃（Dynamic Programming）",
+  "nav": "動態規劃",
+  "desc": "用互動圖解看懂動態規劃：為什麼單純遞迴會重複計算、備忘錄與由下而上填表怎麼做、如何還原最佳解；並一步一步走過切鋼條、矩陣鏈乘法、最長共同子序列與最佳二元搜尋樹，最後整理背包、找零、LIS、編輯距離等常見題型。",
+  "card": "同一個子問題只算一次：把答案記下來，再一格一格組合出最佳解。",
+  "notebooks": ["ch14-dynamic-programming"]
+}
+-->
+<p class="lede">有些問題，答案藏在無數種可能的組合裡，一個一個試會試到天荒地老。動態規劃（dynamic programming）的想法很樸素：把大問題拆成比較小的問題，每個小問題只認真算一次，把答案記下來，之後需要的時候直接拿來用。這一章會用好幾個例子，陪你把這個想法練成一種隨時可以拿出來用的思考習慣。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像你在幫一位小朋友寫數學作業。第一題問：「一次可以走一階或兩階，走上 5 階樓梯，有幾種走法？」你在紙上畫了好久，終於數出 8 種。第二題問 6 階，第三題問 7 階。如果每一題都從頭畫起，你很快就會累倒。</p>
+<p>可是你發現了一件事：走上第 6 階的最後一步，不是從第 5 階跨一階上來，就是從第 4 階跨兩階上來。所以「走到第 6 階的走法」剛好等於「走到第 5 階的走法」加上「走到第 4 階的走法」。前面算過的答案，只要寫在便利貼上貼在牆上，下一題就能直接拿來用：第 6 階是 8 + 5 = 13 種，第 7 階是 13 + 8 = 21 種，一下子就算出來了。</p>
+<p>這就是動態規劃的全部精神：<strong>大問題的答案，可以由比較小的問題的答案組合出來；而且同一個小問題會被反覆需要，所以算一次就記下來。</strong>那張貼滿便利貼的牆，在程式裡就是一個陣列或一張表格。</p>
+<div class="note">「動態規劃」這個名字聽起來有點玄。這裡的「規劃（programming）」不是寫程式的意思，而是比較老的用法，指的是「把決策排成一張表格來計畫」，就像「線性規劃」一樣。所以不用被名字嚇到，它其實就是「有系統地填表」。</div>
+
+<h2>動態規劃的四個步驟</h2>
+<p>動態規劃不是某一個特定的演算法，而是一種設計演算法的方法。遇到一個求「最多、最少、最好」的問題時，我們通常會照著下面四個步驟來想。第一次讀可能覺得有點抽象，沒關係，等一下的每個例子都會一步一步套用它們，看完例子再回來讀，會親切很多。</p>
+<ol class="steps">
+  <li><strong>描述最佳解長什麼樣子。</strong>想一想：一個最好的答案，它的「最後一步」或「第一步」是什麼？做了這個選擇之後，剩下的部分是不是一個同類型、但比較小的問題？</li>
+  <li><strong>用遞迴寫出最佳解的值。</strong>把「大問題的最佳值」寫成「各種選擇之下，小問題的最佳值再加上這個選擇的代價」裡面最好的那一個。這一條式子叫做<strong>遞迴關係（recurrence）</strong>，它是整個方法的心臟。</li>
+  <li><strong>把所有子問題的值算出來。</strong>可以由上而下（遞迴加上備忘錄），也可以由下而上（照順序填表）。重點是每個子問題只算一次。</li>
+  <li><strong>還原出最佳解本身。</strong>很多時候我們不只想知道「最多能賺多少」，還想知道「要怎麼做」。只要在填表時多記下「當初選了哪一個」，最後就能沿著這些記錄走回去。</li>
+</ol>
+<aside class="callout def"><p class="callout-title">定義</p><p><strong>子問題（subproblem）</strong>是和原本問題長得一樣、但規模比較小的問題；用來描述一個子問題的那幾個數字（例如「長度 j」、「前 i 個字和前 j 個字」），常被叫做<strong>狀態（state）</strong>。設計動態規劃時，最關鍵的就是選對狀態：它要小到可以全部列出來，又要大到足以組合出原本的問題。</p></aside>
+
+<h2>切鋼條問題</h2>
+<p>我們用一個很有畫面的問題開始。你有一根長度為 <var>n</var> 的鋼條，可以把它切成好幾段來賣（切割本身不用錢），不同長度的鋼條有不同的價錢。下面是我們這一頁要用的價格表：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>長度 <var>i</var></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+  <tbody><tr><td>價格 <var>p</var>[<var>i</var>]</td><td>2</td><td>5</td><td>9</td><td>10</td><td>14</td><td>17</td><td>19</td><td>22</td></tr></tbody>
+</table></div>
+<p>問題是：長度 <var>n</var> 的鋼條，最多可以賣多少錢？</p>
+<p>先看一個小例子。長度 4 的鋼條可以整條賣（10 元）、切成 1 + 3（2 + 9 = 11 元）、2 + 2（5 + 5 = 10 元）、1 + 1 + 2（2 + 2 + 5 = 9 元）……把所有切法列出來，最好的是 1 + 3，可以賣 11 元。長度 <var>n</var> 的鋼條，每兩個相鄰的單位之間都可以選擇切或不切，所以一共有 2<sup><var>n</var> − 1</sup> 種切法。長度 30 就有超過五億種，一個一個試實在不是辦法，我們需要更聰明的方式。</p>
+
+<h3>找出遞迴關係</h3>
+<p>套用第一個步驟：一個最好的切法，它的「第一刀」切在哪裡？我們不知道，但我們知道第一段的長度一定是 1 到 <var>n</var> 之間的某個 <var>i</var>（<var>i</var> = <var>n</var> 代表整條不切）。切下第一段之後，剩下長度 <var>n</var> − <var>i</var> 的部分，又是同一個問題，只是比較短。</p>
+<p>而且，剩下的那段一定要用「它自己最好的賣法」。這是因為如果剩下那段有更好的賣法，我們把它換上去，整根鋼條就能賣更多錢，那原本的就不是最好的了。用 <var>r</var>(<var>n</var>) 表示長度 <var>n</var> 最多能賣的錢，就得到：</p>
+<div class="formula"><var>r</var>(0) = 0　　<var>r</var>(<var>n</var>) = max<sub>1 ≤ <var>i</var> ≤ <var>n</var></sub> ( <var>p</var>[<var>i</var>] + <var>r</var>(<var>n</var> − <var>i</var>) )</div>
+<p>白話地說：試遍每一種第一刀，每一種都用「第一段的價錢」加上「剩下部分的最佳答案」，取最大的那一個。這條式子就是切鋼條問題的全部，接下來只是「怎麼算它」的問題。</p>
+
+<h3>直接遞迴：一棵越長越大的樹</h3>
+<p>最直覺的寫法，是把遞迴關係原封不動地寫成遞迴函式：要算 <var>r</var>(4)，就呼叫 <var>r</var>(3)、<var>r</var>(2)、<var>r</var>(1)、<var>r</var>(0)；要算 <var>r</var>(3)，又再呼叫 <var>r</var>(2)、<var>r</var>(1)、<var>r</var>(0)……程式是對的，但非常慢。下面的圖解會把每一次呼叫畫成樹上的一個節點，並在表格裡記錄每個子問題被呼叫了幾次。圖解預設先用費氏數列（它的樹形狀比較規則，重複的情況一眼就看得出來），你可以在「問題」選單換成切鋼條。旁邊的程式碼上半段是費氏數列、下半段是切鋼條，兩者的結構一模一樣：先查備忘錄、處理最小的情況、用更小的答案組合、記下來、回傳。</p>
+<p>請先用「單純遞迴」播放一次，注意下方表格「被呼叫幾次」那一列：同一個子問題被算了好多次。然後把「做法」換成「加上備忘錄」再播放一次，比較一下樹的大小。</p>
+
+<figure class="viz" data-viz="ch14-call-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="遞迴與備忘錄的 Python 程式碼">
+<li>def fib(n, memo=None):</li>
+<li>    if memo is not None and n in memo:  # 備忘錄版才會查表</li>
+<li>        return memo[n]</li>
+<li>    if n &lt;= 1:                          # 最小的情況</li>
+<li>        best = n</li>
+<li>    else:</li>
+<li>        best = fib(n - 1, memo) + fib(n - 2, memo)</li>
+<li>    if memo is not None:                # 備忘錄版才會記下來</li>
+<li>        memo[n] = best</li>
+<li>    return best</li>
+<li></li>
+<li>def rod(n, p, memo=None):               # p[i]：長度 i 的價錢</li>
+<li>    if memo is not None and n in memo:</li>
+<li>        return memo[n]</li>
+<li>    if n == 0:                          # 長度 0 賣不了錢</li>
+<li>        best = 0</li>
+<li>    else:                               # 試遍第一刀切下 i</li>
+<li>        best = max(p[i] + rod(n - i, p, memo)</li>
+<li>                   for i in range(1, n + 1))</li>
+<li>    if memo is not None:</li>
+<li>        memo[n] = best</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>單純遞迴計算 <var>r</var>(<var>n</var>) 時，總共會呼叫 2<sup><var>n</var></sup> 次。原因是 <var>r</var>(<var>n</var>) 會呼叫 <var>r</var>(<var>n</var> − 1)、<var>r</var>(<var>n</var> − 2)……一直到 <var>r</var>(0)，而 <var>r</var>(<var>n</var> − 1) 自己又會把 <var>r</var>(<var>n</var> − 2) 以下的全部再呼叫一次，於是每多一公分，工作量就翻倍。長度 20 要一百多萬次呼叫，長度 30 要十億次以上。可是仔細看，不同的子問題其實只有 <var>r</var>(0) 到 <var>r</var>(<var>n</var>) 這 <var>n</var> + 1 個而已，絕大部分的工作都是在重算已經算過的東西。</p>
+
+<h3>由上而下：加上備忘錄</h3>
+<p>第一個改善方法幾乎不用改程式：準備一個字典 <code>memo</code>，一開始是空的。每次要算 <var>r</var>(<var>k</var>) 之前，先看看 <code>k in memo</code>；有的話直接回傳 <code>memo[k]</code>，沒有的話才真的去算，算完之後記進 <code>memo[k]</code>。圖解旁的程式碼裡，參數 <code>memo</code> 是 <code>None</code> 時就是單純遞迴，傳一個空字典 <code>{}</code> 進去就變成備忘錄版，其他的部分一行都不用改。這個技巧叫做<strong>備忘錄（memoization）</strong>，這種寫法也叫做<strong>由上而下（top-down）</strong>，因為它從原本的大問題出發，需要什麼才去算什麼。</p>
+<p>在圖解裡，加上備忘錄之後，樹上大部分的分支都變成了青綠色的「查表」節點，它們不會再往下長。每個子問題 <var>r</var>(<var>k</var>) 只會真正展開一次，展開時要試 <var>k</var> 種第一刀，所以總工作量是 1 + 2 + … + <var>n</var>，也就是 Θ(<var>n</var><sup>2</sup>)。從 2<sup><var>n</var></sup> 降到 <var>n</var><sup>2</sup>，對長度 30 的鋼條來說，是從十億次降到幾百次。</p>
+
+<h3>由下而上：照順序填表</h3>
+<p>第二個方法換一個方向想：既然 <var>r</var>(<var>j</var>) 只需要比它短的 <var>r</var>(0) 到 <var>r</var>(<var>j</var> − 1)，那我們乾脆從最短的開始算，依序算到最長的。算到 <var>r</var>(<var>j</var>) 的時候，它需要的東西保證都已經在表格裡了，連遞迴都不需要，兩層迴圈就搞定。這種寫法叫做<strong>由下而上（bottom-up）</strong>。</p>
+<p>下面的圖解就是這個過程。第一列是價格表，第二列是一格一格填出來的 <var>r</var>[<var>j</var>]，第三列 <var>s</var>[<var>j</var>] 記錄「達到最好收益時，第一刀切多長」。每一步，黃色的兩格就是這次用到的「第一段的價錢」和「剩下部分的最佳答案」。你也可以自己改價格表，看看答案怎麼變。</p>
+
+<figure class="viz" data-viz="ch14-rod-cutting">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="由下而上切鋼條的 Python 程式碼">
+<li>def cut_rod(prices, n):</li>
+<li>    r = [0] * (n + 1)              # r[j]：長度 j 最多賣多少</li>
+<li>    s = [0] * (n + 1)              # s[j]：最好的第一刀切多長</li>
+<li>    for j in range(1, n + 1):      # 由短到長</li>
+<li>        best = -1</li>
+<li>        for i in range(1, j + 1):  # 第一刀切下長度 i</li>
+<li>            if prices[i] + r[j - i] &gt; best:</li>
+<li>                best = prices[i] + r[j - i]</li>
+<li>                s[j] = i</li>
+<li>        r[j] = best</li>
+<li>    pieces, k = [], n              # 沿著「第一刀」往回走</li>
+<li>    while k &gt; 0:</li>
+<li>        pieces.append(s[k])</li>
+<li>        k -= s[k]</li>
+<li>    return r[n], pieces</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>用我們的價格表跑完，得到的結果是：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>長度 <var>j</var></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+  <tbody>
+    <tr><td>最佳收益 <var>r</var>[<var>j</var>]</td><td>0</td><td>2</td><td>5</td><td>9</td><td>11</td><td>14</td><td>18</td><td>20</td><td>23</td></tr>
+    <tr><td>第一刀 <var>s</var>[<var>j</var>]</td><td>—</td><td>1</td><td>2</td><td>3</td><td>1</td><td>2</td><td>3</td><td>1</td><td>2</td></tr>
+  </tbody>
+</table></div>
+
+<h3>不只要答案，也要切法</h3>
+<p>表格的第二列告訴我們「最多能賣多少」，第三列則是還原切法的線索。以長度 8 為例：<var>s</var>[8] = 2，代表第一刀切下長度 2；剩下長度 6，查 <var>s</var>[6] = 3，再切下 3；剩下長度 3，查 <var>s</var>[3] = 3，整段直接賣。所以最好的切法是 2 + 3 + 3，賣 5 + 9 + 9 = 23 元。</p>
+<p>這就是第四個步驟：填表時順手多記一個「選擇」，最後沿著選擇走回去。注意我們只記了「第一刀」，而不是整個切法，因為剩下的部分自己的第一刀也記在表格裡，一路查下去就能接起來。這個小技巧在幾乎所有動態規劃的問題裡都用得到。</p>
+
+<h3>子問題圖</h3>
+<p>如果把每個子問題畫成一個點，「<var>r</var>(<var>a</var>) 需要用到 <var>r</var>(<var>b</var>)」就畫一條從 <var>a</var> 指向 <var>b</var> 的箭頭，就得到這個問題的<strong>子問題圖（subproblem graph）</strong>。下面是長度 4 的子問題圖：</p>
+<figure class="diagram">
+  <svg viewBox="0 8 520 142" role="img" aria-label="長度 4 的切鋼條子問題圖：r(4)、r(3)、r(2)、r(1)、r(0) 五個點，每個點都有箭頭指向每一個比它小的點">
+    <g fill="none" stroke="var(--muted)" stroke-width="1.6">
+      <path d="M80,118 L138,118"/><path d="M66,99 Q160,20 254,97"/><path d="M66,99 Q210,-14 354,97"/><path d="M66,99 Q260,-48 454,97"/>
+      <path d="M180,118 L238,118"/><path d="M166,99 Q260,20 354,97"/><path d="M166,99 Q310,-14 454,97"/>
+      <path d="M280,118 L338,118"/><path d="M266,99 Q360,20 454,97"/>
+      <path d="M380,118 L438,118"/>
+    </g>
+    <g fill="var(--muted)">
+      <polygon points="138.0,118.0 130.0,122.4 130.0,113.6"/><polygon points="254.0,97.0 245.0,95.3 250.6,88.5"/><polygon points="354.0,97.0 345.0,95.6 350.4,88.6"/><polygon points="454.0,97.0 445.0,95.7 450.2,88.7"/>
+      <polygon points="238.0,118.0 230.0,122.4 230.0,113.6"/><polygon points="354.0,97.0 345.0,95.3 350.6,88.5"/><polygon points="454.0,97.0 445.0,95.6 450.4,88.6"/>
+      <polygon points="338.0,118.0 330.0,122.4 330.0,113.6"/><polygon points="454.0,97.0 445.0,95.3 450.6,88.5"/>
+      <polygon points="438.0,118.0 430.0,122.4 430.0,113.6"/>
+    </g>
+    <g stroke="var(--ink)" stroke-width="1.8" fill="var(--surface)">
+      <circle cx="60" cy="118" r="20"/><circle cx="160" cy="118" r="20"/><circle cx="260" cy="118" r="20"/><circle cx="360" cy="118" r="20"/><circle cx="460" cy="118" r="20"/>
+    </g>
+    <g fill="var(--ink)" font-size="13" text-anchor="middle" dominant-baseline="central">
+      <text x="60" y="118">r(4)</text><text x="160" y="118">r(3)</text><text x="260" y="118">r(2)</text><text x="360" y="118">r(1)</text><text x="460" y="118">r(0)</text>
+    </g>
+  </svg>
+  <figcaption>每個點是一個子問題，箭頭代表「算這個需要先知道那個」。由下而上的寫法，就是從最右邊的 r(0) 開始，一路往左把每個點算出來。</figcaption>
+</figure>
+<p>子問題圖有兩個很實用的用途。第一，由下而上的計算順序，就是「箭頭指到的點要先算」，也就是這張圖反過來的一種拓撲排序（等你讀到<a href="{{link:ch20}}">基本圖論演算法</a>時會再遇到這個詞）。第二，它可以估計執行時間：每個點要算一次，每條箭頭要看一次，所以總時間大約和「點的數量加上箭頭的數量」成正比。切鋼條有 <var>n</var> + 1 個點、大約 <var>n</var><sup>2</sup> / 2 條箭頭，所以是 Θ(<var>n</var><sup>2</sup>)。</p>
+
+<h3>兩種寫法怎麼選</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>由上而下（備忘錄）</th><th>由下而上（填表）</th></tr></thead>
+  <tbody>
+    <tr><td>寫法</td><td>遞迴函式＋一個記錄答案的陣列或字典</td><td>迴圈，依照順序把表格填滿</td></tr>
+    <tr><td>算哪些子問題</td><td>只算真正需要的</td><td>表格裡的全部都算</td></tr>
+    <tr><td>計算順序</td><td>不用自己想，遞迴會自動處理</td><td>要自己安排，保證需要的格子已經算好</td></tr>
+    <tr><td>額外負擔</td><td>遞迴呼叫的成本；太深可能超過遞迴上限</td><td>幾乎沒有，常數通常比較小</td></tr>
+    <tr><td>節省空間</td><td>比較難</td><td>常常可以只保留表格的最後幾列</td></tr>
+  </tbody>
+</table></div>
+<p>兩種寫法的時間複雜度通常一樣。寫題目時，如果狀態很複雜、不容易想出填表順序，可以先寫由上而下的版本；如果追求速度、或是遞迴太深（Python 預設大約只允許一千層），就改寫成由下而上。</p>
+
+<h2>矩陣鏈乘法</h2>
+<p>第二個例子聽起來比較數學，不過我們會慢慢來。如果你不太記得矩陣乘法也沒關係，只需要知道一件事：一個 <var>p</var> × <var>q</var> 的矩陣乘上一個 <var>q</var> × <var>r</var> 的矩陣，會得到一個 <var>p</var> × <var>r</var> 的矩陣，而且需要做 <var>p</var> · <var>q</var> · <var>r</var> 次數字的乘法。</p>
+<p>矩陣乘法滿足結合律，所以 A × B × C 可以先算 (A × B) 再乘 C，也可以先算 (B × C) 再讓 A 去乘，結果一模一樣。但是花的力氣可能差很多。假設 A 是 2 × 20、B 是 20 × 3、C 是 3 × 15：</p>
+<ul>
+  <li>(A × B) × C：先做 2 · 20 · 3 = 120 次得到 2 × 3 的矩陣，再做 2 · 3 · 15 = 90 次，總共 <strong>210</strong> 次。</li>
+  <li>A × (B × C)：先做 20 · 3 · 15 = 900 次得到 20 × 15 的矩陣，再做 2 · 20 · 15 = 600 次，總共 <strong>1500</strong> 次。</li>
+</ul>
+<p>只是括號加的位置不同，工作量就差了七倍多。<strong>矩陣鏈乘法問題</strong>就是：給你一串矩陣的大小，找出一種加括號的方法，讓總乘法次數最少。注意我們不是要真的把矩陣乘起來，只是要決定「乘的順序」。</p>
+<p>可能的加括號方式成長得很快：4 個矩陣有 5 種、6 個有 42 種、10 個有 4862 種，大致上是指數成長。所以我們又需要動態規劃了。</p>
+
+<h3>找出子問題</h3>
+<p>把矩陣編號為 A<sub>1</sub>、A<sub>2</sub>、…、A<sub><var>n</var></sub>，第 <var>i</var> 個矩陣的大小是 <var>d</var><sub><var>i</var>−1</sub> × <var>d</var><sub><var>i</var></sub>（相鄰矩陣的大小要能接得起來）。想一想最後一次乘法：不管括號怎麼加，最後一定是把「A<sub><var>i</var></sub> 到 A<sub><var>k</var></sub> 的乘積」和「A<sub><var>k</var>+1</sub> 到 A<sub><var>j</var></sub> 的乘積」乘起來，只是我們不知道分界點 <var>k</var> 在哪裡。</p>
+<p>所以子問題是「把 A<sub><var>i</var></sub> 到 A<sub><var>j</var></sub> 這一段連續的矩陣乘起來，最少要幾次」，記作 <var>m</var>[<var>i</var>][<var>j</var>]。只有一個矩陣時不用乘，<var>m</var>[<var>i</var>][<var>i</var>] = 0；否則試遍每一個分界點：</p>
+<div class="formula"><var>m</var>[<var>i</var>][<var>j</var>] = min<sub><var>i</var> ≤ <var>k</var> &lt; <var>j</var></sub> ( <var>m</var>[<var>i</var>][<var>k</var>] + <var>m</var>[<var>k</var>+1][<var>j</var>] + <var>d</var><sub><var>i</var>−1</sub> · <var>d</var><sub><var>k</var></sub> · <var>d</var><sub><var>j</var></sub> )</div>
+<p>三項分別是：左半段自己的最少次數、右半段自己的最少次數、以及最後把兩個結果乘起來的次數（左邊的結果是 <var>d</var><sub><var>i</var>−1</sub> × <var>d</var><sub><var>k</var></sub>，右邊是 <var>d</var><sub><var>k</var></sub> × <var>d</var><sub><var>j</var></sub>）。</p>
+
+<h3>填表的順序：由短到長</h3>
+<p>這次的表格是二維的，填的順序要稍微想一下。<var>m</var>[<var>i</var>][<var>j</var>] 需要的都是比較短的段落，所以我們依照「段落的長度」來填：先填長度 1（全是 0），再填長度 2、長度 3……最後才填整串。以四個矩陣為例，大小依序是 5 × 4、4 × 6、6 × 2、2 × 7（也就是 <var>d</var> = 5, 4, 6, 2, 7）：</p>
+<ul>
+  <li>長度 2：<var>m</var>[1][2] = 5 · 4 · 6 = 120、<var>m</var>[2][3] = 4 · 6 · 2 = 48、<var>m</var>[3][4] = 6 · 2 · 7 = 84。</li>
+  <li>長度 3：<var>m</var>[1][3] 可以在 A<sub>1</sub> 後面分開（0 + 48 + 5 · 4 · 2 = 88），或在 A<sub>2</sub> 後面分開（120 + 0 + 5 · 6 · 2 = 180），取 88。同理 <var>m</var>[2][4] = min(0 + 84 + 4 · 6 · 7, 48 + 0 + 4 · 2 · 7) = min(252, 104) = 104。</li>
+  <li>長度 4：<var>m</var>[1][4] 有三個分界點可以選：0 + 104 + 140 = 244、120 + 84 + 210 = 414、88 + 0 + 70 = 158，取 <strong>158</strong>，分界點在 A<sub>3</sub> 之後。</li>
+</ul>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>m</var>[<var>i</var>][<var>j</var>]</th><th><var>j</var> = 1</th><th><var>j</var> = 2</th><th><var>j</var> = 3</th><th><var>j</var> = 4</th></tr></thead>
+  <tbody>
+    <tr><td><var>i</var> = 1</td><td>0</td><td>120</td><td>88</td><td>158</td></tr>
+    <tr><td><var>i</var> = 2</td><td></td><td>0</td><td>48</td><td>104</td></tr>
+    <tr><td><var>i</var> = 3</td><td></td><td></td><td>0</td><td>84</td></tr>
+    <tr><td><var>i</var> = 4</td><td></td><td></td><td></td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p>還原的方法和切鋼條一樣：記下每一格最好的分界點。整串在 A<sub>3</sub> 後面分開，左半段 A<sub>1</sub>A<sub>2</sub>A<sub>3</sub> 又在 A<sub>1</sub> 後面分開，所以最好的順序是 ((A<sub>1</sub>(A<sub>2</sub>A<sub>3</sub>))A<sub>4</sub>)，只要 158 次乘法；最差的 ((A<sub>1</sub>A<sub>2</sub>)(A<sub>3</sub>A<sub>4</sub>)) 要 414 次。</p>
+<p>表格大約有 <var>n</var><sup>2</sup> / 2 格，每一格要試最多 <var>n</var> 個分界點，所以時間是 Θ(<var>n</var><sup>3</sup>)，空間是 Θ(<var>n</var><sup>2</sup>)。和試遍所有括號的指數時間相比，已經是天壤之別了。這種「在一段區間上選一個分界點」的寫法，在解題時叫做<strong>區間動態規劃</strong>，之後的最佳二元搜尋樹也是同一個樣子。</p>
+
+<h2>最長共同子序列</h2>
+<p>從一個字串裡「挑出一些字，但不改變它們的先後順序」，得到的新字串叫做<strong>子序列（subsequence）</strong>。例如 ONE 是 STONE 的子序列（挑第 3、4、5 個字），SNE 也是；但 ENO 不是，因為順序變了。注意子序列不需要連續，這是它和「子字串」最大的不同。</p>
+<p><strong>最長共同子序列（longest common subsequence，簡稱 LCS）</strong>問的是：兩個字串 <var>x</var> 和 <var>y</var>，同時是兩者子序列的字串裡，最長的是哪一個？例如 STONE 和 LONGEST 的 LCS 是 ONE，長度 3。這個問題非常實用：比較兩份文件哪裡不同的工具（例如 <code>diff</code>、版本控制系統）、比較兩段 DNA 有多相似，背後都是類似的想法。</p>
+<p>暴力法是列出 <var>x</var> 的每一個子序列，再檢查它是不是 <var>y</var> 的子序列。長度 <var>m</var> 的字串有 2<sup><var>m</var></sup> 個子序列，長度 50 就有一千兆個，完全不可行。</p>
+
+<h3>看最後一個字</h3>
+<p>這裡的關鍵觀察有點抽象，我們慢慢來。把 <var>x</var> 的前 <var>i</var> 個字叫做 <var>x</var> 的「前綴」<var>x</var><sub><var>i</var></sub>，用 <var>c</var>[<var>i</var>][<var>j</var>] 表示 <var>x</var><sub><var>i</var></sub> 和 <var>y</var><sub><var>j</var></sub> 的 LCS 長度。現在只看這兩個前綴的「最後一個字」：</p>
+<ul>
+  <li><strong>如果兩個最後的字一樣</strong>（例如都是 E）：那就把它們配成一對，放在共同子序列的最後面。前面的部分，就是兩邊都拿掉這個字之後的 LCS。所以 <var>c</var>[<var>i</var>][<var>j</var>] = <var>c</var>[<var>i</var> − 1][<var>j</var> − 1] + 1。</li>
+  <li><strong>如果兩個最後的字不一樣</strong>：它們不可能同時出現在共同子序列的最後一個位置，所以至少有一個用不到。要嘛丟掉 <var>x</var> 的最後一個字（答案是 <var>c</var>[<var>i</var> − 1][<var>j</var>]），要嘛丟掉 <var>y</var> 的最後一個字（答案是 <var>c</var>[<var>i</var>][<var>j</var> − 1]），取比較大的那一個。</li>
+  <li><strong>如果其中一邊是空的</strong>：沒有任何共同的字，<var>c</var>[<var>i</var>][0] = <var>c</var>[0][<var>j</var>] = 0。</li>
+</ul>
+<aside class="callout think"><p class="callout-title">想一想</p><p>最後的字一樣時，「直接配成一對」會不會吃虧？不會。假設某個最長的共同子序列沒有用到這一對，那它的最後一個字一定在兩邊更前面的位置；把它的最後一個字換成這一對，長度不變，仍然是共同子序列。所以總有一個最好的答案是用了這一對的，我們放心地配對就好。這種「把最佳解換一下，證明某個選擇不吃虧」的論證，下一章的貪婪演算法會大量使用。</p></aside>
+
+<h3>互動圖解：填表與還原</h3>
+<p>左邊是 <var>x</var>、上面是 <var>y</var>，∅ 代表一個字都還沒拿。每一格的數字前面有一個小箭頭，記錄這格的答案是從哪裡來的：↖ 代表兩個字配成一對，↑ 代表丟掉了 <var>x</var> 的字，← 代表丟掉了 <var>y</var> 的字。填完之後，從右下角沿著箭頭走回左上角，遇到 ↖ 就收下那個字，最後倒過來就是答案。你可以在輸入框打自己的兩個字串，中文也可以。</p>
+
+<figure class="viz" data-viz="ch14-lcs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="最長共同子序列的 Python 程式碼">
+<li>def lcs(x, y):</li>
+<li>    m, n = len(x), len(y)</li>
+<li>    c = [[0] * (n + 1) for _ in range(m + 1)]  # 邊界都是 0</li>
+<li>    for i in range(1, m + 1):</li>
+<li>        for j in range(1, n + 1):</li>
+<li>            if x[i - 1] == y[j - 1]:</li>
+<li>                c[i][j] = c[i - 1][j - 1] + 1  # ↖ 配成一對</li>
+<li>            else:                              # ↑ 或 ←</li>
+<li>                c[i][j] = max(c[i - 1][j], c[i][j - 1])</li>
+<li>    picked, i, j = [], m, n</li>
+<li>    while i &gt; 0 and j &gt; 0:          # 從右下角走回去</li>
+<li>        if x[i - 1] == y[j - 1]:    # ↖：收下這個字</li>
+<li>            picked.append(x[i - 1])</li>
+<li>            i, j = i - 1, j - 1</li>
+<li>        elif c[i - 1][j] &gt;= c[i][j - 1]:  # ↑</li>
+<li>            i -= 1</li>
+<li>        else:                       # ←</li>
+<li>            j -= 1</li>
+<li>    return "".join(reversed(picked))</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>程式碼裡寫 <code>x[i - 1]</code>，是因為陣列從 0 開始編號，而表格的第 <var>i</var> 列代表「前 <var>i</var> 個字」，它的最後一個字正好是 <code>x[i - 1]</code>。這個「差一」很容易寫錯，寫程式時可以多留意一下。</p>
+<p>表格有 (<var>m</var> + 1) × (<var>n</var> + 1) 格，每格只花常數時間，所以填表是 Θ(<var>mn</var>)；還原時每一步都往上或往左至少走一格，最多 <var>m</var> + <var>n</var> 步。如果只需要長度、不需要還原，可以只保留兩列，空間從 Θ(<var>mn</var>) 降到 Θ(min(<var>m</var>, <var>n</var>))，比較兩個很長的字串時這一點很重要。</p>
+<p>還有一件值得知道的事：LCS 常常不只一個。例如 GARDEN 和 DANGER 的 LCS 長度是 2，可是 AE、AN、AR、DE、DN、GE、GR 都是答案。還原時遇到「上面和左邊一樣大」的格子，往哪邊走都可以，不同的走法會找到不同的答案，它們都是對的。</p>
+
+<h2>最佳二元搜尋樹</h2>
+<p>這一節輕鬆地看一下就好，它的寫法和矩陣鏈乘法幾乎一模一樣。假設你要把一些排好序的關鍵字放進<a href="{{link:ch12}}">二元搜尋樹</a>，而且你事先知道每個關鍵字會被查詢的次數。查詢一個關鍵字的成本，是它在樹裡的深度（從樹根算起要比較幾次）。怎麼排，才能讓總查詢成本最小？</p>
+<p>直覺的想法是「最常被查的放在樹根」，可惜這個想法不一定對。假設有三個關鍵字 A &lt; B &lt; C，被查詢的次數分別是 40、25、35：</p>
+<ul>
+  <li>把最常被查的 A 放在樹根，B、C 只能放在右邊，最好的情況是 C 在第二層、B 在第三層，成本是 40 · 1 + 35 · 2 + 25 · 3 = 185。</li>
+  <li>把查詢次數最少的 B 放在樹根，A、C 分別當左右孩子，成本是 25 · 1 + 40 · 2 + 35 · 2 = 175，反而比較好。</li>
+</ul>
+<p>原因是樹的形狀也很重要：B 在中間，放在樹根可以讓兩邊都只有一層。這種「一個局部看起來最好的選擇，卻不是整體最好」的情況，正是需要動態規劃的訊號。</p>
+<p>子問題是「關鍵字 <var>i</var> 到 <var>j</var> 這一段，組成一棵最好的搜尋樹，成本是多少」，記作 <var>e</var>[<var>i</var>][<var>j</var>]。試遍每一個關鍵字 <var>r</var> 當樹根：左子樹是 <var>i</var> 到 <var>r</var> − 1 的最佳樹、右子樹是 <var>r</var> + 1 到 <var>j</var> 的最佳樹。把整棵子樹掛到 <var>r</var> 底下，裡面每個關鍵字都會深一層，所以要再加上這一段所有關鍵字的查詢次數總和 <var>w</var>(<var>i</var>, <var>j</var>)：</p>
+<div class="formula"><var>e</var>[<var>i</var>][<var>j</var>] = min<sub><var>i</var> ≤ <var>r</var> ≤ <var>j</var></sub> ( <var>e</var>[<var>i</var>][<var>r</var> − 1] + <var>e</var>[<var>r</var> + 1][<var>j</var>] ) + <var>w</var>(<var>i</var>, <var>j</var>)</div>
+<p>空的段落成本是 0。一樣依照段落長度由短到長填表，時間是 Θ(<var>n</var><sup>3</sup>)。完整的版本還會把「查詢不存在的關鍵字」的次數也算進來，想法完全相同，只是多了幾項。有興趣的話也可以知道，這個問題有一個巧妙的加速方法，可以把時間降到 Θ(<var>n</var><sup>2</sup>)，不過那是進階的內容了。</p>
+
+<h2>什麼時候可以用動態規劃</h2>
+<p>看了這麼多例子，我們來整理一下：一個問題需要具備哪些條件，才適合用動態規劃？主要有兩個。</p>
+
+<h3>第一個條件：最佳子結構</h3>
+<p><strong>最佳子結構（optimal substructure）</strong>的意思是：一個最佳解裡面包含的子問題的解，本身也是那個子問題的最佳解。切鋼條裡，最好的切法切掉第一段之後，剩下的部分也是那段長度最好的切法；矩陣鏈裡，最好的括號在最後一次乘法兩邊的部分，也各自是最好的括號。</p>
+<p>證明的方法幾乎都是同一招，有時候被叫做「剪下貼上」：假設最佳解裡的某個子問題的解不是最好的，那我們把它剪掉，換上那個子問題更好的解，整體就會變得更好，和「原本是最佳解」矛盾。所以子問題的解一定也是最好的。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>不是每個問題都有最佳子結構。在一張圖上找「最短的路徑」有：從 a 到 c 的最短路徑如果經過 b，那 a 到 b 的那一段也一定是最短的。可是找「最長的簡單路徑」（不能重複經過同一點）就沒有：a 到 c 的最長簡單路徑經過 b，a 到 b 那一段卻不一定是 a 到 b 的最長簡單路徑。問題出在兩段子路徑會互相影響：左半段用掉的點，右半段就不能再用。子問題之間必須<strong>互相獨立</strong>，「剪下貼上」才不會出事。</p></aside>
+
+<h3>第二個條件：重疊的子問題</h3>
+<p><strong>重疊的子問題（overlapping subproblems）</strong>指的是：遞迴的過程中，同一個子問題會一再出現。這正是第一個圖解裡被重複計算的那些節點。如果子問題從來不重複，記下答案也沒有用，這時候用的就是<a href="{{link:ch04}}">分治法</a>：例如<a href="{{link:ch02-merge-sort}}">合併排序</a>把陣列切成兩半，兩半是完全不同的資料，從來不會重疊，所以不需要備忘錄。</p>
+<p>換句話說，分治法和動態規劃都是「拆成小問題再組合」，差別在於小問題會不會重複。會重複，就把答案記下來，這就是動態規劃。</p>
+
+<h3>設計時的小提醒</h3>
+<ul>
+  <li><strong>先寫出遞迴關係，再想怎麼算。</strong>遞迴關係對了，剩下的都是技術問題。卡住的時候，回頭問自己：「最後一步有哪些選擇？」</li>
+  <li><strong>子問題的數量決定表格大小，每個子問題的選擇數量決定每一格的工作量。</strong>兩者相乘，大約就是時間複雜度。</li>
+  <li><strong>先用小例子手算一次表格。</strong>很多錯誤（例如邊界、差一）在手算三四格的時候就會現形。</li>
+</ul>
+
+<h2>解題常見的題型</h2>
+<p>動態規劃是程式檢定與面試最常出現的主題之一。下面整理四種最經典的題型，每一種都只是本章想法的小變化。筆記本裡有其中幾題的練習，頁面最下方也有完整的題解。</p>
+
+<h3>0/1 背包</h3>
+<p>有一個最多能裝重量 <var>W</var> 的背包，和 <var>n</var> 件物品，每件有重量和價值，每件最多拿一次，最多能裝多少價值？狀態是「只考慮前 <var>i</var> 件物品、容量為 <var>w</var>」，最後一件物品只有拿或不拿兩種選擇：</p>
+<div class="formula">best[<var>i</var>][<var>w</var>] = max( best[<var>i</var> − 1][<var>w</var>],　best[<var>i</var> − 1][<var>w</var> − 重量<sub><var>i</var></sub>] + 價值<sub><var>i</var></sub> )</div>
+<p>時間是 Θ(<var>nW</var>)。實作時常常只用一維陣列，這時容量要<strong>由大到小</strong>更新，才不會讓同一件物品被拿兩次。下一章會看到，如果物品可以切開來拿一部分，貪婪法就夠了；但每件只能整件拿的時候，一定要用動態規劃。</p>
+
+<h3>找零錢</h3>
+<p>給你幾種面額的硬幣，湊出某個金額最少要幾枚？狀態是金額 <var>a</var>，最後一枚硬幣有幾種面額可選：need[<var>a</var>] = min(need[<var>a</var> − <var>c</var>] + 1)。另一種常見的問法是「有幾種湊法」，這時要特別小心：如果只想算「組合」（不管順序），外層迴圈要跑面額、內層跑金額，否則 1 + 5 和 5 + 1 會被算成兩種。</p>
+
+<h3>最長遞增子序列</h3>
+<p>在一串數字裡挑出一些（不改變順序），讓它們嚴格遞增，最長可以挑幾個？狀態是「以第 <var>i</var> 個數字結尾」，答案是 1 加上前面所有比它小的數字裡最好的那一個，這樣是 Θ(<var>n</var><sup>2</sup>)。進一步改成記錄「每種長度的結尾最小可以是多少」，再搭配<a href="{{link:ch02-binary-search}}">二分搜尋</a>，可以加速到 Θ(<var>n</var> log <var>n</var>)。</p>
+
+<h3>編輯距離</h3>
+<p>把一個字串變成另一個，每一步可以插入、刪除或替換一個字，最少要幾步？它和 LCS 長得非常像：看兩個前綴的最後一個字，一樣就不用花力氣，不一樣就從刪除、插入、替換三種選擇裡挑最便宜的再加 1。拼字檢查建議你「是不是要找……」，背後就常用到它。</p>
+
+<h2>複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>子問題（狀態）</th><th>每格的選擇</th><th>時間</th><th>空間</th></tr></thead>
+  <tbody>
+    <tr><td>切鋼條</td><td><var>n</var> + 1 個長度</td><td>第一刀切多長（≤ <var>n</var> 種）</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var>)</td></tr>
+    <tr><td>矩陣鏈乘法</td><td>約 <var>n</var><sup>2</sup> / 2 個區間</td><td>分界點（≤ <var>n</var> 種）</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>最長共同子序列</td><td>(<var>m</var> + 1)(<var>n</var> + 1) 對前綴</td><td>配對或丟掉一個（常數種）</td><td>Θ(<var>mn</var>)</td><td>Θ(<var>mn</var>)，只要長度時 Θ(min(<var>m</var>, <var>n</var>))</td></tr>
+    <tr><td>最佳二元搜尋樹</td><td>約 <var>n</var><sup>2</sup> / 2 個區間</td><td>誰當樹根（≤ <var>n</var> 種）</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>0/1 背包</td><td><var>n</var> × <var>W</var></td><td>拿或不拿（2 種）</td><td>Θ(<var>nW</var>)</td><td>Θ(<var>W</var>)（一維寫法）</td></tr>
+    <tr><td>最少硬幣數</td><td>金額 0 到 <var>A</var></td><td>最後一枚的面額（<var>k</var> 種）</td><td>Θ(<var>kA</var>)</td><td>Θ(<var>A</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>表格裡的背包和找零，時間和「數值的大小」<var>W</var>、<var>A</var> 有關，而不只是和輸入的個數有關。當 <var>W</var> 非常大（例如十億）時，這種表格就填不完了，這是一個值得記住的限制。</p>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>長度 1、2、3、4 的鋼條分別可以賣 2、6、7、10 元。請用由下而上的方法算出 r[1] 到 r[4]，並說出長度 4 最好的切法。</summary>
+  <p>從短的開始算。<var>r</var>[1] 只能整條賣，是 2。<var>r</var>[2] = max(<var>p</var>[1] + <var>r</var>[1], <var>p</var>[2] + <var>r</var>[0]) = max(2 + 2, 6 + 0) = 6。<var>r</var>[3] = max(2 + <var>r</var>[2], 6 + <var>r</var>[1], 7 + <var>r</var>[0]) = max(8, 8, 7) = 8。</p>
+  <p><var>r</var>[4] = max(2 + <var>r</var>[3], 6 + <var>r</var>[2], 7 + <var>r</var>[1], 10 + <var>r</var>[0]) = max(10, 12, 9, 10) = 12，達到最大值的是「第一刀切下 2」，剩下的長度 2 最好也是整段賣，所以最好的切法是 2 + 2，賣 12 元。整條直接賣只有 10 元，切開反而比較賺。</p>
+</details>
+<details class="exercise">
+  <summary>爬樓梯時，一步可以走 1 階、2 階或 3 階。走上 6 階樓梯，一共有幾種走法？請寫出遞迴關係再算。</summary>
+  <p>最後一步可能是 1 階、2 階或 3 階，所以 <var>T</var>(<var>n</var>) = <var>T</var>(<var>n</var> − 1) + <var>T</var>(<var>n</var> − 2) + <var>T</var>(<var>n</var> − 3)。起點是 <var>T</var>(0) = 1（站在原地也算一種「已經到了」的方式），<var>T</var>(1) = 1，<var>T</var>(2) = 2。</p>
+  <p>接著依序算：<var>T</var>(3) = 2 + 1 + 1 = 4、<var>T</var>(4) = 4 + 2 + 1 = 7、<var>T</var>(5) = 7 + 4 + 2 = 13、<var>T</var>(6) = 13 + 7 + 4 = 24。所以一共有 24 種走法。只要記住最近三個數字，空間就只需要常數。</p>
+</details>
+<details class="exercise">
+  <summary>SUNDAY 和 MONDAY 的最長共同子序列是什麼？長度多少？</summary>
+  <p>從最後一個字看起：兩邊都是 Y，配成一對；再往前都是 A、都是 D、都是 N，也都能配成一對。再往前，SU 和 MO 沒有任何共同的字。所以 LCS 是 NDAY，長度 4。</p>
+  <p>如果把表格填出來，你會看到右下角那一條斜線上，連續四格都是 ↖，數字從 1 一路加到 4；而左上角 S、U 那兩列全部都是 0。</p>
+</details>
+<details class="exercise">
+  <summary>三個矩陣的大小依序是 10 × 2、2 × 8、8 × 5。哪一種加括號的方式比較好？各需要幾次乘法？</summary>
+  <p>(A<sub>1</sub>A<sub>2</sub>)A<sub>3</sub>：先做 10 · 2 · 8 = 160 次得到 10 × 8，再做 10 · 8 · 5 = 400 次，共 560 次。</p>
+  <p>A<sub>1</sub>(A<sub>2</sub>A<sub>3</sub>)：先做 2 · 8 · 5 = 80 次得到 2 × 5，再做 10 · 2 · 5 = 100 次，共 180 次。所以先算 A<sub>2</sub>A<sub>3</sub> 比較好，只要三分之一左右的工作量。直覺上，先把「中間很大的 8」消化掉，後面的矩陣就都小了。</p>
+</details>
+<details class="exercise">
+  <summary>背包最多能裝重量 6，有三件物品：（重 2，價值 5）、（重 3，價值 7）、（重 4，價值 9），每件最多拿一次。最多能裝多少價值？如果每次都先拿「價值除以重量」最高的物品，會得到多少？</summary>
+  <p>可以裝得下的組合有：只拿一件（5、7 或 9）、第一件加第二件（重 5，價值 12）、第一件加第三件（重 6，價值 14）。第二件加第三件重 7，裝不下。所以最多是 14。</p>
+  <p>「價值重量比」依序是 2.5、2.33、2.25，貪婪法會先拿第一件、再拿第二件，總重 5、價值 12，剩下的容量 1 放不下第三件，最後只有 12。這說明了 0/1 背包不能用簡單的貪婪法，需要動態規劃試遍「拿或不拿」的組合。</p>
+</details>
+<details class="exercise">
+  <summary>用備忘錄計算費氏數列 F(n)（n ≥ 1）時，為什麼總共只會呼叫 2n − 1 次？</summary>
+  <p>每個 F(<var>k</var>)（<var>k</var> 從 0 到 <var>n</var>）第一次被呼叫時才會真的展開。展開 F(<var>k</var>)（<var>k</var> ≥ 2）會發出兩次呼叫：F(<var>k</var> − 1) 和 F(<var>k</var> − 2)。</p>
+  <p>從 F(<var>n</var>) 出發，F(<var>n</var> − 1) 會先被呼叫並完整算完，所以輪到 F(<var>n</var> − 2) 時它已經在備忘錄裡，只是一次查表。換句話說，會被展開的是 F(<var>n</var>)、F(<var>n</var> − 1)、…、F(2) 這 <var>n</var> − 1 個，每個發出 2 次呼叫，一共 2(<var>n</var> − 1) 次，再加上最一開始呼叫 F(<var>n</var>) 的那 1 次，總共 2<var>n</var> − 1 次。互動圖解裡 F(5) 用備忘錄呼叫了 9 次，正好是 2 · 5 − 1。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>動態規劃很強大，但它要把所有可能的選擇都試過一遍。有些問題比較幸運：每一步都有一個「看起來最好」的選擇，而且可以證明選它一定不會吃虧，這時候就不需要填整張表了。下一章的<a href="{{link:ch15}}">貪婪演算法</a>就是在講這種情況，以及怎麼分辨一個貪婪的想法到底可不可靠。</p>
+<p>之後在圖論的章節，你也會一再遇到動態規劃的身影：<a href="{{link:ch22}}">單源最短路徑</a>裡的 Bellman-Ford 演算法、<a href="{{link:ch23}}">全點對最短路徑</a>裡的 Floyd-Warshall 演算法，本質上都是在一張表格上，一格一格填出最短的距離。</p>

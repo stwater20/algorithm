@@ -1,0 +1,212 @@
+<!--
+{
+  "id": "appC",
+  "kind": "chapter",
+  "chapter": "appC",
+  "slug": "math/counting-and-probability/",
+  "title": "計數與機率視覺化教學：排列組合、巴斯卡三角形、貝氏定理與二項分布",
+  "h1": "計數與機率（Counting and Probability）",
+  "nav": "計數與機率",
+  "desc": "用互動圖解複習演算法分析會用到的計數與機率：加法與乘法原理、排列與組合、巴斯卡三角形與二項式定理、條件機率與貝氏定理、期望值與變異數、幾何分布與二項分布，以及馬可夫與柴比雪夫不等式。",
+  "card": "數清楚有幾種可能，再算出每一種有多常發生。",
+  "notebooks": ["appC-counting-and-probability"]
+}
+-->
+<p class="lede">分析演算法時，常常要回答兩種問題：「一共有幾種可能？」和「某件事有多常發生？」前者是計數，後者是機率。這篇附錄從手搖飲料店的菜單開始，一路整理到期望值、變異數和尾巴的上界；每一個公式都會先講直覺，再給精確的說法，最後用一個算得出來的例子收尾。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>巷口的手搖飲料店有 5 種茶底、5 種甜度（全糖、少糖、半糖、微糖、無糖）、4 種冰塊（正常、少冰、微冰、去冰）。另外還有 6 種配料，每杯最多加 2 種。店門口的看板寫著「超過兩千種組合任你選」，這是真的嗎？</p>
+<p>茶底、甜度、冰塊是三個接連的決定，每個決定的選項數互不影響，所以有 5 × 5 × 4 = 100 種基本口味。配料的部分，不加有 1 種、加 1 種有 6 種、加 2 種有 15 種（下面會說怎麼算），一共 22 種。兩者再相乘，100 × 22 = 2200 種，看板沒有說謊。</p>
+<p>演算法裡的計數也是同一回事，只是要數的東西換成了資料：<var>n</var> 個數字有 <var>n</var>! 種排列順序，所以只靠比較來排序，至少要比較 lg <var>n</var>! 次；<var>n</var> 個東西有 2<sup><var>n</var></sup> 個子集合，所以暴力列舉所有子集合的演算法要花指數時間；<var>n</var> 個點兩兩配對有 <var>n</var>(<var>n</var> − 1)/2 對，所以「比較所有點對」的演算法是 Θ(<var>n</var><sup>2</sup>)。</p>
+
+<h2>加法原理與乘法原理</h2>
+<p><strong>加法原理：</strong>如果一件事可以用 A 類的方法做，也可以用 B 類的方法做，而且兩類沒有重疊，那麼方法數是兩類相加。例如今天想喝茶（5 種）或果汁（3 種），只喝一杯，就有 8 種選擇。寫成集合的語言，就是兩個沒有交集的集合 A、B，滿足 |A ∪ B| = |A| + |B|。如果兩類有重疊，重疊的部分會被數兩次，要扣回來：|A ∪ B| = |A| + |B| − |A ∩ B|，這叫做<strong>排容原理</strong>。</p>
+<p><strong>乘法原理：</strong>如果一件事要分成好幾步，第一步有 <var>a</var> 種做法，不管第一步怎麼選，第二步都有 <var>b</var> 種做法，那麼一共有 <var>a</var> × <var>b</var> 種。飲料的 5 × 5 × 4 就是這樣來的。</p>
+<p>最常見的應用是「字串」：長度 <var>k</var>、每個位置從 <var>m</var> 個符號中挑一個的字串，一共有 <var>m</var><sup><var>k</var></sup> 個。4 位數的密碼鎖有 10<sup>4</sup> = 10000 種；長度 <var>n</var> 的 0/1 字串有 2<sup><var>n</var></sup> 個。後者還可以換個角度看：把 <var>n</var> 個東西排好，第 <var>i</var> 位是 1 就代表「選第 <var>i</var> 個」，每一個 0/1 字串剛好對應一個子集合，所以 <var>n</var> 個東西有 2<sup><var>n</var></sup> 個子集合。這種「找到一一對應，把難數的東西換成好數的東西」，是計數裡最好用的技巧。</p>
+
+<h2>排列：在乎順序</h2>
+<p>把 <var>n</var> 個不同的東西排成一列：第一個位置有 <var>n</var> 種選法，第二個位置剩 <var>n</var> − 1 種……最後一個位置只剩 1 種。由乘法原理，一共有 <var>n</var>! = <var>n</var> × (<var>n</var> − 1) × … × 1 種排法。</p>
+<p>如果只挑 <var>k</var> 個來排，就只乘前 <var>k</var> 個因數，得到 <var>n</var>(<var>n</var> − 1)⋯(<var>n</var> − <var>k</var> + 1) = <var>n</var>! / (<var>n</var> − <var>k</var>)!，叫做 <var>k</var> 排列。例如班上 30 位同學要選出班長、副班長、風紀股長各一位，三個職位不一樣，順序有差，所以有 30 × 29 × 28 = 24360 種結果。</p>
+
+<h2>組合：不在乎順序</h2>
+<p>如果改成從 30 位同學裡挑 3 位當值日生，三個人的工作一樣，誰先誰後都沒有差別。剛才的 24360 種結果裡，同一組 3 個人會以 3! = 6 種不同的順序各出現一次，所以要除以 6，得到 4060 種。一般來說，從 <var>n</var> 個不同的東西挑出 <var>k</var> 個、不管順序，方法數是</p>
+<div class="formula">C(<var>n</var>, <var>k</var>) = <var>n</var>! / (<var>k</var>! (<var>n</var> − <var>k</var>)!)</div>
+<p>這個數叫做<strong>二項式係數</strong>，也常寫成上下疊起來的 (<var>n</var> 選 <var>k</var>)。開頭的配料「加 2 種」就是 C(6, 2) = 15。它有一個一看就懂的對稱性：C(<var>n</var>, <var>k</var>) = C(<var>n</var>, <var>n</var> − <var>k</var>)，因為挑出 <var>k</var> 個要的，就等於挑出 <var>n</var> − <var>k</var> 個不要的。</p>
+<p>二項式係數還可以一列一列「長」出來。盯著第 <var>n</var> 個東西看：如果挑了它，剩下要從前 <var>n</var> − 1 個裡挑 <var>k</var> − 1 個；如果沒挑它，就要從前 <var>n</var> − 1 個裡挑 <var>k</var> 個。兩種情況沒有重疊，由加法原理：</p>
+<div class="formula">C(<var>n</var>, <var>k</var>) = C(<var>n</var> − 1, <var>k</var> − 1) + C(<var>n</var> − 1, <var>k</var>)</div>
+<p>把這些數排成三角形，每個數等於它左上方和正上方兩個數的和，就是<strong>巴斯卡三角形</strong>。下面的圖解一格一格把它填出來，每一步都會說明那個加法代表什麼挑法。</p>
+
+<figure class="viz" data-viz="appC-pascal">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>巴斯卡三角形的第 <var>n</var> 列，正好是 (<var>x</var> + <var>y</var>)<sup><var>n</var></sup> 展開後的係數，這叫做<strong>二項式定理</strong>：</p>
+<div class="formula">(<var>x</var> + <var>y</var>)<sup><var>n</var></sup> = Σ<sub><var>k</var>=0</sub><sup><var>n</var></sup> C(<var>n</var>, <var>k</var>) <var>x</var><sup><var>k</var></sup> <var>y</var><sup><var>n</var>−<var>k</var></sup></div>
+<p>為什麼？把 <var>n</var> 個 (<var>x</var> + <var>y</var>) 乘開，每一個括號都要貢獻一個 <var>x</var> 或一個 <var>y</var>。最後得到 <var>x</var><sup><var>k</var></sup><var>y</var><sup><var>n</var>−<var>k</var></sup> 的方法，就是從 <var>n</var> 個括號裡挑出 <var>k</var> 個來貢獻 <var>x</var>，一共有 C(<var>n</var>, <var>k</var>) 種。代 <var>x</var> = <var>y</var> = 1，得到每一列的和 Σ C(<var>n</var>, <var>k</var>) = 2<sup><var>n</var></sup>，這和「子集合有 2<sup><var>n</var></sup> 個」是同一件事，只是按照子集合的大小分類來數。</p>
+<p>Python 的 <code>math.comb</code> 和 <code>itertools</code> 可以直接驗證這些公式，筆記本裡則會請你只用巴斯卡三角形的遞推，自己寫出 <code>binomial(n, k)</code>：</p>
+<pre data-title="counting.py"><code class="language-python">import itertools
+import math
+
+people = range(30)
+officers = itertools.permutations(people, 3)   # 在乎順序
+helpers = itertools.combinations(people, 3)    # 不在乎順序
+print(sum(1 for _ in officers), math.perm(30, 3))   # 24360 24360
+print(sum(1 for _ in helpers), math.comb(30, 3))    # 4060 4060
+print(sum(math.comb(6, k) for k in range(3)))       # 配料：22
+</code></pre>
+
+<h3>可以重複的挑法</h3>
+<p>如果可以重複挑，例如從 5 種口味裡買 3 杯，同一種口味可以買好幾杯，那要怎麼數？想像 3 杯飲料是 3 顆星星，用 4 根隔板把它們分成 5 區，第 <var>i</var> 區的星星數就是第 <var>i</var> 種口味買了幾杯。每一種買法剛好對應一種「3 顆星星和 4 根隔板」的排法，也就是從 7 個位置裡挑 3 個放星星，所以是 C(7, 3) = 35 種。一般來說，從 <var>n</var> 種東西裡可以重複地挑 <var>k</var> 個，有 C(<var>n</var> + <var>k</var> − 1, <var>k</var>) 種。這個方法常被叫做「星星與隔板」。</p>
+
+<h3>估計大小</h3>
+<p>階乘和二項式係數長得非常快，分析時常常只需要它們的量級。最有名的是 <strong>Stirling 近似</strong>：</p>
+<div class="formula"><var>n</var>! ≈ √(2π<var>n</var>) (<var>n</var>/e)<sup><var>n</var></sup></div>
+<p>代 <var>n</var> = 10，近似值約 3598696，真正的 10! = 3628800，只差不到 1%，而且 <var>n</var> 越大相對誤差越小。取對數之後就得到 lg <var>n</var>! = Θ(<var>n</var> log <var>n</var>)，和<a href="{{link:appA}}">附錄 A</a> 用積分夾出來的結果一致。二項式係數則有一組好記的上下界：(<var>n</var>/<var>k</var>)<sup><var>k</var></sup> ≤ C(<var>n</var>, <var>k</var>) ≤ (e<var>n</var>/<var>k</var>)<sup><var>k</var></sup>。</p>
+
+<h2>機率的基本規則</h2>
+<p>談機率之前，要先說清楚「所有可能的結果」是什麼，這個集合叫做<strong>樣本空間</strong> S，其中的每一個元素叫做基本結果；S 的子集合叫做<strong>事件</strong>。丟兩顆骰子，樣本空間就是 36 個有順序的數對 (1, 1)、(1, 2)、…、(6, 6)；「點數和是 7」是一個事件，裡面有 6 個基本結果。</p>
+<p>機率是一個替每個事件指定一個數的規則，只要滿足三條要求：每個事件的機率都不小於 0；整個樣本空間的機率是 1；沒有交集的事件，機率可以相加。從這三條就能推出所有常用的性質：</p>
+<ul>
+  <li>補集：P(A 不發生) = 1 − P(A)。</li>
+  <li>如果 A ⊆ B，那麼 P(A) ≤ P(B)。</li>
+  <li>P(A ∪ B) = P(A) + P(B) − P(A ∩ B) ≤ P(A) + P(B)。後面這個不等式叫做<strong>聯集上界</strong>：不管事件之間怎麼重疊，「至少一件發生」的機率都不超過各自機率的總和。<a href="{{link:ch05}}">第 5 章</a>估計最長連續正面時就用到了它。</li>
+</ul>
+<p>當樣本空間有限、每個基本結果的機會都一樣時，P(A) = |A| / |S|，機率問題就變成計數問題。兩顆骰子點數和是 7 的機率是 6/36 = 1/6。</p>
+<p><strong>補集是最好用的工具之一。</strong>丟 4 次骰子，至少出現一次 6 的機率是多少？直接數「至少一次」要分很多情況，但它的反面「一次都沒有」很好算：每次都不是 6 的機率是 5/6，4 次都不是 6 是 (5/6)<sup>4</sup> = 625/1296。所以答案是 1 − 625/1296 ≈ 51.8%，比一半多一點點。</p>
+
+<h2>條件機率與獨立</h2>
+<p>如果已經知道 B 發生了，A 發生的機率會變成多少？直覺是：把世界縮小到 B 裡面，再看 A 佔了多少：</p>
+<div class="formula">P(A | B) = P(A ∩ B) / P(B)</div>
+<p>例如丟兩顆骰子，已知點數和是 8，第一顆是 6 的機率是多少？點數和是 8 的結果有 (2, 6)、(3, 5)、(4, 4)、(5, 3)、(6, 2) 五種，其中第一顆是 6 的只有一種，所以是 1/5，比原本的 1/6 高一點：知道總和很大，第一顆是大數字的機會也跟著變大。</p>
+<p>如果知道 B 發生完全不影響 A 的機率，也就是 P(A ∩ B) = P(A) P(B)，就說 A 和 B <strong>獨立</strong>。兩顆骰子各丟各的，第一顆是 6 和第二顆是 6 就是獨立的。要小心的是，很多事件「兩兩獨立」並不代表它們「一起獨立」，練習題裡有一個例子。</p>
+
+<h3>貝氏定理：把條件反過來</h3>
+<p>手機裡的詐騙簡訊偵測器很常見。假設所有簡訊裡有 2% 是詐騙；偵測器能抓到 95% 的詐騙簡訊（偵測率），但也會把 5% 的正常簡訊誤判成詐騙（誤判率）。現在有一則簡訊被標記了，它真的是詐騙的機率是多少？</p>
+<p>很多人的第一直覺是 95%，但這把兩件事搞混了：95% 是「已知是詐騙，被標記的機率」，我們想要的卻是「已知被標記，是詐騙的機率」。<strong>貝氏定理</strong>就是在這兩者之間轉換的公式：</p>
+<div class="formula">P(詐騙 | 被標記) = P(被標記 | 詐騙) · P(詐騙) / P(被標記)</div>
+<p>分母可以拆成兩種情況相加：P(被標記) = 0.95 × 0.02 + 0.05 × 0.98 = 0.019 + 0.049 = 0.068。所以答案是 0.019 / 0.068 ≈ 27.9%。被標記的簡訊裡，大約只有四分之一多一點真的是詐騙！</p>
+<p>用數的會更直觀。想像 1000 則簡訊：20 則是詐騙，其中 19 則被抓到；980 則正常簡訊裡，有 5% 也就是 49 則被誤判。被標記的一共 68 則，真的是詐騙的只有 19 則。問題出在正常簡訊實在太多了，就算只有一小部分被誤判，數量也超過了真正的詐騙。下面的圖解把 1000 則簡訊畫成 1000 個小方塊，你可以調整三個數字，看看答案怎麼變。</p>
+
+<figure class="viz" data-viz="appC-bayes">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">調整詐騙的比例、偵測率和誤判率，看看被標記的簡訊裡有多少真的是詐騙。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過上面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>如果不放心公式，也可以讓電腦模擬：</p>
+<pre data-title="scam_sms.py"><code class="language-python">import random
+
+def simulate(trials, prior=0.02, sens=0.95, fpr=0.05):
+    flagged = real = 0
+    for _ in range(trials):
+        scam = random.random() &lt; prior
+        rate = sens if scam else fpr
+        if random.random() &lt; rate:      # 被標記了
+            flagged += 1
+            real += scam
+    return real / flagged
+
+print(round(simulate(200000), 3))       # 大約 0.279
+</code></pre>
+
+<h2>隨機變數、期望值與變異數</h2>
+<p><strong>隨機變數</strong>是把每個基本結果對應到一個數字的函數。丟兩顆骰子時，「點數和」就是一個隨機變數 X，它把 (2, 5) 對應到 7、把 (6, 6) 對應到 12。</p>
+<p><strong>期望值</strong>是每個可能的值乘上它的機率，再加起來：E[X] = Σ <var>x</var> · P(X = <var>x</var>)。可以把它想成「重複很多次之後的平均」。一顆骰子的期望值是 (1 + 2 + … + 6)/6 = 3.5。</p>
+<aside class="callout key"><p class="callout-title">期望值的線性</p><p>不管 X 和 Y 有沒有關係，E[X + Y] = E[X] + E[Y]，E[<var>a</var>X] = <var>a</var>E[X] 也永遠成立。兩顆骰子點數和的期望值，不用列出 36 種情況，直接 3.5 + 3.5 = 7。搭配只取 0 或 1 的<strong>指示隨機變數</strong>，很多看起來很難的期望值都能一行算完：例如 10 個人把雨傘交給櫃台，取回時被隨機發還，拿回自己雨傘的人數期望值是多少？每個人拿對的機率是 1/10，一共 10 個人，所以期望值是 10 × 1/10 = 1，和人數多少無關。<a href="{{link:ch05}}">第 5 章</a>大量使用這個技巧。</p></aside>
+<p>另一方面，乘法就沒這麼方便了：E[XY] = E[X] E[Y] 只有在 X、Y 獨立時才保證成立。</p>
+<p>期望值只告訴我們「中心在哪裡」，<strong>變異數</strong>則描述「通常離中心多遠」：</p>
+<div class="formula">Var[X] = E[(X − E[X])<sup>2</sup>] = E[X<sup>2</sup>] − E[X]<sup>2</sup></div>
+<p>一顆骰子的 E[X<sup>2</sup>] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6，所以 Var[X] = 91/6 − 49/4 = 35/12 ≈ 2.92。變異數的平方根叫做<strong>標準差</strong>，單位和 X 一樣，比較好想像。常用的性質有兩個：Var[<var>a</var>X] = <var>a</var><sup>2</sup> Var[X]；如果 X、Y 獨立，Var[X + Y] = Var[X] + Var[Y]。所以兩顆骰子點數和的變異數是 35/6。</p>
+
+<h2>兩個常見的分布</h2>
+<p>很多隨機演算法都可以看成在重複做同一個實驗：每次成功的機率是 <var>p</var>，失敗的機率是 <var>q</var> = 1 − <var>p</var>，每次之間互相獨立。這叫做<strong>伯努利試驗</strong>。圍繞它有兩個最重要的問題。</p>
+<h3>幾何分布：要等多久？</h3>
+<p>一直試到第一次成功為止，一共試了幾次？設這個次數是 X，那麼前 <var>k</var> − 1 次都失敗、第 <var>k</var> 次成功的機率是 P(X = <var>k</var>) = <var>q</var><sup><var>k</var>−1</sup><var>p</var>。它的期望值用<a href="{{link:appA}}">附錄 A</a> 微分後的等比級數就能算出來：</p>
+<div class="formula">E[X] = Σ<sub><var>k</var>=1</sub><sup>∞</sup> <var>k</var> <var>q</var><sup><var>k</var>−1</sup> <var>p</var> = <var>p</var> / (1 − <var>q</var>)<sup>2</sup> = 1/<var>p</var></div>
+<p>結果非常符合直覺：成功機率是 5% 的抽卡，平均要抽 1/0.05 = 20 次。不過平均只是平均，運氣差的時候會等很久：抽了 60 次還沒中的機率是 0.95<sup>60</sup> ≈ 4.6%，大約每 22 個人就有 1 個會遇到。幾何分布的變異數是 <var>q</var>/<var>p</var><sup>2</sup>。</p>
+<h3>二項分布：成功幾次？</h3>
+<p>固定試 <var>n</var> 次，一共成功幾次？設這個次數是 X。指定哪 <var>k</var> 次成功有 C(<var>n</var>, <var>k</var>) 種方法，每一種的機率都是 <var>p</var><sup><var>k</var></sup><var>q</var><sup><var>n</var>−<var>k</var></sup>，所以</p>
+<div class="formula">P(X = <var>k</var>) = C(<var>n</var>, <var>k</var>) <var>p</var><sup><var>k</var></sup> <var>q</var><sup><var>n</var>−<var>k</var></sup></div>
+<p>名字裡的「二項」就是因為這些機率剛好是 (<var>p</var> + <var>q</var>)<sup><var>n</var></sup> 展開的每一項，加起來是 1<sup><var>n</var></sup> = 1。期望值不需要用這個公式硬算：把 X 寫成 <var>n</var> 個指示隨機變數的和，每一個的期望值是 <var>p</var>，由線性得到 E[X] = <var>np</var>。每一次試驗互相獨立，變異數也可以直接相加，每一個是 <var>p</var> − <var>p</var><sup>2</sup> = <var>pq</var>，所以 Var[X] = <var>npq</var>。</p>
+<pre data-title="binomial_check.py"><code class="language-python">import math
+
+def pmf(n, p):
+    return [math.comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n + 1)]
+
+probs = pmf(20, 0.5)
+mean = sum(k * pk for k, pk in enumerate(probs))
+var = sum((k - mean) ** 2 * pk for k, pk in enumerate(probs))
+print(round(sum(probs), 6), round(mean, 6), round(var, 6))   # 1.0 10.0 5.0
+</code></pre>
+
+<h2>尾巴有多小</h2>
+<p>分析隨機演算法時，光知道期望值還不夠，我們也想知道「運氣很差」的機率有多小，也就是分布的<strong>尾巴</strong>。最基本的兩個工具只需要很少的資訊。</p>
+<p><strong>馬可夫不等式：</strong>如果 X 不會是負的，那麼對任何 <var>t</var> &gt; 0，P(X ≥ <var>t</var>) ≤ E[X] / <var>t</var>。理由是：X ≥ <var>t</var> 的那些情況，光是它們對期望值的貢獻就至少有 <var>t</var> · P(X ≥ <var>t</var>)，而這不可能超過整個期望值。直覺上，平均月薪 5 萬的公司，月薪至少 50 萬的人不可能超過十分之一。</p>
+<p><strong>柴比雪夫不等式：</strong>如果還知道變異數，就能做得更好：P(|X − E[X]| ≥ <var>t</var>) ≤ Var[X] / <var>t</var><sup>2</sup>。證明只要把馬可夫不等式用在 (X − E[X])<sup>2</sup> 這個不會是負的隨機變數上。</p>
+<p><strong>算一個例子：</strong>丟 20 次公平的硬幣，正面至少 15 次的機率是多少？精確的答案是 21700/2<sup>20</sup> ≈ 2.07%。馬可夫不等式只知道平均是 10，給出的上界是 10/15 ≈ 66.7%；柴比雪夫不等式還知道變異數是 5，給出 5/5<sup>2</sup> = 20%。兩個上界都正確，只是不夠緊。更強的 Chernoff 上界會用到「每次試驗互相獨立」，能證明這種尾巴會隨著 <var>n</var> 呈指數下降，在雜湊和隨機演算法的分析裡很常見。下面的圖解可以調整 <var>n</var>、<var>p</var> 和門檻，比較真正的尾巴和兩個上界。</p>
+
+<figure class="viz" data-viz="appC-binomial">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拉動滑桿，看看二項分布的形狀，以及尾巴和上界的差距。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過上面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2>整理一下</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>要數的東西</th><th>個數</th><th>例子</th></tr></thead>
+  <tbody>
+    <tr><td>長度 <var>k</var>、每位有 <var>m</var> 種符號的字串</td><td><var>m</var><sup><var>k</var></sup></td><td>4 位數密碼：10<sup>4</sup></td></tr>
+    <tr><td><var>n</var> 個東西的子集合</td><td>2<sup><var>n</var></sup></td><td>6 種配料任意加：64</td></tr>
+    <tr><td><var>n</var> 個東西全部排成一列</td><td><var>n</var>!</td><td>排序的輸入順序</td></tr>
+    <tr><td>挑 <var>k</var> 個來排（在乎順序）</td><td><var>n</var>!/(<var>n</var> − <var>k</var>)!</td><td>選三個幹部：30 × 29 × 28</td></tr>
+    <tr><td>挑 <var>k</var> 個（不在乎順序）</td><td>C(<var>n</var>, <var>k</var>)</td><td>選三個值日生：C(30, 3)</td></tr>
+    <tr><td>可以重複地挑 <var>k</var> 個</td><td>C(<var>n</var> + <var>k</var> − 1, <var>k</var>)</td><td>5 種口味買 3 杯：C(7, 3)</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>分布</th><th>P(X = <var>k</var>)</th><th>期望值</th><th>變異數</th></tr></thead>
+  <tbody>
+    <tr><td>伯努利（成功記 1）</td><td><var>p</var> 或 <var>q</var></td><td><var>p</var></td><td><var>pq</var></td></tr>
+    <tr><td>幾何（等到第一次成功）</td><td><var>q</var><sup><var>k</var>−1</sup><var>p</var></td><td>1/<var>p</var></td><td><var>q</var>/<var>p</var><sup>2</sup></td></tr>
+    <tr><td>二項（<var>n</var> 次裡成功幾次）</td><td>C(<var>n</var>, <var>k</var>)<var>p</var><sup><var>k</var></sup><var>q</var><sup><var>n</var>−<var>k</var></sup></td><td><var>np</var></td><td><var>npq</var></td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>從一副 52 張的撲克牌裡拿 5 張，有幾種不同的手牌？5 張都是同一種花色的機率是多少？</summary>
+  <p>手牌不在乎順序，所以是 C(52, 5) = 2598960 種。同一種花色：先挑花色（4 種），再從那個花色的 13 張裡挑 5 張（C(13, 5) = 1287 種），由乘法原理一共 4 × 1287 = 5148 種。機率是 5148 / 2598960 ≈ 0.198%，大約每 505 手才會出現一次。</p>
+</details>
+<details class="exercise">
+  <summary>8 位同學排成一列拍照，小明和小華一定要站在一起，有幾種排法？如果隨便排，他們剛好站在一起的機率是多少？</summary>
+  <p>把小明和小華綁成一個「大人物」，就變成 7 個單位排成一列，有 7! = 5040 種；兩人之間誰左誰右還有 2 種，所以一共 2 × 5040 = 10080 種。隨便排有 8! = 40320 種，機率是 10080 / 40320 = 1/4。另一種算法：小明站在兩端的機率是 2/8，這時他只有 1 個鄰位，小華剛好站在那裡的機率是 1/7；小明站在中間的機率是 6/8，有 2 個鄰位，機率是 2/7。合起來是 (2/8)(1/7) + (6/8)(2/7) = 14/56 = 1/4，兩種算法答案一樣。</p>
+</details>
+<details class="exercise">
+  <summary>換一個更準的偵測器：偵測率 99%、誤判率 1%，但詐騙只佔 0.5%。被標記的簡訊真的是詐騙的機率是多少？如果再用另一個獨立的、一樣準的偵測器檢查，它也標記了，機率又變成多少？</summary>
+  <p>由貝氏定理，0.005 × 0.99 / (0.005 × 0.99 + 0.995 × 0.01) = 0.00495 / 0.0149 ≈ 33.2%。偵測器看起來有 99% 準，被標記的簡訊卻只有三分之一是詐騙，因為詐騙本身太少見。</p>
+  <p>第二次檢查時，把 33.2% 當成新的「事前機率」再算一次：0.332 × 0.99 / (0.332 × 0.99 + 0.668 × 0.01) ≈ 98.0%。兩個獨立的證據疊在一起，結論就變得很有把握。這也是醫學上「初篩陽性要再做確認檢查」的道理。</p>
+</details>
+<details class="exercise">
+  <summary>丟一顆公平的骰子，平均要丟幾次才會第一次出現 6？平均要丟幾次，才會六種點數都至少出現一次？</summary>
+  <p>第一問是成功機率 1/6 的幾何分布，期望值是 6 次。</p>
+  <p>第二問把過程分成六段：已經看過 <var>i</var> 種點數時，下一次丟出新點數的機率是 (6 − <var>i</var>)/6，所以這一段平均要等 6/(6 − <var>i</var>) 次。由期望值的線性，總次數的期望值是 6/6 + 6/5 + 6/4 + 6/3 + 6/2 + 6/1 = 6 × (1 + 1/2 + … + 1/6) = 6 × 49/20 = 14.7 次。這就是<a href="{{link:ch05}}">第 5 章</a>的集點卡問題，括號裡正是調和數 H<sub>6</sub>。</p>
+</details>
+<details class="exercise">
+  <summary>丟兩枚公平的硬幣。A：第一枚是正面；B：第二枚是正面；C：兩枚一樣。證明 A、B、C 兩兩獨立，但三個並不一起獨立。</summary>
+  <p>四種結果（正正、正反、反正、反反）機會一樣。P(A) = P(B) = 1/2，P(C) = 2/4 = 1/2。A ∩ B 只有「正正」，機率 1/4 = P(A)P(B)；A ∩ C 也只有「正正」，機率 1/4 = P(A)P(C)；B ∩ C 同樣是「正正」，機率 1/4。所以三對都獨立。</p>
+  <p>但 A ∩ B ∩ C 也只有「正正」，機率是 1/4，而 P(A)P(B)P(C) = 1/8，兩者不相等。直覺上，只要知道 A 和 B，C 就完全確定了。所以「兩兩獨立」比「一起獨立」弱，證明時要看清楚需要的是哪一種。</p>
+</details>
+<details class="exercise">
+  <summary>丟兩顆骰子，點數和 X 至少是 11 的機率是多少？分別用馬可夫和柴比雪夫不等式估計它的上界。</summary>
+  <p>精確值：點數和是 11 有 2 種、是 12 有 1 種，一共 3/36 = 1/12 ≈ 8.3%。</p>
+  <p>馬可夫：E[X] = 7，所以 P(X ≥ 11) ≤ 7/11 ≈ 63.6%。柴比雪夫：Var[X] = 35/6，X ≥ 11 代表 X 離 7 至少 4，所以 P(X ≥ 11) ≤ P(|X − 7| ≥ 4) ≤ (35/6)/16 = 35/96 ≈ 36.5%。兩個上界都對，用到的資訊越多就越接近真正的 8.3%。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這篇附錄的工具，最直接的用途在<a href="{{link:ch05}}">第 5 章：機率分析與隨機演算法</a>：指示隨機變數、生日問題、集點卡，都建立在這裡的計數與期望值之上。之後的<a href="{{link:ch07}}">快速排序</a>和<a href="{{link:ch11}}">雜湊表</a>也會反覆用到期望值的線性和尾巴的上界。需要複習求和技巧的話，可以回到<a href="{{link:appA}}">附錄 A：求和</a>；下一篇附錄<a href="{{link:appD}}">矩陣</a>則整理線性代數的基本工具。</p>

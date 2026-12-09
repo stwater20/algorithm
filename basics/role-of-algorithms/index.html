@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>演算法是什麼？演算法在計算中的角色：實例、正確性與效率｜演算法，慢慢來</title>
+<meta name="description" content="從手搖飲店的製作流程出發，認識演算法、計算問題、實例與正確性；看看導航、發票對獎、網購加密背後各是哪一種演算法問題，再用互動圖解比較：為什麼更好的演算法，常常比更快的電腦還重要。">
+<link rel="canonical" href="https://algorithm.sectools.tw/basics/role-of-algorithms/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="演算法在計算中的角色">
+<meta property="og:description" content="從手搖飲店的製作流程出發，認識演算法、計算問題、實例與正確性；看看導航、發票對獎、網購加密背後各是哪一種演算法問題，再用互動圖解比較：為什麼更好的演算法，常常比更快的電腦還重要。">
+<meta property="og:url" content="https://algorithm.sectools.tw/basics/role-of-algorithms/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/foundations.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "演算法在計算中的角色",
+   "description": "從手搖飲店的製作流程出發，認識演算法、計算問題、實例與正確性；看看導航、發票對獎、網購加密背後各是哪一種演算法問題，再用互動圖解比較：為什麼更好的演算法，常常比更快的電腦還重要。",
+   "url": "https://algorithm.sectools.tw/basics/role-of-algorithms/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "演算法的角色",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT16M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "演算法的角色",
+     "item": "https://algorithm.sectools.tw/basics/role-of-algorithms/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch01" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01" aria-current="page"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-I">第一部　基礎</a></li><li aria-current="page">演算法的角色</li></ol></nav>
+<p class="eyebrow">第 1 章 · 第一部 基礎</p>
+<h1>演算法在計算中的角色</h1>
+<p class="en">The Role of Algorithms in Computing</p>
+<ul class="chips"><li>約 16 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">這是整個網站的第一章。在學任何一個具體的演算法之前，我們想先陪你回答三個問題：演算法到底是什麼？它能幫我們解決哪些問題？以及，在電腦越來越快的今天，為什麼還值得花時間學它？讀完這一章，你會發現自己其實早就天天在使用演算法了。</p>
+
+<h2 id="s1">先從一杯飲料開始</h2>
+<p>想像你在一間手搖飲料店打工。客人走進來，說：「一杯大杯紅茶拿鐵，半糖、少冰。」你不需要每次都重新思考怎麼做，因為店裡有一份寫得清清楚楚的標準作業流程：先拿大杯，加入兩匙糖漿的一半，再加冰塊到某一條線，倒入紅茶和鮮奶，封膜，搖勻。照著做，一杯正確的飲料就完成了。</p>
+<p>這份流程有幾個很重要的特點。第一，它對<strong>每一張訂單</strong>都適用：不管是大杯還是中杯、全糖還是無糖，都有對應的步驟。第二，它的每一步都<strong>說得很清楚</strong>，新來的同事照著做，也會做出一樣的結果。第三，它<strong>一定會結束</strong>：不會有哪一張訂單讓你永遠搖下去。第四，做出來的東西要<strong>符合客人點的</strong>：客人點半糖，你給全糖，就算動作再熟練也是做錯了。</p>
+<p>如果把「訂單」換成「一組數字」，把「飲料」換成「計算的結果」，把「標準作業流程」換成「一連串電腦能執行的步驟」，你就得到了演算法的樣子。這一章接下來說的每一件事，其實都能在這間飲料店裡找到影子。</p>
+
+<h2 id="s2">演算法是什麼</h2>
+<p>用一句話來說：<strong>演算法（algorithm）是一套定義清楚的計算步驟，它接收一些值當作輸入（input），經過有限的步驟之後，產生一些值當作輸出（output）。</strong>我們也可以換個角度看：演算法是用來解決某個「計算問題（computational problem）」的工具。</p>
+<p>計算問題描述的是「輸入和輸出之間應該滿足什麼關係」，但它不管你用什麼方法做到。就像飲料店的菜單只寫「半糖少冰的紅茶拿鐵」應該長什麼樣子，沒有規定你先加冰還是先加糖。演算法則是一套具體的做法，告訴你一步一步該怎麼讓輸出滿足這個關係。</p>
+
+<aside class="callout def"><p class="callout-title">定義</p><p><strong>計算問題</strong>：說清楚輸入是什麼、輸出必須滿足什麼條件。<br><strong>實例（instance）</strong>：某一組具體的輸入，例如「這一張訂單」或「這一串數字」。<br><strong>演算法</strong>：一套清楚、有限的步驟，把任何一個實例變成輸出。<br><strong>正確的演算法</strong>：對<em>每一個</em>實例都會停下來，而且停下來時給出的輸出符合問題的要求。</p></aside>
+
+<h3>以排序當例子</h3>
+<p>排序（sorting）大概是最常被拿來當例子的計算問題，因為它既單純，又無所不在。我們可以這樣描述它：</p>
+<ul>
+  <li><strong>輸入</strong>：一串 <var>n</var> 個數字 <var>a</var><sub>0</sub>, <var>a</var><sub>1</sub>, …, <var>a</var><sub><var>n</var>−1</sub>。</li>
+  <li><strong>輸出</strong>：同一批數字的某一種重新排列 <var>b</var><sub>0</sub>, <var>b</var><sub>1</sub>, …, <var>b</var><sub><var>n</var>−1</sub>，而且滿足 <var>b</var><sub>0</sub> ≤ <var>b</var><sub>1</sub> ≤ … ≤ <var>b</var><sub><var>n</var>−1</sub>。</li>
+</ul>
+<p>注意輸出有<strong>兩個</strong>條件：要由小到大，而且要「正好是原本那些數字」。只滿足第一個條件不夠，不然一個偷懶的程式只要輸出 [1, 2, 3] 就永遠「由小到大」了。拿 [5, 2, 9, 1, 7] 當輸入，它就是排序問題的一個實例，正確的輸出是 [1, 2, 5, 7, 9]。</p>
+<p>排序之所以重要，是因為很多程式都把它當成中間的一個步驟：先排好，後面的事情就容易多了。也正因為如此，人們發明了非常多種排序演算法。哪一種最適合，要看情況：資料有多少筆？是不是已經差不多排好了？數字的範圍大不大？資料放在記憶體裡，還是放在比較慢的硬碟上？這個網站第二部（第 6 到第 9 章）會帶你一一認識它們。</p>
+
+<h3>「正確」是一個很嚴格的要求</h3>
+<p>一個演算法如果對每一個輸入實例都會停下來，而且輸出都是對的，我們就說它是<strong>正確的（correct）</strong>，或者說它<strong>解決</strong>了這個問題。反過來，一個不正確的演算法，可能會在某些實例上停不下來，也可能停下來了卻給出錯的答案。</p>
+<p>這裡最容易讓人掉以輕心的，是「每一個」這三個字。一個方法在你試過的十組資料上都答對，不代表它在第十一組也會答對；但只要找到一組會出錯的資料，就足以說明它不正確。所以，「測試」能幫我們找到錯誤，卻沒辦法證明正確。要證明一個演算法正確，需要一些推理的工具，下一章會介紹其中最常用的一種：迴圈不變量。</p>
+<p>話雖如此，不正確的演算法也不一定沒有用。有些方法偶爾會出錯，但只要我們能把出錯的機率控制得非常非常小，它在實務上依然很有價值。第 31 章會看到一個例子：判斷一個很大的數是不是質數時，常用的方法就是「錯的機率小到可以忽略」的那一種。不過在這個網站的大部分章節裡，我們關心的都是永遠正確的演算法。</p>
+
+<h3>怎麼描述一個演算法</h3>
+<p>演算法可以用中文說明，也可以直接寫成程式。用哪一種都可以，唯一的要求是<strong>精確</strong>：每一步都要清楚到不會有兩種解讀。這個網站會同時給你兩種：先用比喻和中文建立直覺，再用簡短、可以直接執行的 Python 程式說明每一個步驟；每一章的 Jupyter 筆記本，則讓你親手把它寫出來、測試它。我們會盡量讓程式讀起來像說明文字，就算你還不太熟 Python，也能跟著每一行的註解讀懂它在做什麼。</p>
+
+<h2 id="s3">互動圖解：餵它一個實例</h2>
+<p>下面這個小工具，讓你親手體驗「實例 → 演算法 → 輸出 → 檢查」的完整流程。上面一列是你餵進去的實例，下面一列是演算法的輸出。我們準備了兩種方法：</p>
+<ul>
+  <li><strong>方法一：每次挑最小的。</strong>從輸入裡找出最小的數字，接到輸出的最後面；再從剩下的數字裡找最小的……直到輸入被拿空。</li>
+  <li><strong>方法二：只掃一趟。</strong>從左到右看一次，相鄰的兩個數字順序反了就交換，走完一趟就收工。</li>
+</ul>
+<p>兩種方法跑完之後，圖解都會用排序問題的兩個條件來檢查輸出：綠色代表符合，紅色代表違反。你可以在「實例」欄裡輸入自己的數字（用逗號或空白分開），也可以按按鈕試試看會讓方法二出錯的實例。</p>
+
+<figure class="viz" data-viz="ch01-sorter">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="兩種排序方法的 Python 程式"><li><span class="tok-k">def</span> <span class="tok-f">sort_by_selecting</span>(a):</li><li>    out = []  <span class="tok-c"># 一列空的輸出</span></li><li>    <span class="tok-k">while</span> a:  <span class="tok-c"># 輸入裡還有數字</span></li><li>        m = <span class="tok-b">min</span>(a)  <span class="tok-c"># 挑出最小的</span></li><li>        a.remove(m)  <span class="tok-c"># 從輸入拿走</span></li><li>        out.append(m)  <span class="tok-c"># 接到輸出最後面</span></li><li>    <span class="tok-k">return</span> out</li><li><span class="tok-k">def</span> <span class="tok-f">sort_one_pass</span>(a):</li><li>    out = <span class="tok-b">list</span>(a)  <span class="tok-c"># 先抄一份到輸出</span></li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(out) - <span class="tok-n">1</span>):</li><li>        <span class="tok-k">if</span> out[i] &gt; out[i + <span class="tok-n">1</span>]:</li><li>            out[i], out[i + <span class="tok-n">1</span>] = out[i + <span class="tok-n">1</span>], out[i]</li><li>    <span class="tok-k">return</span> out</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>試過幾次之後，你大概會注意到：方法二有時候會答對，例如 [1, 2, 5, 4] 只需要交換一次就排好了；但碰到 [3, 2, 1] 這樣的實例，它走完一趟只得到 [2, 1, 3]。原因是在一趟之內，每個數字最多只能往左退一格，而 1 需要往左走兩格。只要存在這樣一個實例，方法二就<strong>不是</strong>正確的演算法，不管它在其他實例上表現得多好。</p>
+<p>方法一則不一樣。每一次它都從還沒處理的數字裡挑出最小的，所以輸出的每一個數字都不會比後面的大；而且它只是把數字從輸入「搬」到輸出，不增也不減。這兩件事對任何實例都成立，所以方法一是正確的。它並不快，第 2 章會看到更好的做法，但「正確」永遠是第一個要求。</p>
+
+<h2 id="s4">演算法能解決哪些問題</h2>
+<p>排序只是開始。你每天用的手機和網站背後，都有許多演算法在默默工作。下面是幾個你可能很熟悉的例子，以及它們在這個網站裡對應的章節：</p>
+<ul>
+  <li><strong>地圖導航。</strong>從台北車站出發，到某間餐廳最快要怎麼走？把路口當成點、道路當成邊，這就是「最短路徑」問題。第 20 到第 23 章會從<a href="../../graph/elementary/">廣度優先搜尋</a>一路講到 <a href="../../graph/shortest-paths/">Dijkstra 演算法</a>。</li>
+  <li><strong>統一發票對獎、查字典。</strong>在一大堆「已經排好」的資料裡找東西，不需要從頭翻到尾。<a href="../../searching/binary-search/">二分搜尋</a>每看一次，就能排除一半的可能。</li>
+  <li><strong>網路購物與行動支付。</strong>你的信用卡資料在網路上傳送時，靠的是建立在大質數上的加密方法。它的安全性來自一個事實：把兩個很大的質數相乘很容易，要把乘積拆回去卻非常困難。第 31 章會介紹這背後的數論演算法。</li>
+  <li><strong>規劃有限的預算。</strong>手上只有一千元，想在夜市買到「滿足感」總和最高的組合，又不能超支。這類「在限制下挑出最好的組合」的問題，常常可以用第 14 章的動態規劃解決。</li>
+  <li><strong>比對兩份文件。</strong>老師想知道兩份報告有多相似，工程師想知道程式碼改了哪幾行，生物學家想比對兩段 DNA。它們都和「最長共同子序列」或第 32 章的字串比對有關。</li>
+  <li><strong>鋪設網路線路。</strong>想用最少的光纖把一個社區裡所有的大樓連起來，這是第 21 章的最小生成樹問題。</li>
+  <li><strong>外送平台派單。</strong>把等待中的訂單和附近的外送員兩兩配對，讓大家等得最少，和第 25 章的二分圖匹配有關；而訂單是一張一張進來、沒辦法預知未來的，這又牽涉到第 27 章的線上演算法。</li>
+</ul>
+<p>這些問題雖然看起來五花八門，卻常常有兩個共同點。第一，可能的答案多得驚人，而且其中絕大部分都不是最好的；一個一個試，往往要試到天荒地老。好的演算法，就是要在不全部試過的情況下，找到最好（或夠好）的那一個。第二，它們都有很實際的用途，解得更快，就能讓更多人用得更順。</p>
+<p>當然，也有一些問題沒有這麼明顯的「候選答案」。例如把一段聲音拆解成不同頻率的成分，就沒有什麼東西可以一個一個試，但它同樣需要一個聰明的演算法（第 30 章的快速傅立葉轉換）。</p>
+
+<h2 id="s5">資料結構：替資料找個好住處</h2>
+<p>想像兩間圖書館。第一間把所有的書隨意堆在地上，第二間依照分類號整齊地排在書架上，還有一套索引卡片。要找一本書時，你會想去哪一間？兩間圖書館的書一模一樣，差別只在「怎麼擺放」。</p>
+<p><strong>資料結構（data structure）</strong>就是在電腦裡擺放資料的方法：用什麼方式儲存與組織資料，讓我們之後能方便地查詢與修改。演算法和資料結構總是一起出現，因為同一個演算法，配上不同的資料結構，速度可能天差地遠。</p>
+<p>沒有一種資料結構在所有情況下都是最好的，每一種都有它擅長和不擅長的事。例如：</p>
+<ul>
+  <li>在診所排隊叫號，先來的先看診，適合用<strong>佇列（queue）</strong>；急診室依照病情的輕重決定順序，就需要<strong>優先佇列（priority queue）</strong>，通常用第 6 章的堆積來實作。</li>
+  <li>健身房的置物櫃，拿到號碼牌就能直接走到那一格，這種「用一個鑰匙直接找到位置」的想法，就是第 11 章的<strong>雜湊表（hash table）</strong>。</li>
+  <li>想要資料隨時保持排好的順序，又要能快速插入和刪除，可以用第 12、13 章的<strong>二元搜尋樹</strong>與紅黑樹。</li>
+</ul>
+<p>學資料結構，就是在學這些取捨：哪一種操作比較快、哪一種比較慢、要多花多少記憶體。</p>
+
+<h2 id="s6">學的是技巧，不只是答案</h2>
+<p>這個網站會介紹很多現成的演算法，你可以把它們當作工具箱裡的工具，直接拿來用。但總有一天，你會遇到一個在任何書上都找不到答案的問題。那時候真正能幫上忙的，是設計和分析演算法的<strong>技巧</strong>：</p>
+<ul>
+  <li><strong>分治法</strong>（第 2、4 章）：把大問題切成同樣形狀的小問題，各自解決，再組合起來。</li>
+  <li><strong>動態規劃</strong>（第 14 章）：把子問題的答案記下來，避免重複計算。</li>
+  <li><strong>貪婪策略</strong>（第 15 章）：每一步都先做眼前看起來最好的選擇，並且證明這樣做不會吃虧。</li>
+  <li><strong>攤銷分析</strong>（第 16 章）：不只看單一次操作，而是看一連串操作平均下來的成本。</li>
+</ul>
+<p>所以讀每一章的時候，除了記住「這個演算法怎麼做」，也試著問自己：「它為什麼這樣設計？它的正確性靠的是哪一個觀察？」這些問題的答案，會陪你走得更遠。</p>
+
+<h2 id="s7">有些問題，目前沒有快的解法</h2>
+<p>這個網站大部分的演算法都很有效率。不過，也有一類問題，到今天都還沒有人找到有效率的解法，它們被稱為 <strong>NP 完備（NP-complete）</strong>問題。舉兩個生活化的例子：</p>
+<ul>
+  <li><strong>排期末考時間。</strong>每位同學修的課不同，同一位同學的兩門考試不能排在同一個時段。最少需要幾個時段？</li>
+  <li><strong>規劃環島路線。</strong>想騎機車拜訪 20 個鄉鎮各一次，最後回到家，要怎麼安排順序，總里程才會最短？</li>
+</ul>
+<p>關於 NP 完備問題，有三件有趣的事。第一，沒有人證明過它們「一定沒有」有效率的解法，只是到目前為止誰也沒找到。第二，它們之間緊密相連：只要其中任何一個找到有效率的解法，所有的 NP 完備問題就都有了。第三，它們常常和簡單的問題長得非常像。例如「一筆畫」：判斷能不能把一張圖的每一條<em>線</em>都恰好走過一次，有很快的方法；但只要改成每一個<em>點</em>都恰好經過一次，就變成 NP 完備的問題了。</p>
+<p>為什麼要知道這些？因為如果你能認出手上的問題是 NP 完備的，就不必再花大把時間尋找完美的解法，而是可以改去找一個「夠好」的近似解。第 34、35 章會詳細介紹 NP 完備性與近似演算法。</p>
+
+<h2 id="s8">平行與線上演算法</h2>
+<p>過去幾十年，電腦變快的方式改變了：單一處理器的時脈不太容易再往上提高，取而代之的是在一顆晶片裡放進好幾個核心。想要真正用上這些核心，就需要第 26 章的<strong>平行演算法</strong>，讓好幾個核心同時分工。</p>
+<p>另一種情況是資料一筆一筆地到來，而我們必須當下就做出決定。例如電梯不知道下一位乘客會在哪一樓按按鈕，外送平台也不知道五分鐘後會進來哪些訂單。第 27 章的<strong>線上演算法（online algorithm）</strong>，研究的就是這種「不知道未來」時要怎麼做出好的決定。</p>
+
+<h2 id="s9">演算法也是一種技術</h2>
+<p>我們來做一個思想實驗：假如有一天，電腦快到任何計算都在一瞬間完成，記憶體也多到用不完，還需要學演算法嗎？答案仍然是需要的，至少你得確定自己的方法<strong>會停下來</strong>，而且<strong>答案是對的</strong>。只要方法正確，在這個夢幻世界裡，用哪一個都沒差別。</p>
+<p>可惜真實的電腦並不是無限快，記憶體也不是無限大。時間和空間都是有限的資源，要省著用。所以，除了正確，我們還在乎<strong>效率</strong>。而效率上的差別，常常比硬體的差別大得多。</p>
+
+<h3>電競桌機和舊筆電的比賽</h3>
+<p>讓我們安排一場比賽。選手一號是一台全新的電競桌機，每秒可以做 300 億個基本步驟；選手二號是一台十年前的舊筆電，每秒只能做 5,000 萬步，比桌機慢了 600 倍。</p>
+<p>題目是：把 <var>n</var> 筆資料排好。桌機分到的是一個需要 <var>n</var><sup>2</sup> 步的方法；舊筆電分到的是一個 <var>n</var> log <var>n</var> 等級的方法，但寫得不太講究，要花 60<var>n</var> log<sub>2</sub> <var>n</var> 步，常數故意給得很不利。</p>
+<p>現在讓它們把全台灣大約 2,300 萬人的資料依照身分證字號排好，也就是 <var>n</var> = 2.3 × 10<sup>7</sup>：</p>
+<div class="formula">桌機：(2.3 × 10<sup>7</sup>)<sup>2</sup> ÷ (3 × 10<sup>10</sup>) ≈ 17,600 秒，大約 4.9 小時</div>
+<div class="formula">舊筆電：60 × 2.3 × 10<sup>7</sup> × log<sub>2</sub>(2.3 × 10<sup>7</sup>) ÷ (5 × 10<sup>7</sup>) ≈ 60 × 2.3 × 10<sup>7</sup> × 24.5 ÷ (5 × 10<sup>7</sup>) ≈ 675 秒，大約 11 分鐘</div>
+<p>慢了 600 倍的舊筆電，反而快了大約 26 倍。這不是因為舊筆電有什麼祕密武器，而是因為 <var>n</var><sup>2</sup> 和 <var>n</var> log <var>n</var> 的差距，會隨著 <var>n</var> 變大而不斷拉開：<var>n</var> 變成 10 倍時，<var>n</var><sup>2</sup> 變成 100 倍，<var>n</var> log <var>n</var> 卻只變成十倍多一點。</p>
+
+<figure class="viz" data-viz="ch01-race">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖動「資料量」的滑桿，看看兩台電腦誰先做完。</p>
+  <figcaption>這裡的速度和步數都是我們為了說明而設定的數字，真實的電腦會因為快取、程式語言與寫法而不同；重要的是「成長的樣子」。</figcaption>
+  <noscript><p>這個互動工具需要開啟 JavaScript 才能使用，不過上面的計算和下面的說明一樣完整。</p></noscript>
+</figure>
+
+<p>拖動滑桿時，請留意三件事。第一，資料很少的時候（例如一個班級 35 人），桌機確實比較快，硬體的優勢在這裡看得很清楚。第二，兩者大約在 <var>n</var> ≈ 70 萬的地方打平，之後舊筆電就一路領先，而且越領先越多。第三，試著把桌機升級成快 1,000 倍：打平的點會往後移到大約 11 億，但它終究還是會被追過。<strong>更快的硬體只能把交叉點往後推，沒辦法改變成長的樣子。</strong></p>
+
+<h3>演算法和其他技術一樣重要</h3>
+<p>你也許會想：「我寫的是網頁或手機 App，好像用不到這些吧？」其實不然。就算你的程式本身沒有在「做演算法」，它也站在許多演算法的肩膀上：晶片的設計用到了演算法，作業系統排程、網路傳送封包的路由、資料庫的索引、壓縮圖片和影片、編譯器把程式碼翻成機器指令，處處都是演算法。近年熱門的機器學習，本身也是一大群演算法的組合（第 33 章）。</p>
+<p>而且，電腦越來越強大，人們就會拿它去處理越來越大的問題。問題越大，演算法之間的差距就越明顯。擁有扎實的演算法知識，是區分「會寫程式」和「能把程式寫好」的重要一步。</p>
+
+<h2 id="s10">這一章的重點整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>名詞</th><th>意思</th><th>這一章的例子</th></tr></thead>
+  <tbody>
+    <tr><td>計算問題</td><td>說清楚輸入是什麼、輸出要滿足什麼條件</td><td>排序：輸出是同一批數字，而且由小到大</td></tr>
+    <tr><td>實例</td><td>某一組具體的輸入</td><td>[5, 2, 9, 1, 7]；一張「半糖少冰」的訂單</td></tr>
+    <tr><td>演算法</td><td>清楚、有限、會停下來的步驟</td><td>「每次挑最小的」、飲料店的作業流程</td></tr>
+    <tr><td>正確</td><td>對<strong>每一個</strong>實例都停下來並給出正確輸出</td><td>方法一正確；方法二在 [3, 2, 1] 上出錯</td></tr>
+    <tr><td>資料結構</td><td>儲存與組織資料的方法，各有取捨</td><td>佇列、優先佇列、雜湊表、搜尋樹</td></tr>
+    <tr><td>NP 完備</td><td>目前沒有人知道有效率解法的一大類問題</td><td>排期末考時段、規劃環島路線</td></tr>
+    <tr><td>效率</td><td>花多少時間與空間；成長的樣子比硬體速度更關鍵</td><td>舊筆電的 <var>n</var> log <var>n</var> 方法打敗桌機的 <var>n</var><sup>2</sup> 方法</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch01-role-of-algorithms.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">is_sorted_output</span>(instance, output):
+    <span class="tok-s">&quot;&quot;&quot;output 是不是 instance 這個實例的正確排序結果？兩個條件都要符合。&quot;&quot;&quot;</span>
+    <span class="tok-c"># 條件一：每個數字都不大於右邊的鄰居</span>
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(output) - <span class="tok-n">1</span>):
+        <span class="tok-k">if</span> output[k] &gt; output[k + <span class="tok-n">1</span>]:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+    <span class="tok-c"># 條件二：正好是同一批數字。先數輸入，再用輸出一個一個扣掉</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(instance) != <span class="tok-b">len</span>(output):
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+    counts = {}
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> instance:
+        counts[x] = counts.get(x, <span class="tok-n">0</span>) + <span class="tok-n">1</span>
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> output:
+        <span class="tok-k">if</span> counts.get(x, <span class="tok-n">0</span>) == <span class="tok-n">0</span>:     <span class="tok-c"># 輸出裡多了一個輸入沒有（或已經用完）的數字</span>
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        counts[x] -= <span class="tok-n">1</span>
+    <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">crossover</span>(speed_fast, speed_slow, c_slow):
+    <span class="tok-s">&quot;&quot;&quot;回傳第一個讓 n log n 方法（慢電腦）比 n² 方法（快電腦）更快的 n（n ≥ 2）。&quot;&quot;&quot;</span>
+    n = <span class="tok-n">2</span>
+    <span class="tok-k">while</span> c_slow * n * math.log2(n) * speed_fast &gt;= n * n * speed_slow:
+        n += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> n</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>演算法在計算中的角色</strong><span>ch01-role-of-algorithms.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch01-role-of-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch01-role-of-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch01-role-of-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch01-role-of-algorithms.ipynb" download="ch01-role-of-algorithms.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s11">小練習</h2>
+<details class="exercise">
+  <summary>在生活中找一個「排序」的例子，說出它的輸入、輸出，以及一個具體的實例。</summary>
+  <p>例如「把班上段考的成績單依照總分由高到低排好」。輸入是 <var>n</var> 位同學，每位同學有姓名和總分；輸出是同樣這 <var>n</var> 位同學重新排列之後的名單，而且前面的人總分一定不低於後面的人。一個實例是「三年二班這一次段考的 35 筆成績」。</p>
+  <p>想得更細一點，你也許會發現規格裡還有沒說清楚的地方：如果兩個人同分，誰要排在前面？這正是寫規格時常常要補上的細節，例如「同分時依照座號由小到大」。把問題的規格說清楚，是設計演算法的第一步。</p>
+</details>
+<details class="exercise">
+  <summary>下面三段描述，哪些可以算是一個演算法？(a)「把這些數字整理好。」(b)「重複地從剩下的數字裡拿出最小的，放到新的一列最後面，直到沒有數字為止。」(c)「一直把第一個數字和最後一個數字交換。」</summary>
+  <p>(a) 不算。它只說了「要達成什麼」，沒說「怎麼做」，比較像是問題的描述，而不是演算法。</p>
+  <p>(b) 算。每一步都很清楚，而且每做一次，剩下的數字就少一個，所以一定會在有限步之內停下來。它就是圖解裡的方法一。</p>
+  <p>(c) 不算。步驟雖然清楚，但它永遠不會停下來（而且就算停下來，結果也不一定排好）。演算法必須在有限的步驟之後結束。</p>
+</details>
+<details class="exercise">
+  <summary>圖解裡的方法二（只掃一趟）為什麼排不好 [3, 2, 1]？你能說出一個它「一定」會失敗的情況嗎？</summary>
+  <p>我們一步一步看：比較 3 和 2，交換，得到 [2, 3, 1]；比較 3 和 1，交換，得到 [2, 1, 3]。走完一趟就停了，2 和 1 的順序還是反的。</p>
+  <p>關鍵的觀察是：在一趟之內，一個數字只有在右邊的鄰居比它大、而且被那個大數字「越過」的時候，才會往左退一格；它沒辦法連續往左退兩格。所以，只要某個數字在排好之後的位置，比它現在的位置往左兩格以上，方法二就一定排不好。[3, 2, 1] 裡的 1 需要從位置 2 走到位置 0，正是這種情況。</p>
+</details>
+<details class="exercise">
+  <summary>如果電腦變快 100 倍，在同樣的時間內，需要 <var>n</var>、<var>n</var><sup>2</sup>、2<sup><var>n</var></sup> 步的三種方法，各自能處理的資料量會變成多少？</summary>
+  <p>假設原本在時間限制內能處理的資料量分別是 <var>N</var><sub>1</sub>、<var>N</var><sub>2</sub>、<var>N</var><sub>3</sub>。電腦變快 100 倍，就代表在同樣的時間裡能做 100 倍的步驟。</p>
+  <p><var>n</var> 步的方法：需要 <var>n</var> = 100<var>N</var><sub>1</sub>，資料量變成 <strong>100 倍</strong>。</p>
+  <p><var>n</var><sup>2</sup> 步的方法：需要 <var>n</var><sup>2</sup> = 100<var>N</var><sub>2</sub><sup>2</sup>，所以 <var>n</var> = 10<var>N</var><sub>2</sub>，資料量只變成 <strong>10 倍</strong>。</p>
+  <p>2<sup><var>n</var></sup> 步的方法：需要 2<sup><var>n</var></sup> = 100 × 2<sup><var>N</var><sub>3</sub></sup>，所以 <var>n</var> = <var>N</var><sub>3</sub> + log<sub>2</sub> 100 ≈ <var>N</var><sub>3</sub> + 6.6，資料量只<strong>多了大約 6 筆</strong>。</p>
+  <p>同樣是花錢買快 100 倍的電腦，對成長得越快的方法，幫助就越小。這就是為什麼與其等待更快的硬體，不如先找一個成長得更慢的演算法。</p>
+</details>
+<details class="exercise">
+  <summary>一間診所有兩種叫號需求：一般門診照掛號順序看診；急診則依照檢傷分級，病情最嚴重的先看。分別適合用什麼資料結構？</summary>
+  <p>一般門診是「先來的先服務」，最適合用<strong>佇列</strong>：新來的人排到最後面，叫號時從最前面取出。這兩個操作都只要固定的時間。</p>
+  <p>急診是「最緊急的先服務」，而且隨時會有新的病人進來，適合用<strong>優先佇列</strong>：每次都能快速取出目前最緊急的那一位。如果每次都把所有人從頭看一遍找出最緊急的，人一多就會很慢；用第 6 章的堆積實作，加入和取出都只要 O(log <var>n</var>) 的時間。</p>
+</details>
+
+
+
+<h2 id="s12">接下來</h2>
+<p>這一章我們從一杯飲料出發，認識了演算法、實例與正確性，也看到好的演算法能讓一台舊筆電打敗新電腦。下一章<a href="../../basics/getting-started/">開始入門</a>會正式拿起工具：用「迴圈不變量」證明一個演算法是對的，用 RAM 模型一行一行地數它要花多少步，並且第一次見到「分治法」這個強大的設計想法。</p>
+<p>如果想先動手，可以打開這一章的 Jupyter 筆記本：你會自己寫一個「檢查排序輸出是否正確」的小工具，並且親手計算這場電腦比賽的交叉點。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch01"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../#contents"><small>上一頁</small><span>回到完整目錄</span></a><a class="next" href="../../basics/getting-started/"><small>下一頁 · 第 2 章</small><span>開始入門</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一杯飲料開始</a></li><li><a href="#s2">演算法是什麼</a></li><li><a href="#s3">互動圖解：餵它一個實例</a></li><li><a href="#s4">演算法能解決哪些問題</a></li><li><a href="#s5">資料結構：替資料找個好住處</a></li><li><a href="#s6">學的是技巧，不只是答案</a></li><li><a href="#s7">有些問題，目前沒有快的解法</a></li><li><a href="#s8">平行與線上演算法</a></li><li><a href="#s9">演算法也是一種技術</a></li><li><a href="#s10">這一章的重點整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s11">小練習</a></li><li><a href="#s12">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

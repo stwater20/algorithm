@@ -1,0 +1,384 @@
+<!--
+{
+  "id": "ch26",
+  "kind": "chapter",
+  "chapter": "ch26",
+  "slug": "topics/parallel-algorithms/",
+  "title": "平行演算法 Parallel Algorithms 視覺化教學：spawn 與 sync、工作量與 span、貪婪排程與平行合併排序",
+  "h1": "平行演算法（Parallel Algorithms）",
+  "nav": "平行演算法",
+  "desc": "用互動圖解看懂平行演算法：fork-join 模型的 spawn 與 sync、計算 DAG、工作量 T₁ 與 span T∞、平行度與加速、貪婪排程器的保證 T_P ≤ T₁/P + T∞、平行迴圈與矩陣乘法、競爭條件，以及平行合併排序的 span 分析。",
+  "card": "好幾個處理器一起做事：哪些能同時做、最快能多快？",
+  "notebooks": ["ch26-parallel-algorithms"]
+}
+-->
+<p class="lede">現在的電腦、甚至手機，裡面都有好幾個處理器核心。要讓它們一起幫忙，光是「多找幾個人」還不夠：哪些工作可以同時做、哪些一定得等別人做完、加了人到底能快多少，都需要想清楚。這一章用一個很簡單的模型來描述平行程式，學會用兩個數字「工作量」和「span」量出一個平行演算法的好壞，最後把熟悉的合併排序改寫成真正能平行的版本。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像班上要辦一場園遊會，你是總召。要做的事情很多：借場地、設計海報、印海報、買食材、做料理、布置攤位……如果只有你一個人，所有事情一件一件做，總共要花的時間，就是每件事時間的總和。</p>
+<p>現在有好幾位同學願意幫忙。「設計海報」和「買食材」彼此無關，可以交給兩個人同時去做；但「印海報」一定要等海報設計好，「做料理」一定要等食材買回來。就算全班四十個人都來幫忙，「設計 → 印刷 → 張貼」這一串事情還是得一件接著一件，人再多也沒辦法縮短。</p>
+<p>這個畫面裡藏著這一章的兩個主角：</p>
+<ul>
+  <li><strong>全部的工作加起來有多少</strong>：決定了人很少的時候要花多久。</li>
+  <li><strong>最長的一串「非得等前一件做完」的工作有多長</strong>：決定了人再多也快不過的極限。</li>
+</ul>
+<p>平行演算法的設計，就是在這兩件事之間找平衡：工作量不要比原本的演算法多太多，而那條最長的鏈要盡量短。</p>
+
+<h2>fork-join 模型：spawn 和 sync</h2>
+<p>我們用一個很精簡的方式來寫平行程式，只在普通的程式上多加兩個指令：</p>
+<ul>
+  <li><strong>spawn</strong>：「這個函式呼叫可以交給別人去做」。呼叫它的人不必等它回來，可以繼續往下做自己的事。</li>
+  <li><strong>sync</strong>：「等一下，我之前 spawn 出去的呼叫要全部做完，我才繼續」。</li>
+</ul>
+<p>這種先分出去（fork）、再會合（join）的寫法，叫做 <strong>fork-join 平行</strong>。用它來寫費氏數列，看起來是這樣（spawn 和 sync 寫在註解裡）：</p>
+<pre data-title="pfib.py"><code class="language-python">def pfib(n):
+    if n &lt;= 1:
+        return n
+    x = pfib(n - 1)     # spawn：這個呼叫可以交給別的處理器
+    y = pfib(n - 2)     # 同時，自己算這一個
+    # sync：等 spawn 出去的呼叫做完，才能用 x
+    return x + y
+
+
+print(pfib(10))         # 55
+</code></pre>
+<aside class="callout key">
+  <p class="callout-title">重點：把 spawn 和 sync 拿掉，就是原本的程式</p>
+  <p>spawn 和 sync 只是在說「哪些事情<strong>可以</strong>同時做」，並沒有規定「一定要」同時做。把它們拿掉，剩下的就是一般的循序程式，答案完全一樣。這讓我們可以先把正確性想清楚，再來談速度。實際要分給幾個處理器、誰做哪一段，交給系統裡的<strong>排程器（scheduler）</strong>決定。</p>
+</aside>
+<p>在 Python 裡，可以用執行緒做出同樣的結構：<code>start()</code> 就像 spawn，<code>join()</code> 就像 sync。</p>
+<pre data-title="spawn_sync.py"><code class="language-python">import threading
+
+
+def part_sum(nums, lo, hi, out, slot):
+    out[slot] = sum(nums[lo:hi])
+
+
+nums = list(range(1, 101))
+out = [0, 0]
+left = threading.Thread(target=part_sum, args=(nums, 0, 50, out, 0))
+left.start()                     # spawn：左半邊交給另一個執行緒
+part_sum(nums, 50, 100, out, 1)  # 自己同時算右半邊
+left.join()                      # sync：等左半邊算完
+print(out[0] + out[1])           # 5050
+</code></pre>
+<p>小提醒：CPython 同一時間只讓一個執行緒執行 Python 程式碼（這個限制叫做 GIL），所以上面的程式示範的是「結構」，不會真的變快。要用到好幾個核心，Python 通常改用好幾個行程（<code>multiprocessing</code>）。這一章關心的是分析方法，它和你用哪一種語言無關。</p>
+
+<h2>計算 DAG：把平行程式畫出來</h2>
+<p>要分析一個平行程式，我們把它的執行過程畫成一張有方向、沒有環的圖，叫做<strong>計算 DAG（computation DAG）</strong>：</p>
+<ul>
+  <li>每個節點是一段<strong>連續的指令（strand）</strong>，中間沒有 spawn、sync，也沒有函式呼叫或返回。</li>
+  <li>從 <var>u</var> 指向 <var>v</var> 的箭頭，代表「<var>v</var> 要等 <var>u</var> 做完才能開始」。</li>
+</ul>
+<p>以 <code>pfib(k)</code>（<var>k</var> ≥ 2）為例，一次呼叫會被切成三段：「<var>k</var>」檢查 <var>k</var> ≤ 1 並 spawn 出 <code>pfib(k - 1)</code>；「<var>k</var>′」自己呼叫 <code>pfib(k - 2)</code>；「<var>k</var>+」在 sync 之後把兩個答案加起來。<var>k</var> ≤ 1 的呼叫只有一段。為了讓圖簡單，我們假設每個節點都花一個單位的時間。</p>
+<p>如果兩個節點之間有一條路相連，它們就必須一前一後；如果沒有任何路相連，它們就是<strong>邏輯上平行</strong>的，可以同時做。下面的圖解假設處理器有無限多個：每一步，把所有前置工作都做完的節點一次做完。</p>
+
+<figure class="viz" data-viz="ch26-fib-dag">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>以 PFib(4) 為例，圖上一共有 17 個節點；就算處理器無限多，也要 8 步，因為最長的一條路有 8 個節點。這兩個數字，就是接下來要定義的工作量和 span。</p>
+
+<h2>工作量與 span</h2>
+<aside class="callout def">
+  <p class="callout-title">定義：工作量、span、平行度</p>
+  <p>用 <var>T</var><sub><var>P</var></sub> 表示用 <var>P</var> 個處理器執行時花的時間。</p>
+  <p><strong>工作量（work）</strong> <var>T</var><sub>1</sub>：只有一個處理器時花的時間，也就是計算 DAG 裡所有節點的時間總和。</p>
+  <p><strong>span</strong> <var>T</var><sub>∞</sub>：處理器無限多時花的時間，也就是 DAG 裡最長的一條路（關鍵路徑，critical path）的長度。</p>
+  <p><strong>平行度（parallelism）</strong>：<var>T</var><sub>1</sub> / <var>T</var><sub>∞</sub>，代表平均來說，同一時間大約有多少事情可以一起做。</p>
+</aside>
+<p>從這兩個數字，馬上可以得到兩條任何排程都逃不掉的下限：</p>
+<div class="formula">工作量定律：<var>T</var><sub><var>P</var></sub> ≥ <var>T</var><sub>1</sub> / <var>P</var>　　　span 定律：<var>T</var><sub><var>P</var></sub> ≥ <var>T</var><sub>∞</sub></div>
+<p>第一條是因為 <var>P</var> 個處理器每一步最多做 <var>P</var> 個單位的工作；第二條是因為處理器有限時，不可能比處理器無限多的時候更快。</p>
+<p><var>T</var><sub>1</sub> / <var>T</var><sub><var>P</var></sub> 叫做<strong>加速（speedup）</strong>，也就是「比一個處理器快了幾倍」。工作量定律告訴我們加速最多是 <var>P</var> 倍；如果加速和 <var>P</var> 成正比，就叫做<strong>線性加速</strong>，剛好等於 <var>P</var> 是最理想的情況。span 定律則告訴我們，加速也不可能超過平行度：處理器的數量一旦超過平行度，再加多也是浪費。平行度除以 <var>P</var> 叫做<strong>寬裕度（slackness）</strong>，等一下會看到，它越大，越容易得到接近完美的加速。</p>
+
+<h3>組合起來怎麼算？</h3>
+<p>分析一個平行程式時，常常是把小塊的結果組合起來：</p>
+<ul>
+  <li>兩段工作<strong>一前一後</strong>：工作量相加，span 也相加。</li>
+  <li>兩段工作<strong>同時做</strong>（中間用 spawn 分開、最後 sync）：工作量還是相加，但 span 只取<strong>比較大的那一個</strong>。</li>
+</ul>
+<p>用這兩條規則看 <code>pfib</code>：工作量滿足 <var>T</var><sub>1</sub>(<var>n</var>) = <var>T</var><sub>1</sub>(<var>n</var> − 1) + <var>T</var><sub>1</sub>(<var>n</var> − 2) + Θ(1)，跟費氏數列一樣指數成長，是 Θ(φ<sup><var>n</var></sup>)，φ ≈ 1.618 是黃金比例。span 則是 <var>T</var><sub>∞</sub>(<var>n</var>) = max(<var>T</var><sub>∞</sub>(<var>n</var> − 1), <var>T</var><sub>∞</sub>(<var>n</var> − 2)) + Θ(1) = Θ(<var>n</var>)。平行度 Θ(φ<sup><var>n</var></sup> / <var>n</var>) 成長得非常快：在圖解的數法裡，PFib(5) 的工作量是 29、span 是 10，平行度不到 3；PFib(12) 的工作量是 929、span 是 24，平行度已經接近 39。（用這種方法算費氏數非常浪費，這裡只是拿它來練習分析。）</p>
+
+<h2>貪婪排程器：處理器有限的時候</h2>
+<p>真正的電腦只有 <var>P</var> 個處理器。排程器每一步要決定：在「已經準備好」的節點裡，挑哪些來做？最自然的想法是<strong>貪婪排程</strong>：能做幾個就做幾個，絕不讓處理器在有事可做的時候閒著。</p>
+<ul>
+  <li>準備好的節點有 <var>P</var> 個以上：挑 <var>P</var> 個來做，這一步叫做<strong>完整步</strong>。</li>
+  <li>不到 <var>P</var> 個：全部都做，有些處理器只能閒著，這一步叫做<strong>不完整步</strong>。</li>
+</ul>
+<p>下面的程式和圖解用同一個規則：每一步都從準備好的節點裡，挑編號最小的那些。拉動「處理器」滑桿，看看步數怎麼變化。</p>
+
+<figure class="viz" data-viz="ch26-greedy">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="貪婪排程器（Python）">
+<li>def greedy_steps(n_nodes, edges, p):</li>
+<li>    waiting = [0] * n_nodes        # 還有幾個前置工作沒做完</li>
+<li>    succs = [[] for _ in range(n_nodes)]</li>
+<li>    for u, v in edges:</li>
+<li>        waiting[v] += 1</li>
+<li>        succs[u].append(v)</li>
+<li>    ready = [v for v in range(n_nodes) if waiting[v] == 0]</li>
+<li>    steps = 0</li>
+<li>    while ready:</li>
+<li>        steps += 1</li>
+<li>        ready.sort()               # 編號小的先做</li>
+<li>        if len(ready) &gt;= p:        # 完整步：p 個處理器都有事做</li>
+<li>            run, ready = ready[:p], ready[p:]</li>
+<li>        else:                      # 不完整步：全部做，有人閒著</li>
+<li>            run, ready = ready, []</li>
+<li>        for u in run:</li>
+<li>            for v in succs[u]:</li>
+<li>                waiting[v] -= 1</li>
+<li>                if waiting[v] == 0:</li>
+<li>                    ready.append(v)</li>
+<li>    return steps</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>以 PFib(5) 為例，工作量 29、span 10。只有 1 個處理器時要 29 步；2 個處理器時是 16 步；3 個是 13 步；到了 4 個，步數就降到 10，等於 span，之後再加處理器也不會更快。這正是平行度不到 3 的意思。</p>
+
+<h3>貪婪排程的保證</h3>
+<aside class="callout key">
+  <p class="callout-title">定理：貪婪排程器</p>
+  <p>在 <var>P</var> 個處理器上，貪婪排程器執行任何一個計算 DAG 的時間都滿足</p>
+  <p class="formula"><var>T</var><sub><var>P</var></sub> ≤ <var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub></p>
+</aside>
+<p>證明把每一步分成兩種來數：</p>
+<p><strong>完整步最多 <var>T</var><sub>1</sub> / <var>P</var> 個。</strong>每個完整步都做了 <var>P</var> 個節點，全部只有 <var>T</var><sub>1</sub> 個節點，所以完整步的數量不可能超過 <var>T</var><sub>1</sub> / <var>P</var>。</p>
+<p><strong>不完整步最多 <var>T</var><sub>∞</sub> 個。</strong>看看「還沒做的節點」形成的那張小圖。它裡面最長的一條路，第一個節點一定沒有還沒做的前置工作，也就是已經準備好了。不完整步會把所有準備好的節點都做完，所以每一條最長的路都少了第一個節點，剩下的圖的 span 至少減少 1。span 一開始是 <var>T</var><sub>∞</sub>，所以不完整步最多 <var>T</var><sub>∞</sub> 個。</p>
+<p>兩種步數加起來，就是定理的上限。這個上限有兩個很實用的推論：</p>
+<ol>
+  <li><strong>離最好的排程不超過兩倍。</strong>任何排程都至少要 max(<var>T</var><sub>1</sub> / <var>P</var>, <var>T</var><sub>∞</sub>) 步，而 <var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub> 不會超過這個下限的兩倍。</li>
+  <li><strong>寬裕度夠大時，幾乎是完美的線性加速。</strong>如果 <var>P</var> 遠小於平行度 <var>T</var><sub>1</sub> / <var>T</var><sub>∞</sub>，那 <var>T</var><sub>∞</sub> 就遠小於 <var>T</var><sub>1</sub> / <var>P</var>，於是 <var>T</var><sub><var>P</var></sub> ≈ <var>T</var><sub>1</sub> / <var>P</var>，加速差不多就是 <var>P</var> 倍。</li>
+</ol>
+<p>這給了設計平行演算法一個清楚的目標：<strong>工作量不要比最好的循序演算法多太多，同時讓平行度遠大於處理器的數量。</strong>真正的系統會用一種叫做「工作竊取（work stealing）」的方法，讓閒著的處理器去別人手上拿事情做，效果和貪婪排程相當接近。</p>
+
+<h2>平行迴圈</h2>
+<p>很多計算是「對每一個 <var>i</var> 做同樣的事」，而且每一圈互不相干。這時可以把迴圈標成<strong>平行迴圈（parallel for）</strong>：所有的圈都可以同時做。實際上，系統會用分治法把範圍一半一半切開、一路 spawn 下去，所以 <var>n</var> 圈的平行迴圈本身就有 Θ(log <var>n</var>) 的 span；整個迴圈的 span 是 Θ(log <var>n</var>) 加上最慢的那一圈。</p>
+<p>以「矩陣乘以向量」為例，每一列的結果只寫到 <code>y[i]</code>，彼此不衝突，所以外層可以平行；內層的加總會寫同一個 <code>y[i]</code>，照順序做：</p>
+<pre data-title="mat_vec.py"><code class="language-python">def mat_vec(a, x):
+    n = len(a)
+    y = [0] * n
+    for i in range(n):          # parallel for：每一列互不相干
+        for j in range(n):      # 這一層照順序做，因為都在寫 y[i]
+            y[i] += a[i][j] * x[j]
+    return y
+
+
+print(mat_vec([[1, 2], [3, 4]], [10, 1]))   # [12, 34]
+</code></pre>
+<p>工作量是 Θ(<var>n</var><sup>2</sup>)，和循序版本一樣。span 是平行迴圈的 Θ(log <var>n</var>) 加上一圈內層迴圈的 Θ(<var>n</var>)，也就是 Θ(<var>n</var>)。平行度是 Θ(<var>n</var><sup>2</sup>) / Θ(<var>n</var>) = Θ(<var>n</var>)。</p>
+
+<h2>平行矩陣乘法</h2>
+<p>兩個 <var>n</var> × <var>n</var> 矩陣相乘，<code>c[i][j]</code> 只和第 <var>i</var> 列、第 <var>j</var> 行有關，所以最外面兩層迴圈都可以平行：</p>
+<pre data-title="mat_mul.py"><code class="language-python">def mat_mul(a, b):
+    n = len(a)
+    c = [[0] * n for _ in range(n)]
+    for i in range(n):              # parallel for
+        for j in range(n):          # parallel for
+            for k in range(n):      # 照順序：大家都在寫 c[i][j]
+                c[i][j] += a[i][k] * b[k][j]
+    return c
+
+
+print(mat_mul([[1, 2], [3, 4]], [[5, 6], [7, 8]]))   # [[19, 22], [43, 50]]
+</code></pre>
+<p>工作量 Θ(<var>n</var><sup>3</sup>)；span 是兩層平行迴圈的 Θ(log <var>n</var>) + Θ(log <var>n</var>)，再加上最內層的 Θ(<var>n</var>)，一共 Θ(<var>n</var>)；平行度 Θ(<var>n</var><sup>2</sup>)。如果 <var>n</var> = 1000，平行度大約是一百萬，遠超過任何一台電腦的核心數，貪婪排程幾乎可以拿到完美的加速。</p>
+<p>還想把 span 壓得更低，可以用分治法：把矩陣切成四塊，八個小乘法同時做（另外準備一個暫存矩陣放其中四個結果），最後用平行迴圈把兩份結果加起來。span 滿足 <var>S</var>(<var>n</var>) = <var>S</var>(<var>n</var> / 2) + Θ(log <var>n</var>)，是 Θ(log<sup>2</sup> <var>n</var>)，代價是多用了 Θ(<var>n</var><sup>2</sup>) 的暫存空間。</p>
+
+<h2>競爭條件：平行程式最常見的錯誤</h2>
+<p>為什麼 <code>mat_mul</code> 的最內層不能也改成平行？因為最內層的每一圈都在改同一個 <code>c[i][j]</code>。兩件事同時去改同一個位置，結果可能出乎意料。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：競爭條件</p>
+  <p>如果兩段<strong>邏輯上平行</strong>的指令存取同一個記憶體位置，而且至少有一段是在<strong>寫入</strong>，就叫做<strong>競爭條件（determinacy race）</strong>。有競爭條件的程式，每次執行的結果可能都不一樣。</p>
+</aside>
+<p>看一個最小的例子：報名系統裡有一個計數器 <code>x</code>，目前是 10。兩位工作者同時各幫一個人報名，各做一次 <code>x = x + 1</code>，答案應該是 12。可是 <code>x = x + 1</code> 在電腦裡其實是三個動作：讀出 <code>x</code>、在自己的暫存裡加 1、寫回 <code>x</code>。下面的程式把這三個動作拆開寫，左邊的工作者用 <code>r1</code>，右邊的用 <code>r2</code>：</p>
+
+<figure class="viz" data-viz="ch26-race">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="兩位工作者同時把 x 加 1（Python）">
+<li>x = 10                  # 共用的計數器</li>
+<li>def left_worker():</li>
+<li>    global x</li>
+<li>    r1 = x              # 讀：把 x 抄到自己的暫存</li>
+<li>    r1 = r1 + 1         # 加：只改自己的暫存</li>
+<li>    x = r1              # 寫：把結果寫回 x</li>
+<li>def right_worker():</li>
+<li>    global x</li>
+<li>    r2 = x</li>
+<li>    r2 = r2 + 1</li>
+<li>    x = r2</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>如果兩人都在對方寫回之前讀到 10，就會各自算出 11，後寫的把先寫的蓋掉，最後只有 11。按「列出全部 20 種」會看到，在所有可能的交錯裡，只有「一個人完全做完，另一個人才開始」的兩種是對的。更麻煩的是，這種錯誤在測試時可能很少出現，到了正式上線卻偶爾冒出來，非常難追。</p>
+<p>避免競爭條件，最好的方法是在設計時就讓平行的部分<strong>各寫各的</strong>。例如要把一串數字加總，不要讓平行迴圈的每一圈都去加同一個 <code>total</code>，而是用分治法：兩半各自算出自己的總和，sync 之後再相加。</p>
+<pre data-title="p_sum.py"><code class="language-python">def p_sum(nums, lo, hi):
+    if hi - lo == 1:
+        return nums[lo]
+    mid = (lo + hi) // 2
+    left = p_sum(nums, lo, mid)     # spawn
+    right = p_sum(nums, mid, hi)    # 和上一行同時做
+    # sync：兩個小計都好了，各寫各的，沒有競爭
+    return left + right
+
+
+print(p_sum([3, 1, 4, 1, 5, 9, 2, 6], 0, 8))   # 31
+</code></pre>
+<p>這樣工作量還是 Θ(<var>n</var>)，span 只有 Θ(log <var>n</var>)。另一種做法是用鎖（lock）把「讀、加、寫」包成一個不能被打斷的整體，但鎖會讓大家排隊，平行的好處就少了。筆記本裡有真的開執行緒的實驗，可以親眼看到少算的情況，以及加上鎖之後的結果。</p>
+
+<h2>平行合併排序</h2>
+<p>合併排序天生就適合平行：左右兩半的排序互不相干，spawn 一個、自己做另一個，sync 之後再合併。可惜，如果合併還是用「兩個指標一個一個比較」的方法，合併這一步本身的 span 就是 Θ(<var>n</var>)：</p>
+<div class="formula"><var>T</var><sub>∞</sub>(<var>n</var>) = <var>T</var><sub>∞</sub>(<var>n</var> / 2) + Θ(<var>n</var>) = Θ(<var>n</var>)</div>
+<p>工作量是 Θ(<var>n</var> log <var>n</var>)，平行度只有 Θ(log <var>n</var>)。一百萬筆資料，log <var>n</var> 大約是 20，再多的處理器也只能快 20 倍左右。瓶頸在合併，所以要讓合併本身也能平行。</p>
+
+<h3>把合併也拆成兩半</h3>
+<p>要合併兩個已經排好的串列 <var>a</var> 和 <var>b</var>，想法是這樣的：</p>
+<ol>
+  <li>讓 <var>a</var> 是比較長的那一個，取出它正中間的數字 <var>x</var>。</li>
+  <li>用二分搜尋找出 <var>b</var> 裡有幾個數字比 <var>x</var> 小，把 <var>b</var> 切成「比 <var>x</var> 小」和「不比 <var>x</var> 小」兩段。</li>
+  <li>「<var>a</var> 的左半和 <var>b</var> 的前段」合併、「<var>a</var> 的右半和 <var>b</var> 的後段」合併，這兩件事<strong>可以同時做</strong>；<var>x</var> 放在兩個結果的中間。</li>
+</ol>
+<figure class="diagram">
+  <svg viewBox="0 0 600 250" role="img" aria-label="平行合併的切法：a 是 2、5、8、11、14、17、20，正中間的 11 是 x；用二分搜尋得知 b 的 3、9 比 11 小，12、16 不比 11 小。a 的 2、5、8 和 b 的 3、9 合併，a 的 14、17、20 和 b 的 12、16 合併，兩件事同時做，11 放在中間">
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="60" y="20" width="50" height="40"/>
+      <rect x="110" y="20" width="50" height="40"/>
+      <rect x="160" y="20" width="50" height="40"/>
+      <rect x="210" y="20" width="50" height="40" stroke="var(--c-pivot)" stroke-width="3"/>
+      <rect x="260" y="20" width="50" height="40"/>
+      <rect x="310" y="20" width="50" height="40"/>
+      <rect x="360" y="20" width="50" height="40"/>
+      <rect x="60" y="120" width="50" height="40"/>
+      <rect x="110" y="120" width="50" height="40"/>
+      <rect x="160" y="120" width="50" height="40"/>
+      <rect x="210" y="120" width="50" height="40"/>
+      <line x1="160" y1="110" x2="160" y2="170" stroke="var(--c-pivot)" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <path d="M62,68 v8 h146 v-8"/>
+      <path d="M262,68 v8 h146 v-8"/>
+      <path d="M62,168 v8 h96 v-8"/>
+      <path d="M162,168 v8 h96 v-8"/>
+    </g>
+    <g fill="currentColor" font-size="16" text-anchor="middle">
+      <text x="30" y="46">a</text>
+      <text x="30" y="146">b</text>
+      <text x="85" y="46">2</text>
+      <text x="135" y="46">5</text>
+      <text x="185" y="46">8</text>
+      <text x="235" y="46" font-weight="bold">11</text>
+      <text x="285" y="46">14</text>
+      <text x="335" y="46">17</text>
+      <text x="385" y="46">20</text>
+      <text x="85" y="146">3</text>
+      <text x="135" y="146">9</text>
+      <text x="185" y="146">12</text>
+      <text x="235" y="146">16</text>
+    </g>
+    <g fill="currentColor" font-size="14">
+      <text x="135" y="96" text-anchor="middle">① 比 11 小</text>
+      <text x="335" y="96" text-anchor="middle">② 不比 11 小</text>
+      <text x="110" y="196" text-anchor="middle">①</text>
+      <text x="210" y="196" text-anchor="middle">②</text>
+      <text x="420" y="46">← x = 11（a 的正中間）</text>
+      <text x="275" y="146">← 二分搜尋：b 裡有 2 個數比 11 小</text>
+      <text x="300" y="236" text-anchor="middle">① 的兩段、② 的兩段各自合併，兩件事同時做；11 放在中間</text>
+    </g>
+  </svg>
+  <figcaption>平行合併：用長串列的中間值把兩個串列都切成兩段，兩邊的合併可以同時做。</figcaption>
+</figure>
+<pre data-title="p_merge.py"><code class="language-python">import bisect
+
+
+def p_merge(a, b):
+    if len(a) &lt; len(b):
+        a, b = b, a                    # 讓 a 是比較長的那一個
+    if not a:
+        return []
+    mid = len(a) // 2
+    x = a[mid]
+    k = bisect.bisect_left(b, x)       # b[:k] 都比 x 小
+    left = p_merge(a[:mid], b[:k])     # spawn
+    right = p_merge(a[mid + 1:], b[k:])  # 和上一行同時做
+    # sync
+    return left + [x] + right
+
+
+def p_merge_sort(a):
+    if len(a) &lt;= 1:
+        return a[:]
+    half = len(a) // 2
+    left = p_merge_sort(a[:half])      # spawn
+    right = p_merge_sort(a[half:])     # 和上一行同時做
+    # sync
+    return p_merge(left, right)
+
+
+print(p_merge([2, 5, 8, 11, 14, 17, 20], [3, 9, 12, 16]))
+print(p_merge_sort([5, 2, 9, 1, 5, 6, 3]))   # [1, 2, 3, 5, 5, 6, 9]
+</code></pre>
+<p>（為了好讀，這裡用了切片；真正的實作會傳索引進去，直接寫到同一個輸出陣列的不同位置。兩邊寫的位置不重疊，所以沒有競爭條件。）</p>
+
+<h3>span 分析：為什麼是 3/4？</h3>
+<p>設兩個串列一共有 <var>n</var> 個數字，<var>a</var> 有 <var>n</var><sub><var>a</var></sub> 個、<var>b</var> 有 <var>n</var><sub><var>b</var></sub> 個。因為 <var>a</var> 比較長，<var>n</var><sub><var>a</var></sub> ≥ <var>n</var> / 2。每一個遞迴呼叫最多拿到 <var>a</var> 的一半，再加上 <var>b</var> 的全部，也就是</p>
+<div class="formula"><var>n</var><sub><var>a</var></sub> / 2 + <var>n</var><sub><var>b</var></sub> = <var>n</var> − <var>n</var><sub><var>a</var></sub> / 2 ≤ <var>n</var> − <var>n</var> / 4 = 3<var>n</var> / 4</div>
+<p>所以每往下一層，問題至少縮小成 3/4。兩個遞迴呼叫同時做，span 只算比較大的那一個；每一層多花的是二分搜尋的 Θ(log <var>n</var>)：</p>
+<div class="formula">合併的 span：<var>M</var>(<var>n</var>) ≤ <var>M</var>(3<var>n</var> / 4) + Θ(log <var>n</var>) = Θ(log<sup>2</sup> <var>n</var>)</div>
+<p>大約 log<sub>4/3</sub> <var>n</var> 層，每層 Θ(log <var>n</var>)，乘起來就是 Θ(log<sup>2</sup> <var>n</var>)。合併的工作量呢？每個數字恰好當一次 <var>x</var>，而大部分的呼叫都很小，二分搜尋的成本加起來仍然是 Θ(<var>n</var>)，和一般的合併一樣（嚴謹的證明需要解一個比較細的遞迴式，這裡先接受這個結果）。</p>
+<p>放回合併排序裡：</p>
+<div class="formula">排序的 span：<var>T</var><sub>∞</sub>(<var>n</var>) = <var>T</var><sub>∞</sub>(<var>n</var> / 2) + Θ(log<sup>2</sup> <var>n</var>) = Θ(log<sup>3</sup> <var>n</var>)</div>
+<p>工作量仍然是 Θ(<var>n</var> log <var>n</var>)，平行度變成 Θ(<var>n</var> log <var>n</var> / log<sup>3</sup> <var>n</var>) = Θ(<var>n</var> / log<sup>2</sup> <var>n</var>)。一百萬筆資料時，大約是 10<sup>6</sup> / 400 = 2500，比原本的 20 大了一百多倍。筆記本裡有一個小實驗，實際數出兩種合併方法的 span，看它們怎麼隨著 <var>n</var> 變化。</p>
+
+<h2>整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>演算法</th><th>工作量 <var>T</var><sub>1</sub></th><th>span <var>T</var><sub>∞</sub></th><th>平行度</th></tr></thead>
+  <tbody>
+    <tr><td>pfib(<var>n</var>)</td><td>Θ(φ<sup><var>n</var></sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(φ<sup><var>n</var></sup> / <var>n</var>)</td></tr>
+    <tr><td>平行迴圈加總（分治法 p_sum）</td><td>Θ(<var>n</var>)</td><td>Θ(log <var>n</var>)</td><td>Θ(<var>n</var> / log <var>n</var>)</td></tr>
+    <tr><td>矩陣乘以向量（外層平行）</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(<var>n</var>)</td></tr>
+    <tr><td>矩陣乘法（外面兩層平行）</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>合併排序（一般的合併）</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>Θ(<var>n</var>)</td><td>Θ(log <var>n</var>)</td></tr>
+    <tr><td>平行合併 p_merge</td><td>Θ(<var>n</var>)</td><td>Θ(log<sup>2</sup> <var>n</var>)</td><td>Θ(<var>n</var> / log<sup>2</sup> <var>n</var>)</td></tr>
+    <tr><td>平行合併排序</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>Θ(log<sup>3</sup> <var>n</var>)</td><td>Θ(<var>n</var> / log<sup>2</sup> <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>另外兩條要記住的關係：任何排程都有 <var>T</var><sub><var>P</var></sub> ≥ max(<var>T</var><sub>1</sub> / <var>P</var>, <var>T</var><sub>∞</sub>)；貪婪排程保證 <var>T</var><sub><var>P</var></sub> ≤ <var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub>。</p>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>一個程式先花 2 個單位做準備，接著 spawn 出一個要花 5 個單位的工作 X，自己同時去做一個要花 3 個單位的工作 Y，sync 之後再花 1 個單位收尾。它的工作量、span 和平行度各是多少？</summary>
+  <p>工作量是所有工作的總和：2 + 5 + 3 + 1 = 11。</p>
+  <p>span 是最長的一條路：準備 2，接著 X 和 Y 同時做，取比較久的 5，最後收尾 1，一共 2 + 5 + 1 = 8。平行度是 11 / 8 ≈ 1.4，代表就算處理器再多，也只能比一個處理器快大約 1.4 倍。</p>
+</details>
+<details class="exercise">
+  <summary>某個平行程式的工作量 <var>T</var><sub>1</sub> = 48、span <var>T</var><sub>∞</sub> = 8。有人說他用 4 個處理器、只花 10 步就跑完了；另一個人說他用 100 個處理器、花了 7 步。這兩個說法可能是真的嗎？</summary>
+  <p>都不可能。用 4 個處理器時，工作量定律要求 <var>T</var><sub>4</sub> ≥ 48 / 4 = 12，10 步太少了。</p>
+  <p>用 100 個處理器時，工作量定律只要求至少 0.48 步，但 span 定律要求 <var>T</var><sub>100</sub> ≥ <var>T</var><sub>∞</sub> = 8，7 步也不可能。處理器再多，最長的那條路還是得一步一步走完。</p>
+</details>
+<details class="exercise">
+  <summary>一個程式的工作量是 1200、span 是 30。用貪婪排程器在 8 個處理器上執行，最多要幾步？最少可能要幾步？平行度和寬裕度是多少？</summary>
+  <p>貪婪排程的上限是 1200 / 8 + 30 = 180 步；任何排程的下限是 max(1200 / 8, 30) = 150 步。所以實際的步數在 150 到 180 之間。</p>
+  <p>平行度是 1200 / 30 = 40，寬裕度是 40 / 8 = 5。寬裕度大於 1 不少，所以 span 這一項（30）比 <var>T</var><sub>1</sub> / <var>P</var>（150）小很多，加速至少有 1200 / 180 ≈ 6.7 倍，接近理想的 8 倍。</p>
+</details>
+<details class="exercise">
+  <summary>在 <code>mat_mul</code> 裡，如果把最內層的 <code>for k in range(n)</code> 也改成平行迴圈，會發生什麼事？要怎麼做才能讓 <var>k</var> 這一層也平行，又不出錯？</summary>
+  <p>同一個 (<var>i</var>, <var>j</var>) 的 <var>n</var> 圈都會去做 <code>c[i][j] += …</code>，這是「讀、加、寫」三個動作，邏輯上平行的圈會互相蓋掉，就是競爭條件，算出來的答案可能比正確的小。</p>
+  <p>正確的做法是讓 <var>k</var> 這一層「各寫各的」：用 <code>p_sum</code> 那樣的分治法，把 <var>n</var> 個乘積兩兩相加，每一層只把兩個小計加在一起，最後才寫進 <code>c[i][j]</code>。這樣每個 <code>c[i][j]</code> 的 span 是 Θ(log <var>n</var>)，整個乘法的 span 降到 Θ(log <var>n</var>)，代價是需要額外的空間存放中間的小計。</p>
+</details>
+<details class="exercise">
+  <summary>用 <code>p_merge</code> 合併 <var>a</var> = [1, 4, 6, 10, 13, 15] 和 <var>b</var> = [2, 3, 11, 12]。第一層會選哪一個數字當 <var>x</var>？兩個遞迴呼叫各拿到幾個數字？有沒有超過 3/4？</summary>
+  <p><var>a</var> 比較長，正中間是 <code>a[3]</code> = 10，所以 <var>x</var> = 10。<var>b</var> 裡比 10 小的是 2、3，<code>k</code> = 2。</p>
+  <p>左邊的呼叫合併 [1, 4, 6] 和 [2, 3]，一共 5 個數字；右邊的呼叫合併 [13, 15] 和 [11, 12]，一共 4 個數字。全部有 <var>n</var> = 10 個數字，3/4 是 7.5，兩邊都沒有超過。最不平均的情況，是 <var>b</var> 的數字全部落在同一邊，這時那一邊拿到 <var>a</var> 的一半加上 <var>b</var> 的全部，剛好就是上面算出來的上限。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這一章的演算法有一個共同的前提：所有的資料一開始就在手上，我們只需要決定怎麼分工。下一章<a href="{{link:ch27}}">線上演算法</a>換一個情境：資料一筆一筆到來，每一筆都必須馬上回應，而且看不到未來。如果想複習平行合併排序的原型，可以回到<a href="{{link:ch02-merge-sort}}">合併排序</a>。</p>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>近似演算法視覺化教學：頂點覆蓋、度量 TSP、集合覆蓋、隨機化與 FPTAS｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解看懂近似演算法如何替 NP 困難問題找到「保證夠好」的答案：近似比、頂點覆蓋的 2-近似、用最小生成樹做度量 TSP 的 2-近似與 Christofides、集合覆蓋的貪婪法與 ln n 界、MAX-3-SAT 的隨機 7/8、線性規劃取整，以及子集合加總的 FPTAS。">
+<link rel="canonical" href="https://algorithm.sectools.tw/topics/approximation/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="近似演算法（Approximation Algorithms）">
+<meta property="og:description" content="用互動圖解看懂近似演算法如何替 NP 困難問題找到「保證夠好」的答案：近似比、頂點覆蓋的 2-近似、用最小生成樹做度量 TSP 的 2-近似與 Christofides、集合覆蓋的貪婪法與 ln n 界、MAX-3-SAT 的隨機 7/8、線性規劃取整，以及子集合加總的 FPTAS。">
+<meta property="og:url" content="https://algorithm.sectools.tw/topics/approximation/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/approx.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "近似演算法（Approximation Algorithms）",
+   "description": "用互動圖解看懂近似演算法如何替 NP 困難問題找到「保證夠好」的答案：近似比、頂點覆蓋的 2-近似、用最小生成樹做度量 TSP 的 2-近似與 Christofides、集合覆蓋的貪婪法與 ln n 界、MAX-3-SAT 的隨機 7/8、線性規劃取整，以及子集合加總的 FPTAS。",
+   "url": "https://algorithm.sectools.tw/topics/approximation/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "近似演算法",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT20M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "近似演算法",
+     "item": "https://algorithm.sectools.tw/topics/approximation/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch35" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35" aria-current="page"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VII">第七部　精選主題</a></li><li aria-current="page">近似演算法</li></ol></nav>
+<p class="eyebrow">第 35 章 · 第七部 精選主題</p>
+<h1>近似演算法（Approximation Algorithms）</h1>
+<p class="en">Approximation Algorithms</p>
+<ul class="chips"><li>約 20 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">上一章我們認識了 NP 完備問題：它們很可能沒有快速又精確的解法。可是公司還是要排班、外送還是要規劃路線、基地台還是要選址，問題不會因為它是 NP 困難就自己消失。這一章介紹一種很踏實的態度：不再堅持找到「最好」的答案，而是在多項式時間內，找到一個能<strong>證明</strong>「離最好不遠」的答案。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>假設你要搬家，手上有一堆重量不一的物品，總重 53 公斤，紙箱每個最多只能裝 10 公斤。最少需要幾個紙箱呢？這其實是一個 NP 困難的問題（裝箱問題），要找出真正的最少箱數，可能得試遍各種組合。</p>
+<p>但有一件事你馬上就知道：<strong>至少需要 6 個箱子</strong>，因為 5 個箱子最多只能裝 50 公斤。這個「6」是一個<strong>下限</strong>：你還不知道最好的裝法是幾箱，卻已經確定它不可能少於 6 箱。</p>
+<p>接著你用一個很隨性的方法打包：一個箱子裝到放不下了，就封箱、換下一個新箱子。這個方法有一個小小的保證：任何相鄰的兩個箱子，合起來一定超過 10 公斤（不然第二個箱子的第一件東西，當初就放得進第一個箱子了）。把箱子從頭開始兩個兩個配對，每一對都超過 10 公斤，而總重只有 53 公斤，所以最多只能湊出 5 對，箱子最多 11 個，沒有超過下限 6 的兩倍。</p>
+<p>注意這個推理的形狀：我們<strong>從頭到尾都不知道最佳答案是多少</strong>，卻能證明自己的答案不超過它的兩倍左右。祕訣在於中間那個容易算的下限：最佳答案 ≥ 下限，而我們的答案 ≤ 2 × 下限，兩個不等式一接，就得到我們的答案 ≤ 2 × 最佳答案。這一章的每一個演算法，幾乎都是這個形狀。</p>
+
+<h2 id="s2">近似比：怎麼說「夠好」</h2>
+<p>先把「夠好」說精確。對一個最小化問題（例如要用的箱子越少越好），假設最佳答案的代價是 <var>C</var>*，我們的演算法給出的代價是 <var>C</var>。如果對每一個大小為 <var>n</var> 的輸入都有</p>
+<div class="formula"><var>C</var> / <var>C</var>* ≤ ρ(<var>n</var>)</div>
+<p>就說這個演算法的<strong>近似比（approximation ratio）</strong>是 ρ(<var>n</var>)，它是一個 <strong>ρ(<var>n</var>)-近似演算法</strong>。對最大化問題（例如能滿足的條件越多越好），就把比例倒過來寫成 <var>C</var>* / <var>C</var> ≤ ρ(<var>n</var>)。這樣不管是哪一種問題，近似比都至少是 1，而且越接近 1 越好；剛好等於 1，代表演算法每次都找到最佳解。</p>
+<p>近似比可以是固定的常數（例如 2），也可以隨著輸入變大而慢慢變大（例如 ln <var>n</var>）。還有一些問題更幸運：我們可以自己決定要多準。</p>
+<aside class="callout def"><p class="callout-title">近似方案</p><p>如果一個演算法除了輸入之外，還吃一個參數 ε &gt; 0，並且對任何 ε 都是 (1 + ε)-近似，就叫做<strong>近似方案（approximation scheme）</strong>。對每一個固定的 ε，執行時間都是 <var>n</var> 的多項式，稱為 <strong>PTAS</strong>；如果執行時間同時是 <var>n</var> 和 1/ε 的多項式，就稱為<strong>完全多項式時間近似方案（FPTAS）</strong>。章末的子集合加總就有 FPTAS：想要誤差 1%，就付出大約多 100 倍的時間，而不是指數倍。</p></aside>
+<aside class="callout key"><p class="callout-title">重點：近似演算法的標準套路</p><p>找一個<strong>容易計算、而且一定不超過最佳答案</strong>的下限 <var>L</var>（最大化問題則找上限）。然後證明演算法的答案 ≤ ρ × <var>L</var>。因為 <var>L</var> ≤ <var>C</var>*，就得到 <var>C</var> ≤ ρ × <var>C</var>*。這一章會看到四種下限：互不相鄰的邊、最小生成樹、「剩下的元素需要幾個集合」，以及線性規劃的最佳值。</p></aside>
+
+<h2 id="s3">頂點覆蓋：兩個端點都收下</h2>
+<p>還記得頂點覆蓋嗎？給一張圖，要挑出最少的點，讓每一條邊都至少有一個端點被挑中。你可以把點想成路口、邊想成街道，問題是：最少要在幾個路口派人站崗，才能看顧到每一條街？上一章我們證明了它是 NP 完備的。</p>
+<p>近似的做法樸素得令人驚訝：<strong>隨便撿一條還沒被看顧到的街，把它兩端的路口都派人站崗</strong>。這兩個人會順便看顧到這兩個路口接出去的所有街道，把它們都劃掉，再從剩下的街道裡撿下一條，直到全部看顧到為止。</p>
+<p>為什麼要「兩端都收」？因為我們不知道哪一端比較好。乍看之下有點浪費，可是正是這個「浪費」，讓我們能證明它不會太差。</p>
+
+<h3>互動圖解</h3>
+<p>黃色的粗線是這一步撿到的邊，紫色的點是近似答案 <var>S</var>，綠色的邊是撿過的邊，變淡的邊表示已經被蓋住了。演算法結束後，電腦會用暴力法找出真正的最佳答案（青綠色）來對照。試試看「換一個挑邊的順序」，同一張圖可能得到不同大小的答案；再試試兩個特別的圖，它們會讓近似比剛好等於 2。</p>
+
+<figure class="viz" data-viz="ch35-vertex-cover">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="頂點覆蓋 2-近似的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">approx_vertex_cover</span>(edges):</li><li>    cover = <span class="tok-b">set</span>()</li><li>    remaining = <span class="tok-b">list</span>(edges)            <span class="tok-c"># 還沒被蓋住的邊</span></li><li>    <span class="tok-k">while</span> remaining:</li><li>        u, v = remaining[<span class="tok-n">0</span>]            <span class="tok-c"># 任選一條邊</span></li><li>        cover.update((u, v))           <span class="tok-c"># 兩個端點都收下</span></li><li>        remaining = [(a, b) <span class="tok-k">for</span> a, b <span class="tok-k">in</span> remaining</li><li>                     <span class="tok-k">if</span> a <span class="tok-k">not</span> <span class="tok-k">in</span> cover <span class="tok-k">and</span> b <span class="tok-k">not</span> <span class="tok-k">in</span> cover]</li><li>    <span class="tok-k">return</span> cover</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼不會超過 2 倍</h3>
+<p>關鍵在那些被撿起來的綠色邊。每撿一條邊，碰到它兩個端點的邊都會被劃掉，所以之後撿的邊，一定不會和之前撿的邊共用端點。換句話說，這些綠色的邊<strong>兩兩不相鄰</strong>，它們形成一個「匹配（matching）」。假設一共撿了 <var>t</var> 條。</p>
+<ul>
+  <li><strong>最佳答案至少有 <var>t</var> 個點。</strong>任何一組頂點覆蓋，都必須替每一條綠色的邊出至少一個端點；而綠色的邊彼此沒有共同端點，一個點最多只能照顧其中一條。所以 <var>C</var>* ≥ <var>t</var>。</li>
+  <li><strong>我們的答案剛好有 2<var>t</var> 個點。</strong>每撿一條邊收兩個點，而且這些點都不重複。</li>
+</ul>
+<p>合起來就是 <var>C</var> = 2<var>t</var> ≤ 2<var>C</var>*。整個證明裡，我們完全不需要知道 <var>C</var>* 是多少，只用到「綠色邊的數量」這個下限。</p>
+<p>這個 2 倍沒辦法再改進了嗎？以這個演算法來說，確實不行：一張由 4 條互不相連的邊組成的圖，最佳答案是每條邊挑一個端點，共 4 個點，演算法卻會收下全部 8 個點，剛好 2 倍。這叫做這個分析是「緊的（tight）」。更有趣的是，雖然大家努力了幾十年，至今仍沒有人找到近似比明顯小於 2 的多項式時間演算法。</p>
+<aside class="callout think"><p class="callout-title">想一想：每次挑「碰到最多邊」的點不是更聰明嗎？</p><p>聽起來很合理，在很多圖上它也確實表現得比較好。但有人特別設計了一些圖，讓這個貪婪法的答案變成最佳答案的大約 ln <var>n</var> 倍，比 2 倍差得多。「看起來比較聰明」和「能保證比較好」是兩回事，這正是近似演算法要求「證明」的原因。</p></aside>
+
+<h2 id="s4">旅行推銷員：沿著最小生成樹走</h2>
+<p>一位外送員要從店裡出發，把餐點送到每一個地址，最後回到店裡，希望總路程越短越好。這就是旅行推銷員問題（TSP）。上一章說過它是 NP 困難的，而且就算只是想近似，也有一個大陷阱，我們等一下會講。先看一個常見又好用的特例。</p>
+<p>如果地點之間的距離滿足<strong>三角不等式（triangle inequality）</strong>：對任意三個地點 <var>a</var>、<var>b</var>、<var>c</var>，dist(<var>a</var>, <var>c</var>) ≤ dist(<var>a</var>, <var>b</var>) + dist(<var>b</var>, <var>c</var>)，也就是「直接走不會比繞路遠」，我們稱它為<strong>度量 TSP（metric TSP）</strong>。平面上的直線距離就滿足這個性質。</p>
+<p>這時有一個漂亮的 2-近似演算法，只有三步：</p>
+<ol>
+  <li>從起點長出一棵<a href="../../graph/minimum-spanning-trees/">最小生成樹</a>（minimum spanning tree，MST）。</li>
+  <li>對這棵樹做前序走訪（preorder）：先拜訪自己，再依序拜訪每個孩子，記下每個地點「第一次被拜訪」的順序。</li>
+  <li>照這個順序走一遍，最後回到起點。</li>
+</ol>
+
+<h3>互動圖解</h3>
+<p>先看綠色的最小生成樹一條一條長出來，接著每個地點旁會標上前序走訪的站序。然後藍色的箭頭照站序連成旅程：遇到「回頭」的時候，旅程會直接抄捷徑跳到下一個新地點，說明文字會告訴你省下了多少。最後，電腦會試遍所有可能的旅程，用靛藍色畫出真正的最短旅程來對照。</p>
+
+<figure class="viz" data-viz="ch35-tsp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="用最小生成樹近似 TSP 的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">approx_tsp</span>(dist):                   <span class="tok-c"># dist[i][j]：兩地的距離</span></li><li>    parent = prim_mst(dist)             <span class="tok-c"># 從 0 號地點長出 MST</span></li><li>    n = <span class="tok-b">len</span>(dist)</li><li>    children = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>    <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n):</li><li>        children[parent[v]].append(v)</li><li>    order = []</li><li>    <span class="tok-k">def</span> <span class="tok-f">preorder</span>(u):</li><li>        order.append(u)                 <span class="tok-c"># 第一次拜訪就記下來</span></li><li>        <span class="tok-k">for</span> c <span class="tok-k">in</span> children[u]:</li><li>            preorder(c)</li><li>    preorder(<span class="tok-n">0</span>)</li><li>    <span class="tok-k">return</span> order + [<span class="tok-n">0</span>]                  <span class="tok-c"># 照站序走，最後回到起點</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+<p>程式裡的 <code>prim_mst(dist)</code> 就是第 21 章的 Prim 演算法，回傳每個地點在樹上的父親；完整的版本在這一章的筆記本裡。</p>
+
+<h3>為什麼不會超過 2 倍</h3>
+<p>這個證明一樣是「找下限、再比較」，我們分三步慢慢看：</p>
+<ol>
+  <li><strong>MST ≤ 最佳旅程。</strong>把最佳旅程拿掉任何一段路，剩下的是一條經過所有地點的路徑，它也是一棵生成樹。最小生成樹是所有生成樹裡最短的，所以 MST ≤ 最佳旅程拿掉一段 ≤ 最佳旅程。</li>
+  <li><strong>完整繞樹一圈 = 2 × MST。</strong>想像你沿著樹的外圍走一圈，就像用手指描一棵樹的輪廓：每條樹邊會走過兩次，一次往下、一次往上。這一圈的長度剛好是 MST 的兩倍。</li>
+  <li><strong>抄捷徑不會變長。</strong>繞樹一圈會重複經過一些地點。我們的旅程在遇到已經去過的地點時，直接跳到下一個新地點；根據三角不等式，直接走過去不會比繞過那些點更遠。</li>
+</ol>
+<p>合起來：近似旅程 ≤ 繞樹一圈 = 2 × MST ≤ 2 × 最佳旅程。</p>
+<p>還能更好嗎？1976 年，Nicos Christofides 想到：繞樹一圈之所以要走兩倍，是因為我們想讓每個點都「進得去、出得來」。其實只有在樹上度數是奇數的點才有這個麻煩，它們的個數一定是偶數。如果把這些點用一組「總長最短的配對」兩兩接起來，整張圖就能一筆畫走完，再抄捷徑。可以證明那組配對的長度不超過最佳旅程的一半，所以總長不超過 1.5 倍。這個 1.5 保持了將近半個世紀的紀錄，直到 2020 年才有研究者把它改進了極小的一點點。</p>
+
+<h3>一個大陷阱：沒有三角不等式時</h3>
+<p>如果距離不滿足三角不等式（例如有些路特別貴、繞路反而便宜），情況就完全不同了：<strong>除非 P = NP，否則不存在任何固定近似比的多項式時間演算法。</strong></p>
+<p>理由是一個漂亮的反證，這裡比較抽象，我們慢慢來。假設有人宣稱他的演算法是 ρ-近似，我們拿它來判斷一張圖 <var>G</var> 有沒有漢米爾頓迴路：讓 <var>G</var> 裡有邊的兩點之間距離是 1，沒有邊的兩點之間距離是一個很大的數 ρ<var>n</var> + 1。如果 <var>G</var> 有漢米爾頓迴路，最佳旅程就是 <var>n</var>，那麼 ρ-近似演算法必須給出長度不超過 ρ<var>n</var> 的旅程，也就只能走在 <var>G</var> 的邊上；如果 <var>G</var> 沒有漢米爾頓迴路，任何旅程都至少要走一段「很貴的路」，長度超過 ρ<var>n</var>。只要看近似演算法給出的長度有沒有超過 ρ<var>n</var>，就能判斷漢米爾頓迴路，這會讓 P = NP。</p>
+
+<h2 id="s5">集合覆蓋：每次挑最划算的</h2>
+<p>系上要辦國際交流活動，需要能說各種語言的志工：英語、日語、韓語、越南語、印尼語、泰語……每位報名的同學會其中幾種。你想找<strong>最少</strong>的志工，讓每一種語言都至少有一個人會說。這就是<strong>集合覆蓋（set cover）</strong>：給一個宇集 <var>U</var>（所有語言）和一群子集合（每位志工會的語言），挑最少的子集合把 <var>U</var> 蓋滿。它是頂點覆蓋的推廣，同樣是 NP 困難的。</p>
+<p>最自然的貪婪法是：<strong>每一輪都挑「能新蓋住最多元素」的那個集合</strong>，直到全部蓋住。注意是「新」蓋住：已經有人會的語言，再多一個人會也沒有幫助。</p>
+
+<h3>互動圖解</h3>
+<p>表格的每一列是一個集合，每一欄是一個元素，● 表示集合含有那個元素；最右邊一欄是「還能新蓋住幾個」。黃色是這一輪最划算的集合，綠色是已經選進答案的集合，變淡的 ● 表示那個元素已經被別人蓋住了。最後電腦會用暴力法找出最少需要幾個集合。請特別試試「會讓貪婪法吃虧的例子」：第一步那個看起來最划算的大集合，最後反而拖累了整體。</p>
+
+<figure class="viz" data-viz="ch35-set-cover">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="集合覆蓋貪婪法的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">greedy_set_cover</span>(universe, sets):</li><li>    uncovered = <span class="tok-b">set</span>(universe)          <span class="tok-c"># 還沒被蓋住的元素</span></li><li>    chosen = []</li><li>    <span class="tok-k">while</span> uncovered:</li><li>        best = <span class="tok-b">max</span>(<span class="tok-b">range</span>(<span class="tok-b">len</span>(sets)),</li><li>                   key=<span class="tok-k">lambda</span> i: <span class="tok-b">len</span>(sets[i] &amp; uncovered))</li><li>        chosen.append(best)</li><li>        uncovered -= sets[best]</li><li>    <span class="tok-k">return</span> chosen</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼大約是 ln <var>n</var> 倍</h3>
+<p>這個證明用了一個很可愛的想法：<strong>讓每個元素分攤費用</strong>。每選一個集合要付 1 元，這 1 元由這一輪「新被蓋住」的元素平分。如果這一輪新蓋住 4 個元素，每個元素就分攤 1/4 元。所有元素分攤的錢加起來，剛好就是貪婪法選的集合數。</p>
+<p>現在想像某一輪開始時，還有 <var>r</var> 個元素沒被蓋住。最佳答案用 <var>C</var>* 個集合就能蓋住全部元素，當然也能蓋住這 <var>r</var> 個，所以這 <var>C</var>* 個集合裡，至少有一個能新蓋住 <var>r</var> / <var>C</var>* 個以上。貪婪法挑的是最划算的那一個，新蓋住的只會更多，所以這一輪每個元素分攤的錢不超過 <var>C</var>* / <var>r</var>。</p>
+<p>把元素依照被蓋住的先後排好：第一個被蓋住時，還剩 <var>n</var> 個元素，它分攤不超過 <var>C</var>* / <var>n</var>；第二個不超過 <var>C</var>* / (<var>n</var> − 1)；……最後一個不超過 <var>C</var>* / 1。全部加起來：</p>
+<div class="formula">貪婪法的集合數 ≤ <var>C</var>* · (1 + 1/2 + 1/3 + … + 1/<var>n</var>) = <var>C</var>* · <var>H</var>(<var>n</var>) ≤ <var>C</var>* · (ln <var>n</var> + 1)</div>
+<p>其中 <var>H</var>(<var>n</var>) 是調和數（harmonic number），你可以在<a href="../../math/summations/">附錄的求和</a>裡找到它和 ln <var>n</var> 的關係。再仔細一點的分析可以把 <var>n</var> 換成「最大集合的大小」<var>s</var>，這就是圖解最後一步提到的 <var>H</var>(<var>s</var>)。</p>
+<p>ln <var>n</var> 不是常數，看起來好像不夠好。但這裡有一個驚人的事實：已經有人證明，除非 P = NP，否則沒有任何多項式時間演算法能做到 (1 − ε) ln <var>n</var> 倍。也就是說，這個最樸素的貪婪法，幾乎已經是最好的了。</p>
+
+<h2 id="s6">隨機化：MAX-3-SAT 的八分之七</h2>
+<p>接下來換一種工具：擲硬幣。MAX-3-SAT 問的是：給一個 3-CNF 公式（每個子句有 3 個不同變數的文字），找一組真假設定，讓<strong>盡量多</strong>的子句成立。如果每個子句都能成立，那就是上一章的 3-SAT，所以這個問題至少一樣難。</p>
+<p>最偷懶的方法是：每個變數獨立擲一枚公正的硬幣，正面就設為真、反面就設為假。一個子句 (<var>a</var> ∨ <var>b</var> ∨ <var>c</var>) 只有在三個文字<strong>全部為假</strong>時才不成立，機率是 1/2 × 1/2 × 1/2 = 1/8。所以每個子句成立的機率是 7/8。</p>
+<p>如果公式有 <var>m</var> 個子句，由期望值的線性性質（<a href="../../basics/probabilistic-analysis/">機率分析那一章</a>介紹過），成立的子句數的期望值是 7<var>m</var>/8。而最佳答案最多也只能讓 <var>m</var> 個子句成立，所以隨機設定的期望表現至少是最佳的 7/8，也就是期望近似比 8/7。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">max3sat.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> random
+
+
+<span class="tok-k">def</span> <span class="tok-f">random_assignment</span>(n):
+    <span class="tok-s">&quot;&quot;&quot;每個變數擲一次硬幣：正面為真、反面為假。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> {v: random.random() &lt; <span class="tok-n">0.5</span> <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>)}
+
+
+<span class="tok-k">def</span> <span class="tok-f">count_satisfied</span>(clauses, values):
+    <span class="tok-s">&quot;&quot;&quot;有幾個子句成立？文字 3 代表 x3，-3 代表 ¬x3。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">sum</span>(<span class="tok-b">any</span>(values[<span class="tok-b">abs</span>(x)] == (x &gt; <span class="tok-n">0</span>) <span class="tok-k">for</span> x <span class="tok-k">in</span> c) <span class="tok-k">for</span> c <span class="tok-k">in</span> clauses)
+
+
+random.seed(<span class="tok-n">35</span>)
+clauses = [random.sample(<span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-n">11</span>), <span class="tok-n">3</span>) <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">80</span>)]
+clauses = [[x <span class="tok-k">if</span> random.random() &lt; <span class="tok-n">0.5</span> <span class="tok-k">else</span> -x <span class="tok-k">for</span> x <span class="tok-k">in</span> c] <span class="tok-k">for</span> c <span class="tok-k">in</span> clauses]
+trials = [count_satisfied(clauses, random_assignment(<span class="tok-n">10</span>)) <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">2000</span>)]
+<span class="tok-b">print</span>(<span class="tok-b">sum</span>(trials) / <span class="tok-b">len</span>(trials), <span class="tok-s">&quot;≈&quot;</span>, <span class="tok-n">7</span> * <span class="tok-b">len</span>(clauses) / <span class="tok-n">8</span>)   <span class="tok-c"># 平均大約是 70</span></code></pre></figure>
+<p>「期望值好」聽起來還是有點靠運氣。好消息是，這個隨機演算法可以被「去隨機化」：一個變數一個變數決定，每次比較「設為真」和「設為假」之後，剩下的變數若隨機設定，期望成立的子句數各是多少，選比較大的那一邊。期望值一路都不會下降，最後就得到一組確定的、至少滿足 7<var>m</var>/8 個子句的設定。這個技巧叫做<strong>條件期望法（method of conditional expectations）</strong>。更令人驚訝的是，已經有人證明：除非 P = NP，否則沒有任何多項式時間演算法能保證做得比 7/8 更好。擲硬幣就已經是最好的了。</p>
+
+<h2 id="s7">線性規劃與取整</h2>
+<p>回到頂點覆蓋，但這次每個點有不同的代價：派人到熱鬧的路口站崗比較貴，冷清的路口比較便宜。我們想讓總代價最小。剛才「兩個端點都收」的方法不再適用，因為它完全沒看代價。</p>
+<p>這裡要借用<a href="../../topics/linear-programming/">線性規劃</a>的力量。替每個點 <var>v</var> 設一個變數 <var>x</var><sub><var>v</var></sub>，1 代表選、0 代表不選。問題可以寫成：</p>
+<div class="formula">最小化 ∑ <var>w</var><sub><var>v</var></sub> · <var>x</var><sub><var>v</var></sub>，限制：每條邊 (<var>u</var>, <var>v</var>) 都有 <var>x</var><sub><var>u</var></sub> + <var>x</var><sub><var>v</var></sub> ≥ 1，而且 <var>x</var><sub><var>v</var></sub> ∈ {0, 1}</div>
+<p>「只能是 0 或 1」這個要求讓問題很難。我們把它放寬成 0 ≤ <var>x</var><sub><var>v</var></sub> ≤ 1，允許「選半個點」。放寬之後就是一般的線性規劃，可以在多項式時間內解出來。放寬只會讓選擇變多，所以線性規劃的最佳值 <var>L</var> 一定 ≤ 真正的最佳答案 <var>C</var>*：我們又得到了一個下限。</p>
+<p>拿到可能帶小數的解之後，用一個簡單的規則<strong>取整（rounding）</strong>：<var>x</var><sub><var>v</var></sub> ≥ 1/2 的點就選，其他不選。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">lp_rounding.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">round_half</span>(x):
+    <span class="tok-s">&quot;&quot;&quot;x[v] 是線性規劃解出來的值（介於 0 和 1 之間），大於等於 1/2 的點就選。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> {v <span class="tok-k">for</span> v, value <span class="tok-k">in</span> x.items() <span class="tok-k">if</span> value &gt;= <span class="tok-n">0.5</span>}
+
+
+<span class="tok-c"># 三角形 A、B、C，代價分別是 3、4、5；線性規劃的最佳解是三個點都取 1/2</span>
+weights = {<span class="tok-s">&quot;A&quot;</span>: <span class="tok-n">3</span>, <span class="tok-s">&quot;B&quot;</span>: <span class="tok-n">4</span>, <span class="tok-s">&quot;C&quot;</span>: <span class="tok-n">5</span>}
+x = {<span class="tok-s">&quot;A&quot;</span>: <span class="tok-n">0.5</span>, <span class="tok-s">&quot;B&quot;</span>: <span class="tok-n">0.5</span>, <span class="tok-s">&quot;C&quot;</span>: <span class="tok-n">0.5</span>}
+cover = round_half(x)
+<span class="tok-b">print</span>(<span class="tok-b">sorted</span>(cover), <span class="tok-b">sum</span>(weights[v] <span class="tok-k">for</span> v <span class="tok-k">in</span> cover))          <span class="tok-c"># 全選，代價 12</span>
+<span class="tok-b">print</span>(<span class="tok-s">&quot;線性規劃的下限：&quot;</span>, <span class="tok-b">sum</span>(weights[v] * x[v] <span class="tok-k">for</span> v <span class="tok-k">in</span> x))   <span class="tok-c"># 6.0</span></code></pre></figure>
+<p>為什麼取整後是合法的覆蓋？每條邊都滿足 <var>x</var><sub><var>u</var></sub> + <var>x</var><sub><var>v</var></sub> ≥ 1，兩個加起來至少 1，其中至少一個 ≥ 1/2，所以這條邊至少有一個端點被選。為什麼不超過 2 倍？被選的點都滿足 <var>x</var><sub><var>v</var></sub> ≥ 1/2，也就是 1 ≤ 2<var>x</var><sub><var>v</var></sub>，所以取整後的代價 ≤ ∑ <var>w</var><sub><var>v</var></sub> · 2<var>x</var><sub><var>v</var></sub> = 2<var>L</var> ≤ 2<var>C</var>*。在上面的三角形裡，取整得到 12，下限是 6，真正的最佳是選 A 和 B 共 7，12 ≤ 2 × 7 確實成立。</p>
+
+<h2 id="s8">子集合加總：要多準就多準</h2>
+<p>最後一個例子會帶來一個好消息：有些 NP 困難的問題，可以近似到你想要的任何程度。子集合加總的最佳化版本是：給一串正整數和一個上限 <var>t</var>，挑出一些數字，讓總和盡量大、但不超過 <var>t</var>。想像你有一張 <var>t</var> 元的禮券，想挑幾樣東西把它用得越滿越好。</p>
+<p>精確的做法很直覺：維護一個「目前能湊出的所有總和」的清單。一開始只有 0；每多考慮一個數字 <var>x</var>，就把清單裡每個總和加上 <var>x</var>，和原清單合併，再丟掉超過 <var>t</var> 的。最後清單裡最大的就是答案。問題在於清單可能長到 2<sup><var>n</var></sup> 那麼長。</p>
+<p>近似的關鍵一招叫做<strong>修剪（trimming）</strong>：如果清單裡有兩個總和非常接近，例如 100 和 103，那其實只要留下 100 就好，因為 103 能做到的事，100 也幾乎都能做到，差距不超過 3%。精確地說，我們從小到大掃過清單，只有在一個總和比上一個留下來的大超過 (1 + δ) 倍時，才把它留下。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">fptas.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">trim</span>(sums, delta):
+    <span class="tok-s">&quot;&quot;&quot;sums 已經由小到大排好。和上一個留下來的數字太接近的就丟掉。&quot;&quot;&quot;</span>
+    kept = [sums[<span class="tok-n">0</span>]]
+    <span class="tok-k">for</span> y <span class="tok-k">in</span> sums[<span class="tok-n">1</span>:]:
+        <span class="tok-k">if</span> y &gt; kept[-<span class="tok-n">1</span>] * (<span class="tok-n">1</span> + delta):
+            kept.append(y)
+    <span class="tok-k">return</span> kept
+
+
+<span class="tok-k">def</span> <span class="tok-f">approx_subset_sum</span>(nums, target, eps):
+    <span class="tok-s">&quot;&quot;&quot;回傳一個不超過 target 的總和，而且至少是最佳答案的 1 / (1 + eps)。&quot;&quot;&quot;</span>
+    delta = eps / (<span class="tok-n">2</span> * <span class="tok-b">len</span>(nums))
+    sums = [<span class="tok-n">0</span>]
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> nums:
+        merged = <span class="tok-b">sorted</span>(<span class="tok-b">set</span>(sums + [s + x <span class="tok-k">for</span> s <span class="tok-k">in</span> sums]))
+        sums = [s <span class="tok-k">for</span> s <span class="tok-k">in</span> trim(merged, delta) <span class="tok-k">if</span> s &lt;= target]
+    <span class="tok-k">return</span> <span class="tok-b">max</span>(sums)
+
+
+<span class="tok-b">print</span>(approx_subset_sum([<span class="tok-n">42</span>, <span class="tok-n">58</span>, <span class="tok-n">61</span>, <span class="tok-n">77</span>, <span class="tok-n">95</span>], <span class="tok-n">200</span>, <span class="tok-n">0.5</span>))   <span class="tok-c"># 195（最佳是 198）</span></code></pre></figure>
+<p>用上面的例子走一遍：數字是 42、58、61、77、95，上限 200，ε = 0.5，所以 δ = 0.5 / 10 = 0.05。處理完 42 和 58 之後，清單是 0、42、58、100。加入 61 之後合併出 0、42、58、61、100、103、119、161；其中 103 ≤ 100 × 1.05 = 105，和 100 太接近，被剪掉了。繼續處理 77 和 95，清單一直保持很短。最後得到 195（42 + 58 + 95），而真正的最佳是 198（42 + 61 + 95），只差了 1.5%，遠在保證的 50% 以內。</p>
+<p>為什麼誤差有保證？每一次修剪，被丟掉的總和都有一個「代表」留在清單裡，兩者差距不超過 (1 + δ) 倍。誤差會隨著處理的數字累積，但一共只有 <var>n</var> 輪，總誤差不超過 (1 + ε/(2<var>n</var>))<sup><var>n</var></sup> ≤ <var>e</var><sup>ε/2</sup> ≤ 1 + ε（ε ≤ 1 時）。為什麼清單不會太長？留下來的相鄰兩個數字至少差 (1 + δ) 倍，而它們都介於 1 和 <var>t</var> 之間，所以清單長度大約是 log<sub>1+δ</sub> <var>t</var>，也就是 O(<var>n</var> log <var>t</var> / ε)，對輸入的位元數和 1/ε 都是多項式。這就是一個 FPTAS。</p>
+<aside class="callout warn"><p class="callout-title">不是每個問題都能這樣</p><p>FPTAS 是很珍貴的。頂點覆蓋、集合覆蓋、MAX-3-SAT 都已經被證明（在 P ≠ NP 的假設下）沒有任意準的近似方案，一般的 TSP 甚至連固定倍數都做不到。不同的 NP 困難問題，雖然在「精確求解」上一樣難，在「近似」上卻有天差地遠的難度。</p></aside>
+
+<h2 id="s9">重點整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>演算法</th><th>近似比</th><th>用到的下限或關鍵想法</th><th>時間</th></tr></thead>
+  <tbody>
+    <tr><td>頂點覆蓋</td><td>每次收下一條邊的兩個端點</td><td>2</td><td>撿到的邊兩兩不相鄰（匹配）</td><td>O(<var>V</var> + <var>E</var>)</td></tr>
+    <tr><td>度量 TSP</td><td>MST + 前序走訪 + 抄捷徑</td><td>2</td><td>MST ≤ 最佳旅程；三角不等式</td><td>O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>度量 TSP</td><td>Christofides</td><td>1.5</td><td>奇數度點的最短配對 ≤ 最佳旅程的一半</td><td>O(<var>V</var><sup>3</sup>)</td></tr>
+    <tr><td>一般 TSP</td><td>（不存在）</td><td>任何常數都做不到</td><td>否則能判斷漢米爾頓迴路</td><td>—</td></tr>
+    <tr><td>集合覆蓋</td><td>每次挑新蓋住最多的集合</td><td><var>H</var>(<var>s</var>) ≤ ln <var>n</var> + 1</td><td>每個元素分攤費用</td><td>多項式</td></tr>
+    <tr><td>MAX-3-SAT</td><td>每個變數擲硬幣（可去隨機化）</td><td>期望 8/7</td><td>每個子句成立的機率是 7/8</td><td>O(<var>n</var> + <var>m</var>)</td></tr>
+    <tr><td>加權頂點覆蓋</td><td>線性規劃 + 取 1/2 為界取整</td><td>2</td><td>線性規劃最佳值 ≤ 最佳答案</td><td>多項式</td></tr>
+    <tr><td>子集合加總</td><td>合併清單 + 修剪</td><td>1 + ε（FPTAS）</td><td>每次修剪只損失 (1 + δ) 倍</td><td>O(<var>n</var><sup>2</sup> log <var>t</var> / ε)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch35-approximation.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">approx_vertex_cover</span>(edges):
+    <span class="tok-s">&quot;&quot;&quot;頂點覆蓋的 2-近似：回傳一組點（set），保證不超過最佳答案的 2 倍。&quot;&quot;&quot;</span>
+    cover = <span class="tok-b">set</span>()
+    remaining = <span class="tok-b">list</span>(edges)                  <span class="tok-c"># 還沒被蓋住的邊</span>
+    <span class="tok-k">while</span> remaining:
+        u, v = remaining[<span class="tok-n">0</span>]                  <span class="tok-c"># 任選一條邊</span>
+        cover.update((u, v))                 <span class="tok-c"># 兩個端點都收下</span>
+        remaining = [(a, b) <span class="tok-k">for</span> a, b <span class="tok-k">in</span> remaining
+                     <span class="tok-k">if</span> a <span class="tok-k">not</span> <span class="tok-k">in</span> cover <span class="tok-k">and</span> b <span class="tok-k">not</span> <span class="tok-k">in</span> cover]
+    <span class="tok-k">return</span> cover
+
+
+<span class="tok-k">def</span> <span class="tok-f">approx_tsp</span>(dist):
+    <span class="tok-s">&quot;&quot;&quot;度量 TSP 的 2-近似：最小生成樹的前序走訪，最後回到起點。&quot;&quot;&quot;</span>
+    parent = prim_mst(dist)                  <span class="tok-c"># 從 0 號地點長出 MST</span>
+    n = <span class="tok-b">len</span>(dist)
+    children = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n):
+        children[parent[v]].append(v)        <span class="tok-c"># 依編號由小到大加入</span>
+    order = []
+
+    <span class="tok-k">def</span> <span class="tok-f">preorder</span>(u):
+        order.append(u)                      <span class="tok-c"># 第一次拜訪就記下來</span>
+        <span class="tok-k">for</span> c <span class="tok-k">in</span> children[u]:
+            preorder(c)
+
+    preorder(<span class="tok-n">0</span>)
+    <span class="tok-k">return</span> order + [<span class="tok-n">0</span>]                       <span class="tok-c"># 照站序走，最後回到起點</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">greedy_set_cover</span>(universe, sets):
+    <span class="tok-s">&quot;&quot;&quot;集合覆蓋的貪婪法：每次挑能新蓋住最多元素的集合。&quot;&quot;&quot;</span>
+    uncovered = <span class="tok-b">set</span>(universe)                <span class="tok-c"># 還沒被蓋住的元素</span>
+    chosen = []
+    <span class="tok-k">while</span> uncovered:
+        best = <span class="tok-b">max</span>(<span class="tok-b">range</span>(<span class="tok-b">len</span>(sets)),
+                   key=<span class="tok-k">lambda</span> i: <span class="tok-b">len</span>(sets[i] &amp; uncovered))   <span class="tok-c"># 同分時 max 會留下第一個</span>
+        chosen.append(best)
+        uncovered -= sets[best]
+    <span class="tok-k">return</span> chosen</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>近似演算法（Approximation Algorithms）</strong><span>ch35-approximation.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch35-approximation.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch35-approximation.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch35-approximation.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch35-approximation.ipynb" download="ch35-approximation.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s10">小練習</h2>
+<details class="exercise">
+  <summary>在一個「星形圖」上（中心 A 連到 B、C、D、E、F 五個點），頂點覆蓋的 2-近似演算法會給出幾個點？最佳答案是幾個？</summary>
+  <p>不管第一次撿到哪一條邊，它一定是 A 和某個外圍點，例如 A–C。演算法收下 A 和 C，而所有的邊都碰到 A，所以一次就全部蓋住了，答案是 2 個點。最佳答案只要選 A 一個點就夠了。近似比剛好是 2，碰到了保證的上限，這也說明 2 倍的分析沒辦法再改進。</p>
+</details>
+<details class="exercise">
+  <summary>小華想「省一點」：每次撿到一條邊時，只收下其中一個端點，而不是兩個都收。這樣還能保證 2 倍嗎？</summary>
+  <p>不行，而且可能差非常多。一樣看星形圖：如果每次撿到 A–B、A–C……時，都不巧收下外圍的那一個點，A 就永遠不會被選，最後要收下全部 <var>n</var> − 1 個外圍點，而最佳答案只要 1 個。近似比變成 <var>n</var> − 1，會隨著圖變大而無限變差。「兩個都收」看起來浪費，卻正是讓「撿到的邊兩兩不相鄰、最佳答案至少有那麼多個點」這個論證成立的關鍵。</p>
+</details>
+<details class="exercise">
+  <summary>MST 近似 TSP 的證明用到了三角不等式。舉一個不滿足三角不等式的小例子，說明「抄捷徑」可能讓路變長。</summary>
+  <p>想像三個地點 A、B、C：A–B 是 1、B–C 是 1，但 A–C 是 100（也許中間隔著一條沒有橋的河）。這不滿足三角不等式，因為 100 &gt; 1 + 1。如果繞樹的路線是 A → B → C → B → A，抄捷徑時從 C 直接回到 A，就要走 100，比沿著樹繞回去的 1 + 1 = 2 長得多。所以沒有三角不等式時，「抄捷徑只會變短」這一步就不成立了，整個 2 倍的保證也跟著失效。</p>
+</details>
+<details class="exercise">
+  <summary>宇集是 {1, 2, 3, 4, 5, 6}，集合有 S1 = {1, 2, 3}、S2 = {4, 5, 6}、S3 = {1, 2, 4, 5}、S4 = {3, 6}。貪婪法會選哪些集合？最佳答案是什麼？</summary>
+  <p>第一輪：S1、S2 都能新蓋住 3 個，S3 能蓋住 4 個，S4 能蓋住 2 個，所以選 S3，蓋住 1、2、4、5。第二輪：剩下 3 和 6，S1 只能蓋住 3、S2 只能蓋住 6，S4 卻能同時蓋住兩個，所以選 S4，全部蓋完。貪婪法選了 S3、S4，共 2 個；最佳答案也是 2 個（S1、S2，或 S3、S4）。這次貪婪法運氣很好。如果把 S4 拿掉，第二輪就只能各選一個，貪婪法會用到 3 個集合，而最佳是 2 個，這正是圖解裡「會讓貪婪法吃虧的例子」的想法。</p>
+</details>
+<details class="exercise">
+  <summary>隨機設定變數時，子句 (<var>x</var><sub>1</sub> ∨ <var>x</var><sub>1</sub> ∨ <var>x</var><sub>2</sub>) 和 (<var>x</var><sub>1</sub> ∨ ¬<var>x</var><sub>1</sub> ∨ <var>x</var><sub>2</sub>) 成立的機率各是多少？為什麼 7/8 的保證要求「三個不同的變數」？</summary>
+  <p>第一個子句其實只有兩個不同的變數，只有 <var>x</var><sub>1</sub> 和 <var>x</var><sub>2</sub> 都為假時才不成立，機率 1/4，所以成立的機率是 3/4，比 7/8 低。第二個子句裡同時有 <var>x</var><sub>1</sub> 和 ¬<var>x</var><sub>1</sub>，不管怎麼設定一定成立，機率是 1。「三個文字全部為假的機率是 1/8」這個計算，需要三個文字彼此獨立，也就是來自三個不同的變數；變數重複時，這幾個事件就不再獨立了。</p>
+</details>
+<details class="exercise">
+  <summary>對上面的三角形（A、B、C 的代價是 3、4、5），為什麼三個點都取 1/2 是線性規劃的最佳解？取整後的答案和真正的最佳答案各是多少？</summary>
+  <p>三條邊的限制加起來是 2(<var>x</var><sub>A</sub> + <var>x</var><sub>B</sub> + <var>x</var><sub>C</sub>) ≥ 3。想證明代價不可能低於 6，可以把限制換個方式組合：A–B 的限制乘 1、B–C 的乘 3、A–C 的乘 2，加起來得到 3<var>x</var><sub>A</sub> + 4<var>x</var><sub>B</sub> + 5<var>x</var><sub>C</sub> ≥ 1 + 3 + 2 = 6。三個點都取 1/2 時代價剛好是 6，所以它是最佳解（這種「把限制組合起來得到下限」的想法，就是線性規劃的對偶）。取整後三個點都選，代價 12；真正的最佳答案是選 A 和 B，代價 7。12 / 7 ≈ 1.71，沒有超過 2 倍。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-shortest-superstring/">943. Find the Shortest Superstring</a><span class="p-algo">位元遮罩動態規劃（類似旅行推銷員的 Held–Karp）；貪婪合併是常用的近似演算法</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0943_find_the_shortest_superstring.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s11">接下來</h2>
+<p>恭喜你走完了 NP 完備與近似演算法這兩章！回頭看，這一章的每一個保證，背後都是同一句話：「找一個容易算的下限，再證明自己離它不遠。」以後遇到新的困難問題時，你也可以先問自己：它有什麼好算的下限？</p>
+<p>這本書的正文到這裡告一段落。如果你在讀這幾章時，對求和、調和數或對數的估計還有點不放心，可以接著讀<a href="../../math/summations/">附錄 A：求和</a>，把這些工具補得更紮實；也歡迎<a href="../../#contents">回到全書目錄</a>，挑一章想複習的內容再走一次。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch35"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../topics/np-completeness/"><small>上一頁 · 第 34 章</small><span>NP 完備性</span></a><a class="next" href="../../topics/computational-geometry/"><small>下一頁 · 補充章節</small><span>計算幾何</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">近似比：怎麼說「夠好」</a></li><li><a href="#s3">頂點覆蓋：兩個端點都收下</a></li><li><a href="#s4">旅行推銷員：沿著最小生成樹走</a></li><li><a href="#s5">集合覆蓋：每次挑最划算的</a></li><li><a href="#s6">隨機化：MAX-3-SAT 的八分之七</a></li><li><a href="#s7">線性規劃與取整</a></li><li><a href="#s8">子集合加總：要多準就多準</a></li><li><a href="#s9">重點整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s10">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s11">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

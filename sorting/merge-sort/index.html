@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>合併排序 Merge Sort 視覺化教學：分治法與 O(n log n)｜演算法，慢慢來</title>
 <meta name="description" content="從「先拆開、再合起來」的分治想法出發，用互動動畫看懂合併排序的遞迴與合併過程，並理解它為什麼在任何情況下都是 O(n log n)。">
 <link rel="canonical" href="https://algorithm.sectools.tw/sorting/merge-sort/">
@@ -13,107 +13,257 @@
 <meta property="og:url" content="https://algorithm.sectools.tw/sorting/merge-sort/">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
 <script src="../../assets/viz.js" defer></script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@graph": [
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "合併排序（Merge Sort）",
+   "description": "從「先拆開、再合起來」的分治想法出發，用互動動畫看懂合併排序的遞迴與合併過程，並理解它為什麼在任何情況下都是 O(n log n)。",
+   "url": "https://algorithm.sectools.tw/sorting/merge-sort/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "合併排序",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT5M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
     {
-      "@type": "TechArticle",
-      "headline": "合併排序（Merge Sort）",
-      "description": "從「先拆開、再合起來」的分治想法出發，用互動動畫看懂合併排序的遞迴與合併過程，並理解它為什麼在任何情況下都是 O(n log n)。",
-      "url": "https://algorithm.sectools.tw/sorting/merge-sort/",
-      "inLanguage": "zh-Hant-TW",
-      "dateModified": "2026-12-09",
-      "isPartOf": {
-        "@id": "https://algorithm.sectools.tw/#website"
-      },
-      "isAccessibleForFree": true,
-      "educationalLevel": "入門",
-      "about": "合併排序"
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
     },
     {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "首頁",
-          "item": "https://algorithm.sectools.tw/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "合併排序",
-          "item": "https://algorithm.sectools.tw/sorting/merge-sort/"
-        }
-      ]
+     "@type": "ListItem",
+     "position": 2,
+     "name": "第 2 章　開始入門",
+     "item": "https://algorithm.sectools.tw/basics/getting-started/"
     },
     {
-      "@type": "WebSite",
-      "@id": "https://algorithm.sectools.tw/#website",
-      "name": "演算法，慢慢來",
-      "description": "用看得見的方式，溫柔地學演算法",
-      "url": "https://algorithm.sectools.tw/",
-      "inLanguage": "zh-Hant-TW"
+     "@type": "ListItem",
+     "position": 3,
+     "name": "合併排序",
+     "item": "https://algorithm.sectools.tw/sorting/merge-sort/"
     }
-  ]
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
 }
 </script>
 </head>
-<body>
+<body data-root="../../" data-page="ch02-merge-sort" class="kind-section">
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="../../">演算法，慢慢來</a>
-    <nav class="site-nav" aria-label="主要導覽">
-      <a href="../../#topics">全部主題</a>
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
       <a href="../../about/">關於</a>
     </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
   </div>
 </header>
-<div class="layout">
-<main id="main">
-<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li>排序</li><li aria-current="page">合併排序</li></ol></nav>
-<article class="prose">
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort" aria-current="page">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-I">第一部　基礎</a></li><li><a href="../../basics/getting-started/">第 2 章　開始入門</a></li><li aria-current="page">合併排序</li></ol></nav>
+<p class="eyebrow">第 2 章「開始入門」的小節</p>
 <h1>合併排序（Merge Sort）</h1>
+
+<ul class="chips"><li>約 5 分鐘</li><li>互動圖解 × 1</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
 <p class="lede">合併排序是我們遇到的第一個「分治法」演算法。它的想法聽起來幾乎有點偷懶：一大堆東西不好排，那就先分成兩小堆，各自排好之後，再合在一起。神奇的是，這個想法正是它如此有效率的原因。</p>
 
-<h2>先從一個畫面開始</h2>
+<h2 id="s1">先從一個畫面開始</h2>
 <p>想像老師手上有一大疊考卷，要依照座號排好。一個人慢慢排實在太累了，於是老師把考卷分成兩半，交給兩位小老師各自排序。兩位小老師覺得也還是太多，又各自把手上的考卷分成兩半，交給更多的同學。就這樣一直分下去，直到每個人手上只剩一張考卷。只有一張的時候，當然就不用排了。</p>
 <p>接下來是合併的時候。兩位同學各自拿著已經排好的一小疊，面對面坐好。他們每次只需要看看兩疊「最上面」的那一張，把座號比較小的拿出來放到新的一疊上，然後重複這個動作，直到兩疊都拿完。因為兩疊本來就是排好的，最上面那張一定是各自最小的，所以每次只要比較一次，就能決定下一張是誰。</p>
 <p>這樣一層一層地合併回去，最後老師拿到的，就是一整疊排好的考卷了。</p>
 
-<h2>互動圖解</h2>
+<h2 id="s2">互動圖解</h2>
 <p>在圖解裡，淡淡的灰色是目前沒有在處理的部分，讓你可以專心看著正在被切開或合併的那一段。黃色是正在比較的兩個數字，紅色是剛剛被排進來的數字，淺綠色則是剛合併完成、已經排好的一段。</p>
 
 <figure class="viz" data-viz="merge-sort">
   <div class="viz-stage"></div>
   <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
-  <ol class="code" aria-label="合併排序的虛擬碼">
-<li>MergeSort(A, lo, hi)</li>
-<li>  if lo ≥ hi：return            // 只剩一個數字，已經排好了</li>
-<li>  mid = ⌊(lo + hi) / 2⌋</li>
-<li>  MergeSort(A, lo, mid)         // 排好左半邊</li>
-<li>  MergeSort(A, mid + 1, hi)     // 排好右半邊</li>
-<li>  Merge(A, lo, mid, hi)         // 把兩個排好的半邊合併</li>
-  </ol>
+  <ol class="code py" aria-label="合併排序的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">merge_sort</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span>  <span class="tok-c"># 只剩一個數字，已經排好了</span></li><li>    mid = (lo + hi) // <span class="tok-n">2</span></li><li>    merge_sort(a, lo, mid)  <span class="tok-c"># 排好左半邊</span></li><li>    merge_sort(a, mid + <span class="tok-n">1</span>, hi)  <span class="tok-c"># 排好右半邊</span></li><li>    a[lo:hi + <span class="tok-n">1</span>] = merge(a[lo:mid + <span class="tok-n">1</span>], a[mid + <span class="tok-n">1</span>:hi + <span class="tok-n">1</span>])</li><li></li><li><span class="tok-k">def</span> <span class="tok-f">merge</span>(left, right):</li><li>    result, i, j = [], <span class="tok-n">0</span>, <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(left) <span class="tok-k">and</span> j &lt; <span class="tok-b">len</span>(right):</li><li>        <span class="tok-k">if</span> left[i] &lt;= right[j]:  <span class="tok-c"># 一樣大先拿左邊</span></li><li>            result.append(left[i])</li><li>            i += <span class="tok-n">1</span></li><li>        <span class="tok-k">else</span>:</li><li>            result.append(right[j])</li><li>            j += <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> result + left[i:] + right[j:]</li></ol>
   <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
 </figure>
 
 <div class="note">一般的合併排序，會準備一個暫存陣列，把合併的結果依序寫進去，最後再複製回來。在圖解裡，為了讓每一個數字的移動都看得見，我們改用「把比較小的數字插到前面、其他數字往後挪」的方式呈現。兩種做法得到的結果完全相同。</div>
 
-<h2>一步一步拆解</h2>
+<h2 id="s3">一步一步拆解</h2>
 <p>合併排序可以分成兩個部分來理解：<strong>拆開</strong>與<strong>合併</strong>。</p>
 <p>拆開的部分很單純。<code>MergeSort</code> 每次接到一段範圍，就從正中間切開，分別交給自己去處理左半邊和右半邊。這種「函式呼叫自己」的寫法叫做<strong>遞迴</strong>。為了不讓它永遠切下去，我們需要一個停下來的條件：當範圍裡只剩一個數字的時候，就直接回去，因為一個數字本來就是排好的。</p>
 <p>真正的工作，其實都發生在合併的時候。<code>Merge</code> 拿到的左右兩段都已經是排好的，所以它只要準備兩根手指，分別指著兩段的開頭，每次比較兩根手指指著的數字，把比較小的那個放到結果裡，並把那根手指往後移一格。當其中一段已經拿完了，另一段剩下的數字就直接接在後面。因為每個數字只會被看一次，合併兩段總長為 <var>k</var> 的資料，只需要大約 <var>k</var> 個步驟。</p>
 <p>還有一個小細節：當左右兩邊的數字一樣大時，我們選擇先拿左邊的。這個看似隨意的選擇，讓合併排序成為一個<strong>穩定</strong>的排序方法，一樣大的數字會保持原本的先後順序。</p>
 
-<h2>為什麼是 O(<var>n</var> log <var>n</var>)？</h2>
+<h2 id="s4">為什麼是 O(<var>n</var> log <var>n</var>)？</h2>
 <p>我們可以把整個過程想像成一棵倒過來的樹。最上面一層是完整的陣列，下一層是切開的兩半，再下一層是四等分，依此類推。每往下一層，每一段的長度就減半，所以從 <var>n</var> 個數字切到每段只剩一個，總共大約需要 log<sub>2</sub> <var>n</var> 層。</p>
 <p>而在每一層裡，所有的合併加起來，剛好會把 <var>n</var> 個數字各處理一次，也就是大約 <var>n</var> 個步驟。層數乘上每層的工作量，就得到 <var>n</var> × log <var>n</var>。舉例來說，排序一百萬個數字時，log<sub>2</sub> <var>n</var> 大約只有 20，所以合併排序需要的步驟數，大約是 O(<var>n</var><sup>2</sup>) 方法的五萬分之一。</p>
 
@@ -127,12 +277,39 @@
   </tbody>
 </table></div>
 
-<h2>什麼時候會用到它？</h2>
+<h2 id="s5">什麼時候會用到它？</h2>
 <p>合併排序最大的優點是「穩定而可預期」：不管資料多麼刁鑽，它都保證 O(<var>n</var> log <var>n</var>)，而且是穩定排序。許多程式語言在排序物件時使用的方法，就是以合併排序為基礎，再搭配插入排序來處理小片段的混合版本。</p>
 <p>另外，當資料大到記憶體放不下、必須存在硬碟上時，合併排序的想法也特別好用：先把資料分成許多可以放進記憶體的小塊，各自排好之後存回硬碟，再一次讀取各塊的開頭，慢慢合併起來。這種做法叫做外部排序。</p>
 <p>它的缺點是需要額外的 O(<var>n</var>) 空間來合併。在記憶體很珍貴的時候，這可能就是我們會考慮其他方法的原因。</p>
 
-<h2>小練習</h2>
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch02b-merge-sort.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">merge</span>(left, right):
+    <span class="tok-s">&quot;&quot;&quot;left 和 right 都已經由小到大排好。把它們合併成一個排好的新 list 並回傳。&quot;&quot;&quot;</span>
+    result = []
+    i = j = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(left) <span class="tok-k">and</span> j &lt; <span class="tok-b">len</span>(right):
+        <span class="tok-k">if</span> left[i] &lt;= right[j]:       <span class="tok-c"># 一樣大時先拿左邊，排序才會穩定</span>
+            result.append(left[i])
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">else</span>:
+            result.append(right[j])
+            j += <span class="tok-n">1</span>
+    result.extend(left[i:])           <span class="tok-c"># 其中一邊拿完了，另一邊剩下的直接接上</span>
+    result.extend(right[j:])
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">merge_sort</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;回傳一個由小到大排好的新 list（不修改 a）。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt;= <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> <span class="tok-b">list</span>(a)
+    mid = <span class="tok-b">len</span>(a) // <span class="tok-n">2</span>
+    <span class="tok-k">return</span> merge(merge_sort(a[:mid]), merge_sort(a[mid:]))</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>合併排序（Merge Sort）</strong><span>ch02b-merge-sort.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch02b-merge-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch02b-merge-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch02b-merge-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch02b-merge-sort.ipynb" download="ch02b-merge-sort.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s6">小練習</h2>
 <details class="exercise">
   <summary>把 [2, 5, 8] 和 [1, 6, 7, 9] 合併，需要做幾次比較？</summary>
   <p>需要 6 次。依序是：2 和 1（拿 1）、2 和 6（拿 2）、5 和 6（拿 5）、8 和 6（拿 6）、8 和 7（拿 7）、8 和 9（拿 8）。這時候左邊已經拿完了，右邊剩下的 9 直接接在最後面，不需要再比較。一般來說，合併長度分別為 <var>a</var> 和 <var>b</var> 的兩段，最多只需要 <var>a</var> + <var>b</var> − 1 次比較。</p>
@@ -146,40 +323,41 @@
   <p>3 層。8 個數字先合併成 4 組兩個、再合併成 2 組四個，最後合併成 1 組八個，剛好是 log<sub>2</sub> 8 = 3。</p>
 </details>
 
-<h2>接下來</h2>
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/108/10810.pdf">UVa 10810 - Ultra-QuickSort</a><span class="p-algo">合併排序（一邊合併、一邊數逆序），用由下而上的迴圈寫法</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10810_ultra_quicksort.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/merge-sorted-array/">88. Merge Sorted Array</a><span class="p-algo">合併排序裡的「合併」步驟（從後面往前填）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0088_merge_sorted_array.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-list/">148. Sort List</a><span class="p-algo">合併排序（由下而上、不用遞迴的版本）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0148_sort_list.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/reverse-pairs/">493. Reverse Pairs</a><span class="p-algo">合併排序（在合併之前順便計數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0493_reverse_pairs.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-an-array/">912. Sort an Array</a><span class="p-algo">合併排序</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0912_sort_an_array.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s7">接下來</h2>
 <p>合併排序把功夫花在「合」的時候。下一篇的<a href="../quick-sort/">快速排序</a>則反過來，把功夫花在「分」的時候：只要分得好，合起來時就什麼事都不用做。它也是實務上最常被使用的排序方法之一。</p>
 </article>
-<nav class="pager" aria-label="上下篇"><a class="prev" href="../../sorting/insertion-sort/"><small>上一篇</small>插入排序</a><a class="next" href="../../sorting/quick-sort/"><small>下一篇</small>快速排序</a></nav>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch02-merge-sort"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../sorting/insertion-sort/"><small>上一頁 · 小節</small><span>插入排序</span></a><a class="next" href="../../sorting/bubble-sort/"><small>下一頁 · 小節</small><span>泡沫排序</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
 </main>
-<aside class="sidebar">
-<nav aria-label="章節目錄">
-<p class="sidebar-title">章節目錄</p>
-<div class="sidebar-group"><p>入門</p><ul>
-<li><a href="../../basics/big-o/">時間複雜度</a></li>
-</ul></div>
-<div class="sidebar-group"><p>排序</p><ul>
-<li><a href="../../sorting/bubble-sort/">泡沫排序</a></li>
-<li><a href="../../sorting/insertion-sort/">插入排序</a></li>
-<li><a href="../../sorting/merge-sort/" aria-current="page">合併排序</a></li>
-<li><a href="../../sorting/quick-sort/">快速排序</a></li>
-</ul></div>
-<div class="sidebar-group"><p>搜尋</p><ul>
-<li><a href="../../searching/binary-search/">二分搜尋</a></li>
-</ul></div>
-<div class="sidebar-group"><p>圖論</p><ul>
-<li><a href="../../graph/bfs/">廣度優先搜尋</a></li>
-<li><a href="../../graph/dijkstra/">Dijkstra 最短路徑</a></li>
-</ul></div>
-<div class="sidebar-group"><ul><li><a href="../../about/">關於本站</a></li></ul></div>
-</nav>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">互動圖解</a></li><li><a href="#s3">一步一步拆解</a></li><li><a href="#s4">為什麼是 O(n log n)？</a></li><li><a href="#s5">什麼時候會用到它？</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s6">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s7">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
 </aside>
 </div>
 <footer class="site-footer">
-  <div class="wrap">
-    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
-    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="../../about/">關於本站</a></p>
-    <p class="fine">© 2026 演算法，慢慢來</p>
-  </div>
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
 </footer>
 </body>
 </html>

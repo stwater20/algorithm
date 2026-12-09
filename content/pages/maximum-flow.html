@@ -1,0 +1,290 @@
+<!--
+{
+  "id": "ch24",
+  "kind": "chapter",
+  "chapter": "ch24",
+  "slug": "graph/maximum-flow/",
+  "title": "最大流 Maximum Flow 視覺化教學：殘餘網路、Ford–Fulkerson、Edmonds–Karp 與最大流最小割定理",
+  "h1": "最大流（Maximum Flow）",
+  "nav": "最大流",
+  "desc": "用互動圖解一步一步看懂最大流：流網路的容量與流量守恆、殘餘網路與增廣路徑、Ford–Fulkerson 方法、用 BFS 挑路徑的 Edmonds–Karp 為什麼是 O(VE²)，以及最大流最小割定理和二分圖匹配的關係。",
+  "card": "水管有粗有細，從源頭到終點最多能同時送多少水？",
+  "notebooks": ["ch24-maximum-flow"]
+}
+-->
+<p class="lede">想像一張由水管、道路或網路線組成的網，每一段都有自己的容量上限。從起點最多能「同時」送多少東西到終點？這就是最大流問題。它的解法藏著一個很溫暖的想法：允許自己後悔，把先前的決定退回去重新安排。而它的答案，又剛好等於把網路切成兩半時，最窄的那一刀。這一章會陪你把這兩件事慢慢看清楚。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>假設山上有一座水庫，山下有一座城市，中間經過四個加壓站 A、B、C、D。水庫和加壓站、加壓站和城市之間，接著一段一段的水管。每段水管都只能往一個方向送水，而且有自己的粗細：最粗的那段每秒能送 11 公噸，最細的只能送 3 公噸。</p>
+<p>水是可以分流、也可以匯流的。從水庫出來的水，可以一部分往 A、一部分往 B；兩股水在 D 會合之後，又可以再分成兩路。唯一的限制是：每段水管不能超過它的容量，而且加壓站本身不能存水，也不能自己生出水來，流進去多少，就得流出去多少。</p>
+<p>城市的人想知道：<strong>每秒最多能有多少公噸的水送到城市？</strong></p>
+<p>你可能會先想到「找一條最粗的路一直送」，但一條路的流量，會被路上最細的那一段卡住；而且好幾條路可能共用同一段水管，彼此搶容量。要同時照顧所有的路，需要更有系統的方法。</p>
+<p>這一章最美的地方，是答案總會附上一份「證明」。在我們的例子裡，最大流量是每秒 17 公噸；同時，你可以找到幾段水管，它們的容量加起來剛好也是 17，而且每一滴從水庫流到城市的水，都一定得經過其中某一段。既然非經過它們不可，就不可能超過 17。這樣一來，你不只知道答案，還知道它為什麼不能再多了。</p>
+<p>同樣的模型也能描述很多事情：物流公司的貨車從倉庫開到門市，每條道路每天最多能跑幾趟；資料從一台伺服器傳到另一台，每條線路有自己的頻寬；甚至「把學生分配到實驗室」這種看起來和水管無關的問題，也能改寫成最大流，這是這一章最後要介紹的應用。</p>
+
+<h2>流網路的規則</h2>
+<p>先把畫面裡的東西，換成精確一點的說法。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：流網路與流</p>
+  <p><strong>流網路（flow network）</strong>是一張有方向的圖，每條邊 (<var>u</var>, <var>v</var>) 有一個不是負數的<strong>容量（capacity）</strong> <var>c</var>(<var>u</var>, <var>v</var>)。圖裡有兩個特別的點：<strong>源點（source）</strong> <var>s</var> 和<strong>匯點（sink）</strong> <var>t</var>。</p>
+  <p><strong>流（flow）</strong>是替每條邊指定一個數字 <var>f</var>(<var>u</var>, <var>v</var>)，而且要同時遵守兩條規則：</p>
+  <ul>
+    <li><strong>容量限制</strong>：0 ≤ <var>f</var>(<var>u</var>, <var>v</var>) ≤ <var>c</var>(<var>u</var>, <var>v</var>)。水管裡的水不能超過容量，也不能是負的。</li>
+    <li><strong>流量守恆（flow conservation）</strong>：除了 <var>s</var> 和 <var>t</var> 以外，每個點「流進來的總量」都等於「流出去的總量」。</li>
+  </ul>
+  <p>一個流的<strong>值</strong> |<var>f</var>| 是從 <var>s</var> 流出去的總量，減掉流回 <var>s</var> 的總量。<strong>最大流問題</strong>就是：在所有合法的流裡，找出值最大的那一個。</p>
+</aside>
+<p>拿城市供水網來練習一下。演算法最後找到的流是：s→A 送 8、s→B 送 9、A→D 送 5、A→C 送 3、B→D 送 9、D→C 送 3、C→t 送 6、D→t 送 11。檢查加壓站 D：流進來的是 A→D 的 5 加上 B→D 的 9，一共 14；流出去的是 D→t 的 11 加上 D→C 的 3，也是 14。每個加壓站都可以這樣檢查，你會發現全部都守恆。水庫一共送出 8 + 9 = 17，城市一共收到 6 + 11 = 17，兩邊的數字一樣，這不是巧合：既然中間的點都不存水，從 <var>s</var> 出去的水，最後一定全部到達 <var>t</var>。</p>
+<div class="note">如果兩個點之間同時有 <var>u</var>→<var>v</var> 和 <var>v</var>→<var>u</var> 兩條方向相反的管子，也完全沒問題。我們在程式裡會替每一條管子各自記錄流量，它們不會互相混淆。有些教科書會在其中一條管子中間多插一個點，把兩條管子分開，效果是一樣的。</div>
+
+<h3>好幾個源頭、好幾個終點</h3>
+<p>真實的問題常常不只一個起點和終點：好幾座倉庫要把貨送到好幾家門市。處理的方法很溫和：自己加一個<strong>超級源點</strong>，從它拉一條容量無限大（或等於該倉庫庫存）的管子，接到每一座倉庫；再加一個<strong>超級匯點</strong>，讓每一家門市都拉一條容量無限大的管子接過去。原本的問題，就變成只有一個 <var>s</var>、一個 <var>t</var> 的標準最大流了。</p>
+<figure class="diagram">
+  <svg viewBox="0 0 600 230" role="img" aria-label="三個源點和兩個匯點：左邊加上一個超級源點，用容量無限大的虛線連到每個源點；右邊加上一個超級匯點，每個匯點用容量無限大的虛線連過去">
+    <defs>
+      <marker id="ch24-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="225" y="20" width="160" height="190" rx="16" stroke="var(--line)" stroke-dasharray="6 5"/>
+      <circle cx="45" cy="115" r="22" stroke="var(--c-pivot)"/>
+      <circle cx="165" cy="45" r="19"/>
+      <circle cx="165" cy="115" r="19"/>
+      <circle cx="165" cy="185" r="19"/>
+      <circle cx="445" cy="75" r="19"/>
+      <circle cx="445" cy="155" r="19"/>
+      <circle cx="560" cy="115" r="22" stroke="var(--c-pivot)"/>
+      <g stroke-dasharray="5 4">
+        <line x1="64" y1="104" x2="145" y2="56" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="67" y1="115" x2="144" y2="115" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="64" y1="126" x2="145" y2="174" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="464" y1="84" x2="538" y2="106" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="464" y1="146" x2="538" y2="124" marker-end="url(#ch24-arrow-a)"/>
+      </g>
+      <line x1="184" y1="45" x2="232" y2="55" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="184" y1="115" x2="232" y2="115" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="184" y1="185" x2="232" y2="175" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="378" y1="75" x2="423" y2="75" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="378" y1="155" x2="423" y2="155" marker-end="url(#ch24-arrow-a)"/>
+    </g>
+    <g fill="currentColor" font-size="14" text-anchor="middle" dominant-baseline="central">
+      <text x="45" y="115">s*</text>
+      <text x="165" y="45">s₁</text><text x="165" y="115">s₂</text><text x="165" y="185">s₃</text>
+      <text x="445" y="75">t₁</text><text x="445" y="155">t₂</text>
+      <text x="560" y="115">t*</text>
+      <text x="305" y="115">原本的網路</text>
+      <text x="98" y="70" font-size="13">∞</text><text x="105" y="104" font-size="13">∞</text><text x="98" y="162" font-size="13">∞</text>
+      <text x="504" y="83" font-size="13">∞</text><text x="504" y="148" font-size="13">∞</text>
+      <text x="45" y="155" font-size="12">超級源點</text>
+      <text x="560" y="155" font-size="12">超級匯點</text>
+    </g>
+  </svg>
+  <figcaption>加上超級源點 s* 和超級匯點 t*，好幾個起點、好幾個終點的問題，就變回標準的最大流。</figcaption>
+</figure>
+
+<h2>殘餘網路：允許後悔</h2>
+<p>最直覺的想法是：找一條從 <var>s</var> 到 <var>t</var>、每一段都還沒滿的路，沿著它盡量送水；送完之後再找下一條，直到找不到為止。可惜，這個貪心的做法會卡住。</p>
+<p>看看圖解裡「需要退回的例子」：s→A、A→D、D→t 的容量都是 5。如果第一條路剛好選了 s → A → D → t，送出 5 之後，s→A 和 D→t 都滿了。這時從 B 出發的水只能流到 D，而 D 唯一的出口 D→t 已經被占住，於是貪心的做法停在 5。可是真正的最大流是 9：A 的水應該改走 A→C→t，把 D→t 讓給從 B 來的水。</p>
+<p>問題出在「一旦送出去就不能改」。解決的方法，是給演算法一個<strong>後悔的機會</strong>：已經流在 A→D 上的水，可以「退回去」，改送到別的地方。注意，這不是說水真的倒流，而是重新規劃：原本打算從 A 送到 D 的那份水，改從 A 送去 C；而 D 少掉的那一份，剛好由 B 送來的水補上。對 D 來說，流進來和流出去的量都沒有變，只是來源換了。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：殘餘網路</p>
+  <p>給定一個流 <var>f</var>，<strong>殘餘網路（residual network）</strong> <var>G</var><sub><var>f</var></sub> 描述「還有哪些調整的空間」。原本的每條邊 (<var>u</var>, <var>v</var>) 會產生最多兩條殘餘邊：</p>
+  <ul>
+    <li>順方向 <var>u</var>→<var>v</var>，殘餘容量是 <var>c</var>(<var>u</var>, <var>v</var>) − <var>f</var>(<var>u</var>, <var>v</var>)：還能再送多少。</li>
+    <li>逆方向 <var>v</var>→<var>u</var>，殘餘容量是 <var>f</var>(<var>u</var>, <var>v</var>)：最多可以退回多少。</li>
+  </ul>
+  <p>殘餘容量是 0 的邊，就當作不存在。</p>
+</aside>
+<figure class="diagram">
+  <svg viewBox="0 0 600 170" role="img" aria-label="左邊是一條容量 5、目前流了 3 的管子 u 到 v；右邊是它在殘餘網路裡變成的兩條邊：u 到 v 還能再送 2，v 到 u 可以退回 3">
+    <defs>
+      <marker id="ch24-arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="50" cy="85" r="22"/>
+      <circle cx="230" cy="85" r="22"/>
+      <line x1="72" y1="85" x2="206" y2="85" marker-end="url(#ch24-arrow-b)"/>
+      <circle cx="370" cy="85" r="22"/>
+      <circle cx="550" cy="85" r="22"/>
+      <path d="M388,72 Q460,22 530,72" stroke="var(--c-key)" marker-end="url(#ch24-arrow-b)"/>
+      <path d="M532,98 Q460,148 390,98" stroke="var(--c-swap)" marker-end="url(#ch24-arrow-b)"/>
+    </g>
+    <g fill="currentColor" font-size="15" text-anchor="middle" dominant-baseline="central">
+      <text x="50" y="85">u</text><text x="230" y="85">v</text>
+      <text x="370" y="85">u</text><text x="550" y="85">v</text>
+      <text x="140" y="68">3 / 5</text>
+      <text x="140" y="108" font-size="12">原本的管子</text>
+      <text x="300" y="85" font-size="22">⇒</text>
+      <text x="460" y="32" font-size="13">還能再送 2</text>
+      <text x="460" y="140" font-size="13">可以退回 3</text>
+    </g>
+  </svg>
+  <figcaption>容量 5、已經流了 3 的管子，在殘餘網路裡變成兩條邊：順方向還剩 2 的空間，逆方向有 3 可以退回。</figcaption>
+</figure>
+
+<h2>增廣路徑：多送一點</h2>
+<p>在殘餘網路裡，任何一條從 <var>s</var> 走到 <var>t</var> 的路，都叫做<strong>增廣路徑（augmenting path）</strong>。路上每一段殘餘邊都還有空間，其中最小的那個殘餘容量 <var>b</var>，就是這條路的<strong>瓶頸（bottleneck）</strong>。</p>
+<p>沿著增廣路徑「增廣」的意思是：</p>
+<ol>
+  <li>如果這一段是順方向的殘餘邊，就在原本的邊上多送 <var>b</var>。</li>
+  <li>如果這一段是逆方向的殘餘邊，就把原本那條邊上的流量減掉 <var>b</var>，也就是退回 <var>b</var>。</li>
+</ol>
+<p>為什麼增廣之後，流還是合法的？容量限制沒有問題，因為 <var>b</var> 不超過每一段的殘餘容量：多送不會超過容量，退回也不會退成負數。流量守恆也沒有問題：路上每一個中間的點，都是「從前一段多得到 <var>b</var>、從後一段多付出 <var>b</var>」。如果某一段是退回，效果是「少流進 <var>b</var>」或「少流出 <var>b</var>」，剛好和另一段抵消。所以每個點依然收支平衡，而從 <var>s</var> 出發的第一段一定是讓 <var>s</var> 多送出 <var>b</var>，整個流的值就增加了 <var>b</var>。</p>
+
+<h2>互動圖解：Edmonds–Karp</h2>
+<p>下面的圖解會一輪一輪地在殘餘網路上做 BFS，找出經過最少條管子的增廣路徑，再沿著它送水。管子上的「流量/容量」會隨時更新；每個點下方的小字，在 BFS 的時候代表「沿著目前找到的路，最多能送多少到這裡」，在送完水之後則顯示「流進來多少／流出去多少」，讓你檢查流量守恆。</p>
+<p>請特別注意第 5 輪：BFS 會沿著 A→D 的<strong>反方向</strong>從 D 走到 A，把先前送的水退回 2 公噸。等到再也找不到路，圖解會揭曉「從 <var>s</var> 還走得到的點」，以及被它們切開的那幾條管子。也試試另外兩個例子：「需要退回的例子」能讓你看到不退回就會卡住的情況，「亂選路徑會很慢的例子」則是下一節要談的主題。</p>
+
+<figure class="viz" data-viz="ch24-edmonds-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Edmonds–Karp 每一輪做的事（Python）">
+<li>def augment_once(graph, to, cap, s, t):</li>
+<li>    parent = [-1] * len(graph)       # 走到 v 用的是哪條殘餘邊</li>
+<li>    parent[s] = -2</li>
+<li>    queue = deque([s])               # 從 s 出發做 BFS</li>
+<li>    while queue and parent[t] == -1:</li>
+<li>        u = queue.popleft()</li>
+<li>        for e in graph[u]:</li>
+<li>            v = to[e]</li>
+<li>            if cap[e] &gt; 0 and parent[v] == -1:</li>
+<li>                parent[v] = e</li>
+<li>                queue.append(v)</li>
+<li>    if parent[t] == -1:</li>
+<li>        return 0                     # 沒有增廣路徑了</li>
+<li>    path, v = [], t</li>
+<li>    while v != s:                    # 沿著 parent 走回 s</li>
+<li>        path.append(parent[v])</li>
+<li>        v = to[parent[v] ^ 1]</li>
+<li>    b = min(cap[e] for e in path)    # 瓶頸</li>
+<li>    for e in path:</li>
+<li>        cap[e] -= b                  # 這個方向少了 b 的空間</li>
+<li>        cap[e ^ 1] += b              # 反方向多了 b 可以退回</li>
+<li>    return b</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>一步一步拆解城市供水網</h3>
+<p>第 1 輪，BFS 從 <var>s</var> 出發，先發現 A 和 B，接著從 A 發現 D 和 C，再從 D 發現 <var>t</var>。增廣路徑是 s → A → D → t，三段的殘餘容量分別是 8、7、11，瓶頸是 7，於是總流量變成 7，A→D 滿了。</p>
+<p>第 2 輪，A→D 已經滿了，BFS 改從 A 走到 C，找到 s → A → C → t。這一次瓶頸是 s→A 剩下的 1，總流量變成 8，s→A 也滿了。第 3 輪走 s → B → D → t，D→t 剩下的 4 是瓶頸，總流量變成 12。第 4 輪 D→t 滿了，水只好繞道 s → B → D → C → t，送出 3，總流量 15。</p>
+<p>第 5 輪最有意思。B→D 還剩 2，可是從 D 出去的 D→t 和 D→C 都滿了。這時候 BFS 發現，A→D 上流著 7，可以退回一部分：從 D 沿著反方向走到 A，再從 A 走 A→C 到 C，最後 C→t 還剩 3。這條路 s → B → D → A → C → t 的瓶頸是 2，送完之後，A→D 上的水從 7 變成 5，A→C 從 1 變成 3。對 D 來說，從 A 少來了 2，從 B 多來了 2，收支依然平衡。總流量變成 17。</p>
+<p>第 6 輪，s→A 早就滿了，從 <var>s</var> 只能走到 B，而 B 唯一的出口 B→D 也滿了。BFS 停在 {<var>s</var>, B}，找不到增廣路徑，演算法結束，答案是 17。</p>
+
+<h2>割：網路最窄的地方</h2>
+<p>演算法停下來了，但我們怎麼確定 17 真的是最大的？這要從另一個角度看網路：如果想讓水庫的水完全送不到城市，最少要堵住多少容量的水管？</p>
+<aside class="callout def">
+  <p class="callout-title">定義：割</p>
+  <p>流網路的一個<strong>割（cut）</strong> (<var>S</var>, <var>T</var>) 是把所有的點分成兩群，<var>s</var> 在 <var>S</var> 裡、<var>t</var> 在 <var>T</var> 裡。割的<strong>容量</strong> <var>c</var>(<var>S</var>, <var>T</var>) 是所有「從 <var>S</var> 指向 <var>T</var>」的邊的容量總和。從 <var>T</var> 指回 <var>S</var> 的邊不算。容量最小的割，叫做<strong>最小割（minimum cut）</strong>。</p>
+</aside>
+<p>為什麼指回來的邊不算？因為割的容量想表達的是「從 <var>S</var> 這一邊，最多能把多少水送到 <var>T</var> 那一邊」。指回 <var>S</var> 的管子，只會把水往回送，對穿越邊界沒有幫助。</p>
+<p>接下來是整章的關鍵觀察。對任何一個流 <var>f</var> 和任何一個割 (<var>S</var>, <var>T</var>)：</p>
+<div class="formula">穿過割的淨流量 ＝ （<var>S</var>→<var>T</var> 的流量總和）−（<var>T</var>→<var>S</var> 的流量總和）＝ |<var>f</var>|</div>
+<p>直覺是這樣的：水從 <var>s</var> 出發，最後要到達 <var>t</var>，而 <var>s</var> 和 <var>t</var> 分別在邊界的兩邊，所以每一份水都一定會穿過邊界。有些水可能穿過去又流回來，再穿過去，但「穿過去的次數減掉流回來的次數」永遠是 1。把所有的水加起來，淨流量就是 |<var>f</var>|。（嚴格的證明，是把 <var>S</var> 裡每個點的流量守恆式加起來，中間的項會兩兩抵消。）</p>
+<p>既然 <var>S</var>→<var>T</var> 的流量不會超過那些邊的容量，<var>T</var>→<var>S</var> 的流量又不是負的，就得到一個很重要的不等式：</p>
+<div class="formula">|<var>f</var>| ≤ <var>c</var>(<var>S</var>, <var>T</var>)　　對每一個流 <var>f</var>、每一個割 (<var>S</var>, <var>T</var>) 都成立</div>
+<p>也就是說，<strong>任何一個割的容量，都是最大流的上限</strong>。在城市供水網裡，S = {<var>s</var>, B} 這個割，從 <var>S</var> 指向 <var>T</var> 的管子只有 s→A（8）和 B→D（9），容量 17。我們已經找到值為 17 的流，又知道不可能超過 17，答案就確定了。</p>
+
+<h3>自己切切看</h3>
+<p>下面的圖解讓你親手分組：點一下 A、B、C、D（或下方的按鈕），就能把它換到 <var>S</var> 或 <var>T</var> 那一邊。紅色的管子是從 <var>S</var> 跨到 <var>T</var>、要算進容量的；變淡的管子是從 <var>T</var> 指回 <var>S</var>、不算的。試著找出容量最小的切法，看看它是不是剛好等於最大流 17，也觀察一下：不管怎麼切，容量都不會比 17 小。</p>
+
+<figure class="viz" data-viz="ch24-cut-explorer">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">點一下中間的點，把它換到 S 或 T 那一邊，看看割的容量會怎麼變化。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過上面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2>最大流最小割定理</h2>
+<p>前面的不等式說「每個流 ≤ 每個割」。最大流最小割定理則說，這個不等式在最好的情況下會變成等號：<strong>最大流的值，正好等於最小割的容量。</strong>更完整的說法，是下面三件事彼此等價：</p>
+<ol>
+  <li><var>f</var> 是一個最大流。</li>
+  <li>殘餘網路 <var>G</var><sub><var>f</var></sub> 裡沒有任何增廣路徑。</li>
+  <li>存在某個割 (<var>S</var>, <var>T</var>)，使得 |<var>f</var>| = <var>c</var>(<var>S</var>, <var>T</var>)。</li>
+</ol>
+<p>這個定理讓我們可以放心地說：「找不到增廣路徑」就代表「已經是最大流」。這正是 Ford–Fulkerson 這一類演算法會正確的原因。</p>
+<aside class="callout think">
+  <p class="callout-title">為什麼三件事等價？（第一次讀可以先跳過）</p>
+  <p><strong>從 1 到 2：</strong>如果還有增廣路徑，沿著它增廣就能讓流的值變大，那 <var>f</var> 就不是最大的。所以最大流的殘餘網路裡一定沒有增廣路徑。</p>
+  <p><strong>從 2 到 3：</strong>這是最精彩的一步。令 <var>S</var> 是殘餘網路裡「從 <var>s</var> 走得到的點」，<var>T</var> 是其他的點。因為沒有增廣路徑，<var>t</var> 走不到，所以 <var>t</var> 在 <var>T</var> 裡，這是一個合法的割。現在看任何一條跨過邊界的邊：如果它從 <var>u</var> ∈ <var>S</var> 指向 <var>v</var> ∈ <var>T</var>，它一定是滿的，否則順方向還有殘餘容量，<var>v</var> 就走得到了；如果它從 <var>v</var> ∈ <var>T</var> 指回 <var>u</var> ∈ <var>S</var>，它上面一定沒有水，否則逆方向可以退回，<var>v</var> 也走得到了。所以穿過割的淨流量，就是 <var>S</var>→<var>T</var> 那些邊的容量總和，也就是 |<var>f</var>| = <var>c</var>(<var>S</var>, <var>T</var>)。</p>
+  <p><strong>從 3 到 1：</strong>每個流都不超過這個割的容量，而 <var>f</var> 已經碰到這個上限，自然是最大的。順帶一提，這個割也一定是最小割。</p>
+</aside>
+<p>第二步的證明同時告訴我們一個實用的做法：<strong>最大流算完之後，再做一次 BFS（或 DFS），從 <var>s</var> 走得到的點就是最小割的一邊。</strong>圖解最後一步揭曉的，正是這件事。你可以在圖解最後一格驗證：從 {<var>s</var>, B} 跨出去的兩條管子都是滿的，而從外面指回這一群的管子，上面都沒有水。</p>
+
+<h2>Ford–Fulkerson 方法</h2>
+<p>把前面的想法組合起來，就是 <strong>Ford–Fulkerson 方法</strong>：從流量全部為 0 開始，只要殘餘網路裡還有增廣路徑，就沿著它增廣；找不到的時候，目前的流就是最大流。它被稱為「方法」而不是「演算法」，因為它沒有規定每次要挑哪一條增廣路徑。</p>
+<p>如果所有容量都是整數，每次增廣至少讓流的值增加 1，所以最多增廣 |<var>f</var>*| 次，其中 |<var>f</var>*| 是最大流的值。每次用 DFS 或 BFS 找路需要 O(<var>E</var>) 的時間，總共是 O(<var>E</var> · |<var>f</var>*|)。</p>
+<p>這個上界和「容量的大小」有關，可能很糟糕。請看圖解裡「亂選路徑會很慢的例子」：四條外圍的管子容量都是 100，中間有一條容量 1 的 A→B。如果運氣很差，第一次挑了 s → A → B → t，只能送 1；下一次又挑了 s → B → A → t（把 A→B 的 1 退回去），又只能送 1……這樣來回下去，需要 200 次增廣才能完成。把容量換成一百萬，就需要兩百萬次，而網路明明只有 4 個點。</p>
+<p>還有一個更奇特的現象：如果容量可以是無理數，某些不幸的挑法會讓流量一直增加、卻永遠無法結束，甚至不會逼近真正的最大流。好在實務上的容量多半是整數或有理數，而下一節的挑法可以徹底避開這些麻煩。</p>
+<aside class="callout key">
+  <p class="callout-title">整數性</p>
+  <p>如果所有容量都是整數，Ford–Fulkerson 每次增廣的瓶頸也都是整數，所以最後找到的最大流，每條邊上的流量都是整數。這個看似不起眼的性質非常重要：它保證「用最大流解配對問題」時，每條邊上的流量只會是 0 或 1，不會出現「半個配對」。</p>
+</aside>
+
+<h2>Edmonds–Karp：用 BFS 挑路</h2>
+<p><strong>Edmonds–Karp 演算法</strong>只在 Ford–Fulkerson 上加了一個規定：每次都用 BFS 找增廣路徑，也就是挑<strong>經過最少條邊</strong>的那一條。在「亂選路徑會很慢的例子」裡，最短的路是 s → A → t 和 s → B → t，各送 100，兩輪就結束了，完全不會碰到中間那條容量 1 的管子。</p>
+<p>更重要的是，這個規定讓增廣的次數和容量的大小無關：最多 O(<var>V</var><var>E</var>) 次。每次 BFS 是 O(<var>E</var>)，所以總時間是 <strong>O(<var>V</var><var>E</var><sup>2</sup>)</strong>。</p>
+<aside class="callout think">
+  <p class="callout-title">為什麼最多增廣 O(VE) 次？（第一次讀可以先跳過）</p>
+  <p>用 <var>d</var>(<var>v</var>) 表示殘餘網路裡，從 <var>s</var> 到 <var>v</var> 最少要經過幾條邊。證明分成兩個觀察。</p>
+  <p><strong>觀察一：每次增廣之後，每個點的 <var>d</var>(<var>v</var>) 都不會變小。</strong>BFS 挑的是最短路徑，所以路徑上每一段都是從第 <var>k</var> 層走到第 <var>k</var> + 1 層。增廣之後，可能會冒出新的殘餘邊，但它們都是路徑上某一段的反方向，也就是從第 <var>k</var> + 1 層指回第 <var>k</var> 層。往回走的邊，不可能幫任何點抄捷徑，所以距離只會不變或變大。</p>
+  <p><strong>觀察二：同一條邊 (<var>u</var>, <var>v</var>) 當瓶頸、因此在殘餘網路裡消失的次數，最多大約 <var>V</var>/2 次。</strong>它第一次當瓶頸時，<var>d</var>(<var>v</var>) = <var>d</var>(<var>u</var>) + 1。它要重新出現，必須有某次增廣走了反方向 <var>v</var>→<var>u</var>，那時 <var>d</var>(<var>u</var>) = <var>d</var>(<var>v</var>) + 1；再加上觀察一說距離不會變小，<var>u</var> 的距離至少增加了 2。而距離最多是 <var>V</var> − 1，所以每條邊最多當 O(<var>V</var>) 次瓶頸。</p>
+  <p>每次增廣至少有一條邊當瓶頸，殘餘邊一共最多 2<var>E</var> 條，所以增廣次數是 O(<var>V</var><var>E</var>)。</p>
+</aside>
+<p>最大流是一個被研究得非常深入的問題，後來還有更快的方法，例如 Dinic 演算法一次處理所有最短的增廣路徑，在一般的圖上是 O(<var>V</var><sup>2</sup><var>E</var>)；推送－重新標記（push-relabel）的方法則換了一個完全不同的角度，讓每個點暫時可以多存一點水再慢慢推出去。2022 年，研究者甚至提出了幾乎是線性時間的演算法。不過 Edmonds–Karp 簡潔又好寫，對競賽和面試裡大部分的題目都已經夠用了。</p>
+
+<h2>用最大流解二分圖匹配</h2>
+<p>最後來看一個應用，它也是下一章的開場。假設有幾位同學和幾個園遊會攤位，每位同學只會顧某些攤位，每個攤位只需要一位同學，每位同學也只能顧一個攤位。最多能讓幾個攤位有人顧？</p>
+<p>這種「兩群東西、只能在兩群之間配對」的結構，叫做<strong>二分圖（bipartite graph）</strong>；一組彼此不共用端點的配對，叫做<strong>匹配（matching）</strong>。把它改寫成流網路的方法是：</p>
+<ol>
+  <li>加一個源點 <var>s</var>，連到每一位同學，容量 1：每位同學最多顧一個攤位。</li>
+  <li>每一組「同學會顧這個攤位」，從同學連到攤位，容量 1。</li>
+  <li>每個攤位連到匯點 <var>t</var>，容量 1：每個攤位只需要一個人。</li>
+</ol>
+<p>根據整數性，最大流裡每條邊的流量都是 0 或 1。從同學連到攤位、流量是 1 的邊，就是一組配對；容量限制保證沒有人被重複使用。反過來，任何一個匹配也能直接變成一個流。所以<strong>最大流的值，就是最大匹配的大小</strong>。因為最大流不超過同學的人數 <var>V</var>，Ford–Fulkerson 最多增廣 <var>V</var> 次，總時間是 O(<var>V</var><var>E</var>)。</p>
+<p>如果你把這個流網路上的增廣路徑畫出來，會發現它在同學和攤位之間來回穿梭：先走一條還沒用的配對，再沿著一條已經用了的配對退回去，再走一條新的……下一章會把這種路徑單獨拿出來，發展出更快、也更直接的匹配演算法。</p>
+
+<h2>複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>時間複雜度</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>Ford–Fulkerson（整數容量）</td><td>O(<var>E</var> · |<var>f</var>*|)</td><td>每次增廣至少多 1；路徑挑不好時，會被大容量拖慢</td></tr>
+    <tr><td>Edmonds–Karp</td><td>O(<var>V</var><var>E</var><sup>2</sup>)</td><td>每次用 BFS 挑最短的增廣路徑，增廣次數是 O(<var>V</var><var>E</var>)</td></tr>
+    <tr><td>最大流做完後找最小割</td><td>O(<var>V</var> + <var>E</var>)</td><td>在殘餘網路上從 <var>s</var> 做一次 BFS，走得到的點就是 <var>S</var></td></tr>
+    <tr><td>二分圖最大匹配（化成最大流）</td><td>O(<var>V</var><var>E</var>)</td><td>最大流的值不超過 <var>V</var>，所以最多增廣 <var>V</var> 次</td></tr>
+    <tr><td>Dinic 演算法（延伸閱讀）</td><td>O(<var>V</var><sup>2</sup><var>E</var>)</td><td>一次處理同一長度的所有增廣路徑</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>網路只有三個點：s→a 容量 4、a→t 容量 6、s→t 容量 3。有人提議 s→a 送 4、a→t 送 5、s→t 送 3。這是一個合法的流嗎？如果不是，該怎麼修正？最大流是多少？</summary>
+  <p>不是。容量限制都沒有問題（4 ≤ 4、5 ≤ 6、3 ≤ 3），但點 a 流進來 4、流出去 5，違反了流量守恆：a 不能自己生出 1 單位的水。把 a→t 改成 4 就合法了，總流量是 4 + 3 = 7。</p>
+  <p>它也是最大流，因為割 <var>S</var> = {<var>s</var>} 的容量是 s→a 的 4 加上 s→t 的 3，也就是 7。流的值已經碰到這個割的上限，不可能再多。</p>
+</details>
+<details class="exercise">
+  <summary>在城市供水網裡（s→A 8、s→B 10、A→D 7、A→C 10、B→D 9、C→t 7、D→t 11、D→C 3），算出割 <var>S</var> = {<var>s</var>, B, D} 的容量。哪些邊要算、哪些不算？</summary>
+  <p>從 <var>S</var> 指向 <var>T</var> = {A, C, <var>t</var>} 的邊有：s→A（8）、D→t（11）、D→C（3），容量是 8 + 11 + 3 = 22。</p>
+  <p>A→D 是從 <var>T</var> 裡的 A 指向 <var>S</var> 裡的 D，方向是「指回來」，不算。s→B 和 B→D 的兩端都在 <var>S</var> 裡，也不算。22 比最大流 17 大，符合「每個割都是最大流的上限」。</p>
+</details>
+<details class="exercise">
+  <summary>一條邊 u→v 的容量是 9，目前流了 9。另一條邊 v→w 的容量是 4，目前流了 1。寫出它們在殘餘網路裡產生的殘餘邊和殘餘容量。</summary>
+  <p>u→v 已經滿了，順方向的殘餘容量是 9 − 9 = 0，所以這條殘餘邊不存在；逆方向 v→u 的殘餘容量是 9，表示最多可以退回 9。</p>
+  <p>v→w 順方向還剩 4 − 1 = 3，所以有一條殘餘邊 v→w，容量 3；逆方向 w→v 的殘餘容量是 1。</p>
+</details>
+<details class="exercise">
+  <summary>兩座倉庫 P、Q 要送貨到一家門市 M。道路是 P→X 容量 5、Q→X 容量 4、Q→M 容量 2、X→M 容量 6。兩座倉庫合起來，最多能送多少到門市？請用超級源點的方法說明。</summary>
+  <p>加一個超級源點 <var>s</var>*，連到 P 和 Q，容量都是無限大；門市 M 就是匯點。所有到達 M 的水，不是走 X→M，就是走 Q→M，所以割 <var>T</var> = {M} 的容量是 6 + 2 = 8，最大流不會超過 8。</p>
+  <p>實際送送看：Q→M 送 2；X 從 P 收 5、從 Q 收 1，一共 6，全部送到 M。Q 一共送出 3，沒有超過 Q→X 的 4，也沒有超過 Q→M 的 2。總共 2 + 6 = 8，碰到上限，所以答案是 8。</p>
+</details>
+<details class="exercise">
+  <summary>如果把網路裡每一條邊的容量都加 1，最小割會不會還是同一組邊？請舉例說明。</summary>
+  <p>不一定。每條邊加 1 之後，一個割的容量會增加「它包含的邊數」。邊比較多的割，增加得比較多。</p>
+  <p>例如：<var>s</var>→a 容量 5；a 再連到 b<sub>1</sub>、b<sub>2</sub>、b<sub>3</sub>、b<sub>4</sub> 四個點，每條容量 10；每個 b<sub><var>i</var></sub> 各用一條容量 1 的邊連到 <var>t</var>。原本最小的割是把 b<sub>1</sub>～b<sub>4</sub> 都放進 <var>S</var>，切斷四條通往 <var>t</var> 的邊，容量 4；只切 <var>s</var>→a 的割 {<var>s</var>} 容量是 5。</p>
+  <p>每條邊都加 1 之後，切斷四條邊的割變成 4 × 2 = 8，而只切一條邊的割 {<var>s</var>} 變成 6。最小割從「四條細邊」換成了「一條粗邊」，最大流也從 4 變成 6。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>最大流把「送東西」的問題變成了尋找增廣路徑，而最後一節告訴我們，配對問題也是一種流。下一章<a href="{{link:ch25}}">二分圖匹配</a>會專心研究配對：為什麼增廣路徑能讓配對變多、Hopcroft–Karp 怎麼一次找好幾條路徑，還有大家都很關心的「穩定」配對，以及有成本時的指派問題。如果想先複習 BFS，可以回到<a href="{{link:ch20}}">基本圖論演算法</a>。</p>

@@ -1,0 +1,223 @@
+<!--
+{
+  "id": "appD",
+  "kind": "chapter",
+  "chapter": "appD",
+  "slug": "math/matrices/",
+  "title": "矩陣入門視覺化教學：矩陣乘法、轉置、反矩陣、行列式、秩與正定矩陣",
+  "h1": "附錄 D：矩陣（Matrices）",
+  "nav": "矩陣",
+  "desc": "用互動圖解溫柔地認識矩陣：向量與矩陣的寫法、矩陣乘法與轉置、單位矩陣與反矩陣、行列式為什麼是有方向的面積、線性獨立與秩怎麼用列運算算出來，以及正定矩陣的意義。",
+  "card": "矩陣是一張表，也是一台把向量變形的機器。",
+  "notebooks": ["appD-matrices"]
+}
+-->
+<p class="lede">矩陣常常讓人想起一大堆排得密密麻麻的數字，好像很嚇人。其實它只有兩種面貌：一張整齊的表格，以及一台會把向量「變形」的機器。這個附錄把讀演算法時會用到的矩陣知識整理在一起：怎麼相乘、怎麼轉置、什麼時候可以「反悔」、行列式到底在量什麼，以及秩和正定這兩個常常出現的名詞。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>一家手搖飲店賣三種飲料，每一杯要用到的材料份數如下：紅茶拿鐵要 1 份茶、2 份牛奶、1 份糖；檸檬綠茶要 2 份茶、0 份牛奶、3 份糖；鮮奶茶要 1 份茶、3 份牛奶、0 份糖。把它排成表格，每一列是一種飲料，每一行是一種材料：</p>
+<pre data-title="recipe.py"><code class="language-python">recipe = [[1, 2, 1],    # 紅茶拿鐵：茶、牛奶、糖
+          [2, 0, 3],    # 檸檬綠茶
+          [1, 3, 0]]    # 鮮奶茶</code></pre>
+<p>這就是一個 3 × 3 的<strong>矩陣（matrix）</strong>。它的第一種面貌是「表格」：把有關係的數字，整整齊齊地放在一起。</p>
+<p>現在老闆告訴你材料的成本：茶一份 5 元、牛奶一份 10 元、糖一份 1 元，排成一個向量 (5, 10, 1)。紅茶拿鐵的成本是 1 × 5 + 2 × 10 + 1 × 1 = 26 元，檸檬綠茶是 2 × 5 + 0 × 10 + 3 × 1 = 13 元，鮮奶茶是 1 × 5 + 3 × 10 + 0 × 1 = 35 元。你剛剛做的事，就是「矩陣乘以向量」：每一列和成本向量對應相乘再加起來，得到一個新的向量 (26, 13, 35)。</p>
+<p>這就是矩陣的第二種面貌：一台機器。你丟進去一個向量（材料的單價），它吐出另一個向量（每杯飲料的成本）。第 28 章解方程組時問的問題，正好是反過來：已知機器吐出來的結果，能不能推回丟進去的是什麼？</p>
+
+<h2>矩陣與向量</h2>
+<p>一個 <var>m</var> × <var>n</var> 的矩陣有 <var>m</var> 列、<var>n</var> 行。這個網站跟台灣的習慣一樣，<strong>橫的叫列（row）、直的叫行（column）</strong>，而且和 Python 一致，<strong>從 0 開始編號</strong>。列 <var>i</var>、行 <var>j</var> 的那個數字寫成 <var>A</var>[<var>i</var>][<var>j</var>]，在 Python 裡就是 <code>A[i][j]</code>，用「串列的串列」來存。</p>
+<p><strong>向量（vector）</strong>就是一串數字。在矩陣的世界裡，我們習慣把向量想成直立的一行，也就是 <var>n</var> × 1 的矩陣，叫做行向量（column vector）；橫躺的 1 × <var>n</var> 叫做列向量（row vector）。</p>
+<p>有幾種長相特別的矩陣，名字會一直出現：</p>
+<ul>
+  <li><strong>零矩陣</strong>：每個數字都是 0。</li>
+  <li><strong>單位矩陣（identity matrix）</strong> <var>I</var>：對角線（左上到右下）全是 1，其他都是 0。它乘上任何向量，向量都不會改變，就像數字裡的 1。</li>
+  <li><strong>對角矩陣（diagonal matrix）</strong>：只有對角線上可能不是 0。它的效果是把每個座標各自放大或縮小。</li>
+  <li><strong>上三角矩陣</strong>、<strong>下三角矩陣</strong>：對角線左下方（或右上方）全是 0。第 28 章會看到它們為什麼特別好用。</li>
+  <li><strong>置換矩陣（permutation matrix）</strong>：每一列、每一行都剛好有一個 1。乘上它，等於把向量的位置重新排列。</li>
+  <li><strong>對稱矩陣（symmetric matrix）</strong>：沿著對角線摺過去，兩邊一模一樣，也就是 <var>A</var>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>]。例如城市之間的距離表。</li>
+</ul>
+
+<h2>加法與乘法</h2>
+<p>兩個一樣大小的矩陣相加，就是對應位置相加；一個數字（純量，scalar）乘上矩陣，就是每個位置都乘上它。這兩個運算都很直覺，和一般的數字差不多。</p>
+<h3>矩陣乘法：列乘行</h3>
+<p>矩陣乘法就是剛才算成本的方法，再推廣一點。<var>A</var> 是 <var>m</var> × <var>k</var>、<var>B</var> 是 <var>k</var> × <var>n</var> 時，乘積 <var>C</var> = <var>A</var><var>B</var> 是 <var>m</var> × <var>n</var>，而且</p>
+<div class="formula"><var>C</var>[<var>i</var>][<var>j</var>] = ∑<sub><var>t</var></sub> <var>A</var>[<var>i</var>][<var>t</var>] · <var>B</var>[<var>t</var>][<var>j</var>]　（<var>A</var> 的第 <var>i</var> 列，和 <var>B</var> 的第 <var>j</var> 行對應相乘再加起來）</div>
+<p>注意中間的 <var>k</var> 要對得上：<var>A</var> 每一列的長度，必須等於 <var>B</var> 每一行的長度，否則沒辦法「對應相乘」。把成本向量想成 3 × 1 的矩陣，剛才的計算就是 (3 × 3) 乘 (3 × 1) 得到 (3 × 1)。</p>
+<p>兩個特別的例子：1 × <var>n</var> 的列向量乘上 <var>n</var> × 1 的行向量，得到一個數字，叫做<strong>內積（inner product）</strong>；反過來，<var>n</var> × 1 乘上 1 × <var>n</var>，得到一個 <var>n</var> × <var>n</var> 的矩陣，叫做<strong>外積（outer product）</strong>。</p>
+<h3>順序很重要</h3>
+<p>矩陣乘法滿足結合律 (<var>A</var><var>B</var>)<var>C</var> = <var>A</var>(<var>B</var><var>C</var>) 和分配律 <var>A</var>(<var>B</var> + <var>C</var>) = <var>A</var><var>B</var> + <var>A</var><var>C</var>，但是<strong>沒有交換律</strong>。例如 <var>A</var> = [[1, 2], [0, 1]]、<var>B</var> = [[0, 1], [1, 0]]：</p>
+<div class="formula"><var>A</var><var>B</var> = [[2, 1], [1, 0]]　　<var>B</var><var>A</var> = [[0, 1], [1, 2]]</div>
+<p>用機器的眼光來看就不奇怪了：<var>B</var> 是「交換兩個座標」，<var>A</var> 是「把第二個座標的 2 倍加到第一個座標」。先做哪一個、後做哪一個，結果當然可能不同，就像「先穿襪子再穿鞋」和「先穿鞋再穿襪子」是兩回事。</p>
+<p>直接照定義計算 <var>n</var> × <var>n</var> 的乘積，要算 <var>n</var><sup>2</sup> 個位置、每個位置 <var>n</var> 次乘法，所以是 Θ(<var>n</var><sup>3</sup>)。<a href="{{link:ch04}}">分治法</a>那一章的 Strassen 演算法，用巧妙的方式把它降到大約 Θ(<var>n</var><sup>2.81</sup>)。</p>
+
+<h2>轉置與對稱</h2>
+<p><strong>轉置（transpose）</strong> <var>A</var><sup>T</sup> 是把列和行對調：<var>A</var><sup>T</sup>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>]。一個 <var>m</var> × <var>n</var> 的矩陣，轉置之後變成 <var>n</var> × <var>m</var>；行向量轉置之後變成列向量。用轉置可以很簡潔地寫出內積：<var>x</var><sup>T</sup><var>y</var> = ∑ <var>x</var>[<var>i</var>] · <var>y</var>[<var>i</var>]。對稱矩陣就是 <var>A</var><sup>T</sup> = <var>A</var> 的矩陣。</p>
+<p>轉置和乘法放在一起時，有一個很重要的規則：</p>
+<div class="formula">(<var>A</var><var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup><var>A</var><sup>T</sup></div>
+<p>順序倒過來了。延續穿襪子的比喻：穿的時候先襪子後鞋子，脫的時候要先脫鞋子再脫襪子。這個規則也告訴我們，不管 <var>A</var> 長什麼樣子，<var>A</var><sup>T</sup><var>A</var> 一定是對稱的，因為 (<var>A</var><sup>T</sup><var>A</var>)<sup>T</sup> = <var>A</var><sup>T</sup>(<var>A</var><sup>T</sup>)<sup>T</sup> = <var>A</var><sup>T</sup><var>A</var>。第 28 章的最小平方法，用的就是這種矩陣。</p>
+
+<h2>把矩陣看成變形</h2>
+<p>一個 2 × 2 矩陣 <var>A</var> = [[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]] 乘上平面上的點 (<var>x</var>, <var>y</var>)，會得到新的點 (<var>a</var><var>x</var> + <var>b</var><var>y</var>, <var>c</var><var>x</var> + <var>d</var><var>y</var>)。所以矩陣可以看成一種「把整個平面變形」的方法。</p>
+<p>要知道這個變形長什麼樣子，有一個很省力的看法：只要看兩個點就好。x 方向的單位向量 <var>e</var><sub>0</sub> = (1, 0) 會被送到 (<var>a</var>, <var>c</var>)，也就是 <var>A</var> 的<strong>行 0</strong>；y 方向的單位向量 <var>e</var><sub>1</sub> = (0, 1) 會被送到 (<var>b</var>, <var>d</var>)，也就是 <var>A</var> 的<strong>行 1</strong>。其他每一個點都是這兩個向量的組合，所以會跟著一起移動。原本的單位正方形，就變成這兩個向量撐開的平行四邊形；原本整齊的方格，就變成一格一格斜斜的平行四邊形。</p>
+<p>下面的圖解可以讓你親手試試。橘色和紫色的箭頭，是 <var>e</var><sub>0</sub> 和 <var>e</var><sub>1</sub> 變過去的位置（圖上寫成 <var>A</var>e₀、<var>A</var>e₁），拖動箭頭的尖端就能改變矩陣。虛線是原本的單位正方形，上了顏色的平行四邊形是它變形之後的樣子，淡淡的斜線是整個方格變形後的樣子。黑色的 F 字可以幫你看出方向有沒有翻轉。</p>
+
+<figure class="viz" data-viz="appD-transform">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖動箭頭的尖端，或是直接輸入 a、b、c、d，看看單位正方形會變成什麼樣子。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能使用，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>建議依序按按看下面的按鈕：「放大 2 倍」讓面積變成 4 倍；「旋轉 30°」只轉動、不改變面積；「水平剪切」像把一疊撲克牌推斜，形狀變了，面積卻沒變；「左右鏡射」和「交換 x 與 y」會讓 F 字變成鏡子裡的樣子；「壓扁成一條線」則讓整個平面塌成一條直線。這些觀察，正好是接下來反矩陣和行列式要說的事。</p>
+
+<h2>反矩陣</h2>
+<p>如果一台機器做的變形可以「復原」，復原用的那台機器就叫做<strong>反矩陣（inverse）</strong>。精確地說，<var>n</var> × <var>n</var> 矩陣 <var>A</var> 的反矩陣 <var>A</var><sup>−1</sup> 滿足</p>
+<div class="formula"><var>A</var><var>A</var><sup>−1</sup> = <var>A</var><sup>−1</sup><var>A</var> = <var>I</var></div>
+<p>有反矩陣的矩陣叫做<strong>可逆（invertible）</strong>或<strong>非奇異（nonsingular）</strong>；沒有的叫做<strong>奇異（singular）</strong>。圖解裡「壓扁成一條線」的那個矩陣就是奇異的：很多不同的點被壓到同一個位置，你沒辦法從結果知道原本是哪一個點，自然也就無法復原。</p>
+<p>反矩陣如果存在，只會有一個。假設 <var>B</var> 和 <var>C</var> 都是 <var>A</var> 的反矩陣，那麼 <var>B</var> = <var>B</var><var>I</var> = <var>B</var>(<var>A</var><var>C</var>) = (<var>B</var><var>A</var>)<var>C</var> = <var>I</var><var>C</var> = <var>C</var>，兩個其實是同一個。</p>
+<p>2 × 2 的矩陣有一個很方便的公式：</p>
+<div class="formula">[[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]]<sup>−1</sup> = (1 / (<var>a</var><var>d</var> − <var>b</var><var>c</var>)) × [[<var>d</var>, −<var>b</var>], [−<var>c</var>, <var>a</var>]]</div>
+<p>只有在 <var>a</var><var>d</var> − <var>b</var><var>c</var> ≠ 0 時才能用。這個 <var>a</var><var>d</var> − <var>b</var><var>c</var> 就是下一節的主角。另外兩個常用的規則是 (<var>A</var><var>B</var>)<sup>−1</sup> = <var>B</var><sup>−1</sup><var>A</var><sup>−1</sup>（順序又倒過來了，脫鞋子的道理一樣）和 (<var>A</var><sup>T</sup>)<sup>−1</sup> = (<var>A</var><sup>−1</sup>)<sup>T</sup>。比 2 × 2 大的矩陣，實務上用<a href="{{link:ch28}}">第 28 章</a>的 LUP 分解來求反矩陣，時間是 Θ(<var>n</var><sup>3</sup>)。</p>
+
+<h2>行列式</h2>
+<h3>2 × 2：有方向的面積</h3>
+<p>在圖解裡，你可能已經注意到：單位正方形的面積是 1，變形之後平行四邊形的面積，剛好是 |<var>a</var><var>d</var> − <var>b</var><var>c</var>|。這個數字 <var>a</var><var>d</var> − <var>b</var><var>c</var> 叫做 <var>A</var> 的<strong>行列式（determinant）</strong>，寫成 det(<var>A</var>)。</p>
+<p>行列式還帶著正負號：如果變形之後方向沒有翻轉（F 字還是正的），行列式是正的；如果翻成了鏡像，行列式是負的。所以行列式可以說是「有方向的面積放大倍率」。而行列式等於 0，就代表平行四邊形被壓扁了，面積變成 0，這時候矩陣一定不可逆。</p>
+<h3>一般的定義：沿著一列展開</h3>
+<p>對更大的方陣，行列式可以用遞迴的方式定義。沿著列 0 展開：</p>
+<div class="formula">det(<var>A</var>) = ∑<sub><var>j</var></sub> (−1)<sup><var>j</var></sup> · <var>A</var>[0][<var>j</var>] · det(<var>A</var> 拿掉列 0 和行 <var>j</var> 之後剩下的矩陣)</div>
+<p>拿掉一列一行之後剩下的那個小矩陣，叫做<strong>子矩陣（minor）</strong>。舉例來說，<var>A</var> = [[2, 4, −2], [1, 2, 3], [3, 7, 1]]：</p>
+<div class="formula">det(<var>A</var>) = 2 × (2 × 1 − 3 × 7) − 4 × (1 × 1 − 3 × 3) + (−2) × (1 × 7 − 2 × 3) = −38 + 32 − 2 = −8</div>
+<p>寫成 Python 是這樣，非常貼近定義：</p>
+<pre data-title="det_cofactor.py"><code class="language-python">def det_cofactor(A):
+    """照定義沿著列 0 展開：很好懂，但是很慢。"""
+    n = len(A)
+    if n == 1:
+        return A[0][0]
+    total = 0
+    for j in range(n):
+        minor = [row[:j] + row[j + 1:] for row in A[1:]]   # 拿掉列 0 和行 j
+        sign = -1 if j % 2 else 1
+        total += sign * A[0][j] * det_cofactor(minor)
+    return total
+
+
+print(det_cofactor([[2, 4, -2], [1, 2, 3], [3, 7, 1]]))   # -8</code></pre>
+<p>不過這個方法很慢：<var>n</var> × <var>n</var> 的行列式要呼叫 <var>n</var> 個 (<var>n</var> − 1) × (<var>n</var> − 1) 的行列式，總共是 <var>n</var>! 等級的工作量。<var>n</var> = 20 時，20! 大約是 2.4 × 10<sup>18</sup>，一般電腦要算好幾十年。</p>
+<h3>好用的性質</h3>
+<p>幸好行列式有一組很規律的性質，讓我們可以用消去法快速計算：</p>
+<ul>
+  <li><strong>交換兩列，行列式變號。</strong>（就像鏡射會翻轉方向。）</li>
+  <li><strong>把某一列的倍數加到另一列，行列式不變。</strong>（就像剪切變形不改變面積。）</li>
+  <li><strong>某一列乘上 <var>c</var>，行列式也乘上 <var>c</var>。</strong></li>
+  <li><strong>三角形矩陣的行列式，是對角線上數字的乘積。</strong></li>
+  <li>det(<var>A</var><var>B</var>) = det(<var>A</var>) · det(<var>B</var>)：先變形再變形，面積倍率相乘。也因此 det(<var>A</var><sup>−1</sup>) = 1 / det(<var>A</var>)。</li>
+  <li>det(<var>A</var><sup>T</sup>) = det(<var>A</var>)，所以上面每一條「列」的性質，換成「行」也成立。</li>
+  <li><strong>det(<var>A</var>) ≠ 0，若且唯若 <var>A</var> 可逆。</strong></li>
+</ul>
+<p>前兩條加上第四條，就是消去法計算行列式的秘訣：用「交換」和「加上倍數」把矩陣化成上三角，記住交換了幾次，最後把對角線乘起來、再依照交換次數決定正負號。這只要 Θ(<var>n</var><sup>3</sup>)，<var>n</var> = 20 時不到三千次乘法。下一節的圖解，在數秩的同時也會順便算出行列式。</p>
+
+<h2>線性獨立與秩</h2>
+<p>把幾個向量各自乘上一個數字再加起來，結果叫做它們的<strong>線性組合（linear combination）</strong>。如果某個向量可以由其他向量組合出來，它就沒有帶來「新的方向」；反過來，如果一組向量裡，沒有任何一個能由其他的組合出來，我們就說它們<strong>線性獨立（linearly independent）</strong>。等價的說法是：唯一能讓 <var>c</var><sub>0</sub><var>v</var><sub>0</sub> + <var>c</var><sub>1</sub><var>v</var><sub>1</sub> + … = 0 的係數，是全部都等於 0。</p>
+<p>一個矩陣的<strong>秩（rank）</strong>，是它的行裡面最多能挑出幾個線性獨立的行。一個有點神奇、但非常重要的事實是：用「列」來數，答案也完全一樣。所以秩可以理解為「這張表裡真正獨立的資訊有幾份」。<var>m</var> × <var>n</var> 矩陣的秩不會超過 min(<var>m</var>, <var>n</var>)；<var>n</var> × <var>n</var> 方陣的秩等於 <var>n</var> 時，叫做<strong>滿秩（full rank）</strong>。</p>
+<p>對方陣來說，下面這幾件事其實是同一件事，知道其中一個，就知道全部：</p>
+<ul>
+  <li><var>A</var> 可逆（非奇異）。</li>
+  <li><var>A</var> 滿秩：各行線性獨立，各列也線性獨立。</li>
+  <li>det(<var>A</var>) ≠ 0。</li>
+  <li>唯一能讓 <var>A</var><var>x</var> = 0 的向量是 <var>x</var> = 0。如果有不是零的 <var>x</var> 讓 <var>A</var><var>x</var> = 0，這個 <var>x</var> 叫做<strong>零向量解（null vector）</strong>，它的存在就代表 <var>A</var> 是奇異的。</li>
+</ul>
+<h3>用列運算數出秩</h3>
+<p>怎麼算秩呢？把矩陣化成像樓梯一樣的<strong>階梯形（row echelon form）</strong>，再數一數有幾個主元。過程只用兩種動作：交換兩列，以及把某一列的倍數加到另一列。這兩種動作都可以「反悔」，不會讓獨立的列變得不獨立，所以秩不會改變。</p>
+<p>做法是從左到右看每一行：在還沒用過的列裡，找第一個不是 0 的數字當<strong>主元（pivot）</strong>，把它換到上面，再把它下面的數字全部消成 0。找不到的話，代表這一行可以由前面的行組合出來，跳過它。最後有幾個主元，秩就是多少。圖解旁邊的 Python 程式碼，和筆記本裡的 <code>rank</code> 函式完全相同；它用 <code>Fraction</code> 做精確的分數運算，才不會因為浮點誤差，把應該是 0 的數字誤判成不是 0。</p>
+
+<figure class="viz" data-viz="appD-row-echelon">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="用列運算計算秩的 Python 程式碼">
+<li>def rank(A):</li>
+<li>    A = [[Fraction(v) for v in row] for row in A]</li>
+<li>    m, n = len(A), len(A[0])</li>
+<li>    r = 0                          # 下一個主元要放在列 r</li>
+<li>    for c in range(n):</li>
+<li>        p = r</li>
+<li>        while p &lt; m and A[p][c] == 0:</li>
+<li>            p += 1</li>
+<li>        if p == m:</li>
+<li>            continue               # 行 c 沒有主元</li>
+<li>        A[r], A[p] = A[p], A[r]    # 交換兩列</li>
+<li>        for i in range(r + 1, m):</li>
+<li>            f = A[i][c] / A[r][c]</li>
+<li>            for j in range(c, n):</li>
+<li>                A[i][j] -= f * A[r][j]</li>
+<li>        r += 1</li>
+<li>    return r</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>來看「秩是 2 的 3 × 3」這個例子：[[1, 2, 1], [2, 1, −1], [3, 3, 0]]。行 0 的主元是 1；列 1 減掉列 0 的 2 倍，得到 [0, −3, −3]；列 2 減掉列 0 的 3 倍，也得到 [0, −3, −3]。行 1 的主元是 −3；列 2 減掉列 1 的 1 倍，整列變成 0。行 2 已經沒有剩下的列可以當主元了，所以秩是 2。回頭看原本的矩陣，列 2 正好等於列 0 加列 1，它沒有帶來新的資訊，消去法把這件事「揭穿」了。這個矩陣的行列式是 0，也沒有反矩陣。</p>
+<p>另一個預設的「可逆的 3 × 3」是 [[2, 4, −2], [1, 2, 3], [3, 7, 1]]，也就是上一節用定義算過行列式的那一個。消去時交換了一次列，三個主元是 2、1、4，所以行列式是 (−1)<sup>1</sup> × 2 × 1 × 4 = −8，和展開定義的結果一樣，但做的事情少得多。</p>
+
+<h2>正定矩陣</h2>
+<p>最後一個名詞，在最佳化、統計和機器學習裡特別常見。對稱矩陣 <var>A</var> 叫做<strong>正定（positive-definite）</strong>，意思是對每一個不是零的向量 <var>x</var>，</p>
+<div class="formula"><var>x</var><sup>T</sup><var>A</var><var>x</var> &gt; 0</div>
+<p>如果只保證 ≥ 0，就叫做<strong>半正定（positive-semidefinite）</strong>。把 <var>f</var>(<var>x</var>) = <var>x</var><sup>T</sup><var>A</var><var>x</var> 想成一個碗：正定的時候，碗底剛好在原點，往任何方向走都會往上爬；這也是為什麼在「找最小值」的問題裡，正定矩陣代表「最低點只有一個」，讓人特別安心。</p>
+<p>例如 [[2, −1], [−1, 2]]：<var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> − 2<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 2<var>x</var><sub>1</sub><sup>2</sup> = <var>x</var><sub>0</sub><sup>2</sup> + <var>x</var><sub>1</sub><sup>2</sup> + (<var>x</var><sub>0</sub> − <var>x</var><sub>1</sub>)<sup>2</sup>，三個平方相加，只有 <var>x</var> = 0 時才是 0，所以是正定的。而 [[1, 2], [2, 1]] 不是：取 <var>x</var> = (1, −1)，結果是 −2。</p>
+<p>幾個值得記住的事實：</p>
+<ul>
+  <li>正定矩陣一定可逆，對角線上的數字一定是正的。</li>
+  <li>對任何矩陣 <var>A</var>，<var>A</var><sup>T</sup><var>A</var> 一定是半正定的，因為 <var>x</var><sup>T</sup><var>A</var><sup>T</sup><var>A</var><var>x</var> 是向量 <var>A</var><var>x</var> 長度的平方；如果 <var>A</var> 的各行線性獨立，它就是正定的。</li>
+  <li>判斷的方法：對稱矩陣是正定的，若且唯若「不換列」做消去時，每一個主元都是正的。以 [[2, −1], [−1, 2]] 為例，主元是 2 和 2 − (1/2) = 3/2，都是正的。筆記本裡的 <code>is_positive_definite</code> 就是這樣寫的。</li>
+</ul>
+<p>第 28 章會用到正定矩陣兩次：一次是說明它的 LU 分解不需要換列，一次是在最小平方法裡，保證正規方程式只有唯一的解。</p>
+
+<h2>重點整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>概念</th><th>一句話的意思</th><th>怎麼算</th><th>時間</th></tr></thead>
+  <tbody>
+    <tr><td>矩陣乘法 <var>A</var><var>B</var></td><td>先做 <var>B</var> 的變形，再做 <var>A</var> 的變形</td><td>列乘行，對應相乘再加總</td><td>Θ(<var>n</var><sup>3</sup>)，Strassen 約 Θ(<var>n</var><sup>2.81</sup>)</td></tr>
+    <tr><td>轉置 <var>A</var><sup>T</sup></td><td>列和行對調</td><td>直接搬位置</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>反矩陣 <var>A</var><sup>−1</sup></td><td>把變形復原</td><td>LUP 分解後解 <var>n</var> 個方程組</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td>行列式 det(<var>A</var>)</td><td>有方向的面積（體積）放大倍率</td><td>消去成三角形，對角線相乘、注意正負號</td><td>Θ(<var>n</var><sup>3</sup>)；照定義展開要 Θ(<var>n</var> · <var>n</var>!)</td></tr>
+    <tr><td>秩 rank(<var>A</var>)</td><td>真正獨立的列（或行）有幾個</td><td>化成階梯形，數主元</td><td>Θ(<var>m</var><var>n</var> · min(<var>m</var>, <var>n</var>))</td></tr>
+    <tr><td>正定</td><td><var>x</var><sup>T</sup><var>A</var><var>x</var> 永遠大於 0，像一個碗</td><td>不換列消去，主元全部是正的</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>令 <var>A</var> = [[1, 2], [3, 4]]、<var>B</var> = [[2, 0], [1, 1]]，算出 <var>A</var><var>B</var> 和 <var>B</var><var>A</var>。</summary>
+  <p><var>A</var><var>B</var> 的左上角是 <var>A</var> 的列 0 [1, 2] 和 <var>B</var> 的行 0 [2, 1] 的內積：1 × 2 + 2 × 1 = 4。依同樣的方法算完四格：<var>A</var><var>B</var> = [[4, 2], [10, 4]]。</p>
+  <p><var>B</var><var>A</var> 的左上角是 [2, 0] 和 [1, 3] 的內積：2。算完四格：<var>B</var><var>A</var> = [[2, 4], [4, 6]]。兩個不一樣，再一次說明矩陣乘法沒有交換律。</p>
+</details>
+<details class="exercise">
+  <summary>試著說明為什麼 (<var>A</var><var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup><var>A</var><sup>T</sup>。</summary>
+  <p>比較兩邊在 (<var>i</var>, <var>j</var>) 位置的數字。左邊是 (<var>A</var><var>B</var>)<sup>T</sup>[<var>i</var>][<var>j</var>] = (<var>A</var><var>B</var>)[<var>j</var>][<var>i</var>] = ∑<sub><var>t</var></sub> <var>A</var>[<var>j</var>][<var>t</var>] · <var>B</var>[<var>t</var>][<var>i</var>]。</p>
+  <p>右邊是 ∑<sub><var>t</var></sub> <var>B</var><sup>T</sup>[<var>i</var>][<var>t</var>] · <var>A</var><sup>T</sup>[<var>t</var>][<var>j</var>] = ∑<sub><var>t</var></sub> <var>B</var>[<var>t</var>][<var>i</var>] · <var>A</var>[<var>j</var>][<var>t</var>]。每一項都是同樣兩個數字相乘，只是寫的順序不同，所以兩邊相等。如果寫成 <var>A</var><sup>T</sup><var>B</var><sup>T</sup>，形狀通常根本對不上（例如 <var>A</var> 是 2 × 3、<var>B</var> 是 3 × 4 的時候），這也是順序必須倒過來的一個提示。</p>
+</details>
+<details class="exercise">
+  <summary>求 [[3, 1], [5, 2]] 的反矩陣，並驗證答案。</summary>
+  <p>行列式是 3 × 2 − 1 × 5 = 1，不是 0，所以可逆。套用公式：(1/1) × [[2, −1], [−5, 3]] = [[2, −1], [−5, 3]]。</p>
+  <p>驗證：[[3, 1], [5, 2]] 乘上 [[2, −1], [−5, 3]]，左上角是 3 × 2 + 1 × (−5) = 1，右上角是 3 × (−1) + 1 × 3 = 0，左下角是 5 × 2 + 2 × (−5) = 0，右下角是 5 × (−1) + 2 × 3 = 1，得到單位矩陣。行列式剛好是 1，所以反矩陣裡全是整數。</p>
+</details>
+<details class="exercise">
+  <summary>用兩種方法計算 [[1, 2, 3], [0, 4, 5], [1, 0, 6]] 的行列式。</summary>
+  <p>照定義沿著列 0 展開：1 × (4 × 6 − 5 × 0) − 2 × (0 × 6 − 5 × 1) + 3 × (0 × 0 − 4 × 1) = 24 + 10 − 12 = 22。</p>
+  <p>用消去法：列 2 減掉列 0，得到 [0, −2, 3]；行 1 的主元是 4，列 2 減掉列 1 的 −1/2 倍，得到 [0, 0, 3 + 5/2] = [0, 0, 11/2]。沒有交換列，對角線相乘：1 × 4 × 11/2 = 22。兩種方法答案一樣。</p>
+</details>
+<details class="exercise">
+  <summary>[[1, 2, 3], [2, 4, 6], [1, 1, 1]] 的秩是多少？找出一個不是零、而且讓 <var>A</var><var>x</var> = 0 的向量 <var>x</var>。</summary>
+  <p>列 1 剛好是列 0 的 2 倍，消去之後整列變成 0；列 0 和列 2 不成比例，是獨立的。所以秩是 2，矩陣是奇異的，行列式是 0。</p>
+  <p>既然各行線性相依，就能找到零向量解。三個行向量是 (1, 2, 1)、(2, 4, 1)、(3, 6, 1)，試試 <var>x</var> = (1, −2, 1)：(1 − 4 + 3, 2 − 8 + 6, 1 − 2 + 1) = (0, 0, 0)。也就是說，行 0 加上行 2，剛好等於行 1 的 2 倍。</p>
+</details>
+<details class="exercise">
+  <summary>對稱矩陣 [[2, 3], [3, 4]] 是正定的嗎？</summary>
+  <p>不換列做消去：第一個主元是 2，列 1 的乘數是 3/2，右下角變成 4 − (3/2) × 3 = −1/2。出現了負的主元，所以不是正定的。</p>
+  <p>也可以直接找一個反例。<var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> + 6<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 4<var>x</var><sub>1</sub><sup>2</sup>，取 <var>x</var> = (3, −2)：18 − 36 + 16 = −2 &lt; 0。注意它的對角線都是正的，可見「對角線是正的」只是正定的必要條件，不是充分條件。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這裡整理的工具，在<a href="{{link:ch28}}">第 28 章：矩陣運算</a>會全部派上用場：用 LUP 分解解方程組、求反矩陣，以及用正規方程式做最小平方法。<a href="{{link:ch30}}">快速傅立葉轉換</a>那一章，也可以看成是一個特別漂亮的矩陣乘以向量。這是附錄的最後一篇，如果你是從頭一路讀到這裡，真的辛苦了；想換個心情從頭複習的話，可以回到<a href="{{link:ch01}}">第 1 章：演算法在計算中的角色</a>，或是到<a href="{{root}}#contents">完整目錄</a>挑一篇喜歡的再讀一次。</p>

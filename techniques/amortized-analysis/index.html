@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>攤銷分析 Amortized Analysis 視覺化教學：聚集分析、記帳法、位能法與動態表格｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解看懂攤銷分析：為什麼偶爾很貴的操作，平均起來仍然很便宜。以可多次彈出的堆疊、二進位計數器與動態表格為例，一步一步介紹聚集分析、記帳法與位能法，並說明表格為什麼要加倍成長、為什麼剩四分之一才縮小。">
+<link rel="canonical" href="https://algorithm.sectools.tw/techniques/amortized-analysis/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="攤銷分析（Amortized Analysis）">
+<meta property="og:description" content="用互動圖解看懂攤銷分析：為什麼偶爾很貴的操作，平均起來仍然很便宜。以可多次彈出的堆疊、二進位計數器與動態表格為例，一步一步介紹聚集分析、記帳法與位能法，並說明表格為什麼要加倍成長、為什麼剩四分之一才縮小。">
+<meta property="og:url" content="https://algorithm.sectools.tw/techniques/amortized-analysis/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/amortized.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "攤銷分析（Amortized Analysis）",
+   "description": "用互動圖解看懂攤銷分析：為什麼偶爾很貴的操作，平均起來仍然很便宜。以可多次彈出的堆疊、二進位計數器與動態表格為例，一步一步介紹聚集分析、記帳法與位能法，並說明表格為什麼要加倍成長、為什麼剩四分之一才縮小。",
+   "url": "https://algorithm.sectools.tw/techniques/amortized-analysis/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "攤銷分析",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT17M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "攤銷分析",
+     "item": "https://algorithm.sectools.tw/techniques/amortized-analysis/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch16" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16" aria-current="page"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-IV">第四部　進階設計與分析技巧</a></li><li aria-current="page">攤銷分析</li></ol></nav>
+<p class="eyebrow">第 16 章 · 第四部 進階設計與分析技巧</p>
+<h1>攤銷分析（Amortized Analysis）</h1>
+<p class="en">Amortized Analysis</p>
+<ul class="chips"><li>約 17 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>第三版第 17 章</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">有些操作平常很快，偶爾卻會慢得嚇人。如果每次都用「最慢的情況」來估計，得到的答案會悲觀得離譜。攤銷分析（amortized analysis）換一個角度：不看單一次操作，而是看一整串操作加起來總共要花多少，再平均分給每一次。你會發現，很多看起來偶爾很貴的資料結構，其實每次只要常數時間。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像你有一個書架，每買一本新書就放上去，花 1 分鐘。書架滿了的時候，你會去買一個兩倍大的新書架，把舊書架上的書一本一本搬過去，再把新書放上去。搬家那天很累：如果舊書架有 64 本書，那天要花 65 分鐘。</p>
+<p>如果有人問：「放一本書最久要花多少時間？」答案是很久，而且書越多越久。可是如果問：「放了 100 本書，總共花了多少時間？」答案就沒那麼可怕了。因為每次搬完家，新書架都多出一半的空位，接下來很長一段時間，每本書都只要 1 分鐘。那幾次辛苦的搬家，被後面一長串輕鬆的日子「分攤」掉了。</p>
+<p>這就是攤銷分析想說的事：<strong>偶爾很貴的操作，只要它發生得夠少，平均到每一次操作上，成本仍然可以很小。</strong>「攤銷」這個詞來自會計：一筆大的支出，可以分攤到很多個月裡去看。</p>
+
+<h2 id="s2">攤銷分析在說什麼</h2>
+<p>假設我們對某個資料結構做了 <var>n</var> 次操作。如果能證明，不管這 <var>n</var> 次是什麼操作、用什麼順序，總成本最多是 <var>T</var>(<var>n</var>)，那就說每次操作的<strong>攤銷成本（amortized cost）</strong>是 <var>T</var>(<var>n</var>) / <var>n</var>。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p><strong>攤銷成本</strong>是一種「對整串操作的保證」：對於<em>任何</em>一串 <var>n</var> 次的操作，總成本都不會超過每次的攤銷成本加起來。它是一個最壞情況的保證，不是運氣好時才成立的平均。</p></aside>
+<aside class="callout warn"><p class="callout-title">常見誤會</p><p>攤銷成本和<strong>平均情況分析</strong>（例如<a href="../../sorting/quick-sort/">快速排序</a>的期望時間）不一樣。平均情況分析要假設輸入是隨機的，運氣差的時候還是可能很慢；攤銷分析完全不用機率，它保證的是：無論你用什麼順序做這些操作，總成本都不會超過上限。只是其中某一次操作，可能會比攤銷成本貴很多。</p></aside>
+<p>這一章會介紹三種做攤銷分析的方法：<strong>聚集分析</strong>、<strong>記帳法</strong>和<strong>位能法</strong>。它們算出來的答案是一樣的，只是看事情的角度不同：聚集分析直接把總成本加起來；記帳法想像每次操作多付一點錢存起來；位能法則用一個數學函數來描述「資料結構裡存了多少能量」。我們會用同樣幾個例子，三種方法各做一次，讓你比較它們的手感。</p>
+
+<h2 id="s3">兩個暖身的例子</h2>
+
+<h3>可以一次彈出很多個的堆疊</h3>
+<p>一般的<a href="../../data-structures/elementary/">堆疊</a>有兩個操作：推入（push）一個元素、彈出（pop）最上面的元素，各花 1 的成本。現在多加一個操作 <code>multipop(stack, k)</code>：一次彈出最上面的 <var>k</var> 個元素，堆疊裡不足 <var>k</var> 個就全部彈光。它的成本是實際彈出的個數。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">multipop.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">multipop</span>(stack, k):
+    <span class="tok-s">&quot;&quot;&quot;從堆疊頂端彈出最多 k 個元素，回傳彈出的元素。&quot;&quot;&quot;</span>
+    popped = []
+    <span class="tok-k">while</span> stack <span class="tok-k">and</span> k &gt; <span class="tok-n">0</span>:
+        popped.append(stack.pop())
+        k -= <span class="tok-n">1</span>
+    <span class="tok-k">return</span> popped
+
+
+stack = []
+<span class="tok-k">for</span> x <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-n">6</span>):
+    stack.append(x)          <span class="tok-c"># 推入 1 到 5</span>
+<span class="tok-b">print</span>(multipop(stack, <span class="tok-n">3</span>))    <span class="tok-c"># [5, 4, 3]</span>
+<span class="tok-b">print</span>(stack)                 <span class="tok-c"># [1, 2]</span></code></pre></figure>
+<p>從一個空的堆疊開始，做 <var>n</var> 次操作，總成本最多多少？粗略的想法是：堆疊裡最多有 <var>n</var> 個元素，所以一次 <code>multipop</code> 最壞要花 <var>n</var>，<var>n</var> 次操作就是 O(<var>n</var><sup>2</sup>)。這個上界是對的，但太鬆了：要讓一次 <code>multipop</code> 彈出很多個元素，之前一定要先推入那麼多個；而且一個元素被彈出之後就不在了，不可能被彈出兩次。</p>
+
+<h3>二進位計數器</h3>
+<p>第二個例子是一個 <var>k</var> 位元的二進位計數器，用一個陣列 <code>bits</code> 表示，<code>bits[0]</code> 是最低位。它只有一個操作：加一。加一的方法和我們手算一樣：從最低位開始，遇到 1 就翻成 0 並進位，直到遇到第一個 0，把它翻成 1 就結束。如果全部都是 1，就全部翻成 0（溢位，繞回 0）。每翻轉一個位元，成本是 1。</p>
+<p>例如 0111 加一：最低的三個 1 都要翻成 0，再把第 3 位的 0 翻成 1，得到 1000，一共翻了 4 個位元。可是 1000 再加一，只要翻第 0 位，成本 1。最壞的時候一次要翻 <var>k</var> 個位元，所以 <var>n</var> 次加一的粗略上界是 O(<var>nk</var>)。真的有那麼多嗎？</p>
+<p>下面的圖解會一次一次地加一。上面是計數器的位元（最右邊是第 0 位），下面的長條圖是每一次操作的實際成本，橘色折線是「到目前為止的平均成本」，虛線是等一下要證明的攤銷成本 2。請注意長條雖然偶爾會冒出一根很高的，橘色折線卻始終沒有超過虛線。</p>
+
+<figure class="viz" data-viz="ch16-counter">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="二進位計數器加一的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">increment</span>(bits):                <span class="tok-c"># bits[0] 是最低位</span></li><li>    i = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(bits) <span class="tok-k">and</span> bits[i] == <span class="tok-n">1</span>:</li><li>        bits[i] = <span class="tok-n">0</span>                     <span class="tok-c"># 1 翻成 0，進位</span></li><li>        i += <span class="tok-n">1</span></li><li>    <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(bits):</li><li>        bits[i] = <span class="tok-n">1</span>                     <span class="tok-c"># 第一個 0 翻成 1</span></li><li>        <span class="tok-k">return</span> i + <span class="tok-n">1</span>                    <span class="tok-c"># 翻了 i + 1 個位元</span></li><li>    <span class="tok-k">return</span> i                            <span class="tok-c"># 全部是 1：溢位，繞回 0</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>試試看「接近溢位的情況」，看看一次翻好幾個位元時，平均怎麼被拉回來。最後再按「加一、減一輪流」，這是一個重要的反例：如果計數器同時允許減一，我們可以停在 0111 1111 和 1000 0000 之間來回，每一次都翻 8 個位元，平均成本一點都沒有變小。<strong>攤銷的保證，和「允許哪些操作」息息相關。</strong></p>
+
+<h2 id="s4">方法一：聚集分析</h2>
+<p><strong>聚集分析（aggregate analysis）</strong>是最直接的方法：想辦法算出 <var>n</var> 次操作的總成本 <var>T</var>(<var>n</var>)，再除以 <var>n</var>。關鍵通常是換一個角度數，不要一次一次操作地數，而是「每個元素」或「每個位元」各自被動了幾次。</p>
+<p><strong>堆疊：</strong>每個元素最多被推入一次、彈出一次（不管是被 <code>pop</code> 還是被 <code>multipop</code> 彈出）。<var>n</var> 次操作裡最多推入 <var>n</var> 個元素，所以彈出的總數也不會超過 <var>n</var>。推入和彈出加起來，總成本最多 2<var>n</var>，每次操作的攤銷成本是 O(1)。</p>
+<p><strong>計數器：</strong>改成數「每個位元被翻了幾次」。從 0 開始加一 <var>n</var> 次：第 0 位每次都翻，翻 <var>n</var> 次；第 1 位每兩次翻一次，翻 ⌊<var>n</var> / 2⌋ 次；第 2 位每四次翻一次，翻 ⌊<var>n</var> / 4⌋ 次……第 <var>i</var> 位翻 ⌊<var>n</var> / 2<sup><var>i</var></sup>⌋ 次。全部加起來：</p>
+<div class="formula">總翻轉次數 = <var>n</var> + <var>n</var>/2 + <var>n</var>/4 + … &lt; 2<var>n</var></div>
+<p>所以每次加一的攤銷成本是 O(1)，和位元數 <var>k</var> 無關。以圖解預設的 16 次加一為例：第 0 位翻 16 次、第 1 位 8 次、第 2 位 4 次、第 3 位 2 次、第 4 位 1 次，總共 31 次，平均每次不到 2。</p>
+<p>聚集分析的好處是直覺、算出來的數字很具體。缺點是它給所有操作同一個攤銷成本；當資料結構有好幾種操作、各自的成本差很多時，就不太好用了。</p>
+
+<h2 id="s5">方法二：記帳法</h2>
+<p><strong>記帳法（accounting method）</strong>想像每一次操作都要付錢。我們可以替每種操作訂一個「價錢」（就是它的攤銷成本），這個價錢可以比實際成本高，也可以比實際成本低：</p>
+<ul>
+  <li>付的錢比實際成本多時，多出來的部分變成<strong>存款（credit）</strong>，存在資料結構裡某個特定的元素身上。</li>
+  <li>付的錢比實際成本少時，差額必須用之前存下來的錢支付。</li>
+</ul>
+<p>唯一的規則是：<strong>存款永遠不能變成負的。</strong>只要做得到，所有操作付的錢加起來，就一定不少於實際成本的總和，攤銷成本的總和就是總成本的上界。</p>
+<p><strong>堆疊：</strong>推入收 2 元，<code>pop</code> 和 <code>multipop</code> 收 0 元。推入時 1 元付這次的成本，另外 1 元存在這個新元素身上。之後這個元素被彈出時，就用它身上的 1 元付彈出的成本。堆疊裡的每個元素身上都剛好存著 1 元，所以存款永遠不會是負的，<var>n</var> 次操作的總成本最多 2<var>n</var>。</p>
+<p><strong>計數器：</strong>把一個位元從 0 翻成 1 收 2 元：1 元付這次翻轉，1 元存在這個位元身上。之後這個位元從 1 翻回 0 時，就用它身上的錢付。每次加一最多只把一個位元從 0 翻成 1，所以每次加一最多付 2 元；那些進位時翻成 0 的位元，成本全部由它們自己的存款支付。圖解裡每個 1 底下的「存1」，就是這筆存款。</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>記帳法的技巧在於：把錢存在「將來會造成昂貴操作的東西」身上。堆疊裡將來會被彈出的是元素，所以錢存在元素上；計數器裡將來會被進位翻回 0 的是 1，所以錢存在每個 1 上。</p></aside>
+
+<h2 id="s6">方法三：位能法</h2>
+<p><strong>位能法（potential method）</strong>和記帳法很像，只是不把錢存在個別的元素上，而是用一個函數 Φ 來描述「整個資料結構目前存了多少能量」，這個函數叫做<strong>位能函數（potential function）</strong>。就像把石頭搬到高處會儲存位能，之後石頭落下時可以把位能釋放出來做功。</p>
+<p>這一小節的符號比較多，第一次讀可以先抓住直覺：便宜的操作把位能升高一點，昂貴的操作把位能大量釋放出來抵銷成本。定義第 <var>i</var> 次操作的攤銷成本為：</p>
+<div class="formula">攤銷成本<sub><var>i</var></sub> = 實際成本<sub><var>i</var></sub> + Φ(操作後) − Φ(操作前)</div>
+<p>把 <var>n</var> 次操作的攤銷成本加起來，中間的位能會一項一項抵消，只剩下頭尾：</p>
+<div class="formula">攤銷成本總和 = 實際成本總和 + Φ(最後) − Φ(一開始)</div>
+<p>所以只要位能函數一開始是 0，而且永遠不會變成負的，攤銷成本的總和就一定不少於實際成本的總和，也就是總成本的上界。</p>
+<p><strong>堆疊：</strong>令 Φ = 堆疊裡的元素個數。推入：實際成本 1，位能增加 1，攤銷成本 2。<code>pop</code>：實際成本 1，位能減少 1，攤銷成本 0。<code>multipop</code> 彈出 <var>k</var>′ 個：實際成本 <var>k</var>′，位能減少 <var>k</var>′，攤銷成本 0。三種操作的攤銷成本都是常數。</p>
+<p><strong>計數器：</strong>令 Φ = 計數器裡 1 的個數。假設某次加一把最低的 <var>t</var> 個 1 翻成 0，再把一個 0 翻成 1：實際成本 <var>t</var> + 1，1 的個數變化 1 − <var>t</var>，攤銷成本 (<var>t</var> + 1) + (1 − <var>t</var>) = 2。溢位那次翻了 <var>k</var> 個 1，位能減少 <var>k</var>，攤銷成本是 0。不管 <var>t</var> 多大，攤銷成本都不超過 2。</p>
+<div class="note">如果計數器不是從 0 開始，一開始就有 <var>b</var> 個 1，那麼 Φ(一開始) = <var>b</var>，總成本的上界要多加 <var>b</var>，變成 2<var>n</var> + <var>b</var>。在圖解裡輸入一個不是 0 的起點，訊息會把這筆「預存的錢」也算進去。只要 <var>n</var> 夠大，這多出來的 <var>b</var> 就微不足道了。</div>
+<p>位能法是三種方法裡最有彈性的一種，也是之後分析進階資料結構（例如<a href="../../advanced-ds/disjoint-sets/">不相交集合</a>）時最常用的工具。它的難處在於：位能函數要自己想出來。一個好用的經驗是：<strong>問自己「什麼東西累積多了，就會造成一次昂貴的操作？」</strong>，然後讓位能隨著它增加。</p>
+
+<h2 id="s7">動態表格</h2>
+<p>現在回到開頭的書架。程式裡常常需要一個「可以一直往後加東西」的陣列，可是我們事先不知道最後會有多少元素。常見的做法是<strong>動態表格（dynamic table）</strong>：先配置一塊固定大小的空間，滿了就配置一塊更大的新空間，把舊的元素全部搬過去。Python 的 <code>list</code>、C++ 的 <code>vector</code>、Java 的 <code>ArrayList</code>，以及<a href="../../data-structures/hash-tables/">雜湊表</a>在裝太滿時重新配置，都是這個想法。</p>
+<p>我們把成本這樣算：放進一個元素成本 1，搬一個元素成本 1。表格的容量叫 size，目前裝了幾個叫 num。下面的圖解預設是「滿了就加倍」：每一格是表格的一個位置，下方的長條圖一樣是每次操作的實際成本。</p>
+
+<figure class="viz" data-viz="ch16-dynamic-table">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="動態表格插入與刪除的 Python 程式碼"><li><span class="tok-k">class</span> <span class="tok-f">DynamicArray</span>:</li><li>    <span class="tok-k">def</span> <span class="tok-f">push</span>(self, x):</li><li>        <span class="tok-k">if</span> self.num == self.capacity:       <span class="tok-c"># 滿了，先搬家</span></li><li>            self._move_to(<span class="tok-b">max</span>(<span class="tok-n">1</span>, <span class="tok-n">2</span> * self.capacity))</li><li>        self.slots[self.num] = x            <span class="tok-c"># 放進去，成本 1</span></li><li>        self.num += <span class="tok-n">1</span></li><li></li><li>    <span class="tok-k">def</span> <span class="tok-f">pop</span>(self):</li><li>        self.num -= <span class="tok-n">1</span>                       <span class="tok-c"># 拿掉最後一個</span></li><li>        x = self.slots[self.num]</li><li>        <span class="tok-k">if</span> self.capacity &gt; <span class="tok-n">1</span> <span class="tok-k">and</span> <span class="tok-n">4</span> * self.num &lt;= self.capacity:</li><li>            self._move_to(self.capacity // <span class="tok-n">2</span>)  <span class="tok-c"># 縮成一半</span></li><li>        <span class="tok-k">return</span> x</li><li></li><li>    <span class="tok-k">def</span> <span class="tok-f">_move_to</span>(self, new_capacity):       <span class="tok-c"># 搬 num 個元素</span></li><li>        new_slots = [<span class="tok-k">None</span>] * new_capacity</li><li>        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(self.num):</li><li>            new_slots[i] = self.slots[i]</li><li>        self.slots, self.capacity = new_slots, new_capacity</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>圖解旁的程式碼是筆記本裡 <code>DynamicArray</code> 類別的重點：<code>push</code> 在表格滿了時，先用 <code>_move_to</code> 搬到兩倍大的表格；<code>pop</code> 在只剩四分之一時，搬到一半大的表格。選單裡的其他規則，相當於把第 4 行的新容量、或第 11 行的縮小條件換掉。</p>
+
+<h3>加倍成長的分析</h3>
+<p>從空的表格開始，連續放進 16 個元素。每次的實際成本依序是：1、2、3、1、5、1、1、1、9、1、1、1、1、1、1、1。第 1 次要先配置容量 1 的表格；第 2、3、5、9 次剛好碰到表格滿了，要先搬 1、2、4、8 個元素。總成本是 16 + (1 + 2 + 4 + 8) = 31，平均每次不到 2。</p>
+<p><strong>聚集分析：</strong><var>n</var> 次插入裡，放進元素的成本是 <var>n</var>；搬家發生在容量是 1、2、4、8……的時候，搬的數量是 1 + 2 + 4 + … 一直加到不超過 <var>n</var> 的最大 2 的次方，這個等比級數小於 2<var>n</var>。所以總成本小於 3<var>n</var>，每次插入的攤銷成本是 3。</p>
+<p><strong>記帳法：</strong>每次插入收 3 元。1 元付自己放進表格，1 元存著「等一下搬自己」，另外 1 元存著「等一下幫一個老元素搬家」。為什麼需要幫老元素付錢？表格剛加倍成容量 2<var>m</var> 時，裡面有 <var>m</var> 個元素，它們的存款剛好在這次搬家時用光了。接下來再放進 <var>m</var> 個新元素，表格才會再滿；這 <var>m</var> 個新元素每個存了 2 元，總共 2<var>m</var> 元，剛好夠下一次搬家搬 2<var>m</var> 個元素。</p>
+<p><strong>位能法：</strong>令 Φ = 2 · num − size。剛搬完家時，表格剛好半滿，num = size / 2，位能是 0；之後每放進一個元素，位能增加 2；表格滿了時，位能剛好等於 size，正好夠付這次搬 size 個元素的成本。可以驗算：沒搬家的插入，實際成本 1、位能增加 2，攤銷成本 3；搬家的插入（搬 <var>s</var> 個元素，容量從 <var>s</var> 變成 2<var>s</var>），實際成本 <var>s</var> + 1，位能從 <var>s</var> 變成 2，攤銷成本 (<var>s</var> + 1) + (2 − <var>s</var>) = 3。</p>
+
+<h3>只多一格為什麼不行</h3>
+<p>把選單換成「滿了只多一格」試試看。這次每一次插入都要搬家：第 <var>i</var> 次插入要搬 <var>i</var> − 1 個元素，<var>n</var> 次插入的總成本是 1 + 2 + … + <var>n</var>，大約 <var>n</var><sup>2</sup> / 2，攤銷成本是 Θ(<var>n</var>)。就算每次多 100 格也一樣，只是把總成本除以 100，仍然是 Θ(<var>n</var><sup>2</sup>)。</p>
+<p>關鍵在於：<strong>新容量必須是舊容量的某個倍數</strong>（大於 1 就好，不一定要 2）。這樣搬家的次數才會越來越稀疏，搬家的總量才會是一個收斂的等比級數。以 CPython 為例，<code>list</code> 每次大約多預留八分之一左右的空間，倍數比 2 小，搬家比較頻繁，但比較不浪費記憶體，攤銷成本一樣是常數。</p>
+
+<h3>刪除與縮小：為什麼是四分之一</h3>
+<p>如果表格也要支援刪除，元素變少時，我們會希望把表格縮小，免得浪費記憶體。最直覺的規則是「加倍的反過來」：裝的數量掉到一半，就縮成一半。可惜這個規則有一個陷阱。</p>
+<p>想像容量 8 的表格裝了 5 個元素。刪除一個，剩 4 個，剛好一半，縮成容量 4，搬 4 個元素，成本 5，而且新表格是滿的。接著插入一個，表格滿了，又要加倍成容量 8，搬 4 個元素，成本 5。再刪除一個，又剛好一半，又要縮小……在這個交界附近來回插入和刪除，每一次操作都要搬家，<var>n</var> 次操作的總成本是 Θ(<var>n</var><sup>2</sup>)。這種現象叫做<strong>抖動（thrashing）</strong>。</p>
+<p>解決的方法是：<strong>滿了才加倍，但要等到只剩四分之一才縮成一半。</strong>這樣一來，不管是加倍還是縮小，搬完家之後表格都剛好半滿。離下一次加倍還要插入 size / 2 個元素，離下一次縮小也要刪除 size / 4 個元素，中間這一長段便宜的操作，足以替下一次搬家存好錢。圖解裡把選單換成「加倍＋剩一半就縮小」和「加倍＋剩四分之一才縮小」，兩組的操作順序一模一樣，桌面版的總成本分別是 58 和 14，差了四倍多。</p>
+<p>用位能法證明時，位能函數要分成兩段：表格至少半滿時，用 Φ = 2 · num − size（為了替加倍存錢）；不到半滿時，用 Φ = size / 2 − num（為了替縮小存錢）。剛搬完家時 num = size / 2，兩段都等於 0。仔細驗算可以發現，插入和刪除的攤銷成本都不超過一個常數。這一段的細節比較多，第一次讀知道結論就夠了。</p>
+
+<h2 id="s8">三種方法的比較</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>怎麼做</th><th>適合的情況</th></tr></thead>
+  <tbody>
+    <tr><td>聚集分析</td><td>直接算出 <var>n</var> 次操作的總成本，再除以 <var>n</var></td><td>只有一種主要操作，或很容易換個角度數總量時</td></tr>
+    <tr><td>記帳法</td><td>每種操作訂一個價錢，多付的錢存在特定元素身上，存款不能是負的</td><td>能清楚指出「誰將來會造成昂貴操作」時</td></tr>
+    <tr><td>位能法</td><td>定義整個資料結構的位能 Φ，攤銷成本 = 實際成本 + 位能變化</td><td>狀態比較複雜、很難把錢分配到個別元素時</td></tr>
+  </tbody>
+</table></div>
+<p>這一章的三個例子，整理如下：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>資料結構與操作</th><th>單次最壞</th><th>攤銷成本</th><th>位能函數</th></tr></thead>
+  <tbody>
+    <tr><td>堆疊的推入、彈出、<code>multipop</code></td><td>O(<var>n</var>)</td><td>O(1)（推入 2，彈出 0）</td><td>堆疊裡的元素個數</td></tr>
+    <tr><td>二進位計數器加一</td><td>O(<var>k</var>)</td><td>O(1)（2）</td><td>1 的個數</td></tr>
+    <tr><td>動態表格插入（加倍）</td><td>O(<var>n</var>)</td><td>O(1)（3）</td><td>2 · num − size</td></tr>
+    <tr><td>動態表格插入、刪除（四分之一才縮小）</td><td>O(<var>n</var>)</td><td>O(1)</td><td>分成半滿以上、以下兩段</td></tr>
+    <tr><td>動態表格插入（只多一格）</td><td>O(<var>n</var>)</td><td>Θ(<var>n</var>)</td><td>—</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s9">解題時的攤銷</h2>
+<p>攤銷分析在程式檢定與面試中常常默默地出現。很多題目的解法看起來有兩層迴圈，好像是 O(<var>n</var><sup>2</sup>)，實際上卻是 O(<var>n</var>)，理由正是這一章的聚集分析：「每個元素最多進出一次」。</p>
+<ul>
+  <li><strong>單調堆疊（monotonic stack）：</strong>例如「每一天要等幾天才會遇到更溫暖的日子」這類問題。從左到右掃過陣列，每個元素被推入堆疊一次，最多被彈出一次，雖然 <code>while</code> 迴圈藏在 <code>for</code> 迴圈裡面，總時間仍然是 O(<var>n</var>)。筆記本的挑戰題就是這一種。</li>
+  <li><strong>用兩個堆疊做佇列：</strong>新元素推進「入口堆疊」，要取出時，如果「出口堆疊」是空的，就把入口堆疊整個倒過去。倒的那一次很貴，但每個元素一輩子最多被倒一次，所以每個操作的攤銷成本是 O(1)。筆記本裡會實際數數看它搬了幾次。</li>
+  <li><strong>雙指標與滑動視窗：</strong>左右兩個指標都只往右移，加起來最多移動 2<var>n</var> 次，所以即使內層有一個「左指標一直往右移」的迴圈，總時間還是 O(<var>n</var>)。</li>
+  <li><strong>Python 的 <code>list.append</code>：</strong>它的攤銷成本是 O(1)，所以在迴圈裡一直 <code>append</code> 是安全的；但 <code>list.insert(0, x)</code> 每次都要把所有元素往後挪，是貨真價實的 O(<var>n</var>)，需要從前面加入元素時，請改用 <code>collections.deque</code>。</li>
+</ul>
+<aside class="callout think"><p class="callout-title">想一想</p><p>攤銷 O(1) 和「每次都是 O(1)」有什麼實際的差別？對大部分的程式來說沒有差別，因為我們在乎的是總時間。可是在需要即時反應的系統裡（例如遊戲的畫面更新、心律調節器），偶爾一次很慢的搬家可能就會造成卡頓。這時候就需要更進一步的技巧，例如把搬家的工作分散到之後的每一次操作裡慢慢做。</p></aside>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch16-amortized-analysis.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">increment</span>(bits):
+    <span class="tok-s">&quot;&quot;&quot;把 bits（bits[0] 是最低位）代表的數字加一，回傳翻轉了幾個位元。&quot;&quot;&quot;</span>
+    i = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(bits) <span class="tok-k">and</span> bits[i] == <span class="tok-n">1</span>:
+        bits[i] = <span class="tok-n">0</span>                     <span class="tok-c"># 1 翻成 0，進位到下一位</span>
+        i += <span class="tok-n">1</span>
+    <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(bits):
+        bits[i] = <span class="tok-n">1</span>                     <span class="tok-c"># 第一個 0 翻成 1，結束</span>
+        <span class="tok-k">return</span> i + <span class="tok-n">1</span>
+    <span class="tok-k">return</span> i                            <span class="tok-c"># 全部都是 1：溢位，繞回 0</span>
+
+
+<span class="tok-k">class</span> <span class="tok-f">DynamicArray</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self):
+        self.capacity = <span class="tok-n">0</span>
+        self.slots = []          <span class="tok-c"># 長度永遠等於 capacity，沒用到的位置放 None</span>
+        self.num = <span class="tok-n">0</span>             <span class="tok-c"># 目前裝了幾個元素</span>
+        self.cost = <span class="tok-n">0</span>            <span class="tok-c"># 累計的實際成本</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">_move_to</span>(self, new_capacity):
+        <span class="tok-s">&quot;&quot;&quot;換到一個新容量的表格，把目前的元素搬過去（每搬一個成本 1）。&quot;&quot;&quot;</span>
+        new_slots = [<span class="tok-k">None</span>] * new_capacity
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(self.num):
+            new_slots[i] = self.slots[i]
+        self.cost += self.num
+        self.slots, self.capacity = new_slots, new_capacity
+
+    <span class="tok-k">def</span> <span class="tok-f">push</span>(self, x):
+        <span class="tok-k">if</span> self.num == self.capacity:                 <span class="tok-c"># 滿了：搬到兩倍大的表格</span>
+            self._move_to(<span class="tok-b">max</span>(<span class="tok-n">1</span>, <span class="tok-n">2</span> * self.capacity))
+        self.slots[self.num] = x
+        self.num += <span class="tok-n">1</span>
+        self.cost += <span class="tok-n">1</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">pop</span>(self):
+        self.num -= <span class="tok-n">1</span>
+        x = self.slots[self.num]
+        self.slots[self.num] = <span class="tok-k">None</span>
+        self.cost += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> self.capacity &gt; <span class="tok-n">1</span> <span class="tok-k">and</span> <span class="tok-n">4</span> * self.num &lt;= self.capacity:   <span class="tok-c"># 只剩四分之一：縮成一半</span>
+            self._move_to(self.capacity // <span class="tok-n">2</span>)
+        <span class="tok-k">return</span> x</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>攤銷分析（Amortized Analysis）</strong><span>ch16-amortized-analysis.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch16-amortized-analysis.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch16-amortized-analysis.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch16-amortized-analysis.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch16-amortized-analysis.ipynb" download="ch16-amortized-analysis.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s10">小練習</h2>
+<details class="exercise">
+  <summary>一個 8 位元的計數器從 0 開始，連續加一 100 次，一共翻轉了幾個位元？有沒有超過 2 × 100？</summary>
+  <p>用聚集分析，一位一位數。第 <var>i</var> 位翻了 ⌊100 / 2<sup><var>i</var></sup>⌋ 次：第 0 位 100 次、第 1 位 50 次、第 2 位 25 次、第 3 位 12 次、第 4 位 6 次、第 5 位 3 次、第 6 位 1 次、第 7 位 0 次。</p>
+  <p>加起來是 100 + 50 + 25 + 12 + 6 + 3 + 1 = 197，沒有超過 200，平均每次加一翻了 1.97 個位元。</p>
+</details>
+<details class="exercise">
+  <summary>從空的堆疊開始，依序做：推入 6 個元素、multipop(4)、推入 2 個元素、multipop(10)。總成本是多少？和「推入次數的兩倍」比較看看。</summary>
+  <p>推入 6 個成本 6；multipop(4) 彈出 4 個，成本 4，剩 2 個；推入 2 個成本 2，剩 4 個；multipop(10) 只能彈出 4 個，成本 4。總成本 6 + 4 + 2 + 4 = 16。</p>
+  <p>一共推入了 8 個元素，2 × 8 = 16，剛好相等，因為最後每個元素都被彈出了。記帳法的說法是：每次推入付 2 元，16 元的存款剛好全部用在彈出上，一毛都不剩。</p>
+</details>
+<details class="exercise">
+  <summary>如果動態表格滿了時，換成「三倍大」的新表格，n 次插入的攤銷成本大約是多少？</summary>
+  <p>放進元素的成本是 <var>n</var>。搬家發生在容量 1、3、9、27……的時候，最後一次搬家搬的數量少於 <var>n</var>，再往前一次少於 <var>n</var> / 3，再往前少於 <var>n</var> / 9……這是公比 1/3 的等比級數，總和小於 <var>n</var> · 1 / (1 − 1/3) = 1.5<var>n</var>。</p>
+  <p>所以總成本小於 2.5<var>n</var>，攤銷成本大約是 2.5，比加倍的 3 還小一點。代價是表格可能有將近三分之二是空的，比較浪費記憶體。倍數越大，搬家越少，浪費的空間越多，這是一個時間和空間的取捨。</p>
+</details>
+<details class="exercise">
+  <summary>如果動態表格滿了時，固定多配置 10 格，n 次插入的總成本大約是多少？攤銷成本呢？</summary>
+  <p>搬家發生在容量 10、20、30……的時候，搬的數量是 10 + 20 + 30 + … 一直到大約 <var>n</var>，一共大約 <var>n</var> / 10 項，總和大約是 <var>n</var><sup>2</sup> / 20。</p>
+  <p>所以總成本是 Θ(<var>n</var><sup>2</sup>)，每次插入的攤銷成本是 Θ(<var>n</var>)。和只多一格相比快了大約十倍，但成長的速度一樣是平方，<var>n</var> 很大時仍然很慢。只要每次多配置的格數是固定的，就逃不掉這個結果。</p>
+</details>
+<details class="exercise">
+  <summary>用兩個堆疊實作佇列：放入時推進入口堆疊；取出時，若出口堆疊是空的，先把入口堆疊的元素全部彈出、推進出口堆疊，再從出口堆疊彈出。請用記帳法說明每個操作的攤銷成本是常數。</summary>
+  <p>把每次推入或彈出的成本算 1。每個元素一輩子最多經歷四件事：推進入口堆疊、從入口堆疊彈出、推進出口堆疊、從出口堆疊彈出。</p>
+  <p>放入時收 3 元：1 元付這次推進入口堆疊，另外 2 元存在這個元素身上，留著將來搬家時「從入口彈出、推進出口」用。取出時收 1 元，付最後從出口堆疊彈出的成本。搬家時每個被搬的元素都用自己身上的 2 元付錢，存款不會變成負的。所以放入的攤銷成本是 3，取出是 1，都是常數。</p>
+</details>
+<details class="exercise">
+  <summary>容量 8 的表格裝了 5 個元素，依序做：刪除、插入、刪除、插入。分別用「剩一半就縮小」和「剩四分之一才縮小」兩種規則，計算總成本。</summary>
+  <p>剩一半就縮小：刪除後剩 4 個，剛好一半，縮成容量 4，搬 4 個，成本 1 + 4 = 5；插入時表格滿了，加倍成容量 8，搬 4 個，成本 4 + 1 = 5；接下來的刪除和插入又重複一樣的事，各 5。總成本 20。</p>
+  <p>剩四分之一才縮小：刪除後剩 4 個，還沒掉到 8 / 4 = 2，不用縮小，成本 1；插入時還有空位，成本 1；再刪除、再插入也都是 1。總成本 4。同樣四個操作，成本差了五倍。</p>
+</details>
+
+
+
+<h2 id="s11">接下來</h2>
+<p>到這裡，第四部分的三種進階技巧就介紹完了：<a href="../../techniques/dynamic-programming/">動態規劃</a>和<a href="../../techniques/greedy/">貪婪演算法</a>是設計演算法的方法，攤銷分析則是分析資料結構的工具。</p>
+<p>下一部分會介紹幾種進階的資料結構，從<a href="../../advanced-ds/augmenting/">擴充資料結構</a>開始：在一棵平衡的二元搜尋樹上多記一點資訊，就能快速回答「第 <var>k</var> 小的元素是誰」之類的問題。之後的<a href="../../advanced-ds/disjoint-sets/">不相交集合</a>會再次用到這一章的攤銷分析，而且它的結果非常驚人：每次操作的攤銷成本，在任何實際的資料量下都不超過一個很小的常數。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch16"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../techniques/greedy/"><small>上一頁 · 第 15 章</small><span>貪婪演算法</span></a><a class="next" href="../../advanced-ds/augmenting/"><small>下一頁 · 第 17 章</small><span>擴充資料結構</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">攤銷分析在說什麼</a></li><li><a href="#s3">兩個暖身的例子</a></li><li><a href="#s4">方法一：聚集分析</a></li><li><a href="#s5">方法二：記帳法</a></li><li><a href="#s6">方法三：位能法</a></li><li><a href="#s7">動態表格</a></li><li><a href="#s8">三種方法的比較</a></li><li><a href="#s9">解題時的攤銷</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s10">小練習</a></li><li><a href="#s11">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

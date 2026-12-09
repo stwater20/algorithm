@@ -1,0 +1,224 @@
+<!--
+{
+  "id": "ch08",
+  "kind": "chapter",
+  "chapter": "ch08",
+  "slug": "sorting/linear-time-sorting/",
+  "title": "線性時間排序視覺化教學：比較排序的下界、計數排序、基數排序與桶子排序",
+  "h1": "線性時間排序（Sorting in Linear Time）",
+  "nav": "線性時間排序",
+  "desc": "為什麼只靠比較的排序最快只能 O(n log n)？用互動決策樹看懂下界，再一步一步操作計數排序（counting sort）、基數排序（radix sort）與桶子排序（bucket sort），了解它們如何不比較大小、在 O(n) 時間內排好資料。",
+  "card": "比較排序有極限；不比大小，反而能更快。",
+  "notebooks": ["ch08-linear-time-sorting"]
+}
+-->
+<p class="lede">插入排序、合併排序、堆積排序、快速排序……我們已經認識了好幾種排序方法，最快的也都停在 O(<var>n</var> log <var>n</var>)。這是因為我們還不夠聰明嗎？這一章會先溫柔地證明：<strong>只靠「比較兩個數字誰大」來排序，就不可能比 O(<var>n</var> log <var>n</var>) 更快</strong>。接著再告訴你一個好消息：只要對資料多知道一點點，例如它們都是不大的整數，就能完全不比較大小，在線性時間 O(<var>n</var>) 內排好。</p>
+
+<h2>先從一個畫面開始</h2>
+<h3>猜順序的遊戲</h3>
+<p>朋友把三張寫了數字的牌蓋在桌上，叫做 a、b、c。你看不到數字，只能問這種問題：「a 比 b 小嗎？」朋友只會回答「是」或「不是」。請問，你最少要問幾個問題，才能保證說出三張牌由小到大的順序？</p>
+<p>三張牌的大小順序一共有 3! = 6 種可能。每問一個問題，答案只有兩種，最好的情況下也只能把剩下的可能性砍掉一半。問 1 個問題，最多分辨 2 種情況；問 2 個問題，最多分辨 4 種情況，還不夠 6 種。所以不管你多聰明，最壞的情況下都至少要問 3 個問題。</p>
+<p>這個小遊戲，就是「比較排序有極限」的全部想法。等一下我們會把它畫成一棵樹，再推廣到 <var>n</var> 張牌。</p>
+<h3>郵差的分信架</h3>
+<p>再想像一位郵差要把一大疊信依照郵遞區號整理好。他不會拿兩封信來比較「誰的區號比較小」，而是在面前擺一排格子，每個區號一格，拿起一封信、看一眼區號，就直接丟進對應的格子。全部丟完之後，從左到右把格子裡的信收起來，就排好了。</p>
+<p>郵差一次比較都沒有做！他利用的是「區號是一個不大的整數，可以直接拿來當格子的編號」這件事。這一章後半的三個排序方法，都是這個想法的變化。</p>
+
+<h2>比較排序的極限</h2>
+<h3>什麼是比較排序</h3>
+<p>如果一個排序演算法，取得資料大小資訊的<strong>唯一</strong>方法，是拿兩個元素來比較（<var>x</var> ≤ <var>y</var> 嗎？），我們就叫它<strong>比較排序（comparison sort）</strong>。到目前為止學過的排序方法都是比較排序：它們從來不會去看「這個數字是 37」這件事本身，只會問「37 和 52 誰比較大」。</p>
+<h3>把演算法畫成一棵決策樹</h3>
+<p>固定一個比較排序演算法和資料的個數 <var>n</var>，我們可以把它所有可能的執行過程，畫成一棵<strong>決策樹（decision tree）</strong>：</p>
+<ul>
+  <li>每個內部節點是一次比較，例如「a : b」。</li>
+  <li>比較的結果是「≤」就往左走，是「>」就往右走。</li>
+  <li>每一片葉子代表演算法最後輸出的順序，例如「b a c」表示 b ≤ a ≤ c。</li>
+</ul>
+<p>演算法在某一組輸入上的執行過程，就是從樹根走到某片葉子的一條路徑；路徑上經過幾個節點，就做了幾次比較。所以演算法<strong>最壞情況</strong>的比較次數，就是這棵樹的<strong>高度</strong>。</p>
+<p>下面的圖解畫出了插入排序和選擇排序在 3 個數字上的決策樹。選一組輸入，看看它沿著哪條路走到哪片葉子；再切換成選擇排序，注意那兩片標著「不可能」的葉子。</p>
+
+<figure class="viz" data-viz="ch08-decision-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼至少要 log<sub>2</sub>(<var>n</var>!) 次比較</h3>
+<p>這裡的推理只有三步，我們慢慢來。</p>
+<ol>
+  <li><strong>葉子至少要有 <var>n</var>! 片。</strong><var>n</var> 個不同的數字，一共有 <var>n</var>! 種可能的大小順序。如果兩種不同的順序走到了同一片葉子，演算法就會對它們做出一模一樣的重新排列，那其中一種一定會排錯。所以每一種順序都需要屬於自己的葉子。</li>
+  <li><strong>高度 <var>h</var> 的二元樹，最多只有 2<sup><var>h</var></sup> 片葉子。</strong>每往下一層，葉子最多變成兩倍。</li>
+  <li><strong>兩者放在一起。</strong>2<sup><var>h</var></sup> ≥ <var>n</var>!，所以 <var>h</var> ≥ log<sub>2</sub>(<var>n</var>!)。</li>
+</ol>
+<p>那 log<sub>2</sub>(<var>n</var>!) 到底有多大？<var>n</var>! = 1 × 2 × … × <var>n</var>，其中比較大的那一半因數（從 <var>n</var>/2 到 <var>n</var>）每一個都至少是 <var>n</var>/2，所以 <var>n</var>! ≥ (<var>n</var>/2)<sup><var>n</var>/2</sup>，取對數就得到 log<sub>2</sub>(<var>n</var>!) ≥ (<var>n</var>/2) log<sub>2</sub>(<var>n</var>/2)，這已經是 Ω(<var>n</var> log <var>n</var>) 了。更精確地說，log<sub>2</sub>(<var>n</var>!) 大約是 <var>n</var> log<sub>2</sub> <var>n</var> − 1.44<var>n</var>：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>n</var></th><th><var>n</var>!</th><th>至少要比較幾次 ⌈log<sub>2</sub>(<var>n</var>!)⌉</th><th>對照：<var>n</var> log<sub>2</sub> <var>n</var></th></tr></thead>
+  <tbody>
+    <tr><td>3</td><td>6</td><td>3</td><td>4.8</td></tr>
+    <tr><td>4</td><td>24</td><td>5</td><td>8</td></tr>
+    <tr><td>10</td><td>3,628,800</td><td>22</td><td>33.2</td></tr>
+    <tr><td>1,000</td><td>（一個 2568 位數）</td><td>8,530</td><td>9,966</td></tr>
+    <tr><td>1,000,000</td><td>（大到寫不下）</td><td>18,488,885</td><td>19,931,569</td></tr>
+  </tbody>
+</table></div>
+<aside class="callout key"><p class="callout-title">重點</p><p>任何比較排序，在最壞情況下都需要 Ω(<var>n</var> log <var>n</var>) 次比較。所以合併排序和堆積排序（最壞 O(<var>n</var> log <var>n</var>)）在比較排序裡已經是<strong>最好的</strong>了，不可能再有本質上更快的比較排序。這個結論對平均情況也成立：就算只看隨機的輸入，平均比較次數也逃不掉 Ω(<var>n</var> log <var>n</var>)。</p></aside>
+<p>這個下界有一個很重要的前提：「只能用比較」。如果演算法可以直接看數字本身，例如把 37 當成陣列的索引，直接跳到第 37 格，決策樹的論證就不適用了，因為這種動作一次就可能分出很多種情況，而不是只有兩種。這就是接下來三個排序方法鑽的「漏洞」。</p>
+
+<h2>計數排序</h2>
+<h3>直覺：先數一數，再排座位</h3>
+<p>假設所有數字都是 0 到 <var>k</var> 之間的整數，而且 <var>k</var> 不大，例如考試成績（0 到 100）、年齡（0 到 120）、骰子的點數。這時候有一個非常直接的想法：準備一個長度 <var>k</var> + 1 的計數陣列 <code>count</code>，數一數每個值出現了幾次。知道「0 有 2 個、1 有 1 個、2 有 3 個」之後，答案就呼之欲出了：先寫 2 個 0，再寫 1 個 1，再寫 3 個 2。</p>
+<p>如果資料真的只是單純的整數，這樣就夠了。可是實務上，我們常常是要依照某個「鍵」排序一筆一筆的資料，例如依照成績排序學生，每個學生還帶著名字、學號。這時候不能只是「重新寫出幾個 87 分」，而是要把每一筆資料搬到正確的位置。所以計數排序多做了一步：<strong>把計數變成座位表</strong>。</p>
+<h3>累加：把次數變成位置</h3>
+<p>把 <code>count</code> 從左到右累加，讓 <code>count[v]</code> 變成「小於或等於 <var>v</var> 的數字一共有幾個」。例如小於或等於 2 的數字有 6 個，那最後一個 2 就應該坐在第 6 個座位，也就是位置 5（從 0 開始數）。</p>
+<p>接著<strong>從輸入的最後面往前</strong>，一筆一筆地放：看到值是 <var>v</var> 的資料，就先把 <code>count[v]</code> 減 1，再把它放到 <code>out[count[v]]</code>。下一個值也是 <var>v</var> 的資料，就會坐在它的左邊一格。為什麼要從後面往前？因為同一個值裡，我們先放的是原本排在最後的那一筆，它拿到最右邊的座位；原本排在前面的，拿到左邊的座位。一樣大的資料，先後順序就和輸入時一模一樣。這個性質叫做<strong>穩定（stable）</strong>，等一下的基數排序會非常需要它。</p>
+
+<figure class="viz" data-viz="ch08-counting-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="計數排序的 Python 程式碼">
+<li>def counting_sort(a, k):  # a 的數字都在 0..k 之間</li>
+<li>    count = [0] * (k + 1)</li>
+<li>    for x in a:</li>
+<li>        count[x] += 1  # 數一數每個值出現幾次</li>
+<li>    for v in range(1, k + 1):</li>
+<li>        count[v] += count[v - 1]  # count[v]：≤ v 的有幾個</li>
+<li>    out = [None] * len(a)</li>
+<li>    for x in reversed(a):  # 從後面往前放，保持穩定</li>
+<li>        count[x] -= 1</li>
+<li>        out[count[x]] = x</li>
+<li>    return out</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>用一個小例子走一遍</h3>
+<p>排序 a = [2<sub>甲</sub>, 0<sub>甲</sub>, 2<sub>乙</sub>, 1, 0<sub>乙</sub>]，<var>k</var> = 2。下標只是用來分辨一樣大的數字。</p>
+<ol>
+  <li>數一數：0 有 2 個、1 有 1 個、2 有 2 個，所以 count = [2, 1, 2]。</li>
+  <li>累加：count = [2, 3, 5]。意思是「≤ 0 的有 2 個、≤ 1 的有 3 個、≤ 2 的有 5 個」。</li>
+  <li>從後往前放：0<sub>乙</sub> 讓 count[0] 變成 1，放到 out[1]；1 讓 count[1] 變成 2，放到 out[2]；2<sub>乙</sub> 讓 count[2] 變成 4，放到 out[4]；0<sub>甲</sub> 讓 count[0] 變成 0，放到 out[0]；2<sub>甲</sub> 讓 count[2] 變成 3，放到 out[3]。</li>
+</ol>
+<p>結果是 out = [0<sub>甲</sub>, 0<sub>乙</sub>, 1, 2<sub>甲</sub>, 2<sub>乙</sub>]。一樣大的數字都保持了原本「甲在前、乙在後」的順序。</p>
+<aside class="callout think"><p class="callout-title">想一想</p><p>如果第三個迴圈改成從前往後放，但其他地方都不改，會發生什麼事？每個值的第一筆資料會先拿到最右邊的座位，一樣大的資料就整個反過來了，排序變得不穩定。從前往後放也可以做到穩定，但要改成先算出每個值的「第一個座位」，再一路往右遞增。</p></aside>
+<h3>時間與空間</h3>
+<p>第一個迴圈看 <var>n</var> 次、第二個迴圈看 <var>k</var> 次、第三個迴圈再看 <var>n</var> 次，總共 O(<var>n</var> + <var>k</var>)。額外需要計數陣列 <code>count</code>（O(<var>k</var>)）和輸出陣列 <code>out</code>（O(<var>n</var>)）。</p>
+<p>當 <var>k</var> 和 <var>n</var> 差不多大，或者比 <var>n</var> 小（例如排序一百萬個考試成績，<var>k</var> = 100），計數排序就是 O(<var>n</var>)，比任何比較排序都快。但如果 <var>k</var> 很大，例如要排序的是任意的 32 位元整數，<var>k</var> 大約是四十億，光是準備計數陣列就放不下了。這時候就輪到基數排序出場。</p>
+
+<h2>基數排序</h2>
+<h3>直覺：一位一位來，而且從最後一位開始</h3>
+<p>數字太大，沒辦法每個值都準備一個格子？那就把數字拆開，一次只看一位數。一位數只有 0 到 9 十種可能，用計數排序（或是 10 個桶子）處理一位數，再輕鬆不過了。</p>
+<p>讓人意外的是順序：基數排序（radix sort）最常見的做法，是<strong>從最不重要的個位數開始</strong>，接著十位數、百位數……這種做法叫做 LSD（least significant digit first）基數排序。乍看之下有點違反直覺，我們先在圖解裡看它怎麼動，再來說明為什麼它是對的。</p>
+
+<figure class="viz" data-viz="ch08-radix-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="基數排序的 Python 程式碼">
+<li>def radix_sort(a, d):  # 每個數字最多 d 位</li>
+<li>    place = 1  # 先看個位數</li>
+<li>    for _ in range(d):</li>
+<li>        buckets = [[] for _ in range(10)]  # 0～9 號桶子</li>
+<li>        for x in a:  # 從左到右，保持穩定</li>
+<li>            buckets[x // place % 10].append(x)</li>
+<li>        a = [x for b in buckets for x in b]  # 依序收回來</li>
+<li>        place *= 10  # 換下一位</li>
+<li>    return a</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼從個位數開始是對的？</h3>
+<aside class="callout key"><p class="callout-title">不變量</p><p>做完第 <var>t</var> 輪之後，如果只看每個數字的「最後 <var>t</var> 位」，整排數字已經是由小到大排好的。</p></aside>
+<p>第 1 輪結束時，數字依照個位數排好，成立。假設第 <var>t</var> − 1 輪之後成立，看第 <var>t</var> 輪的任意兩個數字 <var>x</var> 和 <var>y</var>：</p>
+<ul>
+  <li>如果它們的第 <var>t</var> 位不一樣，這一輪會把第 <var>t</var> 位比較小的那個排在前面，而比較「最後 <var>t</var> 位」時，第 <var>t</var> 位正好是最重要的一位，所以順序是對的。</li>
+  <li>如果它們的第 <var>t</var> 位一樣，這一輪把它們放進同一個桶子，並且<strong>保持它們原本的先後</strong>（穩定！）。而原本的先後，依照假設，已經是依照最後 <var>t</var> − 1 位排好的，所以順序也是對的。</li>
+</ul>
+<p>做完全部 <var>d</var> 輪，「最後 <var>d</var> 位」就是整個數字，於是全部排好了。從這個說明可以看出：<strong>每一輪使用的排序一定要穩定</strong>。如果某一輪把同一個桶子裡的數字順序打亂，前面幾輪辛苦排好的低位數，就前功盡棄了。</p>
+<p>從最重要的位數開始（MSD）也可以，但做法不一樣：依照最高位分桶之後，每個桶子要各自遞迴處理下一位，不能直接收回來再分，否則高位的順序會被打亂。查字典就很像 MSD：先翻到同一個開頭字母，再看第二個字母。</p>
+<h3>時間與空間，以及位數怎麼切</h3>
+<p>每一輪是一次 O(<var>n</var> + <var>b</var>) 的計數排序（<var>b</var> 是每一位可能的值有幾種，十進位就是 10），一共 <var>d</var> 輪，總時間 O(<var>d</var> · (<var>n</var> + <var>b</var>))。當 <var>d</var> 是固定的常數、<var>b</var> 不超過 <var>n</var> 時，就是 O(<var>n</var>)。</p>
+<p>「一位」不一定要是十進位的一位數。電腦裡的整數是二進位，常見的做法是一次看 8 個位元（<var>b</var> = 256）：一個 32 位元的整數只要 4 輪；一次看 16 個位元（<var>b</var> = 65,536）就只要 2 輪，但每輪的計數陣列變大了。一般來說，當資料有 <var>n</var> 筆時，讓每一輪看大約 log<sub>2</sub> <var>n</var> 個位元，計數陣列的大小就和 <var>n</var> 差不多，是很平衡的選擇。</p>
+<p>基數排序也適合長度相同的字串或複合的鍵，例如依照「年、月、日」排序日期：先依日排、再依月排、最後依年排，每一輪都用穩定的排序，就得到依照完整日期排好的結果。</p>
+
+<h2>桶子排序</h2>
+<h3>直覺：均勻分布時，每個桶子都很空</h3>
+<p>計數排序和基數排序都要求資料是整數。如果資料是 0 到 1 之間的小數，而且我們知道它們<strong>大致均勻地散布</strong>在這個範圍裡呢？例如隨機產生的數字，或是已經正規化過的感測器讀數。</p>
+<p>桶子排序（bucket sort）的做法，就像老師收考卷時，先依照分數放進「0～9 分」「10～19 分」……「90～100 分」這幾疊，每一疊各自整理，最後疊起來。具體來說：把 [0, 1) 切成 <var>n</var> 個一樣寬的區間，每個區間是一個桶子；數字 <var>x</var> 放進第 ⌊<var>n</var> · <var>x</var>⌋ 號桶子；每個桶子用插入排序排好；最後依序接起來。</p>
+
+<figure class="viz" data-viz="ch08-bucket-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="桶子排序的 Python 程式碼">
+<li>def bucket_sort(a):  # a 的數字都在 [0, 1) 之間</li>
+<li>    n = len(a)</li>
+<li>    buckets = [[] for _ in range(n)]</li>
+<li>    for x in a:</li>
+<li>        buckets[int(n * x)].append(x)  # 第 ⌊n·x⌋ 號桶子</li>
+<li>    for b in buckets:</li>
+<li>        b.sort()  # 桶子很小，用插入排序也很快</li>
+<li>    return [x for b in buckets for x in b]</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼期望是 O(<var>n</var>)？</h3>
+<p>分桶和接起來都是 O(<var>n</var>)，唯一要擔心的是「每個桶子裡的插入排序」。一個裝了 <var>m</var> 個數字的桶子，插入排序最多花 O(<var>m</var><sup>2</sup>)。如果某個桶子塞了一大堆數字，這一項就會很大。</p>
+<p>當資料均勻分布時，每個數字落進任何一個桶子的機會都是 1/<var>n</var>，所以每個桶子平均只有 1 個數字。不過我們要的是 <var>m</var><sup>2</sup> 的平均，而不是 <var>m</var> 的平均，這裡比較抽象，我們慢慢來：<var>m</var><sup>2</sup> 數的其實是「有序的數字對 (<var>x</var>, <var>y</var>) 同時落在這個桶子裡」的個數（包含 <var>x</var> 和自己配對）。自己和自己配對的有 <var>n</var> 種，每種落在這個桶子的機率是 1/<var>n</var>，貢獻 1；兩個不同數字配對的有 <var>n</var>(<var>n</var> − 1) 種，每種同時落在這個桶子的機率是 1/<var>n</var><sup>2</sup>，貢獻 1 − 1/<var>n</var>。所以每個桶子的 <var>m</var><sup>2</sup> 平均起來不到 2，<var>n</var> 個桶子加起來不到 2<var>n</var>，整體的期望時間就是 O(<var>n</var>)。</p>
+<aside class="callout warn"><p class="callout-title">小心最壞情況</p><p>「期望 O(<var>n</var>)」依賴於「資料均勻分布」這個假設。如果資料全部擠在 [0.5, 0.6) 這一小段，幾乎所有數字都會落進同一個桶子，插入排序就變成 O(<var>n</var><sup>2</sup>)。在圖解裡按「都擠在一起」就能看到這種情況。補救的方法有兩個：桶子裡改用 O(<var>m</var> log <var>m</var>) 的排序，讓最壞情況至少是 O(<var>n</var> log <var>n</var>)；或是依照資料實際的最小值和最大值（甚至是分布）來切桶子。</p></aside>
+<p>桶子排序的想法也常出現在解題裡。例如要找「排好之後相鄰兩數的最大差距」，可以依照最小值和最大值把範圍切成 <var>n</var> − 1 個桶子，利用「至少有一個桶子是空的」這件事，只比較相鄰非空桶子的邊界，就能在 O(<var>n</var>) 內找到答案。</p>
+
+<h2>該用哪一種？</h2>
+<p>三種線性時間排序都不是萬靈丹，它們之所以快，是因為對資料做了額外的假設。選擇的時候，可以這樣想：</p>
+<ul>
+  <li><strong>整數、而且範圍 <var>k</var> 不大</strong>（成績、年齡、字母、星期幾）：計數排序。簡單、穩定、O(<var>n</var> + <var>k</var>)。</li>
+  <li><strong>整數或固定長度的鍵，但範圍很大</strong>（身分證字號、IP 位址、32 位元整數、日期）：基數排序，每一輪用計數排序。</li>
+  <li><strong>實數，而且大致均勻分布</strong>：桶子排序。</li>
+  <li><strong>什麼都不知道，或是要依照複雜的規則比較</strong>（字串的字典順序、自訂的比較函式）：回到比較排序。Python 內建的 <code>sorted</code> 就是比較排序，它非常成熟，大多數時候都是最好的選擇。</li>
+</ul>
+<p>還有一件常被忽略的事：線性時間排序通常需要 O(<var>n</var>) 甚至 O(<var>n</var> + <var>k</var>) 的額外記憶體，而且每一輪都要把資料完整搬一次。當 <var>n</var> 不大時，常數比較小的比較排序，實際上往往一樣快甚至更快。</p>
+
+<h2>複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>時間</th><th>額外空間</th><th>穩定</th><th>需要的假設</th></tr></thead>
+  <tbody>
+    <tr><td>任何比較排序</td><td>最壞（也包括平均）至少 Ω(<var>n</var> log <var>n</var>)</td><td>—</td><td>—</td><td>只能用比較取得資訊</td></tr>
+    <tr><td>計數排序</td><td>O(<var>n</var> + <var>k</var>)</td><td>O(<var>n</var> + <var>k</var>)</td><td>是</td><td>整數，範圍 0..<var>k</var></td></tr>
+    <tr><td>基數排序</td><td>O(<var>d</var> · (<var>n</var> + <var>b</var>))</td><td>O(<var>n</var> + <var>b</var>)</td><td>是</td><td>可以拆成 <var>d</var> 位、每位 <var>b</var> 種值</td></tr>
+    <tr><td>桶子排序</td><td>期望 O(<var>n</var>)，最壞 O(<var>n</var><sup>2</sup>)</td><td>O(<var>n</var>)</td><td>是（桶子裡用穩定排序時）</td><td>資料大致均勻分布</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>任何比較排序在排 4 個數字時，最壞情況下至少要比較幾次？合併排序做得到嗎？</summary>
+  <p>4 個數字有 4! = 24 種順序，決策樹至少要有 24 片葉子。2<sup>4</sup> = 16 不夠、2<sup>5</sup> = 32 夠了，所以最壞情況至少要比較 5 次。</p>
+  <p>合併排序剛好做得到：先把兩對各自比較一次（2 次），得到兩段長度 2 的排好的資料；合併兩段長度 2 的資料，最多比較 3 次。總共最多 5 次，已經達到下界了。</p>
+</details>
+<details class="exercise">
+  <summary>用計數排序排 [4, 1, 3, 4, 3]（<var>k</var> = 4）。請寫出數完之後的 count、累加之後的 count，以及最後的結果。</summary>
+  <p>數一數：0 有 0 個、1 有 1 個、2 有 0 個、3 有 2 個、4 有 2 個，所以 count = [0, 1, 0, 2, 2]。</p>
+  <p>累加：count = [0, 1, 1, 3, 5]。例如 count[3] = 3 表示小於或等於 3 的數字有 3 個，所以最後一個 3 要坐在位置 2。</p>
+  <p>從後往前放：最後的 3 讓 count[3] 變成 2，放到 out[2]；後面那個 4 讓 count[4] 變成 4，放到 out[4]；第一個 3 讓 count[3] 變成 1，放到 out[1]；1 讓 count[1] 變成 0，放到 out[0]；第一個 4 讓 count[4] 變成 3，放到 out[3]。結果是 [1, 3, 3, 4, 4]。</p>
+</details>
+<details class="exercise">
+  <summary>基數排序的每一輪如果用了「不穩定」的排序，會出什麼問題？請舉一個只有兩個數字的例子。</summary>
+  <p>看 [13, 11]。第 1 輪依照個位數排：1 比 3 小，得到 [11, 13]，到這裡都對。第 2 輪依照十位數排：兩個數字的十位數都是 1，一樣大。如果這一輪的排序是穩定的，會保持 [11, 13]，正確；但如果它不穩定，就可能把兩者對調成 [13, 11]，第 1 輪的成果就被毀掉了，結果是錯的。</p>
+  <p>所以基數排序的正確性，完全建立在「每一輪都穩定」之上。這也是為什麼計數排序要那麼小心地從後往前放。</p>
+</details>
+<details class="exercise">
+  <summary>你要排序一百萬個 9 位數以內的整數（0 到 999,999,999）。如果用基數排序，一次看一位十進位數字要幾輪？一次看三位呢？大約各要做多少基本動作？和比較排序比起來如何？</summary>
+  <p>一次看一位（<var>b</var> = 10）：要 9 輪，每輪大約 <var>n</var> + 10 次動作，總共大約 9 × 1,000,010 ≈ 900 萬次。</p>
+  <p>一次看三位（<var>b</var> = 1000，也就是把數字看成「千進位」的 3 位數）：只要 3 輪，每輪大約 <var>n</var> + 1000 次動作，總共大約 300 萬次。計數陣列只有 1000 格，和一百萬筆資料比起來很小，所以這是更好的選擇。</p>
+  <p>比較排序至少需要 log<sub>2</sub>(<var>n</var>!) ≈ 1,850 萬次比較。基數排序在這裡確實比較快，不過每一輪都要搬動整個陣列、需要額外的記憶體，實際的差距會比這些數字小一些。</p>
+</details>
+<details class="exercise">
+  <summary>計數排序一次比較都沒做，就在 O(<var>n</var>) 時間內排好了。這和「比較排序至少要 Ω(<var>n</var> log <var>n</var>)」矛盾嗎？</summary>
+  <p>不矛盾。下界只適用於「只能用比較取得資訊」的演算法，它的決策樹每個節點只有兩個分支。計數排序直接拿數字當作陣列的索引，一個動作就能依照值分成 <var>k</var> + 1 種情況，不在那個模型裡面。</p>
+  <p>換個角度想，計數排序之所以快，是因為它多知道了一件事：「所有數字都是 0 到 <var>k</var> 的整數」。比較排序不需要這個假設，可以排序任何能比較大小的東西，這份通用性的代價，就是 log <var>n</var> 這個因子。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>排序的故事告一段落。下一章<a href="{{link:ch09}}">中位數與順序統計量</a>要問一個相關但更省力的問題：如果只想知道「第 <var>k</var> 小的是誰」，例如中位數，真的需要先把整個陣列排好嗎？答案是不需要，而且可以在 O(<var>n</var>) 時間內找到，就算是最壞情況也一樣。如果想回頭比較各種比較排序的個性，可以再看看<a href="{{link:ch06}}">堆積排序</a>和<a href="{{link:ch07}}">快速排序</a>。</p>

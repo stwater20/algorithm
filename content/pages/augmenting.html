@@ -1,0 +1,209 @@
+<!--
+{
+  "id": "ch17",
+  "kind": "chapter",
+  "chapter": "ch17",
+  "slug": "advanced-ds/augmenting/",
+  "title": "擴充資料結構 Augmenting Data Structures 視覺化教學：順序統計樹與區間樹",
+  "h1": "擴充資料結構（Augmenting Data Structures）",
+  "nav": "擴充資料結構",
+  "desc": "用互動圖解看懂怎麼替搜尋樹多記一點資訊：每個節點記下子樹大小，就能在 O(log n) 時間找出第 k 小、查出名次；記下子樹裡最晚的結束時間，就能快速找到重疊的區間。也說明旋轉時多出來的欄位怎麼維護，以及哪些欄位維護不起來。",
+  "card": "替每個節點多記一個數字，讓搜尋樹回答更多種問題。",
+  "notebooks": ["ch17-augmenting-data-structures"]
+}
+-->
+<p class="lede">前兩章的搜尋樹很擅長回答「這個數字在不在」、「比它大的下一個是誰」。可是真實的問題常常更刁鑽：「現在排第 100 名的是誰？」「我排第幾？」「這段時間有沒有跟別人的預約撞到？」大部分的時候，我們不需要發明全新的資料結構，只要在熟悉的紅黑樹上，替每個節點<strong>多記一個小小的數字</strong>，再確定這個數字在插入、刪除、旋轉時都能順手更新就好。這一章就來學這門「加料」的手藝。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像你負責一場線上馬拉松的即時排行榜。選手一個接一個衝過終點，成績不斷湧進來；同時，觀眾隨時會問兩種問題：「現在第 100 名是誰？」以及「編號 2718 的選手目前排第幾？」</p>
+<p>如果把成績放在一個排好的陣列裡，查第 100 名只要看第 100 格，非常快；可是每進來一筆新成績，就得把後面的資料整排往後挪，一筆要 O(<var>n</var>)。如果改用紅黑樹，插入只要 O(log <var>n</var>)，可是紅黑樹不知道自己的第 100 個節點在哪裡，只能用中序走訪一個一個數，又變回 O(<var>n</var>)。</p>
+<p>有沒有辦法兩全其美？想想看一家大公司的組織圖。總經理底下有兩位副總，每位副總底下又各有幾個部門。如果每位主管都記得「我這一整個單位（包含底下所有的人）總共有幾個人」，那麼要找「員工編號排第 100 的人」，總經理只要看看左邊那位副總的單位有幾個人：如果不到 100 人，答案一定在右邊，而且在右邊的單位裡要找的是第「100 減掉左邊人數，再減掉總經理自己」個。一層一層問下去，幾步就找到了，完全不必把所有人排成一列數過去。</p>
+<p>這就是這一章的核心想法：<strong>在每個節點記下一點關於整棵子樹的摘要</strong>，讓搜尋時一眼就能判斷答案在哪一邊。</p>
+
+<h2>加料的四個步驟</h2>
+<p>替資料結構加料，通常可以照著下面四個步驟想。之後的兩個例子，都會一步一步對照這張清單。</p>
+<ol>
+  <li><strong>挑一個底子。</strong>先選一個已經會用的資料結構，這一章都用紅黑樹，因為它保證高度是 O(log <var>n</var>)，又能依照順序存放資料。</li>
+  <li><strong>決定多記什麼。</strong>想清楚每個節點要多存哪一個數字，它最好是「整棵子樹的摘要」，例如子樹有幾個節點、子樹裡最大的某個值。</li>
+  <li><strong>確認維護得起來。</strong>插入、刪除、旋轉都會改變樹的形狀，多記的數字必須能跟著更新，而且不能把原本 O(log <var>n</var>) 的時間拖慢。</li>
+  <li><strong>寫出新的操作。</strong>最後才是重頭戲：利用多記的數字，設計原本做不到、或做得很慢的新功能。</li>
+</ol>
+<p>第三步最容易被忽略，卻也最關鍵。一個再好用的欄位，如果每次插入都要花 O(<var>n</var>) 去更新，就一點價值也沒有。等一下我們會看到一個很實用的判斷方法。</p>
+
+<h2>順序統計樹：多記子樹大小</h2>
+<aside class="callout def"><p class="callout-title">定義</p><p>在紅黑樹的每個節點 <var>x</var> 多記一個欄位 <code>x.size</code>：以 <var>x</var> 為根的子樹裡，一共有幾個節點（包含 <var>x</var> 自己）。空的子樹大小算 0。於是對每個節點都有 <code>x.size = size(x.left) + size(x.right) + 1</code>。這樣的樹叫做<strong>順序統計樹（order-statistic tree）</strong>。</p></aside>
+<p>有了 <code>size</code>，就能回答兩個問題：<strong>Select</strong>，找出整棵樹裡第 <var>k</var> 小的節點；<strong>Rank</strong>，查出某個 key 排第幾小。第 9 章的<a href="{{link:ch09}}">選擇問題</a>也在找第 <var>k</var> 小，但那裡每問一次都要重新處理一整個陣列，花 O(<var>n</var>)；順序統計樹則是資料隨時在變，每次查詢只要 O(log <var>n</var>)。</p>
+
+<h3>Select：第 k 小是誰？</h3>
+<p>站在節點 <var>x</var> 上，先算 <var>r</var> = size(<var>x</var>.left) + 1。在以 <var>x</var> 為根的這一群數字裡，左子樹的數字都比 <var>x</var> 小，所以 <var>x</var> 剛好排第 <var>r</var> 小。接著拿 <var>k</var> 和 <var>r</var> 比：</p>
+<ul>
+  <li><var>k</var> = <var>r</var>：答案就是 <var>x</var>。</li>
+  <li><var>k</var> &lt; <var>r</var>：答案比 <var>x</var> 小，一定在左子樹裡，而且在左子樹裡也是第 <var>k</var> 小。</li>
+  <li><var>k</var> &gt; <var>r</var>：答案在右子樹裡。左子樹的數字加上 <var>x</var> 自己，一共 <var>r</var> 個都比答案小，所以到了右子樹，要找的是第 <var>k</var> − <var>r</var> 小。</li>
+</ul>
+<p>用下面圖解一開始的那棵樹算一次：12 個數字，根是 40，它的左子樹有 5 個節點。找第 5 小：在 40，<var>r</var> = 6，5 &lt; 6，往左到 21；21 的左子樹有 2 個，<var>r</var> = 3，5 &gt; 3，往右，要找的變成第 2 小；到了 27，左邊是空的，<var>r</var> = 1，2 &gt; 1，再往右，變成第 1 小；到了 33，<var>r</var> = 1，剛好相等，答案是 33。對照中序走訪 8、15、21、27、33，第 5 個確實是 33。</p>
+
+<h3>Rank：我排第幾？</h3>
+<p>反過來，給一個 key，想知道它排第幾小。做法是從根往下找它，一路數「有幾個數字比它小」，用 <var>r</var> 記著，一開始是 0：</p>
+<ul>
+  <li>key 比目前的節點 <var>x</var> 小，往左走。<var>x</var> 和它的右子樹都比 key 大，什麼都不用加。</li>
+  <li>key 比 <var>x</var> 大，往右走。<var>x</var> 自己和它的整棵左子樹都比 key 小，<var>r</var> 加上 size(<var>x</var>.left) + 1。</li>
+  <li>找到 key 了，它自己的左子樹也都比它小，答案是 <var>r</var> + size(<var>x</var>.left) + 1。</li>
+</ul>
+<p>例如查 52：在 40，52 比較大，40 和它左邊的 5 個數字都比 52 小，<var>r</var> = 6；到 59，52 比較小，往左，不用加；到 46，52 比較大，<var>r</var> 加上 0 + 1 變成 7；到 52，找到了，它沒有左子樹，名次是 7 + 0 + 1 = 8。</p>
+<p>如果一路走到空的地方都沒找到，key 不在樹裡；這時候的 <var>r</var> 剛好是「樹裡比 key 小的數字有幾個」。這個副產品很好用，例如想知道「介於 <var>a</var> 和 <var>b</var> 之間的數字有幾個」，用兩次就算出來了。</p>
+<p>在下面的圖解裡，格子裡可以輸入 <var>k</var> 或任何一個數字。每個節點下方的 s 就是它的子樹大小。黃色是正在看的節點，淡藍色是已經確定比答案小、被算進來的數字，灰色是確定不用看的部分。也試試「插入這個數字」，看看沿路的 s 怎麼一個一個加一。</p>
+
+<figure class="viz" data-viz="ch17-os-select">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Select 與 Rank 的 Python 程式碼">
+<li>def size(x):</li>
+<li>    return x.size if x is not None else 0</li>
+<li>def select(x, k):</li>
+<li>    while True:</li>
+<li>        r = size(x.left) + 1        # x 在這棵子樹裡排第 r 小</li>
+<li>        if k == r:</li>
+<li>            return x</li>
+<li>        if k &lt; r:</li>
+<li>            x = x.left              # 答案在左邊，k 不變</li>
+<li>        else:</li>
+<li>            k -= r                  # 跳過左子樹和 x，共 r 個</li>
+<li>            x = x.right</li>
+<li>def rank(root, key):</li>
+<li>    r, x = 0, root</li>
+<li>    while x is not None:</li>
+<li>        if key &lt; x.key:</li>
+<li>            x = x.left              # 往左：不用加</li>
+<li>        elif key &gt; x.key:</li>
+<li>            r += size(x.left) + 1   # x 和左子樹都比 key 小</li>
+<li>            x = x.right</li>
+<li>        else:</li>
+<li>            return r + size(x.left) + 1</li>
+<li>    return None                     # key 不在樹裡</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>兩個函式都只沿著一條從根往下的路走，每一步只做幾次加減和比較，所以時間都是 O(<var>h</var>)。在紅黑樹上，<var>h</var> = O(log <var>n</var>)。</p>
+
+<h3>插入、刪除時怎麼維護 size？</h3>
+<p>現在輪到第三步：確認 <code>size</code> 維護得起來。紅黑樹的插入分成兩個階段，我們分開看。</p>
+<p><strong>第一階段：往下找空位。</strong>新節點會成為沿路每一個節點的子孫，所以沿路每個節點的 size 都要加一；不在路上的節點，子樹內容沒變，不用動。新節點自己的 size 是 1。這只是在原本的路上多做一次加法，還是 O(log <var>n</var>)。刪除也一樣：被拿掉的節點（或被搬走的後繼）原本所在位置往上一路到根，每個節點的 size 減一。</p>
+<p><strong>第二階段：修補顏色。</strong>重新上色完全不影響 size。真正會動到形狀的只有旋轉。以左旋為例，<var>x</var> 降下去、它的右孩子 <var>y</var> 升上來：</p>
+<ul>
+  <li>以 <var>y</var> 為根的新子樹，裝的節點和原本以 <var>x</var> 為根的子樹一模一樣，所以 <code>y.size = x.size</code>，直接把舊值交給它。</li>
+  <li><var>x</var> 現在只剩下 α、β 兩棵子樹和自己，用它新的兩個孩子重新算一次：<code>x.size = size(x.left) + size(x.right) + 1</code>。</li>
+  <li>α、β、γ 裡面的節點，子樹內容都沒有變；<var>x</var> 和 <var>y</var> 的祖先們，子樹裡的節點也還是那一群。所以其他節點都不用動。</li>
+</ul>
+<p>要注意順序：先把 <var>x</var> 的舊值交給 <var>y</var>，再重算 <var>x</var>；反過來就會把 <var>x</var> 的新值錯交給 <var>y</var>。每次旋轉只多做 O(1) 的工作，而紅黑樹插入最多旋轉兩次、刪除最多三次，所以加了 size 之後，插入和刪除依然是 O(log <var>n</var>)。</p>
+
+<aside class="callout think"><p class="callout-title">想一想</p><p>既然我們想知道名次，為什麼不乾脆在每個節點直接記下「我排第幾」？問題出在第三步。假設樹上有一百萬個數字，現在插入一個比所有人都小的新數字，每一個舊節點的名次都要加一，一次插入就得更新一百萬個欄位。子樹大小就不會這樣：插入一個數字，只有它的祖先們的 size 會變。名次是一個「全域」的資訊，牽一髮動全身；子樹大小是「局部」的資訊，只和自己底下的節點有關，所以維護得起來。</p></aside>
+
+<h3>判斷一個欄位維護不維護得起來</h3>
+<p>從 size 的例子，可以整理出一個很好用的判斷方法：<strong>如果某個欄位的值，只要看節點自己和它兩個孩子的同一個欄位就能算出來</strong>，那麼它一定能在紅黑樹裡維護，而且不會讓插入和刪除變慢。</p>
+<p>理由是這樣的。改動某個節點之後，受影響的只有它自己和它的祖先，因為只有它們的子樹內容變了。我們從被改動的地方開始，一路往上重新計算到根，每個節點只花 O(1)，總共 O(log <var>n</var>)。旋轉時只有兩個節點的子樹內容改變，重新計算它們就好，同樣是 O(1)。</p>
+<p>size 符合這個條件；等一下的區間樹要記「子樹裡最晚的結束時間」，也符合。反過來，像「節點的深度」這種要看祖先才知道的資訊就不行：一次旋轉會讓整棵子樹的深度都加一或減一，維護的代價可能是 O(<var>n</var>)。</p>
+
+<h2>區間樹：多記最晚的結束時間</h2>
+<p>第二個例子是排程。一間會議室已經有很多筆預約，每一筆是一段時間 [<var>lo</var>, <var>hi</var>]，兩端都包含。現在有人想預約 <var>q</var> = [<var>lo</var>, <var>hi</var>]，我們要很快地回答：<strong>有沒有任何一筆已經存在的預約和它重疊？</strong>如果有，至少找出一筆來。</p>
+<p>先把「重疊」說清楚。兩段時間 [<var>a</var>, <var>b</var>] 和 [<var>lo</var>, <var>hi</var>] 不重疊，只有兩種可能：前一段在後一段開始之前就結束了（<var>b</var> &lt; <var>lo</var>），或是前一段在後一段結束之後才開始（<var>a</var> &gt; <var>hi</var>）。把這兩種情況排除掉，剩下的就是重疊，所以重疊的條件是：</p>
+<p class="formula"><var>a</var> ≤ <var>hi</var> 而且 <var>lo</var> ≤ <var>b</var></p>
+<p>如果一筆一筆檢查，就是 O(<var>n</var>)。照著四個步驟來加料：</p>
+<ol>
+  <li><strong>底子：</strong>紅黑樹，每個節點存一段區間，用左端點 <var>lo</var> 當 key 排序。</li>
+  <li><strong>多記：</strong><code>x.max</code>，也就是以 <var>x</var> 為根的子樹裡，所有區間「最晚的結束時間」。</li>
+  <li><strong>維護：</strong><code>x.max = max(x.hi, x.left.max, x.right.max)</code>（空的孩子不算），只要看自己和兩個孩子，符合剛剛的判斷方法，插入、刪除、旋轉都維護得起來。</li>
+  <li><strong>新操作：</strong>找出一個和 <var>q</var> 重疊的區間。</li>
+</ol>
+
+<h3>重疊搜尋：往左還是往右？</h3>
+<p>從根出發。如果目前的區間 <var>x</var> 就和 <var>q</var> 重疊，找到了。否則要決定往哪邊走，規則只有一句話：<strong>如果左孩子存在，而且左子樹的 max 不小於 <var>q</var> 的起點 <var>lo</var>，就往左；否則往右。</strong>走到空的地方，就代表沒有任何區間重疊。</p>
+<p>下面的圖解用一間會議室的十筆預約示範。每個節點標著它的區間，下方的小字是 max；圖下方的時間軸把每一筆預約畫成一條橫線，查詢區間 <var>q</var> 是那條藍色的帶子。你可以自己輸入 <var>q</var> 的起點和終點，或是按「找一個會落空的查詢」，看看找不到的時候它怎麼走。</p>
+
+<figure class="viz" data-viz="ch17-interval-search">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="區間樹重疊搜尋的 Python 程式碼">
+<li>def overlaps(x, lo, hi):</li>
+<li>    return x.lo &lt;= hi and lo &lt;= x.hi</li>
+<li>def interval_overlap(root, lo, hi):</li>
+<li>    x = root</li>
+<li>    while x is not None and not overlaps(x, lo, hi):</li>
+<li>        if x.left is not None and x.left.max &gt;= lo:</li>
+<li>            x = x.left              # 左邊有區間撐到 lo 之後</li>
+<li>        else:</li>
+<li>            x = x.right             # 左邊全都在 lo 之前結束</li>
+<li>    return x                        # 找到的區間，或是 None</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>圖解一開始查的是 <var>q</var> = [15, 16]。根是 [11, 14]，它在 14 就結束了，不重疊；左子樹的 max 只有 12，代表左邊每一段都在 15 之前結束，不可能重疊，所以往右。來到 [20, 21]，它從 20 才開始，也不重疊；它的左子樹 max 是 22，有某一段一直延續到 22，所以往左。來到 [13, 22]，13 ≤ 16 而且 15 ≤ 22，找到了。十筆預約，只看了三筆。</p>
+
+<h3>為什麼只走一邊就夠了？</h3>
+<p>往右走的理由很直接：左子樹的 max 比 <var>lo</var> 小，表示左邊每一段都在 <var>q</var> 開始之前就結束了，左邊一定沒有答案。往右走之後就算沒找到，也不冤枉。</p>
+<p>往左走的理由比較需要想一下。我們往左，是因為左子樹裡有某一段區間 <var>i</var>，它的結束時間就是那個 max，而且 ≥ <var>lo</var>。如果左邊真的有答案，那很好。如果左邊找不到任何重疊的區間呢？那麼 <var>i</var> 也不和 <var>q</var> 重疊；它的結束時間 ≥ <var>lo</var>，唯一不重疊的可能，就是它在 <var>q</var> 結束之後才開始，也就是 <var>i</var>.lo &gt; <var>hi</var>。樹是依照左端點排序的，<var>i</var> 在左子樹裡，所以右子樹的每一段，起點都至少和 <var>x</var>.lo 一樣大，也就至少和 <var>i</var>.lo 一樣大，全都在 <var>q</var> 結束之後才開始。結論是：<strong>左邊找不到的時候，右邊也一定找不到</strong>，所以往左走時，可以放心地把右邊整個丟掉。</p>
+<p>每一步都往下走一層，最多走 <var>h</var> 步，所以重疊搜尋是 O(log <var>n</var>)。至於 max 的維護，插入時沿路把新區間的結束時間和每個祖先的 max 比一比；旋轉時只要用孩子重新算 <var>x</var> 和 <var>y</var> 這兩個節點的 max，同樣都不會拖慢紅黑樹。</p>
+
+<h2>這些樹用在哪裡？</h2>
+<p>順序統計樹在排行榜、即時的百分位數統計（例如「這筆回應時間排在前百分之幾」）裡很常見。寫程式競賽的同學可能用過 C++ 的 <code>__gnu_pbds::tree</code>，它就是一棵加了子樹大小的紅黑樹，提供 <code>find_by_order</code> 和 <code>order_of_key</code> 兩個操作，正好對應這一章的 Select 和 Rank。</p>
+<p>區間樹則適合所有「時間段、位址範圍會不會撞到」的問題：行事曆和會議室預約、檢查基因序列上的片段有沒有重疊、找出畫面上和滑鼠位置相交的物件。Linux 核心也提供了一套「可以加料的紅黑樹」程式庫，記憶體管理就用它做出區間樹，快速查出某段位址被哪些對應用到了。</p>
+
+<h2>複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>資料結構</th><th>多記的欄位</th><th>新操作</th><th>時間</th></tr></thead>
+  <tbody>
+    <tr><td>順序統計樹</td><td><code>size</code>：子樹有幾個節點</td><td>Select（第 <var>k</var> 小）</td><td>O(log <var>n</var>)</td></tr>
+    <tr><td>順序統計樹</td><td><code>size</code></td><td>Rank（排第幾）、數比 key 小的有幾個</td><td>O(log <var>n</var>)</td></tr>
+    <tr><td>區間樹</td><td><code>max</code>：子樹裡最晚的結束時間</td><td>找一個重疊的區間</td><td>O(log <var>n</var>)</td></tr>
+    <tr><td>兩者</td><td>—</td><td>插入、刪除（含維護欄位）</td><td>O(log <var>n</var>)</td></tr>
+    <tr><td>兩者</td><td>—</td><td>一次旋轉時更新欄位</td><td>O(1)</td></tr>
+    <tr><td>兩者</td><td>—</td><td>空間</td><td>O(<var>n</var>)，每個節點多一個數字</td></tr>
+  </tbody>
+</table></div>
+<p>對照一下沒有加料的做法：在排好的陣列裡找第 <var>k</var> 小是 O(1)，但插入是 O(<var>n</var>)；在普通的紅黑樹裡插入是 O(log <var>n</var>)，但找第 <var>k</var> 小是 O(<var>n</var>)。加了一個欄位之後，兩件事都變成 O(log <var>n</var>)。</p>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>用本頁圖解一開始的那棵樹（中序走訪是 8、15、21、27、33、40、46、52、59、64、71、78，根是 40，40 的右孩子是 59，59 的左孩子 46 有右孩子 52，59 的右孩子 71 有左右孩子 64 和 78），手算 select(根, 10) 和 rank(根, 27)。</summary>
+  <p>select，<var>k</var> = 10：在 40，左子樹有 5 個，<var>r</var> = 6，10 &gt; 6，往右，<var>k</var> 變成 4；在 59，左子樹（46、52）有 2 個，<var>r</var> = 3，4 &gt; 3，往右，<var>k</var> 變成 1；在 71，左子樹只有 64 一個，<var>r</var> = 2，1 &lt; 2，往左；在 64，<var>r</var> = 1，相等，答案是 64。中序走訪的第 10 個確實是 64。</p>
+  <p>rank，key = 27：在 40，27 比較小，往左，<var>r</var> 還是 0；在 21，27 比較大，21 和它的左子樹（8、15 兩個）都比 27 小，<var>r</var> = 0 + 2 + 1 = 3，往右；在 27，找到了，它沒有左子樹，答案是 3 + 0 + 1 = 4。</p>
+</details>
+<details class="exercise">
+  <summary>在一棵順序統計樹裡，怎麼用 O(log <var>n</var>) 的時間算出「key 介於 <var>a</var> 和 <var>b</var> 之間（兩端都包含）的數字有幾個」？假設 key 都是整數。</summary>
+  <p>先寫一個 <code>count_less(root, key)</code>：照 rank 的方式往下走，往右時把 size(<var>x</var>.left) + 1 加進來，找到 key 時再加上 size(<var>x</var>.left)，但<em>不要</em>加上它自己；走到空的地方就直接回傳目前的累計。這樣不管 key 在不在樹裡，它都回傳「比 key 小的數字有幾個」。</p>
+  <p>答案就是 <code>count_less(root, b + 1) - count_less(root, a)</code>：比 <var>b</var> + 1 小的，也就是 ≤ <var>b</var> 的數字，扣掉比 <var>a</var> 小的，剩下的剛好落在 [<var>a</var>, <var>b</var>]。兩次查詢各 O(log <var>n</var>)。</p>
+</details>
+<details class="exercise">
+  <summary>小明想替紅黑樹的每個節點多記「我在第幾層（深度）」，方便隨時知道某個節點離根多遠。這個欄位維護得起來嗎？</summary>
+  <p>維護不起來。深度要看祖先才知道，不是只靠自己和孩子就能算出來的。一次左旋會讓 α 整棵子樹往下降一層、γ 整棵子樹往上升一層，裡面每一個節點的深度都變了。如果那棵子樹很大，一次旋轉就要更新 Θ(<var>n</var>) 個欄位，紅黑樹的 O(log <var>n</var>) 就保不住了。</p>
+  <p>如果真的需要某個節點的深度，可以在搜尋它的時候順便數一數走了幾步，同樣是 O(log <var>n</var>)，根本不必存起來。</p>
+</details>
+<details class="exercise">
+  <summary>區間樹裡，可不可以改成記「子樹裡最早的開始時間 min」，搜尋時用 min 來決定方向？</summary>
+  <p>沒什麼幫助。樹本來就是依照開始時間 <var>lo</var> 排序的，子樹裡最早的開始時間，就是那棵子樹最左邊那個節點的 <var>lo</var>，沿著左邊一路走下去就知道，不需要另外記。</p>
+  <p>真正缺的資訊是「結束時間」。左右子樹的結束時間沒有任何順序可言，一段很早開始的區間可能拖得很長，所以才需要用 max 把「這一整群裡最晚到哪裡」記下來。判斷要不要往左走時，問的正是「左邊有沒有誰撐到 <var>q</var> 開始之後」。</p>
+</details>
+<details class="exercise">
+  <summary>如果不只要找一個，而是要列出<strong>所有</strong>和 <var>q</var> = [<var>lo</var>, <var>hi</var>] 重疊的區間，該怎麼改？</summary>
+  <p>這時候左右兩邊都可能有答案，所以要兩邊都去找，但可以用 max 和 <var>lo</var> 把沒希望的子樹整棵跳過：如果一棵子樹的 max &lt; <var>lo</var>，裡面每一段都在 <var>q</var> 開始之前結束，直接回頭；如果 <var>x</var>.lo &gt; <var>hi</var>，右子樹的每一段都在 <var>q</var> 結束之後才開始，右邊不用去。</p>
+<pre data-title="all_overlaps.py"><code class="language-python">def all_overlaps(x, lo, hi, out):
+    if x is None or x.max &lt; lo:
+        return                      # 整棵子樹都在 lo 之前結束
+    all_overlaps(x.left, lo, hi, out)
+    if x.lo &lt;= hi and lo &lt;= x.hi:
+        out.append(x)
+    if x.lo &lt;= hi:                  # 右邊的起點都不比 x.lo 早
+        all_overlaps(x.right, lo, hi, out)
+</code></pre>
+  <p>最壞的情況下每一段都重疊，當然要花 O(<var>n</var>)。答案不多的時候，被走進去的子樹幾乎都會很快被這兩個條件擋下來，比一段一段檢查快得多。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這一章的手藝可以用在很多地方：只要多記的數字是「子樹的摘要」，能從兩個孩子算出來，就能放心地加在紅黑樹上。你也可以回頭看看<a href="{{link:ch13}}">紅黑樹</a>的旋轉和插入，想像每一步旋轉之後，size 和 max 各要重算哪兩個節點。</p>
+<p>下一章的 <a href="{{link:ch18}}">B 樹</a>換了一個方向：不是替節點加一個數字，而是讓一個節點裝下很多個 key，把樹變得又矮又胖。當資料大到必須放在硬碟上、每讀一次都很貴的時候，這個想法就派上用場了。</p>

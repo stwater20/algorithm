@@ -1,0 +1,295 @@
+<!--
+{
+  "id": "ch10",
+  "kind": "chapter",
+  "chapter": "ch10",
+  "slug": "data-structures/elementary/",
+  "title": "基本資料結構視覺化教學：陣列、堆疊、佇列、鏈結串列與有根樹",
+  "h1": "基本資料結構（Elementary Data Structures）",
+  "nav": "基本資料結構",
+  "desc": "用互動圖解看懂最基本的資料結構：陣列和矩陣在記憶體裡怎麼排、堆疊的後進先出、用環狀陣列做的佇列、有哨兵的雙向鏈結串列，以及用左孩子右兄弟表示孩子數量不固定的有根樹，附 Python 實作與練習。",
+  "card": "堆疊、佇列、鏈結串列和樹：所有資料結構的基本功。",
+  "notebooks": ["ch10-elementary-data-structures"]
+}
+-->
+<p class="lede">前面幾章我們一直在「排列」和「挑選」數字，用的容器幾乎都是陣列。從這一章開始，焦點換到容器本身：資料要怎麼放，之後才能快速地找、快速地加、快速地拿掉？這一章介紹的堆疊、佇列、鏈結串列和有根樹，是幾乎所有程式都會用到的基本功。它們都不複雜，但每一個都藏著一個值得記住的小巧思，後面更厲害的資料結構，全都是用這些零件組起來的。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像你在幫一間小餐廳整理廚房。洗好的盤子一個一個疊起來，要用的時候從最上面拿；外場的點菜單一張一張夾在架子上，廚師從最早的那一張開始做；冰箱裡的食材貼著標籤，彼此之間用一張清單串起來，用完一樣就從清單上劃掉。三種東西，三種擺法，每一種擺法都是為了讓「最常做的那個動作」變得很快。</p>
+<p>資料結構做的就是同一件事。程式裡的資料常常是一個會不斷變動的集合：有東西加進來、有東西被拿走、有時候要問「某個東西在不在裡面」。這種會變動的集合叫做<strong>動態集合（dynamic set）</strong>。每個元素通常有一個用來辨認它的<strong>鍵（key）</strong>，可能還帶著其他的附屬資料。我們關心的操作大致有兩類：</p>
+<ul>
+  <li><strong>查詢</strong>：搜尋某個鍵、找最小值或最大值、找某個元素的下一個（後繼）或上一個（前驅）。</li>
+  <li><strong>修改</strong>：插入一個新元素、刪除一個元素。</li>
+</ul>
+<p>沒有一種資料結構能讓所有操作都最快。選資料結構，其實就是先想清楚「我最常做哪些操作」，再挑一個讓這些操作最便宜的擺法。這一章的每一個資料結構，你都可以用這個角度去看它：它讓什麼變快了，又為此放棄了什麼。</p>
+
+<h2>陣列在記憶體裡</h2>
+<p>先從最熟悉的<strong>陣列（array）</strong>說起。電腦的記憶體可以想成一長排編了號的小格子，每一格有自己的位址。陣列的做法是：向記憶體要一整段<strong>連續</strong>的格子，元素一個接一個放進去。如果陣列從位址 <var>a</var> 開始，每個元素佔 <var>b</var> 個位元組，那麼第 <var>i</var> 個元素（從 0 開始數）就在：</p>
+<div class="formula">位址 = <var>a</var> + <var>i</var> × <var>b</var></div>
+<p>只要一次乘法、一次加法就算得出來，跟 <var>i</var> 是 3 還是三百萬一點關係都沒有。這就是陣列最大的本事：<strong>用索引存取任何一個元素，都是 O(1)</strong>。代價是它要求每個元素一樣大，而且一開始就要決定要幾格；想在中間插一個元素，後面的元素都得往後挪一格。</p>
+<p>那二維的矩陣呢？記憶體只有一維，所以矩陣一定要先「攤平」成一排。常見的攤平方式有兩種。<strong>列優先（row-major）</strong>是一列一列排：先放第 0 列的全部元素，再放第 1 列，依此類推，C 語言和 Python 的 NumPy 預設都是這樣。<strong>行優先（column-major）</strong>則是一行一行排，Fortran、MATLAB 和 R 用的是這種。對一個 <var>rows</var> × <var>cols</var> 的矩陣，第 <var>r</var> 列第 <var>c</var> 行的元素，在這一排裡的位置是：</p>
+<div class="formula">列優先：<var>r</var> × <var>cols</var> + <var>c</var>　　　行優先：<var>c</var> × <var>rows</var> + <var>r</var></div>
+<p>在下面的圖解裡切換兩種排法，看看同一個矩陣攤平之後長什麼樣子。注意列優先的時候，同一列的元素在記憶體裡是緊緊挨著的；行優先的時候，挨在一起的變成了同一行。</p>
+
+<figure class="viz" data-viz="ch10-matrix-layout">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="列優先與行優先位置公式的 Python 程式碼">
+<li>def row_major_index(r, c, rows, cols):</li>
+<li>    return r * cols + c             # 一列一列排</li>
+<li>def col_major_index(r, c, rows, cols):</li>
+<li>    return c * rows + r             # 一行一行排</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>兩種排法存的資料完全一樣，差別在於「哪些元素是鄰居」。這會影響速度：CPU 從記憶體讀資料時，會順便把附近的一小段一起搬進快取，所以沿著記憶體順序一格一格走，會比跳來跳去快很多。用列優先存的矩陣，一列一列地走訪會比一行一行地走訪快，有時候差上好幾倍，雖然兩種走法的時間複雜度一模一樣。</p>
+<div class="note">Python 的 <code>list</code> 也是一段連續的格子，不過格子裡放的不是元素本身，而是指向元素的「參照」。所以一個 list 裡可以同時放整數、字串和另一個 list，每一格的大小還是一樣的。</div>
+
+<h2>堆疊：後進先出</h2>
+<p><strong>堆疊（stack）</strong>就像廚房裡那疊盤子：新洗好的放在最上面，要用的時候也從最上面拿。最後放進去的，最先被拿出來，這個規則叫做<strong>後進先出（last-in, first-out，LIFO）</strong>。堆疊只有兩個主要的操作：把元素放到最上面的 <code>push</code>，和把最上面的元素拿出來的 <code>pop</code>。</p>
+<p>用陣列做堆疊非常自然。準備一個陣列 <code>data</code>，再用一個整數 <code>top</code> 記住「最上面那個元素在第幾格」。堆疊是空的時候，<code>top</code> 是 −1。<code>push</code> 就是 <code>top</code> 加一、把元素寫進那一格；<code>pop</code> 就是把 <code>top</code> 那一格的元素交出去、<code>top</code> 減一。兩個操作都只動了一個整數和一格陣列，所以都是 O(1)。</p>
+<p>還有兩種狀況要小心。堆疊已經滿了還要 <code>push</code>，叫做<strong>上溢（overflow）</strong>；堆疊是空的還要 <code>pop</code>，叫做<strong>下溢（underflow）</strong>。下溢特別值得注意：被拿走的元素其實還留在陣列裡，如果沒有先檢查 <code>top</code>，程式會把這些「殘影」當成真的資料交出去，這是很難找的錯誤。</p>
+
+<figure class="viz" data-viz="ch10-stack">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="用陣列做的堆疊的 Python 程式碼">
+<li>def push(self, x):</li>
+<li>    if self.top == len(self.data) - 1:</li>
+<li>        raise OverflowError("堆疊滿了")</li>
+<li>    self.top += 1</li>
+<li>    self.data[self.top] = x</li>
+<li>def pop(self):</li>
+<li>    if self.top == -1:</li>
+<li>        raise IndexError("堆疊是空的")</li>
+<li>    self.top -= 1</li>
+<li>    return self.data[self.top + 1]</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>按幾次「拿出」之後再「放進」，你會看到淡淡的舊數字直接被蓋掉。堆疊從來不需要「清乾淨」一格：只要 <code>top</code> 說它不屬於堆疊，它就不屬於堆疊。</p>
+<p>在 Python 裡，內建的 <code>list</code> 本身就是一個好用的堆疊，<code>append</code> 和 <code>pop()</code> 都是從尾端操作，平均是 O(1)，而且滿了會自己換一個更大的陣列，不會上溢：</p>
+<pre data-title="list_as_stack.py"><code class="language-python">stack = []
+stack.append(3)        # push 3
+stack.append(8)        # push 8
+print(stack[-1])       # 偷看最上面：8
+print(stack.pop())     # 拿出 8
+print(stack.pop())     # 拿出 3
+print(len(stack) == 0) # 空了：True</code></pre>
+<p>堆疊在電腦裡到處都是。函式呼叫另一個函式時，「回來之後要從哪裡繼續」被放進呼叫堆疊，最後被呼叫的最先返回；編輯器的「復原」功能，把每一次修改依序放進堆疊，復原時從最新的開始拿；檢查括號有沒有配好、把遞迴改寫成迴圈，也都是靠堆疊。只要問題裡有「最後開始的，要最先結束」這種味道，就該想到堆疊。</p>
+<p>用括號來舉個例子。檢查 <code>{[()]}(</code> 有沒有配好：從左到右讀，遇到左括號就 push，遇到右括號就 pop 一個出來，看它是不是同一種。讀到 <code>{</code>、<code>[</code>、<code>(</code> 時依序 push，堆疊由下到上是 <code>{ [ (</code>；接著讀到 <code>)</code>，pop 出來的是 <code>(</code>，配對成功；再來的 <code>]</code> 配到 <code>[</code>，<code>}</code> 配到 <code>{</code>，堆疊又空了。最後讀到 <code>(</code>，push 進去之後字串就結束了，堆疊裡還剩一個沒關上的左括號，所以這個字串不合法。為什麼一定要配「最上面那個」？因為最後打開的括號一定要最先關上，<code>([)]</code> 這種交錯的寫法就是在 pop 出 <code>[</code> 的時候遇到了 <code>)</code>，當場被抓到。</p>
+
+<h2>佇列：先進先出</h2>
+<p><strong>佇列（queue）</strong>就像排隊買飲料：新來的人排到隊伍的最後面，櫃檯從最前面開始服務。最早來的最先離開，這個規則叫做<strong>先進先出（first-in, first-out，FIFO）</strong>。它的兩個操作是排到最後面的 <code>enqueue</code>，以及從最前面離開的 <code>dequeue</code>。</p>
+<p>最直覺的做法是用陣列，元素從第 0 格開始放，<code>dequeue</code> 時拿走第 0 格，再把後面的元素全部往前挪一格。這樣是對的，但每次 <code>dequeue</code> 都要搬 O(<var>n</var>) 個元素，排隊的人一多就很慢。換個想法：既然搬人很累，那就不要搬人，改成讓「櫃檯」移動。我們用 <code>head</code> 記住排頭在第幾格，用 <code>tail</code> 記住下一個人要站的空位。<code>enqueue</code> 時把元素放進 <code>tail</code>、<code>tail</code> 往後一格；<code>dequeue</code> 時從 <code>head</code> 拿、<code>head</code> 往後一格。</p>
+<p>新的麻煩是，<code>head</code> 和 <code>tail</code> 一直往後走，很快就走到陣列的盡頭了，前面卻空出了一大片。解法是把陣列的頭尾接起來，變成一個圈：走到最後一格之後，下一格就是第 0 格。這叫做<strong>環狀陣列（circular array）</strong>，在程式裡只要用取餘數 <code>(i + 1) % len(data)</code> 就能做到。我們另外用 <code>size</code> 記住現在有幾個元素，這樣判斷空和滿都只要看一個數字：<code>size == 0</code> 是空的，<code>size == len(data)</code> 是滿的。</p>
+
+<figure class="viz" data-viz="ch10-queue">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="用環狀陣列做的佇列的 Python 程式碼">
+<li>def enqueue(self, x):</li>
+<li>    if self.size == len(self.data):</li>
+<li>        raise OverflowError("佇列滿了")</li>
+<li>    self.data[self.tail] = x</li>
+<li>    self.tail = (self.tail + 1) % len(self.data)</li>
+<li>    self.size += 1</li>
+<li>def dequeue(self):</li>
+<li>    if self.size == 0:</li>
+<li>        raise IndexError("佇列是空的")</li>
+<li>    x = self.data[self.head]</li>
+<li>    self.head = (self.head + 1) % len(self.data)</li>
+<li>    self.size -= 1</li>
+<li>    return x</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>試試看「示範：繞一圈直到上溢」，注意 <code>tail</code> 從最後一格跳回第 0 格的那一刻。上面的圓圈和下面的一排格子是同一個陣列，只是畫法不同：在圓圈上看，<code>head</code> 和 <code>tail</code> 就只是兩個一直順時針走的指針，<code>tail</code> 在前面放人，<code>head</code> 在後面送人離開。兩個操作都沒有搬動任何其他元素，所以都是 O(1)。</p>
+<p>環狀陣列在真實世界裡有個常見的名字，叫做<strong>環形緩衝區（ring buffer）</strong>。鍵盤把你按下的鍵先放進一個小小的環形緩衝區，程式有空時再一個一個拿出來；播放音樂時，解碼器在前面一直寫入聲音資料，音效卡在後面一直讀出來播放。這些場合的共同點是：容量固定、一邊放一邊拿，而且絕對不能停下來搬資料。</p>
+<aside class="callout think"><p class="callout-title">想一想：為什麼要多記一個 size？</p>
+<p>如果只有 <code>head</code> 和 <code>tail</code>，佇列是空的時候兩者相等；可是佇列全滿的時候，<code>tail</code> 繞了一整圈追上 <code>head</code>，兩者也相等。光看這兩個數字，分不出是空還是滿。多記一個 <code>size</code> 是最直接的解法；另一種常見的做法是故意永遠留一格不用，讓「滿」變成「<code>tail</code> 再走一格就撞到 <code>head</code>」。</p>
+</aside>
+<p>Python 的 <code>list</code> 不適合當佇列：<code>pop(0)</code> 要把後面的元素全部往前挪，正是我們剛剛想避免的 O(<var>n</var>)。標準函式庫的 <code>collections.deque</code> 才是對的工具，它兩端都能 O(1) 地放進和拿出，叫做<strong>雙端佇列（double-ended queue）</strong>：</p>
+<pre data-title="deque_queue.py"><code class="language-python">from collections import deque
+
+line = deque()
+line.append("小明")        # 排到最後面
+line.append("小華")
+line.appendleft("店長")    # 雙端佇列也能從前面放
+print(line.popleft())      # 店長
+print(line.popleft())      # 小明
+print(list(line))          # ['小華']</code></pre>
+<p>佇列最重要的應用之一，是之後會學到的<a href="{{link:ch20}}">廣度優先搜尋</a>：先發現的點先處理，一層一層往外擴散。作業系統排程、印表機的列印工作、網路封包的緩衝區，也都是佇列。</p>
+
+<h2>鏈結串列</h2>
+<p>陣列的元素是靠「位置相鄰」串在一起的；<strong>鏈結串列（linked list）</strong>則是靠指標。每個元素是一個獨立的<strong>節點（node）</strong>，節點裡除了鍵，還記著「下一個是誰」。這樣一來，節點可以散落在記憶體的任何地方，想在中間插入或刪除一個節點，只要改幾個指標，不必搬動其他元素。</p>
+<p>只記下一個的叫<strong>單向鏈結串列（singly linked list）</strong>；每個節點同時記著下一個 <code>next</code> 和上一個 <code>prev</code> 的，叫<strong>雙向鏈結串列（doubly linked list）</strong>。雙向的好處是：手上拿著某個節點時，可以直接把它從串列裡拿掉，因為它知道自己前後是誰。</p>
+<p>寫鏈結串列最容易出錯的地方，是頭尾的特殊情況：插在最前面要更新「頭」、刪掉最後一個要更新「尾」、串列空了又是另一種情況。有一個很漂亮的技巧可以把這些特殊情況全部消掉：放一個不存資料的假節點，叫做<strong>哨兵（sentinel）</strong>，讓它同時扮演「頭的前一個」和「尾的下一個」。串列變成一個圈：哨兵的 <code>next</code> 是第一個節點，哨兵的 <code>prev</code> 是最後一個節點；串列是空的時候，哨兵的 <code>next</code> 和 <code>prev</code> 都指向自己。</p>
+<aside class="callout key"><p class="callout-title">重點：哨兵讓每個節點都有鄰居</p>
+<p>有了哨兵，每一個真正的節點前後一定都有節點（可能就是哨兵），所以「插在 <var>p</var> 的後面」和「把 <var>x</var> 拿掉」都只需要一種寫法，不必檢查 <code>None</code>，也不必特別處理頭、尾或空串列。哨兵多花了一個節點的空間，換來的是更短、更不容易寫錯的程式碼。</p>
+</aside>
+<p>下面的圖解把串列畫成一排，上方的弧線是 <code>next</code>，下方的弧線是 <code>prev</code>，最左邊的 S 是哨兵。試著從前面插入、從後面插入、搜尋、刪除，觀察每一步改了哪一個指標。</p>
+
+<figure class="viz" data-viz="ch10-linked-list">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="有哨兵的雙向鏈結串列的 Python 程式碼">
+<li>def insert_after(self, p, key):</li>
+<li>    x = Node(key)</li>
+<li>    x.next = p.next                 # 先讓新節點認識鄰居</li>
+<li>    x.prev = p</li>
+<li>    p.next.prev = x                 # 再讓鄰居改指向它</li>
+<li>    p.next = x</li>
+<li>    return x</li>
+<li>def search(self, key):</li>
+<li>    x = self.nil.next</li>
+<li>    while x is not self.nil and x.key != key:</li>
+<li>        x = x.next</li>
+<li>    return x                        # 找不到就是哨兵</li>
+<li>def delete(self, x):</li>
+<li>    x.prev.next = x.next</li>
+<li>    x.next.prev = x.prev</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>插入的四個指標，順序是有講究的。前兩步只改新節點自己的指標，原本的串列完全沒被碰到；後兩步才讓鄰居改指向新節點。如果反過來，先做 <code>p.next = x</code>，那 <code>p</code> 原本的下一個就找不到了，因為唯一記著它的指標已經被蓋掉。「先接好新的，再拆掉舊的」是改指標時的好習慣。</p>
+<p>刪除是插入的反向：讓 <var>x</var> 的前一個直接指向 <var>x</var> 的下一個，再讓 <var>x</var> 的下一個指回 <var>x</var> 的前一個，<var>x</var> 就被「繞過」了。在網站的圖解裡，「刪除」會先用 <code>search</code> 找到節點，再把它交給 <code>delete</code>。</p>
+<p>那麼代價在哪裡？鏈結串列沒有索引，想找某個鍵，或是想拿「第 <var>i</var> 個」元素，都只能從頭沿著 <code>next</code> 一個一個走，最壞要 O(<var>n</var>)。所以鏈結串列適合「手上已經拿著節點、要在它附近動手腳」的情況，例如下一章雜湊表裡每個槽的串列，或是 LRU 快取裡依照使用時間排隊的節點。</p>
+<p>實務上要在陣列和鏈結串列之間做選擇時，除了時間複雜度，還有兩件事值得考慮。第一是空間：每個節點除了鍵，還要多存兩個指標，在 64 位元的電腦上就是多 16 個位元組，如果鍵本身只是一個小整數，指標反而比資料還大。第二是快取：陣列的元素在記憶體裡排排站，CPU 一次搬一小段進快取，接下來好幾個元素都不用再去記憶體拿；鏈結串列的節點散落各處，每走一步都可能要跑一趟記憶體。所以「在中間插入」這件事，即使陣列要搬 O(<var>n</var>) 個元素，在資料量不大的時候，實際跑起來常常還是比先走到鏈結串列中間再插入更快。鏈結串列真正發光的場合，是你本來就拿著節點的時候：不需要走路，直接動手。</p>
+
+<h2>用陣列模擬指標</h2>
+<p>如果你用的語言沒有指標，或者你想把所有節點緊緊地放在一起，也可以用陣列來模擬。做法是把「節點」換成「陣列的索引」：準備 <code>key</code>、<code>nxt</code> 兩個陣列，第 <var>i</var> 個節點的鍵放在 <code>key[i]</code>，它的下一個節點的索引放在 <code>nxt[i]</code>，用 −1 代表「沒有下一個」。</p>
+<p>還沒被使用的格子要怎麼管理？把它們也串成一條串列，叫做<strong>空位串列（free list）</strong>。要一個新節點，就從空位串列的最前面拿一格；用完歸還，就把它放回空位串列的最前面。仔細看，空位串列其實就是一個堆疊，所以這兩個操作都是 O(1)：</p>
+<pre data-title="free_list.py"><code class="language-python">key = [None] * 6
+nxt = [1, 2, 3, 4, 5, -1]     # 一開始，所有格子都串在空位串列上
+free = 0                       # 空位串列的第一格
+
+def allocate():
+    global free
+    if free == -1:
+        raise MemoryError("沒有空位了")
+    i = free
+    free = nxt[i]              # 從空位串列的最前面拿一格
+    return i
+
+def release(i):
+    global free
+    nxt[i] = free              # 放回空位串列的最前面
+    free = i
+
+head = -1                      # 一條真正的串列：3 → 7
+for k in (7, 3):
+    i = allocate()
+    key[i], nxt[i] = k, head   # 插在最前面
+    head = i
+print(key[head], key[nxt[head]])   # 3 7</code></pre>
+<p>這種寫法在競賽程式和嵌入式系統裡很常見：所有節點都在一個陣列裡，不需要一次一次向系統要記憶體，快取也比較友善。</p>
+
+<h2>有根樹的表示法</h2>
+<p>鏈結串列裡，每個節點只有一個「下一個」。如果允許一個節點有好幾個「下一個」，就得到了樹。一棵<strong>有根樹（rooted tree）</strong>有一個特別的節點當作根，其他每個節點都有唯一的父節點。</p>
+<p>如果每個節點最多兩個孩子，也就是<strong>二元樹（binary tree）</strong>，表示法很直接：每個節點記著 <code>parent</code>、<code>left</code>、<code>right</code> 三個指標。可是如果孩子的數量沒有上限呢？例如公司的組織圖、檔案系統的資料夾，一個節點可能有一個孩子，也可能有一百個。替每個節點準備一個固定大小的孩子陣列，開小了不夠放，開大了又浪費。</p>
+<p>先看二元樹的情況。在 Python 裡，一個節點可以寫成一個小小的類別，三個指標一開始都是 <code>None</code>：</p>
+<pre data-title="binary_node.py"><code class="language-python">class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.parent = None     # 父節點；樹根的父節點是 None
+        self.left = None       # 左孩子
+        self.right = None      # 右孩子
+
+root = TreeNode(5)
+root.left = TreeNode(3)
+root.left.parent = root
+print(root.left.parent.key)    # 5：從孩子也能走回父親</code></pre>
+<p><code>parent</code> 不是必要的，只靠 <code>left</code> 和 <code>right</code> 就能從根走到任何一個節點。多存它的好處，是手上拿著某個節點時，可以直接往上走，不必從根重新找一次。之後的<a href="{{link:ch12}}">二元搜尋樹</a>找「下一個比較大的鍵」時，就會用到這個往上走的能力。</p>
+<p>有一個很聰明的解法，叫做<strong>左孩子右兄弟表示法（left-child, right-sibling representation）</strong>。每個節點仍然只有兩個指標，但意思換了：<code>left</code> 指向它的<strong>第一個孩子</strong>，<code>right</code> 指向它的<strong>下一個兄弟</strong>。想列出某個節點的所有孩子，就先走一次 <code>left</code>，再沿著 <code>right</code> 一路走下去，像在走一條鏈結串列。不管孩子有幾個，每個節點都只用兩個指標，<var>n</var> 個節點總共 O(<var>n</var>) 的空間。</p>
+
+<figure class="viz" data-viz="ch10-lcrs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="把有根樹轉成左孩子右兄弟表示法的 Python 程式碼">
+<li>def to_lcrs(children, root):</li>
+<li>    left, right = {}, {}</li>
+<li>    stack = [root]</li>
+<li>    right[root] = None              # 樹根沒有兄弟</li>
+<li>    while stack:</li>
+<li>        u = stack.pop()</li>
+<li>        kids = children.get(u, [])</li>
+<li>        left[u] = kids[0] if kids else None</li>
+<li>        for i, c in enumerate(kids):</li>
+<li>            right[c] = kids[i + 1] if i + 1 &lt; len(kids) else None</li>
+<li>            stack.append(c)</li>
+<li>    return left, right</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>上半部是原本的樹，下半部是轉換之後的二元樹。轉換的時候，我們用一個堆疊記住「還沒處理孩子的節點」，每次拿出一個節點，替它設定 <code>left</code>，再把它的孩子一個一個用 <code>right</code> 串起來、放進堆疊。你會看到原本那些「父親連到第二個、第三個孩子」的邊漸漸變淡，因為它們已經被兄弟之間的 <code>right</code> 取代了。換一棵隨機的樹多看幾次，注意每個節點在下半部的左下方，永遠是它的第一個孩子。</p>
+<p>樹還有其他表示法，各有適合的場合。<a href="{{link:ch06}}">堆積</a>用一個陣列就存下整棵完全二元樹，父子關係靠索引算出來；之後的<a href="{{link:ch19}}">互斥集合</a>只記每個節點的父親，因為它只需要「往上找根」。選擇哪一種，又回到了這一章一開始的問題：你最常做的是哪些操作？</p>
+
+<h2>複雜度整理</h2>
+<p>把這一章的資料結構放在一起比較（<var>n</var> 是目前的元素個數）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>陣列（用索引）</th><th>堆疊</th><th>佇列（環狀陣列）</th><th>雙向鏈結串列（有哨兵）</th></tr></thead>
+  <tbody>
+    <tr><td>存取第 <var>i</var> 個</td><td>O(1)</td><td>只能看最上面，O(1)</td><td>只能看最前面，O(1)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>搜尋某個鍵</td><td>O(<var>n</var>)</td><td>不支援</td><td>不支援</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>插入</td><td>尾端 O(1)，中間 O(<var>n</var>)</td><td><code>push</code> O(1)</td><td><code>enqueue</code> O(1)</td><td>在已知節點後面 O(1)</td></tr>
+    <tr><td>刪除</td><td>尾端 O(1)，中間 O(<var>n</var>)</td><td><code>pop</code> O(1)</td><td><code>dequeue</code> O(1)</td><td>已知節點 O(1)</td></tr>
+    <tr><td>額外空間</td><td>無</td><td>一個整數</td><td>三個整數</td><td>每個節點兩個指標，加一個哨兵</td></tr>
+  </tbody>
+</table></div>
+<p>表裡的「不支援」不是缺點，而是設計：堆疊和佇列刻意只開放兩個操作，換來的是每個操作都是 O(1)，而且不可能被誤用。左孩子右兄弟表示法則讓任意形狀的樹都只用 O(<var>n</var>) 的空間，找某個節點的第 <var>k</var> 個孩子要沿著兄弟走 O(<var>k</var>) 步。</p>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>一個容量 4 的陣列堆疊，一開始是空的。依序做 push 3、push 8、pop、push 5、push 1、pop、pop、push 9。三次 pop 各拿出什麼？最後 <code>data</code> 和 <code>top</code> 是多少？</summary>
+  <p>push 3 放進第 0 格，push 8 放進第 1 格，此時 <code>top</code> = 1。第一次 pop 拿出 8，<code>top</code> 變 0。push 5 寫進第 1 格（蓋掉殘留的 8），push 1 寫進第 2 格，<code>top</code> = 2。第二次 pop 拿出 1，第三次 pop 拿出 5，<code>top</code> 回到 0。最後 push 9 寫進第 1 格。</p>
+  <p>三次 pop 依序拿出 8、1、5。最後 <code>data</code> = [3, 9, 1, None]，<code>top</code> = 1，堆疊由下到上是 3、9。第 2 格的 1 只是殘留的舊值，不屬於堆疊，因為它在 <code>top</code> 的上面。</p>
+</details>
+<details class="exercise">
+  <summary>一個容量 5 的環狀佇列（照本頁的程式碼，dequeue 不會清掉舊值），一開始是空的。依序 enqueue 1、2、3、4，dequeue 三次，再 enqueue 5、6、7。最後 <code>head</code>、<code>tail</code>、<code>size</code> 和 <code>data</code> 各是什麼？佇列從前到後是哪些數字？</summary>
+  <p>放進 1～4 之後，它們在第 0～3 格，<code>tail</code> = 4，<code>size</code> = 4。三次 dequeue 依序拿出 1、2、3，<code>head</code> 走到 3，<code>size</code> = 1。enqueue 5 放進第 4 格，<code>tail</code> = (4 + 1) % 5 = 0，繞回開頭；enqueue 6 放進第 0 格，enqueue 7 放進第 1 格，<code>tail</code> = 2，<code>size</code> = 4。</p>
+  <p>最後 <code>head</code> = 3、<code>tail</code> = 2、<code>size</code> = 4，<code>data</code> = [6, 7, 3, 4, 5]，其中第 2 格的 3 是已經離開的殘留值。從 <code>head</code> 開始繞一圈數 4 個：第 3、4、0、1 格，佇列從前到後是 4、5、6、7。</p>
+</details>
+<details class="exercise">
+  <summary>一個 3 × 4 的矩陣存在從位址 1000 開始的記憶體裡，每個元素佔 8 個位元組。元素 <var>M</var>[2][1]（從 0 開始數）在哪個位址？如果改用行優先呢？</summary>
+  <p>列優先：位置是 <var>r</var> × <var>cols</var> + <var>c</var> = 2 × 4 + 1 = 9，位址是 1000 + 9 × 8 = 1072。前面有完整的第 0 列和第 1 列（共 8 個），再加上第 2 列裡排在它前面的 1 個，剛好 9 個，和公式一致。</p>
+  <p>行優先：位置是 <var>c</var> × <var>rows</var> + <var>r</var> = 1 × 3 + 2 = 5，位址是 1000 + 5 × 8 = 1040。前面有完整的第 0 行（3 個），再加上第 1 行裡排在它前面的 2 個。</p>
+</details>
+<details class="exercise">
+  <summary>寫一個 <code>reverse(self)</code>，把有哨兵的雙向鏈結串列整個反過來，要求 O(<var>n</var>) 時間、O(1) 額外空間，而且不能建立新的節點。</summary>
+  <p>關鍵觀察：反轉之後，每個節點原本的 <code>next</code> 變成 <code>prev</code>、原本的 <code>prev</code> 變成 <code>next</code>，連哨兵也一樣（原本的第一個節點變成最後一個，所以哨兵的 <code>prev</code> 要指向它）。所以只要把每個節點，包含哨兵，的兩個指標對調就好：</p>
+  <pre data-title="reverse_list.py"><code class="language-python">def reverse(self):
+    x = self.nil
+    while True:
+        x.next, x.prev = x.prev, x.next   # 對調兩個指標
+        x = x.prev                         # 對調後，原本的下一個在 prev
+        if x is self.nil:
+            break</code></pre>
+  <p>每個節點只被拜訪一次，只用了一個變數 <code>x</code>，所以是 O(<var>n</var>) 時間、O(1) 空間。注意對調之後要沿著 <code>prev</code> 前進，因為原本的 <code>next</code> 已經被換到 <code>prev</code> 去了。空串列時，哨兵的兩個指標都指向自己，對調後還是自己，迴圈跑一次就結束，結果也正確。</p>
+</details>
+<details class="exercise">
+  <summary>在左孩子右兄弟表示法裡，只有 <code>left</code> 和 <code>right</code> 兩個字典。怎麼算出節點 <var>u</var> 有幾個孩子？怎麼算出整棵樹有幾片葉子？</summary>
+  <p><var>u</var> 的孩子們，就是從 <code>left[u]</code> 出發、沿著 <code>right</code> 一直走會經過的節點，所以數這條「兄弟鏈」的長度就好，時間和孩子的個數成正比：</p>
+  <pre data-title="lcrs_count.py"><code class="language-python">def count_children(u, left, right):
+    count, c = 0, left[u]
+    while c is not None:
+        count += 1
+        c = right[c]
+    return count
+
+def count_leaves(left):
+    return sum(1 for u in left if left[u] is None)</code></pre>
+  <p>葉子就是沒有孩子的節點，也就是 <code>left[u]</code> 是 <code>None</code> 的節點，所以數一數有幾個 <code>left</code> 是空的就好，O(<var>n</var>)。注意 <code>right</code> 是不是空的和葉子無關：<code>right[u]</code> 是空的只代表 <var>u</var> 是父親的最後一個孩子。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這一章的資料結構，查詢某個鍵都得一個一個看。下一章的<a href="{{link:ch11}}">雜湊表</a>會把陣列「用索引 O(1) 存取」的本事，和鏈結串列「隨時插入刪除」的彈性結合起來，讓搜尋、插入、刪除平均都只要 O(1)。再下一章的<a href="{{link:ch12}}">二元搜尋樹</a>，則把這一章的二元樹表示法變成一種會自己保持順序的結構。之後你會一次又一次看到堆疊、佇列和鏈結串列出現在更大的演算法裡，它們就像積木，熟悉了之後，什麼都能拼得出來。</p>

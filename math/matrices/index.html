@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>矩陣入門視覺化教學：矩陣乘法、轉置、反矩陣、行列式、秩與正定矩陣｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解溫柔地認識矩陣：向量與矩陣的寫法、矩陣乘法與轉置、單位矩陣與反矩陣、行列式為什麼是有方向的面積、線性獨立與秩怎麼用列運算算出來，以及正定矩陣的意義。">
+<link rel="canonical" href="https://algorithm.sectools.tw/math/matrices/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="附錄 D：矩陣（Matrices）">
+<meta property="og:description" content="用互動圖解溫柔地認識矩陣：向量與矩陣的寫法、矩陣乘法與轉置、單位矩陣與反矩陣、行列式為什麼是有方向的面積、線性獨立與秩怎麼用列運算算出來，以及正定矩陣的意義。">
+<meta property="og:url" content="https://algorithm.sectools.tw/math/matrices/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/matrix.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "附錄 D：矩陣（Matrices）",
+   "description": "用互動圖解溫柔地認識矩陣：向量與矩陣的寫法、矩陣乘法與轉置、單位矩陣與反矩陣、行列式為什麼是有方向的面積、線性獨立與秩怎麼用列運算算出來，以及正定矩陣的意義。",
+   "url": "https://algorithm.sectools.tw/math/matrices/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "矩陣",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT15M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "矩陣",
+     "item": "https://algorithm.sectools.tw/math/matrices/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="appD" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD" aria-current="page"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-A">附錄　數學基礎</a></li><li aria-current="page">矩陣</li></ol></nav>
+<p class="eyebrow">附錄 D · 附錄 數學基礎</p>
+<h1>附錄 D：矩陣（Matrices）</h1>
+<p class="en">Matrices</p>
+<ul class="chips"><li>約 15 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">矩陣常常讓人想起一大堆排得密密麻麻的數字，好像很嚇人。其實它只有兩種面貌：一張整齊的表格，以及一台會把向量「變形」的機器。這個附錄把讀演算法時會用到的矩陣知識整理在一起：怎麼相乘、怎麼轉置、什麼時候可以「反悔」、行列式到底在量什麼，以及秩和正定這兩個常常出現的名詞。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>一家手搖飲店賣三種飲料，每一杯要用到的材料份數如下：紅茶拿鐵要 1 份茶、2 份牛奶、1 份糖；檸檬綠茶要 2 份茶、0 份牛奶、3 份糖；鮮奶茶要 1 份茶、3 份牛奶、0 份糖。把它排成表格，每一列是一種飲料，每一行是一種材料：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">recipe.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python">recipe = [[<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>],    <span class="tok-c"># 紅茶拿鐵：茶、牛奶、糖</span>
+          [<span class="tok-n">2</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>],    <span class="tok-c"># 檸檬綠茶</span>
+          [<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">0</span>]]    <span class="tok-c"># 鮮奶茶</span></code></pre></figure>
+<p>這就是一個 3 × 3 的<strong>矩陣（matrix）</strong>。它的第一種面貌是「表格」：把有關係的數字，整整齊齊地放在一起。</p>
+<p>現在老闆告訴你材料的成本：茶一份 5 元、牛奶一份 10 元、糖一份 1 元，排成一個向量 (5, 10, 1)。紅茶拿鐵的成本是 1 × 5 + 2 × 10 + 1 × 1 = 26 元，檸檬綠茶是 2 × 5 + 0 × 10 + 3 × 1 = 13 元，鮮奶茶是 1 × 5 + 3 × 10 + 0 × 1 = 35 元。你剛剛做的事，就是「矩陣乘以向量」：每一列和成本向量對應相乘再加起來，得到一個新的向量 (26, 13, 35)。</p>
+<p>這就是矩陣的第二種面貌：一台機器。你丟進去一個向量（材料的單價），它吐出另一個向量（每杯飲料的成本）。第 28 章解方程組時問的問題，正好是反過來：已知機器吐出來的結果，能不能推回丟進去的是什麼？</p>
+
+<h2 id="s2">矩陣與向量</h2>
+<p>一個 <var>m</var> × <var>n</var> 的矩陣有 <var>m</var> 列、<var>n</var> 行。這個網站跟台灣的習慣一樣，<strong>橫的叫列（row）、直的叫行（column）</strong>，而且和 Python 一致，<strong>從 0 開始編號</strong>。列 <var>i</var>、行 <var>j</var> 的那個數字寫成 <var>A</var>[<var>i</var>][<var>j</var>]，在 Python 裡就是 <code>A[i][j]</code>，用「串列的串列」來存。</p>
+<p><strong>向量（vector）</strong>就是一串數字。在矩陣的世界裡，我們習慣把向量想成直立的一行，也就是 <var>n</var> × 1 的矩陣，叫做行向量（column vector）；橫躺的 1 × <var>n</var> 叫做列向量（row vector）。</p>
+<p>有幾種長相特別的矩陣，名字會一直出現：</p>
+<ul>
+  <li><strong>零矩陣</strong>：每個數字都是 0。</li>
+  <li><strong>單位矩陣（identity matrix）</strong> <var>I</var>：對角線（左上到右下）全是 1，其他都是 0。它乘上任何向量，向量都不會改變，就像數字裡的 1。</li>
+  <li><strong>對角矩陣（diagonal matrix）</strong>：只有對角線上可能不是 0。它的效果是把每個座標各自放大或縮小。</li>
+  <li><strong>上三角矩陣</strong>、<strong>下三角矩陣</strong>：對角線左下方（或右上方）全是 0。第 28 章會看到它們為什麼特別好用。</li>
+  <li><strong>置換矩陣（permutation matrix）</strong>：每一列、每一行都剛好有一個 1。乘上它，等於把向量的位置重新排列。</li>
+  <li><strong>對稱矩陣（symmetric matrix）</strong>：沿著對角線摺過去，兩邊一模一樣，也就是 <var>A</var>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>]。例如城市之間的距離表。</li>
+</ul>
+
+<h2 id="s3">加法與乘法</h2>
+<p>兩個一樣大小的矩陣相加，就是對應位置相加；一個數字（純量，scalar）乘上矩陣，就是每個位置都乘上它。這兩個運算都很直覺，和一般的數字差不多。</p>
+<h3>矩陣乘法：列乘行</h3>
+<p>矩陣乘法就是剛才算成本的方法，再推廣一點。<var>A</var> 是 <var>m</var> × <var>k</var>、<var>B</var> 是 <var>k</var> × <var>n</var> 時，乘積 <var>C</var> = <var>A</var><var>B</var> 是 <var>m</var> × <var>n</var>，而且</p>
+<div class="formula"><var>C</var>[<var>i</var>][<var>j</var>] = ∑<sub><var>t</var></sub> <var>A</var>[<var>i</var>][<var>t</var>] · <var>B</var>[<var>t</var>][<var>j</var>]　（<var>A</var> 的第 <var>i</var> 列，和 <var>B</var> 的第 <var>j</var> 行對應相乘再加起來）</div>
+<p>注意中間的 <var>k</var> 要對得上：<var>A</var> 每一列的長度，必須等於 <var>B</var> 每一行的長度，否則沒辦法「對應相乘」。把成本向量想成 3 × 1 的矩陣，剛才的計算就是 (3 × 3) 乘 (3 × 1) 得到 (3 × 1)。</p>
+<p>兩個特別的例子：1 × <var>n</var> 的列向量乘上 <var>n</var> × 1 的行向量，得到一個數字，叫做<strong>內積（inner product）</strong>；反過來，<var>n</var> × 1 乘上 1 × <var>n</var>，得到一個 <var>n</var> × <var>n</var> 的矩陣，叫做<strong>外積（outer product）</strong>。</p>
+<h3>順序很重要</h3>
+<p>矩陣乘法滿足結合律 (<var>A</var><var>B</var>)<var>C</var> = <var>A</var>(<var>B</var><var>C</var>) 和分配律 <var>A</var>(<var>B</var> + <var>C</var>) = <var>A</var><var>B</var> + <var>A</var><var>C</var>，但是<strong>沒有交換律</strong>。例如 <var>A</var> = [[1, 2], [0, 1]]、<var>B</var> = [[0, 1], [1, 0]]：</p>
+<div class="formula"><var>A</var><var>B</var> = [[2, 1], [1, 0]]　　<var>B</var><var>A</var> = [[0, 1], [1, 2]]</div>
+<p>用機器的眼光來看就不奇怪了：<var>B</var> 是「交換兩個座標」，<var>A</var> 是「把第二個座標的 2 倍加到第一個座標」。先做哪一個、後做哪一個，結果當然可能不同，就像「先穿襪子再穿鞋」和「先穿鞋再穿襪子」是兩回事。</p>
+<p>直接照定義計算 <var>n</var> × <var>n</var> 的乘積，要算 <var>n</var><sup>2</sup> 個位置、每個位置 <var>n</var> 次乘法，所以是 Θ(<var>n</var><sup>3</sup>)。<a href="../../basics/divide-and-conquer/">分治法</a>那一章的 Strassen 演算法，用巧妙的方式把它降到大約 Θ(<var>n</var><sup>2.81</sup>)。</p>
+
+<h2 id="s4">轉置與對稱</h2>
+<p><strong>轉置（transpose）</strong> <var>A</var><sup>T</sup> 是把列和行對調：<var>A</var><sup>T</sup>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>]。一個 <var>m</var> × <var>n</var> 的矩陣，轉置之後變成 <var>n</var> × <var>m</var>；行向量轉置之後變成列向量。用轉置可以很簡潔地寫出內積：<var>x</var><sup>T</sup><var>y</var> = ∑ <var>x</var>[<var>i</var>] · <var>y</var>[<var>i</var>]。對稱矩陣就是 <var>A</var><sup>T</sup> = <var>A</var> 的矩陣。</p>
+<p>轉置和乘法放在一起時，有一個很重要的規則：</p>
+<div class="formula">(<var>A</var><var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup><var>A</var><sup>T</sup></div>
+<p>順序倒過來了。延續穿襪子的比喻：穿的時候先襪子後鞋子，脫的時候要先脫鞋子再脫襪子。這個規則也告訴我們，不管 <var>A</var> 長什麼樣子，<var>A</var><sup>T</sup><var>A</var> 一定是對稱的，因為 (<var>A</var><sup>T</sup><var>A</var>)<sup>T</sup> = <var>A</var><sup>T</sup>(<var>A</var><sup>T</sup>)<sup>T</sup> = <var>A</var><sup>T</sup><var>A</var>。第 28 章的最小平方法，用的就是這種矩陣。</p>
+
+<h2 id="s5">把矩陣看成變形</h2>
+<p>一個 2 × 2 矩陣 <var>A</var> = [[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]] 乘上平面上的點 (<var>x</var>, <var>y</var>)，會得到新的點 (<var>a</var><var>x</var> + <var>b</var><var>y</var>, <var>c</var><var>x</var> + <var>d</var><var>y</var>)。所以矩陣可以看成一種「把整個平面變形」的方法。</p>
+<p>要知道這個變形長什麼樣子，有一個很省力的看法：只要看兩個點就好。x 方向的單位向量 <var>e</var><sub>0</sub> = (1, 0) 會被送到 (<var>a</var>, <var>c</var>)，也就是 <var>A</var> 的<strong>行 0</strong>；y 方向的單位向量 <var>e</var><sub>1</sub> = (0, 1) 會被送到 (<var>b</var>, <var>d</var>)，也就是 <var>A</var> 的<strong>行 1</strong>。其他每一個點都是這兩個向量的組合，所以會跟著一起移動。原本的單位正方形，就變成這兩個向量撐開的平行四邊形；原本整齊的方格，就變成一格一格斜斜的平行四邊形。</p>
+<p>下面的圖解可以讓你親手試試。橘色和紫色的箭頭，是 <var>e</var><sub>0</sub> 和 <var>e</var><sub>1</sub> 變過去的位置（圖上寫成 <var>A</var>e₀、<var>A</var>e₁），拖動箭頭的尖端就能改變矩陣。虛線是原本的單位正方形，上了顏色的平行四邊形是它變形之後的樣子，淡淡的斜線是整個方格變形後的樣子。黑色的 F 字可以幫你看出方向有沒有翻轉。</p>
+
+<figure class="viz" data-viz="appD-transform">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖動箭頭的尖端，或是直接輸入 a、b、c、d，看看單位正方形會變成什麼樣子。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能使用，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>建議依序按按看下面的按鈕：「放大 2 倍」讓面積變成 4 倍；「旋轉 30°」只轉動、不改變面積；「水平剪切」像把一疊撲克牌推斜，形狀變了，面積卻沒變；「左右鏡射」和「交換 x 與 y」會讓 F 字變成鏡子裡的樣子；「壓扁成一條線」則讓整個平面塌成一條直線。這些觀察，正好是接下來反矩陣和行列式要說的事。</p>
+
+<h2 id="s6">反矩陣</h2>
+<p>如果一台機器做的變形可以「復原」，復原用的那台機器就叫做<strong>反矩陣（inverse）</strong>。精確地說，<var>n</var> × <var>n</var> 矩陣 <var>A</var> 的反矩陣 <var>A</var><sup>−1</sup> 滿足</p>
+<div class="formula"><var>A</var><var>A</var><sup>−1</sup> = <var>A</var><sup>−1</sup><var>A</var> = <var>I</var></div>
+<p>有反矩陣的矩陣叫做<strong>可逆（invertible）</strong>或<strong>非奇異（nonsingular）</strong>；沒有的叫做<strong>奇異（singular）</strong>。圖解裡「壓扁成一條線」的那個矩陣就是奇異的：很多不同的點被壓到同一個位置，你沒辦法從結果知道原本是哪一個點，自然也就無法復原。</p>
+<p>反矩陣如果存在，只會有一個。假設 <var>B</var> 和 <var>C</var> 都是 <var>A</var> 的反矩陣，那麼 <var>B</var> = <var>B</var><var>I</var> = <var>B</var>(<var>A</var><var>C</var>) = (<var>B</var><var>A</var>)<var>C</var> = <var>I</var><var>C</var> = <var>C</var>，兩個其實是同一個。</p>
+<p>2 × 2 的矩陣有一個很方便的公式：</p>
+<div class="formula">[[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]]<sup>−1</sup> = (1 / (<var>a</var><var>d</var> − <var>b</var><var>c</var>)) × [[<var>d</var>, −<var>b</var>], [−<var>c</var>, <var>a</var>]]</div>
+<p>只有在 <var>a</var><var>d</var> − <var>b</var><var>c</var> ≠ 0 時才能用。這個 <var>a</var><var>d</var> − <var>b</var><var>c</var> 就是下一節的主角。另外兩個常用的規則是 (<var>A</var><var>B</var>)<sup>−1</sup> = <var>B</var><sup>−1</sup><var>A</var><sup>−1</sup>（順序又倒過來了，脫鞋子的道理一樣）和 (<var>A</var><sup>T</sup>)<sup>−1</sup> = (<var>A</var><sup>−1</sup>)<sup>T</sup>。比 2 × 2 大的矩陣，實務上用<a href="../../topics/matrix-operations/">第 28 章</a>的 LUP 分解來求反矩陣，時間是 Θ(<var>n</var><sup>3</sup>)。</p>
+
+<h2 id="s7">行列式</h2>
+<h3>2 × 2：有方向的面積</h3>
+<p>在圖解裡，你可能已經注意到：單位正方形的面積是 1，變形之後平行四邊形的面積，剛好是 |<var>a</var><var>d</var> − <var>b</var><var>c</var>|。這個數字 <var>a</var><var>d</var> − <var>b</var><var>c</var> 叫做 <var>A</var> 的<strong>行列式（determinant）</strong>，寫成 det(<var>A</var>)。</p>
+<p>行列式還帶著正負號：如果變形之後方向沒有翻轉（F 字還是正的），行列式是正的；如果翻成了鏡像，行列式是負的。所以行列式可以說是「有方向的面積放大倍率」。而行列式等於 0，就代表平行四邊形被壓扁了，面積變成 0，這時候矩陣一定不可逆。</p>
+<h3>一般的定義：沿著一列展開</h3>
+<p>對更大的方陣，行列式可以用遞迴的方式定義。沿著列 0 展開：</p>
+<div class="formula">det(<var>A</var>) = ∑<sub><var>j</var></sub> (−1)<sup><var>j</var></sup> · <var>A</var>[0][<var>j</var>] · det(<var>A</var> 拿掉列 0 和行 <var>j</var> 之後剩下的矩陣)</div>
+<p>拿掉一列一行之後剩下的那個小矩陣，叫做<strong>子矩陣（minor）</strong>。舉例來說，<var>A</var> = [[2, 4, −2], [1, 2, 3], [3, 7, 1]]：</p>
+<div class="formula">det(<var>A</var>) = 2 × (2 × 1 − 3 × 7) − 4 × (1 × 1 − 3 × 3) + (−2) × (1 × 7 − 2 × 3) = −38 + 32 − 2 = −8</div>
+<p>寫成 Python 是這樣，非常貼近定義：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">det_cofactor.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">det_cofactor</span>(A):
+    <span class="tok-s">&quot;&quot;&quot;照定義沿著列 0 展開：很好懂，但是很慢。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(A)
+    <span class="tok-k">if</span> n == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> A[<span class="tok-n">0</span>][<span class="tok-n">0</span>]
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        minor = [row[:j] + row[j + <span class="tok-n">1</span>:] <span class="tok-k">for</span> row <span class="tok-k">in</span> A[<span class="tok-n">1</span>:]]   <span class="tok-c"># 拿掉列 0 和行 j</span>
+        sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> j % <span class="tok-n">2</span> <span class="tok-k">else</span> <span class="tok-n">1</span>
+        total += sign * A[<span class="tok-n">0</span>][j] * det_cofactor(minor)
+    <span class="tok-k">return</span> total
+
+
+<span class="tok-b">print</span>(det_cofactor([[<span class="tok-n">2</span>, <span class="tok-n">4</span>, -<span class="tok-n">2</span>], [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>], [<span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">1</span>]]))   <span class="tok-c"># -8</span></code></pre></figure>
+<p>不過這個方法很慢：<var>n</var> × <var>n</var> 的行列式要呼叫 <var>n</var> 個 (<var>n</var> − 1) × (<var>n</var> − 1) 的行列式，總共是 <var>n</var>! 等級的工作量。<var>n</var> = 20 時，20! 大約是 2.4 × 10<sup>18</sup>，一般電腦要算好幾十年。</p>
+<h3>好用的性質</h3>
+<p>幸好行列式有一組很規律的性質，讓我們可以用消去法快速計算：</p>
+<ul>
+  <li><strong>交換兩列，行列式變號。</strong>（就像鏡射會翻轉方向。）</li>
+  <li><strong>把某一列的倍數加到另一列，行列式不變。</strong>（就像剪切變形不改變面積。）</li>
+  <li><strong>某一列乘上 <var>c</var>，行列式也乘上 <var>c</var>。</strong></li>
+  <li><strong>三角形矩陣的行列式，是對角線上數字的乘積。</strong></li>
+  <li>det(<var>A</var><var>B</var>) = det(<var>A</var>) · det(<var>B</var>)：先變形再變形，面積倍率相乘。也因此 det(<var>A</var><sup>−1</sup>) = 1 / det(<var>A</var>)。</li>
+  <li>det(<var>A</var><sup>T</sup>) = det(<var>A</var>)，所以上面每一條「列」的性質，換成「行」也成立。</li>
+  <li><strong>det(<var>A</var>) ≠ 0，若且唯若 <var>A</var> 可逆。</strong></li>
+</ul>
+<p>前兩條加上第四條，就是消去法計算行列式的秘訣：用「交換」和「加上倍數」把矩陣化成上三角，記住交換了幾次，最後把對角線乘起來、再依照交換次數決定正負號。這只要 Θ(<var>n</var><sup>3</sup>)，<var>n</var> = 20 時不到三千次乘法。下一節的圖解，在數秩的同時也會順便算出行列式。</p>
+
+<h2 id="s8">線性獨立與秩</h2>
+<p>把幾個向量各自乘上一個數字再加起來，結果叫做它們的<strong>線性組合（linear combination）</strong>。如果某個向量可以由其他向量組合出來，它就沒有帶來「新的方向」；反過來，如果一組向量裡，沒有任何一個能由其他的組合出來，我們就說它們<strong>線性獨立（linearly independent）</strong>。等價的說法是：唯一能讓 <var>c</var><sub>0</sub><var>v</var><sub>0</sub> + <var>c</var><sub>1</sub><var>v</var><sub>1</sub> + … = 0 的係數，是全部都等於 0。</p>
+<p>一個矩陣的<strong>秩（rank）</strong>，是它的行裡面最多能挑出幾個線性獨立的行。一個有點神奇、但非常重要的事實是：用「列」來數，答案也完全一樣。所以秩可以理解為「這張表裡真正獨立的資訊有幾份」。<var>m</var> × <var>n</var> 矩陣的秩不會超過 min(<var>m</var>, <var>n</var>)；<var>n</var> × <var>n</var> 方陣的秩等於 <var>n</var> 時，叫做<strong>滿秩（full rank）</strong>。</p>
+<p>對方陣來說，下面這幾件事其實是同一件事，知道其中一個，就知道全部：</p>
+<ul>
+  <li><var>A</var> 可逆（非奇異）。</li>
+  <li><var>A</var> 滿秩：各行線性獨立，各列也線性獨立。</li>
+  <li>det(<var>A</var>) ≠ 0。</li>
+  <li>唯一能讓 <var>A</var><var>x</var> = 0 的向量是 <var>x</var> = 0。如果有不是零的 <var>x</var> 讓 <var>A</var><var>x</var> = 0，這個 <var>x</var> 叫做<strong>零向量解（null vector）</strong>，它的存在就代表 <var>A</var> 是奇異的。</li>
+</ul>
+<h3>用列運算數出秩</h3>
+<p>怎麼算秩呢？把矩陣化成像樓梯一樣的<strong>階梯形（row echelon form）</strong>，再數一數有幾個主元。過程只用兩種動作：交換兩列，以及把某一列的倍數加到另一列。這兩種動作都可以「反悔」，不會讓獨立的列變得不獨立，所以秩不會改變。</p>
+<p>做法是從左到右看每一行：在還沒用過的列裡，找第一個不是 0 的數字當<strong>主元（pivot）</strong>，把它換到上面，再把它下面的數字全部消成 0。找不到的話，代表這一行可以由前面的行組合出來，跳過它。最後有幾個主元，秩就是多少。圖解旁邊的 Python 程式碼，和筆記本裡的 <code>rank</code> 函式完全相同；它用 <code>Fraction</code> 做精確的分數運算，才不會因為浮點誤差，把應該是 0 的數字誤判成不是 0。</p>
+
+<figure class="viz" data-viz="appD-row-echelon">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="用列運算計算秩的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">rank</span>(A):</li><li>    A = [[Fraction(v) <span class="tok-k">for</span> v <span class="tok-k">in</span> row] <span class="tok-k">for</span> row <span class="tok-k">in</span> A]</li><li>    m, n = <span class="tok-b">len</span>(A), <span class="tok-b">len</span>(A[<span class="tok-n">0</span>])</li><li>    r = <span class="tok-n">0</span>                          <span class="tok-c"># 下一個主元要放在列 r</span></li><li>    <span class="tok-k">for</span> c <span class="tok-k">in</span> <span class="tok-b">range</span>(n):</li><li>        p = r</li><li>        <span class="tok-k">while</span> p &lt; m <span class="tok-k">and</span> A[p][c] == <span class="tok-n">0</span>:</li><li>            p += <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> p == m:</li><li>            <span class="tok-k">continue</span>               <span class="tok-c"># 行 c 沒有主元</span></li><li>        A[r], A[p] = A[p], A[r]    <span class="tok-c"># 交換兩列</span></li><li>        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(r + <span class="tok-n">1</span>, m):</li><li>            f = A[i][c] / A[r][c]</li><li>            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(c, n):</li><li>                A[i][j] -= f * A[r][j]</li><li>        r += <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> r</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>來看「秩是 2 的 3 × 3」這個例子：[[1, 2, 1], [2, 1, −1], [3, 3, 0]]。行 0 的主元是 1；列 1 減掉列 0 的 2 倍，得到 [0, −3, −3]；列 2 減掉列 0 的 3 倍，也得到 [0, −3, −3]。行 1 的主元是 −3；列 2 減掉列 1 的 1 倍，整列變成 0。行 2 已經沒有剩下的列可以當主元了，所以秩是 2。回頭看原本的矩陣，列 2 正好等於列 0 加列 1，它沒有帶來新的資訊，消去法把這件事「揭穿」了。這個矩陣的行列式是 0，也沒有反矩陣。</p>
+<p>另一個預設的「可逆的 3 × 3」是 [[2, 4, −2], [1, 2, 3], [3, 7, 1]]，也就是上一節用定義算過行列式的那一個。消去時交換了一次列，三個主元是 2、1、4，所以行列式是 (−1)<sup>1</sup> × 2 × 1 × 4 = −8，和展開定義的結果一樣，但做的事情少得多。</p>
+
+<h2 id="s9">正定矩陣</h2>
+<p>最後一個名詞，在最佳化、統計和機器學習裡特別常見。對稱矩陣 <var>A</var> 叫做<strong>正定（positive-definite）</strong>，意思是對每一個不是零的向量 <var>x</var>，</p>
+<div class="formula"><var>x</var><sup>T</sup><var>A</var><var>x</var> &gt; 0</div>
+<p>如果只保證 ≥ 0，就叫做<strong>半正定（positive-semidefinite）</strong>。把 <var>f</var>(<var>x</var>) = <var>x</var><sup>T</sup><var>A</var><var>x</var> 想成一個碗：正定的時候，碗底剛好在原點，往任何方向走都會往上爬；這也是為什麼在「找最小值」的問題裡，正定矩陣代表「最低點只有一個」，讓人特別安心。</p>
+<p>例如 [[2, −1], [−1, 2]]：<var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> − 2<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 2<var>x</var><sub>1</sub><sup>2</sup> = <var>x</var><sub>0</sub><sup>2</sup> + <var>x</var><sub>1</sub><sup>2</sup> + (<var>x</var><sub>0</sub> − <var>x</var><sub>1</sub>)<sup>2</sup>，三個平方相加，只有 <var>x</var> = 0 時才是 0，所以是正定的。而 [[1, 2], [2, 1]] 不是：取 <var>x</var> = (1, −1)，結果是 −2。</p>
+<p>幾個值得記住的事實：</p>
+<ul>
+  <li>正定矩陣一定可逆，對角線上的數字一定是正的。</li>
+  <li>對任何矩陣 <var>A</var>，<var>A</var><sup>T</sup><var>A</var> 一定是半正定的，因為 <var>x</var><sup>T</sup><var>A</var><sup>T</sup><var>A</var><var>x</var> 是向量 <var>A</var><var>x</var> 長度的平方；如果 <var>A</var> 的各行線性獨立，它就是正定的。</li>
+  <li>判斷的方法：對稱矩陣是正定的，若且唯若「不換列」做消去時，每一個主元都是正的。以 [[2, −1], [−1, 2]] 為例，主元是 2 和 2 − (1/2) = 3/2，都是正的。筆記本裡的 <code>is_positive_definite</code> 就是這樣寫的。</li>
+</ul>
+<p>第 28 章會用到正定矩陣兩次：一次是說明它的 LU 分解不需要換列，一次是在最小平方法裡，保證正規方程式只有唯一的解。</p>
+
+<h2 id="s10">重點整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>概念</th><th>一句話的意思</th><th>怎麼算</th><th>時間</th></tr></thead>
+  <tbody>
+    <tr><td>矩陣乘法 <var>A</var><var>B</var></td><td>先做 <var>B</var> 的變形，再做 <var>A</var> 的變形</td><td>列乘行，對應相乘再加總</td><td>Θ(<var>n</var><sup>3</sup>)，Strassen 約 Θ(<var>n</var><sup>2.81</sup>)</td></tr>
+    <tr><td>轉置 <var>A</var><sup>T</sup></td><td>列和行對調</td><td>直接搬位置</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>反矩陣 <var>A</var><sup>−1</sup></td><td>把變形復原</td><td>LUP 分解後解 <var>n</var> 個方程組</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td>行列式 det(<var>A</var>)</td><td>有方向的面積（體積）放大倍率</td><td>消去成三角形，對角線相乘、注意正負號</td><td>Θ(<var>n</var><sup>3</sup>)；照定義展開要 Θ(<var>n</var> · <var>n</var>!)</td></tr>
+    <tr><td>秩 rank(<var>A</var>)</td><td>真正獨立的列（或行）有幾個</td><td>化成階梯形，數主元</td><td>Θ(<var>m</var><var>n</var> · min(<var>m</var>, <var>n</var>))</td></tr>
+    <tr><td>正定</td><td><var>x</var><sup>T</sup><var>A</var><var>x</var> 永遠大於 0，像一個碗</td><td>不換列消去，主元全部是正的</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">appD-matrices.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">mat_mul</span>(A, B):
+    <span class="tok-s">&quot;&quot;&quot;A 是 m × k、B 是 k × n，回傳 m × n 的乘積 AB。&quot;&quot;&quot;</span>
+    m, k, n = <span class="tok-b">len</span>(A), <span class="tok-b">len</span>(B), <span class="tok-b">len</span>(B[<span class="tok-n">0</span>])
+    C = [[<span class="tok-n">0</span>] * n <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(m)]
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(m):
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+            <span class="tok-k">for</span> t <span class="tok-k">in</span> <span class="tok-b">range</span>(k):
+                C[i][j] += A[i][t] * B[t][j]     <span class="tok-c"># 第 i 列 · 第 j 行</span>
+    <span class="tok-k">return</span> C
+
+
+<span class="tok-k">def</span> <span class="tok-f">transpose</span>(A):
+    <span class="tok-s">&quot;&quot;&quot;回傳 A 的轉置 Aᵀ。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> [[A[i][j] <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(A))] <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(A[<span class="tok-n">0</span>]))]
+
+
+<span class="tok-k">def</span> <span class="tok-f">rank</span>(A):
+    <span class="tok-s">&quot;&quot;&quot;回傳矩陣 A（m × n，元素是整數或分數）的秩。&quot;&quot;&quot;</span>
+    A = [[Fraction(v) <span class="tok-k">for</span> v <span class="tok-k">in</span> row] <span class="tok-k">for</span> row <span class="tok-k">in</span> A]
+    m, n = <span class="tok-b">len</span>(A), <span class="tok-b">len</span>(A[<span class="tok-n">0</span>])
+    r = <span class="tok-n">0</span>                          <span class="tok-c"># 下一個主元要放在列 r</span>
+    <span class="tok-k">for</span> c <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        p = r
+        <span class="tok-k">while</span> p &lt; m <span class="tok-k">and</span> A[p][c] == <span class="tok-n">0</span>:
+            p += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> p == m:
+            <span class="tok-k">continue</span>               <span class="tok-c"># 行 c 沒有主元</span>
+        A[r], A[p] = A[p], A[r]    <span class="tok-c"># 交換兩列</span>
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(r + <span class="tok-n">1</span>, m):
+            f = A[i][c] / A[r][c]
+            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(c, n):
+                A[i][j] -= f * A[r][j]
+        r += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> r
+
+
+<span class="tok-k">def</span> <span class="tok-f">is_positive_definite</span>(A):
+    <span class="tok-s">&quot;&quot;&quot;A 是對稱矩陣。回傳它是不是正定的。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(A)
+    M = [[Fraction(v) <span class="tok-k">for</span> v <span class="tok-k">in</span> row] <span class="tok-k">for</span> row <span class="tok-k">in</span> A]
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        <span class="tok-k">if</span> M[k][k] &lt;= <span class="tok-n">0</span>:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>           <span class="tok-c"># 主元不是正的：一定不是正定</span>
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(k + <span class="tok-n">1</span>, n):
+            f = M[i][k] / M[k][k]
+            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(k, n):
+                M[i][j] -= f * M[k][j]
+    <span class="tok-k">return</span> <span class="tok-k">True</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>附錄 D：矩陣</strong><span>appD-matrices.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/appD-matrices.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/appD-matrices.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/appD-matrices.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/appD-matrices.ipynb" download="appD-matrices.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s11">小練習</h2>
+<details class="exercise">
+  <summary>令 <var>A</var> = [[1, 2], [3, 4]]、<var>B</var> = [[2, 0], [1, 1]]，算出 <var>A</var><var>B</var> 和 <var>B</var><var>A</var>。</summary>
+  <p><var>A</var><var>B</var> 的左上角是 <var>A</var> 的列 0 [1, 2] 和 <var>B</var> 的行 0 [2, 1] 的內積：1 × 2 + 2 × 1 = 4。依同樣的方法算完四格：<var>A</var><var>B</var> = [[4, 2], [10, 4]]。</p>
+  <p><var>B</var><var>A</var> 的左上角是 [2, 0] 和 [1, 3] 的內積：2。算完四格：<var>B</var><var>A</var> = [[2, 4], [4, 6]]。兩個不一樣，再一次說明矩陣乘法沒有交換律。</p>
+</details>
+<details class="exercise">
+  <summary>試著說明為什麼 (<var>A</var><var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup><var>A</var><sup>T</sup>。</summary>
+  <p>比較兩邊在 (<var>i</var>, <var>j</var>) 位置的數字。左邊是 (<var>A</var><var>B</var>)<sup>T</sup>[<var>i</var>][<var>j</var>] = (<var>A</var><var>B</var>)[<var>j</var>][<var>i</var>] = ∑<sub><var>t</var></sub> <var>A</var>[<var>j</var>][<var>t</var>] · <var>B</var>[<var>t</var>][<var>i</var>]。</p>
+  <p>右邊是 ∑<sub><var>t</var></sub> <var>B</var><sup>T</sup>[<var>i</var>][<var>t</var>] · <var>A</var><sup>T</sup>[<var>t</var>][<var>j</var>] = ∑<sub><var>t</var></sub> <var>B</var>[<var>t</var>][<var>i</var>] · <var>A</var>[<var>j</var>][<var>t</var>]。每一項都是同樣兩個數字相乘，只是寫的順序不同，所以兩邊相等。如果寫成 <var>A</var><sup>T</sup><var>B</var><sup>T</sup>，形狀通常根本對不上（例如 <var>A</var> 是 2 × 3、<var>B</var> 是 3 × 4 的時候），這也是順序必須倒過來的一個提示。</p>
+</details>
+<details class="exercise">
+  <summary>求 [[3, 1], [5, 2]] 的反矩陣，並驗證答案。</summary>
+  <p>行列式是 3 × 2 − 1 × 5 = 1，不是 0，所以可逆。套用公式：(1/1) × [[2, −1], [−5, 3]] = [[2, −1], [−5, 3]]。</p>
+  <p>驗證：[[3, 1], [5, 2]] 乘上 [[2, −1], [−5, 3]]，左上角是 3 × 2 + 1 × (−5) = 1，右上角是 3 × (−1) + 1 × 3 = 0，左下角是 5 × 2 + 2 × (−5) = 0，右下角是 5 × (−1) + 2 × 3 = 1，得到單位矩陣。行列式剛好是 1，所以反矩陣裡全是整數。</p>
+</details>
+<details class="exercise">
+  <summary>用兩種方法計算 [[1, 2, 3], [0, 4, 5], [1, 0, 6]] 的行列式。</summary>
+  <p>照定義沿著列 0 展開：1 × (4 × 6 − 5 × 0) − 2 × (0 × 6 − 5 × 1) + 3 × (0 × 0 − 4 × 1) = 24 + 10 − 12 = 22。</p>
+  <p>用消去法：列 2 減掉列 0，得到 [0, −2, 3]；行 1 的主元是 4，列 2 減掉列 1 的 −1/2 倍，得到 [0, 0, 3 + 5/2] = [0, 0, 11/2]。沒有交換列，對角線相乘：1 × 4 × 11/2 = 22。兩種方法答案一樣。</p>
+</details>
+<details class="exercise">
+  <summary>[[1, 2, 3], [2, 4, 6], [1, 1, 1]] 的秩是多少？找出一個不是零、而且讓 <var>A</var><var>x</var> = 0 的向量 <var>x</var>。</summary>
+  <p>列 1 剛好是列 0 的 2 倍，消去之後整列變成 0；列 0 和列 2 不成比例，是獨立的。所以秩是 2，矩陣是奇異的，行列式是 0。</p>
+  <p>既然各行線性相依，就能找到零向量解。三個行向量是 (1, 2, 1)、(2, 4, 1)、(3, 6, 1)，試試 <var>x</var> = (1, −2, 1)：(1 − 4 + 3, 2 − 8 + 6, 1 − 2 + 1) = (0, 0, 0)。也就是說，行 0 加上行 2，剛好等於行 1 的 2 倍。</p>
+</details>
+<details class="exercise">
+  <summary>對稱矩陣 [[2, 3], [3, 4]] 是正定的嗎？</summary>
+  <p>不換列做消去：第一個主元是 2，列 1 的乘數是 3/2，右下角變成 4 − (3/2) × 3 = −1/2。出現了負的主元，所以不是正定的。</p>
+  <p>也可以直接找一個反例。<var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> + 6<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 4<var>x</var><sub>1</sub><sup>2</sup>，取 <var>x</var> = (3, −2)：18 − 36 + 16 = −2 &lt; 0。注意它的對角線都是正的，可見「對角線是正的」只是正定的必要條件，不是充分條件。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/rotate-image/">48. Rotate Image</a><span class="p-algo">矩陣的轉置 + 每一列左右反轉（原地、O(1) 額外空間）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0048_rotate_image.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s12">接下來</h2>
+<p>這裡整理的工具，在<a href="../../topics/matrix-operations/">第 28 章：矩陣運算</a>會全部派上用場：用 LUP 分解解方程組、求反矩陣，以及用正規方程式做最小平方法。<a href="../../topics/fft/">快速傅立葉轉換</a>那一章，也可以看成是一個特別漂亮的矩陣乘以向量。這是附錄的最後一篇，如果你是從頭一路讀到這裡，真的辛苦了；想換個心情從頭複習的話，可以回到<a href="../../basics/role-of-algorithms/">第 1 章：演算法在計算中的角色</a>，或是到<a href="../../#contents">完整目錄</a>挑一篇喜歡的再讀一次。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="appD"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../math/counting-and-probability/"><small>上一頁 · 附錄 C</small><span>計數與機率</span></a><a class="next" href="../../#contents"><small>下一頁</small><span>回到完整目錄</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">矩陣與向量</a></li><li><a href="#s3">加法與乘法</a></li><li><a href="#s4">轉置與對稱</a></li><li><a href="#s5">把矩陣看成變形</a></li><li><a href="#s6">反矩陣</a></li><li><a href="#s7">行列式</a></li><li><a href="#s8">線性獨立與秩</a></li><li><a href="#s9">正定矩陣</a></li><li><a href="#s10">重點整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s11">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s12">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

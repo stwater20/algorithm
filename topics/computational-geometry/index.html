@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>計算幾何視覺化教學：叉積與方向、線段相交、掃描線、凸包（Andrew 單調鏈）與最近點對｜演算法，慢慢來</title>
+<meta name="description" content="用可以拖拉的互動圖解看懂叉積如何判斷左轉右轉、兩條線段怎麼判斷相交（含共線的特殊情況）、掃描線的想法、用堆疊建立凸包的 Andrew 單調鏈，以及分治法求最近點對，附 CPE 與 LeetCode 題解。">
+<link rel="canonical" href="https://algorithm.sectools.tw/topics/computational-geometry/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="計算幾何（Computational Geometry）">
+<meta property="og:description" content="用可以拖拉的互動圖解看懂叉積如何判斷左轉右轉、兩條線段怎麼判斷相交（含共線的特殊情況）、掃描線的想法、用堆疊建立凸包的 Andrew 單調鏈，以及分治法求最近點對，附 CPE 與 LeetCode 題解。">
+<meta property="og:url" content="https://algorithm.sectools.tw/topics/computational-geometry/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/geometry.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "計算幾何（Computational Geometry）",
+   "description": "用可以拖拉的互動圖解看懂叉積如何判斷左轉右轉、兩條線段怎麼判斷相交（含共線的特殊情況）、掃描線的想法、用堆疊建立凸包的 Andrew 單調鏈，以及分治法求最近點對，附 CPE 與 LeetCode 題解。",
+   "url": "https://algorithm.sectools.tw/topics/computational-geometry/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "計算幾何",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT18M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "計算幾何",
+     "item": "https://algorithm.sectools.tw/topics/computational-geometry/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ext-geo" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo" aria-current="page"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VII">第七部　精選主題</a></li><li aria-current="page">計算幾何</li></ol></nav>
+<p class="eyebrow">補充章節 · 第七部 精選主題</p>
+<h1>計算幾何（Computational Geometry）</h1>
+<p class="en">Computational Geometry</p>
+<ul class="chips"><li>約 18 分鐘</li><li>互動圖解 × 4</li><li>Python 筆記本</li><li>第三版第 33 章</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">地圖程式要判斷你的位置在不在某個行政區裡，遊戲要判斷子彈有沒有打中牆壁，繪圖軟體要找出把一堆點全部圍起來的最小外框。這些問題的主角都是平面上的點和線段，處理它們的演算法叫做<strong>計算幾何（computational geometry）</strong>。這一章會從一個小小的工具「叉積」出發，用它判斷轉彎的方向、判斷線段相交，再一路走到凸包與最近點對。整章幾乎只用到加、減、乘，連除法和三角函數都不需要。</p>
+<div class="note">這是一個補充章節。演算法導論第 3 版有一整章介紹計算幾何，第 4 版把它拿掉了；不過這些技巧在程式競賽（包括 CPE）和實務上仍然很常見，所以我們把它整理在這裡。</div>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像你在開車，前方是一個岔路口。你從 A 點開到 B 點，接下來要開往 C 點。不用看任何數字，你也知道自己要「左轉」、「右轉」，還是「直直往前開」。這個每個駕駛都有的直覺，就是計算幾何最基本的問題：<strong>從 p 走到 q，再走到 r，是左轉還是右轉？</strong></p>
+<p>這一章幾乎所有的演算法，最後都會歸結到這個問題。判斷兩條線段有沒有交叉，要問四次「左邊還是右邊」；把一堆點用橡皮筋圍起來，則是沿著外圍一直走，只要發現「向右轉了」，就知道剛剛那個點不該在外圍上。所以我們先把這個工具磨利。</p>
+
+<h2 id="s2">叉積：判斷左轉右轉</h2>
+<p>平面上的點用座標 (<var>x</var>, <var>y</var>) 表示。從點 <var>p</var> 指向點 <var>q</var> 的箭頭叫做<strong>向量</strong>，寫成 <var>q</var> − <var>p</var>，它的兩個分量是 (<var>q<sub>x</sub></var> − <var>p<sub>x</sub></var>, <var>q<sub>y</sub></var> − <var>p<sub>y</sub></var>)。兩個向量 <var>u</var> = (<var>u<sub>x</sub></var>, <var>u<sub>y</sub></var>) 和 <var>v</var> = (<var>v<sub>x</sub></var>, <var>v<sub>y</sub></var>) 的<strong>叉積（cross product）</strong>定義成</p>
+<div class="formula"><var>u</var> × <var>v</var> = <var>u<sub>x</sub></var> · <var>v<sub>y</sub></var> − <var>u<sub>y</sub></var> · <var>v<sub>x</sub></var></div>
+<p>我們最常用的是「以 <var>p</var> 為起點」的版本：cross(<var>p</var>, <var>q</var>, <var>r</var>) = (<var>q</var> − <var>p</var>) × (<var>r</var> − <var>p</var>)。它的正負號正好回答了開車的問題：</p>
+<ul>
+  <li><strong>大於 0</strong>：從 <var>p</var> 往 <var>q</var> 的方向看，<var>r</var> 在<strong>左邊</strong>，也就是 <var>p</var> → <var>q</var> → <var>r</var> 是逆時針、左轉。</li>
+  <li><strong>小於 0</strong>：<var>r</var> 在<strong>右邊</strong>，順時針、右轉。</li>
+  <li><strong>等於 0</strong>：三點<strong>共線</strong>，<var>r</var> 落在直線 <var>pq</var> 上（可能在線段裡面，也可能在延長線上）。</li>
+</ul>
+<h3>為什麼正負號就是方向？</h3>
+<p>叉積的絕對值，是由兩個向量撐開的平行四邊形的面積，也就是三角形 <var>pqr</var> 面積的兩倍。至於正負號，可以這樣想：先試最標準的情況，<var>u</var> = (1, 0) 指向正東，<var>v</var> = (0, 1) 指向正北，從東轉到北是逆時針，叉積是 1 × 1 − 0 × 0 = 1，正的。如果把 <var>v</var> 換成指向正南的 (0, −1)，叉積變成 −1，負的。一般的情況可以把整個圖形旋轉，讓 <var>u</var> 指向正東；旋轉不會改變面積，也不會改變「逆時針還是順時針」，所以結論都一樣。</p>
+<p>來算一個例子：<var>p</var> = (2, 2)、<var>q</var> = (8, 3)、<var>r</var> = (5, 7)。<var>q</var> − <var>p</var> = (6, 1)，<var>r</var> − <var>p</var> = (3, 5)，叉積 = 6 × 5 − 1 × 3 = 27，是正的，所以是左轉；三角形 <var>pqr</var> 的面積是 27 ÷ 2 = 13.5。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">cross.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">cross</span>(o, a, b):
+    <span class="tok-s">&quot;&quot;&quot;(a − o) × (b − o)：正的是左轉，負的是右轉，0 是共線。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> (a[<span class="tok-n">0</span>] - o[<span class="tok-n">0</span>]) * (b[<span class="tok-n">1</span>] - o[<span class="tok-n">1</span>]) - (a[<span class="tok-n">1</span>] - o[<span class="tok-n">1</span>]) * (b[<span class="tok-n">0</span>] - o[<span class="tok-n">0</span>])
+
+
+<span class="tok-k">def</span> <span class="tok-f">orientation</span>(p, q, r):
+    c = cross(p, q, r)
+    <span class="tok-k">return</span> (c &gt; <span class="tok-n">0</span>) - (c &lt; <span class="tok-n">0</span>)     <span class="tok-c"># 1：左轉，-1：右轉，0：共線</span>
+
+
+<span class="tok-b">print</span>(cross((<span class="tok-n">2</span>, <span class="tok-n">2</span>), (<span class="tok-n">8</span>, <span class="tok-n">3</span>), (<span class="tok-n">5</span>, <span class="tok-n">7</span>)))         <span class="tok-c"># 27，左轉</span>
+<span class="tok-b">print</span>(orientation((<span class="tok-n">1</span>, <span class="tok-n">1</span>), (<span class="tok-n">5</span>, <span class="tok-n">3</span>), (<span class="tok-n">11</span>, <span class="tok-n">6</span>)))  <span class="tok-c"># 0，三點共線</span></code></pre></figure>
+
+<h3>互動圖解：拖拉三個點</h3>
+<p>用滑鼠（或手指）拖拉 <var>p</var>、<var>q</var>、<var>r</var> 三個點。虛線是通過 <var>p</var>、<var>q</var> 的直線，淡淡的綠色是它的「左邊」。三角形的顏色會告訴你叉積的正負號：綠色是左轉，紅色是右轉，黃色是共線。下方的說明會即時算出叉積的每一項。</p>
+
+<figure class="viz" data-viz="ext-geo-orientation">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖拉方格紙上的三個點，看看叉積的正負號怎麼變化。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<aside class="callout key"><p class="callout-title">為什麼不用角度？</p><p>判斷左轉右轉，也可以用 <code>atan2</code> 算出兩個方向的角度再相減，但這會帶來浮點數誤差：三點幾乎共線的時候，角度差可能是 0.0000001，也可能被誤差算成 −0.0000001，答案就反過來了。叉積只用到乘法和減法，座標是整數的時候，結果是<strong>完全精確</strong>的整數。這是計算幾何最重要的習慣：<strong>能用整數，就不要用浮點數；能用叉積，就不要算角度、斜率或除法。</strong>唯一要注意的是溢位，座標到 10<sup>9</sup> 時，乘積會到 10<sup>18</sup>，C++ 要用 <code>long long</code>。</p></aside>
+
+<h3>順便算出多邊形的面積</h3>
+<p>既然叉積是三角形面積的兩倍，就可以用它算任何多邊形的面積。把多邊形的頂點依序（順時針或逆時針）排好，對每一條邊 (<var>x<sub>i</sub></var>, <var>y<sub>i</sub></var>) → (<var>x<sub>i+1</sub></var>, <var>y<sub>i+1</sub></var>) 算出 <var>x<sub>i</sub></var> · <var>y<sub>i+1</sub></var> − <var>x<sub>i+1</sub></var> · <var>y<sub>i</sub></var>，全部加起來再除以 2，取絕對值就是面積。這個公式叫做<strong>鞋帶公式（shoelace formula）</strong>，因為交叉相乘的樣子很像綁鞋帶。如果不取絕對值，正負號還能告訴你頂點是逆時針（正）還是順時針（負）排列。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">polygon_area.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">polygon_area2</span>(poly):
+    <span class="tok-s">&quot;&quot;&quot;回傳多邊形面積的兩倍（逆時針為正），全程都是整數。&quot;&quot;&quot;</span>
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(poly)):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(poly)]   <span class="tok-c"># 最後一個頂點接回第一個</span>
+        total += x1 * y2 - x2 * y1
+    <span class="tok-k">return</span> total
+
+
+<span class="tok-b">print</span>(polygon_area2([(<span class="tok-n">0</span>, <span class="tok-n">0</span>), (<span class="tok-n">4</span>, <span class="tok-n">0</span>), (<span class="tok-n">4</span>, <span class="tok-n">3</span>), (<span class="tok-n">0</span>, <span class="tok-n">3</span>)]) / <span class="tok-n">2</span>)   <span class="tok-c"># 12.0</span></code></pre></figure>
+
+<h2 id="s3">兩條線段相交嗎？</h2>
+<p>給你線段 <var>ab</var> 和線段 <var>cd</var>，它們有沒有碰在一起？碰到端點也算。直覺的做法是解聯立方程式求交點，但那需要除法，還要另外處理平行的情況，很容易出錯。用叉積的想法清楚得多。</p>
+<h3>互相跨過</h3>
+<p>如果兩條線段在「中間」交叉，那麼 <var>c</var> 和 <var>d</var> 一定分別在直線 <var>ab</var> 的兩側，而且 <var>a</var> 和 <var>b</var> 也一定分別在直線 <var>cd</var> 的兩側。反過來，兩個條件同時成立時，兩條線段一定交叉。所以只要算四個叉積：</p>
+<ul>
+  <li>side_a = cross(<var>c</var>, <var>d</var>, <var>a</var>)、side_b = cross(<var>c</var>, <var>d</var>, <var>b</var>)：<var>a</var>、<var>b</var> 在直線 <var>cd</var> 的哪一側；</li>
+  <li>side_c = cross(<var>a</var>, <var>b</var>, <var>c</var>)、side_d = cross(<var>a</var>, <var>b</var>, <var>d</var>)：<var>c</var>、<var>d</var> 在直線 <var>ab</var> 的哪一側。</li>
+</ul>
+<p>如果 side_a、side_b 一正一負，而且 side_c、side_d 也一正一負，兩條線段<strong>互相跨過</strong>，一定相交。只有其中一組一正一負是不夠的：例如 <var>cd</var> 很短，它雖然被直線 <var>ab</var> 分在兩側，卻可能整條都在線段 <var>ab</var> 的延長線旁邊，根本碰不到。</p>
+<h3>麻煩的特殊情況</h3>
+<p>如果某個叉積剛好是 0，代表某個端點和另一條線段<strong>共線</strong>。這時候它可能剛好落在線段上（例如 T 字形，或兩條線段在同一條直線上部分重疊），也可能落在延長線上、碰不到。所以要再檢查一件事：這個端點的座標，有沒有落在另一條線段兩個端點圍成的範圍裡。因為已經知道三點共線，只要檢查 <var>x</var> 和 <var>y</var> 都夾在兩個端點之間就夠了。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>最常見的錯誤是忘了「共線但分開」的情況。例如 (0, 0)–(2, 2) 和 (3, 3)–(5, 5) 這兩條線段，四個叉積全部是 0，如果程式只看「有沒有異號」或「是不是有 0」，就會誤判成相交。另一個常見錯誤是用 side_a × side_b &lt; 0 判斷異號時，座標很大導致乘積溢位；在 C++ 裡可以改成分別比較正負號。</p></aside>
+<p>完整的判斷寫成 Python 放在下面的「用 Python 寫寫看」裡（<code>segments_intersect</code>）。</p>
+
+<h3>互動圖解：拖拉兩條線段</h3>
+<p>拖拉 <var>A</var>、<var>B</var>、<var>C</var>、<var>D</var> 四個端點，說明會列出四個叉積並解釋判斷的理由。不相交的時候，線段會畫成虛線。記得試試下方的幾個按鈕，特別是「T 字形」、「共線而且重疊」、「共線但分開」和「延長線碰到，線段沒碰到」，它們正好對應前面說的每一種特殊情況。</p>
+
+<figure class="viz" data-viz="ext-geo-segments">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖拉兩條線段的端點，看看四個叉積怎麼決定它們有沒有相交。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2 id="s4">掃描線：很多條線段</h2>
+<p>如果有 <var>n</var> 條線段，想知道「有沒有任何兩條相交」，最直接的方法是兩兩檢查，共 <var>n</var>(<var>n</var> − 1)/2 對，O(<var>n</var><sup>2</sup>)。當 <var>n</var> 是十萬的時候，這要檢查五十億對，太慢了。</p>
+<p>一個很漂亮的想法叫做<strong>掃描線（sweep line）</strong>。想像一條鉛直線從最左邊慢慢往右掃過整個平面。在任何一個時刻，和這條線相交的線段，可以依照「和掃描線的交點由下往上」排成一個順序。關鍵的觀察是：<strong>如果有兩條線段相交，那麼在它們相交之前，一定有某個時刻，它們在這個順序裡是相鄰的。</strong>所以我們不用檢查所有的配對，只要檢查「曾經相鄰」的配對就好。</p>
+<p>掃描線不會真的連續移動，它只會停在線段的端點上，這些位置叫做<strong>事件點</strong>。把 2<var>n</var> 個端點依照 <var>x</var> 座標排序，依序處理：</p>
+<ul>
+  <li>遇到某條線段的<strong>左端點</strong>：把它插入目前的順序裡，檢查它和新的上方鄰居、下方鄰居有沒有相交。</li>
+  <li>遇到某條線段的<strong>右端點</strong>：把它從順序裡刪除。原本夾著它的上下兩條線段變成相鄰了，檢查它們有沒有相交。</li>
+</ul>
+<p>只要有任何一次檢查發現相交，就可以停下來回報。「目前的順序」需要支援插入、刪除、找上下鄰居，用<a href="../../data-structures/red-black-trees/">紅黑樹</a>之類的平衡二元搜尋樹，每個操作都是 O(log <var>n</var>)。排序 O(<var>n</var> log <var>n</var>)，加上 2<var>n</var> 個事件各 O(log <var>n</var>)，總共是 O(<var>n</var> log <var>n</var>)。</p>
+<p>實作時要小心幾件事：多條線段的端點有相同的 <var>x</var> 座標時，要先處理左端點、再處理右端點，才不會漏掉「碰到端點」的相交；鉛直的線段也需要特別約定。這也是為什麼競賽中遇到 <var>n</var> 不大的題目，大家通常寧可兩兩檢查。掃描線的想法本身用途很廣，求矩形聯集的面積、找最近點對，都能用掃描線來做。</p>
+
+<h2 id="s5">凸包</h2>
+<p>在木板上釘一堆釘子，拿一條橡皮筋撐開到包住所有的釘子，然後放手。橡皮筋縮緊之後貼住的那些釘子，圍成的多邊形就是這些點的<strong>凸包（convex hull）</strong>。更精確地說，凸包是包含所有點的最小凸多邊形；「凸」的意思是多邊形裡任兩點的連線都還在多邊形裡面，沒有凹進去的地方。</p>
+<p>凸包是計算幾何的明星問題：求一群點裡距離最遠的兩點（它們一定都在凸包上）、碰撞偵測、圖形辨識，常常都要先算凸包。如果沿著凸包逆時針走一圈，<strong>每一個轉角都是左轉</strong>。這個性質就是演算法的核心。</p>
+<h3>Andrew 單調鏈</h3>
+<p>有好幾種經典的凸包演算法，這裡介紹最容易寫對的 <strong>Andrew 單調鏈（monotone chain）</strong>。它把凸包分成上下兩半：</p>
+<ol>
+  <li>把點依照 <var>x</var> 座標由小到大排序（<var>x</var> 一樣就比 <var>y</var>）。最左邊和最右邊的點一定在凸包上。</li>
+  <li><strong>下凸殼</strong>：從左往右掃過每一個點，用一個堆疊記住「目前認為在下緣上的點」。每看到一個新的點 <var>p</var>，就檢查堆疊最上面兩個點和 <var>p</var> 是不是左轉。如果不是（右轉或共線），堆疊最上面的點就不可能在凸包上，把它彈出，再繼續檢查，直到左轉或堆疊只剩一個點為止。最後把 <var>p</var> 推進堆疊。</li>
+  <li><strong>上凸殼</strong>：從右往左，用一模一樣的規則再走一次。</li>
+  <li>把兩段接起來。兩段的頭尾都是最左和最右的點，各去掉一次，就得到依逆時針排列的凸包。</li>
+</ol>
+<p>為什麼「不是左轉就彈出」是對的？假設堆疊最上面兩個點是 <var>a</var>、<var>b</var>，新的點 <var>p</var> 讓 <var>a</var> → <var>b</var> → <var>p</var> 變成右轉，那 <var>b</var> 就落在線段 <var>ap</var> 的上方（或線上），被 <var>a</var>、<var>p</var> 和更下方的點包住了，橡皮筋從 <var>a</var> 直接拉到 <var>p</var> 會更緊，所以 <var>b</var> 不可能是下凸殼的頂點。</p>
+<h3>互動圖解：用堆疊建立凸包</h3>
+<p>圖解會一步一步建出下凸殼和上凸殼，畫面下方是堆疊的內容。黃色的兩段折線是正在檢查的轉彎，紅色的點是被彈出的點。你可以點方格紙加上或拿掉點，也可以試試「很多點排成一直線」，看看共線的點怎麼被處理。旁邊的程式碼和筆記本裡的 <code>convex_hull</code> 是同一個寫法，<code>cross</code> 就是前面定義的叉積。</p>
+
+<figure class="viz" data-viz="ext-geo-hull">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="Andrew 單調鏈求凸包的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">convex_hull</span>(points):</li><li>    pts = <span class="tok-b">sorted</span>(<span class="tok-b">set</span>(points))         <span class="tok-c"># 依 x 排序，x 一樣再比 y</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(pts) &lt;= <span class="tok-n">2</span>:</li><li>        <span class="tok-k">return</span> pts</li><li>    <span class="tok-k">def</span> <span class="tok-f">half</span>(seq):                    <span class="tok-c"># 沿著一側走，留下凸殼</span></li><li>        st = []                       <span class="tok-c"># 堆疊</span></li><li>        <span class="tok-k">for</span> p <span class="tok-k">in</span> seq:</li><li>            <span class="tok-k">while</span> <span class="tok-b">len</span>(st) &gt; <span class="tok-n">1</span> <span class="tok-k">and</span> cross(st[-<span class="tok-n">2</span>], st[-<span class="tok-n">1</span>], p) &lt;= <span class="tok-n">0</span>:</li><li>                st.pop()              <span class="tok-c"># 沒有左轉：彈出</span></li><li>            st.append(p)</li><li>        <span class="tok-k">return</span> st</li><li>    lower = half(pts)                 <span class="tok-c"># 由左到右：下凸殼</span></li><li>    upper = half(pts[::-<span class="tok-n">1</span>])           <span class="tok-c"># 由右到左：上凸殼</span></li><li>    <span class="tok-k">return</span> lower[:-<span class="tok-n">1</span>] + upper[:-<span class="tok-n">1</span>]    <span class="tok-c"># 頭尾重複，各去掉一次</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>要花多少時間？</h3>
+<p>排序需要 O(<var>n</var> log <var>n</var>)。排好之後，雖然 <code>for</code> 迴圈裡面又有一個 <code>while</code>，但是每個點在每一趟裡<strong>最多被推進一次、彈出一次</strong>，所以兩趟加起來的工作量是 O(<var>n</var>)。總時間由排序決定，是 O(<var>n</var> log <var>n</var>)。</p>
+<p>能不能更快？一般來說不行：如果有一個比 O(<var>n</var> log <var>n</var>) 更快的凸包演算法，就可以拿來排序（把每個數 <var>x</var> 變成拋物線上的點 (<var>x</var>, <var>x</var><sup>2</sup>)，它們全部在凸包上，凸包的順序就是排好的順序），而以比較為基礎的排序做不到比 O(<var>n</var> log <var>n</var>) 更快。</p>
+<h3>其他的凸包演算法</h3>
+<ul>
+  <li><strong>Graham 掃描（Graham scan）</strong>：先找出最下方的點當作基準，其他點依照「相對於基準點的角度」排序，然後用和上面一樣的堆疊規則走一圈。比較角度時同樣可以用叉積，不需要真的算角度。它和 Andrew 單調鏈的時間一樣，差別在於排序的方式；Andrew 的版本只需要依座標排序，比較不容易在共線的情況出錯。</li>
+  <li><strong>Jarvis 步進（Jarvis march）</strong>，也叫<strong>禮物包裝法（gift wrapping）</strong>：從最左邊的點出發，每一步在所有點裡找出「最右邊的方向」，像包禮物一樣一圈一圈包過去。每一步要看過全部 <var>n</var> 個點，凸包有 <var>h</var> 個頂點，所以時間是 O(<var>n</var><var>h</var>)。凸包頂點很少的時候，它反而比 O(<var>n</var> log <var>n</var>) 更快。</li>
+</ul>
+<aside class="callout think"><p class="callout-title">想一想</p><p>程式碼裡彈出的條件是叉積 ≤ 0，所以落在凸包邊上的共線點會被丟掉。如果題目要求「邊上的點也要算」（例如 LeetCode 587），該怎麼改？答案在下面的小練習裡。</p></aside>
+
+<h2 id="s6">最近點對</h2>
+<p>平面上有 <var>n</var> 個點，找出距離最近的兩個。飛航管制系統要找出最接近的兩架飛機，就是這個問題。暴力法檢查全部 <var>n</var>(<var>n</var> − 1)/2 對，O(<var>n</var><sup>2</sup>)。用<a href="../../basics/divide-and-conquer/">分治法</a>可以做到 O(<var>n</var> log <var>n</var>)，而且它的關鍵步驟非常有啟發性。</p>
+<h3>分而治之</h3>
+<ol>
+  <li>把點依照 <var>x</var> 座標排序。點數不超過 3 個時，直接兩兩比較。</li>
+  <li>從中間切開，用一條鉛直線 <var>x</var> = ℓ 把點分成左右兩半，各自遞迴求出最近距離，取比較小的那個叫做 δ。</li>
+  <li>最近的一對也可能是「一個在左、一個在右」。這種點對的距離如果要比 δ 小，兩個點離分界線的水平距離都必須小於 δ。所以只要考慮分界線左右寬度各 δ 的一條<strong>帶子</strong>裡的點。</li>
+  <li>把帶子裡的點依 <var>y</var> 座標排好。對每個點，只往後看 <var>y</var> 座標差不到 δ 的點；一旦 <var>y</var> 差超過 δ，後面的點只會更遠，可以停下來。</li>
+</ol>
+<h3>為什麼帶子裡只要比幾個點？</h3>
+<p>這是整個演算法最精彩的地方，我們慢慢來。帶子裡的點可能很多，但對某個點 <var>a</var> 來說，需要比較的點 <var>b</var> 都落在一個「寬 2δ、高 δ」的長方形裡（左右各 δ，往上 δ）。把這個長方形切成 8 個邊長 δ/2 的小正方形，左右各 4 個。</p>
+<p>同一個小正方形裡最多只能有一個點：小正方形整個落在分界線的同一側，裡面任兩點的距離最多是對角線 δ/√2，比 δ 還小；但同一側的點，彼此的距離至少是 δ（δ 是那一側的最近距離），矛盾。所以長方形裡最多只有 8 個點，扣掉 <var>a</var> 自己，<var>a</var> 最多只要和後面 7 個點比較。帶子的檢查就是 O(<var>n</var>)。</p>
+<p>如果每一層都重新把帶子依 <var>y</var> 排序，時間是 <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + O(<var>n</var> log <var>n</var>) = O(<var>n</var> log<sup>2</sup> <var>n</var>)，圖解和下面的程式碼用的是這個比較好懂的版本。想要真正的 O(<var>n</var> log <var>n</var>)，可以讓遞迴順便回傳「依 <var>y</var> 排好的點」，像<a href="../../sorting/merge-sort/">合併排序</a>一樣把左右兩半合併，筆記本裡的挑戰題就是這樣寫的。</p>
+<p>距離一律用<strong>平方</strong>來比較：比較 √<var>A</var> &lt; √<var>B</var> 和比較 <var>A</var> &lt; <var>B</var> 是同一件事，這樣就不用開根號，全程都是精確的整數。下面是圖解旁邊那段程式碼需要的兩個小幫手，以及對外的函式：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">closest_pair.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">d2</span>(a, b):
+    <span class="tok-s">&quot;&quot;&quot;兩點距離的平方。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> (a[<span class="tok-n">0</span>] - b[<span class="tok-n">0</span>]) ** <span class="tok-n">2</span> + (a[<span class="tok-n">1</span>] - b[<span class="tok-n">1</span>]) ** <span class="tok-n">2</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">brute_force</span>(px):
+    <span class="tok-s">&quot;&quot;&quot;點很少的時候，兩兩比較。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">min</span>(d2(px[i], px[j]) <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(px)) <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(i + <span class="tok-n">1</span>, <span class="tok-b">len</span>(px)))
+
+
+<span class="tok-k">def</span> <span class="tok-f">closest_pair_sq</span>(points):
+    <span class="tok-s">&quot;&quot;&quot;至少兩個點。回傳最近兩點距離的平方。closest 就是圖解旁邊那段程式碼。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> closest(<span class="tok-b">sorted</span>(points))      <span class="tok-c"># 先依 x 排好</span></code></pre></figure>
+
+<h3>互動圖解：分治法與帶子</h3>
+<p>灰色的點不在目前處理的這一段裡。鉛直的線是分界線，淡黃色的區域是寬度 δ 的帶子，帶子裡的點會依 <var>y</var> 座標列在下方。預設的 10 個點裡，左半最近的距離是 √13、右半是 √10，但真正最近的一對 (7, 7) 和 (9, 6)，距離只有 √5，剛好跨在最上層的分界線兩側。看看演算法怎麼在帶子裡把它們找出來。</p>
+
+<figure class="viz" data-viz="ext-geo-closest">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="分治法求最近點對的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">closest</span>(px):                      <span class="tok-c"># px 依 x 排好；回傳距離的平方</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(px) &lt;= <span class="tok-n">3</span>:</li><li>        <span class="tok-k">return</span> brute_force(px)        <span class="tok-c"># 點很少：兩兩比較</span></li><li>    mid = <span class="tok-b">len</span>(px) // <span class="tok-n">2</span></li><li>    line_x = px[mid][<span class="tok-n">0</span>]               <span class="tok-c"># 從中間切開</span></li><li>    best = <span class="tok-b">min</span>(closest(px[:mid]), closest(px[mid:]))</li><li>    near = [p <span class="tok-k">for</span> p <span class="tok-k">in</span> px <span class="tok-k">if</span> (p[<span class="tok-n">0</span>] - line_x) ** <span class="tok-n">2</span> &lt; best]</li><li>    near.sort(key=<span class="tok-k">lambda</span> p: p[<span class="tok-n">1</span>])     <span class="tok-c"># 帶子裡的點，依 y 排好</span></li><li>    <span class="tok-k">for</span> i, a <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(near):</li><li>        <span class="tok-k">for</span> b <span class="tok-k">in</span> near[i + <span class="tok-n">1</span>:]:</li><li>            <span class="tok-k">if</span> (b[<span class="tok-n">1</span>] - a[<span class="tok-n">1</span>]) ** <span class="tok-n">2</span> &gt;= best:</li><li>                <span class="tok-k">break</span>                 <span class="tok-c"># y 差太多，後面都不用看</span></li><li>            <span class="tok-k">if</span> d2(a, b) &lt; best:</li><li>                best = d2(a, b)       <span class="tok-c"># 更近了：更新 δ²</span></li><li>    <span class="tok-k">return</span> best</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2 id="s7">複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>方法</th><th>時間</th><th>重點</th></tr></thead>
+  <tbody>
+    <tr><td>左轉還是右轉</td><td>叉積</td><td>O(1)</td><td>只用乘法與減法，整數座標完全精確</td></tr>
+    <tr><td>多邊形面積</td><td>鞋帶公式</td><td>O(<var>n</var>)</td><td>正負號代表頂點的方向</td></tr>
+    <tr><td>兩條線段相交</td><td>四個叉積＋共線檢查</td><td>O(1)</td><td>別忘了「共線但分開」</td></tr>
+    <tr><td><var>n</var> 條線段有沒有任兩條相交</td><td>掃描線＋平衡樹</td><td>O(<var>n</var> log <var>n</var>)</td><td>只檢查曾經相鄰的線段</td></tr>
+    <tr><td>凸包</td><td>Andrew 單調鏈、Graham 掃描</td><td>O(<var>n</var> log <var>n</var>)</td><td>每個點最多推進、彈出各一次</td></tr>
+    <tr><td>凸包</td><td>Jarvis 步進</td><td>O(<var>n</var><var>h</var>)</td><td><var>h</var> 是凸包的頂點數</td></tr>
+    <tr><td>最近點對</td><td>分治法</td><td>O(<var>n</var> log <var>n</var>)</td><td>帶子裡每個點最多比 7 個</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ext-computational-geometry.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">on_segment</span>(a, b, p):
+    <span class="tok-s">&quot;&quot;&quot;已知 p 和 a、b 共線時，判斷 p 是否落在線段 ab 上（包含端點）。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">min</span>(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]) &lt;= p[<span class="tok-n">0</span>] &lt;= <span class="tok-b">max</span>(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]) <span class="tok-k">and</span> <span class="tok-b">min</span>(a[<span class="tok-n">1</span>], b[<span class="tok-n">1</span>]) &lt;= p[<span class="tok-n">1</span>] &lt;= <span class="tok-b">max</span>(a[<span class="tok-n">1</span>], b[<span class="tok-n">1</span>])
+
+
+<span class="tok-k">def</span> <span class="tok-f">segments_intersect</span>(a, b, c, d):
+    <span class="tok-s">&quot;&quot;&quot;線段 ab 和線段 cd 有沒有共同的點（碰到端點也算）。&quot;&quot;&quot;</span>
+    side_a, side_b = cross(c, d, a), cross(c, d, b)     <span class="tok-c"># a、b 在直線 cd 的哪一側</span>
+    side_c, side_d = cross(a, b, c), cross(a, b, d)     <span class="tok-c"># c、d 在直線 ab 的哪一側</span>
+    <span class="tok-k">if</span> side_a * side_b &lt; <span class="tok-n">0</span> <span class="tok-k">and</span> side_c * side_d &lt; <span class="tok-n">0</span>:
+        <span class="tok-k">return</span> <span class="tok-k">True</span>                                     <span class="tok-c"># 一正一負：互相跨過</span>
+    <span class="tok-c"># 剩下的情況：某個端點和另一條線段共線，而且落在它的範圍內</span>
+    <span class="tok-k">return</span> ((side_a == <span class="tok-n">0</span> <span class="tok-k">and</span> on_segment(c, d, a)) <span class="tok-k">or</span> (side_b == <span class="tok-n">0</span> <span class="tok-k">and</span> on_segment(c, d, b))
+            <span class="tok-k">or</span> (side_c == <span class="tok-n">0</span> <span class="tok-k">and</span> on_segment(a, b, c)) <span class="tok-k">or</span> (side_d == <span class="tok-n">0</span> <span class="tok-k">and</span> on_segment(a, b, d)))
+
+
+<span class="tok-k">def</span> <span class="tok-f">convex_hull</span>(points):
+    <span class="tok-s">&quot;&quot;&quot;Andrew 單調鏈。回傳逆時針排列的凸包頂點（不含邊上的共線點），O(n log n)。&quot;&quot;&quot;</span>
+    pts = <span class="tok-b">sorted</span>(<span class="tok-b">set</span>(points))
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(pts) &lt;= <span class="tok-n">2</span>:
+        <span class="tok-k">return</span> pts
+
+    <span class="tok-k">def</span> <span class="tok-f">half</span>(seq):
+        st = []
+        <span class="tok-k">for</span> p <span class="tok-k">in</span> seq:
+            <span class="tok-k">while</span> <span class="tok-b">len</span>(st) &gt;= <span class="tok-n">2</span> <span class="tok-k">and</span> cross(st[-<span class="tok-n">2</span>], st[-<span class="tok-n">1</span>], p) &lt;= <span class="tok-n">0</span>:
+                st.pop()                    <span class="tok-c"># 沒有左轉：最上面的點不在凸包上</span>
+            st.append(p)
+        <span class="tok-k">return</span> st
+
+    lower, upper = half(pts), half(<span class="tok-b">reversed</span>(pts))
+    <span class="tok-k">return</span> lower[:-<span class="tok-n">1</span>] + upper[:-<span class="tok-n">1</span>]          <span class="tok-c"># 兩段的頭尾是同一個點，各去掉一次</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>計算幾何（Computational Geometry）</strong><span>ext-computational-geometry.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ext-computational-geometry.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ext-computational-geometry.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ext-computational-geometry.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ext-computational-geometry.ipynb" download="ext-computational-geometry.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s8">小練習</h2>
+<details class="exercise">
+  <summary>令 <var>p</var> = (1, 1)、<var>q</var> = (5, 2)。分別判斷 <var>r</var> = (3, 6)、(9, 3)、(6, 0) 在有向直線 <var>p</var> → <var>q</var> 的哪一側。</summary>
+  <p><var>q</var> − <var>p</var> = (4, 1)。</p>
+  <p><var>r</var> = (3, 6)：<var>r</var> − <var>p</var> = (2, 5)，叉積 = 4 × 5 − 1 × 2 = 18 &gt; 0，在左邊（左轉）。</p>
+  <p><var>r</var> = (9, 3)：<var>r</var> − <var>p</var> = (8, 2)，叉積 = 4 × 2 − 1 × 8 = 0，三點共線。事實上 (8, 2) 剛好是 (4, 1) 的兩倍，<var>r</var> 在 <var>pq</var> 的延長線上。</p>
+  <p><var>r</var> = (6, 0)：<var>r</var> − <var>p</var> = (5, −1)，叉積 = 4 × (−1) − 1 × 5 = −9 &lt; 0，在右邊（右轉）。</p>
+</details>
+<details class="exercise">
+  <summary>線段 (0, 0)–(4, 4) 和線段 (1, 3)–(3, 1) 相交嗎？線段 (0, 0)–(2, 2) 和線段 (3, 3)–(5, 5) 呢？</summary>
+  <p>第一組：令 <var>a</var> = (0, 0)、<var>b</var> = (4, 4)、<var>c</var> = (1, 3)、<var>d</var> = (3, 1)。<var>d</var> − <var>c</var> = (2, −2)。side_a = (2, −2) × (<var>a</var> − <var>c</var>) = (2, −2) × (−1, −3) = 2 × (−3) − (−2) × (−1) = −8；side_b = (2, −2) × (3, 1) = 2 × 1 − (−2) × 3 = 8，一負一正。side_c = (4, 4) × (1, 3) = 12 − 4 = 8；side_d = (4, 4) × (3, 1) = 4 − 12 = −8，也是一正一負。兩條線段互相跨過，相交（交點是 (2, 2)）。</p>
+  <p>第二組：四個點全部在直線 <var>y</var> = <var>x</var> 上，四個叉積都是 0。接著檢查範圍：(3, 3) 和 (5, 5) 的 <var>x</var> 都不在 0 到 2 之間，(0, 0) 和 (2, 2) 的 <var>x</var> 也都不在 3 到 5 之間，沒有任何端點落在另一條線段上，所以<strong>不相交</strong>。這就是「共線但分開」的情況。</p>
+</details>
+<details class="exercise">
+  <summary>用鞋帶公式求四邊形 (1, 0) → (4, 1) → (3, 4) → (0, 2) 的面積，並判斷頂點是順時針還是逆時針排列。</summary>
+  <p>每一條邊算 <var>x<sub>i</sub></var> · <var>y<sub>i+1</sub></var> − <var>x<sub>i+1</sub></var> · <var>y<sub>i</sub></var>：(1, 0) → (4, 1) 得 1 × 1 − 4 × 0 = 1；(4, 1) → (3, 4) 得 4 × 4 − 3 × 1 = 13；(3, 4) → (0, 2) 得 3 × 2 − 0 × 4 = 6；(0, 2) → (1, 0) 得 0 × 0 − 1 × 2 = −2。</p>
+  <p>總和是 1 + 13 + 6 − 2 = 18，面積是 18 ÷ 2 = 9。總和是正的，所以頂點依逆時針排列。</p>
+</details>
+<details class="exercise">
+  <summary>用 Andrew 單調鏈求 (0, 0)、(1, 3)、(2, 2)、(3, 5)、(4, 1)、(6, 3) 的凸包，寫出每一次彈出。</summary>
+  <p>這些點已經依 <var>x</var> 排好了。下凸殼（由左到右）：推進 (0, 0)、(1, 3)。看 (2, 2)：cross((0, 0), (1, 3), (2, 2)) = 1 × 2 − 3 × 2 = −4，右轉，彈出 (1, 3)，推進 (2, 2)。推進 (3, 5)（叉積 = 2 × 3 − 2 × 1 = 4，左轉）。看 (4, 1)：cross((2, 2), (3, 5), (4, 1)) = −7，彈出 (3, 5)；cross((0, 0), (2, 2), (4, 1)) = −6，再彈出 (2, 2)；推進 (4, 1)。看 (6, 3)：cross((0, 0), (4, 1), (6, 3)) = 4 × 3 − 1 × 6 = 6，左轉，推進。下凸殼是 (0, 0) → (4, 1) → (6, 3)。</p>
+  <p>上凸殼（由右到左）：推進 (6, 3)、(4, 1)。看 (3, 5)：cross((6, 3), (4, 1), (3, 5)) = −10，彈出 (4, 1)，推進 (3, 5)。推進 (2, 2)。看 (1, 3)：cross((3, 5), (2, 2), (1, 3)) = −4，彈出 (2, 2)，推進 (1, 3)。看 (0, 0)：左轉，推進。上凸殼是 (6, 3) → (3, 5) → (1, 3) → (0, 0)。</p>
+  <p>接起來並去掉重複的頭尾，凸包依逆時針是 (0, 0) → (4, 1) → (6, 3) → (3, 5) → (1, 3)，點 (2, 2) 在裡面。</p>
+</details>
+<details class="exercise">
+  <summary>如果凸包邊上的共線點也要保留（LeetCode 587 的要求），程式碼要怎麼改？</summary>
+  <p>把彈出的條件從 <code>cross(...) &lt;= 0</code> 改成 <code>cross(...) &lt; 0</code>，也就是只有真的「右轉」才彈出，共線的點留在堆疊裡。這樣下凸殼和上凸殼都會保留邊上的點。</p>
+  <p>要小心一個情況：如果所有的點都在同一條直線上，下凸殼和上凸殼會包含同樣的點（只是方向相反），接起來會重複。所以最後要去掉重複的點，例如用 <code>set</code>。完整的做法可以參考這一章「練習題」裡的題解。</p>
+</details>
+<details class="exercise">
+  <summary>最近點對的帶子檢查中，為什麼「<var>y</var> 差超過 δ 就停下來」不會漏掉答案？又為什麼每個點最多只比 7 次？</summary>
+  <p>帶子裡的點依 <var>y</var> 由小到大排好。如果 <var>b</var> 的 <var>y</var> 座標比 <var>a</var> 大了 δ 以上，那 <var>a</var>、<var>b</var> 的距離至少是 δ，不可能更近；而排在 <var>b</var> 後面的點，<var>y</var> 只會更大，也一樣不可能。所以可以直接停下來。至於排在 <var>a</var> 前面的點，在處理它們自己的時候已經和 <var>a</var> 比過了。</p>
+  <p>需要比較的點都落在一個以分界線為中心、寬 2δ、高 δ 的長方形裡。把它切成 8 個邊長 δ/2 的小正方形，每個小正方形都完全在分界線的某一側，裡面任兩點距離最多 δ/√2 &lt; δ，而同一側的點彼此至少相距 δ，所以每個小正方形最多一個點。長方形裡最多 8 個點，扣掉 <var>a</var> 自己，最多比 7 次。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/erect-the-fence/">587. Erect the Fence</a><span class="p-algo">凸包（Andrew 單調鏈），保留邊上的共線點</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0587_erect_the_fence.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s9">接下來</h2>
+<p>到這裡，我們看過的每一個問題都有「快」的演算法：排序、最短路徑、字串比對、凸包，時間都是 <var>n</var> 的多項式。但是有一大群看起來同樣樸素的問題，例如「能不能找到一條路線，剛好經過每個城市一次？」，至今沒有人找到多項式時間的解法，也沒有人證明它不存在。下一章的<a href="../../topics/np-completeness/">NP 完備性</a>，要帶你認識這群問題，以及電腦科學裡最有名的未解之謎：P 是否等於 NP。如果你想回頭複習，前兩章的<a href="../../topics/number-theory/">數論演算法</a>和<a href="../../topics/string-matching/">字串比對</a>也同樣大量使用了「只用整數、避免誤差」的想法。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ext-geo"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../topics/approximation/"><small>上一頁 · 第 35 章</small><span>近似演算法</span></a><a class="next" href="../../math/summations/"><small>下一頁 · 附錄 A</small><span>求和</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">叉積：判斷左轉右轉</a></li><li><a href="#s3">兩條線段相交嗎？</a></li><li><a href="#s4">掃描線：很多條線段</a></li><li><a href="#s5">凸包</a></li><li><a href="#s6">最近點對</a></li><li><a href="#s7">複雜度整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s8">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s9">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

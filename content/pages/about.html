@@ -1,0 +1,76 @@
+<!--
+{
+  "id": "about",
+  "kind": "page",
+  "slug": "about/",
+  "title": "關於本站：CLRS 演算法導論的溫柔中文導讀",
+  "h1": "關於這個網站",
+  "nav": "關於本站",
+  "eyebrow": "ABOUT",
+  "desc": "關於「演算法，慢慢來」：網站的初衷、內容原則與授權、和 CLRS 第三版與第四版的章節對照，以及網站是怎麼做出來的、如何給我們回饋。",
+  "card": "網站的初衷、內容原則、章節對照與技術。"
+}
+-->
+<p class="lede">謝謝你點進這一頁。這裡想簡單地聊聊這個網站是怎麼來的、它相信哪些事情、它和《演算法導論》是什麼關係，以及它是用什麼方式做出來的。</p>
+
+<h2>為什麼會有這個網站</h2>
+<p>演算法是電腦科學裡最美的一部分之一。它讓我們看到，同一件事情可以有完全不同的做法，而一個好的想法，能讓原本要花上好幾年的計算，在一眨眼之間就完成。可惜的是，許多人第一次認識它時，留下的印象卻是艱澀、緊張，甚至有點挫折：一本上千頁的教科書、滿頁的符號、看不懂又不好意思問的證明。</p>
+<p>這個網站希望換一種方式陪你讀完它：先說故事，再看動畫，然後自己動手寫，最後才是嚴謹的分析。我們相信，當一個人能夠「看見」演算法在做什麼時，那些原本冰冷的符號，就會慢慢變成有溫度的直覺。</p>
+
+<h2>和《演算法導論》的關係</h2>
+<p>網站的章節安排，對應 Cormen、Leiserson、Rivest、Stein 合著的《Introduction to Algorithms》（常簡稱為 CLRS）第四版，從第 1 章一路到第 35 章，再加上四個數學附錄。第三版才有、第四版移除的三章（費氏堆積、van Emde Boas 樹、計算幾何），我們也保留下來，放在對應的部分裡。</p>
+<p>需要特別說明的是：<strong>本站是一份獨立撰寫的學習導讀，不是那本書的翻譯、摘要或習題解答</strong>。我們只沿用「主題」與章節順序，方便正在讀那本書的你對照；所有的文字、比喻、例子、圖解、虛擬碼、練習題與程式碼，都是重新撰寫的原創內容，沒有摘錄書中的任何文字、圖表或習題。本站與該書的作者及出版社沒有任何關係。如果你想要最完整、最嚴謹的版本，非常推薦去讀原書。</p>
+
+<h3>第三版與第四版的章節對照</h3>
+<p>第四版調整了部分章節的順序，也新增了幾章。如果你手上是第三版，可以用這張表找到對應的頁面（每一章的標頭也會標示第三版的章號）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>主題</th><th>第四版</th><th>第三版</th></tr></thead>
+  <tbody>
+    <tr><td>第 1～13 章（基礎、排序、資料結構）</td><td>1～13</td><td>1～13（相同）</td></tr>
+    <tr><td>動態規劃、貪婪演算法、攤銷分析</td><td>14、15、16</td><td>15、16、17</td></tr>
+    <tr><td>擴充資料結構</td><td>17</td><td>14</td></tr>
+    <tr><td>B 樹</td><td>18</td><td>18</td></tr>
+    <tr><td>不相交集合</td><td>19</td><td>21</td></tr>
+    <tr><td>費氏堆積、van Emde Boas 樹</td><td>（已移除，本站保留）</td><td>19、20</td></tr>
+    <tr><td>基本圖論、最小生成樹、單源最短路徑、全點對最短路徑、最大流</td><td>20～24</td><td>22～26</td></tr>
+    <tr><td>二分圖匹配</td><td>25（新增）</td><td>（第 26 章的一節）</td></tr>
+    <tr><td>平行演算法</td><td>26</td><td>27（多執行緒演算法）</td></tr>
+    <tr><td>線上演算法</td><td>27（新增）</td><td>—</td></tr>
+    <tr><td>矩陣運算、線性規劃、FFT、數論、字串比對</td><td>28～32</td><td>28～32</td></tr>
+    <tr><td>機器學習演算法</td><td>33（新增）</td><td>—</td></tr>
+    <tr><td>計算幾何</td><td>（已移除，本站保留）</td><td>33</td></tr>
+    <tr><td>NP 完備性、近似演算法</td><td>34、35</td><td>34、35</td></tr>
+  </tbody>
+</table></div>
+
+<h2>我們在意的幾件事</h2>
+<ul>
+  <li><strong>溫柔而清楚的文字。</strong>我們盡量用完整的句子把事情說清楚，不跳步驟，也不預設讀者應該早就知道。遇到比較難的地方，會老實地說「這裡比較抽象」，然後多花一點篇幅慢慢解釋。</li>
+  <li><strong>內容皆為原創。</strong>演算法本身是人類共同的知識，但說明它的方式，我們希望是自己的。題解只用自己的話描述題意，測試資料也全部自己出，題目的完整敘述請到原網站閱讀。</li>
+  <li><strong>可以動手。</strong>每一章都有可以操作的互動圖解，以及可以在自己電腦上執行的 Jupyter 筆記本，練習版附有自動檢查，解答版完整對照。</li>
+  <li><strong>安靜的閱讀環境。</strong>沒有廣告、沒有追蹤程式、不需要註冊。「已讀」紀錄只存在你自己的瀏覽器裡。</li>
+  <li><strong>每個人都能使用。</strong>網站會尊重「減少動態效果」的系統設定，互動元件也盡量讓鍵盤可以操作（在圖解裡可以用左右方向鍵前後移動）。如果你在使用上遇到任何不方便，非常歡迎告訴我們。</li>
+</ul>
+
+<h2>網站是怎麼做出來的</h2>
+<p>整個網站只用了最基本的 HTML、CSS 和 JavaScript，沒有使用任何框架、外部字型或第三方服務，所以載入得很快，在網路不太穩定的地方也能順利閱讀。頁面是由一支只用 Python 標準函式庫寫成的小程式產生的，筆記本的練習版和解答版也是從同一份原始檔自動產生，確保兩個版本永遠一致。</p>
+<p>每一個互動圖解的做法都一樣：先把演算法完整地執行一遍，把每一步的狀態記錄下來，再交給播放器一格一格地畫出來。也因為這樣，你才能自由地前進、後退，或是直接拖曳到任何一個步驟。</p>
+<p>網站的原始碼放在 <a href="https://github.com/stwater20/algorithm">GitHub</a> 上。如果你發現了錯字、說明不清楚的地方、程式的錯誤，或是希望我們加入某個主題，都歡迎在那裡留下 issue。每一則回饋，我們都會認真地看。</p>
+
+<h2>姊妹站</h2>
+<p>如果你在學完演算法之後，對研究工具或資訊安全也有興趣，這幾個同樣由 SecTools.tw 維護的網站或許會對你有幫助：</p>
+<ul class="sisters">
+  <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools</span><span class="d">免費的研究工具與學術指南：混淆矩陣計算、資料集切分、LaTeX 表格與 BibTeX 產生器、Overleaf 中文教學。</span><span class="u">research.sectools.tw</span></a></li>
+  <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw</span><span class="d">資安工具教學、資安新聞與研究論文的繁體中文整理。</span><span class="u">sectools.tw</span></a></li>
+  <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 繁體中文實戰手冊</span><span class="d">威脅情資平台 OpenCTI 的完整中文教學。</span><span class="u">octi-zh.sectools.tw</span></a></li>
+  <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP 繁體中文實戰手冊</span><span class="d">威脅情資分享平台 MISP 的完整中文教學。</span><span class="u">misp-zh.sectools.tw</span></a></li>
+</ul>
+
+<h2>延伸閱讀</h2>
+<p>讀完這裡的內容，想要更深入、更嚴謹地學習的話，下面這些經典的教科書都很值得一讀，它們包含了完整的證明與大量的習題：</p>
+<ul>
+  <li>Cormen、Leiserson、Rivest、Stein 合著的《Introduction to Algorithms》。</li>
+  <li>Sedgewick 與 Wayne 合著的《Algorithms》，附有大量的程式範例。</li>
+  <li>Kleinberg 與 Tardos 合著的《Algorithm Design》，特別擅長說明「怎麼想出一個演算法」。</li>
+</ul>
+<p>本站與上述書籍及其作者、出版社沒有任何關係，列出來只是單純的推薦。</p>

@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>廣度優先搜尋 BFS 視覺化教學：在迷宮裡找最短路徑｜演算法，慢慢來</title>
 <meta name="description" content="在可以自己畫牆壁的迷宮裡，看廣度優先搜尋像水波一樣一圈圈擴散，理解佇列的角色、為什麼 BFS 能找到最短路徑，以及 O(V + E) 的時間複雜度。">
 <link rel="canonical" href="https://algorithm.sectools.tw/graph/bfs/">
@@ -13,122 +13,269 @@
 <meta property="og:url" content="https://algorithm.sectools.tw/graph/bfs/">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
 <script src="../../assets/viz.js" defer></script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@graph": [
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "廣度優先搜尋（BFS）",
+   "description": "在可以自己畫牆壁的迷宮裡，看廣度優先搜尋像水波一樣一圈圈擴散，理解佇列的角色、為什麼 BFS 能找到最短路徑，以及 O(V + E) 的時間複雜度。",
+   "url": "https://algorithm.sectools.tw/graph/bfs/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "廣度優先搜尋",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT5M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
     {
-      "@type": "TechArticle",
-      "headline": "廣度優先搜尋（BFS）",
-      "description": "在可以自己畫牆壁的迷宮裡，看廣度優先搜尋像水波一樣一圈圈擴散，理解佇列的角色、為什麼 BFS 能找到最短路徑，以及 O(V + E) 的時間複雜度。",
-      "url": "https://algorithm.sectools.tw/graph/bfs/",
-      "inLanguage": "zh-Hant-TW",
-      "dateModified": "2026-12-09",
-      "isPartOf": {
-        "@id": "https://algorithm.sectools.tw/#website"
-      },
-      "isAccessibleForFree": true,
-      "educationalLevel": "入門",
-      "about": "廣度優先搜尋"
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
     },
     {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "首頁",
-          "item": "https://algorithm.sectools.tw/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "廣度優先搜尋",
-          "item": "https://algorithm.sectools.tw/graph/bfs/"
-        }
-      ]
+     "@type": "ListItem",
+     "position": 2,
+     "name": "第 20 章　基本圖論演算法",
+     "item": "https://algorithm.sectools.tw/graph/elementary/"
     },
     {
-      "@type": "WebSite",
-      "@id": "https://algorithm.sectools.tw/#website",
-      "name": "演算法，慢慢來",
-      "description": "用看得見的方式，溫柔地學演算法",
-      "url": "https://algorithm.sectools.tw/",
-      "inLanguage": "zh-Hant-TW"
+     "@type": "ListItem",
+     "position": 3,
+     "name": "廣度優先搜尋",
+     "item": "https://algorithm.sectools.tw/graph/bfs/"
     }
-  ]
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
 }
 </script>
 </head>
-<body>
+<body data-root="../../" data-page="ch20-bfs" class="kind-section">
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="../../">演算法，慢慢來</a>
-    <nav class="site-nav" aria-label="主要導覽">
-      <a href="../../#topics">全部主題</a>
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
       <a href="../../about/">關於</a>
     </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
   </div>
 </header>
-<div class="layout">
-<main id="main">
-<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li>圖論</li><li aria-current="page">廣度優先搜尋</li></ol></nav>
-<article class="prose">
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs" aria-current="page">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VI">第六部　圖論演算法</a></li><li><a href="../../graph/elementary/">第 20 章　基本圖論演算法</a></li><li aria-current="page">廣度優先搜尋</li></ol></nav>
+<p class="eyebrow">第 20 章「基本圖論演算法」的小節</p>
 <h1>廣度優先搜尋（BFS）</h1>
+
+<ul class="chips"><li>約 5 分鐘</li><li>互動圖解 × 1</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
 <p class="lede">廣度優先搜尋（Breadth-First Search，常簡稱為 BFS）是探索「圖」最基本的方法之一。它的動作很像丟進池塘裡的一顆小石頭，漣漪從中心開始，一圈一圈地往外擴散，溫和而且有條不紊。</p>
 
-<h2>先從一個畫面開始</h2>
+<h2 id="s1">先從一個畫面開始</h2>
 <p>想像你站在一座迷宮的入口，想知道最少要走幾步才能到出口。你可以請一群朋友幫忙：第一分鐘，先探索所有「走一步」就能到的地方；第二分鐘，再從那些地方出發，探索所有「走兩步」能到的地方；第三分鐘，探索「走三步」的地方……</p>
 <p>這樣一圈一圈地往外探索，當某一圈第一次碰到出口時，你就可以很有把握地說：「最少需要這麼多步。」因為比它更少步就能到的地方，在前面幾圈都已經全部探索過了，裡面並沒有出口。</p>
 <p>這就是廣度優先搜尋的核心：<strong>先把近的地方全部看完，再去看遠的地方。</strong>「廣度優先」這個名字，指的正是它先往「寬」的方向展開，而不是一條路走到底。</p>
 
-<h2>什麼是「圖」？</h2>
+<h2 id="s2">什麼是「圖」？</h2>
 <p>在演算法裡，「圖」指的是一群<strong>點</strong>，以及連接這些點的<strong>邊</strong>。城市和道路、網頁和超連結、人和人之間的朋友關係，都可以畫成一張圖。</p>
 <p>迷宮也是一種圖：每一個可以走的格子是一個點，相鄰（上下左右）而且都不是牆的兩個格子之間，就有一條邊。所以在迷宮裡找最短的路，就是在圖上找兩個點之間最短的路徑。</p>
 
-<h2>互動圖解</h2>
+<h2 id="s3">互動圖解</h2>
 <p>這是一座可以自己設計的迷宮。<strong>點一下任何格子，就可以放上或移除牆壁</strong>，每次修改後，圖解都會從頭重新計算。黃色的格子正在佇列裡排隊等待，紅色是正在處理的格子，淺綠色是已經探索過的地方，最後的深綠色則是找到的最短路徑。</p>
 <p>播放的時候，請留意黃色的那一圈：它就是不斷往外擴散的漣漪。也試試把終點用牆壁完全圍起來，看看 BFS 怎麼確定「到不了」。</p>
 
 <figure class="viz" data-viz="bfs">
   <div class="viz-stage"></div>
   <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
-  <ol class="code" aria-label="廣度優先搜尋的虛擬碼">
-<li>BFS(起點, 終點)</li>
-<li>  queue = [起點]；標記起點為「已發現」</li>
-<li>  while queue 不是空的</li>
-<li>    u = 從 queue 的最前面取出一格</li>
-<li>    if u 是終點：沿著 parent 走回起點，得到路徑</li>
-<li>    for u 的每一個鄰居 v</li>
-<li>      if v 不是牆，而且還沒被發現</li>
-<li>        標記 v 為已發現；parent[v] = u；把 v 放到 queue 的最後面</li>
-<li>  return 到不了</li>
-  </ol>
+  <ol class="code py" aria-label="廣度優先搜尋的 Python 程式碼"><li><span class="tok-k">from</span> collections <span class="tok-k">import</span> deque</li><li></li><li><span class="tok-k">def</span> <span class="tok-f">bfs</span>(grid, start, goal):</li><li>    queue = deque([start])</li><li>    parent = {start: <span class="tok-k">None</span>}  <span class="tok-c"># 也代表「已經發現」</span></li><li>    <span class="tok-k">while</span> queue:</li><li>        u = queue.popleft()</li><li>        <span class="tok-k">if</span> u == goal:</li><li>            <span class="tok-k">return</span> path_to(parent, u)</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> open_neighbors(grid, u):</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> parent:</li><li>                parent[v] = u</li><li>                queue.append(v)</li><li>    <span class="tok-k">return</span> <span class="tok-k">None</span>  <span class="tok-c"># 到不了</span></li></ol>
   <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
 </figure>
 
-<h2>一步一步拆解</h2>
+<h2 id="s4">一步一步拆解</h2>
 <p>BFS 最重要的幫手，是一種叫做<strong>佇列（queue）</strong>的資料結構。佇列就像在店門口排隊：新來的人排在最後面，而最早來的人最先被服務。這個「先進先出」的特性，正好保證了我們會先處理離起點比較近的格子。</p>
 <p>一開始，我們把起點放進佇列。接著不斷重複一件事：從佇列的最前面取出一個格子，看看它的上下左右四個鄰居。對於每一個不是牆、而且還沒被發現過的鄰居，我們做三件事：把它標記為「已發現」、記下「它是從哪一格過來的」（也就是 <code>parent</code>），再把它放到佇列的最後面。</p>
 <p>「標記為已發現」這一步非常重要。如果少了它，同一個格子可能會被重複放進佇列很多次，甚至讓程式在兩個格子之間來回打轉，永遠停不下來。</p>
 <p>當我們從佇列取出的格子就是終點時，就可以停下來了。這時候，沿著每一格記錄的 <code>parent</code>，從終點一路走回起點，就能把整條最短路徑描繪出來。</p>
 
-<h2>為什麼找到的一定是最短的？</h2>
+<h2 id="s5">為什麼找到的一定是最短的？</h2>
 <p>因為佇列先進先出，BFS 會先處理完所有距離為 0 的格子（只有起點），再處理所有距離為 1 的格子，然後是距離為 2 的格子，依此類推。換句話說，格子被取出的順序，距離一定是由近到遠、不會倒退的。</p>
 <p>所以終點第一次被取出的時候，它的距離就是所有可能走法裡最短的。如果有更短的路，終點早就會在更前面的那一圈被發現了。</p>
 <div class="note">要特別提醒的是，這個保證只在「每一步的代價都一樣」的時候成立，就像迷宮裡每走一格都算一步。如果不同的路有不同的長度，就需要下一篇要介紹的 Dijkstra 演算法。</div>
 
-<h2>它需要多少時間？</h2>
+<h2 id="s6">它需要多少時間？</h2>
 <p>假設圖有 <var>V</var> 個點和 <var>E</var> 條邊。每個點最多只會被放進佇列一次、取出一次；而每條邊最多只會在它的兩端各被檢查一次。所以 BFS 的時間複雜度是 <strong>O(<var>V</var> + <var>E</var>)</strong>，也就是和圖的大小成正比。佇列、標記和 <code>parent</code> 需要的空間則是 O(<var>V</var>)。</p>
 <p>以迷宮來說，每個格子最多有 4 個鄰居，所以邊的數量不會超過格子數量的 4 倍，整體的時間就和格子的數量成正比。</p>
 
-<h2>它還能用在哪裡？</h2>
+<h2 id="s7">它還能用在哪裡？</h2>
 <ul>
   <li><strong>社群網路裡的「幾度分隔」。</strong>從你出發做 BFS，就能知道每個人和你之間隔了幾層朋友關係。</li>
   <li><strong>網路爬蟲。</strong>從一個網頁出發，先把它連到的網頁都看過，再看那些網頁連到的網頁。</li>
@@ -136,7 +283,49 @@
   <li><strong>檢查圖是否連通。</strong>從任一個點開始 BFS，如果最後沒有探索到所有的點，就代表圖被分成了好幾塊。</li>
 </ul>
 
-<h2>小練習</h2>
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch20a-bfs.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">from</span> collections <span class="tok-k">import</span> deque
+
+
+<span class="tok-k">def</span> <span class="tok-f">bfs_distances</span>(graph, source):
+    <span class="tok-s">&quot;&quot;&quot;graph：鄰接串列（dict，點 → 鄰居 list）。回傳 dict：從 source 走得到的每個點 → 最少步數。&quot;&quot;&quot;</span>
+    dist = {source: <span class="tok-n">0</span>}
+    queue = deque([source])
+    <span class="tok-k">while</span> queue:
+        u = queue.popleft()
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph.get(u, []):
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> dist:               <span class="tok-c"># 第一次發現 v</span>
+                dist[v] = dist[u] + <span class="tok-n">1</span>       <span class="tok-c"># 它比 u 多走一步</span>
+                queue.append(v)
+    <span class="tok-k">return</span> dist
+
+
+<span class="tok-k">def</span> <span class="tok-f">shortest_path</span>(graph, source, target):
+    <span class="tok-s">&quot;&quot;&quot;回傳 source 到 target 的一條最短路徑（list）；走不到就回傳 None。&quot;&quot;&quot;</span>
+    parent = {source: <span class="tok-k">None</span>}            <span class="tok-c"># parent 同時也是「已經發現」的標記</span>
+    queue = deque([source])
+    <span class="tok-k">while</span> queue:
+        u = queue.popleft()
+        <span class="tok-k">if</span> u == target:                <span class="tok-c"># 終點被取出時，它的距離已經確定是最短的</span>
+            <span class="tok-k">break</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph.get(u, []):
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> parent:
+                parent[v] = u
+                queue.append(v)
+    <span class="tok-k">if</span> target <span class="tok-k">not</span> <span class="tok-k">in</span> parent:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>
+    path = []
+    node = target
+    <span class="tok-k">while</span> node <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:            <span class="tok-c"># 沿著 parent 一路走回起點</span>
+        path.append(node)
+        node = parent[node]
+    path.reverse()
+    <span class="tok-k">return</span> path</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>廣度優先搜尋（BFS）</strong><span>ch20a-bfs.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch20a-bfs.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch20a-bfs.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch20a-bfs.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch20a-bfs.ipynb" download="ch20a-bfs.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s8">小練習</h2>
 <details class="exercise">
   <summary>如果把佇列換成「後進先出」的堆疊（stack），會發生什麼事？</summary>
   <p>探索的順序會變成「一條路先走到底，走不通再回頭」，這就是另一種方法：深度優先搜尋（DFS）的味道。它依然能走遍所有可以到達的格子，但第一次碰到終點時，走的就不一定是最短的路了。</p>
@@ -150,40 +339,43 @@
   <p>如果等到取出時才標記，同一個格子在被取出之前，可能會被好幾個鄰居重複放進佇列，浪費很多時間和空間。放進去的當下就標記，可以保證每個格子只會進佇列一次。</p>
 </details>
 
-<h2>接下來</h2>
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/439.pdf">UVa 439 - Knight Moves</a><span class="p-algo">廣度優先搜尋（BFS），在 8 × 8 的棋盤上找最少步數</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva439_knight_moves.py">看解法 →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/532.pdf">UVa 532 - Dungeon Master</a><span class="p-algo">立體（三維）的廣度優先搜尋（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva532_dungeon_master.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/binary-tree-level-order-traversal/">102. Binary Tree Level Order Traversal</a><span class="p-algo">廣度優先搜尋（BFS，一次處理一整層）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0102_binary_tree_level_order_traversal.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/word-ladder/">127. Word Ladder</a><span class="p-algo">廣度優先搜尋（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0127_word_ladder.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/number-of-islands/">200. Number of Islands</a><span class="p-algo">廣度優先搜尋（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0200_number_of_islands.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/rotting-oranges/">994. Rotting Oranges</a><span class="p-algo">多起點的廣度優先搜尋（multi-source BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0994_rotting_oranges.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-path-in-binary-matrix/">1091. Shortest Path in Binary Matrix</a><span class="p-algo">廣度優先搜尋（BFS，8 個方向）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1091_shortest_path_in_binary_matrix.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s9">接下來</h2>
 <p>BFS 假設每一步的代價都相同。但在真實的地圖上，有的路比較長、有的路比較短。下一篇的 <a href="../dijkstra/">Dijkstra 最短路徑演算法</a>，會把 BFS 的想法再往前推一步，讓我們在有距離的地圖上，也能找到真正最短的路。</p>
 </article>
-<nav class="pager" aria-label="上下篇"><a class="prev" href="../../searching/binary-search/"><small>上一篇</small>二分搜尋</a><a class="next" href="../../graph/dijkstra/"><small>下一篇</small>Dijkstra 最短路徑</a></nav>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch20-bfs"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../graph/elementary/"><small>上一頁 · 第 20 章</small><span>基本圖論演算法</span></a><a class="next" href="../../graph/minimum-spanning-trees/"><small>下一頁 · 第 21 章</small><span>最小生成樹</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
 </main>
-<aside class="sidebar">
-<nav aria-label="章節目錄">
-<p class="sidebar-title">章節目錄</p>
-<div class="sidebar-group"><p>入門</p><ul>
-<li><a href="../../basics/big-o/">時間複雜度</a></li>
-</ul></div>
-<div class="sidebar-group"><p>排序</p><ul>
-<li><a href="../../sorting/bubble-sort/">泡沫排序</a></li>
-<li><a href="../../sorting/insertion-sort/">插入排序</a></li>
-<li><a href="../../sorting/merge-sort/">合併排序</a></li>
-<li><a href="../../sorting/quick-sort/">快速排序</a></li>
-</ul></div>
-<div class="sidebar-group"><p>搜尋</p><ul>
-<li><a href="../../searching/binary-search/">二分搜尋</a></li>
-</ul></div>
-<div class="sidebar-group"><p>圖論</p><ul>
-<li><a href="../../graph/bfs/" aria-current="page">廣度優先搜尋</a></li>
-<li><a href="../../graph/dijkstra/">Dijkstra 最短路徑</a></li>
-</ul></div>
-<div class="sidebar-group"><ul><li><a href="../../about/">關於本站</a></li></ul></div>
-</nav>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">什麼是「圖」？</a></li><li><a href="#s3">互動圖解</a></li><li><a href="#s4">一步一步拆解</a></li><li><a href="#s5">為什麼找到的一定是最短的？</a></li><li><a href="#s6">它需要多少時間？</a></li><li><a href="#s7">它還能用在哪裡？</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s8">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s9">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
 </aside>
 </div>
 <footer class="site-footer">
-  <div class="wrap">
-    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
-    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="../../about/">關於本站</a></p>
-    <p class="fine">© 2026 演算法，慢慢來</p>
-  </div>
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
 </footer>
 </body>
 </html>

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>快速傅立葉轉換 FFT 視覺化教學：多項式乘法、單位根與蝴蝶運算｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解看懂快速傅立葉轉換（FFT）：多項式的係數與點值表示法、複數單位根的消去與折半引理、DFT 與反向轉換、遞迴與迭代 FFT 的蝴蝶運算，以及如何用 O(n log n) 完成多項式與大整數乘法。">
+<link rel="canonical" href="https://algorithm.sectools.tw/topics/fft/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="多項式與快速傅立葉轉換（FFT）">
+<meta property="og:description" content="用互動圖解看懂快速傅立葉轉換（FFT）：多項式的係數與點值表示法、複數單位根的消去與折半引理、DFT 與反向轉換、遞迴與迭代 FFT 的蝴蝶運算，以及如何用 O(n log n) 完成多項式與大整數乘法。">
+<meta property="og:url" content="https://algorithm.sectools.tw/topics/fft/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/fft.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "多項式與快速傅立葉轉換（FFT）",
+   "description": "用互動圖解看懂快速傅立葉轉換（FFT）：多項式的係數與點值表示法、複數單位根的消去與折半引理、DFT 與反向轉換、遞迴與迭代 FFT 的蝴蝶運算，以及如何用 O(n log n) 完成多項式與大整數乘法。",
+   "url": "https://algorithm.sectools.tw/topics/fft/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "多項式與 FFT",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT26M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "多項式與 FFT",
+     "item": "https://algorithm.sectools.tw/topics/fft/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch30" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30" aria-current="page"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VII">第七部　精選主題</a></li><li aria-current="page">多項式與 FFT</li></ol></nav>
+<p class="eyebrow">第 30 章 · 第七部 精選主題</p>
+<h1>多項式與快速傅立葉轉換（FFT）</h1>
+<p class="en">Polynomials and the FFT</p>
+<ul class="chips"><li>約 26 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">兩個各有一百萬項的多項式要相乘，照國中學的方法一項一項乘開，需要大約一兆次乘法。這一章的主角快速傅立葉轉換（Fast Fourier Transform，FFT），可以把工作量壓到幾千萬次的等級。它的祕訣不是更努力地乘，而是換一種方式來描述多項式，再借用單位圓上一圈漂亮對稱的複數，把問題一次又一次地切成兩半。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>先看一條直線。「<var>y</var> = 2<var>x</var> + 1」這個寫法告訴你兩個數字：斜率 2 和截距 1。不過你也可以換一種說法：「這條直線經過 (0, 1) 和 (1, 3) 這兩個點。」兩點決定一條直線，所以這兩種說法描述的是同一條線，只是用了不同的語言。</p>
+<p>拋物線也是一樣：三個係數可以描述它，三個 <var>x</var> 座標不同的點也可以描述它。更一般地，一個次數小於 <var>n</var> 的多項式，既可以用 <var>n</var> 個係數描述，也可以用 <var>n</var> 個點描述。兩種描述包含的資訊一樣多，可以互相翻譯。</p>
+<p>這兩種語言各有擅長的事情。如果要把兩個多項式相乘，用係數的語言會很辛苦：每一項都得和另一個多項式的每一項乘過一次，再把次數相同的項收集起來。但如果用點的語言，事情會變得出奇地輕鬆：假設 A 在 <var>x</var> = 2 的值是 5，B 在 <var>x</var> = 2 的值是 7，那乘積 A · B 在 <var>x</var> = 2 的值就是 35，一次乘法就結束了。每個點各乘一次，乘積的所有點就全部到手。</p>
+<p>於是一個計畫浮現出來：先把係數「翻譯」成點，在點的世界裡輕鬆地相乘，再翻譯回係數。這個計畫唯一的風險是翻譯本身：如果翻譯很慢，省下來的力氣又會全部賠回去。FFT 就是一種非常快的翻譯方法，而它快的關鍵，是挑選一組非常特別的點：平均分布在單位圓上的複數。</p>
+<p>這一章會一步一步走完這個計畫。前半段建立兩種表示法和單位根的直覺，中段是 FFT 本身與它的反向轉換，後半段則是更實用的迭代版本、蝴蝶網路，以及大整數乘法等應用。中間有一些數學推導，我們會先講直覺，再寫式子；看到「第一次讀可以先跳過」的段落，真的可以放心跳過。</p>
+
+<h2 id="s2">兩種描述方式</h2>
+<h3>係數表示法</h3>
+<p>一個多項式（polynomial）可以寫成 A(<var>x</var>) = <var>a</var><sub>0</sub> + <var>a</var><sub>1</sub><var>x</var> + <var>a</var><sub>2</sub><var>x</var><sup>2</sup> + … + <var>a</var><sub><var>n</var>−1</sub><var>x</var><sup><var>n</var>−1</sup>。如果最高次項的次數小於 <var>n</var>，我們就說它的次數上界（degree-bound）是 <var>n</var>，它一共有 <var>n</var> 個係數（有些可以是 0）。把這 <var>n</var> 個係數依序排成 (<var>a</var><sub>0</sub>, <var>a</var><sub>1</sub>, …, <var>a</var><sub><var>n</var>−1</sub>)，就是係數表示法（coefficient representation）。在程式裡，最自然的存法就是一個長度 <var>n</var> 的陣列，索引 <var>j</var> 放 <var>x</var><sup><var>j</var></sup> 的係數。</p>
+<p>係數表示法很擅長兩件事。第一件是相加：兩個多項式相加，只要把對應位置的係數相加，Θ(<var>n</var>) 就完成了。第二件是求值（evaluation）：想知道 A 在某個點 <var>x</var><sub>0</sub> 的值，可以用霍納法則（Horner's rule），從最高次項開始，一層一層往外包：</p>
+<div class="formula">A(<var>x</var><sub>0</sub>) = <var>a</var><sub>0</sub> + <var>x</var><sub>0</sub>(<var>a</var><sub>1</sub> + <var>x</var><sub>0</sub>(<var>a</var><sub>2</sub> + … + <var>x</var><sub>0</sub>(<var>a</var><sub><var>n</var>−2</sub> + <var>x</var><sub>0</sub><var>a</var><sub><var>n</var>−1</sub>)…))</div>
+<p>每一層只做一次乘法和一次加法，所以算一個點只需要 Θ(<var>n</var>)。</p>
+<p>相乘就沒有那麼順利了。兩個次數上界都是 <var>n</var> 的多項式 A 和 B，乘積 C = A · B 的次數上界是 2<var>n</var> − 1，它的第 <var>k</var> 個係數，是所有「下標加起來等於 <var>k</var>」的配對乘積的總和：</p>
+<div class="formula"><var>c</var><sub><var>k</var></sub> = <var>a</var><sub>0</sub><var>b</var><sub><var>k</var></sub> + <var>a</var><sub>1</sub><var>b</var><sub><var>k</var>−1</sub> + … + <var>a</var><sub><var>k</var></sub><var>b</var><sub>0</sub></div>
+<p>這種「一串往前數、另一串往後數，對齊之後相乘再加總」的運算，有一個專門的名字，叫做卷積（convolution，也有人寫作摺積）。照著定義算，<var>a</var> 的每一個係數都要和 <var>b</var> 的每一個係數乘一次，總共需要 Θ(<var>n</var><sup>2</sup>)。這正是我們想要改進的地方。</p>
+
+<h3>點值表示法</h3>
+<p>另一種描述方式，是挑 <var>n</var> 個互不相同的 <var>x</var> 值 <var>x</var><sub>0</sub>, <var>x</var><sub>1</sub>, …, <var>x</var><sub><var>n</var>−1</sub>，記下多項式在這些地方的值 <var>y</var><sub><var>k</var></sub> = A(<var>x</var><sub><var>k</var></sub>)，得到 <var>n</var> 個點 (<var>x</var><sub>0</sub>, <var>y</var><sub>0</sub>), …, (<var>x</var><sub><var>n</var>−1</sub>, <var>y</var><sub><var>n</var>−1</sub>)。這叫做點值表示法（point-value representation）。</p>
+<p>為什麼 <var>n</var> 個點就足以代表一個多項式呢？直覺上，兩點決定一條直線，三點決定一條拋物線；精確的說法是：「在 <var>n</var> 個不同的 <var>x</var> 上各指定一個值，次數上界是 <var>n</var> 的多項式剛好只有一個符合。」把未知的係數當成變數，這件事可以寫成一個 <var>n</var> × <var>n</var> 的線性方程組，它的係數矩陣叫做范德蒙矩陣（Vandermonde matrix）。只要那些 <var>x</var> 互不相同，這個矩陣就可逆，答案就存在而且唯一。（矩陣可逆是什麼意思，可以到<a href="../../math/matrices/">附錄 D：矩陣</a>複習。）由點值找回係數的這個動作，叫做內插（interpolation）。</p>
+<p>在點值表示法裡，相乘只要 Θ(<var>n</var>)：如果 A 和 B 是在同一組 <var>x</var> 上取值，那 C(<var>x</var><sub><var>k</var></sub>) = A(<var>x</var><sub><var>k</var></sub>) · B(<var>x</var><sub><var>k</var></sub>)，一個點乘一次就好。只有一個地方要留意：乘積 C 的次數上界是 2<var>n</var> − 1，需要至少 2<var>n</var> − 1 個點才能唯一確定它。所以在相乘之前，A 和 B 都要先在 2<var>n</var> 個點上取值（多取幾個點不會有壞處），乘出來的 2<var>n</var> 個點才足以描述 C。</p>
+
+<h3>麻煩在翻譯</h3>
+<p>整理一下，我們想走的路線是：係數 → 點值（求值）→ 一對一對相乘 → 係數（內插）。中間那一步只要 Θ(<var>n</var>)，可是頭尾兩步呢？如果隨便挑 2<var>n</var> 個點，每個點用霍納法則求值要 Θ(<var>n</var>)，加起來就是 Θ(<var>n</var><sup>2</sup>)；內插用拉格朗日公式（Lagrange's formula）也需要 Θ(<var>n</var><sup>2</sup>)。繞了一大圈還是 Θ(<var>n</var><sup>2</sup>)，一點也沒有賺到。</p>
+<p>FFT 的突破在於：點不要隨便挑。只要挑的是「單位複數根」，求值和內插都可以在 Θ(<var>n</var> log <var>n</var>) 內完成，整個乘法也就降到 Θ(<var>n</var> log <var>n</var>)。下面這張圖是整個計畫的地圖，接下來的每一節，都是在補齊地圖上的一條路。</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 250" role="img" aria-label="用 FFT 做多項式乘法的流程：係數表示法經過 FFT 變成點值表示法，逐點相乘後，再用反向 FFT 變回係數">
+<rect x="20" y="16" width="190" height="60" rx="12" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
+<text x="115" y="37" font-size="15" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">係數表示法</text>
+<text x="115" y="58" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">a 和 b</text>
+<rect x="430" y="16" width="190" height="60" rx="12" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
+<text x="525" y="37" font-size="15" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">係數表示法</text>
+<text x="525" y="58" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">c = a × b</text>
+<rect x="20" y="174" width="190" height="60" rx="12" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
+<text x="115" y="195" font-size="15" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">點值表示法</text>
+<text x="115" y="216" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">A(ωᵏ) 和 B(ωᵏ)</text>
+<rect x="430" y="174" width="190" height="60" rx="12" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
+<text x="525" y="195" font-size="15" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">點值表示法</text>
+<text x="525" y="216" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">C(ωᵏ) = A(ωᵏ) · B(ωᵏ)</text>
+<line x1="214" y1="46" x2="419" y2="46" style="stroke:var(--muted, #666a62);stroke-width:1.5;stroke-dasharray:6 5"/><polygon points="426,46 417,51 417,41" style="fill:var(--muted, #666a62)"/>
+<text x="320" y="32" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">直接展開：Θ(n²)</text>
+<line x1="214" y1="204" x2="419" y2="204" style="stroke:currentColor;stroke-width:2.5"/><polygon points="426,204 417,208.9 417,199.1" style="fill:currentColor"/>
+<text x="320" y="190" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">逐點相乘：Θ(n)</text>
+<line x1="115" y1="80" x2="115" y2="163" style="stroke:currentColor;stroke-width:2.5"/><polygon points="115,170 110,161 120,161" style="fill:currentColor"/>
+<text x="127" y="114" font-size="13" text-anchor="start" dominant-baseline="central" style="fill:currentColor">求值：FFT</text>
+<text x="127" y="133" font-size="13" text-anchor="start" dominant-baseline="central" style="fill:currentColor">Θ(n log n)</text>
+<line x1="525" y1="170" x2="525" y2="87" style="stroke:currentColor;stroke-width:2.5"/><polygon points="525,80 530,89 520,89" style="fill:currentColor"/>
+<text x="513" y="114" font-size="13" text-anchor="end" dominant-baseline="central" style="fill:currentColor">內插：反向 FFT</text>
+<text x="513" y="133" font-size="13" text-anchor="end" dominant-baseline="central" style="fill:currentColor">Θ(n log n)</text>
+</svg>
+<figcaption>上面那條虛線是「直接展開」的老路。FFT 的路線是先往下（求值），在點值的世界裡一對一對相乘，再往上（內插）回到係數。</figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <thead><tr><th>動作</th><th>係數表示法</th><th>點值表示法</th></tr></thead>
+  <tbody>
+    <tr><td>在一個新的點求值</td><td>Θ(<var>n</var>)（霍納法則）</td><td>要先內插回係數</td></tr>
+    <tr><td>兩個多項式相加</td><td>Θ(<var>n</var>)</td><td>Θ(<var>n</var>)（同一組 <var>x</var>）</td></tr>
+    <tr><td>兩個多項式相乘</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var>)（點要取 2<var>n</var> 個）</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s3">單位圓上的特別點</h2>
+<h3>複數的小複習</h3>
+<p>這一節會用到複數（complex number）。如果你對它有點陌生也不用擔心，我們只需要兩個觀念。第一，複數 <var>a</var> + <var>b</var><var>i</var> 可以畫成平面上的一個點：橫軸是實部 <var>a</var>，縱軸是虛部 <var>b</var>，其中 <var>i</var> 是滿足 <var>i</var><sup>2</sup> = −1 的數。第二，也是最重要的一點：兩個複數相乘時，「長度相乘、角度相加」。這裡的長度，是點到原點的距離；角度，是從正實軸逆時針轉到那個點所經過的角度。</p>
+<p>如果兩個複數的長度都是 1，也就是都落在半徑 1 的單位圓上，那它們的乘積長度還是 1，只有角度相加。換句話說，在單位圓上，「乘上一個複數」就等於「繞著原點轉一個角度」。請記住這個畫面，這一章剩下的數學，幾乎都是從它長出來的。</p>
+<p>我們會用 <var>e</var><sup><var>i</var>θ</sup> 這個記號，代表「長度 1、角度 θ」的那個複數，也就是 cos θ + <var>i</var> sin θ，這個等式叫做尤拉公式（Euler's formula）。第一次看到不用被它嚇到，你可以單純把它當作一個方便的寫法，因為它剛好滿足 <var>e</var><sup><var>i</var>α</sup> · <var>e</var><sup><var>i</var>β</sup> = <var>e</var><sup><var>i</var>(α+β)</sup>，正是「角度相加」。</p>
+
+<h3>n 次單位根</h3>
+<p>滿足 ω<sup><var>n</var></sup> = 1 的複數 ω，叫做 <var>n</var> 次單位複數根（complex <var>n</var>-th root of unity），以下簡稱 <var>n</var> 次單位根。它們剛好有 <var>n</var> 個：</p>
+<div class="formula"><var>e</var><sup>2π<var>ik</var>/<var>n</var></sup>，<var>k</var> = 0, 1, …, <var>n</var> − 1</div>
+<p>用剛剛的畫面來看，第 <var>k</var> 個點的角度是 360° × <var>k</var> / <var>n</var>。把它連乘 <var>n</var> 次，角度會變成 360° × <var>k</var>，剛好轉了 <var>k</var> 整圈回到 1。這 <var>n</var> 個點平均地分布在單位圓上，像時鐘上平均排開的刻度。</p>
+<p>其中角度最小的那一個（<var>k</var> = 1），叫做主 <var>n</var> 次單位根（principal <var>n</var>-th root of unity），記作 ω<sub><var>n</var></sub> = <var>e</var><sup>2π<var>i</var>/<var>n</var></sup>。其他的單位根都是它的次方：ω<sub><var>n</var></sub><sup>0</sup> = 1、ω<sub><var>n</var></sub><sup>1</sup>、ω<sub><var>n</var></sub><sup>2</sup>、…、ω<sub><var>n</var></sub><sup><var>n</var>−1</sup>。每多乘一次 ω<sub><var>n</var></sub>，就往逆時針多走一格；走到第 <var>n</var> 格又回到起點，所以 ω<sub><var>n</var></sub><sup><var>k</var>+<var>n</var></sup> = ω<sub><var>n</var></sub><sup><var>k</var></sup>，次方可以放心地「除以 <var>n</var> 取餘數」。</p>
+<p>舉兩個例子。<var>n</var> = 4 時，四個單位根是 1、<var>i</var>、−1、−<var>i</var>，分別在 0°、90°、180°、270°。<var>n</var> = 8 時，除了這四個點，還多了夾在中間、落在 45° 斜線上的四個點，例如 ω<sub>8</sub> = cos 45° + <var>i</var> sin 45° ≈ 0.71 + 0.71<var>i</var>。</p>
+<p>下面的探索器可以讓你自己調整 <var>n</var>，也可以點一下圓上的任何一個根，看看它的值與它正對面的那個根。先不急著勾選「顯示每個根的平方」，等讀完下面的折半引理，再回來勾它。</p>
+
+<figure class="viz" data-viz="ch30-roots-of-unity">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖動「根的個數」，看看單位圓上的點怎麼平均分布；點一下任何一個根，下面會告訴你它的值。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>消去引理：同一個點，不同的名字</h3>
+<p>在切成 8 等份的時鐘上走 2 格，和在切成 4 等份的時鐘上走 1 格，會停在同一個地方（都是 90°）。這就是消去引理（cancellation lemma）：對任何正整數 <var>d</var>，</p>
+<div class="formula">ω<sub><var>dn</var></sub><sup><var>dk</var></sup> = ω<sub><var>n</var></sub><sup><var>k</var></sup></div>
+<p>理由只是角度的約分：360° × <var>dk</var> / (<var>dn</var>) = 360° × <var>k</var> / <var>n</var>。它有一個非常常用的特例：當 <var>n</var> 是偶數，ω<sub><var>n</var></sub><sup><var>n</var>/2</sup> = ω<sub>2</sub> = −1，也就是「走半圈等於乘上 −1」。所以 ω<sub><var>n</var></sub><sup><var>k</var>+<var>n</var>/2</sup> = −ω<sub><var>n</var></sub><sup><var>k</var></sup>：任何一個單位根，它正對面的那一個就是它的相反數。這個小事實，等一下會讓 FFT 省下一半的乘法。</p>
+<figure class="diagram">
+<svg viewBox="0 0 420 262" role="img" aria-label="單位圓上 8 個 8 次單位根，其中每隔一個就和 4 次單位根重疊">
+<circle cx="210" cy="130" r="90" style="fill:none;stroke:var(--line-strong, #d9d6cd);stroke-width:2"/>
+<circle cx="300" cy="130" r="11" style="fill:none;stroke:var(--c-pivot, #a59ad6);stroke-width:3"/>
+<circle cx="300" cy="130" r="4.5" style="fill:currentColor"/>
+<circle cx="273.6" cy="66.4" r="4.5" style="fill:currentColor"/>
+<text x="287.8" y="52.2" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω₈¹</text>
+<circle cx="210" cy="40" r="11" style="fill:none;stroke:var(--c-pivot, #a59ad6);stroke-width:3"/>
+<circle cx="210" cy="40" r="4.5" style="fill:currentColor"/>
+<circle cx="146.4" cy="66.4" r="4.5" style="fill:currentColor"/>
+<text x="132.2" y="52.2" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω₈³</text>
+<circle cx="120" cy="130" r="11" style="fill:none;stroke:var(--c-pivot, #a59ad6);stroke-width:3"/>
+<circle cx="120" cy="130" r="4.5" style="fill:currentColor"/>
+<circle cx="146.4" cy="193.6" r="4.5" style="fill:currentColor"/>
+<text x="132.2" y="207.8" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω₈⁵</text>
+<circle cx="210" cy="220" r="11" style="fill:none;stroke:var(--c-pivot, #a59ad6);stroke-width:3"/>
+<circle cx="210" cy="220" r="4.5" style="fill:currentColor"/>
+<circle cx="273.6" cy="193.6" r="4.5" style="fill:currentColor"/>
+<text x="287.8" y="207.8" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω₈⁷</text>
+<text x="210" y="16" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄¹ = ω₈² = i</text>
+<text x="320" y="130" font-size="13" text-anchor="start" dominant-baseline="central" style="fill:currentColor">ω₄⁰ = ω₈⁰ = 1</text>
+<text x="100" y="130" font-size="13" text-anchor="end" dominant-baseline="central" style="fill:currentColor">−1 = ω₄² = ω₈⁴</text>
+<text x="210" y="244" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄³ = ω₈⁶ = −i</text>
+</svg>
+<figcaption>黑點是 8 個 8 次單位根，紫色圓圈標出 4 個 4 次單位根。每隔一個 8 次單位根，就和一個 4 次單位根重疊：同一個點，只是換了一個名字。</figcaption>
+</figure>
+
+<h3>折半引理：平方之後少一半</h3>
+<p>如果把 <var>n</var> 個 <var>n</var> 次單位根各自平方，會得到什麼呢？平方就是角度加倍，所以原本平均分布、繞了一圈的 <var>n</var> 個點，角度加倍之後會繞兩圈。當 <var>n</var> 是偶數時，繞第二圈的點會一個一個疊到第一圈的點上，結果只剩下 <var>n</var>/2 個不同的點，而它們正好就是 <var>n</var>/2 次單位根。這就是折半引理（halving lemma）。</p>
+<p>用式子說：(ω<sub><var>n</var></sub><sup><var>k</var></sup>)<sup>2</sup> = ω<sub><var>n</var></sub><sup>2<var>k</var></sup> = ω<sub><var>n</var>/2</sub><sup><var>k</var></sup>，第二個等號用的就是消去引理。而且 ω<sub><var>n</var></sub><sup><var>k</var></sup> 和它正對面的 ω<sub><var>n</var></sub><sup><var>k</var>+<var>n</var>/2</sup> = −ω<sub><var>n</var></sub><sup><var>k</var></sup>，平方之後一模一樣，因為負號平方之後就消失了。所以每一個 <var>n</var>/2 次單位根，都剛好被兩個 <var>n</var> 次單位根「撞到」。</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 292" role="img" aria-label="8 個 8 次單位根平方之後，只剩下 4 個 4 次單位根，每一個都被兩個根撞到">
+<circle cx="140" cy="135" r="88" style="fill:none;stroke:var(--line-strong, #d9d6cd);stroke-width:2"/>
+<circle cx="228" cy="135" r="9" style="fill:var(--c-compare, #e9c46a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="250" y="135" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁰</text>
+<circle cx="202.2" cy="72.8" r="9" style="fill:var(--c-swap, #e48f7a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="217.8" y="57.2" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈¹</text>
+<circle cx="140" cy="47" r="9" style="fill:var(--c-sorted, #9cc5b3);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="140" y="25" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈²</text>
+<circle cx="77.8" cy="72.8" r="9" style="fill:var(--c-pivot, #a59ad6);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="62.2" y="57.2" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈³</text>
+<circle cx="52" cy="135" r="9" style="fill:var(--c-compare, #e9c46a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="30" y="135" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁴</text>
+<circle cx="77.8" cy="197.2" r="9" style="fill:var(--c-swap, #e48f7a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="62.2" y="212.8" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁵</text>
+<circle cx="140" cy="223" r="9" style="fill:var(--c-sorted, #9cc5b3);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="140" y="245" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁶</text>
+<circle cx="202.2" cy="197.2" r="9" style="fill:var(--c-pivot, #a59ad6);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="217.8" y="212.8" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁷</text>
+<circle cx="460" cy="135" r="88" style="fill:none;stroke:var(--line-strong, #d9d6cd);stroke-width:2"/>
+<circle cx="548" cy="135" r="11" style="fill:var(--c-compare, #e9c46a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="570" y="135" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄⁰</text>
+<circle cx="460" cy="47" r="11" style="fill:var(--c-swap, #e48f7a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="460" y="25" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄¹</text>
+<circle cx="372" cy="135" r="11" style="fill:var(--c-sorted, #9cc5b3);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="350" y="135" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄²</text>
+<circle cx="460" cy="223" r="11" style="fill:var(--c-pivot, #a59ad6);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="460" y="245" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄³</text>
+<line x1="262" y1="135" x2="331" y2="135" style="stroke:currentColor;stroke-width:2.5"/><polygon points="338,135 329,139.9 329,130.1" style="fill:currentColor"/>
+<text x="300" y="119" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">平方</text>
+<text x="140" y="280" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">8 個 8 次單位根</text>
+<text x="460" y="280" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">平方之後：4 個 4 次單位根</text>
+</svg>
+<figcaption>顏色相同的兩個 8 次單位根（彼此正對面），平方之後會落在同一個 4 次單位根上。例如 ω₈¹ 和 ω₈⁵ 平方後都變成 ω₄¹ = <var>i</var>。</figcaption>
+</figure>
+<p>現在回到上面的探索器，勾選「顯示每個根的平方」。外圈的 <var>n</var> 個點會各自連到內圈，而內圈只剩一半的點，每個點旁邊都標著「×2」。接著把 <var>n</var> 調成奇數，例如 7，你會看到內圈還是 7 個點，沒有任何合併。這個差別，就是 FFT 偏愛 <var>n</var> 是 2 的次方的原因：每平方一次，點的個數就減半，可以一路減到只剩一個。</p>
+
+<h3>求和引理：轉一圈加起來是零</h3>
+<p>最後一個性質，會在反向轉換時派上用場。如果 <var>k</var> 不是 <var>n</var> 的倍數，那麼</p>
+<div class="formula">1 + ω<sub><var>n</var></sub><sup><var>k</var></sup> + ω<sub><var>n</var></sub><sup>2<var>k</var></sup> + … + ω<sub><var>n</var></sub><sup>(<var>n</var>−1)<var>k</var></sup> = 0</div>
+<p>直覺是這樣的：把這 <var>n</var> 個複數想成 <var>n</var> 支箭頭，一支接一支地頭尾相連。每一支的長度都是 1，而且每一支都比前一支多轉了同樣的角度，所以它們會沿著一個正多邊形走一圈，最後回到出發點，總和就是 0。你也可以想像 <var>n</var> 個人平均站在圓周上，用一樣大的力氣拉著綁在圓心的一顆球：力量互相抵消，球一動也不動。</p>
+<figure class="diagram">
+<svg viewBox="0 0 300 240" role="img" aria-label="六個 6 次單位根頭尾相接，繞成一個正六邊形回到起點，所以總和是 0">
+<line x1="108" y1="206" x2="176" y2="206" style="stroke:var(--c-compare, #e9c46a);stroke-width:3"/><polygon points="183,206 174,210.9 174,201.1" style="fill:var(--c-compare, #e9c46a)"/>
+<text x="147" y="224" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">1</text>
+<line x1="186" y1="206" x2="220" y2="147.1" style="stroke:var(--c-swap, #e48f7a);stroke-width:3"/><polygon points="223.5,141 223.3,151.3 214.7,146.4" style="fill:var(--c-swap, #e48f7a)"/>
+<text x="221.1" y="181.2" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω</text>
+<line x1="225" y1="138.5" x2="191" y2="79.6" style="stroke:var(--c-sorted, #9cc5b3);stroke-width:3"/><polygon points="187.5,73.5 196.3,78.8 187.7,83.8" style="fill:var(--c-sorted, #9cc5b3)"/>
+<text x="221.1" y="95.7" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω²</text>
+<line x1="186" y1="70.9" x2="118" y2="70.9" style="stroke:var(--c-pivot, #a59ad6);stroke-width:3"/><polygon points="111,70.9 120,66 120,75.9" style="fill:var(--c-pivot, #a59ad6)"/>
+<text x="147" y="52.9" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω³</text>
+<line x1="108" y1="70.9" x2="74" y2="129.8" style="stroke:var(--c-compare, #e9c46a);stroke-width:3"/><polygon points="70.5,135.9 70.7,125.6 79.3,130.5" style="fill:var(--c-compare, #e9c46a)"/>
+<text x="72.9" y="95.7" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω⁴</text>
+<line x1="69" y1="138.5" x2="103" y2="197.3" style="stroke:var(--c-swap, #e48f7a);stroke-width:3"/><polygon points="106.5,203.4 97.7,198.1 106.3,193.1" style="fill:var(--c-swap, #e48f7a)"/>
+<text x="72.9" y="181.2" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω⁵</text>
+<circle cx="108" cy="206" r="5" style="fill:currentColor"/>
+<text x="100" y="226" font-size="12" text-anchor="end" dominant-baseline="central" style="fill:var(--muted, #666a62)">起點也是終點</text>
+<text x="147" y="138.5" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω = ω₆</text>
+</svg>
+<figcaption>六個 6 次單位根 1、ω、ω²、…、ω⁵ 頭尾相接，剛好繞成一個正六邊形，回到出發點，所以加起來是 0。</figcaption>
+</figure>
+<p>如果想看算式（這段第一次讀可以先跳過）：令 <var>r</var> = ω<sub><var>n</var></sub><sup><var>k</var></sup>。因為 <var>k</var> 不是 <var>n</var> 的倍數，所以 <var>r</var> ≠ 1，等比級數的公式告訴我們總和等於 (<var>r</var><sup><var>n</var></sup> − 1) / (<var>r</var> − 1)。而 <var>r</var><sup><var>n</var></sup> = (ω<sub><var>n</var></sub><sup><var>n</var></sup>)<sup><var>k</var></sup> = 1，分子是 0，總和就是 0。反過來，如果 <var>k</var> 是 <var>n</var> 的倍數，每一項都等於 1，總和就是 <var>n</var>。</p>
+
+<h2 id="s4">離散傅立葉轉換</h2>
+<p>有了單位根，就可以正式介紹這一章的主角了。假設 A 的次數上界是 <var>n</var>，而且 <var>n</var> 是 2 的次方（不夠的話，在後面補 0 係數就好）。把 A 在 <var>n</var> 個 <var>n</var> 次單位根上的值依序排好：</p>
+<div class="formula"><var>y</var><sub><var>k</var></sub> = A(ω<sub><var>n</var></sub><sup><var>k</var></sup>) = <var>a</var><sub>0</sub> + <var>a</var><sub>1</sub>ω<sub><var>n</var></sub><sup><var>k</var></sup> + <var>a</var><sub>2</sub>ω<sub><var>n</var></sub><sup>2<var>k</var></sup> + … + <var>a</var><sub><var>n</var>−1</sub>ω<sub><var>n</var></sub><sup>(<var>n</var>−1)<var>k</var></sup>，<var>k</var> = 0, 1, …, <var>n</var> − 1</div>
+<p>由係數 (<var>a</var><sub>0</sub>, …, <var>a</var><sub><var>n</var>−1</sub>) 得到 (<var>y</var><sub>0</sub>, …, <var>y</var><sub><var>n</var>−1</sub>) 的這個動作，叫做離散傅立葉轉換（Discrete Fourier Transform，DFT），記作 <var>y</var> = DFT<sub><var>n</var></sub>(<var>a</var>)。名字聽起來很嚴肅，但在這一章裡，它的意思就只是「在單位根上求值」而已。</p>
+<p>如果把它寫成矩陣，就是 <var>y</var> = V<var>a</var>，其中 V 的第 <var>k</var> 列、第 <var>j</var> 行是 ω<sub><var>n</var></sub><sup><var>kj</var></sup>。這正是剛剛提過的范德蒙矩陣，只是這一次，那些 <var>x</var> 全部換成了單位根。照矩陣乘法直接算，需要 <var>n</var><sup>2</sup> 次乘法。快速傅立葉轉換（FFT）的任務，就是利用單位根的對稱性，把它降到 Θ(<var>n</var> log <var>n</var>)。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p>DFT 是「要算什麼」：在 <var>n</var> 個 <var>n</var> 次單位根上求值。FFT 是「怎麼算」：一種計算 DFT 的快速演算法。兩者算出來的結果完全相同，差別只在速度。</p></aside>
+<p>順帶一提，在訊號處理的世界裡，DFT 的意義是「把一段訊號拆成不同頻率的成分」，例如把一段錄音拆成低音、中音和高音各佔多少。這是同一件事的另一種解讀：同一串數字，可以看成多項式的係數，也可以看成一段訊號的取樣。這一章我們專心在多項式的解讀上，但你在其他地方看到 FFT 時，它們說的是同一個演算法。</p>
+
+<h2 id="s5">FFT：一次切成兩半</h2>
+<h3>偶數項和奇數項</h3>
+<p>FFT 是一個分治（divide-and-conquer）演算法，不過它切問題的方式很特別：不是切成前一半和後一半，而是把係數分成「偶數位置」和「奇數位置」兩組，各自組成一個新的多項式：</p>
+<div class="formula">A<sub>偶</sub>(<var>x</var>) = <var>a</var><sub>0</sub> + <var>a</var><sub>2</sub><var>x</var> + <var>a</var><sub>4</sub><var>x</var><sup>2</sup> + …　　A<sub>奇</sub>(<var>x</var>) = <var>a</var><sub>1</sub> + <var>a</var><sub>3</sub><var>x</var> + <var>a</var><sub>5</sub><var>x</var><sup>2</sup> + …</div>
+<p>它們的次數上界都是 <var>n</var>/2。巧妙的是，原本的 A 可以用它們組回來：</p>
+<div class="formula">A(<var>x</var>) = A<sub>偶</sub>(<var>x</var><sup>2</sup>) + <var>x</var> · A<sub>奇</sub>(<var>x</var><sup>2</sup>)</div>
+<p>用一個例子確認看看。A(<var>x</var>) = 1 + 2<var>x</var> + 3<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup>，那麼 A<sub>偶</sub>(<var>x</var>) = 1 + 3<var>x</var>，A<sub>奇</sub>(<var>x</var>) = 2 + 4<var>x</var>。代回去：A<sub>偶</sub>(<var>x</var><sup>2</sup>) + <var>x</var> · A<sub>奇</sub>(<var>x</var><sup>2</sup>) = (1 + 3<var>x</var><sup>2</sup>) + <var>x</var>(2 + 4<var>x</var><sup>2</sup>) = 1 + 2<var>x</var> + 3<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup>，一項不差。</p>
+
+<h3>為什麼這樣切會變快</h3>
+<p>我們要算 A 在 <var>n</var> 個 <var>n</var> 次單位根上的值。根據上面的式子，只要知道 A<sub>偶</sub> 和 A<sub>奇</sub> 在「這些單位根的平方」上的值就行了。而折半引理告訴我們，<var>n</var> 個 <var>n</var> 次單位根平方之後，只剩下 <var>n</var>/2 個不同的點，而且它們正好是 <var>n</var>/2 次單位根。</p>
+<p>所以「A 在 <var>n</var> 個點求值」這個問題，變成了兩個「次數上界 <var>n</var>/2 的多項式，在 <var>n</var>/2 個 <var>n</var>/2 次單位根上求值」的問題，也就是兩個大小減半的 DFT。這兩個小問題和原本的問題長得一模一樣，可以用同樣的方法繼續往下切，一直切到 <var>n</var> = 1：只有一個係數的多項式，在任何點的值都是那個係數本身。</p>
+<p>假設遞迴回來的結果是 <var>e</var><sub><var>k</var></sub> = A<sub>偶</sub>(ω<sub><var>n</var>/2</sub><sup><var>k</var></sup>) 和 <var>o</var><sub><var>k</var></sub> = A<sub>奇</sub>(ω<sub><var>n</var>/2</sub><sup><var>k</var></sup>)，<var>k</var> = 0, 1, …, <var>n</var>/2 − 1。那麼對每一個 <var>k</var>：</p>
+<div class="formula"><var>y</var><sub><var>k</var></sub> = <var>e</var><sub><var>k</var></sub> + ω<sub><var>n</var></sub><sup><var>k</var></sup> · <var>o</var><sub><var>k</var></sub>　　　<var>y</var><sub><var>k</var>+<var>n</var>/2</sub> = <var>e</var><sub><var>k</var></sub> − ω<sub><var>n</var></sub><sup><var>k</var></sup> · <var>o</var><sub><var>k</var></sub></div>
+<p>第一條是把 <var>x</var> = ω<sub><var>n</var></sub><sup><var>k</var></sup> 直接代進去，再用 (ω<sub><var>n</var></sub><sup><var>k</var></sup>)<sup>2</sup> = ω<sub><var>n</var>/2</sub><sup><var>k</var></sup>。第二條則用到 ω<sub><var>n</var></sub><sup><var>k</var>+<var>n</var>/2</sup> = −ω<sub><var>n</var></sub><sup><var>k</var></sup>：正對面那個點的平方一樣，所以 A<sub>偶</sub> 和 A<sub>奇</sub> 的值完全相同，只有前面乘上的 <var>x</var> 變了號。</p>
+<p>於是只要一次乘法 <var>t</var> = ω<sub><var>n</var></sub><sup><var>k</var></sup> · <var>o</var><sub><var>k</var></sub>，就能同時得到兩個答案 <var>e</var><sub><var>k</var></sub> + <var>t</var> 和 <var>e</var><sub><var>k</var></sub> − <var>t</var>。這個「兩個輸入、兩個輸出」的小動作叫做蝴蝶運算（butterfly operation），因為畫出來的線交叉成一隻蝴蝶的形狀；而乘上去的 ω<sub><var>n</var></sub><sup><var>k</var></sup>，有一個很生動的名字叫做旋轉因子（twiddle factor）。</p>
+<figure class="diagram">
+<svg viewBox="0 0 430 170" role="img" aria-label="蝴蝶運算：輸入 u 和 v，輸出 u 加 ω 乘 v，以及 u 減 ω 乘 v">
+<line x1="70" y1="40" x2="327" y2="40" style="stroke:currentColor;stroke-width:2"/><polygon points="334,40 325,45 325,35" style="fill:currentColor"/>
+<line x1="70" y1="40" x2="327.7" y2="125.9" style="stroke:currentColor;stroke-width:2"/><polygon points="334.3,128.1 324.2,130 327.3,120.6" style="fill:currentColor"/>
+<line x1="160" y1="130" x2="328.4" y2="45.8" style="stroke:currentColor;stroke-width:2"/><polygon points="334.6,42.7 328.8,51.1 324.4,42.3" style="fill:currentColor"/>
+<line x1="160" y1="130" x2="327" y2="130" style="stroke:currentColor;stroke-width:2"/><polygon points="334,130 325,134.9 325,125" style="fill:currentColor"/>
+<line x1="70" y1="130" x2="142" y2="130" style="stroke:currentColor;stroke-width:2"/>
+<circle cx="160" cy="130" r="18" style="fill:var(--surface, #fff);stroke:var(--c-pivot, #a59ad6);stroke-width:2.5"/>
+<text x="160" y="130" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">×ω</text>
+<circle cx="70" cy="40" r="5" style="fill:currentColor"/>
+<circle cx="70" cy="130" r="5" style="fill:currentColor"/>
+<circle cx="340" cy="40" r="5" style="fill:currentColor"/>
+<circle cx="340" cy="130" r="5" style="fill:currentColor"/>
+<text x="56" y="40" font-size="16" text-anchor="end" dominant-baseline="central" style="fill:currentColor" font-weight="600">u</text>
+<text x="56" y="130" font-size="16" text-anchor="end" dominant-baseline="central" style="fill:currentColor" font-weight="600">v</text>
+<text x="354" y="40" font-size="15" text-anchor="start" dominant-baseline="central" style="fill:currentColor" font-weight="600">u + ωv</text>
+<text x="354" y="130" font-size="15" text-anchor="start" dominant-baseline="central" style="fill:currentColor" font-weight="600">u − ωv</text>
+<text x="292" y="146" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">−ωv</text>
+<text x="284" y="82" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">+ωv</text>
+</svg>
+<figcaption>一次蝴蝶運算：下面的輸入先乘上旋轉因子 ω，再分別加到、減到上面的輸入。一次乘法，換到兩個答案。</figcaption>
+</figure>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">fft.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> cmath
+
+
+<span class="tok-k">def</span> <span class="tok-f">fft</span>(a, invert=<span class="tok-k">False</span>):
+    <span class="tok-s">&quot;&quot;&quot;遞迴版 FFT：回傳 a 在 n 個 n 次單位根上的值（n 是 2 的次方）。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">if</span> n == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> [<span class="tok-b">complex</span>(a[<span class="tok-n">0</span>])]          <span class="tok-c"># 常數多項式：在哪裡的值都是它自己</span>
+    even = fft(a[<span class="tok-n">0</span>::<span class="tok-n">2</span>], invert)         <span class="tok-c"># 偶數項：A偶 在 n/2 個點的值</span>
+    odd = fft(a[<span class="tok-n">1</span>::<span class="tok-n">2</span>], invert)          <span class="tok-c"># 奇數項：A奇 在 n/2 個點的值</span>
+    sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> invert <span class="tok-k">else</span> <span class="tok-n">1</span>          <span class="tok-c"># 反向轉換時，角度改成負的</span>
+    y = [<span class="tok-n">0j</span>] * n
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span>):
+        w = cmath.exp(sign * <span class="tok-n">2j</span> * cmath.pi * k / n)   <span class="tok-c"># 旋轉因子 ωₙᵏ</span>
+        t = w * odd[k]
+        y[k] = even[k] + t              <span class="tok-c"># A(ωₙᵏ)</span>
+        y[k + n // <span class="tok-n">2</span>] = even[k] - t     <span class="tok-c"># A(−ωₙᵏ)</span>
+    <span class="tok-k">return</span> y
+
+
+<span class="tok-c"># 網站上的例子：2 + x 在 1、i、−1、−i 的值，約是 3、2+1j、1、2−1j</span>
+<span class="tok-b">print</span>([<span class="tok-b">complex</span>(<span class="tok-b">round</span>(z.real, <span class="tok-n">9</span>), <span class="tok-b">round</span>(z.imag, <span class="tok-n">9</span>)) <span class="tok-k">for</span> z <span class="tok-k">in</span> fft([<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>])])</code></pre></figure>
+
+<h3>一個小例子</h3>
+<p>來算 A(<var>x</var>) = 2 + <var>x</var> 在四個 4 次單位根 1、<var>i</var>、−1、−<var>i</var> 上的值。先把係數補成 (2, 1, 0, 0)。</p>
+<ol>
+  <li>分成偶數項 (2, 0) 和奇數項 (1, 0)，也就是 A<sub>偶</sub>(<var>x</var>) = 2、A<sub>奇</sub>(<var>x</var>) = 1，兩個都是常數多項式。</li>
+  <li>遞迴算出它們在 2 次單位根 1 和 −1 上的值：<var>e</var> = (2, 2)、<var>o</var> = (1, 1)。常數在哪裡都等於自己，拆到最底層也會得到一樣的結果。</li>
+  <li><var>k</var> = 0：旋轉因子 ω<sub>4</sub><sup>0</sup> = 1，<var>t</var> = 1 × 1 = 1，得到 <var>y</var><sub>0</sub> = 2 + 1 = 3、<var>y</var><sub>2</sub> = 2 − 1 = 1。</li>
+  <li><var>k</var> = 1：旋轉因子 ω<sub>4</sub><sup>1</sup> = <var>i</var>，<var>t</var> = <var>i</var> × 1 = <var>i</var>，得到 <var>y</var><sub>1</sub> = 2 + <var>i</var>、<var>y</var><sub>3</sub> = 2 − <var>i</var>。</li>
+</ol>
+<p>直接代入驗算：A(1) = 3、A(<var>i</var>) = 2 + <var>i</var>、A(−1) = 1、A(−<var>i</var>) = 2 − <var>i</var>，四個都對。用同樣的步驟處理 B(<var>x</var>) = 1 + 3<var>x</var>（係數 (1, 3, 0, 0)），會得到 B 在這四個點的值是 4、1 + 3<var>i</var>、−2、1 − 3<var>i</var>。下一節我們會把這兩串值相乘，再翻譯回係數。</p>
+
+<h3>為什麼是對的、要花多少時間</h3>
+<p>正確性可以用數學歸納法說明。<var>n</var> = 1 時，直接回傳那個常數，就是它在唯一一個 1 次單位根（也就是 1）上的值。假設大小 <var>n</var>/2 的 DFT 都算對了，上面那兩條組合公式，是由 A(<var>x</var>) = A<sub>偶</sub>(<var>x</var><sup>2</sup>) + <var>x</var> · A<sub>奇</sub>(<var>x</var><sup>2</sup>) 加上折半引理推出來的，所以大小 <var>n</var> 的結果也會是對的。</p>
+<p>時間方面，每一層遞迴把問題切成兩個一半大小的問題，再花 Θ(<var>n</var>) 做 <var>n</var>/2 次蝴蝶運算，所以</p>
+<div class="formula">T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>) = Θ(<var>n</var> log <var>n</var>)</div>
+<p>這和<a href="../../sorting/merge-sort/">合併排序</a>是同一個遞迴式；解法可以參考<a href="../../basics/divide-and-conquer/">分治法</a>那一章的遞迴樹或主定理。用數字感受一下：<var>n</var> = 1024 時，直接計算 DFT 需要大約一百萬次乘法，FFT 只需要 5120 次蝴蝶運算。</p>
+
+<h2 id="s6">反向轉換：變回係數</h2>
+<p>現在我們能很快地從係數走到點值了，回程呢？也就是說，給你 <var>y</var><sub>0</sub>, …, <var>y</var><sub><var>n</var>−1</sub>，要找出係數 <var>a</var>。用矩陣的語言，<var>y</var> = V<var>a</var>，所以 <var>a</var> = V<sup>−1</sup><var>y</var>。好消息是，這個反矩陣長得和 V 幾乎一樣：</p>
+<div class="formula">V<sup>−1</sup> 的第 <var>j</var> 列、第 <var>k</var> 行 = ω<sub><var>n</var></sub><sup>−<var>jk</var></sup> / <var>n</var></div>
+<p>也就是把每個 ω<sub><var>n</var></sub> 換成它的倒數 ω<sub><var>n</var></sub><sup>−1</sup>，最後再除以 <var>n</var>。在單位圓上，ω<sub><var>n</var></sub><sup>−1</sup> 就是往順時針轉一格，也就是 ω<sub><var>n</var></sub> 的共軛複數（complex conjugate）。</p>
+<p>為什麼會這樣呢？（這段是證明，第一次讀可以先跳過。）我們檢查 V<sup>−1</sup> 乘上 V 是不是單位矩陣。乘積第 <var>j</var> 列、第 <var>j</var>′ 行的值是</p>
+<div class="formula">(1/<var>n</var>) · ∑<sub><var>k</var>=0</sub><sup><var>n</var>−1</sup> ω<sub><var>n</var></sub><sup>−<var>jk</var></sup> ω<sub><var>n</var></sub><sup><var>kj</var>′</sup> = (1/<var>n</var>) · ∑<sub><var>k</var>=0</sub><sup><var>n</var>−1</sup> (ω<sub><var>n</var></sub><sup><var>j</var>′−<var>j</var></sup>)<sup><var>k</var></sup></div>
+<p>如果 <var>j</var> = <var>j</var>′，每一項都是 1，加起來是 <var>n</var>，除以 <var>n</var> 得到 1。如果 <var>j</var> ≠ <var>j</var>′，因為兩者都在 0 到 <var>n</var> − 1 之間，它們的差介於 −(<var>n</var> − 1) 和 <var>n</var> − 1 之間又不是 0，所以一定不是 <var>n</var> 的倍數，求和引理告訴我們總和是 0。對角線全是 1、其他位置全是 0，正是單位矩陣。</p>
+<p>這個結果非常實用：反向轉換的公式 <var>a</var><sub><var>j</var></sub> = (1/<var>n</var>) ∑<sub><var>k</var></sub> <var>y</var><sub><var>k</var></sub> ω<sub><var>n</var></sub><sup>−<var>jk</var></sup>，和 DFT 長得一模一樣。所以同一份 FFT 程式，只要把旋轉因子的角度改成負的，最後每個值再除以 <var>n</var>，就能在 Θ(<var>n</var> log <var>n</var>) 內完成內插。筆記本裡的 <code>fft(a, invert=True)</code> 就是這麼做的。</p>
+
+<h3>把例子做完</h3>
+<p>前面算出 A = 2 + <var>x</var> 和 B = 1 + 3<var>x</var> 在 1、<var>i</var>、−1、−<var>i</var> 上的值，分別是 (3, 2 + <var>i</var>, 1, 2 − <var>i</var>) 和 (4, 1 + 3<var>i</var>, −2, 1 − 3<var>i</var>)。一對一對相乘：</p>
+<ul>
+  <li>3 × 4 = 12</li>
+  <li>(2 + <var>i</var>)(1 + 3<var>i</var>) = 2 + 6<var>i</var> + <var>i</var> + 3<var>i</var><sup>2</sup> = −1 + 7<var>i</var></li>
+  <li>1 × (−2) = −2</li>
+  <li>(2 − <var>i</var>)(1 − 3<var>i</var>) = 2 − 6<var>i</var> − <var>i</var> + 3<var>i</var><sup>2</sup> = −1 − 7<var>i</var></li>
+</ul>
+<p>這就是乘積 C 在四個點上的值。接著做反向轉換，這次的旋轉因子用 ω<sub>4</sub><sup>−1</sup> = −<var>i</var>：</p>
+<ul>
+  <li><var>c</var><sub>0</sub> = (12 + (−1 + 7<var>i</var>) + (−2) + (−1 − 7<var>i</var>)) / 4 = 8 / 4 = 2</li>
+  <li><var>c</var><sub>1</sub> = (12 + (−1 + 7<var>i</var>)(−<var>i</var>) + (−2)(−1) + (−1 − 7<var>i</var>)(<var>i</var>)) / 4 = (12 + (7 + <var>i</var>) + 2 + (7 − <var>i</var>)) / 4 = 28 / 4 = 7</li>
+  <li><var>c</var><sub>2</sub> = (12 + (−1 + 7<var>i</var>)(−1) + (−2)(1) + (−1 − 7<var>i</var>)(−1)) / 4 = 12 / 4 = 3</li>
+  <li><var>c</var><sub>3</sub> 用同樣的方法算，虛部和實部全部抵消，得到 0。</li>
+</ul>
+<p>所以 C(<var>x</var>) = 2 + 7<var>x</var> + 3<var>x</var><sup>2</sup>。直接展開 (2 + <var>x</var>)(1 + 3<var>x</var>) = 2 + 6<var>x</var> + <var>x</var> + 3<var>x</var><sup>2</sup>，答案完全一樣。注意在這個例子裡，A 和 B 都只有 2 個係數，乘積有 3 個係數，所以我們取了 4 個點，也就是「大於等於 3 的最小 2 的次方」。</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>兩個次數上界 <var>n</var> 的多項式相乘：先補 0 到 2<var>n</var> 個係數，做兩次 FFT（Θ(<var>n</var> log <var>n</var>)），2<var>n</var> 個點一對一對相乘（Θ(<var>n</var>)），最後做一次反向 FFT（Θ(<var>n</var> log <var>n</var>)）。總共 Θ(<var>n</var> log <var>n</var>)。這件事常被稱為卷積定理（convolution theorem）：係數的卷積，等於點值的逐點相乘。</p></aside>
+
+<h2 id="s7">迭代版與蝴蝶網路</h2>
+<h3>遞迴樹的葉子藏著規律</h3>
+<p>遞迴版的 FFT 很好理解，但實際寫程式時，每一層都要建立新的 list，還得負擔遞迴呼叫的成本。如果能改寫成由下往上的迴圈，直接在同一個陣列裡算完，就會快很多。要做到這件事，得先知道遞迴樹最底層的葉子是什麼順序。</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 232" role="img" aria-label="n 等於 8 的 FFT 遞迴樹：每一層把係數分成偶數位置和奇數位置，葉子的順序是 a0 a4 a2 a6 a1 a5 a3 a7">
+<rect x="20" y="10" width="600" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="57.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₀</text>
+<text x="132.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₁</text>
+<text x="207.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₂</text>
+<text x="282.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₃</text>
+<text x="357.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₄</text>
+<text x="432.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₅</text>
+<text x="507.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₆</text>
+<text x="582.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₇</text>
+<rect x="20" y="66" width="293" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="56.6" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₀</text>
+<text x="129.9" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₂</text>
+<text x="203.1" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₄</text>
+<text x="276.4" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₆</text>
+<rect x="327" y="66" width="293" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="363.6" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₁</text>
+<text x="436.9" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₃</text>
+<text x="510.1" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₅</text>
+<text x="583.4" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₇</text>
+<rect x="20" y="122" width="139.5" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="54.9" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₀</text>
+<text x="124.6" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₄</text>
+<rect x="173.5" y="122" width="139.5" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="208.4" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₂</text>
+<text x="278.1" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₆</text>
+<rect x="327" y="122" width="139.5" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="361.9" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₁</text>
+<text x="431.6" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₅</text>
+<rect x="480.5" y="122" width="139.5" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="515.4" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₃</text>
+<text x="585.1" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₇</text>
+<rect x="20" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="51.4" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₀</text>
+<rect x="96.8" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="128.1" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₄</text>
+<rect x="173.5" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="204.9" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₂</text>
+<rect x="250.2" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="281.6" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₆</text>
+<rect x="327" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="358.4" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₁</text>
+<rect x="403.8" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="435.1" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₅</text>
+<rect x="480.5" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="511.9" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₃</text>
+<rect x="557.2" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="588.6" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₇</text>
+<line x1="320" y1="42" x2="166.5" y2="66" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="320" y1="42" x2="473.5" y2="66" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="166.5" y1="98" x2="89.8" y2="122" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="166.5" y1="98" x2="243.2" y2="122" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="473.5" y1="98" x2="396.8" y2="122" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="473.5" y1="98" x2="550.2" y2="122" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="89.8" y1="154" x2="51.4" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="89.8" y1="154" x2="128.1" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="243.2" y1="154" x2="204.9" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="243.2" y1="154" x2="281.6" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="396.8" y1="154" x2="358.4" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="396.8" y1="154" x2="435.1" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="550.2" y1="154" x2="511.9" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="550.2" y1="154" x2="588.6" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+</svg>
+<figcaption><var>n</var> = 8 的遞迴樹：每往下一層，就把每一組再分成偶數位置和奇數位置。最底下綠色的葉子，順序是 <var>a</var><sub>0</sub>、<var>a</var><sub>4</sub>、<var>a</var><sub>2</sub>、<var>a</var><sub>6</sub>、<var>a</var><sub>1</sub>、<var>a</var><sub>5</sub>、<var>a</var><sub>3</sub>、<var>a</var><sub>7</sub>。</figcaption>
+</figure>
+<p>為什麼是這個順序呢？第一刀把索引分成偶數和奇數，看的是索引二進位的最低位；第二刀在每一組裡再分一次偶奇，看的是倒數第二位；第三刀看的是最高位。所以葉子的排列方式，正好是「把索引的二進位反過來讀」，再由小到大排：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>葉子的位置</th><th>位置的二進位</th><th>反過來讀</th><th>放的係數</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>000</td><td>000</td><td><var>a</var><sub>0</sub></td></tr>
+    <tr><td>1</td><td>001</td><td>100</td><td><var>a</var><sub>4</sub></td></tr>
+    <tr><td>2</td><td>010</td><td>010</td><td><var>a</var><sub>2</sub></td></tr>
+    <tr><td>3</td><td>011</td><td>110</td><td><var>a</var><sub>6</sub></td></tr>
+    <tr><td>4</td><td>100</td><td>001</td><td><var>a</var><sub>1</sub></td></tr>
+    <tr><td>5</td><td>101</td><td>101</td><td><var>a</var><sub>5</sub></td></tr>
+    <tr><td>6</td><td>110</td><td>011</td><td><var>a</var><sub>3</sub></td></tr>
+    <tr><td>7</td><td>111</td><td>111</td><td><var>a</var><sub>7</sub></td></tr>
+  </tbody>
+</table></div>
+<p>這個重新排列叫做位元反轉排列（bit-reversal permutation）。它有一個很方便的性質：反過來再反過來就回到原樣，所以實作時，只要把「位置 <var>i</var>」和「位置 rev(<var>i</var>)」兩兩交換一次就完成了。</p>
+
+<h3>由下往上，一層一層做蝴蝶</h3>
+<p>排好之後，每一個位置都可以看成一個長度 1 的 DFT（常數多項式在哪裡的值都是自己）。接下來：</p>
+<ol>
+  <li>第 1 層：相鄰的兩個位置做一次蝴蝶運算，得到 <var>n</var>/2 段長度 2 的 DFT。</li>
+  <li>第 2 層：每兩段相鄰的長度 2 的結果合併，得到長度 4 的 DFT，旋轉因子用 ω<sub>4</sub> 的次方。</li>
+  <li>每一層都把段的長度加倍，一共 log<sub>2</sub> <var>n</var> 層。最後一層結束時，整個陣列就是 <var>y</var><sub>0</sub>, …, <var>y</var><sub><var>n</var>−1</sub>，而且剛好照自然的順序排好。</li>
+</ol>
+<p>每一次蝴蝶運算只讀兩個位置，也只寫回同樣的兩個位置，所以整個過程可以在原本的陣列裡完成，不需要額外的陣列。下面的圖解是 <var>n</var> = 8 的完整過程：上半部是蝴蝶網路，下半部的表格記錄每一層算完之後 8 個位置上的值。你可以輸入自己的係數；也可以試試「只有 a₀ = 1」，想想為什麼每個點的值都是 1；或是「全部都是 1」，看看求和引理怎麼讓除了第一個位置以外的值全部抵消成 0。</p>
+
+<figure class="viz" data-viz="ch30-butterfly">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一隻蝴蝶一隻蝴蝶慢慢看。</p>
+  <ol class="code py" aria-label="迭代版 FFT 的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">fft_iterative</span>(a, invert=<span class="tok-k">False</span>):</li><li>    n = <span class="tok-b">len</span>(a)</li><li>    A = [<span class="tok-b">complex</span>(v) <span class="tok-k">for</span> v <span class="tok-k">in</span> bit_reverse_permutation(a)]</li><li>    sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> invert <span class="tok-k">else</span> <span class="tok-n">1</span></li><li>    m = <span class="tok-n">2</span></li><li>    <span class="tok-k">while</span> m &lt;= n:                <span class="tok-c"># 這一層合併出長度 m 的 DFT</span></li><li>        half = m // <span class="tok-n">2</span></li><li>        <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">0</span>, n, m):  <span class="tok-c"># 每一段的開頭</span></li><li>            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(half):</li><li>                w = cmath.exp(sign * <span class="tok-n">2j</span> * cmath.pi * j / m)</li><li>                t = w * A[k + j + half]   <span class="tok-c"># 旋轉因子 × 下面</span></li><li>                u = A[k + j]</li><li>                A[k + j], A[k + j + half] = u + t, u - t</li><li>        m *= <span class="tok-n">2</span></li><li>    <span class="tok-k">return</span> A</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>圖解裡有一個值得多看一眼的地方。預設的例子是 A(<var>x</var>) = 1 + 2<var>x</var> + 3<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup>，算出來的 <var>y</var><sub>0</sub>、<var>y</var><sub>2</sub>、<var>y</var><sub>4</sub>、<var>y</var><sub>6</sub> 分別是 10、−2 − 2<var>i</var>、−2、−2 + 2<var>i</var>，剛好就是 A 在 4 次單位根 1、<var>i</var>、−1、−<var>i</var> 上的值。這是消去引理在背後作用：ω<sub>8</sub><sup>2<var>k</var></sup> = ω<sub>4</sub><sup><var>k</var></sup>，同一個點，只是換了一個名字。</p>
+
+<h3>為什麼實務上偏愛迭代版</h3>
+<ul>
+  <li><strong>原地計算。</strong>從頭到尾只用一個陣列，不用一直配置新的 list。除了陣列本身，只需要常數個變數（再加上一張可以預先算好的旋轉因子表）。</li>
+  <li><strong>旋轉因子可以預先算好。</strong>每一層用到的 ω<sub><var>m</var></sub><sup><var>j</var></sup> 都是固定的，可以先算好存起來，不必每一次都重新計算三角函數，也能減少誤差的累積。</li>
+  <li><strong>很適合平行處理。</strong>同一層的 <var>n</var>/2 隻蝴蝶彼此獨立，可以同時進行。如果每一層都能一口氣做完，整個 FFT 只需要 log<sub>2</sub> <var>n</var> 個步驟。這也是 FFT 常常被直接做成硬體電路的原因，相關的想法可以在<a href="../../topics/parallel-algorithms/">平行演算法</a>那一章看到。</li>
+</ul>
+
+<h2 id="s8">它能用在哪裡</h2>
+<h3>大整數乘法</h3>
+<p>一個十進位整數，其實就是把 <var>x</var> = 10 代進一個多項式。例如 123 = 3 + 2 × 10 + 1 × 10<sup>2</sup>，對應的係數是 (3, 2, 1)，個位數放在最前面。兩個整數相乘，就是兩個多項式先相乘，再代入 <var>x</var> = 10。</p>
+<p>來算 123 × 45。係數 (3, 2, 1) 乘上 (5, 4)，得到 (15, 22, 13, 4)，也就是 15 + 22<var>x</var> + 13<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup>。這時候每一位都可能超過 9，所以要從低位開始進位：15 留下 5、進 1；22 + 1 = 23 留下 3、進 2；13 + 2 = 15 留下 5、進 1；4 + 1 = 5。由高位往低位讀，答案是 5535。</p>
+<p>小學的直式乘法需要 Θ(<var>n</var><sup>2</sup>) 次個位數乘法；改用 FFT 做中間的多項式乘法，只要 Θ(<var>n</var> log <var>n</var>)，再加上 Θ(<var>n</var>) 的進位。數字只有幾十位的時候，兩者差不多；但當數字有幾十萬、幾百萬位時，這個差距就是「一眨眼」和「等上好一陣子」的差別。計算圓周率到極多位數的程式，背後用的就是這一類方法。</p>
+
+<h3>卷積：把兩串數字對齊相乘</h3>
+<p>多項式乘法的係數公式 <var>c</var><sub><var>k</var></sub> = ∑ <var>a</var><sub><var>j</var></sub><var>b</var><sub><var>k</var>−<var>j</var></sub> 就是卷積。它在很多地方出現，只是換了不同的外衣：</p>
+<ul>
+  <li><strong>訊號的平滑。</strong>把一段有雜訊的溫度紀錄，和 (1/3, 1/3, 1/3) 做卷積，就是把每個時間點換成「它和前後兩個點的平均」，曲線會變得比較平順。照片的模糊效果，是同一件事在二維平面上的版本。</li>
+  <li><strong>數一數有幾種方法。</strong>擲兩顆骰子，點數和是 7 的方法有幾種？把一顆骰子寫成 <var>x</var> + <var>x</var><sup>2</sup> + … + <var>x</var><sup>6</sup>，兩顆骰子就是它的平方，<var>x</var><sup>7</sup> 的係數 6 就是答案。更一般地，從兩個整數集合各挑一個數、總和是 <var>s</var> 的方法數，就是兩個「集合多項式」相乘後 <var>x</var><sup><var>s</var></sup> 的係數。集合裡的數字很多的時候，用 FFT 一次就能算出所有 <var>s</var> 的答案。</li>
+  <li><strong>字串比對。</strong>有些允許「萬用字元」的字串比對問題，可以巧妙地改寫成幾次卷積，用 FFT 在 Θ(<var>n</var> log <var>n</var>) 內解決。字串比對本身會在<a href="../../topics/string-matching/">字串比對</a>那一章介紹。</li>
+</ul>
+
+<h3>實作時的小提醒</h3>
+<p>FFT 用的是浮點數，而浮點數一定會有一點點誤差。整數係數相乘時，算出來的可能是 6.999999999 而不是 7，所以最後一定要四捨五入；只要誤差小於 0.5，四捨五入就能救回正確答案。筆記本裡有一個小實驗，你會看到 5000 位數相乘時，誤差大約只有 10<sup>−11</sup>，非常安全；但隨著數字的長度和每個係數的大小增加，誤差也會跟著慢慢長大。</p>
+<p>實務上常見的應對方法有兩個。一是控制每個係數的大小，例如每 3～4 位數綁成一個係數，在速度與誤差之間取得平衡。二是改用數論轉換（Number-Theoretic Transform，NTT）：在「除以某個質數取餘數」的世界裡，也找得到扮演單位根角色的整數，整個計算只用整數，完全沒有誤差。那個世界的規則，正是下一章<a href="../../topics/number-theory/">數論演算法</a>的主題。</p>
+<p>另外，當需要的點數不是 2 的次方時，最方便的做法是在係數後面補 0，補到「大於等於需要點數的最小 2 的次方」。這最多讓長度變成兩倍，不會影響 Θ(<var>n</var> log <var>n</var>) 的結論。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>只取 <var>n</var> 個點就把兩個次數上界 <var>n</var> 的多項式相乘。乘積需要 2<var>n</var> − 1 個點才能確定，點不夠時，高次項會「繞回來」加到低次項上，得到的是循環卷積（cyclic convolution），而不是我們想要的乘積。小練習的第三題有一個具體的例子。</p></aside>
+
+<h2 id="s9">複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>工作</th><th>直接的方法</th><th>用 FFT</th></tr></thead>
+  <tbody>
+    <tr><td>在 <var>n</var> 個 <var>n</var> 次單位根上求值（DFT）</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td>由 <var>n</var> 個點值內插回係數（反向 DFT）</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td>兩個次數上界 <var>n</var> 的多項式相乘</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td>兩個 <var>n</var> 位數的整數相乘</td><td>Θ(<var>n</var><sup>2</sup>)（直式乘法）</td><td>Θ(<var>n</var> log <var>n</var>) 次浮點運算，再加 Θ(<var>n</var>) 的進位</td></tr>
+    <tr><td>遞迴版 FFT 的額外空間</td><td>—</td><td>Θ(<var>n</var>)（每一層的新 list）</td></tr>
+    <tr><td>迭代版 FFT 的額外空間</td><td>—</td><td>Θ(1)（原地計算，不算旋轉因子表）</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch30-fft.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">fft</span>(a, invert=<span class="tok-k">False</span>):
+    <span class="tok-s">&quot;&quot;&quot;遞迴版 FFT，len(a) 必須是 2 的次方。
+    invert=False：回傳 a 在 ω⁰, ω¹, …, ωⁿ⁻¹ 的值，ω = e^(2πi/n)。
+    invert=True ：把 ω 換成 e^(−2πi/n)（反向轉換用，還沒有除以 n）。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">if</span> n == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> [<span class="tok-b">complex</span>(a[<span class="tok-n">0</span>])]                  <span class="tok-c"># 只有常數項：在哪裡的值都是它自己</span>
+    even = fft(a[<span class="tok-n">0</span>::<span class="tok-n">2</span>], invert)                 <span class="tok-c"># 偶數位置的係數所組成的多項式，在 n/2 個點的值</span>
+    odd = fft(a[<span class="tok-n">1</span>::<span class="tok-n">2</span>], invert)                  <span class="tok-c"># 奇數位置的係數所組成的多項式，在 n/2 個點的值</span>
+    sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> invert <span class="tok-k">else</span> <span class="tok-n">1</span>
+    y = [<span class="tok-n">0j</span>] * n
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span>):
+        w = cmath.exp(sign * <span class="tok-n">2j</span> * cmath.pi * k / n)   <span class="tok-c"># 旋轉因子 ωᵏ</span>
+        t = w * odd[k]
+        y[k] = even[k] + t                      <span class="tok-c"># A(ωᵏ)</span>
+        y[k + n // <span class="tok-n">2</span>] = even[k] - t             <span class="tok-c"># A(ωᵏ⁺ⁿᐟ²) = A(−ωᵏ)</span>
+    <span class="tok-k">return</span> y
+
+
+<span class="tok-k">def</span> <span class="tok-f">poly_multiply</span>(a, b):
+    <span class="tok-s">&quot;&quot;&quot;用 FFT 計算兩個整數係數多項式的乘積，回傳長度 len(a) + len(b) − 1 的整數 list。&quot;&quot;&quot;</span>
+    need = <span class="tok-b">len</span>(a) + <span class="tok-b">len</span>(b) - <span class="tok-n">1</span>                  <span class="tok-c"># 乘積有幾個係數</span>
+    n = <span class="tok-n">1</span>
+    <span class="tok-k">while</span> n &lt; need:                             <span class="tok-c"># 補到 2 的次方，而且點要夠多</span>
+        n *= <span class="tok-n">2</span>
+    fa = fft(a + [<span class="tok-n">0</span>] * (n - <span class="tok-b">len</span>(a)))            <span class="tok-c"># 係數 → 點值</span>
+    fb = fft(b + [<span class="tok-n">0</span>] * (n - <span class="tok-b">len</span>(b)))
+    fc = [x * y <span class="tok-k">for</span> x, y <span class="tok-k">in</span> <span class="tok-b">zip</span>(fa, fb)]        <span class="tok-c"># 點值一對一對相乘，只要 O(n)</span>
+    c = inverse_fft(fc)                         <span class="tok-c"># 點值 → 係數</span>
+    <span class="tok-k">return</span> [<span class="tok-b">round</span>(v.real) <span class="tok-k">for</span> v <span class="tok-k">in</span> c[:need]]    <span class="tok-c"># 四捨五入，去掉浮點誤差</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">bit_reverse_permutation</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;回傳新的 list：位置 i 放 a[rev(i)]，rev(i) 是把 i 的二進位反過來讀。len(a) 是 2 的次方。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    bits = n.bit_length() - <span class="tok-n">1</span>                   <span class="tok-c"># n = 2^bits</span>
+    result = [<span class="tok-k">None</span>] * n
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        rev = <span class="tok-n">0</span>
+        <span class="tok-k">for</span> b <span class="tok-k">in</span> <span class="tok-b">range</span>(bits):
+            <span class="tok-k">if</span> (i &gt;&gt; b) &amp; <span class="tok-n">1</span>:                    <span class="tok-c"># i 的第 b 位是 1</span>
+                rev |= <span class="tok-n">1</span> &lt;&lt; (bits - <span class="tok-n">1</span> - b)      <span class="tok-c"># 就放到反過來的位置</span>
+        result[i] = a[rev]
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">fft_iterative</span>(a, invert=<span class="tok-k">False</span>):
+    <span class="tok-s">&quot;&quot;&quot;迭代版 FFT：先做位元反轉排列，再由下往上，一層一層做蝴蝶運算。結果和 fft(a, invert) 一樣。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    A = [<span class="tok-b">complex</span>(v) <span class="tok-k">for</span> v <span class="tok-k">in</span> bit_reverse_permutation(a)]
+    sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> invert <span class="tok-k">else</span> <span class="tok-n">1</span>
+    m = <span class="tok-n">2</span>
+    <span class="tok-k">while</span> m &lt;= n:                               <span class="tok-c"># 這一層要合併出長度 m 的 DFT</span>
+        half = m // <span class="tok-n">2</span>
+        <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">0</span>, n, m):                <span class="tok-c"># 每一段的開頭</span>
+            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(half):
+                w = cmath.exp(sign * <span class="tok-n">2j</span> * cmath.pi * j / m)
+                t = w * A[k + j + half]         <span class="tok-c"># 旋轉因子 × 下面的值</span>
+                u = A[k + j]
+                A[k + j], A[k + j + half] = u + t, u - t   <span class="tok-c"># 一次蝴蝶運算</span>
+        m *= <span class="tok-n">2</span>
+    <span class="tok-k">return</span> A</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>多項式與快速傅立葉轉換（FFT）</strong><span>ch30-fft.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch30-fft.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch30-fft.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch30-fft.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch30-fft.ipynb" download="ch30-fft.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s10">小練習</h2>
+<details class="exercise">
+  <summary>寫出 6 個 6 次單位根（用 <var>a</var> + <var>bi</var> 的形式），並說明為什麼 ω<sub>6</sub><sup>2</sup> = ω<sub>3</sub>、ω<sub>6</sub><sup>3</sup> = −1。</summary>
+  <p>6 次單位根平均分布在單位圓上，角度依序是 0°、60°、120°、180°、240°、300°。用 cos θ + <var>i</var> sin θ 寫出來就是：1、1/2 + (√3/2)<var>i</var>、−1/2 + (√3/2)<var>i</var>、−1、−1/2 − (√3/2)<var>i</var>、1/2 − (√3/2)<var>i</var>。</p>
+  <p>ω<sub>6</sub><sup>2</sup> 的角度是 2 × 60° = 120°，而 ω<sub>3</sub> 的角度是 360° / 3 = 120°，兩者是同一個點，這就是消去引理（<var>d</var> = 2）。ω<sub>6</sub><sup>3</sup> 的角度是 180°，正好在 −1 的位置，也就是「走半圈等於乘上 −1」。順帶一提，這六個數兩兩相對（例如 1 和 −1），加起來是 0，正好符合求和引理。</p>
+</details>
+<details class="exercise">
+  <summary>用 FFT 的拆法（<var>n</var> = 4），計算 A(<var>x</var>) = 1 + 2<var>x</var> + 3<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup> 在 1、<var>i</var>、−1、−<var>i</var> 上的值，再直接代入驗算。</summary>
+  <p>偶數項是 A<sub>偶</sub>(<var>x</var>) = 1 + 3<var>x</var>，奇數項是 A<sub>奇</sub>(<var>x</var>) = 2 + 4<var>x</var>。它們在 2 次單位根 1、−1 上的值：<var>e</var> = (1 + 3, 1 − 3) = (4, −2)，<var>o</var> = (2 + 4, 2 − 4) = (6, −2)。</p>
+  <p>組合：<var>k</var> = 0 時旋轉因子是 1，<var>t</var> = 6，得到 <var>y</var><sub>0</sub> = 4 + 6 = 10、<var>y</var><sub>2</sub> = 4 − 6 = −2。<var>k</var> = 1 時旋轉因子是 <var>i</var>，<var>t</var> = <var>i</var> × (−2) = −2<var>i</var>，得到 <var>y</var><sub>1</sub> = −2 − 2<var>i</var>、<var>y</var><sub>3</sub> = −2 + 2<var>i</var>。</p>
+  <p>直接代入：A(1) = 1 + 2 + 3 + 4 = 10；A(<var>i</var>) = 1 + 2<var>i</var> − 3 − 4<var>i</var> = −2 − 2<var>i</var>；A(−1) = 1 − 2 + 3 − 4 = −2；A(−<var>i</var>) = 1 − 2<var>i</var> − 3 + 4<var>i</var> = −2 + 2<var>i</var>。全部吻合，而且和蝴蝶網路圖解裡 <var>y</var><sub>0</sub>、<var>y</var><sub>2</sub>、<var>y</var><sub>4</sub>、<var>y</var><sub>6</sub> 的值一樣。</p>
+</details>
+<details class="exercise">
+  <summary>如果把兩個次數上界 <var>n</var> 的多項式相乘時，只取 <var>n</var> 個單位根（沒有補到 2<var>n</var>），會發生什麼事？用 (1 + <var>x</var>)(1 + <var>x</var>) 和 <var>n</var> = 2 試試看。</summary>
+  <p><var>n</var> = 2 的單位根是 1 和 −1。1 + <var>x</var> 在這兩點的值是 (2, 0)，平方之後是 (4, 0)。反向轉換：<var>c</var><sub>0</sub> = (4 + 0) / 2 = 2，<var>c</var><sub>1</sub> = (4 × 1 + 0 × (−1)) / 2 = 2，得到 2 + 2<var>x</var>。</p>
+  <p>可是正確答案是 1 + 2<var>x</var> + <var>x</var><sup>2</sup>。差在哪裡呢？在 2 次單位根上，<var>x</var><sup>2</sup> 的值永遠是 1，和常數項分不出來，所以 <var>x</var><sup>2</sup> 的係數 1 就「繞回來」加到了常數項上，1 + 1 = 2。這種結果叫做循環卷積。乘積有 3 個係數，至少需要 3 個點，所以要補到 4 個點才對。</p>
+</details>
+<details class="exercise">
+  <summary>擲三顆骰子，點數總和是 10 的方法有幾種？試著用「多項式相乘」的想法來算。</summary>
+  <p>一顆骰子是 D(<var>x</var>) = <var>x</var> + <var>x</var><sup>2</sup> + … + <var>x</var><sup>6</sup>。先算 D(<var>x</var>)<sup>2</sup>：點數和 2 到 12 的係數依序是 1、2、3、4、5、6、5、4、3、2、1。</p>
+  <p>再乘上第三顆骰子：總和是 10，代表前兩顆的和是 10 − <var>f</var>，<var>f</var> 是第三顆的點數（1 到 6）。所以答案是 D<sup>2</sup> 中 <var>x</var><sup>9</sup>、<var>x</var><sup>8</sup>、<var>x</var><sup>7</sup>、<var>x</var><sup>6</sup>、<var>x</var><sup>5</sup>、<var>x</var><sup>4</sup> 的係數總和：4 + 5 + 6 + 5 + 4 + 3 = 27 種。骰子的面數或顆數很多時，同樣的事情用 FFT 來做，就能一次得到所有總和的方法數。</p>
+</details>
+<details class="exercise">
+  <summary><var>n</var> = 1024 時，迭代版 FFT 一共要做幾次蝴蝶運算？和直接用定義計算 DFT 相比，乘法次數大約少了幾倍？</summary>
+  <p>一共有 log<sub>2</sub> 1024 = 10 層，每層 1024 / 2 = 512 隻蝴蝶，總共 5120 次蝴蝶運算，每次一個複數乘法。直接用定義計算需要 1024 × 1024 = 1,048,576 次乘法，大約是 FFT 的 205 倍。</p>
+  <p>如果 <var>n</var> = 2<sup>20</sup>（大約一百萬），FFT 需要 20 × 2<sup>19</sup> ≈ 一千萬次，直接計算則要大約一兆次，差了將近十萬倍。<var>n</var> 越大，差距越驚人，這就是 Θ(<var>n</var> log <var>n</var>) 和 Θ(<var>n</var><sup>2</sup>) 的差別。</p>
+</details>
+<details class="exercise">
+  <summary>FFT 為什麼要把係數分成「偶數項、奇數項」，而不是像合併排序那樣分成「前一半、後一半」？</summary>
+  <p>如果分成前一半和後一半，會得到 A(<var>x</var>) = A<sub>前</sub>(<var>x</var>) + <var>x</var><sup><var>n</var>/2</sup> · A<sub>後</sub>(<var>x</var>)。問題是 A<sub>前</sub> 和 A<sub>後</sub> 還是要在原本那 <var>n</var> 個點上求值，點的個數沒有減少，兩個子問題加起來的工作量並沒有變小。</p>
+  <p>分成偶數項和奇數項之後，子問題是在 <var>x</var><sup>2</sup> 上求值。折半引理保證 <var>n</var> 個單位根平方之後只剩 <var>n</var>/2 個點，所以每個子問題的係數個數和點的個數都減半，遞迴式才會是 T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>)。切法看起來只是小小的不同，卻決定了能不能變快。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/multiply-strings/">43. Multiply Strings</a><span class="p-algo">直式乘法（把數字看成係數，做多項式乘法再進位）；超長輸入時可改用 FFT</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0043_multiply_strings.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s11">接下來</h2>
+<p>FFT 是分治法最漂亮的例子之一。它沒有把問題切成前後兩半，而是看出了「偶數項與奇數項」和「單位根平方會減半」這兩個藏起來的結構，才讓切一刀變得有意義。如果想再複習分治法的基本功，可以回到<a href="../../basics/divide-and-conquer/">分治法</a>那一章。</p>
+<p>下一章<a href="../../topics/number-theory/">數論演算法</a>會走進整數與餘數的世界：最大公因數、模運算、質數測試與 RSA 加密。在那裡，你會再遇見單位根的影子：它在模運算的世界裡，變身成沒有浮點誤差的數論轉換。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch30"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../topics/linear-programming/"><small>上一頁 · 第 29 章</small><span>線性規劃</span></a><a class="next" href="../../topics/number-theory/"><small>下一頁 · 第 31 章</small><span>數論演算法</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">兩種描述方式</a></li><li><a href="#s3">單位圓上的特別點</a></li><li><a href="#s4">離散傅立葉轉換</a></li><li><a href="#s5">FFT：一次切成兩半</a></li><li><a href="#s6">反向轉換：變回係數</a></li><li><a href="#s7">迭代版與蝴蝶網路</a></li><li><a href="#s8">它能用在哪裡</a></li><li><a href="#s9">複雜度整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s10">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s11">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

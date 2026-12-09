@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>單源最短路徑視覺化教學：鬆弛、Bellman–Ford、DAG 最短路徑與差分約束｜演算法，慢慢來</title>
+<meta name="description" content="從一個起點出發，到每個地方最短要走多遠？用互動圖解看懂鬆弛（relax）與最短路徑的性質、Bellman–Ford 如何一輪一輪處理負的邊並找出負環、有向無環圖上 O(V + E) 的解法與關鍵路徑，以及差分約束如何變成最短路徑問題。">
+<link rel="canonical" href="https://algorithm.sectools.tw/graph/shortest-paths/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="單源最短路徑（Single-Source Shortest Paths）">
+<meta property="og:description" content="從一個起點出發，到每個地方最短要走多遠？用互動圖解看懂鬆弛（relax）與最短路徑的性質、Bellman–Ford 如何一輪一輪處理負的邊並找出負環、有向無環圖上 O(V + E) 的解法與關鍵路徑，以及差分約束如何變成最短路徑問題。">
+<meta property="og:url" content="https://algorithm.sectools.tw/graph/shortest-paths/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/sssp.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "單源最短路徑（Single-Source Shortest Paths）",
+   "description": "從一個起點出發，到每個地方最短要走多遠？用互動圖解看懂鬆弛（relax）與最短路徑的性質、Bellman–Ford 如何一輪一輪處理負的邊並找出負環、有向無環圖上 O(V + E) 的解法與關鍵路徑，以及差分約束如何變成最短路徑問題。",
+   "url": "https://algorithm.sectools.tw/graph/shortest-paths/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "單源最短路徑",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT24M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "單源最短路徑",
+     "item": "https://algorithm.sectools.tw/graph/shortest-paths/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch22" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22" aria-current="page"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VI">第六部　圖論演算法</a></li><li aria-current="page">單源最短路徑</li></ol></nav>
+<p class="eyebrow">第 22 章 · 第六部 圖論演算法</p>
+<h1>單源最短路徑（Single-Source Shortest Paths）</h1>
+<p class="en">Single-Source Shortest Paths</p>
+<ul class="chips"><li>約 24 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>第三版第 24 章</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">從一個起點出發，到地圖上每一個地方，最短要走多遠？這個問題聽起來只是導航軟體的日常，背後卻藏著一整套漂亮的想法。這一章會先認識所有方法共同的基本動作「鬆弛」，再看它在三種情況下的樣子：能處理負的邊、還能抓出負環的 Bellman–Ford；在沒有環的圖上快得驚人的拓撲順序法；以及大家最熟悉的 Dijkstra。最後你會發現，連「排行程」這種看起來毫不相干的事，也能變成一個最短路徑問題。</p>
+
+<h2 id="s1">這一章的小節</h2>
+<p>Dijkstra 演算法有一篇自己的小節，裡面有可以一步一步操作的動畫。這一頁會簡短地介紹它，把篇幅留給其他的方法，以及它們背後共同的道理。建議你先讀完這一頁的「鬆弛」與「鬆弛的好性質」，再去看 Dijkstra，會覺得一切都順理成章。</p>
+<ul class="card-grid sections-grid"><li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra"><span class="t">Dijkstra 最短路徑</span><span class="d">路有長有短時，每次先確定目前最近的那個地方。</span></a></li></ul>
+
+<h2 id="s2">先從一個畫面開始</h2>
+<p>想像你在一家小小的物流公司工作。每天早上，貨車從倉庫出發，要把東西送到城裡的各個地點。城裡的路都是單行道，每一段路都有一個「成本」：油錢、過路費、司機的時間。你的任務是替每一個地點，找出從倉庫過去最省錢的走法。</p>
+<p>有趣的是，有些路段的成本竟然是負的。例如某一段路上剛好有一家合作的商店，貨車經過時順便幫忙載一批貨，收到的運費比那一段的油錢還多。走這段路不但不花錢，反而賺了一點。</p>
+<p>這時候，「走越遠就越貴」的直覺就不成立了：繞一段看起來比較遠的路，總成本可能反而更低。更奇妙的是，如果有一圈路線，每繞一圈都能淨賺一點，那司機只要一直繞圈，成本就能無限地往下掉，「最省錢的走法」根本不存在。</p>
+<p>面對這麼多狀況，所有的最短路徑演算法，其實都只靠一個很樸素的念頭在運作：</p>
+<aside class="callout key"><p class="callout-title">核心的念頭</p><p>我已經知道一種走到 <var>u</var> 的方法，要花 <code>d[u]</code>。如果再沿著 <var>u</var> → <var>v</var> 這條路走過去，總共是 <code>d[u] + w</code>。要是這比我目前知道到 <var>v</var> 的最好走法還便宜，就換成這一種。</p></aside>
+<p>這個動作叫做<strong>鬆弛（relaxation）</strong>。這一章的每一個演算法，差別只在於「用什麼順序、對哪些邊做鬆弛」。把這句話記在心裡，後面的內容就會變得很好懂。</p>
+
+<h2 id="s3">問題長什麼樣子</h2>
+<p>我們把地圖畫成一張<strong>有向圖（directed graph）</strong> <var>G</var> = (<var>V</var>, <var>E</var>)：點是地點，有向邊是單行道，每條邊 (<var>u</var>, <var>v</var>) 都有一個<strong>權重（weight）</strong> <var>w</var>(<var>u</var>, <var>v</var>)，也就是走這條路的成本。權重可以是正的、零，也可以是負的。</p>
+<p>一條<strong>路徑（path）</strong>就是一串沿著箭頭相連的點 <var>v</var><sub>0</sub> → <var>v</var><sub>1</sub> → … → <var>v</var><sub>k</sub>，它的權重是路上每條邊的權重加起來。</p>
+<aside class="callout def"><p class="callout-title">定義：最短路徑權重</p><p>從 <var>s</var> 到 <var>v</var> 的<strong>最短路徑權重</strong> δ(<var>s</var>, <var>v</var>)，是所有從 <var>s</var> 走到 <var>v</var> 的路徑裡，權重最小的那個值。如果根本走不到，就說 δ(<var>s</var>, <var>v</var>) = ∞；如果可以一路變得任意小（等一下會看到原因），就說 δ(<var>s</var>, <var>v</var>) = −∞。權重等於 δ(<var>s</var>, <var>v</var>) 的路徑，叫做一條<strong>最短路徑（shortest path）</strong>。</p></aside>
+<p>這一章處理的是<strong>單源最短路徑（single-source shortest paths）</strong>：給定一個起點 <var>s</var>，同時算出它到<em>每一個</em>點的最短路徑權重，並且記住那些路徑長什麼樣子。這個問題還有幾個親戚：</p>
+<ul>
+  <li><strong>單一終點：</strong>每個點到某個固定終點 <var>t</var> 的最短路徑。把每條邊的方向都反過來，就變回單源問題。</li>
+  <li><strong>單一點對：</strong>只想知道 <var>s</var> 到 <var>t</var>。聽起來比較簡單，但目前已知的方法，在最壞情況下並沒有比「把單源問題整個解掉」快多少，所以通常就直接用單源的方法，找到 <var>t</var> 時提早停下來。</li>
+  <li><strong>全點對：</strong>每一對點之間的最短路徑，這是下一章 <a href="../../graph/all-pairs-shortest-paths/">全點對最短路徑</a> 的主題。</li>
+</ul>
+<p>如果每條邊都一樣長（沒有權重），「最短」就等於「最少步」，用 <a href="../../graph/bfs/">廣度優先搜尋</a> 就能在 O(<var>V</var> + <var>E</var>) 內解決。這一章要面對的，是邊長各不相同、甚至有負數的情況。</p>
+
+<h2 id="s4">最短路徑的結構</h2>
+<p>在動手設計演算法之前，先花一點時間認識最短路徑本身有什麼性質。這些性質會在後面一再派上用場。</p>
+
+<h3>最短路徑的一段，也是最短路徑</h3>
+<p>假設從台北到高雄最省錢的路線會經過台中。那麼這條路線裡「台北到台中」的那一段，一定也是台北到台中最省錢的走法。為什麼？如果台北到台中還有更便宜的走法，我們把那一段換掉，整條台北到高雄的路線就會變得更便宜，這就和「它本來就是最省錢的」互相矛盾了。</p>
+<p>這個「剪下來、換上去」的論證，說的是最短路徑有<strong>最佳子結構（optimal substructure）</strong>：大問題的最佳解，是由小問題的最佳解組成的。這正是動態規劃與貪婪法能夠派上用場的理由，下一章的 Floyd–Warshall 也建立在它上面。</p>
+
+<h3>負的邊可以，負環不行</h3>
+<p>負的邊本身不會造成麻煩，它只是讓某些路變便宜。真正的問題是<strong>負環（negative-weight cycle）</strong>：一圈走回原點、總權重是負數的環。</p>
+<p>如果從 <var>s</var> 可以走到一個負環，而且從這個負環又可以走到 <var>v</var>，那麼我們可以先走到環上，繞它 1 圈、10 圈、100 圈，每繞一圈總成本就再少一點，然後才前往 <var>v</var>。不管你找到多便宜的走法，多繞一圈就有更便宜的，所以 δ(<var>s</var>, <var>v</var>) = −∞，「最短路徑」並不存在。一個負責任的演算法，遇到這種情況時應該老實地回報「有負環」，而不是交出一個看似合理、其實沒有意義的數字。</p>
+<p>反過來，總權重是 0 或正數的環，對最短路徑一點幫助都沒有：把它從路徑裡拿掉，權重不會變大。所以只要沒有負環，我們永遠可以找到一條<strong>不重複經過任何點</strong>的最短路徑。一條不重複經過點的路徑最多只有 |<var>V</var>| 個點，也就是最多 |<var>V</var>| − 1 條邊。請先記住「|<var>V</var>| − 1」這個數字，Bellman–Ford 會用到它。</p>
+
+<h3>用 π 記住路徑</h3>
+<p>除了距離，我們通常也想知道路怎麼走。最省空間的做法，是替每個點記一個<strong>前驅（predecessor）</strong> π[<var>v</var>]：最短路徑走到 <var>v</var> 之前的最後一個點。要還原從 <var>s</var> 到 <var>v</var> 的路徑，只要從 <var>v</var> 開始沿著 π 一路往回走到 <var>s</var>，再把順序倒過來就好。</p>
+<p>當所有點的距離都算對了，π 指出來的那些邊，會組成一棵以 <var>s</var> 為根的<strong>最短路徑樹（shortest-paths tree）</strong>：樹上從根走到任何一個點的路徑，剛好就是一條最短路徑。最短路徑不一定只有一條，所以最短路徑樹也不一定只有一棵，這是正常的。</p>
+
+<h2 id="s5">鬆弛：所有方法的心跳</h2>
+<p>每個演算法都會替每個點維護一個<strong>估計值</strong> <code>d[v]</code>，意思是「目前找到從 <var>s</var> 到 <var>v</var> 最便宜的走法，要花多少」。一開始，我們只確定 <code>d[s] = 0</code>，其他點都還不知道怎麼走過去，所以寫成 ∞，π 也都是空的。</p>
+<p>接著就是一次又一次地鬆弛邊。鬆弛 (<var>u</var>, <var>v</var>) 的意思是：檢查「先用目前最好的方法走到 <var>u</var>，再走這條邊」能不能讓 <var>v</var> 變得更便宜；可以的話，就更新 <code>d[v]</code>，並記下 <code>π[v] = u</code>。</p>
+<p>下面這個小圖解讓你自己當演算法。點一下按鈕，就會鬆弛那一條邊；表格的第二列是真正的答案 δ，讓你隨時對照。試試看用各種奇怪的順序亂按，觀察估計值會不會「跑過頭」、變得比真正的答案還小。</p>
+
+<figure class="viz" data-viz="ch22-relax">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">用下面的按鈕挑一條邊來鬆弛，順序完全由你決定；也可以按「示範」看看一個好的順序。</p>
+  <ol class="code py" aria-label="鬆弛一條邊的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">relax</span>(d, pi, u, v, w):</li><li>    <span class="tok-k">if</span> d[u] + w &lt; d[v]:</li><li>        d[v] = d[u] + w</li><li>        pi[v] = u              <span class="tok-c"># 記下：v 是從 u 過來的</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>玩過一陣子之後，你大概會注意到兩件事。第一，鬆弛只會讓估計值變小，永遠不會讓它變大；第二，不管怎麼亂按，估計值都不會比真正的答案還小。這兩件事不是巧合，而是下一節要介紹的性質。</p>
+<div class="note">「鬆弛」這個名字聽起來有點奇怪。你可以把 <code>d[v]</code> 想成一條拉得很緊的上限：「到 <var>v</var> 最多要花這麼多」。每找到一條更好的路，這條上限就放鬆一點、往下降一點，越來越接近真正的答案。</div>
+
+<h2 id="s6">鬆弛的幾個好性質</h2>
+<p>這一節的性質，是本章所有正確性證明的共同材料。每一個都先用一句白話說明，再寫出比較精確的說法。第一次讀的時候，抓住白話的意思就夠了。下面都假設一開始 <code>d[s] = 0</code>、其他點是 ∞，之後只透過鬆弛來修改 <code>d</code>。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>性質</th><th>白話</th><th>精確的說法</th></tr></thead>
+  <tbody>
+    <tr><td>三角不等式</td><td>繞道經過 <var>u</var> 不會比最短路還短。</td><td>對每條邊 (<var>u</var>, <var>v</var>)：δ(<var>s</var>, <var>v</var>) ≤ δ(<var>s</var>, <var>u</var>) + <var>w</var>(<var>u</var>, <var>v</var>)。</td></tr>
+    <tr><td>上界性質</td><td>估計值永遠不會低於真正的答案；一旦相等就不再改變。</td><td>任何時候 <code>d[v]</code> ≥ δ(<var>s</var>, <var>v</var>)；當 <code>d[v]</code> 等於 δ(<var>s</var>, <var>v</var>) 之後，它就不會再變。</td></tr>
+    <tr><td>無路徑性質</td><td>走不到的地方永遠是 ∞。</td><td>如果 <var>s</var> 走不到 <var>v</var>，那麼 <code>d[v]</code> 一直都是 ∞。</td></tr>
+    <tr><td>收斂性質</td><td>前一站對了，再鬆弛最後一條邊，這一站也就對了。</td><td>若 <var>s</var> ⇝ <var>u</var> → <var>v</var> 是一條最短路徑，而且鬆弛 (<var>u</var>, <var>v</var>) 之前 <code>d[u]</code> = δ(<var>s</var>, <var>u</var>)，那麼鬆弛之後 <code>d[v]</code> = δ(<var>s</var>, <var>v</var>)。</td></tr>
+    <tr><td>路徑鬆弛性質</td><td>沿著最短路徑「依序」鬆弛過每條邊，終點就對了；中間夾雜別的鬆弛也沒關係。</td><td>若 <var>s</var> = <var>v</var><sub>0</sub> → <var>v</var><sub>1</sub> → … → <var>v</var><sub>k</sub> 是一條最短路徑，而這 <var>k</var> 條邊依照這個順序各被鬆弛過（之間可以穿插任意其他的鬆弛），那麼 <code>d[</code><var>v</var><sub>k</sub><code>]</code> = δ(<var>s</var>, <var>v</var><sub>k</sub>)。</td></tr>
+    <tr><td>前驅子圖性質</td><td>答案都對了以後，π 會連成一棵最短路徑樹。</td><td>當所有 <code>d[v]</code> = δ(<var>s</var>, <var>v</var>) 時，由 π 構成的子圖是一棵以 <var>s</var> 為根的最短路徑樹。</td></tr>
+  </tbody>
+</table></div>
+<p>這裡比較抽象，我們慢慢來，挑最重要的兩個說明為什麼成立。第一次讀可以先跳過證明，直接看結論。</p>
+<p><strong>上界性質為什麼對？</strong>每一個不是 ∞ 的 <code>d[v]</code>，都是某一條真實存在的走法的成本：<code>d[s] = 0</code> 對應「待在原地」，而每次鬆弛把 <code>d[v]</code> 改成 <code>d[u] + w</code>，就是在「某一條走到 <var>u</var> 的走法」後面接上一條邊。既然它是某一條真實走法的成本，就不可能比所有走法中最便宜的 δ(<var>s</var>, <var>v</var>) 還要小。而鬆弛只會讓 <code>d[v]</code> 變小，所以一旦碰到下限 δ(<var>s</var>, <var>v</var>)，就再也動不了了。</p>
+<p><strong>路徑鬆弛性質為什麼對？</strong>用歸納法沿著路徑往前推。一開始 <code>d[</code><var>v</var><sub>0</sub><code>]</code> = <code>d[s]</code> = 0 = δ(<var>s</var>, <var>s</var>)（這裡用到沒有負環）。假設在鬆弛第 <var>i</var> 條邊之前，<code>d[</code><var>v</var><sub>i−1</sub><code>]</code> 已經等於真正的答案，那麼由收斂性質，鬆弛 (<var>v</var><sub>i−1</sub>, <var>v</var><sub>i</sub>) 之後，<code>d[</code><var>v</var><sub>i</sub><code>]</code> 也等於真正的答案；而上界性質保證它之後不會再被弄壞。一路推到 <var>v</var><sub>k</sub> 就完成了。</p>
+<aside class="callout key"><p class="callout-title">重點：差別只在順序</p><p>路徑鬆弛性質告訴我們：只要能保證「每條最短路徑上的邊，都依照順序被鬆弛過」，答案就一定對。Bellman–Ford 的做法是把所有邊重複鬆弛 |<var>V</var>| − 1 遍，不管什麼順序都蓋得到；DAG 的做法是照拓撲順序，每條邊只鬆弛一次；Dijkstra 則是照距離由小到大，同樣每條邊只鬆弛一次，但需要邊長不是負的。</p></aside>
+
+<h2 id="s7">Bellman–Ford 演算法</h2>
+<p>如果我們完全不知道該用什麼順序鬆弛，那就用最老實的辦法：<strong>每一輪，把所有的邊都鬆弛一次。</strong></p>
+<p>想想看第一輪結束時發生了什麼。任何一條最短路徑的第一條邊，一定在這一輪裡被鬆弛過，所以「只要一條邊就能走到的最短路」都已經對了。第二輪結束時，路徑的第二條邊也一定被鬆弛過，而且是在第一條邊之後，所以「最多兩條邊」的最短路也都對了。依此類推，第 <var>k</var> 輪結束時，所有「最多 <var>k</var> 條邊」的最短路都已經找到。而沒有負環時，最短路徑最多只有 |<var>V</var>| − 1 條邊，所以做 |<var>V</var>| − 1 輪一定夠了。</p>
+<p>下面的圖解可以一條邊一條邊地看，也可以切換成「一整輪一步」，看表格一列一列地長出來。請特別比較兩種檢查順序：「不湊巧的順序」需要用滿 5 輪，「順著路走的順序」第 1 輪就全部算好了。也試試勾選「加上負環」，看看演算法怎麼發現事情不對勁。旁邊的 Python 程式碼裡，<code>INF</code> 是 <code>float('inf')</code>，<code>pi</code> 就是 π。</p>
+
+<figure class="viz" data-viz="ch22-bellman-ford">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="Bellman–Ford 演算法的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">bellman_ford</span>(n, edges, s):</li><li>    d = [INF] * n</li><li>    pi = [<span class="tok-k">None</span>] * n</li><li>    d[s] = <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>):</li><li>        changed = <span class="tok-k">False</span></li><li>        <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:</li><li>            <span class="tok-k">if</span> d[u] + w &lt; d[v]:</li><li>                d[v] = d[u] + w</li><li>                pi[v] = u</li><li>                changed = <span class="tok-k">True</span></li><li>        <span class="tok-k">if</span> <span class="tok-k">not</span> changed:</li><li>            <span class="tok-k">break</span>              <span class="tok-c"># 提早結束</span></li><li>    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:      <span class="tok-c"># 最後再檢查一次</span></li><li>        <span class="tok-k">if</span> d[u] + w &lt; d[v]:</li><li>            <span class="tok-k">return</span> <span class="tok-k">None</span>        <span class="tok-c"># 有負環</span></li><li>    <span class="tok-k">return</span> d, pi</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>一步一步拆解</h3>
+<p>圖解裡的小地圖有六個點，起點是 <var>S</var>，其中 C → D 的長度是 −3。到 <var>E</var> 的最短路徑是 S → B → A → C → D → E，總長 2 + 3 + 4 + (−3) + 2 = 8，一共用了 5 條邊。</p>
+<p>在「不湊巧的順序」裡，我們故意從靠近終點的邊開始檢查：D → E、C → E、C → D、A → C……最後才是 S → A、S → B。結果每一輪，最短路徑只能往前推進一條邊：</p>
+<ol>
+  <li>第 1 輪：前面的邊出發點都還是 ∞，什麼也改不了；直到最後才把 A 設成 6、B 設成 2。</li>
+  <li>第 2 輪：A → C 讓 C 變成 10，B → D 讓 D 變成 9，B → A 則發現繞道 B 只要 5，比直接走的 6 便宜。</li>
+  <li>第 3 輪：D → E 讓 E 變成 11；C → D 用上了負的邊，把 D 從 9 降到 7；A → C 根據新的 A = 5，把 C 從 10 降到 9。</li>
+  <li>第 4 輪：E 降到 9，D 降到 6。</li>
+  <li>第 5 輪：E 降到 8，終於等於真正的答案。</li>
+</ol>
+<p>換成「順著路走的順序」（S → A、S → B、B → A、B → D、A → C、C → D、C → E、D → E）之後，最短路徑上的邊剛好依照順序出現在同一輪裡，第 1 輪就全部算好了；第 2 輪什麼都沒變，演算法便提早結束。可見<strong>答案不受順序影響，花的輪數卻會</strong>。</p>
+
+<h3>怎麼發現負環</h3>
+<p>做完 |<var>V</var>| − 1 輪之後，再把每條邊檢查一次。如果沒有負環，由前面的推理，所有距離都已經是最終答案，每條邊都滿足 <code>d[v] ≤ d[u] + w</code>，不可能再鬆弛。所以只要還有任何一條邊能讓距離變小，就代表起點走得到一個負環。</p>
+<p>反過來也成立：如果起點走得到一個負環，最後的檢查一定會抓到它。第一次讀可以先跳過這段證明。假設環是 <var>c</var><sub>0</sub> → <var>c</var><sub>1</sub> → … → <var>c</var><sub>k</sub> = <var>c</var><sub>0</sub>，而且沒有任何一條邊能再鬆弛，也就是對每個 <var>i</var> 都有 <code>d[</code><var>c</var><sub>i</sub><code>]</code> ≤ <code>d[</code><var>c</var><sub>i−1</sub><code>]</code> + <var>w</var>(<var>c</var><sub>i−1</sub>, <var>c</var><sub>i</sub>)。把這 <var>k</var> 個不等式全部加起來，左右兩邊的 <code>d</code> 剛好是同一群點，彼此抵消，剩下 0 ≤ 環的總權重。這和「環的總權重是負的」矛盾，所以一定有某條邊還能鬆弛。</p>
+<p>找到那條還能鬆弛的邊之後，如果想把負環本身找出來，可以先做這次鬆弛，再從被更新的點沿著 π 往回走 |<var>V</var>| 步，這時一定已經走進環裡了；接著從那個點繼續沿著 π 走，直到繞回自己，經過的點就是一個負環。在圖解裡勾選「加上負環」，就能看到這個過程。</p>
+
+<h3>提早結束與時間複雜度</h3>
+<p>每一輪要檢查全部 |<var>E</var>| 條邊，最多做 |<var>V</var>| − 1 輪，再加上最後的檢查，總共是 O(<var>V</var><var>E</var>)。如果某一輪什麼都沒有改變，之後的每一輪也只會重複一樣的事，可以直接結束；運氣好的話（例如邊的順序剛好很合適），只要兩輪就完成了。</p>
+<p>在程式競賽裡，你可能會聽到一個叫做 SPFA 的變形：只把「距離剛剛變小的點」放進佇列，下一次只鬆弛從它們出發的邊。它在很多資料上跑得很快，不過最壞情況仍然是 O(<var>V</var><var>E</var>)，遇到刻意設計的測資時並不會比較快。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤：用很大的整數當 ∞</p><p>很多人會寫 <code>INF = 10**18</code> 代替 ∞。這時一定要記得：<code>d[u]</code> 還是 INF 的時候，不要拿它去鬆弛。否則 <code>INF + (−5)</code> 比 <code>INF</code> 小，一個根本走不到的點，就會被更新成「INF − 5」這種奇怪的數字；如果它後面接著一個起點走不到的負環，程式甚至會誤報「有負環」。用 Python 的 <code>float('inf')</code> 就不會有這個問題，因為 ∞ 加上任何有限的數還是 ∞。</p></aside>
+
+<h2 id="s8">有向無環圖上的最短路徑</h2>
+<p>Bellman–Ford 之所以要重複那麼多輪，是因為它不知道正確的鬆弛順序。如果圖裡<strong>沒有環</strong>，事情就簡單多了：有向無環圖（directed acyclic graph，簡稱 DAG）可以做<strong>拓撲排序（topological sort）</strong>，把所有點排成一列，讓每一條邊都從左邊指向右邊（拓撲排序的做法請見 <a href="../../graph/elementary/">基本圖論演算法</a>）。</p>
+<p>排好之後，任何一條路徑上的點，在這一列裡都是由左到右出現的。所以只要<strong>由左到右處理每一個點，並鬆弛從它出發的每一條邊</strong>，每一條路徑上的邊就都會依照順序被鬆弛到。由路徑鬆弛性質，做完一遍，答案就全部正確了。每個點、每條邊都只碰一次，總共 O(<var>V</var> + <var>E</var>)，而且邊長是負的也完全沒有關係，因為根本沒有環，自然也沒有負環。下面程式碼裡的 <code>topological_order</code> 就是拓撲排序，筆記本裡附有用 Kahn 方法寫好的版本。</p>
+
+<figure class="viz" data-viz="ch22-dag">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="有向無環圖最短路徑的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">dag_shortest_paths</span>(n, edges, s):</li><li>    adj = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:</li><li>        adj[u].append((v, w))</li><li>    order = topological_order(n, adj)</li><li>    d = [INF] * n</li><li>    pi = [<span class="tok-k">None</span>] * n</li><li>    d[s] = <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> order:            <span class="tok-c"># 由左到右</span></li><li>        <span class="tok-k">if</span> d[u] == INF:</li><li>            <span class="tok-k">continue</span>           <span class="tok-c"># 起點走不到 u</span></li><li>        <span class="tok-k">for</span> v, w <span class="tok-k">in</span> adj[u]:</li><li>            <span class="tok-k">if</span> d[u] + w &lt; d[v]:    <span class="tok-c"># 關鍵路徑：改成 &gt;</span></li><li>                d[v] = d[u] + w</li><li>                pi[v] = u</li><li>    <span class="tok-k">return</span> d, pi</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>一步一步拆解</h3>
+<p>圖解裡的 DAG 有六個點 A 到 F，拓撲順序剛好就是 A、B、C、D、E、F。從 A 出發：</p>
+<ol>
+  <li>處理 A：A → B 讓 B 變成 3，A → C 讓 C 變成 6。</li>
+  <li>處理 B：B 的答案 3 已經確定。B → C 給出 3 + 2 = 5，比 6 小，C 改成 5；B → D 讓 D 變成 7；B → E 讓 E 變成 12。</li>
+  <li>處理 C：C → D 是 5 + (−2) = 3，比 7 小，D 改成 3；C → F 讓 F 變成 13。</li>
+  <li>處理 D：D → E 是 3 + 1 = 4，E 從 12 降到 4；D → F 是 8，F 從 13 降到 8。</li>
+  <li>處理 E：E → F 是 4 + (−3) = 1，F 再降到 1。</li>
+  <li>處理 F：沒有往外的邊，結束。最短距離是 A 0、B 3、C 5、D 3、E 4、F 1。</li>
+</ol>
+<p>為什麼「輪到某個點時，它的答案已經確定了」？因為所有能走到它的邊，都是從排在它左邊的點出發的，而那些點都已經處理過了。你也可以在圖解裡把起點換成 D，會看到排在 D 前面的 A、B、C 全部維持 ∞：從 D 出發，本來就不可能往回走到它們。</p>
+
+<h3>關鍵路徑：專案排程</h3>
+<p>DAG 最短路徑有一個非常實用的親戚。假設社團要準備一場成果發表會，有好幾件工作，有些工作必須等別的工作做完才能開始：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>工作</th><th>需要幾天</th><th>要等哪些工作做完</th></tr></thead>
+  <tbody>
+    <tr><td>借場地</td><td>1</td><td>（不用等）</td></tr>
+    <tr><td>定主題</td><td>2</td><td>（不用等）</td></tr>
+    <tr><td>寫講稿</td><td>4</td><td>定主題</td></tr>
+    <tr><td>做海報</td><td>3</td><td>定主題</td></tr>
+    <tr><td>彩排</td><td>2</td><td>借場地、寫講稿</td></tr>
+    <tr><td>印傳單</td><td>1</td><td>做海報</td></tr>
+  </tbody>
+</table></div>
+<p>把每件工作當成一個點，「v 要等 u」就畫一條 u → v 的邊，邊長是 u 需要的天數；再加上「開始」和「結束」兩個點。因為不可能有工作互相等來等去，這張圖一定是 DAG。</p>
+<p>一件工作最早什麼時候能開工？它要等<em>所有</em>前置工作都做完，所以答案是「從開始走到它的<strong>最長</strong>路徑」。整個活動最快多久完成，就是從開始到結束的最長路徑，這條路叫做<strong>關鍵路徑（critical path）</strong>。在圖解裡切換到「專案排程」，你會看到演算法完全一樣，只是把比較的方向反過來（取比較大的），一開始寫 −∞ 代替 ∞。另一個等價的想法是：把每條邊的長度都加上負號，再找最短路徑。</p>
+<p>算出來的結果是：場地和定主題第 0 天開工；講稿和海報第 2 天；傳單第 5 天；彩排要等講稿寫完，第 6 天才能開始；整個活動最快 8 天完成。關鍵路徑是「開始 → 定題 → 講稿 → 彩排 → 結束」：這條路上的工作只要延誤一天，整個活動就會跟著延誤一天。不在路上的工作則有一點餘裕，例如借場地，最晚第 5 天才開始也來得及。</p>
+<aside class="callout think"><p class="callout-title">想一想</p><p>為什麼「最長路徑」在 DAG 上這麼容易，在一般的圖上卻很困難？在有環的圖裡，「最長的簡單路徑」是一個非常困難的問題（第 34 章 <a href="../../topics/np-completeness/">NP 完備性</a> 會談到這類問題）；而 DAG 沒有環，任何路徑本來就不會重複經過點，拓撲順序又提供了完美的鬆弛順序，難題就這樣消失了。</p></aside>
+
+<h2 id="s9">Dijkstra：邊長不是負數時</h2>
+<p>如果所有的邊長都 ≥ 0，就有一個比 Bellman–Ford 快得多的方法。Dijkstra 演算法照<strong>距離由近到遠</strong>的順序處理點：每次從還沒確定的點裡，挑出 <code>d</code> 最小的那一個 <var>u</var>，宣布它的距離確定了，再鬆弛從它出發的每一條邊。</p>
+<p>為什麼可以這麼有信心地「宣布確定」？這裡用一個直覺的說法。假設真正走到 <var>u</var> 的最短路徑更便宜。那條路從起點出發，一開始都在「已確定」的點裡，總有一個時刻第一次踏出去，踩到某個還沒確定的點 <var>y</var>。走到 <var>y</var> 的那一段，前一站已經確定、而且那條邊也鬆弛過了，所以 <code>d[y]</code> 就是走到 <var>y</var> 的真正距離；而我們挑的是 <code>d</code> 最小的點，所以 <code>d[y]</code> ≥ <code>d[u]</code>。從 <var>y</var> 再走到 <var>u</var> 的剩下那一段，因為邊長都不是負的，只會讓總長度變大或不變。所以那條路不可能比 <code>d[u]</code> 便宜，矛盾。整個論證裡，唯一用到「邊長不是負的」的地方就是最後一步，這也正是負的邊會讓 Dijkstra 出錯的原因。</p>
+<p>實作上，用二元堆積（binary heap）當優先佇列來找最小值：每個點取出一次、每條邊最多讓堆積多一筆資料，總時間是 O((<var>V</var> + <var>E</var>) log <var>V</var>)。Python 的 <code>heapq</code> 沒有「把某一筆資料的鍵值改小」的操作，常見的寫法是<strong>延遲刪除（lazy deletion）</strong>：距離變小時直接再放一筆新的進去，取出時如果發現這筆資料已經過期，就跳過它。如果圖非常稠密（<var>E</var> 接近 <var>V</var><sup>2</sup>），每次直接掃過所有點找最小值的 O(<var>V</var><sup>2</sup>) 版本反而比較好；理論上用 <a href="../../advanced-ds/fibonacci-heaps/">費氏堆積</a> 可以做到 O(<var>E</var> + <var>V</var> log <var>V</var>)。</p>
+<p>完整的解說、可以換起點的動畫，以及「為什麼負的邊會出錯」的例子，都在 <a href="../../graph/dijkstra/">Dijkstra 最短路徑</a> 這篇小節裡。順帶一提，當每條邊長都是 1 時，Dijkstra 做的事情和 BFS 一模一樣；當邊長只有 0 和 1 兩種時，可以用一個雙端佇列（deque）做「0-1 BFS」，同樣只要 O(<var>V</var> + <var>E</var>)。</p>
+
+<h2 id="s10">差分約束：把排程變成最短路徑</h2>
+<p>最後這一節，要介紹最短路徑一個意想不到的用途。回到社團成果展，這次我們要決定四件事的日期：場佈、彩排、海報張貼、正式演出，分別用 <var>x</var><sub>場佈</sub>、<var>x</var><sub>彩排</sub>、<var>x</var><sub>海報</sub>、<var>x</var><sub>演出</sub> 表示它們是第幾天。大家討論出了幾條規則，每一條都只牽涉到「兩個日期相差多少」：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>大家說的話</th><th>寫成不等式</th><th>整理成「差 ≤ 常數」</th><th>約束圖裡的邊</th></tr></thead>
+  <tbody>
+    <tr><td>彩排至少要在場佈的隔天以後</td><td><var>x</var><sub>彩排</sub> ≥ <var>x</var><sub>場佈</sub> + 1</td><td><var>x</var><sub>場佈</sub> − <var>x</var><sub>彩排</sub> ≤ −1</td><td>彩排 → 場佈，長度 −1</td></tr>
+    <tr><td>彩排完 3 天內一定要演出</td><td><var>x</var><sub>演出</sub> ≤ <var>x</var><sub>彩排</sub> + 3</td><td><var>x</var><sub>演出</sub> − <var>x</var><sub>彩排</sub> ≤ 3</td><td>彩排 → 演出，長度 3</td></tr>
+    <tr><td>演出至少要在彩排的隔天以後</td><td><var>x</var><sub>演出</sub> ≥ <var>x</var><sub>彩排</sub> + 1</td><td><var>x</var><sub>彩排</sub> − <var>x</var><sub>演出</sub> ≤ −1</td><td>演出 → 彩排，長度 −1</td></tr>
+    <tr><td>海報至少要在演出前 4 天貼出</td><td><var>x</var><sub>海報</sub> ≤ <var>x</var><sub>演出</sub> − 4</td><td><var>x</var><sub>海報</sub> − <var>x</var><sub>演出</sub> ≤ −4</td><td>演出 → 海報，長度 −4</td></tr>
+    <tr><td>場佈最多只能比貼海報晚 2 天</td><td><var>x</var><sub>場佈</sub> ≤ <var>x</var><sub>海報</sub> + 2</td><td><var>x</var><sub>場佈</sub> − <var>x</var><sub>海報</sub> ≤ 2</td><td>海報 → 場佈，長度 2</td></tr>
+    <tr><td>從場佈到演出最多 5 天</td><td><var>x</var><sub>演出</sub> ≤ <var>x</var><sub>場佈</sub> + 5</td><td><var>x</var><sub>演出</sub> − <var>x</var><sub>場佈</sub> ≤ 5</td><td>場佈 → 演出，長度 5</td></tr>
+  </tbody>
+</table></div>
+<p>像這樣，每一條都長成「<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var>」的一組不等式，叫做<strong>差分約束系統（system of difference constraints）</strong>。它是線性規劃（第 29 章 <a href="../../topics/linear-programming/">線性規劃</a>）的一個特例，但不需要動用那麼重的工具。</p>
+<h3>為什麼會變成最短路徑</h3>
+<p>關鍵是把三角不等式換個樣子寫：對每條邊 (<var>u</var>, <var>v</var>)，最短距離滿足 δ(<var>v</var>) ≤ δ(<var>u</var>) + <var>w</var>(<var>u</var>, <var>v</var>)，移項就是</p>
+<div class="formula">δ(<var>v</var>) − δ(<var>u</var>) ≤ <var>w</var>(<var>u</var>, <var>v</var>)</div>
+<p>這和差分約束的形式一模一樣！所以做法是：每個變數 <var>x</var><sub>i</sub> 當成一個點；每一條約束 <var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var>，畫一條從 <var>i</var> 指向 <var>j</var>、長度為 <var>b</var> 的邊。再加一個虛擬的起點 <var>v</var><sub>0</sub>，用長度 0 的邊連到每一個點，確保每個點都走得到。然後從 <var>v</var><sub>0</sub> 跑 Bellman–Ford：</p>
+<ul>
+  <li><strong>沒有負環：</strong>令 <var>x</var><sub>i</sub> = δ(<var>v</var><sub>0</sub>, <var>v</var><sub>i</sub>)。由三角不等式，每一條約束都自動滿足，這就是一組解。</li>
+  <li><strong>有負環：</strong>沿著負環把那幾條約束加起來，左邊的變數會兩兩抵消、變成 0，右邊卻是一個負數，得到「0 ≤ 負數」這種不可能的結論。所以這組約束根本沒有解。</li>
+</ul>
+<p>在上面的 Bellman–Ford 圖解裡選「差分約束：社團成果展排程」，就能看到這張約束圖。算出來的最短距離是場佈 −2、彩排 −1、海報 −4、演出 0。日期是負的看起來有點奇怪，不過差分約束只在乎「相差多少」，所以全部加上同一個數，解依然成立。全部加 4，得到：海報第 0 天、場佈第 2 天、彩排第 3 天、演出第 4 天。你可以逐條核對：彩排比場佈晚 1 天、演出比彩排晚 1 天、海報比演出早 4 天、場佈比海報晚 2 天、場佈到演出相隔 2 天，全部符合。</p>
+<p>如果有人再加一條「演出要在海報貼出後 3 天內」，也就是 <var>x</var><sub>演出</sub> − <var>x</var><sub>海報</sub> ≤ 3，就多了一條「海報 → 演出，長度 3」的邊，和原本「演出 → 海報，長度 −4」湊成一個總長 −1 的負環。翻成白話就是「海報至少要早 4 天，又最多只能早 3 天」，當然不可能同時做到。在圖解裡勾選「加上矛盾」就能看到 Bellman–Ford 把它抓出來。</p>
+<div class="note">兩個小技巧：「<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≥ <var>b</var>」可以改寫成 <var>x</var><sub>i</sub> − <var>x</var><sub>j</sub> ≤ −<var>b</var>；「相等」可以拆成「≤」和「≥」兩條。如果變數都是整數，嚴格的「<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> &lt; <var>b</var>」就等於 <var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var> − 1。有 <var>n</var> 個變數、<var>m</var> 條約束時，約束圖有 <var>n</var> + 1 個點、<var>m</var> + <var>n</var> 條邊，Bellman–Ford 需要 O((<var>n</var> + 1)(<var>m</var> + <var>n</var>)) 的時間。</div>
+
+<h2 id="s11">整理：該選哪一個方法</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>圖的情況</th><th>方法</th><th>時間複雜度</th><th>備註</th></tr></thead>
+  <tbody>
+    <tr><td>每條邊一樣長</td><td>廣度優先搜尋</td><td>O(<var>V</var> + <var>E</var>)</td><td>「最短」就是「最少步」</td></tr>
+    <tr><td>邊長只有 0 和 1</td><td>0-1 BFS（雙端佇列）</td><td>O(<var>V</var> + <var>E</var>)</td><td>長度 0 的邊放到佇列前面</td></tr>
+    <tr><td>有向無環圖（可以有負邊）</td><td>照拓撲順序鬆弛</td><td>O(<var>V</var> + <var>E</var>)</td><td>也能算最長路徑、關鍵路徑</td></tr>
+    <tr><td>邊長都不是負的</td><td>Dijkstra（二元堆積）</td><td>O((<var>V</var> + <var>E</var>) log <var>V</var>)</td><td>非常稠密的圖可用 O(<var>V</var><sup>2</sup>) 的陣列版本</td></tr>
+    <tr><td>可能有負邊、需要偵測負環</td><td>Bellman–Ford</td><td>O(<var>V</var><var>E</var>)</td><td>某一輪沒有變化就能提早結束</td></tr>
+    <tr><td>差分約束系統</td><td>虛擬起點 + Bellman–Ford</td><td>O((<var>n</var> + 1)(<var>m</var> + <var>n</var>))</td><td>有負環就代表無解</td></tr>
+  </tbody>
+</table></div>
+<p>所有方法的額外空間都是 O(<var>V</var>)：每個點一個 <code>d</code>、一個 π，加上演算法自己需要的佇列或堆積（Dijkstra 用延遲刪除時，堆積裡最多可能有 O(<var>E</var>) 筆資料）。</p>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch22-shortest-paths.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">bellman_ford</span>(n, edges, s):
+    <span class="tok-s">&quot;&quot;&quot;點的編號是 0..n-1，edges 是 (u, v, w) 的清單。
+    回傳從 s 出發到每個點的最短距離（走不到的是 INF）；起點走得到負環時回傳 None。&quot;&quot;&quot;</span>
+    d = [INF] * n
+    d[s] = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>):
+        changed = <span class="tok-k">False</span>
+        <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:
+            <span class="tok-k">if</span> d[u] + w &lt; d[v]:          <span class="tok-c"># d[u] 是 INF 時，INF + w 還是 INF，不會誤更新</span>
+                d[v] = d[u] + w
+                changed = <span class="tok-k">True</span>
+        <span class="tok-k">if</span> <span class="tok-k">not</span> changed:                  <span class="tok-c"># 這一輪什麼都沒變，之後也不會再變</span>
+            <span class="tok-k">break</span>
+    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:                <span class="tok-c"># 最後再檢查一次</span>
+        <span class="tok-k">if</span> d[u] + w &lt; d[v]:
+            <span class="tok-k">return</span> <span class="tok-k">None</span>                  <span class="tok-c"># 還能鬆弛：起點走得到負環</span>
+    <span class="tok-k">return</span> d
+
+
+<span class="tok-k">def</span> <span class="tok-f">dag_shortest_paths</span>(n, edges, s):
+    <span class="tok-s">&quot;&quot;&quot;edges 構成一張有向無環圖。照拓撲順序鬆弛，回傳從 s 出發的最短距離（走不到的是 INF）。&quot;&quot;&quot;</span>
+    adj = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:
+        adj[u].append((v, w))
+    order = topological_order(n, adj)
+    d = [INF] * n
+    d[s] = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> order:                      <span class="tok-c"># 由左到右，每個點只處理一次</span>
+        <span class="tok-k">if</span> d[u] == INF:
+            <span class="tok-k">continue</span>                     <span class="tok-c"># 起點走不到 u，它往外的邊不用看</span>
+        <span class="tok-k">for</span> v, w <span class="tok-k">in</span> adj[u]:
+            <span class="tok-k">if</span> d[u] + w &lt; d[v]:
+                d[v] = d[u] + w
+    <span class="tok-k">return</span> d</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>單源最短路徑（Single-Source Shortest Paths）</strong><span>ch22-shortest-paths.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch22-shortest-paths.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch22-shortest-paths.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch22-shortest-paths.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch22-shortest-paths.ipynb" download="ch22-shortest-paths.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s12">小練習</h2>
+<details class="exercise">
+  <summary>在 Bellman–Ford 圖解的「不湊巧的順序」裡，為什麼剛好需要 5 輪？「順著路走的順序」為什麼 1 輪就夠？</summary>
+  <p>到 E 的最短路徑是 S → B → A → C → D → E，共有 5 條邊。在不湊巧的順序裡，這 5 條邊在清單中出現的位置是倒過來的：D → E 排第 1、C → D 排第 3、A → C 排第 4、B → A 排第 6、S → B 排第 8。所以每一輪裡，只有路徑上「下一條」邊能在它的前一站算好之後被鬆弛，其他的邊都太早被檢查，前一站還沒準備好。最短路徑因此每一輪只能往前推進一條邊，5 條邊就需要 5 輪。</p>
+  <p>在順著路走的順序裡，這 5 條邊在清單中由前到後依序出現，路徑鬆弛性質在同一輪裡就被滿足了，所以第 1 輪結束時答案就全部正確；第 2 輪什麼都沒變，演算法便提早結束。</p>
+</details>
+<details class="exercise">
+  <summary>一張圖有四條邊：S → A（3）、A → B（1）、B → C（−2）、C → A（<var>w</var>）。<var>w</var> 是多少的時候，從 S 出發會遇到負環？<var>w</var> = 2 時，δ(S, C) 是多少？</summary>
+  <p>圖裡唯一的環是 A → B → C → A，總長度是 1 + (−2) + <var>w</var> = <var>w</var> − 1。它是負的，正好是 <var>w</var> &lt; 1 的時候，例如 <var>w</var> = 0 時環的長度是 −1。而 S 可以走到 A，所以這個負環是起點走得到的，A、B、C 的最短距離都會變成 −∞。</p>
+  <p>當 <var>w</var> = 2 時，環的長度是 1，是正的，繞它只會更遠。從 S 到 C 只要老老實實地走 S → A → B → C，長度 3 + 1 + (−2) = 2，所以 δ(S, C) = 2。</p>
+</details>
+<details class="exercise">
+  <summary>一個 DAG 的拓撲順序是 P、Q、R、T、U，邊有：P → Q（2）、P → R（5）、Q → R（−1）、Q → T（6）、R → T（1）、R → U（7）、T → U（−2）。請從 P 出發，用拓撲順序算出每個點的最短距離。</summary>
+  <p>一開始 d[P] = 0，其他都是 ∞。</p>
+  <p>處理 P：Q 變成 0 + 2 = 2，R 變成 0 + 5 = 5。處理 Q：Q → R 是 2 + (−1) = 1，比 5 小，R 改成 1；Q → T 讓 T 變成 8。處理 R：R → T 是 1 + 1 = 2，比 8 小，T 改成 2；R → U 讓 U 變成 8。處理 T：T → U 是 2 + (−2) = 0，比 8 小，U 改成 0。處理 U：沒有往外的邊。</p>
+  <p>答案是 P 0、Q 2、R 1、T 2、U 0。到 U 的最短路徑是 P → Q → R → T → U，長度 2 − 1 + 1 − 2 = 0。每條邊只看了一次，負的邊也沒有造成任何麻煩。</p>
+</details>
+<details class="exercise">
+  <summary>請解這組差分約束：<var>x</var><sub>2</sub> − <var>x</var><sub>1</sub> ≤ 3、<var>x</var><sub>3</sub> − <var>x</var><sub>2</sub> ≤ −2、<var>x</var><sub>1</sub> − <var>x</var><sub>3</sub> ≤ 1。如果最後一條改成 <var>x</var><sub>1</sub> − <var>x</var><sub>3</sub> ≤ −2，還有解嗎？</summary>
+  <p>畫出約束圖：<var>x</var><sub>1</sub> → <var>x</var><sub>2</sub>（3）、<var>x</var><sub>2</sub> → <var>x</var><sub>3</sub>（−2）、<var>x</var><sub>3</sub> → <var>x</var><sub>1</sub>（1），再加上 <var>v</var><sub>0</sub> 到三個點、長度 0 的邊。從 <var>v</var><sub>0</sub> 出發，一開始三個點都是 0。鬆弛 <var>x</var><sub>2</sub> → <var>x</var><sub>3</sub> 得到 <var>x</var><sub>3</sub> = −2；鬆弛 <var>x</var><sub>3</sub> → <var>x</var><sub>1</sub> 得到 <var>x</var><sub>1</sub> = −1；鬆弛 <var>x</var><sub>1</sub> → <var>x</var><sub>2</sub> 是 −1 + 3 = 2，沒有比 0 小。再檢查一次，沒有任何邊能鬆弛，所以一組解是 (<var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>, <var>x</var><sub>3</sub>) = (−1, 0, −2)。核對：0 − (−1) = 1 ≤ 3，−2 − 0 = −2 ≤ −2，−1 − (−2) = 1 ≤ 1，全部成立。</p>
+  <p>改成 ≤ −2 之後，環 <var>x</var><sub>1</sub> → <var>x</var><sub>2</sub> → <var>x</var><sub>3</sub> → <var>x</var><sub>1</sub> 的長度變成 3 + (−2) + (−2) = −1，是負環，所以無解。直接把三條不等式加起來也看得出來：左邊 (<var>x</var><sub>2</sub> − <var>x</var><sub>1</sub>) + (<var>x</var><sub>3</sub> − <var>x</var><sub>2</sub>) + (<var>x</var><sub>1</sub> − <var>x</var><sub>3</sub>) = 0，右邊是 −1，得到 0 ≤ −1，不可能成立。</p>
+</details>
+<details class="exercise">
+  <summary>一張圖有三條邊：S → A（2）、S → B（3）、B → A（−2）。如果硬要用 Dijkstra，會算出 δ(S, A) 是多少？正確答案是多少？哪一步出了錯？</summary>
+  <p>Dijkstra 一開始取出 S，把 A 設成 2、B 設成 3。接著取出距離最小的 A，宣布「A 的距離確定是 2」。然後取出 B，鬆弛 B → A 得到 3 + (−2) = 1，但 A 已經被宣布確定了，標準的 Dijkstra 不會再回頭處理它（就算更新了數字，從 A 出發的邊也不會被重新鬆弛）。所以它回報 2。</p>
+  <p>正確答案是走 S → B → A，長度 1。出錯的正是「宣布確定」那一步：它假設「繞道經過還沒確定的點，只會更遠」，而 B → A 這條負的邊打破了這個假設。這種圖應該改用 Bellman–Ford；如果圖沒有環，用拓撲順序也可以。</p>
+</details>
+<details class="exercise">
+  <summary>用 <code>INF = 10**18</code> 寫 Bellman–Ford 時，如果忘了在 <code>d[u] == INF</code> 時跳過，會發生什麼事？請舉一個會誤判「有負環」的例子。</summary>
+  <p>從一個走不到的點 <var>u</var> 出發鬆弛 (<var>u</var>, <var>v</var>, −5) 時，<code>INF + (−5)</code> 比 <code>INF</code> 小，於是走不到的 <var>v</var> 被改成 <code>INF − 5</code>，接著還會繼續往外傳染。</p>
+  <p>例如起點 S 自己獨立一個點，另外有一個起點走不到的環 X → Y（−1）、Y → X（−1）。正確答案是「起點走不到任何負環」，Bellman–Ford 應該回報一切正常。可是沒有跳過 INF 的話，X、Y 的 <code>d</code> 每一輪都會從 INF 開始往下減，做完 |<var>V</var>| − 1 輪之後還在變，最後的檢查就會誤報「有負環」。只要加上「<code>d[u]</code> 是 INF 就跳過」，或改用 <code>float('inf')</code>，問題就解決了。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/558.pdf">UVa 558 - Wormholes</a><span class="p-algo">Bellman–Ford 偵測負環</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva558_wormholes.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">787. Cheapest Flights Within K Stops</a><span class="p-algo">Bellman–Ford（限制輪數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0787_cheapest_flights_within_k_stops.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s13">接下來</h2>
+<p>這一章都是從「一個起點」出發。如果你想一次知道<em>每一對</em>點之間的最短距離，例如做一張城市間的距離對照表，當然可以對每個點各跑一次這一章的方法，但也有更直接、更優雅的做法。下一章 <a href="../../graph/all-pairs-shortest-paths/">全點對最短路徑</a> 會介紹三層迴圈就能寫完的 Floyd–Warshall，以及一個借用這一章兩位主角（Bellman–Ford 和 Dijkstra）合作完成的聰明方法：Johnson 演算法。如果還沒看過 Dijkstra 的動畫，也別忘了先繞去 <a href="../../graph/dijkstra/">Dijkstra 最短路徑</a> 看一看。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch22"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../graph/minimum-spanning-trees/"><small>上一頁 · 第 21 章</small><span>最小生成樹</span></a><a class="next" href="../../graph/dijkstra/"><small>下一頁 · 小節</small><span>Dijkstra 最短路徑</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">這一章的小節</a></li><li><a href="#s2">先從一個畫面開始</a></li><li><a href="#s3">問題長什麼樣子</a></li><li><a href="#s4">最短路徑的結構</a></li><li><a href="#s5">鬆弛：所有方法的心跳</a></li><li><a href="#s6">鬆弛的幾個好性質</a></li><li><a href="#s7">Bellman–Ford 演算法</a></li><li><a href="#s8">有向無環圖上的最短路徑</a></li><li><a href="#s9">Dijkstra：邊長不是負數時</a></li><li><a href="#s10">差分約束：把排程變成最短路徑</a></li><li><a href="#s11">整理：該選哪一個方法</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s12">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s13">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

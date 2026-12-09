@@ -2,8 +2,8 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>泡沫排序 Bubble Sort 視覺化教學：原理、虛擬碼與時間複雜度｜演算法，慢慢來</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>泡沫排序 Bubble Sort 視覺化教學：原理、Python 程式與時間複雜度｜演算法，慢慢來</title>
 <meta name="description" content="透過互動動畫一步一步看懂泡沫排序：相鄰元素如何比較與交換、為什麼最大的數字會浮到最後、提早結束的小技巧，以及 O(n²) 時間複雜度與穩定性。">
 <link rel="canonical" href="https://algorithm.sectools.tw/sorting/bubble-sort/">
 <meta property="og:type" content="article">
@@ -13,106 +13,254 @@
 <meta property="og:url" content="https://algorithm.sectools.tw/sorting/bubble-sort/">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
 <script src="../../assets/viz.js" defer></script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@graph": [
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "泡沫排序（Bubble Sort）",
+   "description": "透過互動動畫一步一步看懂泡沫排序：相鄰元素如何比較與交換、為什麼最大的數字會浮到最後、提早結束的小技巧，以及 O(n²) 時間複雜度與穩定性。",
+   "url": "https://algorithm.sectools.tw/sorting/bubble-sort/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "泡沫排序",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT4M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
     {
-      "@type": "TechArticle",
-      "headline": "泡沫排序（Bubble Sort）",
-      "description": "透過互動動畫一步一步看懂泡沫排序：相鄰元素如何比較與交換、為什麼最大的數字會浮到最後、提早結束的小技巧，以及 O(n²) 時間複雜度與穩定性。",
-      "url": "https://algorithm.sectools.tw/sorting/bubble-sort/",
-      "inLanguage": "zh-Hant-TW",
-      "dateModified": "2026-12-09",
-      "isPartOf": {
-        "@id": "https://algorithm.sectools.tw/#website"
-      },
-      "isAccessibleForFree": true,
-      "educationalLevel": "入門",
-      "about": "泡沫排序"
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
     },
     {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "首頁",
-          "item": "https://algorithm.sectools.tw/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "泡沫排序",
-          "item": "https://algorithm.sectools.tw/sorting/bubble-sort/"
-        }
-      ]
+     "@type": "ListItem",
+     "position": 2,
+     "name": "第 2 章　開始入門",
+     "item": "https://algorithm.sectools.tw/basics/getting-started/"
     },
     {
-      "@type": "WebSite",
-      "@id": "https://algorithm.sectools.tw/#website",
-      "name": "演算法，慢慢來",
-      "description": "用看得見的方式，溫柔地學演算法",
-      "url": "https://algorithm.sectools.tw/",
-      "inLanguage": "zh-Hant-TW"
+     "@type": "ListItem",
+     "position": 3,
+     "name": "泡沫排序",
+     "item": "https://algorithm.sectools.tw/sorting/bubble-sort/"
     }
-  ]
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
 }
 </script>
 </head>
-<body>
+<body data-root="../../" data-page="ch02-bubble-sort" class="kind-section">
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="../../">演算法，慢慢來</a>
-    <nav class="site-nav" aria-label="主要導覽">
-      <a href="../../#topics">全部主題</a>
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
       <a href="../../about/">關於</a>
     </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
   </div>
 </header>
-<div class="layout">
-<main id="main">
-<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li>排序</li><li aria-current="page">泡沫排序</li></ol></nav>
-<article class="prose">
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort" aria-current="page">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-I">第一部　基礎</a></li><li><a href="../../basics/getting-started/">第 2 章　開始入門</a></li><li aria-current="page">泡沫排序</li></ol></nav>
+<p class="eyebrow">第 2 章「開始入門」的小節</p>
 <h1>泡沫排序（Bubble Sort）</h1>
+
+<ul class="chips"><li>約 4 分鐘</li><li>互動圖解 × 1</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
 <p class="lede">泡沫排序大概是最容易想像的一種排序方法了。它不特別聰明，也不特別快，但它的每一個動作都非常直覺，很適合當作我們認識排序的第一站。</p>
 
-<h2>先從一個畫面開始</h2>
+<h2 id="s1">先從一個畫面開始</h2>
 <p>想像體育課時，老師想讓同學們依照身高排成一列。老師並沒有一次看完所有人，而是從隊伍的最左邊開始，一次只看相鄰的兩位同學：如果左邊的人比右邊的人高，就請他們交換位置；如果順序是對的，就繼續往右看下一對。</p>
 <p>這樣從左到右走完一趟之後，會發生一件有趣的事：全班最高的那位同學，一定會被一路「換」到隊伍的最右邊。因為不管他一開始站在哪裡，只要老師走到他身邊，他就會比右邊的人高，於是一直往右移動。就像水裡的泡泡會慢慢浮上水面一樣，這也是「泡沫排序」這個名字的由來。</p>
 <p>接著，老師再從左邊走一趟，這一次第二高的同學就會走到倒數第二個位置。就這樣重複下去，每走一趟，就有一位同學站到他最終的位置上，直到整排都排好為止。</p>
 
-<h2>互動圖解</h2>
+<h2 id="s2">互動圖解</h2>
 <p>下面的長條代表要排序的數字，長條越高，數字越大。黃色是正在比較的兩個數字，紅色是剛剛發生交換的位置，綠色則是已經確定、之後不會再移動的數字。你可以按「下一步」慢慢看，也可以試試「幾乎排好」和「完全反過來」這兩種情況，比較看看它們需要的步數差了多少。</p>
 
 <figure class="viz" data-viz="bubble-sort">
   <div class="viz-stage"></div>
   <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
-  <ol class="code" aria-label="泡沫排序的虛擬碼">
-<li>BubbleSort(A)</li>
-<li>  for i = 0 to n − 2</li>
-<li>    swapped = false</li>
-<li>    for j = 0 to n − 2 − i</li>
-<li>      if A[j] &gt; A[j + 1]</li>
-<li>        交換 A[j] 和 A[j + 1]；swapped = true</li>
-<li>    if swapped 仍然是 false：提早結束</li>
-<li>  return A</li>
-  </ol>
+  <ol class="code py" aria-label="泡沫排序的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">bubble_sort</span>(a):</li><li>    n = <span class="tok-b">len</span>(a)</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>):</li><li>        swapped = <span class="tok-k">False</span></li><li>        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span> - i):</li><li>            <span class="tok-k">if</span> a[j] &gt; a[j + <span class="tok-n">1</span>]:</li><li>                a[j], a[j + <span class="tok-n">1</span>] = a[j + <span class="tok-n">1</span>], a[j]</li><li>                swapped = <span class="tok-k">True</span></li><li>        <span class="tok-k">if</span> <span class="tok-k">not</span> swapped:</li><li>            <span class="tok-k">break</span>  <span class="tok-c"># 一次都沒交換：早就排好了</span></li><li>    <span class="tok-k">return</span> a</li></ol>
   <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
 </figure>
 
-<h2>一步一步拆解</h2>
+<h2 id="s3">一步一步拆解</h2>
 <p>泡沫排序由兩層迴圈組成。外層的迴圈決定「現在是第幾趟」，內層的迴圈則負責在這一趟裡，從左到右比較每一對相鄰的數字。</p>
 <p>每一趟結束的時候，還沒排好的數字裡最大的那一個，就會抵達它最終的位置。所以第一趟需要一路比較到最後面，第二趟就可以少比較一個，第三趟再少一個。這就是為什麼內層迴圈的終點是 <code>n − 2 − i</code>：已經排好的部分，就不需要再去打擾它了。</p>
 <p>另外，我們還用了一個小小的變數 <code>swapped</code>，記錄這一趟有沒有發生過交換。如果整整一趟走下來，連一次交換都沒有，就代表每一對相鄰的數字都已經是正確的順序，整個陣列其實早就排好了。這時候就可以提早結束，不必把剩下的趟數走完。這個小小的改良，讓泡沫排序在資料本來就排好的時候，只需要走一趟就能完成。</p>
 
-<h2>它需要多少時間？</h2>
+<h2 id="s4">它需要多少時間？</h2>
 <div class="table-wrap"><table>
   <thead><tr><th>情況</th><th>時間複雜度</th><th>說明</th></tr></thead>
   <tbody>
@@ -124,15 +272,35 @@
 </table></div>
 <p>在最壞的情況下，第一趟要比較 <var>n</var> − 1 次，第二趟 <var>n</var> − 2 次，一直到最後一趟比較 1 次。全部加起來是 (<var>n</var> − 1) + (<var>n</var> − 2) + … + 1 = <var>n</var>(<var>n</var> − 1) / 2，也就是 O(<var>n</var><sup>2</sup>)。如果你還不太熟悉這種寫法，可以回頭看看<a href="../../basics/big-o/">時間複雜度</a>那一篇。</p>
 
-<h2>關於「穩定性」</h2>
+<h2 id="s5">關於「穩定性」</h2>
 <p>如果兩個數字一樣大，泡沫排序並不會交換它們，因為條件是左邊「大於」右邊才交換。這代表一樣大的資料在排序之後，會保持原本的先後順序。這種性質叫做<strong>穩定（stable）</strong>。</p>
 <p>當我們要排序的不只是數字，而是帶有其他資訊的資料時，穩定性就會變得很重要。舉例來說，如果有一份已經依照姓名排好的成績單，我們再用一個穩定的方法依照分數排序，那麼分數相同的同學，依然會維持姓名的順序，不會被打亂。</p>
 
-<h2>什麼時候會用到它？</h2>
+<h2 id="s6">什麼時候會用到它？</h2>
 <p>老實說，在真正的程式裡，我們很少直接使用泡沫排序，因為有許多更快的方法可以選擇。但它依然很有價值：它的想法簡單到幾分鐘之內就能寫出來，很適合用來練習迴圈與交換，也是理解「一趟一趟逐漸接近答案」這種思考方式的好起點。</p>
 <p>學會它，就像學騎腳踏車時先裝上的輔助輪。總有一天你會把它拆掉，但它曾經陪你走過最開始的那一段路。</p>
 
-<h2>小練習</h2>
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch02c-bubble-sort.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">bubble_sort</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;把 list a 由小到大排好，並且回傳它（直接修改 a 也沒關係）。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>):
+        swapped = <span class="tok-k">False</span>
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span> - i):        <span class="tok-c"># 最後 i 個已經就位，不用再比</span>
+            <span class="tok-k">if</span> a[j] &gt; a[j + <span class="tok-n">1</span>]:
+                a[j], a[j + <span class="tok-n">1</span>] = a[j + <span class="tok-n">1</span>], a[j]
+                swapped = <span class="tok-k">True</span>
+        <span class="tok-k">if</span> <span class="tok-k">not</span> swapped:                   <span class="tok-c"># 一整趟都沒有交換：已經排好了</span>
+            <span class="tok-k">break</span>
+    <span class="tok-k">return</span> a
+
+
+<span class="tok-b">print</span>(bubble_sort([<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>]))       <span class="tok-c"># [1, 2, 4, 5, 8]</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>泡沫排序（Bubble Sort）</strong><span>ch02c-bubble-sort.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch02c-bubble-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch02c-bubble-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch02c-bubble-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch02c-bubble-sort.ipynb" download="ch02c-bubble-sort.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s7">小練習</h2>
 <details class="exercise">
   <summary>對 [5, 1, 4, 2, 8] 做泡沫排序，第一趟結束之後，陣列會變成什麼樣子？</summary>
   <p>會變成 [1, 4, 2, 5, 8]。過程是：5 和 1 交換，得到 [1, 5, 4, 2, 8]；5 和 4 交換，得到 [1, 4, 5, 2, 8]；5 和 2 交換，得到 [1, 4, 2, 5, 8]；最後 5 和 8 的順序是對的，不用交換。最大的 8 本來就在最右邊，而 5 也往右移動了不少。</p>
@@ -146,40 +314,38 @@
   <p>只會做 <var>n</var> − 1 次比較。第一趟從頭比到尾，發現一次交換都沒有，就直接結束了。</p>
 </details>
 
-<h2>接下來</h2>
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/2/299.pdf">UVa 299 - Train Swapping</a><span class="p-algo">泡沫排序（計算相鄰交換的次數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva299_train_swapping.py">看解法 →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/103/10327.pdf">UVa 10327 - Flip Sort</a><span class="p-algo">泡沫排序（相鄰交換的次數，也就是逆序數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10327_flip_sort.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s8">接下來</h2>
 <p>泡沫排序每一趟只能讓一個數字歸位，感覺有一點辛苦。下一篇的<a href="../insertion-sort/">插入排序</a>換了一個角度：與其讓大的數字慢慢浮上去，不如一張一張地，把每個數字插進它該在的地方，就像整理手上的撲克牌一樣。</p>
 </article>
-<nav class="pager" aria-label="上下篇"><a class="prev" href="../../basics/big-o/"><small>上一篇</small>時間複雜度</a><a class="next" href="../../sorting/insertion-sort/"><small>下一篇</small>插入排序</a></nav>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch02-bubble-sort"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../sorting/merge-sort/"><small>上一頁 · 小節</small><span>合併排序</span></a><a class="next" href="../../searching/binary-search/"><small>下一頁 · 小節</small><span>二分搜尋</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
 </main>
-<aside class="sidebar">
-<nav aria-label="章節目錄">
-<p class="sidebar-title">章節目錄</p>
-<div class="sidebar-group"><p>入門</p><ul>
-<li><a href="../../basics/big-o/">時間複雜度</a></li>
-</ul></div>
-<div class="sidebar-group"><p>排序</p><ul>
-<li><a href="../../sorting/bubble-sort/" aria-current="page">泡沫排序</a></li>
-<li><a href="../../sorting/insertion-sort/">插入排序</a></li>
-<li><a href="../../sorting/merge-sort/">合併排序</a></li>
-<li><a href="../../sorting/quick-sort/">快速排序</a></li>
-</ul></div>
-<div class="sidebar-group"><p>搜尋</p><ul>
-<li><a href="../../searching/binary-search/">二分搜尋</a></li>
-</ul></div>
-<div class="sidebar-group"><p>圖論</p><ul>
-<li><a href="../../graph/bfs/">廣度優先搜尋</a></li>
-<li><a href="../../graph/dijkstra/">Dijkstra 最短路徑</a></li>
-</ul></div>
-<div class="sidebar-group"><ul><li><a href="../../about/">關於本站</a></li></ul></div>
-</nav>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">互動圖解</a></li><li><a href="#s3">一步一步拆解</a></li><li><a href="#s4">它需要多少時間？</a></li><li><a href="#s5">關於「穩定性」</a></li><li><a href="#s6">什麼時候會用到它？</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s7">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s8">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
 </aside>
 </div>
 <footer class="site-footer">
-  <div class="wrap">
-    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
-    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="../../about/">關於本站</a></p>
-    <p class="fine">© 2026 演算法，慢慢來</p>
-  </div>
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
 </footer>
 </body>
 </html>

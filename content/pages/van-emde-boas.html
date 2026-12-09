@@ -1,0 +1,219 @@
+<!--
+{
+  "id": "ext-veb",
+  "kind": "chapter",
+  "chapter": "ext-veb",
+  "slug": "advanced-ds/van-emde-boas/",
+  "title": "van Emde Boas 樹視覺化教學：叢集、summary 與 O(log log u) 的後繼查詢",
+  "h1": "van Emde Boas 樹（van Emde Boas Trees）",
+  "nav": "van Emde Boas 樹",
+  "desc": "用互動圖解看懂 van Emde Boas 樹：從位元向量、兩層摘要到遞迴結構，high、low、index 怎麼拆數字，為什麼把最小值放在外面就能讓每一層只遞迴一次，successor 與 insert 都只要 O(log log u)，以及空間和實務上的取捨。",
+  "card": "鍵都是小整數時，能比 O(log n) 更快嗎？把宇宙一再開根號就行。",
+  "notebooks": ["ext-van-emde-boas"]
+}
+-->
+<p class="lede">平衡的二元搜尋樹可以在 O(log <var>n</var>) 的時間裡插入、刪除、找後繼，而且只要「鍵可以比較大小」就能用。可是如果我們多知道一點：鍵全都是 0 到 <var>u</var> − 1 之間的整數，能不能更快？van Emde Boas 樹（簡稱 vEB 樹）給了一個驚人的答案：每個操作只要 O(log log <var>u</var>)。當 <var>u</var> = 2<sup>32</sup> 時，log log <var>u</var> 只有 5。這一頁是 CLRS 第三版第 20 章的內容。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像一座有 256 個車位的大停車場，管理員常常被問：「從第 100 號車位往後，第一個停了車的位置是幾號？」（例如要找下一台該收費的車。）</p>
+<p>最笨的方法是從 101 號開始一格一格走過去看，運氣不好要走完兩百多格。聰明一點的管理員會把停車場分成 16 區，每區 16 格，並在每一區的入口掛一個燈號：「這一區有沒有車」。這樣只要先看自己這一區剩下的車位，沒有的話就看後面各區的燈號，跳到第一個亮燈的區，再從那一區的開頭找起。每一步最多看 16 個東西，比原本快多了。</p>
+<p>再聰明一點：每一區的入口不只掛燈號，還寫著「這一區最前面和最後面的車停在第幾格」。那麼「自己這一區後面還有沒有車」只要看一眼看板上的「最後面」就知道；跳到下一個亮燈的區之後，答案就是看板上的「最前面」，連走進去都不用。至於「找下一個亮燈的區」，本身又是同樣的問題，只是規模從 256 縮小成 16，可以用同樣的方法遞迴地處理。</p>
+<p>這就是 vEB 樹的全部想法：<strong>分區、摘要、把最小值和最大值寫在門口</strong>，然後一層一層地套用。</p>
+
+<h2>問題是什麼</h2>
+<p>我們要維護一個整數集合 <var>S</var>，裡面的數字都來自<strong>宇宙</strong> {0, 1, …, <var>u</var> − 1}。為了方便，假設 <var>u</var> 是 2 的次方。要支援的操作有：</p>
+<ul>
+  <li><strong>member(x)</strong>：<var>x</var> 在不在集合裡。</li>
+  <li><strong>insert(x)</strong>、<strong>delete(x)</strong>：加入、刪除一個數字。</li>
+  <li><strong>minimum</strong>、<strong>maximum</strong>：最小值、最大值。</li>
+  <li><strong>successor(x)</strong>：集合裡比 <var>x</var> 大的數字中，最小的那一個（後繼）。<strong>predecessor(x)</strong> 則是比 <var>x</var> 小的數字中最大的那一個（前驅）。</li>
+</ul>
+<p>只做 member、insert、delete 的話，<a href="{{link:ch11}}">雜湊表</a>就能做到期望 O(1)。真正困難的是 successor 和 predecessor：雜湊表把數字打散了，完全不知道「下一個」是誰；<a href="{{link:ch13}}">紅黑樹</a>做得到，但要 O(log <var>n</var>)。vEB 樹要做的，就是在 successor 上也打敗 O(log <var>n</var>)。</p>
+
+<h2>第一步：位元向量</h2>
+<p>最直接的表示法是一個長度為 <var>u</var> 的位元陣列，第 <var>x</var> 格是 1 代表 <var>x</var> 在集合裡。member、insert、delete 都只要改一格，O(1)。但 successor(<var>x</var>) 要從 <var>x</var> + 1 開始一格一格往後找，最壞要看 Θ(<var>u</var>) 格；minimum 和 maximum 也一樣。</p>
+
+<h2>第二步：疊一層摘要</h2>
+<p>就像停車場分區一樣，把 <var>u</var> 格切成 √<var>u</var> 個<strong>叢集（cluster）</strong>，每個叢集有 √<var>u</var> 格。另外準備一個長度 √<var>u</var> 的<strong>摘要（summary）</strong>陣列：summary[<var>h</var>] 是 1，代表第 <var>h</var> 個叢集裡至少有一個 1。</p>
+<p>數字 <var>x</var> 住在哪裡，可以用三個小函式來描述（以下的 √<var>u</var> 都指每個叢集的大小）：</p>
+<aside class="callout def"><p class="callout-title">定義：把數字拆成兩半</p>
+<p><strong>high(x)</strong> = ⌊<var>x</var> / √<var>u</var>⌋：<var>x</var> 住在第幾個叢集。<br>
+<strong>low(x)</strong> = <var>x</var> mod √<var>u</var>：<var>x</var> 是那個叢集裡的第幾格。<br>
+<strong>index(h, l)</strong> = <var>h</var> · √<var>u</var> + <var>l</var>：反過來，把叢集編號和格子編號合回原本的數字。</p>
+</aside>
+<p>例如 <var>u</var> = 16 時，每個叢集有 4 格。13 = 3 × 4 + 1，所以 high(13) = 3、low(13) = 1：13 住在叢集 3 的第 1 格。如果把 <var>x</var> 寫成二進位，high 和 low 剛好就是「前半段的位元」和「後半段的位元」：13 是 1101，前半 11 是 3，後半 01 是 1。</p>
+<p>有了摘要，successor(<var>x</var>) 可以分三步：先在 <var>x</var> 自己的叢集裡往後找；找不到就在 summary 裡往後找第一個非空的叢集；最後在那個叢集裡找第一個 1。每一步最多看 √<var>u</var> 格，總共 O(√<var>u</var>)。<var>u</var> = 2<sup>32</sup> 時，√<var>u</var> = 65536，比 40 億好太多了，但比起 log <var>n</var> 還是太慢。筆記本的第一個練習，就是請你寫出這個兩層的版本。</p>
+<div class="note">另一種常見的想法，是在位元向量上方蓋一棵完全二元樹，每個內部節點存「底下有沒有 1」（也就是兩個孩子的 OR）。找後繼時先往上爬、再往下走，花 O(log <var>u</var>)。兩層摘要可以看成是把這棵樹壓扁成只有兩層、每個節點有 √<var>u</var> 個孩子的版本。</div>
+
+<h2>第三步：遞迴下去</h2>
+<p>兩層摘要的瓶頸在於「在叢集裡找」和「在 summary 裡找」都是一格一格地掃。可是仔細想想，叢集和 summary 本身也都是「一個大小 √<var>u</var> 的整數集合」，而我們要問它們的，正是同樣的問題：某個數字的後繼是誰。那何不讓<strong>每個叢集和 summary 本身，也都是一棵大小 √<var>u</var> 的 vEB 樹</strong>？</p>
+<p>這樣一來，大小 <var>u</var> 的結構裡有 √<var>u</var> 個大小 √<var>u</var> 的叢集，外加一個大小 √<var>u</var> 的 summary；每一個又各自分成 <var>u</var><sup>1/4</sup> 個更小的叢集……一直分到大小 2 為止。</p>
+<p>但是光是這樣還不夠快。照上面三步的做法，successor 可能要在叢集裡遞迴一次、找不到再到 summary 裡遞迴一次、最後還要在另一個叢集裡找最小值（又是一次遞迴），每一層有好幾次遞迴。如果每一層遞迴兩次，執行時間是</p>
+<div class="formula"><var>T</var>(<var>u</var>) = 2 <var>T</var>(√<var>u</var>) + O(1)</div>
+<p>令 <var>m</var> = log<sub>2</sub> <var>u</var>，√<var>u</var> 就是 2<sup><var>m</var>/2</sup>，把 <var>S</var>(<var>m</var>) = <var>T</var>(2<sup><var>m</var></sup>) 代進去，變成 <var>S</var>(<var>m</var>) = 2 <var>S</var>(<var>m</var>/2) + O(1)，解出來是 O(<var>m</var>) = O(log <var>u</var>)。這和蓋一棵二元樹一樣，沒有進步。我們需要的是<strong>每一層只遞迴一次</strong>：</p>
+<div class="formula"><var>T</var>(<var>u</var>) = <var>T</var>(√<var>u</var>) + O(1)　⟹　<var>S</var>(<var>m</var>) = <var>S</var>(<var>m</var>/2) + O(1) = O(log <var>m</var>) = O(log log <var>u</var>)</div>
+<p>每開一次根號，位元數就減半；位元數從 <var>m</var> 減半到 1，只要 log <var>m</var> 次。這就是 log log <var>u</var> 的由來。</p>
+
+<h2>關鍵技巧：把最小值和最大值放在外面</h2>
+<p>怎麼讓每一層只遞迴一次？答案就是停車場看板的那一招：每個 vEB 結構都額外記住自己的 <strong>min</strong> 和 <strong>max</strong>。而且有一個很特別的規定：</p>
+<aside class="callout key"><p class="callout-title">重點：min 不放進任何叢集</p>
+<p>每個 vEB 結構的最小值只記在自己的 <code>min</code> 欄位，<strong>不會</strong>再存進底下的叢集裡；其他的數字（包括最大值）則照常放進叢集。大小 2 的結構沒有叢集，只靠 <code>min</code> 和 <code>max</code> 兩個欄位就能表示 {0, 1} 的任何子集合。</p>
+</aside>
+<p>這個規定帶來兩個好處：</p>
+<ul>
+  <li><strong>找後繼時，不必走進去就知道答案在不在裡面</strong>。看一眼叢集的 <code>max</code>：如果 low(<var>x</var>) 比它小，答案一定在這個叢集，只遞迴進叢集；否則答案一定在後面的叢集，只遞迴進 summary 找下一個非空叢集，再讀那個叢集的 <code>min</code>，一步就好。不管走哪條路，都只有一次遞迴。</li>
+  <li><strong>插入一個空的結構只要 O(1)</strong>。因為最小值不往下放，插入空結構只要把 <code>min</code> 和 <code>max</code> 都設成 <var>x</var> 就完成了。所以插入時，如果目標叢集是空的，要遞迴進 summary 登記它，叢集本身卻一步搞定；如果叢集不是空的，summary 早就登記過，只要遞迴進叢集。同樣只有一次遞迴。</li>
+</ul>
+<p>下面的圖解是一棵 <var>u</var> = 16 的 vEB 樹，存著 {1, 4, 6, 9, 11, 14}。最上面是位元向量（只是給你對照用的，真正的 vEB 樹沒有它）；中間是整體的 min 和 max；下面的表格每一列是一個叢集，列出它的 4 格、summary 裡對應的那一格，以及叢集自己的 min 和 max。注意最小值 1 只寫在上方的 min 欄位，叢集 0 是空的。</p>
+
+<figure class="viz" data-viz="ext-veb-successor">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">輸入一個數字 x，按「找後繼」。也可以點位元向量的格子，加入或刪除數字。</p>
+  <ol class="code" aria-label="vEB 樹找後繼的 Python 程式碼">
+<li>def veb_successor(V, x):</li>
+<li>    if V.u == 2:                       # 最小的結構</li>
+<li>        return 1 if x == 0 and V.max == 1 else None</li>
+<li>    if V.min is not None and x &lt; V.min:</li>
+<li>        return V.min                   # 比最小值還小</li>
+<li>    h, l = V.high(x), V.low(x)</li>
+<li>    max_low = V.cluster[h].max</li>
+<li>    if max_low is not None and l &lt; max_low:</li>
+<li>        return V.index(h, veb_successor(V.cluster[h], l))</li>
+<li>    nxt = veb_successor(V.summary, h)  # 下一個非空叢集</li>
+<li>    if nxt is None:</li>
+<li>        return None</li>
+<li>    return V.index(nxt, V.cluster[nxt].min)</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>用兩個例子走一遍：</p>
+<ul>
+  <li><strong>successor(4)</strong>：4 不比 min 1 小。high(4) = 1、low(4) = 0，叢集 1 裡存著 low 值 0 和 2（代表 4 和 6），它的 max 是 2，比 0 大，所以答案就在叢集 1 裡。遞迴下去找到 low 值 2，合回去得到 1 × 4 + 2 = 6。</li>
+  <li><strong>successor(6)</strong>：high(6) = 1、low(6) = 2。叢集 1 的 max 是 2，沒有比 2 大的，所以答案在後面的叢集。在 summary 裡找 1 的後繼，得到 2；叢集 2 的 min 是 1，合回去得到 2 × 4 + 1 = 9。這次只遞迴進 summary，叢集 2 只讀了一個欄位。</li>
+</ul>
+<p>第 2、3 行是遞迴的終點：大小 2 的結構只有 0 和 1 兩個可能，比 <var>x</var> 大的只可能是 1，而且必須 <var>x</var> = 0、1 又在集合裡（也就是 max 是 1）。</p>
+
+<h2>插入</h2>
+<p>插入 <var>x</var> 的規則，正好呼應「min 放在外面」的規定：</p>
+<ol>
+  <li>結構是空的：<code>min</code> 和 <code>max</code> 都設成 <var>x</var>，結束。</li>
+  <li><var>x</var> 比目前的 min 還小：<var>x</var> 坐上 min 的位置，改成把<strong>舊的 min</strong> 往下放。這樣 min 永遠是「沒有放進叢集」的那一個。</li>
+  <li>把要往下放的數字拆成 high 和 low。目標叢集是空的話，先遞迴進 summary 登記，再把叢集的 min 和 max 直接設好；不是空的話，遞迴進叢集。</li>
+  <li>最後，如果它比 max 大，更新 max。</li>
+</ol>
+
+<figure class="viz" data-viz="ext-veb-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">輸入一個數字按「插入」，或是點位元向量裡的 0。看看每一層是不是都只遞迴一次。</p>
+  <ol class="code" aria-label="vEB 樹插入的 Python 程式碼">
+<li>def veb_insert(V, x):</li>
+<li>    if V.min is None:</li>
+<li>        V.min = V.max = x                # 空的：一步完成</li>
+<li>        return</li>
+<li>    if x &lt; V.min:</li>
+<li>        V.min, x = x, V.min              # 新的 min 留在外面</li>
+<li>    if V.u &gt; 2:</li>
+<li>        h, l = V.high(x), V.low(x)</li>
+<li>        if V.cluster[h].min is None:     # 叢集是空的</li>
+<li>            veb_insert(V.summary, h)     # 在 summary 登記</li>
+<li>            V.cluster[h].min = V.cluster[h].max = l</li>
+<li>        else:</li>
+<li>            veb_insert(V.cluster[h], l)  # 放進叢集</li>
+<li>    if x &gt; V.max:</li>
+<li>        V.max = x</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>圖解一開始的集合是 {3, 9, 10}。試試看：插入 13 時，叢集 3 是空的，所以遞迴進 summary 登記，叢集 3 的 min 和 max 一步設成 1；插入 11 時，叢集 2 已經有 9 和 10，只要遞迴進叢集 2；按「插入新的最小值」插入 1 時，1 坐上 min，被擠下來的 3 才往下放進叢集 0。</p>
+
+<h2>刪除與其他操作</h2>
+<p>有了 min 和 max 欄位，minimum 和 maximum 都是 O(1)。member(<var>x</var>) 先看 <var>x</var> 是不是 min 或 max，不是的話遞迴進 high(<var>x</var>) 那個叢集，每層一次，O(log log <var>u</var>)。predecessor 和 successor 對稱，但有一個小陷阱：因為 min 不在任何叢集裡，當 summary 裡找不到「前面的非空叢集」時，還要再檢查 min 是不是比 <var>x</var> 小，它可能就是答案。</p>
+<p>刪除稍微複雜一些，筆記本裡有完整的程式碼。要注意的情況有：</p>
+<ul>
+  <li>結構裡只剩一個數字：把 min 和 max 清空就好。</li>
+  <li>要刪的是 min：從第一個非空叢集裡拿出它的最小值，升上來當新的 min，然後改成刪除那個數字。</li>
+  <li>刪完之後叢集變空了：還要到 summary 裡把它刪掉。這看起來是兩次遞迴，但叢集變空代表它原本只有一個數字，那一次刪除只花 O(1)，所以真正深入的遞迴仍然只有一次。</li>
+  <li>刪的是 max：要重新算出新的 max，可以從 summary 的 max 找到最後一個非空叢集，再讀它的 max。</li>
+</ul>
+<p>所以 insert、delete、member、successor、predecessor 全部都是 O(log log <var>u</var>)。一個有趣的應用是排序：把 <var>n</var> 個介於 0 到 <var>u</var> − 1 的不重複整數插進 vEB 樹，再從 minimum 開始一路找後繼，就能在 O(<var>n</var> log log <var>u</var>) 時間排好，打破了<a href="{{link:ch08}}">比較排序的 Ω(<var>n</var> log <var>n</var>) 下界</a>（因為我們利用了「鍵是整數」這個額外資訊）。</p>
+
+<h2>代價：空間，以及實務上的做法</h2>
+<p>vEB 樹最大的缺點是空間。不管集合裡有幾個數字，它都要替整個宇宙準備好所有的叢集，空間是 Θ(<var>u</var>)。<var>u</var> = 2<sup>32</sup> 時，光是每個數字配一個欄位就要好幾十 GB，就算集合裡只有 10 個數字也一樣。此外，建立一棵空的 vEB 樹本身就要花 Θ(<var>u</var>) 的時間。</p>
+<p>實務上有幾種改良：</p>
+<ul>
+  <li><strong>只替非空的叢集配置空間</strong>：用雜湊表存叢集，用到才建立。每次插入最多新增 O(log log <var>u</var>) 個小結構，空間降到 O(<var>n</var> log log <var>u</var>)，代價是時間變成期望值。</li>
+  <li><strong>x-fast trie 與 y-fast trie</strong>：另一條路線的結構，在 O(<var>n</var>) 空間裡同樣做到 O(log log <var>u</var>) 的後繼查詢。</li>
+  <li><strong>64 叉的位元圖樹</strong>：把每個節點做成一個 64 位元的整數，用 CPU 的「找最低位的 1」指令一步找到下一個 1。每層把範圍縮小 64 倍，<var>u</var> = 2<sup>24</sup> 時只要 4 層。作業系統的排程器、記憶體配置器、計時器輪常常用這一類的技巧。</li>
+</ul>
+<p>下面是最底層那一招的 Python 版本，可以感受一下「一個字一步搞定」是什麼意思：</p>
+<pre data-title="word_successor.py"><code class="language-python">def lowest_bit(w):
+    return (w &amp; -w).bit_length() - 1      # 最低位的 1 在第幾位
+
+
+def successor_in_word(word, l):
+    """在一個 64 位元的字裡，找比 l 大的最小的 1；沒有就回傳 None。"""
+    rest = word &gt;&gt; (l + 1) &lt;&lt; (l + 1)    # 把第 l 位和它以下的位元清掉
+    return lowest_bit(rest) if rest else None
+
+
+word = 0
+for x in (3, 17, 40):
+    word |= 1 &lt;&lt; x
+print(successor_in_word(word, 3), successor_in_word(word, 17), successor_in_word(word, 40))   # 17 40 None</code></pre>
+<p>vEB 樹本身在實務上不常直接使用，但它「每次開根號、每層只遞迴一次」的想法非常重要，在整數資料結構和快取友善（cache-oblivious）的資料排列裡都會再見到。</p>
+
+<h2>複雜度整理</h2>
+<p>下表的 <var>u</var> 是宇宙的大小，<var>n</var> 是集合裡的數字個數。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>結構</th><th>member</th><th>insert / delete</th><th>successor / predecessor</th><th>min / max</th><th>空間</th></tr></thead>
+  <tbody>
+    <tr><td>位元向量</td><td>O(1)</td><td>O(1)</td><td>O(<var>u</var>)</td><td>O(<var>u</var>)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>兩層摘要</td><td>O(1)</td><td>O(1) / O(√<var>u</var>)</td><td>O(√<var>u</var>)</td><td>O(√<var>u</var>)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>平衡二元搜尋樹</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>vEB 樹</td><td>O(log log <var>u</var>)</td><td>O(log log <var>u</var>)</td><td>O(log log <var>u</var>)</td><td>O(1)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>vEB 樹 + 雜湊表存叢集</td><td colspan="3">期望 O(log log <var>u</var>)</td><td>O(1)</td><td>O(<var>n</var> log log <var>u</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>兩層摘要的 delete 之所以是 O(√<var>u</var>)，是因為刪掉一個 1 之後，要掃一遍整個叢集才知道 summary 的那一格該不該變成 0。</p>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary><var>u</var> = 16 時，high(13)、low(13) 各是多少？<var>u</var> = 256（16 個叢集、每個 16 格）時，high(200) 和 low(200) 呢？</summary>
+  <p><var>u</var> = 16 時每個叢集 4 格：13 = 3 × 4 + 1，所以 high(13) = 3、low(13) = 1，index(3, 1) = 13。</p>
+  <p><var>u</var> = 256 時每個叢集 16 格：200 = 12 × 16 + 8，所以 high(200) = 12、low(200) = 8。用二進位看更快：200 是 1100 1000，前四位 1100 是 12，後四位 1000 是 8。</p>
+</details>
+<details class="exercise">
+  <summary><var>u</var> = 2<sup>16</sup> 的 vEB 樹，從最上層一路遞迴到大小 2 的結構，總共經過幾層？<var>u</var> = 2<sup>64</sup> 呢？</summary>
+  <p>每遞迴一層，宇宙大小就開一次根號，位元數減半：2<sup>16</sup> → 2<sup>8</sup> → 2<sup>4</sup> → 2<sup>2</sup> → 2<sup>1</sup>。開了 4 次根號（剛好是 log<sub>2</sub> 16 = log log <var>u</var>），連同最上層一共經過 5 層。</p>
+  <p><var>u</var> = 2<sup>64</sup> 時，位元數 64 → 32 → 16 → 8 → 4 → 2 → 1，開了 6 次根號，一共 7 層。宇宙從六萬多變成一千八百京，層數只多了兩層。</p>
+</details>
+<details class="exercise">
+  <summary><var>u</var> = 16，集合是 {2, 3, 7, 14}。寫出最上層的 min、max、每個叢集裡存的 low 值，以及 summary 的內容。然後追蹤 successor(7)。</summary>
+  <p>min = 2（只記在外面，不放進叢集），max = 14。其他數字往下放：3 → 叢集 0 的第 3 格；7 → 叢集 1 的第 3 格；14 → 叢集 3 的第 2 格。所以叢集 0 = {3}、叢集 1 = {3}、叢集 2 是空的、叢集 3 = {2}，summary = {0, 1, 3}。</p>
+  <p>successor(7)：7 不比 min 2 小。high(7) = 1、low(7) = 3，叢集 1 的 max 是 3，沒有比 3 大的，所以要去後面找。在 summary 裡找 1 的後繼，叢集 2 是空的，得到 3。叢集 3 的 min 是 2，答案是 3 × 4 + 2 = 14。</p>
+</details>
+<details class="exercise">
+  <summary>如果改變規定，讓 min 也存進叢集裡（只是另外多記一份），插入會變慢嗎？為什麼？</summary>
+  <p>會。插入一個空的叢集時，原本只要設好 min 和 max，O(1) 完成；改成 min 也要放進叢集的話，就必須真的遞迴進叢集裡，而那個叢集的叢集也是空的，又要再遞迴……同時 summary 也要遞迴一次登記這個叢集。</p>
+  <p>於是每一層可能有兩次遞迴，<var>T</var>(<var>u</var>) = 2 <var>T</var>(√<var>u</var>) + O(1)，解出來是 O(log <var>u</var>)，就失去了 vEB 樹的優勢。「min 不往下放」正是讓空叢集可以一步插好的關鍵。</p>
+</details>
+<details class="exercise">
+  <summary>集合是 {1, 4, 6, 9, 11, 14}（和圖解一樣），追蹤 predecessor(4)。照著 successor 對稱地寫，會在哪裡出錯？</summary>
+  <p>high(4) = 1、low(4) = 0。叢集 1 的 min 是 0，沒有比 0 小的，所以要去前面的叢集找。在 summary 裡找 1 的前驅：叢集 0 是空的，所以 summary 裡沒有比 1 小的元素，回傳「沒有」。</p>
+  <p>如果就此回答「沒有前驅」就錯了！正確答案是 1，它是整體的 min，只記在外面、不在任何叢集裡，summary 當然看不到它。所以 predecessor 在 summary 找不到東西時，還要多檢查一步：如果 min 存在而且比 <var>x</var> 小，答案就是 min。</p>
+</details>
+<details class="exercise">
+  <summary>要用 vEB 樹處理 32 位元的整數（<var>u</var> = 2<sup>32</sup>），大約需要多少空間？如果集合裡只有一百萬個數字，你會怎麼做？</summary>
+  <p>vEB 樹的空間是 Θ(<var>u</var>)，大約 43 億個位置。每個結構至少要存 min、max 和指向叢集的參考，就算每個位置只算 8 個位元組，也要幾十 GB，一般的電腦放不下。</p>
+  <p>只有一百萬個數字時，可以改用雜湊表只存非空的叢集，空間大約是 10<sup>6</sup> × log log 2<sup>32</sup> = 5 × 10<sup>6</sup> 個小結構，完全可以接受。或者乾脆用平衡二元搜尋樹：log<sub>2</sub> 10<sup>6</sup> ≈ 20，和 vEB 的 5 層比起來雖然多，但常數小、實作簡單，實務上常常一樣快。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>第五部的進階資料結構到這裡告一段落。回頭看看，每一種結構都是為了某一種特定的需求而打造：B 樹為了磁碟、不相交集合為了「同一組嗎」、費氏堆積為了大量的 decrease_key，而 vEB 樹則是利用「鍵是小整數」這個額外資訊，把對數再取一次對數。筆記本的挑戰題用 vEB 樹實作一個座位預約系統，和 LeetCode 1845 題的想法相同。</p>
+<p>下一站是第六部的<a href="{{link:ch20}}">基本圖論演算法</a>。我們會開始處理由點和邊組成的世界，前面學到的佇列、堆積和不相交集合，都會在那裡變成解題的主力工具。</p>

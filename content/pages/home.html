@@ -1,0 +1,98 @@
+<!--
+{
+  "id": "home",
+  "kind": "home",
+  "slug": "",
+  "title": "演算法，慢慢來｜CLRS 演算法導論全書中文導讀：互動圖解、Python 筆記本與解題模板",
+  "desc": "用溫柔的中文與可以操作的互動圖解，一章一章讀懂 CLRS《演算法導論》全書：排序、資料結構、動態規劃、圖論、數論到 NP 完備，每章附 Python 筆記本與 CPE、LeetCode 題解。"
+}
+-->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <span class="hero-pill"><b>免費</b>CLRS 第四版全書 35 章＋附錄的中文導讀</span>
+    <h1 id="hero-title">把演算法，<br><span class="grad">一章一章慢慢讀懂。</span></h1>
+    <p class="lede">演算法不是只屬於天才的東西。它是一套把事情好好做完的方法，就像整理書架、查字典，或是在陌生的城市裡找路。這裡陪你用眼睛看、用手去按、用自己的步調，把那本厚厚的《演算法導論》一頁一頁讀成自己的直覺。</p>
+    <div class="hero-actions">
+      <a class="button primary" href="{{link:ch01}}">從第 1 章開始</a>
+      <a class="button" href="#contents">瀏覽完整目錄</a>
+    </div>
+    <p class="hero-meta">互動圖解 · Python 筆記本（練習版＋解答版）· CPE 與 LeetCode 題解 · 不用註冊、沒有廣告</p>
+  </div>
+  <div class="hero-visual">
+    <figure class="viz" data-viz="merge-sort">
+      <div class="viz-stage"></div>
+      <p class="viz-msg" aria-live="polite">按下「播放」，看看合併排序怎麼把一排亂七八糟的數字，先拆開、再合起來。</p>
+    </figure>
+  </div>
+</section>
+
+{{stats}}
+
+<section aria-labelledby="quick-title">
+  <div class="section-head"><div><span class="kicker">START HERE</span><h2 id="quick-title">你想從哪裡開始？</h2></div><p>每個人來到這裡的原因都不一樣。挑一個最接近你的入口就好，其他的之後再慢慢逛。</p></div>
+  <div class="quick">
+    <a class="quick-card" href="{{link:ch01}}"><span class="quick-icon" aria-hidden="true">✦</span><strong>第一次學演算法</strong><span>從「演算法是什麼」開始，先建立對快與慢的直覺，再一步一步往下走。</span></a>
+    <a class="quick-card" href="{{root}}practice/#cpe"><span class="quick-icon" aria-hidden="true">✓</span><strong>準備 CPE 檢定</strong><span>依照章節整理的 UVa 題目，每一題都有中文解說與可以直接執行的 Python 解法。</span></a>
+    <a class="quick-card" href="{{root}}practice/templates/"><span class="quick-icon" aria-hidden="true">⌘</span><strong>刷 LeetCode、準備面試</strong><span>二分搜尋、BFS、Dijkstra、並查集、動態規劃……直接複製就能用的 Python 模板。</span></a>
+    <a class="quick-card" href="{{root}}practice/#notebooks"><span class="quick-icon" aria-hidden="true">▶</span><strong>在自己電腦上動手寫</strong><span>每一章都有 Jupyter 筆記本：練習版留空讓你寫、附自動檢查，解答版完整對照。</span></a>
+  </div>
+</section>
+
+<section aria-labelledby="paths-title">
+  <div class="section-head"><div><span class="kicker">LEARNING PATHS</span><h2 id="paths-title">三條學習路線</h2></div><p>不想照著書的順序讀也沒關係。這三條路線是依照不同目標挑選、排序過的，讀完一頁按下「標記為已讀」，進度就會自動更新。</p></div>
+  {{paths}}
+</section>
+
+<section id="contents" aria-labelledby="contents-title">
+  <div class="section-head"><div><span class="kicker">TABLE OF CONTENTS</span><h2 id="contents-title">完整目錄</h2></div><p>章節編號對應《Introduction to Algorithms》第四版。第三版才有的費氏堆積、van Emde Boas 樹與計算幾何，也放在對應的部分裡，標示為「第三版」。</p></div>
+  {{contents}}
+</section>
+
+<section class="record glass" aria-labelledby="record-title">
+  <div>
+    <span class="kicker">MY PROGRESS</span>
+    <h2 id="record-title">我的學習紀錄</h2>
+    <p>讀完一頁，在文末按下「標記為已讀」就會記在這裡。紀錄只存在你自己的瀏覽器裡，不會上傳到任何地方；換電腦之前，可以先備份成一個小檔案。</p>
+    <div class="progress"><div class="progress-head"><span>已讀頁數</span><b data-read-count data-total="{{readable}}">0</b></div><div class="meter"><i></i></div></div>
+    <div class="badges" aria-label="里程碑">
+      <span class="badge" data-badge="1">踏出第一步</span>
+      <span class="badge" data-badge="5">讀完 5 頁</span>
+      <span class="badge" data-badge="15">讀完 15 頁</span>
+      <span class="badge" data-badge="30">讀完 30 頁</span>
+      <span class="badge" data-badge="{{readable}}">全書讀完</span>
+    </div>
+  </div>
+  <div class="record-actions">
+    <button class="button" type="button" data-export>備份紀錄</button>
+    <button class="button" type="button" data-import>從備份還原</button>
+    <button class="button ghost" type="button" data-reset>清除紀錄</button>
+  </div>
+</section>
+
+<section class="tips glass" aria-labelledby="tips-title">
+  <span class="kicker">HOW TO USE</span>
+  <h2 id="tips-title">怎麼讀，收穫會最多</h2>
+  <ol>
+    <li><strong>先讀故事，再看動畫。</strong>每一章開頭的比喻，是理解整個演算法的鑰匙。腦海裡先有了畫面，動畫就會好懂很多。</li>
+    <li><strong>多按「下一步」，少按「播放」。</strong>每按一次之前，先猜猜看接下來會發生什麼。猜錯也沒關係，那正是最有收穫的時候。</li>
+    <li><strong>讓演算法遇到困難。</strong>給它排好的資料、把路堵起來、找不存在的數字。看它在特殊情況下怎麼反應，最能看懂它的個性。</li>
+    <li><strong>最後，自己寫一次。</strong>打開那一章的 Jupyter 筆記本練習版，把關鍵的幾行寫出來，執行測試看到綠色的 ✓，知識就真正是你的了。</li>
+  </ol>
+</section>
+
+<section aria-labelledby="sisters-title">
+  <div class="section-head"><div><span class="kicker">SECTOOLS.TW</span><h2 id="sisters-title">延伸資源</h2></div><p>學會演算法之後，也許你會開始評估機器學習模型、整理研究資料，或是把程式能力用在資訊安全上。這幾個姊妹站同樣免費、用繁體中文寫成。</p></div>
+  <ul class="sisters">
+    <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools</span><span class="d">給研究生與研究者的免費研究工具箱：混淆矩陣計算、資料集切分與資料洩漏檢查、LaTeX 表格與 BibTeX 產生器、Overleaf 中文教學。</span><span class="u">research.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw</span><span class="d">繁體中文的資訊安全網站：開源資安工具教學、資安新聞與研究論文整理，還有一些輕鬆的網頁小工具。</span><span class="u">sectools.tw</span></a></li>
+    <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 繁體中文實戰手冊</span><span class="d">從 Docker 安裝、STIX 資料模型，到用 Python 與 GraphQL API 自動化威脅情資分析。</span><span class="u">octi-zh.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP 繁體中文實戰手冊</span><span class="d">威脅情資分享平台 MISP 的部署、事件建模，以及用 Python 呼叫 REST API 做自動化。</span><span class="u">misp-zh.sectools.tw</span></a></li>
+  </ul>
+</section>
+
+<section class="closing" aria-label="延伸探索">
+  <p class="closing-eyebrow">KEEP YOUR CURIOSITY ALIVE</p>
+  <p class="closing-title">慢慢來，其實比較快。</p>
+  <p>卡住是學習裡再正常不過的事。讀了兩三次還是模糊的地方，就先休息一下，隔天再回來，常常就會突然懂了。這裡會一直在，等你回來。</p>
+  <a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>

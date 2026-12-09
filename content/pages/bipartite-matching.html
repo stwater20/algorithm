@@ -1,0 +1,324 @@
+<!--
+{
+  "id": "ch25",
+  "kind": "chapter",
+  "chapter": "ch25",
+  "slug": "graph/bipartite-matching/",
+  "title": "二分圖匹配視覺化教學：增廣路徑、Hopcroft–Karp、穩定配對 Gale–Shapley 與匈牙利演算法",
+  "h1": "二分圖匹配（Matchings in Bipartite Graphs）",
+  "nav": "二分圖匹配",
+  "desc": "用互動圖解一步一步看懂二分圖匹配：交錯路徑與增廣路徑為什麼能讓配對變多、Hopcroft–Karp 的 O(E√V)、König 定理、Gale–Shapley 穩定配對與提出方最優，以及指派問題的匈牙利演算法。",
+  "card": "排班、志願分發、派工：把兩群人配成對的三種問題。",
+  "notebooks": ["ch25-bipartite-matching"]
+}
+-->
+<p class="lede">兩群東西要一對一配成對：同學和攤位、學生和實驗室、外送員和訂單。有時候想配出最多對，有時候希望大家都不會想「私奔」，有時候則要讓總成本最低。這一章把這三種配對問題放在一起，你會發現它們背後有一個共同的好朋友：沿著一條交錯的路徑，溫柔地讓大家各自換一下位置。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>園遊會快到了，班上有五位同學 A、B、C、D、E，以及五個攤位 1～5。每位同學只會顧某幾個攤位，例如 A 會顧攤位 1 和 2，C 只會顧攤位 2。每個攤位只需要一位同學，每位同學也只能顧一個攤位。負責排班的你，希望讓越多攤位有人顧越好。</p>
+<p>你可能會從 A 開始，先把 A 排到攤位 1。接著輪到 B，B 會顧攤位 1 和 3，但你一時沒注意，看到 1 已經有人就有點慌。其實這時候只要換個角度：B 也可以去攤位 3。到了 C，C 只會顧攤位 2，而 2 還空著，太好了。</p>
+<p>可是如果順序不同，事情就沒那麼順利。假設 A 先被排到攤位 2，接著 C 只會顧攤位 2，就卡住了。卡住的時候，你會怎麼做？很自然的想法是去拜託 A：「你可以改去攤位 1 嗎？這樣 C 就能顧攤位 2 了。」如果攤位 1 也已經有人，那就再去拜託那個人換到別的地方……這一連串「你讓一下、他讓一下」，最後只要有人換到一個空著的攤位，大家就都有位置了。</p>
+<p>這一連串的拜託，就是這一章的主角：<strong>增廣路徑</strong>。它和上一章最大流的增廣路徑是同一件事，只是在配對問題裡，它有一個更直接、更好看的樣子。</p>
+<p>這一章會介紹三種配對問題。第一種只在乎<strong>配出最多對</strong>（排班）；第二種在乎每個人心中的<strong>志願順序</strong>，希望結果穩定，沒有人想私下換對象（志願分發）；第三種在乎<strong>成本</strong>，希望總花費最少（派工）。</p>
+
+<h2>匹配的基本用語</h2>
+<aside class="callout def">
+  <p class="callout-title">定義：二分圖與匹配</p>
+  <p><strong>二分圖（bipartite graph）</strong>：點可以分成左右兩群 <var>L</var> 和 <var>R</var>，每一條邊都連接一個左邊的點和一個右邊的點，同一群裡的點之間沒有邊。</p>
+  <p><strong>匹配（matching）</strong>：一組邊的集合，其中任兩條邊都沒有共用的端點。被匹配裡的邊碰到的點叫做<strong>已配對</strong>的點，其他的點叫做<strong>自由</strong>的點。</p>
+  <p><strong>最大匹配（maximum matching）</strong>：邊數最多的匹配。如果每一個點都有配對，就叫做<strong>完美匹配（perfect matching）</strong>。</p>
+</aside>
+<p>這裡有一個很容易混淆的地方，值得停下來看一下。「沒辦法再直接多加一條邊」的匹配，叫做<strong>極大匹配（maximal matching）</strong>，它不一定是<strong>最大匹配（maximum matching）</strong>。剛剛的故事裡，A 顧攤位 2 之後，C 就沒辦法直接加進來，這是極大匹配；但只要讓 A 換到攤位 1，就能多出一組。極大的意思是「目前動彈不得」，最大的意思是「真的不可能更多」。貪心地一個一個配，只保證得到極大匹配。</p>
+
+<h2>交錯路徑與增廣路徑</h2>
+<p>給定一個匹配 <var>M</var>。一條路徑如果「不在 <var>M</var> 裡的邊」和「在 <var>M</var> 裡的邊」一條接一條交錯出現，就叫做<strong>交錯路徑（alternating path）</strong>。如果一條交錯路徑的頭和尾都是自由的點，就叫做<strong>增廣路徑（augmenting path）</strong>。</p>
+<p>增廣路徑的頭尾都是自由的點，所以它的第一條和最後一條邊一定都不在 <var>M</var> 裡；又因為兩種邊交錯出現，不在 <var>M</var> 裡的邊剛好比在 <var>M</var> 裡的邊多一條。例如 C → 2 → A → 1 → B → 3 這條路，不在 <var>M</var> 裡的是 C–2、A–1、B–3 三條，在 <var>M</var> 裡的是 A–2、B–1 兩條。</p>
+<p>現在把這條路上的邊<strong>全部翻轉</strong>：不在 <var>M</var> 裡的放進來，在 <var>M</var> 裡的拿出去。數學上寫成 <var>M</var> ⊕ <var>P</var>（對稱差，symmetric difference）。翻轉之後：</p>
+<ul>
+  <li>配對數多了一組，因為放進來的比拿出去的多一條。</li>
+  <li>結果依然是合法的匹配。路徑中間的每個點，原本被一條 <var>M</var> 的邊碰到，翻轉後換成被另一條邊碰到，還是只有一條；頭尾兩個自由的點，則各自多了一條邊。</li>
+  <li>原本有配對的人只是換了對象，沒有人被丟下，這就是故事裡「大家各讓一下」的意思。</li>
+</ul>
+<aside class="callout key">
+  <p class="callout-title">Berge 定理</p>
+  <p>一個匹配 <var>M</var> 是最大匹配，若且唯若圖裡找不到任何相對於 <var>M</var> 的增廣路徑。</p>
+</aside>
+<p>一個方向剛剛已經看到了：有增廣路徑就能多配一組，所以最大匹配不會有增廣路徑。另一個方向比較需要想像力，第一次讀可以先跳過：假設 <var>M</var> 不是最大的，另外有一個更大的匹配 <var>M</var>*。把兩個匹配疊在一起，看 <var>M</var> ⊕ <var>M</var>*（只屬於其中一個的邊）。每個點最多碰到兩條這種邊，一條來自 <var>M</var>、一條來自 <var>M</var>*，所以它們會連成一段一段的路徑或環，而且邊的來源一定交錯出現。環的邊數是偶數，兩種邊一樣多；既然 <var>M</var>* 的邊總數比較多，一定有某一段路徑裡 <var>M</var>* 的邊比 <var>M</var> 的邊多一條。那一段路徑的頭尾都沒有被 <var>M</var> 碰到，它正是 <var>M</var> 的增廣路徑。</p>
+<p>所以找最大匹配的方法就很清楚了：不斷尋找增廣路徑、翻轉，直到找不到為止。這和上一章的 Ford–Fulkerson 方法一模一樣，只是少了流量與容量的外衣。</p>
+
+<h2>互動圖解：一位一位找路</h2>
+<p>最直接的做法，是讓左邊的同學一位一位輪流找增廣路徑。從同學 <var>u</var> 出發，看看他會顧的每個攤位 <var>v</var>：如果 <var>v</var> 還空著，就找到了；如果 <var>v</var> 已經有人 <var>w</var> 顧著，就沿著配對的邊去問 <var>w</var> 能不能換到別的攤位，這是一個遞迴。下面的圖解把每一次「問問看」都畫出來：黃色是正在嘗試的邊，紅色是已經配對、正要被拆開的邊，綠色的粗線是目前的配對。</p>
+<p>請試試「有人一定排不到」：最後一步會出現紫色的點，它們是一個小小的證明，告訴你為什麼配對已經不可能更多。「一條長長的增廣路徑」則會讓你看到一連串的禮讓。</p>
+
+<figure class="viz" data-viz="ch25-augmenting">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="用增廣路徑找最大匹配（Python）">
+<li>def max_matching(n_left, n_right, adj):</li>
+<li>    match_right = [-1] * n_right   # 攤位 v 目前由誰顧</li>
+<li>    def try_augment(u, seen):</li>
+<li>        for v in adj[u]:</li>
+<li>            if seen[v]:</li>
+<li>                continue</li>
+<li>            seen[v] = True         # 這一輪問過 v 了</li>
+<li>            w = match_right[v]</li>
+<li>            if w == -1 or try_augment(w, seen):</li>
+<li>                match_right[v] = u # 沿路翻轉：v 改由 u 顧</li>
+<li>                return True</li>
+<li>        return False               # 每個攤位都換不到</li>
+<li>    size = 0</li>
+<li>    for u in range(n_left):</li>
+<li>        if try_augment(u, [False] * n_right):</li>
+<li>            size += 1</li>
+<li>    match_left = [-1] * n_left</li>
+<li>    for v, u in enumerate(match_right):</li>
+<li>        if u != -1:</li>
+<li>            match_left[u] = v</li>
+<li>    return size, match_left</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>拆解「園遊會排班」</h3>
+<p>A 先拿到攤位 1。B 想要攤位 1，於是問 A 能不能換，A 換到攤位 2，B 拿到攤位 1，這是一條 B → 1 → A → 2 的增廣路徑。C 只會顧攤位 2，於是問 A；A 想換回攤位 1，就去問 B；B 換到攤位 3。這一條 C → 2 → A → 1 → B → 3 有五條邊，翻轉之後三個人都有了攤位。</p>
+<p>D 先問攤位 3，引發一連串的詢問：B 想去 1、A 想去 2、C 卻沒有別的選擇，整條路都走不通，退回來之後 D 改看攤位 4，空著，直接拿下。最後 E 只會顧攤位 4，經過一番詢問，D 換到攤位 5，五個人全部都排到了。</p>
+
+<h3>為什麼「問過的攤位」可以不再問？</h3>
+<p>在同一輪搜尋裡，如果某個攤位已經問過、而且沒辦法從那裡找到出路，第二次經過它也一樣沒有出路，因為這一輪裡整張圖的配對沒有改變。所以每一輪搜尋，每條邊最多看一次，是 O(<var>E</var>)。左邊有 <var>V</var> 個點，每個點找一次，總時間是 <strong>O(<var>V</var><var>E</var>)</strong>，和上一章用 Ford–Fulkerson 解匹配的時間一樣。</p>
+<p>另外，如果某位同學這一輪找不到增廣路徑，之後也不需要回頭重試：可以證明，從他出發找不到增廣路徑的話，之後沿著別人的增廣路徑翻轉，也不會替他生出新的路。</p>
+
+<h3>紫色的點：König 定理</h3>
+<p>演算法停下來時，我們怎麼說服別人「真的不可能更多」？上一章用最小割當作證明，這一章有一個對應的工具：<strong>點覆蓋（vertex cover）</strong>，也就是一組點，使得每一條邊至少有一端在這組點裡。</p>
+<p>每一組配對都需要一條邊，而這條邊至少碰到一個覆蓋裡的點；不同的配對不共用點，所以碰到的覆蓋點也都不同。因此「匹配的大小 ≤ 點覆蓋的大小」對任何匹配和任何點覆蓋都成立。<strong>König 定理</strong>說，在二分圖裡，最大匹配的大小剛好等於最小點覆蓋的大小。圖解最後一步標出的紫色點，就是用演算法的結果直接造出來的最小點覆蓋：從沒有配對的同學出發，沿著「沒配對的邊到攤位、配對的邊回同學」走，走不到的同學加上走得到的攤位。這和上一章「從 <var>s</var> 走得到的點形成最小割」是同一個想法的兩種樣子。</p>
+
+<h2>Hopcroft–Karp：一次找好幾條</h2>
+<p>一位一位找的方法，每次 BFS 或 DFS 只換來一條增廣路徑。Hopcroft–Karp 演算法的想法是：既然要搜尋整張圖，不如一次多找幾條。它把工作分成好幾個<strong>階段（phase）</strong>，每個階段做兩件事：</p>
+<ol>
+  <li><strong>BFS 分層。</strong>從所有自由的左邊點同時出發（第 0 層），沿著「沒配對的邊到右邊、配對的邊回左邊」一層一層往外走，直到碰到自由的右邊點。這樣就量出了目前最短的增廣路徑有多長。</li>
+  <li><strong>DFS 找路。</strong>從每個自由的左邊點出發，只能往「剛好下一層」走，找出一組<strong>彼此不共用任何點</strong>的最短增廣路徑，盡量多找，然後一起翻轉。因為它們不共用點，一起翻轉不會互相干擾。</li>
+</ol>
+<p>第一件事寫成 Python 是這樣：用一個字典 <code>dist</code> 替左邊的點記錄層數，<code>dist[-1]</code> 則記下「第一次碰到空著的右邊點」是在第幾層（<code>match_right[v] == -1</code> 代表 <var>v</var> 空著，所以 −1 剛好可以當成一個代表「終點」的假想點）。</p>
+<pre data-title="bfs_layers.py"><code class="language-python">def bfs_layers(n_left, adj, match_left, match_right):
+    # 沒配對的左邊點都在第 0 層，一起出發
+    queue = [u for u in range(n_left) if match_left[u] == -1]
+    dist = {u: 0 for u in queue}
+    for u in queue:                # 新發現的點會接在後面
+        for v in adj[u]:
+            w = match_right[v]     # 顧著 v 的人；-1 代表 v 空著
+            if w not in dist:
+                dist[w] = dist[u] + 1
+                if w != -1:
+                    queue.append(w)
+    return dist if -1 in dist else None   # 走不到空著的攤位
+
+
+# 小例子：同學 0 會顧攤位 0；同學 1 會顧攤位 0、1。目前 0–0 已經配對。
+print(bfs_layers(2, [[0], [0, 1]], [0, -1], [0, -1]))   # {1: 0, 0: 1, -1: 1}
+</code></pre>
+<p>接著第二件事，主程式在每個階段先分層，再從每位沒配對的同學出發做 DFS。DFS 只走 <code>dist</code> 剛好多 1 的邊，所以找到的一定是最短的增廣路徑；找到就馬上翻轉，並把用過的點的 <code>dist</code> 設成 <code>None</code>，同一個階段的其他路徑就不會再經過它們，效果和「找完再一起翻轉」一樣。</p>
+<p>在下面的圖解裡，每個點上方的小字是它在 BFS 裡的層數。圖上把同學和攤位都算進去（同學在第 0、2、4… 層，攤位在第 1、3… 層），程式裡的 <code>dist</code> 只替同學編號，所以是圖上層數的一半。「園遊會排班」的第一個階段，一口氣找到四條只有一條邊的路；第二個階段只剩 E 沒有配對，BFS 往外走了三層才碰到空著的攤位 5。「一條長長的增廣路徑」則會在第二個階段走到第 9 層。</p>
+
+<figure class="viz" data-viz="ch25-hopcroft-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Hopcroft–Karp 演算法（Python）">
+<li>def hopcroft_karp(n_left, n_right, adj):</li>
+<li>    match_left = [-1] * n_left</li>
+<li>    match_right = [-1] * n_right</li>
+<li>    def dfs(u, dist):              # 沿著層次往下找一條路</li>
+<li>        for v in adj[u]:</li>
+<li>            w = match_right[v]     # -1 代表攤位空著</li>
+<li>            if dist.get(w) != dist[u] + 1:</li>
+<li>                continue           # 不是通往下一層的邊</li>
+<li>            if w == -1 or dfs(w, dist):</li>
+<li>                match_left[u], match_right[v] = v, u</li>
+<li>                dist[u] = None     # 用過了，這個階段不再借人</li>
+<li>                return True</li>
+<li>        dist[u] = None             # 此路不通，這個階段不再試</li>
+<li>        return False</li>
+<li>    size = 0</li>
+<li>    while True:</li>
+<li>        dist = bfs_layers(n_left, adj, match_left, match_right)</li>
+<li>        if dist is None:</li>
+<li>            return size            # 走不到空著的攤位：結束</li>
+<li>        for u in range(n_left):</li>
+<li>            if match_left[u] == -1 and dfs(u, dist):</li>
+<li>                size += 1</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼只需要 O(√V) 個階段？</h3>
+<p>每個階段花 O(<var>E</var>) 的時間（BFS 一次、DFS 時每條邊最多走一次），所以關鍵是階段的數量。這裡比較抽象，我們慢慢來，第一次讀可以先記住結論就好。</p>
+<p><strong>觀察一：每過一個階段，最短增廣路徑的長度至少會變長。</strong>一個階段結束時，所有這個長度、能和別人不衝突的路徑都已經用掉了，剩下的增廣路徑，只能是更長的。</p>
+<p><strong>觀察二：做完 √<var>V</var> 個階段之後，剩下要補的配對數不超過 √<var>V</var>。</strong>這時最短的增廣路徑已經超過 √<var>V</var> 條邊。假設最大匹配是 <var>M</var>*，目前是 <var>M</var>，把它們疊在一起，會得到 |<var>M</var>*| − |<var>M</var>| 條彼此不共用點的增廣路徑（Berge 定理證明裡的那些路徑）。每一條都超過 √<var>V</var> 個點，全部加起來卻不能超過 <var>V</var> 個點，所以 |<var>M</var>*| − |<var>M</var>| 小於 √<var>V</var>。每個階段至少補一組，最多再 √<var>V</var> 個階段就結束了。</p>
+<p>兩段加起來，總共 O(√<var>V</var>) 個階段，總時間是 <strong>O(<var>E</var>√<var>V</var>)</strong>。在實際的資料上，階段數往往比這個上限小得多，筆記本裡有一個小實驗可以親眼看看。</p>
+
+<h2>穩定配對：志願要被尊重</h2>
+<p>換一個情境。研究所有四位新生小安、小博、小晴、小德，以及四間實驗室甲、乙、丙、丁，每間實驗室收一位學生。每位學生心裡有志願順序，每間實驗室也對四位學生有偏好。這時「配出四對」很容易，真正的難題是：怎樣的配對才讓人心服口服？</p>
+<p>想像一個配對裡，小安被分到丙，但小安其實比較想去乙；而乙也比較想要小安，勝過目前分到的學生。這兩邊一拍即合，很可能私下說好，讓原本的安排破局。這樣的一對叫做<strong>不穩定的一對（blocking pair）</strong>。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：穩定配對</p>
+  <p>一個一對一的完美配對，如果找不到任何一位學生 <var>p</var> 和一間實驗室 <var>r</var>，使得「<var>p</var> 比較喜歡 <var>r</var> 勝過自己的實驗室」而且「<var>r</var> 比較喜歡 <var>p</var> 勝過自己的學生」，就稱為<strong>穩定配對（stable matching）</strong>。這個問題在英文裡常被叫做 stable marriage problem，我們用學生與實驗室來說明，意思完全一樣。</p>
+</aside>
+<p>穩定配對一定存在嗎？答案是肯定的，而且有一個非常優雅的演算法可以找到它：<strong>Gale–Shapley 演算法</strong>，也叫做「延遲接受（deferred acceptance）」演算法。</p>
+<ol>
+  <li>每位還沒有實驗室的學生，向自己還沒申請過的志願裡，排最前面的那一間提出申請。</li>
+  <li>實驗室如果還沒有學生，就<strong>暫時</strong>答應；如果已經暫時答應了某人，就比較兩位，留下比較喜歡的，婉拒另一位。</li>
+  <li>被婉拒的學生，之後繼續往下一個志願申請。所有學生都有實驗室時，就結束。</li>
+</ol>
+<p>「暫時」是這個演算法的靈魂：實驗室不會一開始就把話說死，所以後來出現更好的人選時還能換；但它只會越換越好，絕不會換成更不喜歡的人。</p>
+
+<figure class="viz" data-viz="ch25-gale-shapley">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Gale–Shapley 演算法（Python）">
+<li>def gale_shapley(proposer_prefs, receiver_prefs):</li>
+<li>    n = len(proposer_prefs)</li>
+<li>    rank = [[0] * n for _ in range(n)]</li>
+<li>    for r, prefs in enumerate(receiver_prefs):</li>
+<li>        for k, p in enumerate(prefs):</li>
+<li>            rank[r][p] = k         # 名次越小，越喜歡</li>
+<li>    next_choice = [0] * n          # p 下一次申請第幾個志願</li>
+<li>    holder = [-1] * n              # r 目前暫時答應的人</li>
+<li>    free = list(range(n))          # 還沒有對象的人</li>
+<li>    while free:</li>
+<li>        p = min(free)              # 編號最小的先申請</li>
+<li>        free.remove(p)</li>
+<li>        r = proposer_prefs[p][next_choice[p]]</li>
+<li>        next_choice[p] += 1</li>
+<li>        q = holder[r]</li>
+<li>        if q == -1:</li>
+<li>            holder[r] = p          # 還沒有對象：先暫時答應</li>
+<li>        elif rank[r][p] &lt; rank[r][q]:</li>
+<li>            holder[r] = p          # 比較喜歡 p：改答應 p</li>
+<li>            free.append(q)         # q 被婉拒，回到沒有對象</li>
+<li>        else:</li>
+<li>            free.append(p)         # 比較喜歡 q：婉拒 p</li>
+<li>    return [holder.index(p) for p in range(n)]</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>一步一步走一次</h3>
+<p>預設的志願裡，小安、小博、小晴的第一志願分別是乙、丙、丁，三間實驗室都還空著，先暫時答應。小德的第一志願也是乙，但乙比較喜歡小安，婉拒了小德。小德轉向第二志願丙，丙比較喜歡小德勝過小博，於是改答應小德。被婉拒的小博轉向第二志願乙，乙比較喜歡小博勝過小安，又換了。小安轉向第二志願丁，丁比較喜歡小安勝過小晴；小晴先被丙婉拒，最後在第三志願甲落腳。一共 9 次申請，結果是小安–丁、小博–乙、小晴–甲、小德–丙。</p>
+
+<h3>為什麼一定會結束，而且一定穩定？</h3>
+<p><strong>會結束：</strong>每位學生對每間實驗室最多申請一次，所以申請總數不超過 <var>n</var><sup>2</sup>。</p>
+<p><strong>每個人都有對象：</strong>實驗室一旦收到過申請，就一直會有學生（只會換人，不會變空）。如果某位學生被所有實驗室婉拒，代表每間實驗室都收過申請、都有學生，可是學生和實驗室一樣多，這位學生不可能沒有位置，矛盾。</p>
+<p><strong>穩定：</strong>假設最後小晴比較喜歡丙勝過自己的甲。因為小晴是依照志願順序申請的，她一定先申請過丙，並且被丙婉拒（當下或之後）。實驗室只會越換越好，所以丙最後的學生，一定是丙比小晴更喜歡的人。於是「丙也比較喜歡小晴」不可能成立，這一對不會破局。每一對都可以這樣檢查，所以結果是穩定的。</p>
+<aside class="callout key">
+  <p class="callout-title">提出的一方最占優勢</p>
+  <p>穩定配對可能不只一種。在預設的志願裡，其實有四種不同的穩定配對。Gale–Shapley 由學生提出時，<strong>每位學生</strong>拿到的，都是他在所有穩定配對裡最喜歡的那一間；同時，每間實驗室拿到的，都是它在所有穩定配對裡最不喜歡的那一位。試著在圖解裡切換成「由實驗室提出邀請」：結果變成小安–丙、小博–甲、小晴–乙、小德–丁，每位學生都比剛才差。由誰提出，會讓結果偏向誰。</p>
+</aside>
+<p>這個演算法不只是課本上的例子。美國的住院醫師分發長年使用它的變形，許多地方的學校分發也採用類似的「延遲接受」設計。2012 年的諾貝爾經濟學獎，就頒給了在穩定配對理論與實際制度設計上有重要貢獻的 Lloyd Shapley 和 Alvin Roth。</p>
+<aside class="callout think">
+  <p class="callout-title">想一想：要不要說實話？</p>
+  <p>由學生提出時，可以證明學生「照實填志願」永遠是最好的策略，謊報志願不會讓自己拿到更好的結果。但被申請的一方（實驗室）在某些情況下，謊報偏好反而可能得到更好的學生。這也是很多分發制度選擇讓「人數比較多、比較需要保護的一方」來提出申請的原因之一。</p>
+</aside>
+
+<h2>指派問題與匈牙利演算法</h2>
+<p>最後一種配對在乎的是成本。四位外送員甲、乙、丙、丁要各送一張訂單，下表是每個人送每張訂單需要的分鐘數，我們想讓總時間最少。這叫做<strong>指派問題（assignment problem）</strong>，也就是「有權重的二分圖完美匹配」。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>分鐘</th><th>訂單 1</th><th>訂單 2</th><th>訂單 3</th><th>訂單 4</th></tr></thead>
+  <tbody>
+    <tr><th>甲</th><td>10</td><td>18</td><td>17</td><td>6</td></tr>
+    <tr><th>乙</th><td>15</td><td>17</td><td>6</td><td>15</td></tr>
+    <tr><th>丙</th><td>7</td><td>12</td><td>18</td><td>20</td></tr>
+    <tr><th>丁</th><td>13</td><td>12</td><td>6</td><td>8</td></tr>
+  </tbody>
+</table></div>
+<p>如果讓每個人都挑自己最快的訂單，甲挑 4、乙挑 3、丙挑 1，丁也想挑 3，就和乙衝突了。把所有分配方式都試一遍，4 個人有 4! = 24 種，還算可以；但 20 個人就有超過 2 × 10<sup>18</sup> 種，再快的電腦也試不完。</p>
+
+<h3>關鍵的直覺：整列或整行一起加減，不會改變答案</h3>
+<p>不管甲最後送哪一張訂單，他一定會送剛好一張。所以如果把甲那一列的每個數字都減掉 6，每一種分配方式的總時間都剛好少 6，誰比較好、誰比較差完全不變。同樣的道理，每張訂單也一定剛好有一個人送，所以把一整行減掉同一個數，也不會改變最好的分配。</p>
+<p>匈牙利演算法（Hungarian algorithm）就是利用這一點，不斷對整列、整行做加減，讓表格裡出現越來越多的 0，同時保持所有數字都不是負的。等到能在 0 的位置上，選出 <var>n</var> 個彼此不同列、不同行的格子時，這組分配在調整後的表格裡總成本是 0，而任何分配都不可能小於 0，所以它就是最好的。</p>
+<ol>
+  <li>每一列減掉那一列的最小值。甲 6、乙 6、丙 7、丁 6。</li>
+  <li>每一行減掉那一行的最小值。這時只有訂單 2 那一行還沒有 0，最小是 5，整行減 5。</li>
+  <li>用最少的直線（整列或整行）蓋住所有的 0。這裡需要 3 條：甲那一列、丙那一列、訂單 3 那一行。3 條少於 4 條，代表還選不出 4 個不同列、不同行的 0（乙和丁的 0 都擠在訂單 3）。</li>
+  <li>在沒被蓋住的格子裡找最小值，是 1。沒被蓋住的格子都減 1，被兩條線同時蓋住的格子都加 1。這其實等於「乙、丁兩列各減 1，訂單 3 那一行加 1」，仍然只是整列整行的加減。丁和訂單 2 的交叉處因此變成新的 0。</li>
+  <li>再蓋一次，需要 4 條線了。在 0 的位置選出甲–4、乙–3、丙–1、丁–2，回到原本的表格，總時間是 6 + 6 + 7 + 12 = 31 分鐘。</li>
+</ol>
+<p>為什麼「最少幾條線」就能判斷「能不能選出 <var>n</var> 個 0」？把每一列和每一行當成二分圖的點，每個 0 當成一條邊，選出不同列、不同行的 0 就是一個匹配，而用直線蓋住所有的 0 就是點覆蓋。根據 König 定理，最少的直線數正好等於最多能選出的 0 的數量。前面的匹配演算法，在這裡又派上用場了。</p>
+
+<figure class="viz" data-viz="ch25-hungarian">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="匈牙利演算法（表格版本，Python）">
+<li>def min_cost_assignment(cost):</li>
+<li>    n = len(cost)</li>
+<li>    a = [row[:] for row in cost]</li>
+<li>    for row in a:</li>
+<li>        m = min(row)               # 這一列的最小值</li>
+<li>        row[:] = [x - m for x in row]</li>
+<li>    for c in range(n):</li>
+<li>        m = min(a[r][c] for r in range(n))  # 這一行的最小值</li>
+<li>        for r in range(n):</li>
+<li>            a[r][c] -= m</li>
+<li>    while True:</li>
+<li>        match_row, rows, cols = cover_zeros(a)  # 最少的直線</li>
+<li>        if sum(rows) + sum(cols) == n:</li>
+<li>            return sum(cost[r][match_row[r]] for r in range(n))</li>
+<li>        open_r = [r for r in range(n) if not rows[r]]</li>
+<li>        open_c = [c for c in range(n) if not cols[c]]</li>
+<li>        m = min(a[r][c] for r in open_r for c in open_c)</li>
+<li>        for r in range(n):         # 調整</li>
+<li>            for c in range(n):</li>
+<li>                if not rows[r] and not cols[c]:</li>
+<li>                    a[r][c] -= m   # 沒被蓋住：減 m</li>
+<li>                elif rows[r] and cols[c]:</li>
+<li>                    a[r][c] += m   # 被蓋兩次：加 m</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過上面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>另一個角度：價格標籤</h3>
+<p>教科書常用另一種說法描述同一個演算法。替每位外送員 <var>x</var> 和每張訂單 <var>y</var> 各貼一個「價格標籤」ℓ(<var>x</var>)、ℓ(<var>y</var>)，要求對每一組都有 ℓ(<var>x</var>) + ℓ(<var>y</var>) ≤ cost(<var>x</var>, <var>y</var>)。那麼任何一種分配的總成本，都至少是所有標籤的總和。剛好等號成立的那些組合，叫做<strong>相等子圖（equality subgraph）</strong>；如果能在相等子圖裡找到完美匹配，它的總成本就等於標籤總和，一定是最好的。</p>
+<p>表格版本裡「整列減掉 6」，其實就是把甲的標籤設成 6；表格裡剩下的數字，則是 cost − ℓ(<var>x</var>) − ℓ(<var>y</var>)，0 的位置正好就是相等子圖的邊。演算法交替做兩件事：在相等子圖裡用增廣路徑擴大匹配；找不到路的時候，就調整標籤，讓相等子圖多長出新的邊。細心實作的話，總時間是 <strong>O(<var>n</var><sup>3</sup>)</strong>。</p>
+
+<h2>複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題與方法</th><th>時間複雜度</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>最大匹配：一位一位找增廣路徑</td><td>O(<var>V</var><var>E</var>)</td><td>寫起來最短，競賽和面試最常用</td></tr>
+    <tr><td>最大匹配：化成最大流</td><td>O(<var>V</var><var>E</var>)</td><td>上一章的方法，容量全部是 1</td></tr>
+    <tr><td>最大匹配：Hopcroft–Karp</td><td>O(<var>E</var>√<var>V</var>)</td><td>每個階段一次翻轉多條最短增廣路徑</td></tr>
+    <tr><td>穩定配對：Gale–Shapley</td><td>O(<var>n</var><sup>2</sup>)</td><td>每對最多申請一次；提出的一方得到最好的穩定配對</td></tr>
+    <tr><td>指派問題：匈牙利演算法</td><td>O(<var>n</var><sup>3</sup>)</td><td>整列整行加減，讓 0 越來越多，直到選得出 <var>n</var> 個</td></tr>
+    <tr><td>指派問題：暴力列舉</td><td>O(<var>n</var> · <var>n</var>!)</td><td>只適合 <var>n</var> 很小的時候，拿來對答案很方便</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>左邊有 x、y，右邊有 1、2。邊是 x–1、x–2、y–1。匹配 {x–1} 是極大匹配嗎？是最大匹配嗎？如果不是，找出增廣路徑。</summary>
+  <p>{x–1} 是極大匹配：y 唯一的鄰居 1 已經被用掉，2 唯一的鄰居 x 也已經有配對，沒辦法直接再加一條邊。</p>
+  <p>但它不是最大匹配。y 和 2 都是自由的點，路徑 y → 1 → x → 2 依序是「沒配對、已配對、沒配對」的邊，頭尾都自由，所以是增廣路徑。翻轉之後得到 {y–1, x–2}，兩組配對，這才是最大匹配。</p>
+</details>
+<details class="exercise">
+  <summary>匹配 M = {A–2, B–1}，增廣路徑 P = C → 2 → A → 1 → B → 3。寫出 M ⊕ P，並確認它是合法的匹配。</summary>
+  <p>P 的邊是 C–2、A–2、A–1、B–1、B–3。M ⊕ P 是「只在其中一個裡的邊」：A–2 和 B–1 兩邊都有，拿掉；C–2、A–1、B–3 只在 P 裡，加進來。結果是 {C–2, A–1, B–3}。</p>
+  <p>每個點最多碰到一條邊：A 只有 A–1，B 只有 B–3，C 只有 C–2，攤位 1、2、3 也各只有一條。所以是合法的匹配，比原本多了一組。</p>
+</details>
+<details class="exercise">
+  <summary>三位學生 p、q、r 和三間實驗室 X、Y、Z。學生的志願：p：X、Y、Z；q：X、Z、Y；r：Y、X、Z。實驗室的偏好：X：q、p、r；Y：p、r、q；Z：p、q、r。用 Gale–Shapley（學生提出）算出結果。</summary>
+  <p>p 申請 X，X 暫時答應 p。q 申請 X，X 比較喜歡 q（第 1）勝過 p（第 2），改答應 q、婉拒 p。r 申請 Y，Y 暫時答應 r。p 轉向第二志願 Y，Y 比較喜歡 p（第 1）勝過 r（第 2），改答應 p、婉拒 r。r 轉向第二志願 X，X 比較喜歡目前的 q，婉拒 r。r 轉向第三志願 Z，Z 暫時答應 r。</p>
+  <p>結果是 p–Y、q–X、r–Z，一共 6 次申請。檢查一下：r 比較想去 Y 和 X，但 Y 喜歡 p 勝過 r，X 喜歡 q 勝過 r，所以都不會和 r 私奔；p 比較想去 X，但 X 喜歡 q 勝過 p。沒有不穩定的一對。</p>
+</details>
+<details class="exercise">
+  <summary>沿用上一題的志願，配對 {p–X, q–Z, r–Y} 穩定嗎？</summary>
+  <p>不穩定。看 q 和 X：q 的第一志願是 X，比現在的 Z 好；X 最喜歡的是 q，也比現在的 p 好。q 和 X 彼此都更喜歡對方，是一組不穩定的一對。</p>
+</details>
+<details class="exercise">
+  <summary>用匈牙利演算法解這個 3 × 3 的成本表（列是人、行是工作）：[[9, 2, 7], [6, 4, 3], [5, 8, 1]]。</summary>
+  <p>列減：三列的最小值是 2、3、1，得到 [[7, 0, 5], [3, 1, 0], [4, 7, 0]]。行減：三行的最小值是 3、0、0，第一行減 3，得到 [[4, 0, 5], [0, 1, 0], [1, 7, 0]]。</p>
+  <p>0 在 (1, 2)、(2, 1)、(2, 3)、(3, 3)（列、行從 1 開始數）。可以選第 1 列第 2 行、第 2 列第 1 行、第 3 列第 3 行，三個 0 不同列、不同行，不需要調整。回到原表：2 + 6 + 1 = 9，這就是最小的總成本。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>到這裡，圖論的部分告一段落了。從走訪、最短路徑、最大流到配對，我們一直在一張圖上，一個點一個點地往前推進。下一章<a href="{{link:ch26}}">平行演算法</a>會換一個完全不同的視角：如果有好幾個處理器可以同時工作，演算法該怎麼設計？又該怎麼衡量它「平行得好不好」？如果想回顧配對和流的關係，可以回到上一章<a href="{{link:ch24}}">最大流</a>。</p>

@@ -2,121 +2,288 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>快速排序 Quick Sort 視覺化教學：基準點與分割｜演算法，慢慢來</title>
-<meta name="description" content="用互動動畫看懂快速排序如何選擇基準點（pivot）並分割陣列，理解平均 O(n log n) 與最壞 O(n²) 的原因，以及隨機選擇基準點的小技巧。">
+<meta name="description" content="用互動動畫看懂快速排序如何選擇基準點（pivot）並分割陣列：Lomuto 與 Hoare 兩種分割、處理大量重複值的三向分割、隨機基準點為什麼平均只要約 1.39 n log n 次比較，以及控制遞迴深度的小技巧。">
 <link rel="canonical" href="https://algorithm.sectools.tw/sorting/quick-sort/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="快速排序（Quick Sort）">
-<meta property="og:description" content="用互動動畫看懂快速排序如何選擇基準點（pivot）並分割陣列，理解平均 O(n log n) 與最壞 O(n²) 的原因，以及隨機選擇基準點的小技巧。">
+<meta property="og:description" content="用互動動畫看懂快速排序如何選擇基準點（pivot）並分割陣列：Lomuto 與 Hoare 兩種分割、處理大量重複值的三向分割、隨機基準點為什麼平均只要約 1.39 n log n 次比較，以及控制遞迴深度的小技巧。">
 <meta property="og:url" content="https://algorithm.sectools.tw/sorting/quick-sort/">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
 <script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/quick-extra.js" defer></script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@graph": [
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "快速排序（Quick Sort）",
+   "description": "用互動動畫看懂快速排序如何選擇基準點（pivot）並分割陣列：Lomuto 與 Hoare 兩種分割、處理大量重複值的三向分割、隨機基準點為什麼平均只要約 1.39 n log n 次比較，以及控制遞迴深度的小技巧。",
+   "url": "https://algorithm.sectools.tw/sorting/quick-sort/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "快速排序",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT17M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
     {
-      "@type": "TechArticle",
-      "headline": "快速排序（Quick Sort）",
-      "description": "用互動動畫看懂快速排序如何選擇基準點（pivot）並分割陣列，理解平均 O(n log n) 與最壞 O(n²) 的原因，以及隨機選擇基準點的小技巧。",
-      "url": "https://algorithm.sectools.tw/sorting/quick-sort/",
-      "inLanguage": "zh-Hant-TW",
-      "dateModified": "2026-12-09",
-      "isPartOf": {
-        "@id": "https://algorithm.sectools.tw/#website"
-      },
-      "isAccessibleForFree": true,
-      "educationalLevel": "入門",
-      "about": "快速排序"
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
     },
     {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "首頁",
-          "item": "https://algorithm.sectools.tw/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "快速排序",
-          "item": "https://algorithm.sectools.tw/sorting/quick-sort/"
-        }
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://algorithm.sectools.tw/#website",
-      "name": "演算法，慢慢來",
-      "description": "用看得見的方式，溫柔地學演算法",
-      "url": "https://algorithm.sectools.tw/",
-      "inLanguage": "zh-Hant-TW"
+     "@type": "ListItem",
+     "position": 2,
+     "name": "快速排序",
+     "item": "https://algorithm.sectools.tw/sorting/quick-sort/"
     }
-  ]
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
 }
 </script>
 </head>
-<body>
+<body data-root="../../" data-page="ch07" class="kind-chapter">
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="../../">演算法，慢慢來</a>
-    <nav class="site-nav" aria-label="主要導覽">
-      <a href="../../#topics">全部主題</a>
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
       <a href="../../about/">關於</a>
     </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
   </div>
 </header>
-<div class="layout">
-<main id="main">
-<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li>排序</li><li aria-current="page">快速排序</li></ol></nav>
-<article class="prose">
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07" aria-current="page"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-II">第二部　排序與順序統計量</a></li><li aria-current="page">快速排序</li></ol></nav>
+<p class="eyebrow">第 7 章 · 第二部 排序與順序統計量</p>
 <h1>快速排序（Quick Sort）</h1>
-<p class="lede">快速排序的名字聽起來有點自信，但它確實配得上這個名字：在大多數的情況下，它是實務上最快的排序方法之一。它的核心只有一個動作，叫做「分割」，而這一篇會帶你慢慢看懂它。</p>
+<p class="en">Quicksort</p>
+<ul class="chips"><li>約 17 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">快速排序的名字聽起來有點自信，但它確實配得上這個名字：在大多數的情況下，它是實務上最快的排序方法之一。它的核心只有一個動作，叫做「分割」，而這一篇會帶你慢慢看懂它。接著我們會認識另一種更省交換的分割方法、對付大量重複數字的三向分割，並且弄清楚「隨機選基準點」為什麼能讓它這麼可靠。</p>
 
-<h2>先從一個畫面開始</h2>
+<h2 id="s1">先從一個畫面開始</h2>
 <p>想像一群同學要依照身高排隊。老師隨意請其中一位同學站出來，當作「基準」，然後對大家說：「比他矮的同學，請站到他的左邊；其他的同學，請站到他的右邊。」</p>
 <p>大家移動完之後，會發生一件很棒的事：那位當基準的同學，已經站在他最終的位置上了。因為所有比他矮的人都在左邊，所有不比他矮的人都在右邊，不管左右兩邊之後怎麼調整，他都不需要再移動。</p>
 <p>接下來，老師只要對左邊那一群、右邊那一群，各自再做一次一樣的事情：選一個基準，請大家分到兩邊。一群一群地分下去，直到每一群只剩一個人，整排隊伍就排好了。這就是快速排序的全部想法。</p>
 
-<h2>互動圖解</h2>
+<h2 id="s2">互動圖解</h2>
 <p>紫色的長條是這一回合的基準點（pivot），黃色是正在和基準點比較的數字，紅色是剛剛被交換的位置。長條下方的小字 <code>i</code> 和 <code>j</code> 是兩個指標，等一下會詳細說明它們的角色。灰色的部分代表目前沒有在處理的範圍，綠色則是已經確定位置的數字。</p>
 <p>看完隨機的情況之後，請務必試試「幾乎排好的情況」。你會發現快速排序在這時候反而變得很辛苦，這是理解它最重要的一課。</p>
 
 <figure class="viz" data-viz="quick-sort">
   <div class="viz-stage"></div>
   <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
-  <ol class="code" aria-label="快速排序的虛擬碼">
-<li>QuickSort(A, lo, hi)</li>
-<li>  if lo ≥ hi：return</li>
-<li>  pivot = A[hi]                // 選最右邊的數字當基準點</li>
-<li>  i = lo</li>
-<li>  for j = lo to hi − 1</li>
-<li>    if A[j] &lt; pivot</li>
-<li>      交換 A[i] 和 A[j]；i = i + 1</li>
-<li>  交換 A[i] 和 A[hi]            // 基準點歸位</li>
-<li>  QuickSort(A, lo, i − 1)</li>
-<li>  QuickSort(A, i + 1, hi)</li>
-  </ol>
+  <ol class="code py" aria-label="快速排序的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">quick_sort</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span></li><li>    pivot = a[hi]  <span class="tok-c"># 選最右邊的數字當基準點</span></li><li>    i = lo</li><li>    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(lo, hi):</li><li>        <span class="tok-k">if</span> a[j] &lt; pivot:</li><li>            a[i], a[j] = a[j], a[i]</li><li>            i += <span class="tok-n">1</span></li><li>    a[i], a[hi] = a[hi], a[i]  <span class="tok-c"># 基準點歸位</span></li><li>    quick_sort(a, lo, i - <span class="tok-n">1</span>)</li><li>    quick_sort(a, i + <span class="tok-n">1</span>, hi)</li></ol>
   <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
 </figure>
 
-<h2>一步一步拆解：分割</h2>
+<h2 id="s3">一步一步拆解：分割</h2>
 <p>快速排序的關鍵，是怎麼在原本的陣列裡完成「小的站左邊、其他的站右邊」。這裡介紹的是一種很常見、也很好理解的做法。</p>
 <p>首先，我們選這一段最右邊的數字當作基準點。接著準備兩個指標：<code>j</code> 負責從左到右，一個一個檢查每個數字；<code>i</code> 則標記著「下一個比基準點小的數字，應該放在哪裡」。你可以把 <code>i</code> 左邊的區域，想像成一個「小數字俱樂部」，一開始俱樂部裡沒有任何人。</p>
 <p>每當 <code>j</code> 遇到一個比基準點小的數字，就把它和 <code>i</code> 位置上的數字交換，讓它加入俱樂部，然後 <code>i</code> 往右移一格，俱樂部就大了一點。如果遇到的數字不比基準點小，就什麼都不做，讓 <code>j</code> 繼續往前走。</p>
 <p>當 <code>j</code> 走完之後，<code>i</code> 左邊全是比基準點小的數字，<code>i</code> 和它右邊（基準點之前）則全是不比基準點小的數字。最後，把基準點和 <code>i</code> 位置上的數字交換，基準點就剛好站在兩群的中間，也就是它最終的位置上了。</p>
+<p>這種「一個指標往前掃、一個指標記錄俱樂部邊界」的分割方法，常被稱為 <strong>Lomuto 式分割（Lomuto partition）</strong>。它的好處是好懂、好寫，邊界條件也不容易出錯，所以很多教科書都先教它。不過它並不是唯一的做法，也不是最早的做法。</p>
 
-<h2>它需要多少時間？</h2>
+<h2 id="s4">另一種分割：Hoare 的做法</h2>
+<p>快速排序的發明者 Tony Hoare，最早提出的分割方法長得不太一樣。想像兩位同學分別站在隊伍的兩端，一起往中間走：左邊的同學一路往右，遇到「應該站到右邊去」的人就停下來；右邊的同學一路往左，遇到「應該站到左邊去」的人也停下來。兩個人都停下來時，把這兩位站錯邊的人互換，然後繼續往中間走。等到兩位同學相遇或擦身而過，隊伍就分好了。</p>
+<p>換成程式的說法：選一個基準點 <var>p</var>，指標 <code>i</code> 從左邊出發，跳過比 <var>p</var> 小的數字，停在第一個「不比 <var>p</var> 小」的數字上；指標 <code>j</code> 從右邊出發，跳過比 <var>p</var> 大的數字，停在第一個「不比 <var>p</var> 大」的數字上。如果 <code>i</code> 還在 <code>j</code> 的左邊，就交換它們；否則 <code>j</code> 就是分界：<code>a[lo..j]</code> 都不比 <var>p</var> 大，<code>a[j+1..hi]</code> 都不比 <var>p</var> 小。</p>
+
+<figure class="viz" data-viz="ch07-hoare">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="Hoare 式分割的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">hoare_partition</span>(a, lo, hi):</li><li>    p = a[lo]  <span class="tok-c"># 這裡用最左邊當基準點</span></li><li>    i, j = lo - <span class="tok-n">1</span>, hi + <span class="tok-n">1</span></li><li>    <span class="tok-k">while</span> <span class="tok-k">True</span>:</li><li>        i += <span class="tok-n">1</span></li><li>        <span class="tok-k">while</span> a[i] &lt; p:  <span class="tok-c"># 往右找不比 p 小的</span></li><li>            i += <span class="tok-n">1</span></li><li>        j -= <span class="tok-n">1</span></li><li>        <span class="tok-k">while</span> a[j] &gt; p:  <span class="tok-c"># 往左找不比 p 大的</span></li><li>            j -= <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> i &gt;= j:</li><li>            <span class="tok-k">return</span> j  <span class="tok-c"># a[lo..j] &lt;= p &lt;= a[j+1..hi]</span></li><li>        a[i], a[j] = a[j], a[i]</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>分割完之後，快速排序接著處理 <code>a[lo..j]</code> 和 <code>a[j+1..hi]</code> 這兩段。和 Lomuto 式最大的不同在於：<strong>基準點不一定剛好站在分界上</strong>，它可能還在左段或右段的某個地方，所以兩段都要包含它一起遞迴，不能像之前那樣「跳過基準點」。</p>
+<p>兩種做法放在一起比較，你會發現各有各的個性：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>比較的地方</th><th>Lomuto 式（本頁一開始的做法）</th><th>Hoare 式</th></tr></thead>
+  <tbody>
+    <tr><td>指標怎麼走</td><td>兩個指標都從左往右</td><td>兩個指標從兩端往中間</td></tr>
+    <tr><td>交換次數</td><td>每遇到一個比較小的數字就換一次</td><td>每次交換同時修正兩個站錯邊的數字；資料多時平均只有 Lomuto 式的三分之一左右</td></tr>
+    <tr><td>一樣大的數字</td><td>全部被分到右邊；如果整排都一樣，每次只能切掉一個，變成 O(<var>n</var><sup>2</sup>)</td><td><code>i</code>、<code>j</code> 遇到一樣大的都會停下來交換，一樣大的數字會被平均分到兩邊</td></tr>
+    <tr><td>基準點最後的位置</td><td>就是它最終的位置</td><td>不一定，遞迴時要把它一起帶著</td></tr>
+    <tr><td>好不好寫對</td><td>比較不容易出錯</td><td>邊界條件很細，差一個符號就可能無窮遞迴</td></tr>
+  </tbody>
+</table></div>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>上面的寫法選最左邊 <code>a[lo]</code> 當基準點，並回傳 <code>j</code>。如果你想改成選最右邊 <code>a[hi]</code>，同時又回傳 <code>j</code>，在某些資料上（例如 [1, 2]）會得到「左段是整段、右段是空的」，遞迴就永遠停不下來。要換基準點，最安全的做法是先把選中的數字和 <code>a[lo]</code> 交換，再照原本的程式碼執行。</p></aside>
+
+<h2 id="s5">它需要多少時間？</h2>
 <p>每一次分割，都需要把這一段的數字全部看過一次。如果每次選到的基準點都剛好在中間，陣列就會被平均地切成兩半，和合併排序一樣只需要大約 log <var>n</var> 層，總共是 O(<var>n</var> log <var>n</var>)。</p>
 <p>但如果運氣不好，每次選到的基準點都是最大或最小的數字呢？那每一次分割，就只能讓一邊少掉一個數字，另一邊則什麼都沒有。這樣就需要 <var>n</var> 層，總共是 O(<var>n</var><sup>2</sup>)。而「每次都選最右邊」的做法，剛好會在資料已經排好或幾乎排好的時候，碰上這種最不走運的情況，這正是你在圖解裡看到的現象。</p>
 
@@ -130,16 +297,111 @@
   </tbody>
 </table></div>
 
-<h2>讓它不再害怕最壞情況</h2>
+<h2 id="s6">讓它不再害怕最壞情況</h2>
 <p>好消息是，最壞情況是可以溫柔地避開的。最常見的做法是<strong>隨機選擇基準點</strong>：在分割之前，先從這一段裡隨機挑一個數字，和最右邊的數字交換，再照原本的方法進行。這樣一來，不管資料原本長什麼樣子，連續好幾次都選到最差基準點的機會就變得非常非常小，期望的時間複雜度就是 O(<var>n</var> log <var>n</var>)。</p>
 <p>另一個常見的方法，是看看這一段的第一個、中間、最後一個數字，選三者中大小居中的那一個當作基準點，也能有效避免排好的資料帶來的麻煩。</p>
 <p>另外要提醒的是，快速排序<strong>不是穩定</strong>的排序方法。分割時的長距離交換，可能會讓一樣大的數字改變先後順序。</p>
 
-<h2>為什麼實務上這麼常用？</h2>
-<p>既然合併排序保證 O(<var>n</var> log <var>n</var>)，為什麼快速排序還這麼受歡迎呢？主要有兩個原因。第一，它直接在原本的陣列裡交換，不需要額外的大空間。第二，它存取記憶體的方式很集中、很規律，現代電腦的快取特別喜歡這種模式，所以實際跑起來，常數往往比較小。</p>
-<p>許多程式語言內建的排序函式，都以快速排序為基礎，再加上前面提到的改良，並且在遞迴太深的時候換成其他保證 O(<var>n</var> log <var>n</var>) 的方法，或是在片段很小的時候改用插入排序。一個實用的演算法，常常就是這樣把好幾個想法溫柔地組合在一起。</p>
+<h2 id="s7">隨機基準點：平均比較幾次？</h2>
+<p>「隨機選基準點，期望是 O(<var>n</var> log <var>n</var>)」這句話，背後有一個非常漂亮的理由。它不需要解遞迴式，只需要問一個小問題：<strong>兩個數字，什麼時候會被拿來比較？</strong></p>
+<h3>先建立直覺</h3>
+<p>為了說清楚，把所有數字由小到大排好之後的樣子叫做 <var>z</var><sub>1</sub> &lt; <var>z</var><sub>2</sub> &lt; … &lt; <var>z</var><sub><var>n</var></sub>（先假設沒有重複）。注意這只是「命名」，演算法本身並不知道這個順序。</p>
+<p>第一個觀察：快速排序裡的每一次比較，都是「某個數字和基準點比」。基準點分割完就站定了，之後再也不會參加任何比較。所以<strong>任意兩個數字，最多只會被比較一次</strong>。</p>
+<p>第二個觀察：看看 <var>z</var><sub><var>i</var></sub> 和 <var>z</var><sub><var>j</var></sub>（<var>i</var> &lt; <var>j</var>），以及夾在它們中間的所有數字 <var>z</var><sub><var>i</var></sub>, <var>z</var><sub><var>i</var>+1</sub>, …, <var>z</var><sub><var>j</var></sub>，一共 <var>j</var> − <var>i</var> + 1 個。只要基準點是從這一群「外面」選的，比基準點小的往左、大的往右，這一整群會一起被分到同一邊，誰也不會和誰分開。這一群第一次被拆散，是在某一次基準點<strong>剛好選到這一群裡面的某個數字</strong>的時候：</p>
+<ul>
+  <li>如果那個基準點是 <var>z</var><sub><var>i</var></sub> 或 <var>z</var><sub><var>j</var></sub> 本人，它會和這一段裡所有的數字比較，當然也包括另一個，於是兩人被比較了一次。</li>
+  <li>如果那個基準點是夾在中間的某個數字，<var>z</var><sub><var>i</var></sub> 會被分到左邊、<var>z</var><sub><var>j</var></sub> 會被分到右邊，從此各走各的路，再也不會相遇，也就永遠不會被比較。</li>
+</ul>
+<p>因為基準點是隨機選的，在這一群第一次被選中的那一刻，這 <var>j</var> − <var>i</var> + 1 個數字被選中的機會一樣大。其中只有兩個（頭和尾）會造成比較，所以：</p>
+<div class="formula">P（<var>z</var><sub><var>i</var></sub> 和 <var>z</var><sub><var>j</var></sub> 會被比較）= 2 / (<var>j</var> − <var>i</var> + 1)</div>
+<p>這個式子很符合直覺：大小相鄰的兩個數字（<var>j</var> = <var>i</var> + 1）機率是 1，一定會被比較，因為沒有任何數字能把它們隔開；大小差得很遠的兩個數字，中間夾了一大堆可能的「拆散者」，被比較的機會就很小。例如在 1 到 100 裡，1 和 100 被比較的機率只有 2/100。</p>
+<h3>加起來</h3>
+<p>這一段用到一點點求和，第一次讀可以先跳過，只記住結論就好。總比較次數的期望值，就是把所有配對的機率加起來：</p>
+<div class="formula">E[比較次數] = ∑<sub><var>i</var> &lt; <var>j</var></sub> 2 / (<var>j</var> − <var>i</var> + 1) ＜ 2<var>n</var> · (1/2 + 1/3 + … + 1/<var>n</var>) ≈ 2<var>n</var> ln <var>n</var></div>
+<p>中間那一步是這樣來的：固定 <var>i</var>，讓 <var>j</var> 從 <var>i</var> + 1 往後數，分母依序是 2, 3, 4, …，最多加到 <var>n</var>；每個 <var>i</var> 都不超過這個和，而 <var>i</var> 最多有 <var>n</var> 個。括號裡的和叫做調和級數，大約是 ln <var>n</var>（自然對數）。換算成以 2 為底，2<var>n</var> ln <var>n</var> ≈ 1.39 <var>n</var> log<sub>2</sub> <var>n</var>，只比完美的對半切多了大約 39%。</p>
+<p>用 4 個數字驗算一下：相鄰的三對（1 和 2、2 和 3、3 和 4）各貢獻 1；差 2 的兩對各貢獻 2/3；1 和 4 貢獻 2/4。加起來是 3 + 4/3 + 1/2 ≈ 4.83 次。你可以想像，最好的情況是 4 次，最壞的情況是 6 次，隨機的平均值落在中間偏好的地方。</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>這個期望值是對「基準點的隨機選擇」取平均，<strong>不管輸入長什麼樣子都成立</strong>。不需要假設資料是隨機的，就算有人刻意準備了排好的資料，平均也是 O(<var>n</var> log <var>n</var>)。這就是隨機化演算法的力量：把「運氣」從資料手上，拿回到我們自己手上。</p></aside>
 
-<h2>小練習</h2>
+<h2 id="s8">很多重複的數字：三向分割</h2>
+<p>隨機選基準點可以對付「排好的資料」，卻對付不了另一種麻煩：<strong>大量重複的數字</strong>。想像一百萬筆考試成績，分數只有 0 到 100 這 101 種可能；或是一整排完全一樣的數字。用 Lomuto 式分割時，和基準點一樣大的數字全部被分到右邊。如果整排都一樣，每次分割只能讓基準點自己就位，剩下的 <var>n</var> − 1 個全部擠在同一邊，又回到了 O(<var>n</var><sup>2</sup>)，而且不管怎麼隨機選，選到的都是同一個值，一點用也沒有。</p>
+<p>解法是把隊伍分成<strong>三群</strong>，而不是兩群：比基準點小的、和基準點一樣大的、比基準點大的。和基準點一樣大的那一整群，分完之後就全部站在最終的位置上了，之後兩邊的遞迴都不用再碰它們。這個問題也叫做「荷蘭國旗問題」，因為就像要把紅、白、藍三種顏色的球排成三段。</p>
+<p>做法需要三個指標，並且一直維持這樣的樣子：</p>
+<div class="formula">a[lo..lt−1] ＜ <var>p</var>　｜　a[lt..i−1] = <var>p</var>　｜　a[i..gt] 還沒看過　｜　a[gt+1..hi] ＞ <var>p</var></div>
+<p>每一步看 <code>a[i]</code>：比 <var>p</var> 小，就和 <code>lt</code> 位置的數字交換，<code>lt</code> 和 <code>i</code> 都往右一格；比 <var>p</var> 大，就和 <code>gt</code> 位置的數字交換，<code>gt</code> 往左一格，但 <code>i</code> 不動，因為換過來的數字還沒看過；和 <var>p</var> 一樣大，<code>i</code> 往右一格就好。每一步「還沒看過」的區域都少一格，所以一段長度為 <var>m</var> 的資料，剛好看 <var>m</var> 次就分完了。</p>
+
+<figure class="viz" data-viz="ch07-three-way">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="三向分割快速排序的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">quick_sort_3way</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span></li><li>    p = a[(lo + hi) // <span class="tok-n">2</span>]  <span class="tok-c"># 這裡用中間的數字當基準點</span></li><li>    lt, gt = partition3(a, lo, hi, p)</li><li>    quick_sort_3way(a, lo, lt - <span class="tok-n">1</span>)  <span class="tok-c"># 比 p 小的那一群</span></li><li>    quick_sort_3way(a, gt + <span class="tok-n">1</span>, hi)  <span class="tok-c"># 比 p 大的那一群</span></li><li><span class="tok-k">def</span> <span class="tok-f">partition3</span>(a, lo, hi, p):</li><li>    lt, i, gt = lo, lo, hi</li><li>    <span class="tok-k">while</span> i &lt;= gt:</li><li>        <span class="tok-k">if</span> a[i] &lt; p:</li><li>            a[lt], a[i] = a[i], a[lt]</li><li>            lt += <span class="tok-n">1</span></li><li>            i += <span class="tok-n">1</span></li><li>        <span class="tok-k">elif</span> a[i] &gt; p:</li><li>            a[i], a[gt] = a[gt], a[i]</li><li>            gt -= <span class="tok-n">1</span>  <span class="tok-c"># 換過來的還沒看過，i 先不動</span></li><li>        <span class="tok-k">else</span>:</li><li>            i += <span class="tok-n">1</span>  <span class="tok-c"># 和 p 一樣大，留在中間</span></li><li>    <span class="tok-k">return</span> lt, gt  <span class="tok-c"># a[lt..gt] 全部等於 p，已經就位</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>按「全部都一樣」試試看：三向分割看過一遍就結束了，只要 O(<var>n</var>)。一般來說，如果資料只有 <var>k</var> 種不同的值，每一次分割都會讓「等於基準點」的那一種值整個退場，遞迴不會比 <var>k</var> 種值還深；配合隨機選基準點，平均大約是 O(<var>n</var> log <var>k</var>)。當 <var>k</var> 遠小於 <var>n</var> 時，這比 O(<var>n</var> log <var>n</var>) 好得多。圖解裡的基準點為了方便觀察，固定選中間位置的數字；實際寫程式時，一樣建議隨機挑選。</p>
+<p>LeetCode 的「Sort Colors」就是三向分割最直接的應用：陣列裡只有 0、1、2 三種值，以 1 為基準點分割一次，就排好了。</p>
+
+<h2 id="s9">遞迴深度：先處理小的那一邊</h2>
+<p>快速排序除了時間，還有一個容易被忽略的成本：遞迴需要堆疊空間。最壞的情況下，每次分割都切掉一個數字，遞迴就會疊到 <var>n</var> 層。Python 預設的遞迴深度上限大約只有 1000 層，一萬個排好的數字就足以讓它當場出錯；就算在其他語言裡，太深的遞迴也可能用光堆疊記憶體。</p>
+<p>有一個很聰明的小技巧可以保證遞迴不會太深：<strong>分割之後，只對比較短的那一段遞迴，比較長的那一段改用迴圈繼續處理</strong>。因為比較短的那一段，長度最多只有原本的一半，所以每往下遞迴一層，問題至少縮小一半，遞迴最多只會疊 log<sub>2</sub> <var>n</var> 層。一百萬個數字，最多 20 層左右。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">quick_sort_small_first.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">quick_sort_small_first</span>(a, lo=<span class="tok-n">0</span>, hi=<span class="tok-k">None</span>):
+    <span class="tok-s">&quot;&quot;&quot;先遞迴處理比較短的一段，比較長的一段交給迴圈：遞迴深度最多 log₂ n。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> hi <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        hi = <span class="tok-b">len</span>(a) - <span class="tok-n">1</span>
+    <span class="tok-k">while</span> lo &lt; hi:
+        p = partition(a, lo, hi)          <span class="tok-c"># 任何一種會讓基準點歸位的分割都可以</span>
+        <span class="tok-k">if</span> p - lo &lt; hi - p:               <span class="tok-c"># 左邊比較短：遞迴處理左邊</span>
+            quick_sort_small_first(a, lo, p - <span class="tok-n">1</span>)
+            lo = p + <span class="tok-n">1</span>                    <span class="tok-c"># 右邊比較長，交給下一輪迴圈</span>
+        <span class="tok-k">else</span>:                             <span class="tok-c"># 右邊比較短：遞迴處理右邊</span>
+            quick_sort_small_first(a, p + <span class="tok-n">1</span>, hi)
+            hi = p - <span class="tok-n">1</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<p>這個技巧其實就是手動做了「尾端呼叫消除（tail-call elimination）」：函式最後一件事如果是呼叫自己，那一次呼叫可以直接改寫成「改一下參數，回到迴圈開頭」，不需要再疊一層。我們只是聰明地挑選，讓被改寫掉的總是比較長的那一段。要注意的是，它保證的是<strong>空間</strong>：最壞情況下的時間仍然是 O(<var>n</var><sup>2</sup>)，所以實務上會和隨機基準點一起使用。</p>
+
+<h2 id="s10">為什麼實務上這麼常用？</h2>
+<p>既然合併排序保證 O(<var>n</var> log <var>n</var>)，為什麼快速排序還這麼受歡迎呢？主要有兩個原因。第一，它直接在原本的陣列裡交換，不需要額外的大空間。第二，它存取記憶體的方式很集中、很規律，現代電腦的快取特別喜歡這種模式，所以實際跑起來，常數往往比較小。</p>
+<p>許多程式語言內建的排序函式，都以快速排序為基礎，再加上前面提到的改良，並且在遞迴太深的時候換成其他保證 O(<var>n</var> log <var>n</var>) 的方法（例如<a href="../../sorting/heapsort/">堆積排序</a>），或是在片段很小的時候改用插入排序。一個實用的演算法，常常就是這樣把好幾個想法溫柔地組合在一起。</p>
+
+<h2 id="s11">各種改良一覽</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>做法</th><th>解決什麼問題</th><th>效果</th></tr></thead>
+  <tbody>
+    <tr><td>隨機選基準點</td><td>排好或幾乎排好的資料讓固定的基準點很倒楣</td><td>對任何輸入，期望比較次數約 2<var>n</var> ln <var>n</var> ≈ 1.39 <var>n</var> log<sub>2</sub> <var>n</var></td></tr>
+    <tr><td>三數取中</td><td>同上，而且不需要亂數</td><td>對排好的資料很有效，但仍可能被刻意設計的資料打敗</td></tr>
+    <tr><td>Hoare 式分割</td><td>Lomuto 式交換太多次、遇到重複值會切得很不平均</td><td>交換次數少很多，一樣大的數字會平均分到兩邊</td></tr>
+    <tr><td>三向分割</td><td>大量重複的數字</td><td>等於基準點的一次全部就位；整排一樣時只要 O(<var>n</var>)</td></tr>
+    <tr><td>先遞迴處理短的一段</td><td>遞迴太深、堆疊不夠用</td><td>就算在最壞情況，額外空間也只有 O(log <var>n</var>)</td></tr>
+    <tr><td>小片段改用插入排序</td><td>很短的片段還要遞迴，額外開銷比較大</td><td>常數變小，實際跑起來更快</td></tr>
+    <tr><td>太深時改用堆積排序</td><td>萬一還是碰上最壞情況</td><td>保證最壞也是 O(<var>n</var> log <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch07-quick-sort.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">partition</span>(a, lo, hi):
+    <span class="tok-s">&quot;&quot;&quot;以 a[hi] 為基準點分割 a[lo..hi]，回傳基準點最後的位置。&quot;&quot;&quot;</span>
+    pivot = a[hi]
+    i = lo                              <span class="tok-c"># i 左邊都是比 pivot 小的數字</span>
+    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(lo, hi):
+        <span class="tok-k">if</span> a[j] &lt; pivot:
+            a[i], a[j] = a[j], a[i]
+            i += <span class="tok-n">1</span>
+    a[i], a[hi] = a[hi], a[i]           <span class="tok-c"># 基準點歸位</span>
+    <span class="tok-k">return</span> i
+
+
+<span class="tok-k">def</span> <span class="tok-f">quick_sort</span>(a, lo=<span class="tok-n">0</span>, hi=<span class="tok-k">None</span>):
+    <span class="tok-s">&quot;&quot;&quot;用快速排序把 a 由小到大排好（直接修改 a），並回傳 a。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> hi <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        hi = <span class="tok-b">len</span>(a) - <span class="tok-n">1</span>
+    <span class="tok-k">if</span> lo &lt; hi:
+        p = partition(a, lo, hi)
+        quick_sort(a, lo, p - <span class="tok-n">1</span>)        <span class="tok-c"># 基準點左邊</span>
+        quick_sort(a, p + <span class="tok-n">1</span>, hi)        <span class="tok-c"># 基準點右邊</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>快速排序（Quick Sort）</strong><span>ch07-quick-sort.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch07-quick-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch07-quick-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch07-quick-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch07-quick-sort.ipynb" download="ch07-quick-sort.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s12">小練習</h2>
 <details class="exercise">
   <summary>對 [4, 8, 2, 7, 5] 做一次分割（以最右邊的 5 為基準點），結果會是什麼？</summary>
   <p>一開始 i 在位置 0。j 看到 4，比 5 小，它剛好就在 i 的位置上，不用移動，i 變成 1；看到 8，不動；看到 2，比 5 小，和位置 1 的 8 交換，得到 [4, 2, 8, 7, 5]，i 變成 2；看到 7，不動。最後把基準點 5 和位置 2 的 8 交換，得到 [4, 2, 5, 7, 8]。5 已經在它最終的位置上了。</p>
@@ -148,41 +410,71 @@
   <summary>對一個已經由小到大排好、長度為 <var>n</var> 的陣列，使用「選最右邊為基準點」的快速排序，總共會比較幾次？</summary>
   <p>每次的基準點都是最大的數字，所以每次分割只會少掉一個數字。比較次數是 (<var>n</var> − 1) + (<var>n</var> − 2) + … + 1 = <var>n</var>(<var>n</var> − 1) / 2，也就是 O(<var>n</var><sup>2</sup>)。</p>
 </details>
+<details class="exercise">
+  <summary>用 Hoare 式分割（以最左邊的 5 為基準點）整理 [5, 3, 8, 1, 9, 2]，結果是什麼？基準點最後站在分界上嗎？</summary>
+  <p>一開始 i 在最左邊的前一格，j 在最右邊的後一格。第一輪：i 往右走一格就停在 5（它不比 5 小）；j 往左走一格就停在 2（它不比 5 大）。i 在 j 的左邊，交換，得到 [2, 3, 8, 1, 9, 5]。</p>
+  <p>第二輪：i 跳過 3，停在 8；j 跳過 9，停在 1。交換，得到 [2, 3, 1, 8, 9, 5]。第三輪：i 往右停在 8（位置 3）；j 往左停在 1（位置 2）。這時 i 已經越過 j，回傳分界 j = 2。</p>
+  <p>結果是左段 [2, 3, 1]、右段 [8, 9, 5]，左段都不比 5 大，右段都不比 5 小，總共只交換了 2 次。基準點 5 並沒有站在分界上，而是跑到了右段的最後面，所以接下來要遞迴處理的是 [2, 3, 1] 和 [8, 9, 5]，5 也要跟著一起排。</p>
+</details>
+<details class="exercise">
+  <summary>用三向分割、以 1 為基準點整理 [2, 0, 2, 1, 1, 0]，請寫出每一步之後的陣列，以及最後 lt 和 gt 的位置。</summary>
+  <p>一開始 lt = 0、i = 0、gt = 5。</p>
+  <ol>
+    <li>a[0] = 2 比 1 大：和 gt 位置的 0 交換，得到 [0, 0, 2, 1, 1, 2]，gt 變成 4，i 不動。</li>
+    <li>a[0] = 0 比 1 小：和 lt 位置交換（剛好是自己），lt 和 i 都變成 1。</li>
+    <li>a[1] = 0 比 1 小：同樣原地不動，lt 和 i 都變成 2。</li>
+    <li>a[2] = 2 比 1 大：和 gt 位置的 1 交換，得到 [0, 0, 1, 1, 2, 2]，gt 變成 3。</li>
+    <li>a[2] = 1 等於基準點：i 變成 3。</li>
+    <li>a[3] = 1 等於基準點：i 變成 4，已經超過 gt = 3，結束。</li>
+  </ol>
+  <p>最後是 [0, 0, 1, 1, 2, 2]，lt = 2、gt = 3：位置 0～1 比 1 小，位置 2～3 等於 1，位置 4～5 比 1 大。因為只有三種值，一次分割就全部排好了。</p>
+</details>
+<details class="exercise">
+  <summary>用隨機基準點的快速排序排 1 到 100。請問 1 和 100 被比較的機率是多少？40 和 41 呢？10 和 20 呢？</summary>
+  <p>用「被拆散之前，誰先被選成基準點」來想。1 和 100 之間（包含自己）一共有 100 個數字，只有選到 1 或 100 時兩者才會被比較，機率是 2/100 = 1/50。</p>
+  <p>40 和 41 之間沒有任何數字可以把它們隔開，這一群只有它們兩個，不管誰先被選到都會比較，機率是 2/2 = 1。</p>
+  <p>10 到 20 一共有 11 個數字，機率是 2/11，大約 18%。</p>
+</details>
+<details class="exercise">
+  <summary>如果使用「先遞迴處理比較短的一段」的技巧，排一百萬個數字時，遞迴最多會疊幾層？最壞情況下的時間會因此變好嗎？</summary>
+  <p>每往下遞迴一層，處理的片段長度至少減半：從 1,000,000 開始，最多減半大約 20 次（2<sup>20</sup> ≈ 1,048,576）就剩下 1 個，所以遞迴最多疊 20 層左右，額外空間是 O(log <var>n</var>)。</p>
+  <p>時間不會因此變好。如果每次分割都很不平均，比較長的那一段每次只少一個，迴圈還是要跑 <var>n</var> 輪，總時間仍然是 O(<var>n</var><sup>2</sup>)。這個技巧只負責空間，時間要靠隨機選基準點來保護，兩者一起使用效果最好。</p>
+</details>
 
-<h2>接下來</h2>
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10041.pdf">UVa 10041 - Vito&#x27;s Family</a><span class="p-algo">快速選擇（借用快速排序「選基準點、分成兩邊」的想法來找中位數）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10041_vitos_family.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-colors/">75. Sort Colors</a><span class="p-algo">快速排序的三向分割</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0075_sort_colors.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-an-array/">215. Kth Largest Element in an Array</a><span class="p-algo">快速選擇 Quickselect（隨機基準點 + 三向分割）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0215_kth_largest_element_in_an_array.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s13">接下來</h2>
+<p>到目前為止，我們看過的排序方法都靠「比較兩個數字誰大」來做決定。下一章<a href="../../sorting/linear-time-sorting/">線性時間排序</a>會先證明，只靠比較的排序，最快也只能做到 O(<var>n</var> log <var>n</var>)；接著再介紹幾種完全不比較大小、卻能在 O(<var>n</var>) 時間排好的方法。至於 quickselect 這個「只找第 k 小」的近親，會在<a href="../../sorting/order-statistics/">中位數與順序統計量</a>那一章正式登場。</p>
 <p>排序好的資料有什麼用呢？最直接的好處之一，就是找東西變得非常快。下一篇的<a href="../../searching/binary-search/">二分搜尋</a>，會告訴你如何在一百萬個排好的數字裡，只看大約 20 次，就找到你想要的那一個。</p>
 </article>
-<nav class="pager" aria-label="上下篇"><a class="prev" href="../../sorting/merge-sort/"><small>上一篇</small>合併排序</a><a class="next" href="../../searching/binary-search/"><small>下一篇</small>二分搜尋</a></nav>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch07"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../sorting/heapsort/"><small>上一頁 · 第 6 章</small><span>堆積排序</span></a><a class="next" href="../../sorting/linear-time-sorting/"><small>下一頁 · 第 8 章</small><span>線性時間排序</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
 </main>
-<aside class="sidebar">
-<nav aria-label="章節目錄">
-<p class="sidebar-title">章節目錄</p>
-<div class="sidebar-group"><p>入門</p><ul>
-<li><a href="../../basics/big-o/">時間複雜度</a></li>
-</ul></div>
-<div class="sidebar-group"><p>排序</p><ul>
-<li><a href="../../sorting/bubble-sort/">泡沫排序</a></li>
-<li><a href="../../sorting/insertion-sort/">插入排序</a></li>
-<li><a href="../../sorting/merge-sort/">合併排序</a></li>
-<li><a href="../../sorting/quick-sort/" aria-current="page">快速排序</a></li>
-</ul></div>
-<div class="sidebar-group"><p>搜尋</p><ul>
-<li><a href="../../searching/binary-search/">二分搜尋</a></li>
-</ul></div>
-<div class="sidebar-group"><p>圖論</p><ul>
-<li><a href="../../graph/bfs/">廣度優先搜尋</a></li>
-<li><a href="../../graph/dijkstra/">Dijkstra 最短路徑</a></li>
-</ul></div>
-<div class="sidebar-group"><ul><li><a href="../../about/">關於本站</a></li></ul></div>
-</nav>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">互動圖解</a></li><li><a href="#s3">一步一步拆解：分割</a></li><li><a href="#s4">另一種分割：Hoare 的做法</a></li><li><a href="#s5">它需要多少時間？</a></li><li><a href="#s6">讓它不再害怕最壞情況</a></li><li><a href="#s7">隨機基準點：平均比較幾次？</a></li><li><a href="#s8">很多重複的數字：三向分割</a></li><li><a href="#s9">遞迴深度：先處理小的那一邊</a></li><li><a href="#s10">為什麼實務上這麼常用？</a></li><li><a href="#s11">各種改良一覽</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s12">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s13">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
 </aside>
 </div>
 <footer class="site-footer">
-  <div class="wrap">
-    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
-    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="../../about/">關於本站</a></p>
-    <p class="fine">© 2026 演算法，慢慢來</p>
-  </div>
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
 </footer>
 </body>
 </html>

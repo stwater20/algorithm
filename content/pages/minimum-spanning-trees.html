@@ -1,0 +1,244 @@
+<!--
+{
+  "id": "ch21",
+  "kind": "chapter",
+  "chapter": "ch21",
+  "notebooks": [
+    "ch21-minimum-spanning-trees"
+  ],
+  "slug": "graph/minimum-spanning-trees/",
+  "title": "最小生成樹視覺化教學：切割性質、Kruskal 與 Prim 演算法",
+  "h1": "最小生成樹（Minimum Spanning Tree）",
+  "nav": "最小生成樹",
+  "desc": "用互動圖解看懂最小生成樹：為什麼最省的連線方式一定是一棵樹、切割性質與安全邊怎麼保證貪婪的選擇是對的，以及 Kruskal（排序加不相交集合）和 Prim（優先佇列）兩種演算法的做法、正確性與時間複雜度。",
+  "card": "用最少的總成本把所有地點連起來：每次都挑一條安全又便宜的邊。"
+}
+-->
+<p class="lede">要用最少的錢，把幾個城鎮用光纖全部連起來，該鋪哪幾條線？這個問題叫做最小生成樹。它的答案有一種讓人安心的簡單：每一步都挑「目前看起來最便宜、又不會白花錢」的那條線，最後就會得到最好的結果。這一章要帶你看懂，為什麼這麼貪心的做法，竟然一次都不會選錯。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像你在縣政府負責網路建設。縣裡有八個鄉鎮，工程師已經勘查好哪些鄉鎮之間可以鋪設光纖，以及每一段要花多少錢（有的要穿過山區，比較貴；有的沿著平地的公路，比較便宜）。你的任務是：挑出一些路線來鋪設，讓<strong>每兩個鄉鎮之間都能透過光纖互相連通</strong>（可以經過別的鄉鎮轉接），而且<strong>總花費越少越好</strong>。</p>
+<p>先想一件事：最省錢的方案裡，會不會出現「繞成一圈」的線路？假設 A、B、C 三個鄉鎮之間的三段線路全都鋪了，繞成一個三角形。這時候把其中最貴的那一段拿掉，A、B、C 依然彼此相通（原本走那一段的訊號，可以改從另外兩段繞過去），而且還省下了一筆錢。所以，<strong>最省錢的方案裡一定沒有環</strong>。</p>
+<p>一張把所有點都連起來、又沒有環的圖，在圖論裡就叫做<strong>樹（tree）</strong>。所以你要找的，是一棵連接所有鄉鎮、總成本最小的樹。這就是這一章的主角：<strong>最小生成樹（minimum spanning tree，MST）</strong>。</p>
+
+<h2>問題的精確說法</h2>
+<aside class="callout def"><p class="callout-title">定義</p><p>給一張連通的無向圖 <var>G</var> = (<var>V</var>, <var>E</var>)，每一條邊 (<var>u</var>, <var>v</var>) 有一個權重 <var>w</var>(<var>u</var>, <var>v</var>)。<var>G</var> 的一棵<strong>生成樹（spanning tree）</strong>，是由 <var>E</var> 裡挑出的一些邊所組成、連接 <var>V</var> 裡每一個點、而且沒有環的樹。生成樹的權重是它所有邊的權重總和。權重最小的生成樹，叫做<strong>最小生成樹</strong>。</p></aside>
+<p>有幾個小事實值得先記住，後面會一直用到。第一，<var>V</var> 個點的樹，一定剛好有 <var>V</var> − 1 條邊：少一條就會分成兩塊，多一條就會出現環。第二，在樹上任兩個點之間，剛好只有一條路徑。第三，在樹上加進任何一條新的邊，一定會形成剛好一個環；而從環上拿掉任何一條邊，又會變回一棵樹。這第三點是整章證明的核心工具，我們叫它「換一條邊」。</p>
+<p>最小生成樹不一定只有一棵。如果有好幾條邊的權重一樣，可能會有好幾棵不同的樹，總權重都一樣小。後面我們會看到，當所有邊的權重都不相同時，答案就只有一棵。</p>
+
+<h2>一次放一條安全的邊</h2>
+<p>兩個最有名的最小生成樹演算法，Kruskal 和 Prim，看起來做法很不一樣，骨子裡卻是同一個想法。我們先把這個共同的想法講清楚，之後兩個演算法就只是它的兩種實現方式。</p>
+<p>想像你手上有一個籃子，叫它 <var>X</var>，裡面放著已經決定要鋪設的線路。一開始籃子是空的。我們一次放一條線進去，而且堅守一個原則：</p>
+<aside class="callout key"><p class="callout-title">籃子的承諾</p><p>不管什麼時候，籃子 <var>X</var> 裡的線，都一定能被<strong>某一棵</strong>最小生成樹全部包含。</p></aside>
+<p>一開始籃子是空的，這個承諾當然成立。如果每次放進去的線，都不會破壞這個承諾，那等到籃子裡有 <var>V</var> − 1 條線的時候，它本身就是一棵生成樹，又被某棵最小生成樹包含，而兩者邊數一樣，所以它<strong>就是</strong>一棵最小生成樹。</p>
+<p>我們把「放進去之後，承諾依然成立」的邊，叫做對 <var>X</var> 而言<strong>安全的邊（safe edge）</strong>。整個方法寫成 Python 只有幾行，關鍵的那一步「找一條安全的邊」先當作一個交給別人的函式 <code>find_safe_edge</code>：</p>
+<pre data-title="generic_mst.py"><code class="language-python">def generic_mst(n, edges, find_safe_edge):
+    basket = []                            # 籃子 X：已經決定要鋪的線
+    while len(basket) &lt; n - 1:
+        u, v, w = find_safe_edge(basket)   # 找一條對籃子安全的邊
+        basket.append((u, v, w))
+    return basket                          # 剛好 n − 1 條：一棵最小生成樹</code></pre>
+<p>聽起來像是在說廢話：「只要每次都選對，最後就會對。」真正的問題是：<strong>要怎麼認出一條安全的邊？</strong>回答這個問題的，就是下一節的切割性質。</p>
+
+<h2>切割性質</h2>
+<p>先介紹三個名詞。把所有的點分成兩群，一群叫 <var>S</var>，另一群是剩下的 <var>V</var> − <var>S</var>，這樣的分法叫做一個<strong>切割（cut）</strong>，就像用一把刀在地圖上畫一條線，把鄉鎮分成兩邊。如果一條邊的兩端分別在兩邊，就說它<strong>橫跨（cross）</strong>這個切割。如果籃子 <var>X</var> 裡沒有任何一條邊橫跨這個切割，就說這個切割<strong>尊重（respect）</strong> <var>X</var>：這一刀沒有切斷任何已經決定要鋪的線。最後，在所有橫跨切割的邊裡，權重最小的那一條（可能有好幾條並列），叫做這個切割的<strong>輕邊（light edge）</strong>。</p>
+<aside class="callout key"><p class="callout-title">切割性質</p><p>假設籃子 <var>X</var> 被某棵最小生成樹包含。任取一個尊重 <var>X</var> 的切割，那麼這個切割的任何一條輕邊，對 <var>X</var> 而言都是安全的。</p></aside>
+<p>用白話說：<strong>隨便切一刀，只要不切斷已經選好的線，那麼橫跨這一刀最便宜的線，放心選它。</strong>直覺是這樣的：這一刀兩邊的鄉鎮，最後一定要用某條橫跨的線連起來，不然網路會斷成兩半；既然一定要跨過去，挑最便宜的那條跨，怎麼想都不會吃虧。</p>
+<p>下面這個圖解讓你親手驗證。點一下城鎮（或下方的字母按鈕），把它放進 <var>S</var> 那一邊，就做出一個切割；橫跨的線會亮起來，最輕的那一條會特別標出。按「把輕邊放進籃子」，就是執行一次 <code>generic_mst</code> 的迴圈。試著一條一條放，直到籃子裡有 7 條線，看看最後的總成本是多少。也試試故意切斷籃子裡的線，看看會發生什麼事。</p>
+
+<figure class="viz" data-viz="ch21-cut">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">點一下城鎮，把它放進切割的 S 這一邊。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>不管你怎麼切、用什麼順序放，只要每次都選尊重籃子的切割、放進它的輕邊，最後得到的總成本都會是 34。這就是切割性質的威力：它不在乎你怎麼挑切割，只要求你挑最輕的那條。</p>
+
+<h3>為什麼切割性質是對的？</h3>
+<p>這是本章最重要的證明，用的正是「換一條邊」的技巧。第一次讀可以先跳過，等看完兩個演算法再回來。</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 260" role="img" aria-label="切割性質的交換論證：最小生成樹 T 裡從 u 到 v 的路徑是 u、a、x、y、b、v，其中 x 到 y 這條邊橫跨切割；把輕邊 u 到 v 加進來會形成一個環，拿掉 x 到 y 之後仍然是一棵生成樹，而且總長度不會變大">
+<rect x="16" y="16" width="262" height="228" rx="22" style="fill:var(--c-key, #0a84ff);fill-opacity:0.07;stroke:var(--c-key, #0a84ff);stroke-width:1.5"/>
+<rect x="322" y="16" width="262" height="228" rx="22" style="fill:none;stroke:var(--muted, #7d6e63);stroke-width:1.5;stroke-dasharray:6 5"/>
+<text x="147.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-key, #0a84ff)" font-weight="600">切割的一邊 S</text>
+<text x="453.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)" font-weight="600">另一邊 V − S</text>
+<line x1="120" y1="90" x2="70" y2="190" style="stroke:currentColor;stroke-width:3"/>
+<line x1="70" y1="190" x2="210" y2="190" style="stroke:currentColor;stroke-width:3"/>
+<line x1="210" y1="190" x2="400" y2="200" style="stroke:var(--c-bad, #ff453a);stroke-width:4"/>
+<line x1="400" y1="200" x2="530" y2="200" style="stroke:currentColor;stroke-width:3"/>
+<line x1="530" y1="200" x2="480" y2="90" style="stroke:currentColor;stroke-width:3"/>
+<line x1="120" y1="90" x2="480" y2="90" style="stroke:var(--c-good, #30c35a);stroke-width:4;stroke-dasharray:9 6"/>
+<circle cx="120" cy="90" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="120.0" y="90.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">u</text>
+<circle cx="70" cy="190" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="70.0" y="190.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a</text>
+<circle cx="210" cy="190" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="210.0" y="190.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">x</text>
+<circle cx="480" cy="90" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="480.0" y="90.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">v</text>
+<circle cx="400" cy="200" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="400.0" y="200.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">y</text>
+<circle cx="530" cy="200" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="530.0" y="200.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">b</text>
+<text x="300.0" y="76.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-good, #30c35a)" font-weight="600">輕邊 (u, v)</text>
+<text x="305.0" y="216.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-bad, #ff453a)" font-weight="600">樹上也橫跨切割的 (x, y)</text>
+</svg>
+<figcaption>假設最小生成樹 T 沒有用到輕邊 (u, v)。T 裡從 u 到 v 的路一定會在某個地方跨過切割，例如 (x, y)。把 (x, y) 換成 (u, v)，還是一棵生成樹，而且不會比較貴。</figcaption>
+</figure>
+<p>設 <var>T</var> 是一棵包含 <var>X</var> 的最小生成樹，(<var>u</var>, <var>v</var>) 是一條橫跨切割 (<var>S</var>, <var>V</var> − <var>S</var>) 的輕邊，而且這個切割尊重 <var>X</var>。如果 <var>T</var> 本來就有 (<var>u</var>, <var>v</var>)，那就沒什麼要證的。否則，<var>T</var> 是一棵樹，裡面有一條從 <var>u</var> 到 <var>v</var> 的路徑。<var>u</var> 和 <var>v</var> 在切割的兩邊，所以這條路徑至少會跨過切割一次，設其中一條跨過去的邊是 (<var>x</var>, <var>y</var>)。</p>
+<p>因為切割尊重 <var>X</var>，(<var>x</var>, <var>y</var>) 不在籃子裡。現在把 (<var>x</var>, <var>y</var>) 從 <var>T</var> 拿掉，再加入 (<var>u</var>, <var>v</var>)，得到 <var>T</var>′。拿掉 (<var>x</var>, <var>y</var>) 會讓 <var>T</var> 斷成兩塊，<var>u</var> 和 <var>v</var> 剛好各在一塊裡，加入 (<var>u</var>, <var>v</var>) 又把兩塊接了起來，所以 <var>T</var>′ 仍然是一棵生成樹（<var>V</var> − 1 條邊、而且連通）。因為 (<var>u</var>, <var>v</var>) 是輕邊，<var>w</var>(<var>u</var>, <var>v</var>) ≤ <var>w</var>(<var>x</var>, <var>y</var>)，所以 <var>T</var>′ 的總權重 ≤ <var>T</var> 的總權重。<var>T</var> 已經是最小的了，所以 <var>T</var>′ 也是一棵最小生成樹，而且它包含 <var>X</var>（我們沒拿掉籃子裡的邊）以及 (<var>u</var>, <var>v</var>)。承諾依然成立，(<var>u</var>, <var>v</var>) 是安全的。</p>
+<div class="note">切割性質還有一個「反過來」的好朋友，叫做<strong>環性質</strong>：如果一條邊是某個環上唯一最重的邊，那它一定不在任何一棵最小生成樹裡。理由一樣是換一條邊：如果某棵最小生成樹用了它，把它拿掉、換成環上另一條較輕且能把兩塊接起來的邊，就會得到更便宜的樹，矛盾。Kruskal 演算法跳過「會形成環的邊」，背後就是這個道理。</div>
+
+<h2>Kruskal 演算法</h2>
+<p>Kruskal 的想法非常直接：<strong>把所有的線依照成本由小到大排好，從最便宜的開始一條一條看。如果這條線的兩端還沒有連通，就鋪它；如果已經連通了，鋪了只會形成環，就跳過。</strong></p>
+<p>你可以把它想像成一群各自獨立的小島。一開始每個鄉鎮自己是一座島。每鋪一條線，就把兩座島合併成一座。一條線的兩端如果已經在同一座島上，它就是多餘的。等到所有的鄉鎮都合併成一座大島，網路就完成了。</p>
+<p>要快速回答「兩個鄉鎮是不是在同一座島上」以及「把兩座島合併」，正好是<a href="{{link:ch19}}">不相交集合（disjoint sets）</a>這個資料結構最擅長的事：<code>sets.find(u)</code> 回傳 <var>u</var> 所在那一組的代表，<code>sets.union(u, v)</code> 把兩組合併。在下面的圖解裡，每個城鎮旁邊的小字就是 <code>find</code> 的結果，同一組的城鎮會塗上同一種顏色；旁邊的 Python 程式碼和筆記本裡的 <code>kruskal</code> 一模一樣。</p>
+
+<figure class="viz" data-viz="ch21-kruskal">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Kruskal 演算法的 Python 程式碼">
+<li>def kruskal(n, edges):</li>
+<li>    sets = DisjointSet(n)               # 每個點自成一組</li>
+<li>    chosen, total = [], 0</li>
+<li>    for u, v, w in sorted(edges, key=lambda e: e[2]):</li>
+<li>        if sets.find(u) != sets.find(v):  # 兩端不同組</li>
+<li>            chosen.append((u, v, w))</li>
+<li>            total += w</li>
+<li>            sets.union(u, v)            # 兩組合併成一組</li>
+<li>            if len(chosen) == n - 1:</li>
+<li>                break                   # 全部連通了</li>
+<li>        else:</li>
+<li>            continue                    # 會形成環，跳過</li>
+<li>    if len(chosen) &lt; n - 1:</li>
+<li>        return None                     # 圖不連通</li>
+<li>    return total, chosen</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>跟著例子走一遍</h3>
+<p>預設的地圖有 8 個城鎮、13 條路線。排好之後，最便宜的是 F–G（1），兩端不同組，鋪它；接著 D–G（2）、B–F（3）、A–B（4）、C–D（5）也都把兩組接起來，全部鋪設。這時候 A、B、C、D、F、G 已經是同一組了。</p>
+<p>下一條 C–F（6）就不一樣了：C 和 F 已經可以沿著 C–D–G–F 互通，再鋪這條只會繞出一個環，所以跳過。A–E（7）把 E 接進來，鋪。B–C（8）、A–F（9）、C–G（10）、E–F（11）兩端都已經連通，全部跳過。D–H（12）把最後的 H 接進來，這時候已經有 7 條線、8 個城鎮全部連通，剩下的 G–H（13）連看都不用看。總成本是 1 + 2 + 3 + 4 + 5 + 7 + 12 = 34。</p>
+
+<h3>為什麼它是對的？</h3>
+<p>Kruskal 每次鋪的線，都是某個切割的輕邊。假設它正要鋪 (<var>u</var>, <var>v</var>)，此時 <var>u</var> 所在的島是 <var>C</var>。看看「<var>C</var> 這座島」和「其他所有地方」這一刀：</p>
+<ul>
+  <li>它尊重籃子：籃子裡的線都在某座島的內部，不會有線從 <var>C</var> 連到外面。</li>
+  <li>(<var>u</var>, <var>v</var>) 橫跨它：<var>v</var> 在另一座島上。</li>
+  <li>(<var>u</var>, <var>v</var>) 是最輕的橫跨邊：比它便宜的線都已經看過了。那些線當時如果兩端在不同的島，就會被鋪設、進了籃子；如果兩端在同一座島，現在也還在同一座島（島只會合併，不會分開）。不管哪一種，都不會橫跨這一刀。</li>
+</ul>
+<p>所以由切割性質，每一條被 Kruskal 鋪設的線都是安全的。而被跳過的線，兩端早就連通，鋪了只會形成環，本來就不可能出現在籃子最後變成的那棵樹裡。</p>
+
+<h3>它需要多少時間？</h3>
+<p>排序 <var>E</var> 條邊要 O(<var>E</var> log <var>E</var>)。之後的迴圈最多做 2<var>E</var> 次 <code>find</code> 和 <var>V</var> − 1 次 <code>union</code>；不相交集合如果用「依大小（或高度）合併」加上「路徑壓縮」，這些操作加起來幾乎是線性的，比排序快得多。所以整體是 <strong>O(<var>E</var> log <var>E</var>)</strong>。又因為 <var>E</var> ≤ <var>V</var><sup>2</sup>，log <var>E</var> ≤ 2 log <var>V</var>，所以也常寫成 <strong>O(<var>E</var> log <var>V</var>)</strong>。如果邊的權重已經排好，或是權重是很小的整數、可以用計數排序，Kruskal 會更快。</p>
+
+<h2>Prim 演算法</h2>
+<p>Prim 走的是另一條路：它不讓很多小島同時長大，而是<strong>從一個鄉鎮出發，讓一棵樹慢慢長大</strong>。每一步，都在「已經在樹裡的鄉鎮」和「還沒接上的鄉鎮」之間，挑最便宜的那一條線，把一個新的鄉鎮接進樹裡。就像一滴墨水滴在紙上，一圈一圈往外暈開，每次都先往阻力最小的方向擴散。</p>
+<p>要快速找出「最便宜的那一條」，Prim 替每個還沒接上的鄉鎮 <var>v</var> 記一個數字 <var>key</var>[<var>v</var>]：目前用一條線把 <var>v</var> 接到樹上，最少要花多少錢。所有還沒接上的鄉鎮放在一個依 <var>key</var> 排隊的<strong>優先佇列（priority queue）</strong>裡，每次取出 <var>key</var> 最小的那一個接進樹裡，再用它去更新鄰居的 <var>key</var>：如果經由這個新成員接過去更便宜，就把 <var>key</var> 調低。這個「發現更便宜的接法就更新」的動作，和 <a href="{{link:ch22-dijkstra}}">Dijkstra 演算法</a>的鬆弛非常像，差別在於 Prim 比的是「一條邊的成本」，Dijkstra 比的是「從起點走過來的總距離」。</p>
+<p>圖解旁邊的 Python 是最直接的寫法 <code>prim_array</code>：每一輪掃過所有還沒接上的城鎮，挑出 <var>key</var> 最小的那一個（下方的格子把它們依 <var>key</var> 由小到大排好，就像一個優先佇列）。這裡的 <code>adj[u]</code> 是 (鄰居, 成本) 的清單，<code>INF</code> 代表無限大。筆記本裡另外有用 <code>heapq</code> 的版本，等一下談時間時會說明兩者的差別。</p>
+
+<figure class="viz" data-viz="ch21-prim">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Prim 演算法的 Python 程式碼">
+<li>def prim_array(n, adj, root=0):</li>
+<li>    key = [INF] * n                 # 接到樹上最少要多少</li>
+<li>    parent = [None] * n</li>
+<li>    in_tree = [False] * n</li>
+<li>    key[root], total = 0, 0</li>
+<li>    for _ in range(n):</li>
+<li>        rest = [x for x in range(n) if not in_tree[x]]</li>
+<li>        u = min(rest, key=lambda x: key[x])  # key 最小</li>
+<li>        if key[u] == INF:</li>
+<li>            return None             # 圖不連通</li>
+<li>        in_tree[u] = True           # 把 u 接到樹上</li>
+<li>        total += key[u]</li>
+<li>        for v, w in adj[u]:</li>
+<li>            if not in_tree[v] and w &lt; key[v]:</li>
+<li>                key[v] = w          # 更便宜的接法</li>
+<li>                parent[v] = u</li>
+<li>    return total, parent</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>跟著例子走一遍</h3>
+<p>從 A 開始：A 接進樹裡，它的鄰居 B、E、F 的 <var>key</var> 分別更新成 4、7、9。佇列裡最小的是 B（4），把 B 連同 A–B 接上；B 讓 F 的 <var>key</var> 從 9 降到 3、C 變成 8。接著取出 F（3），F 讓 G 變成 1、C 降到 6。取出 G（1），D 變成 2、H 變成 13。取出 D（2），C 再降到 5、H 降到 12。之後依序取出 C（5）、E（7）、H（12）。接上的順序是 A、B、F、G、D、C、E、H，總成本 4 + 3 + 1 + 2 + 5 + 7 + 12 = 34，和 Kruskal 選出的是同一棵樹，只是長出來的順序不同。換一個起點試試看，總成本仍然會是 34。</p>
+
+<h3>為什麼它是對的？</h3>
+<p>在任何時刻，看「已經在樹裡的鄉鎮」和「還沒接上的鄉鎮」這一刀。籃子裡的線都在樹的內部，所以這一刀尊重籃子。每個還沒接上的 <var>v</var>，<var>key</var>[<var>v</var>] 正好是「從樹連到 <var>v</var> 最便宜的線」；取出 <var>key</var> 最小的那一個，等於挑出了所有橫跨這一刀的線裡最便宜的那一條，也就是輕邊。由切割性質，它是安全的。</p>
+
+<h3>它需要多少時間？</h3>
+<p>時間取決於優先佇列怎麼做：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>優先佇列的做法</th><th>Prim 的時間</th><th>適合的情況</th></tr></thead>
+  <tbody>
+    <tr><td>一個陣列，每次掃過全部找最小</td><td>O(<var>V</var><sup>2</sup>)</td><td>稠密圖，例如「每兩點之間都有邊」</td></tr>
+    <tr><td>二元堆積</td><td>O(<var>E</var> log <var>V</var>)</td><td>一般的稀疏圖，最常用</td></tr>
+    <tr><td><a href="{{link:ext-fib}}">費氏堆積</a></td><td>O(<var>E</var> + <var>V</var> log <var>V</var>)</td><td>理論上最快；實務上常數比較大</td></tr>
+  </tbody>
+</table></div>
+<p>用二元堆積時，取出最小值做 <var>V</var> 次、調低 <var>key</var> 最多做 <var>E</var> 次，每次 O(log <var>V</var>)，合起來是 O((<var>V</var> + <var>E</var>) log <var>V</var>)；圖是連通的，<var>E</var> ≥ <var>V</var> − 1，所以就是 O(<var>E</var> log <var>V</var>)。Python 的 <code>heapq</code> 沒有「調低 key」的操作，常見的寫法是直接把新的 (成本, 點) 再放進堆積一次，取出時如果發現那個點已經在樹裡，就當作過期的紀錄跳過；堆積最多放 O(<var>E</var>) 筆，時間仍然是 O(<var>E</var> log <var>V</var>)。筆記本裡就是這樣寫的。</p>
+<p>反過來，如果圖很稠密，例如平面上每兩個點都可以相連（<var>E</var> 約是 <var>V</var><sup>2</sup> / 2），用最樸素的陣列版本反而最好：O(<var>V</var><sup>2</sup>) 已經和「把每條邊看一遍」一樣快了，還省去了堆積的額外開銷。</p>
+
+<h2>答案什麼時候唯一？</h2>
+<p>在圖解裡按「很多一樣的成本」，有時候會發現 Kruskal 和 Prim 選出的線不完全一樣，但總成本永遠相同。這是因為成本相同的線可以互相替換。那什麼時候答案只有一個呢？</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>如果每一條邊的權重都不一樣，最小生成樹就只有一棵。</p></aside>
+<p>第一次讀可以先跳過這段證明。假設有兩棵不同的最小生成樹 <var>T</var><sub>1</sub> 和 <var>T</var><sub>2</sub>。在「只出現在其中一棵」的邊裡，挑出權重最小的那一條 <var>e</var>，不妨設 <var>e</var> 在 <var>T</var><sub>1</sub> 裡、不在 <var>T</var><sub>2</sub> 裡。把 <var>e</var> 加進 <var>T</var><sub>2</sub>，會形成一個環；這個環上一定有某條邊 <var>f</var> 不在 <var>T</var><sub>1</sub> 裡（否則 <var>T</var><sub>1</sub> 就包含了整個環）。<var>f</var> 只出現在 <var>T</var><sub>2</sub>，所以 <var>w</var>(<var>f</var>) ≥ <var>w</var>(<var>e</var>)；權重又都不一樣，所以 <var>w</var>(<var>f</var>) &gt; <var>w</var>(<var>e</var>)。那麼把 <var>T</var><sub>2</sub> 的 <var>f</var> 換成 <var>e</var>，會得到一棵比 <var>T</var><sub>2</sub> 更便宜的生成樹，和「<var>T</var><sub>2</sub> 是最小的」矛盾。</p>
+<p>權重有重複時，最小生成樹可能有好幾棵。不過它們有一個有趣的共同點：把每棵樹的邊權重由小到大排出來，得到的數列會一模一樣。換句話說，不同的最小生成樹之間，只是把「一樣貴的線」換來換去而已。</p>
+
+<h2>兩種方法怎麼選</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>Kruskal</th><th>Prim</th></tr></thead>
+  <tbody>
+    <tr><td>直覺</td><td>很多小島，由便宜到貴一條一條合併</td><td>一棵樹從起點往外長</td></tr>
+    <tr><td>需要的工具</td><td>排序＋不相交集合</td><td>優先佇列（堆積）</td></tr>
+    <tr><td>時間</td><td>O(<var>E</var> log <var>V</var>)</td><td>O(<var>E</var> log <var>V</var>)；陣列版 O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>適合的圖</td><td>稀疏圖、題目直接給「邊的清單」</td><td>稠密圖（用陣列版）、題目給鄰接串列或鄰接矩陣</td></tr>
+    <tr><td>圖不連通時</td><td>自然得到每一塊的最小生成樹（最小生成森林）</td><td>只會長出起點所在的那一塊</td></tr>
+    <tr><td>常見的延伸</td><td>分群、只看權重 ≤ 某個值的邊、離線處理</td><td>完全圖（平面上的點兩兩相連）</td></tr>
+  </tbody>
+</table></div>
+<p>解題時，如果題目給的是一串「(u, v, w)」的邊，Kruskal 通常寫起來最順手；如果題目給的是平面上的一堆點、每兩點之間都能連，那就是稠密的完全圖，用 O(<var>V</var><sup>2</sup>) 的 Prim 最划算，連邊的清單都不必建出來。</p>
+
+<h2>它還能用在哪裡？</h2>
+<ul>
+  <li><strong>各種網路的規劃。</strong>光纖、電力、自來水管、道路：只要是「把所有地點連起來、總長度越短越好」的問題，最小生成樹都是第一個要想到的工具。</li>
+  <li><strong>分群（clustering）。</strong>想把一堆資料點分成 <var>k</var> 群，讓不同群之間盡量分得開？跑 Kruskal，但在剩下 <var>k</var> 組的時候就停下來；等價於在最小生成樹上拿掉最貴的 <var>k</var> − 1 條邊。這樣分出來的群，群與群之間最近的距離會是所有分法裡最大的。</li>
+  <li><strong>「最大的一段最小」的路徑。</strong>如果你在意的不是路的總長，而是「路上最糟的那一段」，例如要找一條路線，讓途中最吵的那一段盡量安靜，那麼最小生成樹上兩點之間的那條路，就是答案。</li>
+  <li><strong>近似演算法的骨架。</strong>經典的旅行推銷員問題很難求出最佳解，但沿著最小生成樹走一圈再抄捷徑，可以保證得到不超過最佳解兩倍的路線，這會在<a href="{{link:ch35}}">近似演算法</a>那一章出現。</li>
+  <li><strong>產生迷宮。</strong>把格子當作點、相鄰格子之間的牆當作邊，給每道牆一個隨機的權重再跑 Kruskal，打掉被選中的牆，就會得到一座每兩格之間剛好只有一條路的迷宮。</li>
+</ul>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>五個點 P、Q、R、S、T，邊與權重是 P–Q 2、Q–R 3、P–R 4、R–S 5、Q–S 6、S–T 7、R–T 8。分別用 Kruskal 和從 T 開始的 Prim 找出最小生成樹。</summary>
+  <p>Kruskal：依權重看 P–Q（2），不同組，選；Q–R（3），選；P–R（4），P 和 R 已經可以經過 Q 相通，跳過；R–S（5），選；Q–S（6），Q 和 S 已經經過 R 相通，跳過；S–T（7），選。這時已經有 4 條邊，5 個點全部連通，R–T（8）不用看。總權重 2 + 3 + 5 + 7 = 17。</p>
+  <p>Prim 從 T 開始：T 的鄰居 S、R 的 key 是 7、8。取出 S（7），S 讓 R 降到 5、Q 變成 6。取出 R（5），R 讓 Q 降到 3、P 變成 4。取出 Q（3），Q 讓 P 降到 2。最後取出 P（2）。接上的順序是 T、S、R、Q、P，選到的邊是 S–T、R–S、Q–R、P–Q，總權重 7 + 5 + 3 + 2 = 17，和 Kruskal 的結果一樣。</p>
+</details>
+<details class="exercise">
+  <summary>「最小生成樹一定不會用到整張圖裡最貴的那條邊」，這句話對嗎？</summary>
+  <p>不對。如果最貴的那條邊是某個點唯一的對外連線，例如某個鄉鎮只能透過一條很貴的海底電纜連到其他地方，那麼任何一棵生成樹都必須用到它，最小生成樹也不例外。正確的說法是環性質：最貴的邊如果落在某個環上，而且是那個環上唯一最貴的，它才一定不會被選。在預設地圖裡，最貴的 G–H（13）在環 D–G–H 上，所以不會被選；但如果把 D–H 這條路線拿掉，G–H 就變成 H 唯一的連線，非選不可。</p>
+</details>
+<details class="exercise">
+  <summary>最小生成樹上兩點之間的路，是不是就是它們之間的最短路徑？</summary>
+  <p>不一定。看一個三角形：A–B 權重 2、B–C 權重 2、A–C 權重 3。最小生成樹是 {A–B, B–C}，總權重 4，比任何包含 A–C 的生成樹（總權重 5）都便宜。可是從 A 到 C，樹上的路要走 2 + 2 = 4，直接走 A–C 只要 3。最小生成樹在意的是「把所有點連起來的總成本」，不是「某兩點之間的距離」；要找最短路徑，請用下一章的方法。</p>
+</details>
+<details class="exercise">
+  <summary>如果把每一條邊的權重都加上同一個數 c，最小生成樹會改變嗎？如果是最短路徑呢？</summary>
+  <p>最小生成樹不會改變。每一棵生成樹都剛好有 V − 1 條邊，所以每一棵的總權重都剛好增加 (V − 1)c，原本最小的那一棵，加完之後還是最小的。（從演算法的角度看也一樣：Kruskal 排序的順序完全不變，Prim 的比較結果也完全不變。）</p>
+  <p>最短路徑就不一定了。不同的路徑經過的邊數不同，邊數多的路徑會多加好幾個 c，原本「繞遠路但每段都很短」的路徑，加完之後可能就輸給「直接但比較長」的那一條。</p>
+</details>
+<details class="exercise">
+  <summary>用預設地圖的最小生成樹，把 8 個城鎮分成 3 群，讓不同群之間最近的距離盡量大。該怎麼分？那個距離是多少？</summary>
+  <p>最小生成樹的 7 條邊權重是 1、2、3、4、5、7、12。拿掉最貴的兩條 D–H（12）和 A–E（7），樹會斷成三塊：{H}、{E}、{A, B, C, D, F, G}。這就相當於 Kruskal 在剩下 3 組時停下來。</p>
+  <p>這時候不同群之間的邊有 A–E（7）、E–F（11）、D–H（12）、G–H（13），最近的距離是 7。任何其他分成 3 群的方法，群與群之間最近的距離都不會超過 7，因為那樣的分法一定會切開最小生成樹上某條權重不超過 7 的邊。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>最小生成樹在意的是「把所有地點連起來的總成本」。下一章的<a href="{{link:ch22}}">單源最短路徑</a>換了一個問題：從一個起點出發，到每個地方最短要走多遠？兩個問題看起來很像，答案卻常常是不同的樹，可以對照著第三題小練習一起讀。如果你對 Kruskal 背後的「合併小島」還不太熟，可以回頭看看<a href="{{link:ch19}}">不相交集合</a>；想複習走訪圖的基本功，則可以回到<a href="{{link:ch20}}">基本圖論演算法</a>。</p>

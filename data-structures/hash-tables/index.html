@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>雜湊表 Hash Table 視覺化教學：雜湊函數、鏈結法、開放定址與負載因子｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解看懂雜湊表：直接定址表、除法與乘法雜湊函數、為什麼要隨機挑雜湊函數、鏈結法與負載因子、線性探查與雙重雜湊、刪除時的墓碑，以及 Python 的 dict 和 set 背後的做法。">
+<link rel="canonical" href="https://algorithm.sectools.tw/data-structures/hash-tables/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="雜湊表（Hash Tables）">
+<meta property="og:description" content="用互動圖解看懂雜湊表：直接定址表、除法與乘法雜湊函數、為什麼要隨機挑雜湊函數、鏈結法與負載因子、線性探查與雙重雜湊、刪除時的墓碑，以及 Python 的 dict 和 set 背後的做法。">
+<meta property="og:url" content="https://algorithm.sectools.tw/data-structures/hash-tables/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/hashing.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "雜湊表（Hash Tables）",
+   "description": "用互動圖解看懂雜湊表：直接定址表、除法與乘法雜湊函數、為什麼要隨機挑雜湊函數、鏈結法與負載因子、線性探查與雙重雜湊、刪除時的墓碑，以及 Python 的 dict 和 set 背後的做法。",
+   "url": "https://algorithm.sectools.tw/data-structures/hash-tables/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "雜湊表",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT18M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "雜湊表",
+     "item": "https://algorithm.sectools.tw/data-structures/hash-tables/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch11" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11" aria-current="page"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-III">第三部　資料結構</a></li><li aria-current="page">雜湊表</li></ol></nav>
+<p class="eyebrow">第 11 章 · 第三部 資料結構</p>
+<h1>雜湊表（Hash Tables）</h1>
+<p class="en">Hash Tables</p>
+<ul class="chips"><li>約 18 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">上一章的鏈結串列和陣列，想知道「某個鍵在不在裡面」，都只能一個一個看。雜湊表換了一個思路：與其去找，不如直接「算」出它應該在哪裡。只要算得夠好，搜尋、插入、刪除平均都只要 O(1)。這一章從最理想的直接定址開始，看雜湊函數怎麼把很大的鍵壓進一張小表、碰撞了怎麼辦，以及決定雜湊表快慢的那個數字：負載因子。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像你在一場很大的婚宴當招待，負責幫賓客保管外套。來了三百位客人，如果你把外套隨手掛在一長排衣架上，等客人回來領的時候，你只能一件一件翻，翻到對的那件為止。</p>
+<p>聰明一點的做法，是在衣架上貼號碼牌，從 0 號貼到 99 號。客人遞外套給你的時候，你看看他手機號碼的最後兩碼，就把外套掛在那個號碼上，客人回來時，你直接走到那一格。不用翻，一步就到。</p>
+<p>當然，總會有兩位客人的手機尾號一樣。這時候你可以把兩件外套疊掛在同一格，領的時候只要在那一格裡翻兩件；也可以把第二件掛到旁邊還空著的格子。這兩種處理方式，正好就是這一章要介紹的鏈結法和開放定址法。而「看手機最後兩碼」這個把客人變成號碼的規則，就是<strong>雜湊函數（hash function）</strong>。</p>
+
+<h2 id="s2">直接定址表</h2>
+<p>先看最理想的情況。假設所有可能的鍵都是 0 到 <var>u</var> − 1 之間的整數，而且 <var>u</var> 不大，例如一個班級的座號只會是 0 到 59。那就直接開一個長度 <var>u</var> 的陣列，鍵 <var>k</var> 的資料就放在第 <var>k</var> 格。這叫做<strong>直接定址表（direct-address table）</strong>：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">direct_address.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">DirectAddressTable</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, universe):
+        self.slots = [<span class="tok-k">None</span>] * universe   <span class="tok-c"># 每個可能的鍵都有自己的一格</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">insert</span>(self, key, value):
+        self.slots[key] = value
+
+    <span class="tok-k">def</span> <span class="tok-f">search</span>(self, key):
+        <span class="tok-k">return</span> self.slots[key]           <span class="tok-c"># 沒有的話就是 None</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">delete</span>(self, key):
+        self.slots[key] = <span class="tok-k">None</span>
+
+seats = DirectAddressTable(<span class="tok-n">60</span>)
+seats.insert(<span class="tok-n">17</span>, <span class="tok-s">&quot;王小明&quot;</span>)
+<span class="tok-b">print</span>(seats.search(<span class="tok-n">17</span>), seats.search(<span class="tok-n">18</span>))   <span class="tok-c"># 王小明 None</span></code></pre></figure>
+<p>三個操作都只碰一格陣列，O(1)，而且沒有任何「運氣」成分。問題在於空間：陣列的長度是所有<strong>可能</strong>的鍵的個數，而不是<strong>實際</strong>存了幾個鍵。如果鍵是身分證字號、手機號碼，或者任意的字串，可能的鍵多到天文數字，實際用到的卻可能只有幾千個。開一個天文數字長的陣列，絕大部分都是空的，這條路走不通。</p>
+
+<h2 id="s3">雜湊函數</h2>
+<p>雜湊表的想法是：只開一張 <var>m</var> 格的表，<var>m</var> 大約和實際的鍵數差不多，再用一個雜湊函數 <var>h</var>，把每個鍵 <var>k</var> 對應到 0 到 <var>m</var> − 1 之間的一格。表的每一格叫做一個<strong>槽（slot）</strong>，<var>h</var>(<var>k</var>) 叫做 <var>k</var> 的<strong>雜湊值（hash value）</strong>。</p>
+<p>代價是，可能的鍵遠比槽多，所以一定會有兩個不同的鍵被送到同一個槽，這叫做<strong>碰撞（collision）</strong>。這不是雜湊函數寫得不好，而是鴿籠原理保證的：把一百萬隻鴿子趕進一千個籠子，一定有籠子不只一隻。我們能做的，是讓碰撞盡量少、盡量平均，再準備好碰撞時的處理方法。</p>
+<p>好的雜湊函數，要讓鍵「看起來像是隨機地」分散到每一個槽，而且不受鍵本身的規律影響。實際的資料常常很有規律：學號是連號的、價格常常是 10 的倍數、記憶體位址常常是 8 的倍數。雜湊函數最怕的，就是剛好和這些規律對上。</p>
+<p><strong>除法雜湊（division method）</strong>是最直接的一種：<var>h</var>(<var>k</var>) = <var>k</var> mod <var>m</var>。它很快，但 <var>m</var> 要挑過。如果 <var>m</var> = 10，雜湊值就只是鍵的個位數，所有 10 的倍數都會擠進第 0 個槽；如果 <var>m</var> 是 2 的次方，雜湊值只看鍵的最低幾個位元，高位元再怎麼不同都沒用。一般建議挑一個和這些常見規律「合不來」的質數，例如 <var>m</var> = 701。</p>
+<p><strong>乘法雜湊（multiplication method）</strong>則先把 <var>k</var> 乘上一個介於 0 和 1 之間的常數 <var>A</var>，取乘積的小數部分，再乘上 <var>m</var>、無條件捨去：<var>h</var>(<var>k</var>) = ⌊<var>m</var> · (<var>k</var><var>A</var> mod 1)⌋。小數部分會把鍵的每一個位數都攪和進來，所以對 <var>m</var> 的選擇不那麼挑剔，<var>m</var> 是 2 的次方也沒關係，電腦算起來反而更快。<var>A</var> 常用黃金比例的小數部分 (√5 − 1)/2 ≈ 0.618，它分散得特別均勻。</p>
+<p>鍵不是整數怎麼辦？先把它變成整數。字串最常見的做法，是把每個字元當成一個「位數」，用某個底數 <var>B</var> 組成一個大數字，邊算邊取餘數，避免數字變得太大：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">hash_string.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">hash_string</span>(s, m, base=<span class="tok-n">131</span>):
+    h = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> ch <span class="tok-k">in</span> s:
+        h = (h * base + <span class="tok-b">ord</span>(ch)) % m   <span class="tok-c"># 像在算 base 進位的數字</span>
+    <span class="tok-k">return</span> h
+
+<span class="tok-b">print</span>(hash_string(<span class="tok-s">&quot;cat&quot;</span>, <span class="tok-n">97</span>), hash_string(<span class="tok-s">&quot;act&quot;</span>, <span class="tok-n">97</span>))   <span class="tok-c"># 3 87</span></code></pre></figure>
+<p>注意 <code>"cat"</code> 和 <code>"act"</code> 的字母一樣，雜湊值卻不同，因為每個字元的位置會影響它乘上幾次 <var>B</var>。如果只把字元的編號加起來，所有字母相同、順序不同的字串都會撞在一起，這就是和規律「對上」的例子。之後在<a href="../../topics/string-matching/">字串比對</a>裡，你會看到這種雜湊還能「滾動」更新，讓比對變得很快。</p>
+
+<h2 id="s4">鏈結法</h2>
+<p>處理碰撞最直接的方法是<strong>鏈結法（chaining）</strong>：每個槽放一條串列，雜湊到同一個槽的鍵，全部排在這條串列裡。插入時算出槽號，確認串列裡沒有重複之後接上去；搜尋和刪除時，也只需要看那一個槽的串列，其他槽完全不用管。</p>
+<p>下面的圖解裡，每一列是一個槽，箭頭串起來的是那個槽的串列。試著換換槽數 <var>m</var> 和雜湊函數，特別是按下「全部都是 10 的倍數」，比較 <var>m</var> = 10 和 <var>m</var> = 7 的差別。</p>
+
+<figure class="viz" data-viz="ch11-chaining">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="用鏈結法的雜湊集合的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">_bucket</span>(self, key):</li><li>    i = self.h(key, <span class="tok-b">len</span>(self.buckets))   <span class="tok-c"># 除法或乘法雜湊</span></li><li>    <span class="tok-k">return</span> self.buckets[i]</li><li><span class="tok-k">def</span> <span class="tok-f">add</span>(self, key):</li><li>    bucket = self._bucket(key)</li><li>    <span class="tok-k">if</span> key <span class="tok-k">in</span> bucket:                    <span class="tok-c"># 沿著串列一個一個比</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>    bucket.append(key)                   <span class="tok-c"># 接在串列尾端</span></li><li>    <span class="tok-k">return</span> <span class="tok-k">True</span></li><li><span class="tok-k">def</span> <span class="tok-f">contains</span>(self, key):</li><li>    <span class="tok-k">return</span> key <span class="tok-k">in</span> self._bucket(key)</li><li><span class="tok-k">def</span> <span class="tok-f">remove</span>(self, key):</li><li>    bucket = self._bucket(key)</li><li>    <span class="tok-k">if</span> key <span class="tok-k">in</span> bucket:</li><li>        bucket.remove(key)</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>用 <var>m</var> = 10 的除法雜湊放 10、20、30、……、70，七個鍵全部擠進第 0 個槽，搜尋變成走一條長長的串列，和沒有雜湊表差不多。換成 <var>m</var> = 7，它們就平均地散開了。這就是前面說的「雜湊函數和資料的規律對上了」。</p>
+<p>那麼在一般的情況下，串列會有多長？設表裡有 <var>n</var> 個鍵、<var>m</var> 個槽，我們把</p>
+<div class="formula">α = <var>n</var> / <var>m</var></div>
+<p>叫做<strong>負載因子（load factor）</strong>，它就是「平均每個槽有幾個鍵」。如果雜湊函數把每個鍵獨立、均勻地送到每一個槽（這個理想化的假設叫做<strong>簡單均勻雜湊（simple uniform hashing）</strong>），那麼每條串列的期望長度剛好是 α。於是：</p>
+<ul>
+  <li><strong>找不到</strong>的搜尋，要把那個槽的串列整條看完，平均比較 α 個鍵，加上算雜湊值的時間，是 Θ(1 + α)。</li>
+  <li><strong>找得到</strong>的搜尋，平均只要看到串列的一半左右就停了，大約比較 1 + α/2 個鍵，同樣是 Θ(1 + α)。</li>
+</ul>
+<p>只要讓 <var>m</var> 跟著 <var>n</var> 一起長，讓 α 一直維持在一個常數以下，例如不超過 1，那麼搜尋、插入、刪除平均都是 O(1)。這是雜湊表最核心的一句話。</p>
+<p>順帶一提，新的鍵要接在串列的哪一端？如果像集合一樣不允許重複，插入前本來就要把串列走一遍確認，走到尾端時順手接上去，不會多花時間。如果允許重複，或是呼叫的人保證這個鍵一定是新的，就可以直接插在串列的最前面，連走都不用走，插入一定是 O(1)。刪除也有類似的取捨：如果槽裡放的是雙向鏈結串列，而且手上已經拿著要刪的節點，就像上一章那樣改兩個指標，O(1) 就能拿掉，不必先搜尋。</p>
+
+<h2 id="s5">為什麼要隨機</h2>
+<p>上面的分析有一個漏洞：它假設鍵是「均勻」分散的。可是只要雜湊函數是固定的，就一定存在一批會全部撞在一起的鍵。用除法雜湊、<var>m</var> = 701 的話，<var>k</var>、<var>k</var> + 701、<var>k</var> + 1402、……全部都在同一個槽。平常的資料也許碰不到，但如果有人故意挑這樣的鍵來攻擊你的伺服器，每一次查詢都會變成 O(<var>n</var>)，伺服器就被拖垮了。這種攻擊真實發生過，叫做雜湊洪水（hash flooding）。</p>
+<p>解法是：不要讓對方知道你用的是哪一個雜湊函數。程式每次啟動時，從一大群設計好的雜湊函數裡<strong>隨機挑一個</strong>。只要這一群函數滿足「任意兩個不同的鍵，被隨機挑到的函數送進同一個槽的機率不超過 1/<var>m</var>」，這一群就叫做<strong>全域雜湊（universal hashing）</strong>函數族。對方再怎麼挑鍵，都猜不到哪些鍵會撞在一起，所以<strong>不論輸入是什麼</strong>，每條串列的期望長度都不超過 1 + α。這和<a href="../../basics/probabilistic-analysis/">隨機演算法</a>的精神一樣：把「資料剛好很差」的風險，換成「我們運氣很差」的機率，而後者是可以被證明很小的。</p>
+<p>為什麼是 1 + α？固定一個要搜尋的鍵 <var>k</var>，看表裡其他的每一個鍵 <var>l</var>。<var>l</var> 和 <var>k</var> 在同一個槽的機率不超過 1/<var>m</var>，所以「和 <var>k</var> 擠在同一個槽的其他鍵」的期望個數，就是把這些機率加起來：最多 <var>n</var> 個鍵、每個最多 1/<var>m</var>，總和不超過 <var>n</var>/<var>m</var> = α。這裡用到的是期望值的線性性質：不管這些碰撞彼此有沒有關聯，期望值都可以一個一個加起來。如果 <var>k</var> 本身也在表裡，那條串列再多算它自己一個，就是 1 + α。注意這個機率是來自「我們隨機挑了哪一個函數」，而不是來自「資料剛好很平均」，所以它對每一組輸入都成立。</p>
+<p>一個經典的全域雜湊函數族是這樣的：挑一個比所有鍵都大的質數 <var>p</var>，隨機選整數 1 ≤ <var>a</var> &lt; <var>p</var> 和 0 ≤ <var>b</var> &lt; <var>p</var>，令 <var>h</var>(<var>k</var>) = ((<var>a</var><var>k</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var>。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">universal_hash.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> random
+
+P = <span class="tok-n">2_147_483_647</span>          <span class="tok-c"># 質數 2^31 − 1，要比所有的鍵都大</span>
+
+<span class="tok-k">def</span> <span class="tok-f">make_universal_hash</span>(m):
+    a = random.randint(<span class="tok-n">1</span>, P - <span class="tok-n">1</span>)
+    b = random.randint(<span class="tok-n">0</span>, P - <span class="tok-n">1</span>)
+    <span class="tok-k">def</span> <span class="tok-f">h</span>(k):
+        <span class="tok-k">return</span> ((a * k + b) % P) % m
+    <span class="tok-k">return</span> h
+
+h = make_universal_hash(<span class="tok-n">10</span>)
+<span class="tok-b">print</span>([h(k) <span class="tok-k">for</span> k <span class="tok-k">in</span> (<span class="tok-n">10</span>, <span class="tok-n">20</span>, <span class="tok-n">30</span>, <span class="tok-n">40</span>, <span class="tok-n">50</span>)])   <span class="tok-c"># 每次執行都不一樣，而且不會全擠在一起</span></code></pre></figure>
+<p>Python 自己也這麼做：字串的雜湊值在每次啟動直譯器時，都會加上一個隨機的種子，所以同一個字串在兩次執行裡的 <code>hash()</code> 通常不一樣，攻擊者也就無從預先準備會碰撞的字串。</p>
+
+<h2 id="s6">開放定址法</h2>
+<p>另一種處理碰撞的方法，是不用串列，所有的鍵都直接放在表裡。槽被占走了，就照著一個固定的順序去試下一格，直到找到空位為止。這叫做<strong>開放定址法（open addressing）</strong>，那個「試的順序」叫做<strong>探查序列（probe sequence）</strong>，每試一格叫做一次<strong>探查（probe）</strong>。</p>
+<p>探查序列由鍵決定，第 <var>i</var> 次探查（<var>i</var> 從 0 開始）的位置寫成 <var>h</var>(<var>k</var>, <var>i</var>)。兩種常見的設計：</p>
+<ul>
+  <li><strong>線性探查（linear probing）</strong>：<var>h</var>(<var>k</var>, <var>i</var>) = (<var>k</var> mod <var>m</var> + <var>i</var>) mod <var>m</var>。從原本的槽開始，一格一格往後找，到底了就繞回開頭。</li>
+  <li><strong>雙重雜湊（double hashing）</strong>：<var>h</var>(<var>k</var>, <var>i</var>) = (<var>k</var> mod <var>m</var> + <var>i</var> × <var>s</var>(<var>k</var>)) mod <var>m</var>，其中跳的步伐 <var>s</var>(<var>k</var>) = 1 + (<var>k</var> mod (<var>m</var> − 1)) 由第二個雜湊函數決定。不同的鍵，就算起點一樣，步伐通常也不一樣。</li>
+</ul>
+<p>寫成 Python 就是筆記本裡的 <code>_probe</code>：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">probe.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">_probe</span>(self, key, i):
+    m = <span class="tok-b">len</span>(self.slots)
+    step = <span class="tok-n">1</span> <span class="tok-k">if</span> self.strategy == <span class="tok-s">&quot;linear&quot;</span> <span class="tok-k">else</span> <span class="tok-n">1</span> + key % (m - <span class="tok-n">1</span>)
+    <span class="tok-k">return</span> (key % m + i * step) % m</code></pre></figure>
+<p>雙重雜湊的步伐要和 <var>m</var> 互質，探查序列才會走遍每一格。<var>m</var> 是質數時，1 到 <var>m</var> − 1 的步伐都和它互質，所以下面的圖解用 <var>m</var> = 11。</p>
+<p>刪除是開放定址法最需要小心的地方。搜尋的規則是「沿著探查序列走，遇到空格就停下來，宣布找不到」，因為如果鍵在表裡，當初插入時一定會停在這個空格或更早的位置。可是如果刪除時把某一格清成空的，那些當初「繞過」這一格才放到後面的鍵，搜尋就會在這個新的空格前停下來，誤以為它們不在表裡。所以刪除時要放一塊<strong>墓碑（tombstone）</strong>：搜尋遇到墓碑要繼續往下找，插入遇到墓碑則可以直接把它當成空位使用。</p>
+
+<figure class="viz" data-viz="ch11-open-addressing">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="開放定址的雜湊集合的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">_find</span>(self, key):</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):</li><li>        j = self._probe(key, i)          <span class="tok-c"># 第 i 次探查的位置</span></li><li>        <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span>:        <span class="tok-c"># 空格：一定不在表裡</span></li><li>            <span class="tok-k">return</span> -<span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> self.slots[j] == key:         <span class="tok-c"># 墓碑不等於任何鍵</span></li><li>            <span class="tok-k">return</span> j</li><li>    <span class="tok-k">return</span> -<span class="tok-n">1</span></li><li><span class="tok-k">def</span> <span class="tok-f">add</span>(self, key):</li><li>    <span class="tok-k">if</span> self._find(key) &gt;= <span class="tok-n">0</span>:            <span class="tok-c"># 已經在表裡</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):</li><li>        j = self._probe(key, i)</li><li>        <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> self.slots[j] <span class="tok-k">is</span> DELETED:</li><li>            self.slots[j] = key</li><li>            <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>    <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;表已經滿了&quot;</span>)</li><li><span class="tok-k">def</span> <span class="tok-f">remove</span>(self, key):</li><li>    j = self._find(key)</li><li>    <span class="tok-k">if</span> j &gt;= <span class="tok-n">0</span>:</li><li>        self.slots[j] = DELETED          <span class="tok-c"># 放墓碑</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>按下「示範：製造群聚」，用線性探查放進幾個起點相近的鍵，你會看到被占用的格子連成長長的一段。新的鍵只要落在這一段的任何一格，就得一路走到尾端才放得進去，放進去之後，這一段又變得更長。這種越滾越大的現象叫做<strong>群聚（clustering）</strong>，是線性探查最大的弱點。切換成雙重雜湊再做一次，同樣的鍵因為步伐不同，會跳著散開。</p>
+<p>即使如此，線性探查在實務上仍然很受歡迎，因為它總是去看「隔壁那一格」，而隔壁那一格多半已經在 CPU 的快取裡了。在負載因子不高的時候，這個速度上的好處常常比群聚的壞處更重要。</p>
+<aside class="callout warn"><p class="callout-title">小心：墓碑會累積</p>
+<p>墓碑雖然解決了刪除的問題，但它們會一直佔著位置，讓搜尋越走越遠。如果一張表經歷了大量的插入和刪除，即使真正的鍵不多，搜尋也可能變慢。常見的做法是，當墓碑多到某個程度時，把所有還活著的鍵重新放進一張乾淨的新表。</p>
+</aside>
+
+<h2 id="s7">負載因子決定速度</h2>
+<p>不管用哪一種方法，雜湊表的速度幾乎完全取決於負載因子 α。對開放定址法來說，α = <var>n</var>/<var>m</var> 一定小於 1，因為每個鍵都要佔一格。在理想化的假設下，找不到的搜尋平均要探查大約 1/(1 − α) 格。這個式子很好理解：每次探查，遇到空格的機率大約是 1 − α，就像擲一枚「出現空格」機率是 1 − α 的硬幣，平均要擲 1/(1 − α) 次才會出現一次。</p>
+<p>下面的實驗在一張 4001 格的表裡，把 α 從 0.1 一路調到 0.95，每一種方法都實際做幾千次搜尋，把平均探查次數和理論值放在一起比較。</p>
+
+<figure class="viz" data-viz="ch11-load-factor">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，看看負載因子越來越高時，三種方法各要看幾格。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>把幾個代表性的數字整理成表格（鏈結法算的是要比較的鍵數，開放定址法算的是探查的格數）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>負載因子 α</th><th>鏈結法：找不到</th><th>雙重雜湊：找不到 ≈ 1/(1 − α)</th><th>線性探查：找不到 ≈ ½(1 + 1/(1 − α)²)</th></tr></thead>
+  <tbody>
+    <tr><td>0.5</td><td>0.5</td><td>2</td><td>2.5</td></tr>
+    <tr><td>0.75</td><td>0.75</td><td>4</td><td>8.5</td></tr>
+    <tr><td>0.9</td><td>0.9</td><td>10</td><td>50.5</td></tr>
+  </tbody>
+</table></div>
+<p>從表裡可以讀出三件事。第一，鏈結法的成本跟著 α 溫和地成長，α 超過 1 也還能用。第二，開放定址法在 α 接近 1 時會爆炸：從 0.5 到 0.9，雙重雜湊的成本變成 5 倍，線性探查更是變成 20 倍。第三，找得到的搜尋比找不到的便宜很多，例如線性探查在 α = 0.9 時，找得到的搜尋平均只要大約 5.5 格，因為它在走到空格之前就停下來了。</p>
+
+<h2 id="s8">表滿了就加倍</h2>
+<p>既然 α 這麼重要，實際的雜湊表都會盯著它：一旦 α 超過某個門檻，就開一張大約兩倍大的新表，把所有的鍵重新算一次雜湊值、放進新表。這叫做<strong>重新雜湊（rehashing）</strong>。重新雜湊一次要花 O(<var>n</var>)，看起來很貴，但因為每次都把表加倍，下一次重新雜湊之前，又可以便宜地插入大約 <var>n</var> 個鍵。把那一次的大成本平均分攤到這些插入上，每次插入還是 O(1)，這種「平均分攤」的分析方法叫做<a href="../../techniques/amortized-analysis/">攤銷分析</a>。</p>
+<p>用具體的數字算一次。假設表從 8 格開始，每當鍵數超過槽數就加倍。放進第 9 個鍵時，要把 8 個鍵搬到 16 格的新表；放進第 17 個鍵時搬 16 個；第 33 個時搬 32 個……。如果總共放了 <var>n</var> 個鍵，搬家的總次數是 8 + 16 + 32 + ⋯，最後一項不超過 <var>n</var>，整串加起來不到 2<var>n</var>。平均下來，每放一個鍵只多搬了不到 2 次，仍然是常數。</p>
+<p>Python 的 <code>dict</code> 和 <code>set</code> 就是雜湊表。CPython 用的是開放定址法，探查序列會把雜湊值的高位元也一點一點攪進來，避免線性探查的群聚；表大約滿到三分之二就會擴大；刪除時一樣是放墓碑。這也解釋了一個常見的錯誤訊息：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">hashable.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python">d = {}
+d[(<span class="tok-n">1</span>, <span class="tok-n">2</span>)] = <span class="tok-s">&quot;tuple 可以當鍵&quot;</span>
+<span class="tok-k">try</span>:
+    d[[<span class="tok-n">1</span>, <span class="tok-n">2</span>]] = <span class="tok-s">&quot;list 不行&quot;</span>
+<span class="tok-k">except</span> <span class="tok-b">TypeError</span> <span class="tok-k">as</span> e:
+    <span class="tok-b">print</span>(e)   <span class="tok-c"># unhashable type: &#x27;list&#x27;</span></code></pre></figure>
+<p>鍵放進雜湊表之後，它的位置是由雜湊值決定的。如果鍵的內容之後還能被修改，雜湊值就會跟著變，表裡的位置卻還是舊的，從此再也找不到它。所以 Python 只讓不會被修改的物件，例如整數、字串和 tuple，當作 <code>dict</code> 的鍵或 <code>set</code> 的元素。</p>
+<p>自己寫的類別如果要當鍵，要同時定義 <code>__eq__</code> 和 <code>__hash__</code>，而且必須遵守一條規則：<strong>相等的兩個物件，雜湊值一定要相同</strong>。反過來不需要成立，雜湊值相同的物件不一定相等，那只是碰撞而已。如果違反這條規則，兩個「相等」的鍵可能被送到不同的槽，<code>dict</code> 就會把它們當成兩個不同的鍵，查詢的結果也會時好時壞。</p>
+<p>雜湊的用途也不只是雜湊表。下載大檔案時附上的校驗碼、版本控制系統用來辨認每一個檔案內容的編號、資料庫把資料分散到好幾台機器上的分片規則，背後都是「把很大的東西壓成一個短短的數字」這個想法。只是用途不同，要求也不同：校驗碼和密碼學用的雜湊，要讓人<strong>幾乎不可能</strong>故意造出碰撞，算起來就比較慢；雜湊表用的雜湊只要分散得夠平均、算得夠快就好。</p>
+
+<h2 id="s9">複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>做法</th><th>搜尋</th><th>插入</th><th>刪除</th><th>最壞情況</th><th>空間</th></tr></thead>
+  <tbody>
+    <tr><td>直接定址表</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(<var>u</var>)，<var>u</var> 是所有可能的鍵數</td></tr>
+    <tr><td>鏈結法</td><td>平均 O(1 + α)</td><td>平均 O(1 + α)</td><td>平均 O(1 + α)</td><td>O(<var>n</var>)，全部擠在一個槽</td><td>O(<var>m</var> + <var>n</var>)</td></tr>
+    <tr><td>開放定址法</td><td>平均 O(1/(1 − α))</td><td>平均 O(1/(1 − α))</td><td>平均 O(1/(1 − α))，放墓碑</td><td>O(<var>m</var>)</td><td>O(<var>m</var>)，α 必須小於 1</td></tr>
+    <tr><td>會加倍的雜湊表</td><td>平均 O(1)</td><td>攤銷平均 O(1)</td><td>平均 O(1)</td><td>O(<var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>雜湊表有一個天生的限制：它把鍵打散了，所以完全不記得順序。「找最小的鍵」、「找比 50 大的下一個鍵」、「由小到大列出所有的鍵」，雜湊表都只能把整張表翻一遍。需要這些操作時，就該換成下一章的搜尋樹。</p>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch11-hash-tables.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">ChainedHashSet</span>:
+    <span class="tok-s">&quot;&quot;&quot;用鏈結法處理碰撞的雜湊集合；α 超過 1 時槽的數量加倍。&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, m=<span class="tok-n">8</span>):
+        self.buckets = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(m)]
+        self.n = <span class="tok-n">0</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">_bucket</span>(self, key):
+        <span class="tok-k">return</span> self.buckets[<span class="tok-b">hash</span>(key) % <span class="tok-b">len</span>(self.buckets)]
+
+    <span class="tok-k">def</span> <span class="tok-f">contains</span>(self, key):
+        <span class="tok-k">return</span> key <span class="tok-k">in</span> self._bucket(key)      <span class="tok-c"># 只看這一個槽的串列</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">add</span>(self, key):
+        bucket = self._bucket(key)
+        <span class="tok-k">if</span> key <span class="tok-k">in</span> bucket:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        bucket.append(key)
+        self.n += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> self.n &gt; <span class="tok-b">len</span>(self.buckets):       <span class="tok-c"># α &gt; 1：槽的數量加倍，重新分配</span>
+            old = self.buckets
+            self.buckets = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">2</span> * <span class="tok-b">len</span>(old))]
+            <span class="tok-k">for</span> b <span class="tok-k">in</span> old:
+                <span class="tok-k">for</span> k <span class="tok-k">in</span> b:
+                    self._bucket(k).append(k)
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">remove</span>(self, key):
+        bucket = self._bucket(key)
+        <span class="tok-k">if</span> key <span class="tok-k">not</span> <span class="tok-k">in</span> bucket:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        bucket.remove(key)
+        self.n -= <span class="tok-n">1</span>
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__len__</span>(self):
+        <span class="tok-k">return</span> self.n
+
+
+DELETED = <span class="tok-b">object</span>()                           <span class="tok-c"># 墓碑：一個獨一無二的記號</span>
+
+
+<span class="tok-k">class</span> <span class="tok-f">OpenAddressSet</span>:
+    <span class="tok-s">&quot;&quot;&quot;開放定址的雜湊集合（只放整數），可以選線性探查或雙重雜湊。&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, m=<span class="tok-n">11</span>, strategy=<span class="tok-s">&quot;linear&quot;</span>):
+        self.slots = [<span class="tok-k">None</span>] * m
+        self.strategy = strategy
+        self.n = <span class="tok-n">0</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">_probe</span>(self, key, i):
+        m = <span class="tok-b">len</span>(self.slots)
+        step = <span class="tok-n">1</span> <span class="tok-k">if</span> self.strategy == <span class="tok-s">&quot;linear&quot;</span> <span class="tok-k">else</span> <span class="tok-n">1</span> + key % (m - <span class="tok-n">1</span>)
+        <span class="tok-k">return</span> (key % m + i * step) % m
+
+    <span class="tok-k">def</span> <span class="tok-f">contains</span>(self, key):
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):
+            j = self._probe(key, i)
+            <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span>:        <span class="tok-c"># 遇到空格：一定不在表裡</span>
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+            <span class="tok-k">if</span> self.slots[j] == key:         <span class="tok-c"># 墓碑和其他鍵都不相等，會繼續往下找</span>
+                <span class="tok-k">return</span> <span class="tok-k">True</span>
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">add</span>(self, key):
+        <span class="tok-k">if</span> self.contains(key):
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):
+            j = self._probe(key, i)
+            <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> self.slots[j] <span class="tok-k">is</span> DELETED:
+                self.slots[j] = key
+                self.n += <span class="tok-n">1</span>
+                <span class="tok-k">return</span> <span class="tok-k">True</span>
+        <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;表已經滿了&quot;</span>)
+
+    <span class="tok-k">def</span> <span class="tok-f">remove</span>(self, key):
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):
+            j = self._probe(key, i)
+            <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span>:
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+            <span class="tok-k">if</span> self.slots[j] == key:
+                self.slots[j] = DELETED      <span class="tok-c"># 放墓碑，不要清成 None</span>
+                self.n -= <span class="tok-n">1</span>
+                <span class="tok-k">return</span> <span class="tok-k">True</span>
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__len__</span>(self):
+        <span class="tok-k">return</span> self.n</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>雜湊表（Hash Tables）</strong><span>ch11-hash-tables.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch11-hash-tables.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch11-hash-tables.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch11-hash-tables.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch11-hash-tables.ipynb" download="ch11-hash-tables.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s10">小練習</h2>
+<details class="exercise">
+  <summary>用 <var>m</var> = 7、<var>h</var>(<var>k</var>) = <var>k</var> mod 7 的鏈結法（新的鍵接在串列尾端），依序放進 10、22、31、4、15、28、17、88、59。畫出每個槽的串列，算出負載因子，並說明搜尋 45 要比較幾次。</summary>
+  <p>雜湊值依序是 3、1、3、4、1、0、3、4、3。所以槽 0：28；槽 1：22 → 15；槽 3：10 → 31 → 17 → 59；槽 4：4 → 88；槽 2、5、6 是空的。</p>
+  <p>負載因子 α = 9/7 ≈ 1.29。45 mod 7 = 3，要把槽 3 的四個鍵全部比較完才能確定它不在表裡，一共 4 次。九個鍵裡有四個擠在槽 3，比平均的 1.29 多了不少，這是小表常見的運氣不好，表越大，各槽的長度越接近平均。</p>
+</details>
+<details class="exercise">
+  <summary>在 <var>m</var> = 11 的開放定址表裡依序放進 22、1、13、11、24、33、18。分別用線性探查和雙重雜湊（步伐 1 + <var>k</var> mod 10）做一次，畫出最後的表，並算出兩種方法總共探查了幾次。</summary>
+  <p>線性探查：22、1、13 各自直接放進第 0、1、2 格。11 的起點是 0，第 0、1、2 格都滿了，探查 4 次放進第 3 格；24 的起點是 2，探查 3 次放進第 4 格；33 的起點是 0，一路走過第 0～4 格，探查 6 次放進第 5 格；18 直接放進第 7 格。表是 [22, 1, 13, 11, 24, 33, _, 18, _, _, _]，總共 1 + 1 + 1 + 4 + 3 + 6 + 1 = 17 次。</p>
+  <p>雙重雜湊：前三個一樣。11 的起點 0 被占，步伐 1 + 1 = 2，接著看第 2 格（被占）、第 4 格，探查 3 次；24 的起點 2 被占，步伐 5，第 7 格是空的，探查 2 次；33 的起點 0 被占，步伐 4，看第 4 格（被占）、第 8 格，探查 3 次；18 的起點 7 被占，步伐 9，(7 + 9) mod 11 = 5，探查 2 次。表是 [22, 1, 13, _, 11, 18, _, 24, 33, _, _]，總共 13 次。線性探查在第 0～5 格形成了一整段群聚，後來的鍵越放越辛苦；雙重雜湊則把它們打散了。</p>
+</details>
+<details class="exercise">
+  <summary>接續上一題線性探查的表。如果刪除 13 時，直接把第 2 格清成空的，再搜尋 24、11、33，會發生什麼事？放墓碑的話呢？</summary>
+  <p>24 的起點是第 2 格，一看是空的，搜尋就停下來回報「找不到」，可是 24 明明在第 4 格。11 的探查序列是第 0、1、2 格，走到第 2 格也停了；33 也一樣。三個都會被誤判成不在表裡，因為它們當初都是「繞過」第 2 格才放到後面的。</p>
+  <p>放墓碑的話，搜尋走到第 2 格時看到的是墓碑，它不等於任何鍵，也不是空格，所以會繼續往下走，順利在第 4、3、5 格找到 24、11、33。之後如果插入一個起點是 2 的新鍵，例如 35，就可以直接重新使用這塊墓碑。</p>
+</details>
+<details class="exercise">
+  <summary>如果用除法雜湊，而且 <var>m</var> = 2<sup><var>p</var></sup>，會有什麼問題？舉一組會全部撞在一起的鍵。乘法雜湊為什麼不怕 <var>m</var> 是 2 的次方？</summary>
+  <p><var>k</var> mod 2<sup><var>p</var></sup> 就是 <var>k</var> 的二進位最低 <var>p</var> 個位元，其他位元完全不影響結果。例如 <var>m</var> = 16 時，16、32、48、64、……的最低 4 個位元都是 0000，全部擠進第 0 個槽。資料如果是記憶體位址、或是某個單位的倍數，最低的幾個位元常常都一樣，這種表就會非常不平均。</p>
+  <p>乘法雜湊先算 <var>k</var><var>A</var> 的小數部分，這個乘法會讓 <var>k</var> 的每一個位元都影響到結果的高位，再乘上 <var>m</var> 取整數部分，取的正是這些被攪和過的高位。所以就算鍵的低位元全都一樣，只要高位元不同，雜湊值通常就不同。</p>
+</details>
+<details class="exercise">
+  <summary>你想讓線性探查「找不到的搜尋」平均不超過 3 次探查。用 ½(1 + 1/(1 − α)²) 這個估計，負載因子最多可以到多少？如果改用雙重雜湊，用 1/(1 − α) 估計呢？</summary>
+  <p>線性探查：½(1 + 1/(1 − α)²) ≤ 3，整理得 1/(1 − α)² ≤ 5，也就是 1 − α ≥ 1/√5 ≈ 0.447，所以 α 最多大約 0.55。換句話說，表裡最好留四成五以上的空位。</p>
+  <p>雙重雜湊：1/(1 − α) ≤ 3，得到 1 − α ≥ 1/3，α 最多大約 0.67。同樣的速度要求，雙重雜湊可以把表裝得更滿。這也是許多實作把擴表的門檻設在 0.5 到 0.75 之間的原因。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/two-sum/">1. Two Sum</a><span class="p-algo">雜湊表（Python 的 dict）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0001_two_sum.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/lru-cache/">146. LRU Cache</a><span class="p-algo">雜湊表 + 有哨兵的雙向鏈結串列</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0146_lru_cache.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/design-hashset/">705. Design HashSet</a><span class="p-algo">雜湊表（鏈結法），負載因子太高時把表加倍</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0705_design_hashset.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s11">接下來</h2>
+<p>雜湊表用「算位置」取代了「找位置」，把搜尋、插入、刪除平均都變成 O(1)，代價是失去了順序。下一章的<a href="../../data-structures/binary-search-trees/">二元搜尋樹</a>走另一條路：它讓鍵保持排好的順序，搜尋需要的時間和樹的高度有關，但能回答「最小的是誰」、「下一個比較大的是誰」這類雜湊表答不出來的問題。如果你想看看「表滿了就加倍」為什麼平均下來只要 O(1)，可以跳到<a href="../../techniques/amortized-analysis/">攤銷分析</a>；想知道雜湊怎麼幫助在一大段文字裡找字串，可以看看<a href="../../topics/string-matching/">字串比對</a>。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch11"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../data-structures/elementary/"><small>上一頁 · 第 10 章</small><span>基本資料結構</span></a><a class="next" href="../../data-structures/binary-search-trees/"><small>下一頁 · 第 12 章</small><span>二元搜尋樹</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">直接定址表</a></li><li><a href="#s3">雜湊函數</a></li><li><a href="#s4">鏈結法</a></li><li><a href="#s5">為什麼要隨機</a></li><li><a href="#s6">開放定址法</a></li><li><a href="#s7">負載因子決定速度</a></li><li><a href="#s8">表滿了就加倍</a></li><li><a href="#s9">複雜度整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s10">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s11">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

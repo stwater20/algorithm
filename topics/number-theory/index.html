@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>數論演算法視覺化教學：輾轉相除法、模反元素、中國剩餘定理、快速冪、RSA 與 Miller–Rabin｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解看懂輾轉相除法為什麼這麼快、擴充歐幾里得演算法如何求模反元素、中國剩餘定理、反覆平方求冪，以及 RSA 加密與 Miller–Rabin 質數測試的原理，附 CPE 與 LeetCode 數論題解。">
+<link rel="canonical" href="https://algorithm.sectools.tw/topics/number-theory/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="數論演算法（Number-Theoretic Algorithms）">
+<meta property="og:description" content="用互動圖解看懂輾轉相除法為什麼這麼快、擴充歐幾里得演算法如何求模反元素、中國剩餘定理、反覆平方求冪，以及 RSA 加密與 Miller–Rabin 質數測試的原理，附 CPE 與 LeetCode 數論題解。">
+<meta property="og:url" content="https://algorithm.sectools.tw/topics/number-theory/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/number-theory.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "數論演算法（Number-Theoretic Algorithms）",
+   "description": "用互動圖解看懂輾轉相除法為什麼這麼快、擴充歐幾里得演算法如何求模反元素、中國剩餘定理、反覆平方求冪，以及 RSA 加密與 Miller–Rabin 質數測試的原理，附 CPE 與 LeetCode 數論題解。",
+   "url": "https://algorithm.sectools.tw/topics/number-theory/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "數論演算法",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT22M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "數論演算法",
+     "item": "https://algorithm.sectools.tw/topics/number-theory/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch31" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31" aria-current="page"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VII">第七部　精選主題</a></li><li aria-current="page">數論演算法</li></ol></nav>
+<p class="eyebrow">第 31 章 · 第七部 精選主題</p>
+<h1>數論演算法（Number-Theoretic Algorithms）</h1>
+<p class="en">Number-Theoretic Algorithms</p>
+<ul class="chips"><li>約 22 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">每次你在瀏覽器的網址列看到那個小小的鎖頭，背後就有一場數論的演出：兩台從沒見過面的電腦，靠著「大數字很難分解」這件事，安全地交換祕密。這一章我們從最古老的演算法之一「輾轉相除法」出發，一路走到模運算、中國剩餘定理、快速冪、RSA 加密與質數測試。數字可能很大，但每一步的想法都很樸素，我們慢慢來。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像牆上掛著一個時鐘。現在是 9 點，再過 5 個小時是幾點？你不會回答「14 點」，而是很自然地說「2 點」。時鐘上的數字走到 12 就會繞回來，所以你其實是在做「除以 12 取餘數」的運算。這種「繞一圈回來」的算術，叫做<strong>模運算（modular arithmetic）</strong>，它是這一章的主角。</p>
+<p>模運算最迷人的地方是：數字永遠不會變得太大。不管你把時針往前撥一百萬個小時，它還是停在 1 到 12 之間。電腦很喜歡這種性質，因為記憶體有限，而模運算讓我們可以在「有限的世界」裡，安心地做加法、減法、乘法，甚至是次方。</p>
+<p>另一個畫面是鋪地磚。假設你有一塊 240 公分 × 52 公分的長方形地板，想用「一模一樣大小的正方形磁磚」把它剛好鋪滿，不能切磚，也不能有空隙，磁磚最大可以多大？答案是兩個邊長的<strong>最大公因數</strong>。等一下的第一個互動圖解，就會用切正方形的方式，帶你看出這個答案是怎麼「切」出來的。</p>
+
+<h2 id="s2">整除、質數與最大公因數</h2>
+<p>先把幾個會一直用到的詞說清楚。如果整數 <var>a</var> 可以寫成 <var>d</var> 乘上某個整數，我們就說 <var>d</var> <strong>整除</strong> <var>a</var>，寫成 <var>d</var> | <var>a</var>，也說 <var>d</var> 是 <var>a</var> 的<strong>因數（divisor）</strong>。例如 4 | 52，因為 52 = 4 × 13。</p>
+<p>一個大於 1 的整數，如果除了 1 和自己之外沒有別的正因數，它就是<strong>質數（prime）</strong>，例如 2、3、5、7、11、13；否則就是<strong>合數（composite）</strong>，例如 12 = 2 × 2 × 3。有一個非常重要的事實：每個大於 1 的整數，都可以寫成質數的乘積，而且除了排列的順序之外，寫法只有一種。這叫做<strong>算術基本定理</strong>。你可以把質數想成整數世界的「原子」，每個數字都是由這些原子組成的。</p>
+<p>兩個整數 <var>a</var>、<var>b</var> 的<strong>最大公因數（greatest common divisor）</strong>，寫成 gcd(<var>a</var>, <var>b</var>)，是同時整除兩者的最大正整數。例如 gcd(240, 52) = 4。如果 gcd(<var>a</var>, <var>b</var>) = 1，我們說 <var>a</var> 和 <var>b</var> <strong>互質（relatively prime）</strong>，例如 8 和 15 互質，雖然它們本身都不是質數。</p>
+<p>小學的時候，我們通常先把兩個數做質因數分解，再挑出共同的部分。這個方法對小數字很好用，但在電腦上有一個大問題：<strong>質因數分解非常困難</strong>。一個幾百位數的整數，目前已知最好的方法也要花上天文數字般的時間才能分解。所以我們需要一個完全不用分解、又非常快的方法，這就是下一節的輾轉相除法。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p><var>a</var> mod <var>n</var> 表示 <var>a</var> 除以 <var>n</var> 的餘數，範圍是 0 到 <var>n</var> − 1。例如 52 mod 12 = 4，−3 mod 12 = 9（往回撥 3 小時，從 12 點變成 9 點）。很多程式語言的 <code>%</code> 遇到負數會給出負的結果，Python 則和這裡的定義一致，會給出 0 到 <var>n</var> − 1 之間的數。</p></aside>
+
+<h2 id="s3">輾轉相除法</h2>
+<p>輾轉相除法也叫做<strong>歐幾里得演算法（Euclid's algorithm）</strong>，已經有兩千多年的歷史了。它的核心只有一句話：</p>
+<div class="formula">gcd(<var>a</var>, <var>b</var>) = gcd(<var>b</var>, <var>a</var> mod <var>b</var>)，而 gcd(<var>a</var>, 0) = <var>a</var></div>
+<p>也就是說，想求兩個數的最大公因數，可以把「大的那個」換成「大的除以小的的餘數」，問題的答案不會變，數字卻變小了。一直換下去，直到其中一個變成 0，另一個就是答案。</p>
+<h3>為什麼答案不會變？</h3>
+<p>先講直覺。假設 <var>a</var> = <var>q</var> · <var>b</var> + <var>r</var>，其中 <var>r</var> = <var>a</var> mod <var>b</var>。如果某個數 <var>d</var> 同時整除 <var>a</var> 和 <var>b</var>，那它也整除 <var>q</var> · <var>b</var>，於是也整除兩者的差 <var>r</var> = <var>a</var> − <var>q</var> · <var>b</var>。反過來，如果 <var>d</var> 同時整除 <var>b</var> 和 <var>r</var>，它也整除 <var>q</var> · <var>b</var> + <var>r</var> = <var>a</var>。所以「<var>a</var> 和 <var>b</var> 的公因數」與「<var>b</var> 和 <var>r</var> 的公因數」是<strong>同一群數字</strong>，裡面最大的那個當然也一樣。</p>
+<p>用鋪地磚的畫面來看也很自然：在 240 × 52 的長方形裡，先盡量切下邊長 52 的正方形，可以切 4 塊，剩下 32 × 52 的長條。能把原本的長方形剛好鋪滿的磁磚，一定也能把切下來的 52 × 52 正方形鋪滿，所以也一定能鋪滿剩下的長條；反過來也對。問題就這樣縮小成「鋪滿 52 × 32 的長方形」。</p>
+
+<h3>互動圖解</h3>
+<p>上方的圖會一輪一輪地從長方形裡切下最大的正方形，黃色是這一輪切下的部分；下方的表格同步記下每一次除法。切到沒有剩下任何空隙時，最後那些最小的正方形（青綠色）的邊長，就是最大公因數。</p>
+<p>除法做完之後，圖解還會「倒著走回去」，把表格最右邊的 <var>x</var>、<var>y</var> 兩欄由下往上填好，這是下一節要介紹的擴充版。你可以輸入自己的數字，也可以試試「相鄰的費氏數」，看看什麼情況下輾轉相除法最辛苦。</p>
+
+<figure class="viz" data-viz="ch31-euclid">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="擴充歐幾里得演算法的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">extended_gcd</span>(a, b):</li><li>    <span class="tok-k">if</span> b == <span class="tok-n">0</span>:</li><li>        <span class="tok-k">return</span> a, <span class="tok-n">1</span>, <span class="tok-n">0</span>              <span class="tok-c"># a·1 + 0·0 = a</span></li><li>    q, r = a // b, a % b            <span class="tok-c"># a = q·b + r</span></li><li>    d, x1, y1 = extended_gcd(b, r)  <span class="tok-c"># b·x1 + r·y1 = d</span></li><li>    <span class="tok-k">return</span> d, y1, x1 - q * y1       <span class="tok-c"># 把 r = a − q·b 代回去</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>一個小例子</h3>
+<p>我們用 1428 和 390 走一遍：</p>
+<ol>
+  <li>1428 = 3 × 390 + 258，所以 gcd(1428, 390) = gcd(390, 258)。</li>
+  <li>390 = 1 × 258 + 132，所以變成 gcd(258, 132)。</li>
+  <li>258 = 1 × 132 + 126，變成 gcd(132, 126)。</li>
+  <li>132 = 1 × 126 + 6，變成 gcd(126, 6)。</li>
+  <li>126 = 21 × 6 + 0，餘數是 0，答案就是 6。</li>
+</ol>
+<p>只做了 5 次除法。如果改用質因數分解，你得先發現 1428 = 2² × 3 × 7 × 17、390 = 2 × 3 × 5 × 13，對電腦來說，這反而是更難的事。</p>
+
+<h3>它為什麼這麼快？</h3>
+<p>每一次除法之後，數字到底縮小了多少？這裡有一個很漂亮的觀察：<strong>每做兩次除法，比較大的那個數至少會變成原來的一半以下。</strong></p>
+<p>理由是這樣的：看 <var>a</var> mod <var>b</var>（假設 <var>a</var> ≥ <var>b</var>）。如果 <var>b</var> ≤ <var>a</var> / 2，餘數一定比 <var>b</var> 小，所以也小於 <var>a</var> / 2；如果 <var>b</var> &gt; <var>a</var> / 2，那 <var>a</var> 裡面只裝得下一個 <var>b</var>，餘數是 <var>a</var> − <var>b</var>，也小於 <var>a</var> / 2。不管哪一種，餘數都不到 <var>a</var> 的一半。而兩步之後，原本 <var>a</var> 的位置剛好會被這個餘數取代。</p>
+<p>每兩步砍一半，所以除法的次數最多大約是 2 log<sub>2</sub> <var>b</var> 次，也就是 O(log <var>b</var>)。換句話說，步數只和數字的「位數」成正比：一百位數的兩個數字，也只需要幾百次除法。</p>
+<p>那最壞的情況長什麼樣子呢？答案是<strong>相鄰的兩個費氏數</strong>，例如 89 和 55。費氏數列是 1、1、2、3、5、8、13、21、34、55、89……，每一項是前兩項的和，所以 89 ÷ 55 的商是 1、餘數是 34，接著 55 ÷ 34 的商又是 1、餘數是 21……每一步的商都是 1，數字縮小得最慢，像是沿著費氏數列一格一格往下爬。數學上可以證明：如果輾轉相除法做了 <var>k</var> 次除法，那較小的那個數至少是第 <var>k</var> + 1 個費氏數。費氏數大約以 1.618 倍的速度成長，所以 <var>k</var> 最多是 O(log <var>b</var>)，和上面的結論一致。</p>
+<div class="note">在圖解裡按「最壞情況：相鄰的費氏數」，你會看到每一輪都只切下一個正方形，切出來的圖案像一個漂亮的螺旋。</div>
+
+<h2 id="s4">擴充歐幾里得演算法</h2>
+<p>輾轉相除法不只能告訴我們最大公因數是多少，稍微多記一點東西，它還能告訴我們：<strong>最大公因數可以寫成 <var>a</var> 和 <var>b</var> 的「整數組合」</strong>。也就是說，一定存在整數 <var>x</var>、<var>y</var>（可能是負的），讓</p>
+<div class="formula"><var>a</var> · <var>x</var> + <var>b</var> · <var>y</var> = gcd(<var>a</var>, <var>b</var>)</div>
+<p>這個事實叫做<strong>貝祖等式（Bézout's identity）</strong>。這一章後面的模反元素、線性同餘方程、中國剩餘定理、RSA，全部都靠它。</p>
+<h3>倒著走回去</h3>
+<p>怎麼找到 <var>x</var>、<var>y</var> 呢？想法是「把輾轉相除的過程倒著走回去」。輾轉相除法的最後一步是 gcd(<var>d</var>, 0)，這時候等式最簡單：<var>d</var> × 1 + 0 × 0 = <var>d</var>。接著往回推：假設我們已經知道下一層的答案</p>
+<div class="formula"><var>b</var> · <var>x'</var> + <var>r</var> · <var>y'</var> = <var>d</var>，其中 <var>r</var> = <var>a</var> − <var>q</var> · <var>b</var></div>
+<p>把 <var>r</var> 換成 <var>a</var> − <var>q</var> · <var>b</var>，展開再整理，就得到 <var>a</var> · <var>y'</var> + <var>b</var> · (<var>x'</var> − <var>q</var> · <var>y'</var>) = <var>d</var>。所以這一層的答案是 <var>x</var> = <var>y'</var>、<var>y</var> = <var>x'</var> − <var>q</var> · <var>y'</var>。這就是程式碼最後一行在做的事，也是圖解裡表格由下往上填的過程。</p>
+<h3>一個小例子</h3>
+<p>我們用 47 和 30 來試試。先往下做輾轉相除：47 = 1 × 30 + 17、30 = 1 × 17 + 13、17 = 1 × 13 + 4、13 = 3 × 4 + 1、4 = 4 × 1 + 0，所以 gcd = 1。接著倒著走回去，每一步都把「餘數」換成「被除數 − 商 × 除數」：</p>
+<ol>
+  <li>1 = 13 − 3 × 4</li>
+  <li>4 = 17 − 13 代進去：1 = 13 − 3 × (17 − 13) = 4 × 13 − 3 × 17</li>
+  <li>13 = 30 − 17 代進去：1 = 4 × (30 − 17) − 3 × 17 = 4 × 30 − 7 × 17</li>
+  <li>17 = 47 − 30 代進去：1 = 4 × 30 − 7 × (47 − 30) = 11 × 30 − 7 × 47</li>
+</ol>
+<p>驗算：11 × 30 − 7 × 47 = 330 − 329 = 1。所以 <var>x</var> = −7、<var>y</var> = 11。</p>
+<h3>模反元素</h3>
+<p>上面那個式子還有一層意思：11 × 30 = 330 = 7 × 47 + 1，也就是說 30 × 11 除以 47 會餘 1。在「模 47 的世界」裡，11 就像是 30 的倒數，我們把它叫做 30 在模 47 之下的<strong>乘法反元素（modular inverse）</strong>。</p>
+<p>一般來說，<var>a</var> 在模 <var>n</var> 之下有反元素，<strong>若且唯若</strong> gcd(<var>a</var>, <var>n</var>) = 1。理由很直接：如果 gcd 是 1，擴充歐幾里得給我們 <var>a</var> · <var>x</var> + <var>n</var> · <var>y</var> = 1，兩邊同時取 mod <var>n</var>，<var>n</var> · <var>y</var> 那一項消失，剩下 <var>a</var> · <var>x</var> ≡ 1；反過來，如果 gcd 是某個大於 1 的 <var>d</var>，那 <var>a</var> · <var>x</var> 和 <var>n</var> 的倍數都是 <var>d</var> 的倍數，它們的差永遠不可能是 1。例如 4 在模 8 之下就沒有反元素，因為 4 乘上任何整數，除以 8 只會餘 0 或 4。</p>
+
+<h2 id="s5">同餘與模運算</h2>
+<p>如果 <var>a</var> 和 <var>b</var> 除以 <var>n</var> 的餘數相同，我們說它們<strong>模 <var>n</var> 同餘（congruent）</strong>，寫成 <var>a</var> ≡ <var>b</var> (mod <var>n</var>)。例如 14 ≡ 2 (mod 12)，因為下午兩點就是 14 點。同餘最好用的地方是：加法、減法、乘法都可以「先取餘數再算」，結果不會變。</p>
+<div class="formula">(<var>a</var> + <var>b</var>) mod <var>n</var> = ((<var>a</var> mod <var>n</var>) + (<var>b</var> mod <var>n</var>)) mod <var>n</var>，乘法也一樣</div>
+<p>這就是為什麼我們可以安心地算「一個巨大的數除以 <var>n</var> 的餘數」：每一步都先取餘數，數字就永遠不會超過 <var>n</var><sup>2</sup>。不過要小心，<strong>除法不能這樣做</strong>。在模運算裡，「除以 <var>a</var>」要改成「乘上 <var>a</var> 的反元素」，而反元素只在 gcd(<var>a</var>, <var>n</var>) = 1 的時候才存在。</p>
+<h3>一個溫和的「群」</h3>
+<p>這裡比較抽象，我們慢慢來，第一次讀可以只抓住結論。把 1 到 <var>n</var> − 1 之間、和 <var>n</var> 互質的數全部收集起來，例如 <var>n</var> = 10 時是 {1, 3, 7, 9}。這一群數字在「乘法再取 mod <var>n</var>」之下有幾個很整齊的性質：任兩個相乘，結果還在這一群裡（3 × 7 = 21 ≡ 1）；1 乘上誰都不變；每個數都有反元素（3 和 7 互為反元素，9 的反元素是自己）。數學家把這種「運算封閉、有單位元素、每個元素都有反元素、而且滿足結合律」的結構叫做<strong>群（group）</strong>。</p>
+<p>這一群數字有幾個呢？這個數量有個名字，叫做<strong>歐拉函數 φ(<var>n</var>)</strong>。例如 φ(10) = 4。如果 <var>p</var> 是質數，1 到 <var>p</var> − 1 全部都和 <var>p</var> 互質，所以 φ(<var>p</var>) = <var>p</var> − 1；如果 <var>n</var> = <var>p</var> · <var>q</var> 是兩個不同質數的乘積，φ(<var>n</var>) = (<var>p</var> − 1)(<var>q</var> − 1)，RSA 會用到這個式子。</p>
+<p>群有一個很重要的性質：從群裡任何一個數 <var>a</var> 出發，一直乘自己，<var>a</var>、<var>a</var><sup>2</sup>、<var>a</var><sup>3</sup>……一定會在某個時候回到 1，而且「繞一圈的長度」一定整除群的大小 φ(<var>n</var>)。於是得到：</p>
+<div class="formula">歐拉定理：若 gcd(<var>a</var>, <var>n</var>) = 1，則 <var>a</var><sup>φ(<var>n</var>)</sup> ≡ 1 (mod <var>n</var>)<br>費馬小定理：若 <var>p</var> 是質數、<var>p</var> 不整除 <var>a</var>，則 <var>a</var><sup><var>p</var> − 1</sup> ≡ 1 (mod <var>p</var>)</div>
+<p>用 <var>n</var> = 7 實際看看。3 的次方依序是 3、2、6、4、5、1，走了 6 步回到 1，剛好把 1 到 6 全部走過一遍；2 的次方依序是 2、4、1，走 3 步就回到 1，而 3 整除 6。不管從誰出發，第 6 次方一定是 1，這就是費馬小定理。</p>
+
+<h2 id="s6">解線性同餘方程</h2>
+<p>有了反元素，就可以解像 <var>a</var> · <var>x</var> ≡ <var>b</var> (mod <var>n</var>) 這樣的方程。令 <var>d</var> = gcd(<var>a</var>, <var>n</var>)，結論是：</p>
+<ul>
+  <li>如果 <var>d</var> 不整除 <var>b</var>，<strong>沒有解</strong>。因為 <var>a</var> · <var>x</var> 和 <var>n</var> 的倍數都是 <var>d</var> 的倍數，湊不出不是 <var>d</var> 倍數的 <var>b</var>。</li>
+  <li>如果 <var>d</var> 整除 <var>b</var>，在 0 到 <var>n</var> − 1 之間<strong>剛好有 <var>d</var> 個解</strong>。先把整個方程除以 <var>d</var>，變成 (<var>a</var>/<var>d</var>) · <var>x</var> ≡ <var>b</var>/<var>d</var> (mod <var>n</var>/<var>d</var>)，這時 <var>a</var>/<var>d</var> 和 <var>n</var>/<var>d</var> 互質，可以乘上反元素解出一個 <var>x</var><sub>0</sub>；其他的解是 <var>x</var><sub>0</sub> 加上 <var>n</var>/<var>d</var> 的倍數。</li>
+</ul>
+<p>例如解 14<var>x</var> ≡ 6 (mod 22)。gcd(14, 22) = 2，而 2 整除 6，所以有 2 個解。全部除以 2，變成 7<var>x</var> ≡ 3 (mod 11)。7 在模 11 之下的反元素是 8（因為 7 × 8 = 56 = 5 × 11 + 1），兩邊乘上 8 得到 <var>x</var> ≡ 24 ≡ 2 (mod 11)。回到模 22，解是 2 和 2 + 11 = 13。驗算：14 × 2 = 28 ≡ 6，14 × 13 = 182 = 8 × 22 + 6 ≡ 6。</p>
+
+<h2 id="s7">中國剩餘定理</h2>
+<p>這是一個很有故事感的定理。想像你有一盒餅乾，4 個一包地分裝，最後剩 3 個；5 個一包，剩 1 個；9 個一包，剩 7 個。盒子裡最少有幾個餅乾？</p>
+<p>中國剩餘定理（Chinese remainder theorem）說：只要這些「包裝的大小」兩兩互質（這裡 4、5、9 確實兩兩互質），那在 0 到 4 × 5 × 9 − 1 = 179 之間，<strong>剛好有一個</strong>數同時滿足所有條件。換句話說，「除以各個模數的餘數」這一組資訊，剛好可以唯一地決定一個 0 到 <var>M</var> − 1 之間的數，<var>M</var> 是所有模數的乘積。</p>
+<h3>一個一一對應的表格</h3>
+<p>先看一個小的例子，感受一下「剛好一個」是什麼意思。下面的表格把 0 到 14 這 15 個數，依照「除以 3 的餘數」放在列、「除以 5 的餘數」放在行。你會發現 15 個格子剛好各放一個數，沒有重複，也沒有空格。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>除以 3 餘 ＼ 除以 5 餘</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+  <tbody>
+    <tr><th>0</th><td>0</td><td>6</td><td>12</td><td>3</td><td>9</td></tr>
+    <tr><th>1</th><td>10</td><td>1</td><td>7</td><td>13</td><td>4</td></tr>
+    <tr><th>2</th><td>5</td><td>11</td><td>2</td><td>8</td><td>14</td></tr>
+  </tbody>
+</table></div>
+<p>這個一一對應還有一個好處：加法和乘法都可以「拆開來各自算」。要算兩個數的乘積除以 15 的餘數，可以分別在模 3 和模 5 的世界裡算好，再合起來。大數運算的程式庫有時會用這個技巧，把一個很大的模數拆成幾個小的，平行地計算。</p>
+<h3>怎麼把答案組出來</h3>
+<p>回到餅乾的問題。訣竅是替每一個條件準備一塊「只負責自己」的積木：</p>
+<ul>
+  <li>對模 4 的條件：取其他模數的乘積 45。45 除以 4 餘 1，所以 45 在模 4 之下的反元素是 1。積木是 3 × 45 × 1 = 135：它除以 4 餘 3，除以 5 和 9 都餘 0。</li>
+  <li>對模 5 的條件：其他模數的乘積是 36，36 除以 5 餘 1，反元素是 1。積木是 1 × 36 × 1 = 36：除以 5 餘 1，除以 4 和 9 都餘 0。</li>
+  <li>對模 9 的條件：其他模數的乘積是 20，20 除以 9 餘 2，2 的反元素是 5（2 × 5 = 10 ≡ 1）。積木是 7 × 20 × 5 = 700：除以 9 餘 7，除以 4 和 5 都餘 0。</li>
+</ul>
+<p>三塊積木加起來是 135 + 36 + 700 = 871，再除以 180 取餘數，得到 151。驗算：151 = 37 × 4 + 3 = 30 × 5 + 1 = 16 × 9 + 7。盒子裡最少有 151 個餅乾。</p>
+<p>每一塊積木的關鍵，都是「其他模數的乘積」在自己的模數之下的反元素，這又回到了擴充歐幾里得演算法。如果有 <var>k</var> 個模數，整個過程就是 <var>k</var> 次擴充歐幾里得再加上一些乘法，非常快。</p>
+
+<h2 id="s8">冪次與反覆平方</h2>
+<p>RSA 和質數測試都需要計算像 <var>a</var><sup><var>e</var></sup> mod <var>n</var> 這樣的東西，而且 <var>e</var> 可能有好幾百位數。一個一個乘要乘 <var>e</var> − 1 次，就算每秒乘十億次，也要比宇宙的年齡還久。好在有一個很聰明的方法，叫做<strong>反覆平方（repeated squaring）</strong>。</p>
+<p>關鍵的觀察是：<var>a</var><sup>2<var>k</var></sup> = (<var>a</var><sup><var>k</var></sup>)<sup>2</sup>，而 <var>a</var><sup>2<var>k</var> + 1</sup> = (<var>a</var><sup><var>k</var></sup>)<sup>2</sup> · <var>a</var>。把指數寫成二進位，從最高位往最低位讀：每讀一位，就把目前的結果平方（指數變成兩倍，相當於在二進位的尾巴補一個 0）；如果讀到的這一位是 1，再多乘一個 <var>a</var>（相當於把尾巴的 0 改成 1）。指數有幾個位元，就只要做大約兩倍那麼多次乘法。</p>
+<p>來算算 3<sup>13</sup> mod 17。13 的二進位是 1101。</p>
+<ol>
+  <li>一開始結果是 1（指數 0）。</li>
+  <li>讀到 1：平方得 1，再乘 3 得 3（指數 1）。</li>
+  <li>讀到 1：平方得 9，再乘 3 得 27 ≡ 10（指數 3，二進位 11）。</li>
+  <li>讀到 0：平方得 100 ≡ 15（指數 6，二進位 110），不用再乘。</li>
+  <li>讀到 1：平方得 225 ≡ 4，再乘 3 得 12（指數 13，二進位 1101）。</li>
+</ol>
+<p>所以 3<sup>13</sup> mod 17 = 12，只做了 4 次平方和 3 次乘法。下面的圖解可以讓你輸入自己的數字，表格的每一列都會告訴你「目前的指數是多少」以及「結果是多少」。</p>
+
+<figure class="viz" data-viz="ch31-modpow">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="反覆平方求冪的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">mod_pow</span>(a, e, n):</li><li>    r = <span class="tok-n">1</span> % n                   <span class="tok-c"># n = 1 時答案是 0</span></li><li>    <span class="tok-k">for</span> bit <span class="tok-k">in</span> <span class="tok-b">bin</span>(e)[<span class="tok-n">2</span>:]:      <span class="tok-c"># 從最高位讀到最低位</span></li><li>        r = r * r % n           <span class="tok-c"># 指數變成兩倍</span></li><li>        <span class="tok-k">if</span> bit == <span class="tok-s">&#x27;1&#x27;</span>:</li><li>            r = r * a % n       <span class="tok-c"># 指數再加 1</span></li><li>    <span class="tok-k">return</span> r</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>試試看「費馬小定理」那個按鈕：101 是質數，所以不管底數是多少（只要不是 101 的倍數），它的 100 次方除以 101 一定餘 1。還有一個常見的寫法是從最低位讀到最高位，同時準備 <var>a</var>、<var>a</var><sup>2</sup>、<var>a</var><sup>4</sup>、<var>a</var><sup>8</sup>……，遇到 1 的位元就乘進答案，筆記本裡用的就是這種寫法。兩種寫法的乘法次數一樣，都是 O(log <var>e</var>)。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>在 C/C++ 或 Java 裡，<var>r</var> · <var>r</var> 可能超過 32 位元整數的範圍。如果 <var>n</var> 最大到 10<sup>9</sup>，乘積可能到 10<sup>18</sup>，請用 64 位元的整數；如果 <var>n</var> 更大，就需要特別的乘法技巧。Python 的整數沒有上限，不用擔心這件事。另外別忘了 <var>n</var> = 1 的情況，答案永遠是 0。</p></aside>
+
+<h2 id="s9">RSA 公鑰密碼系統</h2>
+<p>想像一個特別的郵筒：任何人都可以把信投進去，但只有持有鑰匙的人才能把信拿出來。「投信口」可以公開給全世界，「鑰匙」則只有一把。RSA 就是用數論做出這樣的郵筒，投信口叫做<strong>公鑰（public key）</strong>，鑰匙叫做<strong>私鑰（private key）</strong>。</p>
+<h3>做一組鑰匙</h3>
+<ol>
+  <li>收件人偷偷挑兩個很大的、不一樣的質數 <var>p</var> 和 <var>q</var>。</li>
+  <li>計算 <var>n</var> = <var>p</var> · <var>q</var>，以及 φ(<var>n</var>) = (<var>p</var> − 1)(<var>q</var> − 1)。</li>
+  <li>挑一個和 φ(<var>n</var>) 互質的數 <var>e</var>，實務上常用 65537。</li>
+  <li>用擴充歐幾里得演算法，算出 <var>e</var> 在模 φ(<var>n</var>) 之下的反元素 <var>d</var>。</li>
+  <li>公開 (<var>e</var>, <var>n</var>)，自己保管 <var>d</var>。<var>p</var>、<var>q</var>、φ(<var>n</var>) 用完就可以丟掉（或一樣嚴密保管）。</li>
+</ol>
+<p>寄件人想傳一個比 <var>n</var> 小的數字 <var>m</var>，就計算 <var>c</var> = <var>m</var><sup><var>e</var></sup> mod <var>n</var> 寄出去；收件人收到後計算 <var>c</var><sup><var>d</var></sup> mod <var>n</var>，就能得回 <var>m</var>。兩邊都只是一次反覆平方求冪。</p>
+<h3>RSA 遊樂場</h3>
+<p>下面用很小的質數走一遍整個流程。表格右邊那一欄寫著每個數字「誰可以知道」。你可以自己挑 <var>p</var>、<var>q</var>、<var>e</var>，再輸入想加密的數字。選單裡只會出現合法的 <var>e</var>；如果想看看不合法的時候會發生什麼事，可以把 <var>p</var> 和 <var>q</var> 選成同一個數字試試。</p>
+
+<figure class="viz" data-viz="ch31-rsa">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="玩具版 RSA 的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">toy_rsa</span>(p, q, e, m):        <span class="tok-c"># p ≠ q 都是質數，要保密</span></li><li>    n, phi = p * q, (p - <span class="tok-n">1</span>) * (q - <span class="tok-n">1</span>)</li><li>    <span class="tok-k">assert</span> math.gcd(e, phi) == <span class="tok-n">1</span>    <span class="tok-c"># 公鑰是 (e, n)</span></li><li>    d = mod_inverse(e, phi)         <span class="tok-c"># 私鑰是 (d, n)</span></li><li>    c = mod_pow(m, e, n)            <span class="tok-c"># 加密：只需要公鑰</span></li><li>    <span class="tok-k">return</span> c, mod_pow(c, d, n)      <span class="tok-c"># 解密：需要私鑰</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>以圖解一開始的設定為例：<var>p</var> = 43、<var>q</var> = 67，所以 <var>n</var> = 2881、φ(<var>n</var>) = 42 × 66 = 2772。挑 <var>e</var> = 5，gcd(5, 2772) = 1。用擴充歐幾里得算出 <var>d</var> = 1109，驗算 5 × 1109 = 5545 = 2 × 2772 + 1。要傳 <var>m</var> = 1234 的話，密文是 1234<sup>5</sup> mod 2881 = 614；收件人計算 614<sup>1109</sup> mod 2881，又得到 1234。</p>
+<h3>為什麼解得回來？</h3>
+<p>第一次讀可以先跳過這一段。因為 <var>e</var> · <var>d</var> ≡ 1 (mod φ(<var>n</var>))，可以寫成 <var>e</var> · <var>d</var> = 1 + <var>k</var> · φ(<var>n</var>)。於是</p>
+<div class="formula"><var>c</var><sup><var>d</var></sup> ≡ <var>m</var><sup><var>ed</var></sup> = <var>m</var> · (<var>m</var><sup>φ(<var>n</var>)</sup>)<sup><var>k</var></sup> ≡ <var>m</var> · 1<sup><var>k</var></sup> = <var>m</var> (mod <var>n</var>)</div>
+<p>中間用到了歐拉定理 <var>m</var><sup>φ(<var>n</var>)</sup> ≡ 1，它需要 <var>m</var> 和 <var>n</var> 互質。如果 <var>m</var> 剛好是 <var>p</var> 或 <var>q</var> 的倍數，可以分別在模 <var>p</var> 和模 <var>q</var> 的世界裡用費馬小定理檢查，再用中國剩餘定理合起來，結論一樣成立。</p>
+<h3>為什麼別人解不開？</h3>
+<p>偷聽的人知道 <var>n</var>、<var>e</var> 和 <var>c</var>。如果他能算出 φ(<var>n</var>)，就能像收件人一樣算出 <var>d</var>；但要算 φ(<var>n</var>)，目前已知的方法基本上都得先把 <var>n</var> 分解成 <var>p</var> × <var>q</var>。當 <var>p</var>、<var>q</var> 各有三百多位數時，這件事以目前的技術做不到。RSA 的安全性，就建立在「乘起來很容易、拆開來很困難」這個不對稱上。</p>
+<aside class="callout warn"><p class="callout-title">誠實的提醒</p><p>這裡介紹的是教學用的「課本版 RSA」，<strong>不能直接拿來保護真正的祕密</strong>。它有幾個明顯的弱點：同樣的訊息永遠得到同樣的密文，別人可以猜測常見的訊息再比對；密文也可以被巧妙地乘上某個數，讓解密的結果被操控。真實的系統會使用至少 2048 位元的 <var>n</var>，並在加密前加上隨機的<strong>填充（padding）</strong>，例如 OAEP；數位簽章則使用 PSS 之類的格式。實作上請使用經過嚴格檢驗的密碼學程式庫，不要自己從頭寫。</p></aside>
+
+<h2 id="s10">質數測試</h2>
+<p>RSA 需要好幾百位數的質數，這些質數是怎麼找到的？好消息是質數其實不算稀少：在 <var>N</var> 附近，大約每 ln <var>N</var> 個數就有一個質數（這是<strong>質數定理</strong>）。三百位數的範圍裡，大約每七百個數就有一個質數，所以只要隨機挑奇數，一個一個檢查，很快就會碰到。問題只剩下：<strong>怎麼快速判斷一個大數是不是質數？</strong></p>
+<p>試除法要試到 √<var>N</var>，三百位數的 √<var>N</var> 有一百五十位數，不可能。我們需要更聰明的方法。</p>
+<h3>費馬測試與它的漏洞</h3>
+<p>費馬小定理告訴我們：如果 <var>N</var> 是質數，對任何 1 到 <var>N</var> − 1 之間的 <var>a</var>，都有 <var>a</var><sup><var>N</var> − 1</sup> ≡ 1。反過來說，只要找到一個 <var>a</var> 讓這個式子不成立，<var>N</var> 就<strong>一定是合數</strong>。這個 <var>a</var> 像是一位「證人」，證明了 <var>N</var> 不是質數。</p>
+<p>可惜有些合數很會偽裝。561 = 3 × 11 × 17 是合數，但所有和它互質的 <var>a</var>，都滿足 <var>a</var><sup>560</sup> ≡ 1 (mod 561)。這種數叫做<strong>卡邁克爾數（Carmichael number）</strong>，單靠費馬測試永遠抓不到它們。</p>
+<h3>Miller–Rabin：再多問一個問題</h3>
+<p>Miller–Rabin 測試在費馬測試的基礎上，多利用了一個事實：<strong>如果 <var>N</var> 是質數，那麼平方等於 1 的數，只有 1 和 −1（也就是 <var>N</var> − 1）。</strong>因為 <var>x</var><sup>2</sup> ≡ 1 表示 <var>N</var> 整除 (<var>x</var> − 1)(<var>x</var> + 1)，而質數整除一個乘積，就一定整除其中一個因數。</p>
+<p>做法是把 <var>N</var> − 1 寫成 2<sup><var>s</var></sup> · <var>d</var>（<var>d</var> 是奇數），先算 <var>a</var><sup><var>d</var></sup>，再連續平方 <var>s</var> 次，得到一串數字，最後一個就是 <var>a</var><sup><var>N</var> − 1</sup>。如果 <var>N</var> 是質數，這串數字要嘛一開始就是 1，要嘛在變成 1 的前一刻是 <var>N</var> − 1。只要看到「某個不是 ±1 的數，平方之後卻變成 1」，或是最後根本沒變成 1，<var>N</var> 就一定是合數。</p>
+<p>用 561、底數 2 試試看：560 = 2<sup>4</sup> × 35，2<sup>35</sup> mod 561 = 263，接著連續平方得到 166、67、1。67 不是 1 也不是 560，平方之後卻變成 1，抓到了！561 是合數。</p>
+<p>可以證明：對任何一個奇合數，隨機挑一個底數，它「沒被抓到」的機率不超過 1/4。挑 40 個不同的隨機底數，誤判的機率就小於 1/4<sup>40</sup>，比電腦硬體在計算途中出錯的機率還低得多。如果只需要處理 64 位元以內的整數，用前 12 個質數 2、3、5、……、37 當底數，答案保證正確，這也是筆記本裡的寫法。每個底數只需要一次反覆平方，所以整個測試是 O(<var>k</var> log <var>N</var>) 次模乘法，<var>k</var> 是底數的個數。</p>
+<h3>競賽的好朋友：埃拉托斯特尼篩法</h3>
+<p>在程式競賽裡，常常要判斷「很多個不太大的數」是不是質數，例如一百萬以內。這時候最好用的工具是<strong>埃拉托斯特尼篩法（sieve of Eratosthenes）</strong>：準備一排格子代表 0 到 <var>N</var>，先全部當作質數；從 2 開始，每遇到一個還沒被劃掉的數 <var>p</var>，它就是質數，接著把 <var>p</var><sup>2</sup>、<var>p</var><sup>2</sup> + <var>p</var>、<var>p</var><sup>2</sup> + 2<var>p</var>……全部劃掉。為什麼從 <var>p</var><sup>2</sup> 開始？因為比它小的倍數，例如 2<var>p</var>、3<var>p</var>，早就被 2、3 這些更小的質數劃掉了。也因為如此，<var>p</var> 只需要檢查到 √<var>N</var>。</p>
+<p>篩法的總時間是 O(<var>N</var> log log <var>N</var>)，幾乎是線性的。篩完之後，任何一個數是不是質數，查表就知道。如果在篩的時候順便記下「每個數最小的質因數」，之後還可以在 O(log <var>N</var>) 內把任何一個數做質因數分解，這是很多數論題目的標準起手式。</p>
+
+<h2 id="s11">複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>演算法</th><th>時間</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>輾轉相除法 gcd(<var>a</var>, <var>b</var>)</td><td>O(log min(<var>a</var>, <var>b</var>)) 次除法</td><td>最壞情況是相鄰的費氏數</td></tr>
+    <tr><td>擴充歐幾里得、模反元素</td><td>O(log min(<var>a</var>, <var>b</var>))</td><td>和輾轉相除法一樣，只是多記 <var>x</var>、<var>y</var></td></tr>
+    <tr><td>解 <var>a</var><var>x</var> ≡ <var>b</var> (mod <var>n</var>)</td><td>O(log <var>n</var> + <var>d</var>)</td><td><var>d</var> = gcd(<var>a</var>, <var>n</var>) 是解的個數</td></tr>
+    <tr><td>中國剩餘定理（<var>k</var> 個模數）</td><td>O(<var>k</var> log <var>M</var>)</td><td>每個模數做一次擴充歐幾里得</td></tr>
+    <tr><td>反覆平方求冪 <var>a</var><sup><var>e</var></sup> mod <var>n</var></td><td>O(log <var>e</var>) 次乘法</td><td>RSA、質數測試都靠它</td></tr>
+    <tr><td>Miller–Rabin（<var>k</var> 個底數）</td><td>O(<var>k</var> log <var>N</var>) 次乘法</td><td>合數被誤判的機率 ≤ 1/4<sup><var>k</var></sup></td></tr>
+    <tr><td>試除法判斷質數</td><td>O(√<var>N</var>)</td><td>只適合比較小的數</td></tr>
+    <tr><td>埃拉托斯特尼篩法</td><td>O(<var>N</var> log log <var>N</var>)</td><td>一次算出 0 到 <var>N</var> 全部的答案</td></tr>
+  </tbody>
+</table></div>
+<p>這裡的「次乘法」或「次除法」，指的是對 <var>n</var> 位元大小的數字做一次運算。如果數字非常大（例如 RSA 的兩千位元），每次乘法本身也要花上和位元數平方成正比的時間，但次數的估計不變。</p>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch31-number-theory.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">extended_gcd</span>(a, b):
+    <span class="tok-s">&quot;&quot;&quot;回傳 (d, x, y)，其中 d = gcd(a, b)，而且 a * x + b * y == d。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> b == <span class="tok-n">0</span>:
+        <span class="tok-k">return</span> a, <span class="tok-n">1</span>, <span class="tok-n">0</span>                      <span class="tok-c"># a·1 + 0·0 = a</span>
+    d, x1, y1 = extended_gcd(b, a % b)     <span class="tok-c"># b·x1 + (a mod b)·y1 = d</span>
+    <span class="tok-k">return</span> d, y1, x1 - (a // b) * y1        <span class="tok-c"># 把 a mod b = a − ⌊a/b⌋·b 代回去整理</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">mod_inverse</span>(a, n):
+    <span class="tok-s">&quot;&quot;&quot;回傳 a 在模 n 之下的乘法反元素（0 到 n − 1 之間）；不存在就回傳 None。&quot;&quot;&quot;</span>
+    d, x, _ = extended_gcd(a % n, n)
+    <span class="tok-k">return</span> x % n <span class="tok-k">if</span> d == <span class="tok-n">1</span> <span class="tok-k">else</span> <span class="tok-k">None</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">mod_pow</span>(a, e, n):
+    <span class="tok-s">&quot;&quot;&quot;回傳 a 的 e 次方除以 n 的餘數（e ≥ 0，n ≥ 1），只用 O(log e) 次乘法。&quot;&quot;&quot;</span>
+    result = <span class="tok-n">1</span> % n                  <span class="tok-c"># n = 1 時，任何數除以 1 都餘 0</span>
+    base = a % n
+    <span class="tok-k">while</span> e &gt; <span class="tok-n">0</span>:
+        <span class="tok-k">if</span> e &amp; <span class="tok-n">1</span>:                   <span class="tok-c"># 這一位是 1：把目前的 base 乘進答案</span>
+            result = result * base % n
+        base = base * base % n      <span class="tok-c"># base 依序是 a、a²、a⁴、a⁸……</span>
+        e &gt;&gt;= <span class="tok-n">1</span>
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">is_probable_prime</span>(n):
+    <span class="tok-s">&quot;&quot;&quot;Miller–Rabin 質數測試。n &lt; 3.3 × 10²⁴ 時答案保證正確。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> n &lt; <span class="tok-n">2</span>:
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+    small = (<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">13</span>, <span class="tok-n">17</span>, <span class="tok-n">19</span>, <span class="tok-n">23</span>, <span class="tok-n">29</span>, <span class="tok-n">31</span>, <span class="tok-n">37</span>)
+    <span class="tok-k">for</span> p <span class="tok-k">in</span> small:
+        <span class="tok-k">if</span> n % p == <span class="tok-n">0</span>:
+            <span class="tok-k">return</span> n == p
+    d, s = n - <span class="tok-n">1</span>, <span class="tok-n">0</span>
+    <span class="tok-k">while</span> d % <span class="tok-n">2</span> == <span class="tok-n">0</span>:                   <span class="tok-c"># n − 1 = 2^s · d，d 是奇數</span>
+        d //= <span class="tok-n">2</span>
+        s += <span class="tok-n">1</span>
+    <span class="tok-k">for</span> a <span class="tok-k">in</span> small:
+        x = <span class="tok-b">pow</span>(a, d, n)
+        <span class="tok-k">if</span> x <span class="tok-k">in</span> (<span class="tok-n">1</span>, n - <span class="tok-n">1</span>):
+            <span class="tok-k">continue</span>                    <span class="tok-c"># 這個底數沒有發現問題</span>
+        <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(s - <span class="tok-n">1</span>):
+            x = x * x % n
+            <span class="tok-k">if</span> x == n - <span class="tok-n">1</span>:
+                <span class="tok-k">break</span>
+        <span class="tok-k">else</span>:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>                <span class="tok-c"># 從來沒有出現 n − 1：n 一定是合數</span>
+    <span class="tok-k">return</span> <span class="tok-k">True</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>數論演算法（Number-Theoretic Algorithms）</strong><span>ch31-number-theory.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch31-number-theory.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch31-number-theory.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch31-number-theory.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch31-number-theory.ipynb" download="ch31-number-theory.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s12">小練習</h2>
+<details class="exercise">
+  <summary>用輾轉相除法求 gcd(2024, 1001)，並找出整數 <var>x</var>、<var>y</var> 讓 2024<var>x</var> + 1001<var>y</var> 等於它。</summary>
+  <p>先往下除：2024 = 2 × 1001 + 22；1001 = 45 × 22 + 11；22 = 2 × 11 + 0。最後一個不是 0 的除數是 11，所以 gcd(2024, 1001) = 11。</p>
+  <p>接著倒著走回去：11 = 1001 − 45 × 22。再把 22 換成 2024 − 2 × 1001：11 = 1001 − 45 × (2024 − 2 × 1001) = 91 × 1001 − 45 × 2024。所以 <var>x</var> = −45、<var>y</var> = 91。驗算：91 × 1001 = 91091，45 × 2024 = 91080，兩者相差 11。</p>
+</details>
+<details class="exercise">
+  <summary>求 17 在模 60 之下的反元素。18 在模 60 之下有反元素嗎？</summary>
+  <p>輾轉相除：60 = 3 × 17 + 9；17 = 1 × 9 + 8；9 = 1 × 8 + 1。倒著走回去：1 = 9 − 8 = 9 − (17 − 9) = 2 × 9 − 17 = 2 × (60 − 3 × 17) − 17 = 2 × 60 − 7 × 17。所以 17 × (−7) ≡ 1 (mod 60)，反元素是 −7 mod 60 = 53。驗算：17 × 53 = 901 = 15 × 60 + 1。</p>
+  <p>18 沒有反元素，因為 gcd(18, 60) = 6，不是 1。18 乘上任何整數都是 6 的倍數，而 60 的倍數也是 6 的倍數，兩者相減永遠是 6 的倍數，不可能等於 1。</p>
+</details>
+<details class="exercise">
+  <summary>不用計算機，求 5<sup>117</sup> mod 19。</summary>
+  <p>19 是質數，而且 19 不整除 5，所以由費馬小定理，5<sup>18</sup> ≡ 1 (mod 19)。117 = 6 × 18 + 9，所以 5<sup>117</sup> = (5<sup>18</sup>)<sup>6</sup> × 5<sup>9</sup> ≡ 5<sup>9</sup>。</p>
+  <p>接著用反覆平方：5<sup>2</sup> = 25 ≡ 6；5<sup>4</sup> ≡ 6<sup>2</sup> = 36 ≡ 17；5<sup>8</sup> ≡ 17<sup>2</sup> = 289 ≡ 4（289 = 15 × 19 + 4）；5<sup>9</sup> = 5<sup>8</sup> × 5 ≡ 4 × 5 = 20 ≡ 1。答案是 1。這也告訴我們，5 在模 19 之下「繞一圈」的長度是 9，而 9 確實整除 18。</p>
+</details>
+<details class="exercise">
+  <summary>找出最小的非負整數 <var>x</var>，讓它除以 3 餘 2、除以 7 餘 3、除以 10 餘 9。</summary>
+  <p>3、7、10 兩兩互質，<var>M</var> = 210，所以答案在 0 到 209 之間恰好有一個。用積木的方法：</p>
+  <p>模 3：其他模數的乘積是 70，70 ≡ 1 (mod 3)，反元素是 1，積木是 2 × 70 × 1 = 140。模 7：其他模數的乘積是 30，30 ≡ 2 (mod 7)，2 的反元素是 4（2 × 4 = 8 ≡ 1），積木是 3 × 30 × 4 = 360。模 10：其他模數的乘積是 21，21 ≡ 1 (mod 10)，積木是 9 × 21 × 1 = 189。</p>
+  <p>加起來 140 + 360 + 189 = 689，689 mod 210 = 59。驗算：59 = 19 × 3 + 2 = 8 × 7 + 3 = 5 × 10 + 9。答案是 59。</p>
+</details>
+<details class="exercise">
+  <summary>用 <var>p</var> = 5、<var>q</var> = 11、<var>e</var> = 3 做一組 RSA 鑰匙，把 <var>m</var> = 7 加密再解密。為什麼 <var>e</var> 不能選 5？</summary>
+  <p><var>n</var> = 55，φ(<var>n</var>) = 4 × 10 = 40。gcd(3, 40) = 1，所以 <var>e</var> = 3 可以用。3 在模 40 之下的反元素是 27，因為 3 × 27 = 81 = 2 × 40 + 1，所以 <var>d</var> = 27。</p>
+  <p>加密：7<sup>3</sup> = 343 = 6 × 55 + 13，密文是 13。解密：13<sup>27</sup> mod 55，用反覆平方算出來剛好是 7，回到原本的訊息。</p>
+  <p><var>e</var> 不能選 5，因為 gcd(5, 40) = 5，5 在模 40 之下沒有反元素，也就找不到解密用的 <var>d</var>。事實上，這時候不同的訊息可能被加密成同一個密文，資訊在加密時就已經遺失了。</p>
+</details>
+<details class="exercise">
+  <summary>請說明：為什麼輾轉相除法每做兩次除法，較大的那個數至少會變成一半以下？</summary>
+  <p>設目前是 (<var>a</var>, <var>b</var>)，<var>a</var> ≥ <var>b</var> &gt; 0。做一次除法變成 (<var>b</var>, <var>r</var>)，再做一次變成 (<var>r</var>, …)。所以只要證明 <var>r</var> = <var>a</var> mod <var>b</var> &lt; <var>a</var> / 2 就好。</p>
+  <p>分兩種情況。如果 <var>b</var> ≤ <var>a</var> / 2，餘數一定比除數小，<var>r</var> &lt; <var>b</var> ≤ <var>a</var> / 2。如果 <var>b</var> &gt; <var>a</var> / 2，那 <var>a</var> &lt; 2<var>b</var>，商只能是 1，<var>r</var> = <var>a</var> − <var>b</var> &lt; <var>a</var> − <var>a</var> / 2 = <var>a</var> / 2。兩種情況都成立，所以每兩步，第一個數至少減半，總步數是 O(log <var>a</var>)。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/3/374.pdf">UVa 374 - Big Mod</a><span class="p-algo">反覆平方求冪（modular exponentiation by repeated squaring）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva374_big_mod.py">看解法 →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/102/10235.pdf">UVa 10235 - Simply Emirp</a><span class="p-algo">埃拉托斯特尼篩法（先建好質數表，之後每次查詢 O(1)）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10235_simply_emirp.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/count-primes/">204. Count Primes</a><span class="p-algo">埃拉托斯特尼篩法（Sieve of Eratosthenes）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0204_count_primes.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s13">接下來</h2>
+<p>這一章的主角是數字；下一章換成文字。<a href="../../topics/string-matching/">字串比對</a>要回答一個看似簡單的問題：怎麼在一大段文字裡，快速找出某一小段樣式出現的所有位置？你會在那裡再次遇到模運算，它會化身成 Rabin–Karp 演算法裡的「滾動雜湊」，幫我們用一個數字當作一段文字的指紋。如果你對平面上的點、線段和多邊形比較有興趣，也可以先去看看補充章節的<a href="../../topics/computational-geometry/">計算幾何</a>。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch31"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../topics/fft/"><small>上一頁 · 第 30 章</small><span>多項式與 FFT</span></a><a class="next" href="../../topics/string-matching/"><small>下一頁 · 第 32 章</small><span>字串比對</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">整除、質數與最大公因數</a></li><li><a href="#s3">輾轉相除法</a></li><li><a href="#s4">擴充歐幾里得演算法</a></li><li><a href="#s5">同餘與模運算</a></li><li><a href="#s6">解線性同餘方程</a></li><li><a href="#s7">中國剩餘定理</a></li><li><a href="#s8">冪次與反覆平方</a></li><li><a href="#s9">RSA 公鑰密碼系統</a></li><li><a href="#s10">質數測試</a></li><li><a href="#s11">複雜度整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s12">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s13">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

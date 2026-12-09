@@ -2,119 +2,218 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>演算法，慢慢來｜用互動視覺化溫柔學習演算法</title>
-<meta name="description" content="一個用互動動畫與溫柔文字解說演算法的學習網站。從時間複雜度、排序、二分搜尋，到廣度優先搜尋與 Dijkstra 最短路徑，每一步都能自己操作、慢慢看懂。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>演算法，慢慢來｜CLRS 演算法導論全書中文導讀：互動圖解、Python 筆記本與解題模板</title>
+<meta name="description" content="用溫柔的中文與可以操作的互動圖解，一章一章讀懂 CLRS《演算法導論》全書：排序、資料結構、動態規劃、圖論、數論到 NP 完備，每章附 Python 筆記本與 CPE、LeetCode 題解。">
 <link rel="canonical" href="https://algorithm.sectools.tw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="演算法，慢慢來">
-<meta property="og:title" content="演算法，慢慢來">
-<meta property="og:description" content="一個用互動動畫與溫柔文字解說演算法的學習網站。從時間複雜度、排序、二分搜尋，到廣度優先搜尋與 Dijkstra 最短路徑，每一步都能自己操作、慢慢看懂。">
+<meta property="og:title" content="演算法，慢慢來｜CLRS 演算法導論全書中文導讀：互動圖解、Python 筆記本與解題模板">
+<meta property="og:description" content="用溫柔的中文與可以操作的互動圖解，一章一章讀懂 CLRS《演算法導論》全書：排序、資料結構、動態規劃、圖論、數論到 NP 完備，每章附 Python 筆記本與 CPE、LeetCode 題解。">
 <meta property="og:url" content="https://algorithm.sectools.tw/">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+<script src="assets/viz.js" defer></script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": "https://algorithm.sectools.tw/#website",
-  "name": "演算法，慢慢來",
-  "description": "用看得見的方式，溫柔地學演算法",
-  "url": "https://algorithm.sectools.tw/",
-  "inLanguage": "zh-Hant-TW"
+ "@context": "https://schema.org",
+ "@type": "WebSite",
+ "@id": "https://algorithm.sectools.tw/#website",
+ "name": "演算法，慢慢來",
+ "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+ "url": "https://algorithm.sectools.tw/",
+ "inLanguage": "zh-Hant-TW",
+ "publisher": {
+  "@type": "Organization",
+  "name": "SecTools.tw",
+  "url": "https://sectools.tw/"
+ }
 }
 </script>
 </head>
-<body>
+<body data-root="./" data-page="home" class="kind-home">
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="./">演算法，慢慢來</a>
-    <nav class="site-nav" aria-label="主要導覽">
-      <a href="./#topics">全部主題</a>
+  <div class="bar">
+    
+    <a class="brand" href="./" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="./#contents">完整目錄</a>
+      <a href="practice/">解題練習</a>
+      <a href="practice/templates/">解題模板</a>
       <a href="about/">關於</a>
     </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
   </div>
 </header>
-<div class="layout layout-single">
 <main id="main" class="home">
-<article class="prose">
-<section class="hero">
-  <p class="eyebrow">Algorithms, gently visualized</p>
-  <h1>演算法，慢慢來</h1>
-  <p class="lede">演算法並不是只屬於天才的東西。它其實是一套「把事情好好做完」的方法，就像整理書架、在字典裡找一個字，或是在陌生的城市裡找路一樣。這個網站想陪你用眼睛看、用手去按、用自己的步調，一點一點地把這些想法看懂。</p>
-  <p class="hero-actions">
-    <a class="button primary" href="basics/big-o/">從第一課開始</a>
-    <a class="button" href="#topics">看看全部主題</a>
-  </p>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <span class="hero-pill"><b>免費</b>CLRS 第四版全書 35 章＋附錄的中文導讀</span>
+    <h1 id="hero-title">把演算法，<br><span class="grad">一章一章慢慢讀懂。</span></h1>
+    <p class="lede">演算法不是只屬於天才的東西。它是一套把事情好好做完的方法，就像整理書架、查字典，或是在陌生的城市裡找路。這裡陪你用眼睛看、用手去按、用自己的步調，把那本厚厚的《演算法導論》一頁一頁讀成自己的直覺。</p>
+    <div class="hero-actions">
+      <a class="button primary" href="basics/role-of-algorithms/">從第 1 章開始</a>
+      <a class="button" href="#contents">瀏覽完整目錄</a>
+    </div>
+    <p class="hero-meta">互動圖解 · Python 筆記本（練習版＋解答版）· CPE 與 LeetCode 題解 · 不用註冊、沒有廣告</p>
+  </div>
+  <div class="hero-visual">
+    <figure class="viz" data-viz="merge-sort">
+      <div class="viz-stage"></div>
+      <p class="viz-msg" aria-live="polite">按下「播放」，看看合併排序怎麼把一排亂七八糟的數字，先拆開、再合起來。</p>
+    </figure>
+  </div>
 </section>
 
-<section>
-  <h2>這裡是什麼樣的地方</h2>
-  <p>很多人第一次接觸演算法，是在一本厚厚的教科書裡，或是在準備考試、準備面試的深夜。滿頁的符號和證明，很容易讓人忍不住懷疑：「是不是只有我看不懂？」其實不是的。大部分的演算法背後，都藏著一個很樸素、很生活化的直覺，只是那個直覺常常被擺在公式的後面，需要有人幫忙把它找出來。</p>
-  <p>所以在這裡，每一個主題都會先從一個日常的情境說起，接著用可以自己操作的動畫，把演算法的每一個步驟攤開來給你看。你可以按「下一步」一格一格地走，也可以倒帶、調整速度，或是換一組新的數字重新來過。看不懂的地方就多看幾次，看懂了就繼續往下走。這裡沒有人在旁邊計時，也沒有人會覺得你慢。</p>
+<dl class="stats"><div><dt>章節與附錄</dt><dd>42</dd></div><div><dt>互動圖解</dt><dd>125</dd></div><div><dt>Python 筆記本</dt><dd>48</dd></div><div><dt>題解（CPE / LeetCode）</dt><dd>87</dd></div></dl>
+
+<section aria-labelledby="quick-title">
+  <div class="section-head"><div><span class="kicker">START HERE</span><h2 id="quick-title">你想從哪裡開始？</h2></div><p>每個人來到這裡的原因都不一樣。挑一個最接近你的入口就好，其他的之後再慢慢逛。</p></div>
+  <div class="quick">
+    <a class="quick-card" href="basics/role-of-algorithms/"><span class="quick-icon" aria-hidden="true">✦</span><strong>第一次學演算法</strong><span>從「演算法是什麼」開始，先建立對快與慢的直覺，再一步一步往下走。</span></a>
+    <a class="quick-card" href="./practice/#cpe"><span class="quick-icon" aria-hidden="true">✓</span><strong>準備 CPE 檢定</strong><span>依照章節整理的 UVa 題目，每一題都有中文解說與可以直接執行的 Python 解法。</span></a>
+    <a class="quick-card" href="./practice/templates/"><span class="quick-icon" aria-hidden="true">⌘</span><strong>刷 LeetCode、準備面試</strong><span>二分搜尋、BFS、Dijkstra、並查集、動態規劃……直接複製就能用的 Python 模板。</span></a>
+    <a class="quick-card" href="./practice/#notebooks"><span class="quick-icon" aria-hidden="true">▶</span><strong>在自己電腦上動手寫</strong><span>每一章都有 Jupyter 筆記本：練習版留空讓你寫、附自動檢查，解答版完整對照。</span></a>
+  </div>
 </section>
 
-<section>
-  <h2>建議的使用方式</h2>
-  <ol class="steps">
-    <li><strong>先讀故事，再看動畫。</strong>每一篇開頭的比喻，是理解整個演算法的鑰匙。先在腦海裡有了畫面，動畫就會變得好懂很多。</li>
-    <li><strong>多用「下一步」，少用「播放」。</strong>自動播放看起來很舒服，但如果每按一次之前，先猜猜看接下來會發生什麼，學到的東西會牢固得多。猜錯了也沒關係，那正是最有收穫的時候。</li>
-    <li><strong>試著讓它遇到困難。</strong>給它一組已經排好的數字、把迷宮的路堵起來、找一個根本不存在的數字。看演算法在特殊情況下怎麼反應，往往能讓你真正理解它的個性。</li>
-    <li><strong>最後，自己寫一次。</strong>每篇文章都附有虛擬碼和小練習。用你喜歡的程式語言把它寫出來，是把知識真正變成自己的最後一步。</li>
+<section aria-labelledby="paths-title">
+  <div class="section-head"><div><span class="kicker">LEARNING PATHS</span><h2 id="paths-title">三條學習路線</h2></div><p>不想照著書的順序讀也沒關係。這三條路線是依照不同目標挑選、排序過的，讀完一頁按下「標記為已讀」，進度就會自動更新。</p></div>
+  <div class="paths">
+<article class="path-card" data-path="ch01 ch02-insertion-sort ch02-merge-sort ch03 ch02-binary-search ch07 ch10 ch12 ch20-bfs"><p class="path-eyebrow">學習路線</p><h3>第一次學演算法</h3><p>還不太確定從哪裡開始也沒關係。先建立對「快」與「慢」的直覺，再認識最經典的排序、搜尋與資料結構。</p><div class="progress"><div class="progress-head"><span>進度</span><b data-path-count>0 / 9</b></div><div class="meter"><i></i></div></div><ol><li><a href="basics/role-of-algorithms/" data-page-id="ch01">演算法的角色</a></li><li><a href="sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li><li><a href="sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li><li><a href="basics/big-o/" data-page-id="ch03">時間複雜度</a></li><li><a href="searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li><li><a href="sorting/quick-sort/" data-page-id="ch07">快速排序</a></li><li><a href="data-structures/elementary/" data-page-id="ch10">基本資料結構</a></li><li><a href="data-structures/binary-search-trees/" data-page-id="ch12">二元搜尋樹</a></li><li><a href="graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li></ol><a class="button primary" data-path-next href="basics/role-of-algorithms/">從這裡開始</a></article>
+<article class="path-card" data-path="ch02-bubble-sort ch02-merge-sort ch02-binary-search ch08 ch14 ch15 ch20-bfs ch22-dijkstra ch21 ch19 ch31 ch32"><p class="path-eyebrow">學習路線</p><h3>準備 CPE 程式檢定</h3><p>CPE 最常出現的題型：排序與逆序數、二分搜尋、圖的走訪與最短路徑、動態規劃與數論。每一章都附有 UVa 題目的解法。</p><div class="progress"><div class="progress-head"><span>進度</span><b data-path-count>0 / 12</b></div><div class="meter"><i></i></div></div><ol><li><a href="sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li><li><a href="sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li><li><a href="searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li><li><a href="sorting/linear-time-sorting/" data-page-id="ch08">線性時間排序</a></li><li><a href="techniques/dynamic-programming/" data-page-id="ch14">動態規劃</a></li><li><a href="techniques/greedy/" data-page-id="ch15">貪婪演算法</a></li><li><a href="graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li><li><a href="graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li><li><a href="graph/minimum-spanning-trees/" data-page-id="ch21">最小生成樹</a></li><li><a href="advanced-ds/disjoint-sets/" data-page-id="ch19">不相交集合</a></li><li><a href="topics/number-theory/" data-page-id="ch31">數論演算法</a></li><li><a href="topics/string-matching/" data-page-id="ch32">字串比對</a></li></ol><a class="button primary" data-path-next href="sorting/bubble-sort/">從這裡開始</a></article>
+<article class="path-card" data-path="ch02-binary-search ch06 ch07 ch11 ch10 ch12 ch20 ch22 ch14 ch15 ch19 ch32"><p class="path-eyebrow">學習路線</p><h3>LeetCode 與面試</h3><p>面試最愛考的主題，搭配可以直接套用的 Python 模板：二分搜尋、堆積、雜湊、樹、圖、動態規劃與貪婪。</p><div class="progress"><div class="progress-head"><span>進度</span><b data-path-count>0 / 12</b></div><div class="meter"><i></i></div></div><ol><li><a href="searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li><li><a href="sorting/heapsort/" data-page-id="ch06">堆積排序</a></li><li><a href="sorting/quick-sort/" data-page-id="ch07">快速排序</a></li><li><a href="data-structures/hash-tables/" data-page-id="ch11">雜湊表</a></li><li><a href="data-structures/elementary/" data-page-id="ch10">基本資料結構</a></li><li><a href="data-structures/binary-search-trees/" data-page-id="ch12">二元搜尋樹</a></li><li><a href="graph/elementary/" data-page-id="ch20">基本圖論演算法</a></li><li><a href="graph/shortest-paths/" data-page-id="ch22">單源最短路徑</a></li><li><a href="techniques/dynamic-programming/" data-page-id="ch14">動態規劃</a></li><li><a href="techniques/greedy/" data-page-id="ch15">貪婪演算法</a></li><li><a href="advanced-ds/disjoint-sets/" data-page-id="ch19">不相交集合</a></li><li><a href="topics/string-matching/" data-page-id="ch32">字串比對</a></li></ol><a class="button primary" data-path-next href="searching/binary-search/">從這裡開始</a></article>
+</div>
+</section>
+
+<section id="contents" aria-labelledby="contents-title">
+  <div class="section-head"><div><span class="kicker">TABLE OF CONTENTS</span><h2 id="contents-title">完整目錄</h2></div><p>章節編號對應《Introduction to Algorithms》第四版。第三版才有的費氏堆積、van Emde Boas 樹與計算幾何，也放在對應的部分裡，標示為「第三版」。</p></div>
+  <div class="contents">
+<section class="part-block" id="part-I"><header><p class="part-no">第一部</p><h3>基礎</h3><p class="part-en">Foundations</p><p class="part-desc">演算法是什麼、怎麼衡量快慢，以及分治與隨機化這兩把最常用的工具。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span class="t">演算法在計算中的角色</span><span class="en">The Role of Algorithms in Computing</span><span class="d">演算法是什麼、能做什麼，以及為什麼它和硬體一樣重要。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span class="t">開始入門</span><span class="en">Getting Started</span><span class="d">迴圈不變量、執行時間分析與分治法：分析演算法的第一套工具。</span></a><span class="secs"><a href="sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a><a href="sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a><a href="sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a><a href="searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></span></li>
+<li class="chapter-card"><a class="main-link" href="basics/big-o/" data-page-id="ch03"><span class="no">3</span><span class="t">刻畫執行時間</span><span class="en">Characterizing Running Times</span><span class="d">從數步驟的直覺，到 O、Ω、Θ 的精確定義與常見函數的成長速度。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span class="t">分治法</span><span class="en">Divide-and-Conquer</span><span class="d">切成小問題、各自解決、再拼回答案，並學會估算它要花多少時間。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span class="t">機率分析與隨機演算法</span><span class="en">Probabilistic Analysis and Randomized Algorithms</span><span class="d">當輸入是隨機的、或演算法自己擲骰子時，平均要花多少力氣？</span></a></li>
+</ol></section>
+<section class="part-block" id="part-II"><header><p class="part-no">第二部</p><h3>排序與順序統計量</h3><p class="part-en">Sorting and Order Statistics</p><p class="part-desc">把資料排好的各種方法，以及不必全部排好也能找到第 k 小的數字。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span class="t">堆積排序</span><span class="en">Heapsort</span><span class="d">把陣列看成一棵樹，讓最大的永遠站在樹根。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span class="t">快速排序</span><span class="en">Quicksort</span><span class="d">選一個基準點，讓比它小的站左邊、其他的站右邊。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span class="t">線性時間排序</span><span class="en">Sorting in Linear Time</span><span class="d">比較排序有極限；不比大小，反而能更快。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span class="t">中位數與順序統計量</span><span class="en">Medians and Order Statistics</span><span class="d">只想知道第 k 小，不必把全部排好。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-III"><header><p class="part-no">第三部</p><h3>資料結構</h3><p class="part-en">Data Structures</p><p class="part-desc">堆疊、佇列、鏈結串列、雜湊表與平衡的搜尋樹：讓資料各就各位。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span class="t">基本資料結構</span><span class="en">Elementary Data Structures</span><span class="d">堆疊、佇列、鏈結串列和樹：所有資料結構的基本功。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span class="t">雜湊表</span><span class="en">Hash Tables</span><span class="d">把鍵算成陣列的位置，搜尋、插入、刪除平均只要一步。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span class="t">二元搜尋樹</span><span class="en">Binary Search Trees</span><span class="d">左邊放比較小的、右邊放比較大的，一路問下去就找到了。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span class="t">紅黑樹</span><span class="en">Red-Black Trees</span><span class="d">替節點塗上紅與黑，用幾條規則讓樹永遠不會長歪。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-IV"><header><p class="part-no">第四部</p><h3>進階設計與分析技巧</h3><p class="part-en">Advanced Design and Analysis Techniques</p><p class="part-desc">動態規劃、貪婪策略與攤銷分析：設計演算法的三種重要思考方式。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span class="t">動態規劃</span><span class="en">Dynamic Programming</span><span class="d">同一個子問題只算一次：把答案記下來，再一格一格組合出最佳解。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span class="t">貪婪演算法</span><span class="en">Greedy Algorithms</span><span class="d">每一步都挑眼前最好的，而且要能證明這樣不會吃虧。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span class="t">攤銷分析</span><span class="en">Amortized Analysis</span><span class="d">偶爾很貴、平常很便宜：把一連串操作的總成本攤開來看，平均每次其實只要常數時間。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-V"><header><p class="part-no">第五部</p><h3>進階資料結構</h3><p class="part-en">Advanced Data Structures</p><p class="part-desc">為了特定需求而打造的結構：擴充樹、B 樹、不相交集合與更快的堆積。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span class="t">擴充資料結構</span><span class="en">Augmenting Data Structures</span><span class="d">替每個節點多記一個數字，讓搜尋樹回答更多種問題。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span class="t">B 樹</span><span class="en">B-Trees</span><span class="d">又寬又矮的搜尋樹：每讀一次磁碟，就排除一大片資料。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span class="t">不相交集合</span><span class="en">Data Structures for Disjoint Sets</span><span class="d">誰和誰是同一組？一片森林加兩個小技巧，就能幾乎常數時間回答。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span class="t">費氏堆積<span class="tag">第三版</span></span><span class="en">Fibonacci Heaps</span><span class="d">能拖就拖的堆積：平常只管丟進去，真的要拿最小值時才一口氣整理。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span class="t">van Emde Boas 樹<span class="tag">第三版</span></span><span class="en">van Emde Boas Trees</span><span class="d">鍵都是小整數時，能比 O(log n) 更快嗎？把宇宙一再開根號就行。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-VI"><header><p class="part-no">第六部</p><h3>圖論演算法</h3><p class="part-en">Graph Algorithms</p><p class="part-desc">走訪、最小生成樹、最短路徑、最大流與匹配：在點與邊之間找答案。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="graph/elementary/" data-page-id="ch20"><span class="no">20</span><span class="t">基本圖論演算法</span><span class="en">Elementary Graph Algorithms</span><span class="d">把關係畫成點和邊，用 DFS 走遍它、排出先後，再找出彼此互通的群組。</span></a><span class="secs"><a href="graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></span></li>
+<li class="chapter-card"><a class="main-link" href="graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span class="t">最小生成樹</span><span class="en">Minimum Spanning Trees</span><span class="d">用最少的總成本把所有地點連起來：每次都挑一條安全又便宜的邊。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span class="t">單源最短路徑</span><span class="en">Single-Source Shortest Paths</span><span class="d">從一個起點到每個地方最短要多遠？鬆弛是所有方法共同的心跳。</span></a><span class="secs"><a href="graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></span></li>
+<li class="chapter-card"><a class="main-link" href="graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span class="t">全點對最短路徑</span><span class="en">All-Pairs Shortest Paths</span><span class="d">每一對點之間最短要多遠？三層迴圈的 Floyd–Warshall 與重新秤重的 Johnson。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span class="t">最大流</span><span class="en">Maximum Flow</span><span class="d">水管有粗有細，從源頭到終點最多能同時送多少水？</span></a></li>
+<li class="chapter-card"><a class="main-link" href="graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span class="t">二分圖匹配</span><span class="en">Matchings in Bipartite Graphs</span><span class="d">排班、志願分發、派工：把兩群人配成對的三種問題。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-VII"><header><p class="part-no">第七部</p><h3>精選主題</h3><p class="part-en">Selected Topics</p><p class="part-desc">平行與線上演算法、矩陣、線性規劃、FFT、數論、字串、機器學習與計算複雜度。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span class="t">平行演算法</span><span class="en">Parallel Algorithms</span><span class="d">好幾個處理器一起做事：哪些能同時做、最快能多快？</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span class="t">線上演算法</span><span class="en">Online Algorithms</span><span class="d">看不到未來也得馬上決定：用競爭比量量看最多會輸多少。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span class="t">矩陣運算</span><span class="en">Matrix Operations</span><span class="d">把解方程組拆成換列、消去、前代、回代四個踏實的動作。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span class="t">線性規劃</span><span class="en">Linear Programming</span><span class="d">在一堆線性的限制裡，找出讓目標最好的那個頂點。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/fft/" data-page-id="ch30"><span class="no">30</span><span class="t">多項式與快速傅立葉轉換</span><span class="en">Polynomials and the FFT</span><span class="d">換個角度描述多項式，乘法就從 O(n²) 變成 O(n log n)。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span class="t">數論演算法</span><span class="en">Number-Theoretic Algorithms</span><span class="d">最大公因數、同餘、快速冪與 RSA：整數裡藏著的演算法。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span class="t">字串比對</span><span class="en">String Matching</span><span class="d">在長長的文字裡找一小段樣式：從樸素法、滾動雜湊到 KMP。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span class="t">機器學習演算法</span><span class="en">Machine-Learning Algorithms</span><span class="d">分群、向專家學習、沿著坡往下走：讓資料自己說話。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span class="t">NP 完備性</span><span class="en">NP-Completeness</span><span class="d">檢查答案很快、找出答案卻很難：認識一整群「一樣難」的問題。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/approximation/" data-page-id="ch35"><span class="no">35</span><span class="t">近似演算法</span><span class="en">Approximation Algorithms</span><span class="d">找不到最好的，就找一個能證明「不會差太多」的答案。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span class="t">計算幾何<span class="tag">第三版</span></span><span class="en">Computational Geometry</span><span class="d">平面上的點與線段：叉積、線段相交、凸包與最近點對。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-A"><header><p class="part-no">附錄</p><h3>數學基礎</h3><p class="part-en">Mathematical Background</p><p class="part-desc">讀這本書時會用到的數學：求和、集合與圖、計數與機率、矩陣。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="math/summations/" data-page-id="appA"><span class="no">A</span><span class="t">求和</span><span class="en">Summations</span><span class="d">迴圈跑幾次、遞迴每層做多少事，最後都變成「把一串數加起來」。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="math/sets/" data-page-id="appB"><span class="no">B</span><span class="t">集合、關係、函數、圖與樹</span><span class="en">Sets, Etc.</span><span class="d">演算法書裡最常用的數學語言：集合、關係、圖和樹。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span class="t">計數與機率</span><span class="en">Counting and Probability</span><span class="d">數清楚有幾種可能，再算出每一種有多常發生。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="math/matrices/" data-page-id="appD"><span class="no">D</span><span class="t">矩陣</span><span class="en">Matrices</span><span class="d">矩陣是一張表，也是一台把向量變形的機器。</span></a></li>
+</ol></section>
+</div>
+</section>
+
+<section class="record glass" aria-labelledby="record-title">
+  <div>
+    <span class="kicker">MY PROGRESS</span>
+    <h2 id="record-title">我的學習紀錄</h2>
+    <p>讀完一頁，在文末按下「標記為已讀」就會記在這裡。紀錄只存在你自己的瀏覽器裡，不會上傳到任何地方；換電腦之前，可以先備份成一個小檔案。</p>
+    <div class="progress"><div class="progress-head"><span>已讀頁數</span><b data-read-count data-total="48">0</b></div><div class="meter"><i></i></div></div>
+    <div class="badges" aria-label="里程碑">
+      <span class="badge" data-badge="1">踏出第一步</span>
+      <span class="badge" data-badge="5">讀完 5 頁</span>
+      <span class="badge" data-badge="15">讀完 15 頁</span>
+      <span class="badge" data-badge="30">讀完 30 頁</span>
+      <span class="badge" data-badge="48">全書讀完</span>
+    </div>
+  </div>
+  <div class="record-actions">
+    <button class="button" type="button" data-export>備份紀錄</button>
+    <button class="button" type="button" data-import>從備份還原</button>
+    <button class="button ghost" type="button" data-reset>清除紀錄</button>
+  </div>
+</section>
+
+<section class="tips glass" aria-labelledby="tips-title">
+  <span class="kicker">HOW TO USE</span>
+  <h2 id="tips-title">怎麼讀，收穫會最多</h2>
+  <ol>
+    <li><strong>先讀故事，再看動畫。</strong>每一章開頭的比喻，是理解整個演算法的鑰匙。腦海裡先有了畫面，動畫就會好懂很多。</li>
+    <li><strong>多按「下一步」，少按「播放」。</strong>每按一次之前，先猜猜看接下來會發生什麼。猜錯也沒關係，那正是最有收穫的時候。</li>
+    <li><strong>讓演算法遇到困難。</strong>給它排好的資料、把路堵起來、找不存在的數字。看它在特殊情況下怎麼反應，最能看懂它的個性。</li>
+    <li><strong>最後，自己寫一次。</strong>打開那一章的 Jupyter 筆記本練習版，把關鍵的幾行寫出來，執行測試看到綠色的 ✓，知識就真正是你的了。</li>
   </ol>
 </section>
 
-<section id="topics">
-  <h2>全部主題</h2>
-  <p>主題的順序是特別安排過的：從「怎麼衡量快慢」開始，接著是排序、搜尋，最後走進圖的世界。如果你是第一次學，照著順序走會最輕鬆；如果已經有一些基礎，也可以直接挑有興趣的開始讀。</p>
-  <div class="topic-group"><h3>入門</h3><ul class="topic-list">
-<li><a href="basics/big-o/"><span class="t">時間複雜度</span><span class="d">怎麼說一個方法比較快？從數步驟開始，建立對 Big-O 的直覺。</span></a></li>
-</ul></div>
-<div class="topic-group"><h3>排序</h3><ul class="topic-list">
-<li><a href="sorting/bubble-sort/"><span class="t">泡沫排序</span><span class="d">一次只看相鄰的兩個數字，讓大的慢慢浮到最後面。</span></a></li>
-<li><a href="sorting/insertion-sort/"><span class="t">插入排序</span><span class="d">像整理手上的撲克牌，把每張牌插進它該在的位置。</span></a></li>
-<li><a href="sorting/merge-sort/"><span class="t">合併排序</span><span class="d">先拆成小份、再兩兩合併，穩定又可靠的分治法。</span></a></li>
-<li><a href="sorting/quick-sort/"><span class="t">快速排序</span><span class="d">選一個基準點，讓比它小的站左邊、其他的站右邊。</span></a></li>
-</ul></div>
-<div class="topic-group"><h3>搜尋</h3><ul class="topic-list">
-<li><a href="searching/binary-search/"><span class="t">二分搜尋</span><span class="d">在排好的資料裡，每猜一次就排除一半的可能。</span></a></li>
-</ul></div>
-<div class="topic-group"><h3>圖論</h3><ul class="topic-list">
-<li><a href="graph/bfs/"><span class="t">廣度優先搜尋</span><span class="d">像水波一樣一圈圈往外擴散，在迷宮裡找出最短的路。</span></a></li>
-<li><a href="graph/dijkstra/"><span class="t">Dijkstra 最短路徑</span><span class="d">路有長有短時，每次先確定目前最近的那個地方。</span></a></li>
-</ul></div>
-</section>
-
-<section>
-  <h2>寫給正在學習的你</h2>
-  <p>學演算法的路上，卡住是一件再正常不過的事。很多現在看起來理所當然的方法，當初也是許多聰明的人花了很長的時間才想出來的。所以如果某一篇讀了兩三次還是有點模糊，請不要責怪自己。先休息一下、喝杯水，隔天再回來看看，常常就會突然懂了。</p>
-  <p>這個網站會一直慢慢地長大，之後也會陸續加入更多主題。希望它能成為你學習路上一個安靜、舒服、隨時都可以回來的地方。</p>
-</section>
-
-<section>
-  <h2>延伸資源</h2>
-  <p>學會演算法之後，你也許會開始需要評估機器學習模型、整理研究資料，或是把程式能力用在資訊安全上。下面這幾個姊妹站同樣是免費、用繁體中文寫成的，或許能在下一段路上陪你一程。</p>
-  <ul class="link-list">
-    <li><a href="https://research.sectools.tw/"><span class="t">研知 SecTools</span><span class="d">給研究生與研究者的免費研究工具箱：混淆矩陣計算（Precision、Recall、F1）、訓練／驗證／測試資料集切分與資料洩漏檢查、LaTeX 表格與 BibTeX 產生器，還有 Overleaf 中文教學。工具都在瀏覽器裡運算。</span><span class="u">research.sectools.tw</span></a></li>
-    <li><a href="https://sectools.tw/"><span class="t">SecTools.tw</span><span class="d">繁體中文的資訊安全網站，整理開源資安工具教學、資安新聞與研究論文，也有一些輕鬆的網頁小遊戲和生活小工具。</span><span class="u">sectools.tw</span></a></li>
-    <li><a href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 繁體中文實戰手冊</span><span class="d">從 Docker 安裝、STIX 資料模型，到用 Python 與 GraphQL API 自動化威脅情資分析，一共 23 章。</span><span class="u">octi-zh.sectools.tw</span></a></li>
-    <li><a href="https://misp-zh.sectools.tw/"><span class="t">MISP 繁體中文實戰手冊</span><span class="d">MISP 威脅情資分享平台的部署、事件建模，以及用 Python 呼叫 REST API 做自動化，一共 18 章。</span><span class="u">misp-zh.sectools.tw</span></a></li>
+<section aria-labelledby="sisters-title">
+  <div class="section-head"><div><span class="kicker">SECTOOLS.TW</span><h2 id="sisters-title">延伸資源</h2></div><p>學會演算法之後，也許你會開始評估機器學習模型、整理研究資料，或是把程式能力用在資訊安全上。這幾個姊妹站同樣免費、用繁體中文寫成。</p></div>
+  <ul class="sisters">
+    <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools</span><span class="d">給研究生與研究者的免費研究工具箱：混淆矩陣計算、資料集切分與資料洩漏檢查、LaTeX 表格與 BibTeX 產生器、Overleaf 中文教學。</span><span class="u">research.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw</span><span class="d">繁體中文的資訊安全網站：開源資安工具教學、資安新聞與研究論文整理，還有一些輕鬆的網頁小工具。</span><span class="u">sectools.tw</span></a></li>
+    <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 繁體中文實戰手冊</span><span class="d">從 Docker 安裝、STIX 資料模型，到用 Python 與 GraphQL API 自動化威脅情資分析。</span><span class="u">octi-zh.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP 繁體中文實戰手冊</span><span class="d">威脅情資分享平台 MISP 的部署、事件建模，以及用 Python 呼叫 REST API 做自動化。</span><span class="u">misp-zh.sectools.tw</span></a></li>
   </ul>
 </section>
-</article>
+
+<section class="closing" aria-label="延伸探索">
+  <p class="closing-eyebrow">KEEP YOUR CURIOSITY ALIVE</p>
+  <p class="closing-title">慢慢來，其實比較快。</p>
+  <p>卡住是學習裡再正常不過的事。讀了兩三次還是模糊的地方，就先休息一下，隔天再回來，常常就會突然懂了。這裡會一直在，等你回來。</p>
+  <a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
 </main>
-</div>
 <footer class="site-footer">
-  <div class="wrap">
-    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
-    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="about/">關於本站</a></p>
-    <p class="fine">© 2026 演算法，慢慢來</p>
-  </div>
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
 </footer>
 </body>
 </html>

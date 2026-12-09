@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>基本圖論演算法視覺化教學：鄰接串列、DFS、拓撲排序與強連通分量｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解認識圖的兩種表示法（鄰接串列與鄰接矩陣），看懂深度優先搜尋 DFS 的發現與結束時間、括號結構和四種邊的分類，再用它完成拓撲排序與強連通分量（Kosaraju 演算法）。">
+<link rel="canonical" href="https://algorithm.sectools.tw/graph/elementary/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="基本圖論演算法">
+<meta property="og:description" content="用互動圖解認識圖的兩種表示法（鄰接串列與鄰接矩陣），看懂深度優先搜尋 DFS 的發現與結束時間、括號結構和四種邊的分類，再用它完成拓撲排序與強連通分量（Kosaraju 演算法）。">
+<meta property="og:url" content="https://algorithm.sectools.tw/graph/elementary/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/graph-basic.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "基本圖論演算法",
+   "description": "用互動圖解認識圖的兩種表示法（鄰接串列與鄰接矩陣），看懂深度優先搜尋 DFS 的發現與結束時間、括號結構和四種邊的分類，再用它完成拓撲排序與強連通分量（Kosaraju 演算法）。",
+   "url": "https://algorithm.sectools.tw/graph/elementary/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "基本圖論演算法",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT30M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "基本圖論演算法",
+     "item": "https://algorithm.sectools.tw/graph/elementary/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch20" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20" aria-current="page"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VI">第六部　圖論演算法</a></li><li aria-current="page">基本圖論演算法</li></ol></nav>
+<p class="eyebrow">第 20 章 · 第六部 圖論演算法</p>
+<h1>基本圖論演算法</h1>
+<p class="en">Elementary Graph Algorithms</p>
+<ul class="chips"><li>約 30 分鐘</li><li>互動圖解 × 5</li><li>Python 筆記本</li><li>第三版第 22 章</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">捷運路線、朋友關係、課程的先修規定、網頁之間的超連結，看起來是完全不同的東西，卻都可以畫成同一種圖案：一些點，加上連接它們的線。這一章要學的，就是怎麼把這種「圖」存進電腦，以及怎麼有系統地走遍它。學會了這些，後面的最小生成樹、最短路徑、最大流，都是在這個基礎上一層一層蓋起來的。</p>
+
+<p>這一章的內容比較多，所以我們把「廣度優先搜尋」獨立成一篇小節，那裡有一座可以自己畫牆壁的迷宮動畫。這一頁則專心介紹圖的表示法、深度優先搜尋，以及深度優先搜尋最重要的兩個應用：拓撲排序和強連通分量。兩篇的順序不拘，先讀哪一篇都可以。</p>
+
+<ul class="card-grid sections-grid"><li><a href="../../graph/bfs/" data-page-id="ch20-bfs"><span class="t">廣度優先搜尋</span><span class="d">像水波一樣一圈圈往外擴散，在迷宮裡找出最短的路。</span></a></li></ul>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像你剛搬到一座有很多巷弄的老城區。為了認識環境，你拿出一張白紙，把每一個路口畫成一個小圓圈，兩個路口之間如果有一條巷子直接相通，就在它們之間畫一條線。有些巷子是單行道，你就在線上加一個箭頭，提醒自己只能往那個方向走。</p>
+<p>畫完之後，這張紙上已經沒有房子、招牌和路樹了，只剩下圓圈和線。可是它保留了你真正在意的資訊：從哪裡可以走到哪裡。這就是「圖」的精神：<strong>把東西抽象成點，把東西之間的關係抽象成線</strong>，其他的細節先放一邊。</p>
+<p>有了這張圖，很多問題都可以換一個說法。「從家裡能不能走到市場？」變成「兩個點之間有沒有路徑？」；「要怎麼安排修課的順序？」變成「怎麼把有箭頭的圖排成一排，讓箭頭都往同一個方向？」；「哪幾個路口之間可以彼此來回？」變成「找出圖裡互相連通的群組」。這一章就是在回答這些問題。</p>
+
+<h2 id="s2">圖的基本用語</h2>
+<p>在開始寫演算法之前，先把會一直用到的名詞整理一次。第一次讀不用全部背起來，之後遇到了再回來查就好。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p>一張<strong>圖（graph）</strong>由一群<strong>頂點（vertex）</strong>和一群<strong>邊（edge）</strong>組成。頂點的集合寫成 <var>V</var>，邊的集合寫成 <var>E</var>。每一條邊連接兩個頂點；如果邊有方向（只能從 <var>u</var> 走到 <var>v</var>），就叫做<strong>有向圖（directed graph）</strong>，寫成 <var>u</var> → <var>v</var>；如果兩個方向都能走，就叫做<strong>無向圖（undirected graph）</strong>。</p></aside>
+<ul>
+  <li><strong>相鄰（adjacent）</strong>：有一條邊直接連接的兩個點。有向圖裡，<var>u</var> → <var>v</var> 代表 <var>v</var> 和 <var>u</var> 相鄰，<var>v</var> 是 <var>u</var> 的「鄰居」。</li>
+  <li><strong>度數（degree）</strong>：無向圖裡，一個點連著幾條邊。有向圖要分開算：指出去的邊數叫<strong>出度（out-degree）</strong>，指進來的叫<strong>入度（in-degree）</strong>。</li>
+  <li><strong>路徑（path）</strong>：沿著邊一步一步走出來的一串點。如果從 <var>u</var> 有一條路徑走到 <var>v</var>，我們就說 <var>v</var> 是從 <var>u</var> <strong>可以到達（reachable）</strong>的。</li>
+  <li><strong>環（cycle）</strong>：起點和終點是同一個點、至少有一條邊的路徑。沒有任何環的有向圖，叫做<strong>有向無環圖（directed acyclic graph，簡稱 DAG）</strong>，這一章後半會常常用到它。</li>
+  <li><strong>連通（connected）</strong>：無向圖裡任兩個點之間都有路徑。不連通的圖會分成好幾塊，每一塊叫做一個<strong>連通分量（connected component）</strong>。</li>
+</ul>
+<p>最後一個小約定：在時間複雜度裡，我們會直接寫 O(<var>V</var> + <var>E</var>)，意思是 O(|<var>V</var>| + |<var>E</var>|)，也就是「點的數量加上邊的數量」。一張有 <var>V</var> 個點的圖，邊最多大約是 <var>V</var><sup>2</sup> 條。邊的數量遠小於 <var>V</var><sup>2</sup> 的圖叫做<strong>稀疏圖（sparse graph）</strong>，例如道路地圖，每個路口通常只連著三、四條路；邊的數量接近 <var>V</var><sup>2</sup> 的叫做<strong>稠密圖（dense graph）</strong>，例如「每兩個城市之間都有航線」。稀疏還是稠密，會決定我們該用哪一種方式把圖存起來。</p>
+
+<h2 id="s3">兩種表示法</h2>
+<p>電腦看不懂圓圈和線，我們得把圖換成它看得懂的資料結構。最常見的做法有兩種。</p>
+<p>第一種叫<strong>鄰接串列（adjacency list）</strong>：替每個點準備一張清單，上面寫著它的所有鄰居。就像每個人的手機通訊錄，只記下自己認識的人。第二種叫<strong>鄰接矩陣（adjacency matrix）</strong>：準備一張 <var>V</var> × <var>V</var> 的大表格，第 <var>u</var> 列、第 <var>v</var> 行寫 1 代表有一條從 <var>u</var> 到 <var>v</var> 的邊，寫 0 代表沒有。就像班上的座位表旁邊貼了一張「誰認識誰」的大方格紙，每一對同學都有一格。</p>
+<p>下面的圖解會一條邊一條邊地把圖記下來，最後示範兩個常見的問題：「這兩個點之間有沒有邊？」和「這個點有哪些鄰居？」。請用上方的選單切換「鄰接串列／鄰接矩陣」和「無向圖／有向圖」，比較兩種表示法在同一張圖上的樣子。</p>
+
+<figure class="viz" data-viz="ch20-graph-repr">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>它們各自擅長什麼？</h3>
+<p>鄰接串列只記「有」的東西，所以總共只需要和 <var>V</var> + <var>E</var> 成正比的空間：<var>V</var> 張清單，加上清單裡的名字。無向圖的每條邊會在兩端各記一次，所以名字一共有 2<var>E</var> 個；有向圖則剛好 <var>E</var> 個。它最擅長的事情是「列出某個點的所有鄰居」，直接把清單拿出來就好，花的時間和鄰居數量成正比。而 BFS、DFS 這類走訪演算法，最常做的正是這件事。</p>
+<p>鄰接矩陣不管有幾條邊，都固定佔用 <var>V</var><sup>2</sup> 格。它最擅長的是「<var>u</var> 和 <var>v</var> 之間有沒有邊？」，直接看一格就知道，是 O(1)。缺點是要列出一個點的鄰居時，必須把那一整列的 <var>V</var> 格都看過，就算那個點只有一個鄰居也一樣。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>鄰接串列</th><th>鄰接矩陣</th></tr></thead>
+  <tbody>
+    <tr><td>需要的空間</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>判斷 <var>u</var> 和 <var>v</var> 之間有沒有邊</td><td>O(<var>u</var> 的鄰居數量)</td><td>O(1)</td></tr>
+    <tr><td>列出 <var>u</var> 的所有鄰居</td><td>O(<var>u</var> 的鄰居數量)</td><td>Θ(<var>V</var>)</td></tr>
+    <tr><td>走訪整張圖（BFS、DFS）</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>適合的情況</td><td>稀疏圖（大部分的真實資料）</td><td>稠密圖、點很少、需要大量「查有沒有邊」</td></tr>
+  </tbody>
+</table></div>
+<p>在 Python 裡，鄰接串列通常寫成一個 <code>dict</code>，把每個點對應到它的鄰居 <code>list</code>；點用 0 到 <var>n</var> − 1 編號時，也可以直接用 list 裡面放 list。鄰接矩陣則是一個二維的 list。下面是圖解裡預設那張無向圖的兩種寫法：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">two_ways.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-c"># 鄰接串列：每個點對應到它的鄰居清單</span>
+graph = {
+    <span class="tok-s">&#x27;A&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>],
+    <span class="tok-s">&#x27;B&#x27;</span>: [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+    <span class="tok-s">&#x27;C&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>],
+    <span class="tok-s">&#x27;D&#x27;</span>: [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+    <span class="tok-s">&#x27;E&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>],
+    <span class="tok-s">&#x27;F&#x27;</span>: [<span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+}
+
+<span class="tok-c"># 鄰接矩陣：matrix[i][j] == 1 代表第 i 個點和第 j 個點之間有邊</span>
+names = [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>]
+index = {name: i <span class="tok-k">for</span> i, name <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(names)}
+matrix = [[<span class="tok-n">0</span>] * <span class="tok-b">len</span>(names) <span class="tok-k">for</span> _ <span class="tok-k">in</span> names]
+<span class="tok-k">for</span> u, neighbors <span class="tok-k">in</span> graph.items():
+    <span class="tok-k">for</span> v <span class="tok-k">in</span> neighbors:
+        matrix[index[u]][index[v]] = <span class="tok-n">1</span></code></pre></figure>
+<p>如果邊上還有數字（距離、成本、時間），叫做<strong>加權圖（weighted graph）</strong>。鄰接串列只要把鄰居換成「(鄰居, 權重)」的組合；鄰接矩陣則把 1 換成權重，沒有邊的格子改填 ∞ 或 <code>None</code>。下一章的最小生成樹和之後的最短路徑，都會用到加權圖。</p>
+<div class="note">寫題目時，絕大多數的圖都很稀疏：例如 10 萬個點、30 萬條邊。這時候鄰接矩陣需要 100 億格，記憶體根本放不下，所以<strong>預設請用鄰接串列</strong>。只有在點的數量很小（例如幾百個以內），或是題目本身就給你一張表格時，才考慮鄰接矩陣。</div>
+
+<h2 id="s4">廣度優先搜尋回顧</h2>
+<p>走訪一張圖最基本的方法有兩種，第一種是<strong>廣度優先搜尋（breadth-first search，BFS）</strong>。它在<a href="../../graph/bfs/">廣度優先搜尋的小節</a>裡有完整的介紹和迷宮動畫，這裡只整理最重要的三件事，讓你等一下可以和深度優先搜尋對照。</p>
+<p>第一，BFS 從起點 <var>s</var> 出發，用一個<strong>佇列（queue）</strong>一圈一圈地往外擴散：先找出所有走 1 步能到的點，再找出所有走 2 步能到的點，以此類推。每個點第一次被發現時，我們記下它是從哪個點過來的（<code>parent</code>）。這些 <code>parent</code> 連起來，會形成一棵以 <var>s</var> 為根的樹，叫做 <strong>BFS 樹（breadth-first tree）</strong>。</p>
+<p>第二，在每條邊都一樣長的圖裡，BFS 樹上從 <var>s</var> 到任何一個點的路徑，就是最短路徑，而那個點被發現時記下的層數，就是它到 <var>s</var> 的最短距離。原因是佇列先進先出，點被取出的順序，距離一定由近到遠、不會倒退。</p>
+<p>第三，每個點最多進出佇列一次，每條邊最多被兩端各看一次，所以 BFS 的時間是 <strong>O(<var>V</var> + <var>E</var>)</strong>。如果你還沒讀過那一篇，建議先去看看動畫，再回來繼續。BFS 的口號是「先把近的看完」；接下來的深度優先搜尋，口號則是「先走到底再說」。</p>
+
+<h2 id="s5">深度優先搜尋</h2>
+<p>回到那座老城區。這次你不想一圈一圈地探索，而是想來一場冒險：從家門口出發，每到一個路口，就挑一條還沒走過的巷子繼續往前走，一路走到底。直到某個路口的巷子全都走過了，才沿著原路退回上一個路口，看看那裡還有沒有沒走過的巷子。為了不迷路，你身上帶著一捲毛線，走到哪裡就放到哪裡，要退回去時，只要把毛線收回來就好。</p>
+<p>這就是<strong>深度優先搜尋（depth-first search，DFS）</strong>。那捲毛線，在程式裡就是遞迴呼叫的堆疊（stack）：它記得「我是怎麼一路走到這裡的」，所以隨時可以退回上一步。</p>
+<h3>三種顏色和兩個時間</h3>
+<p>為了把 DFS 的過程說清楚，我們替每個點塗上顏色。<strong>白色</strong>代表還沒去過；<strong>灰色</strong>代表已經發現了，但還沒探索完（它還在毛線上，我們之後還會退回來）；<strong>黑色</strong>代表它的每一條邊都看過了，已經結束。</p>
+<p>另外，我們準備一個時鐘 <code>time</code>，每發生一件事就加 1，並在每個點上記下兩個時間：<strong>發現時間</strong> <var>u</var>.<var>d</var>（從白色變灰色的那一刻）和<strong>結束時間</strong> <var>u</var>.<var>f</var>（從灰色變黑色的那一刻）。一共有 <var>V</var> 個點，每個點發現一次、結束一次，所以時間會從 1 走到 2<var>V</var>。這兩個數字看起來不起眼，卻是這一章後半所有演算法的關鍵。</p>
+<p>下面的圖解是一張有 8 個點的有向圖。每個點旁邊的小字是「發現時間 / 結束時間」，還沒結束的寫成問號。下方的時間軸記錄每個時刻發生了什麼：「(A」代表在那個時間發現 A，「A)」代表 A 在那個時間結束。邊上的小字是它被分到的種類，等一下會詳細說明。你也可以切換成「有向無環圖」或「無向圖」，或是換一個起點試試看。</p>
+<p>旁邊的 Python 程式碼 <code>dfs_classify</code> 並沒有真的存下顏色，因為兩個時間就夠用了：還不在 <code>d</code> 裡的點是白色，在 <code>d</code> 裡但還不在 <code>f</code> 裡的是灰色，已經在 <code>f</code> 裡的是黑色。<code>graph</code> 是鄰接串列（dict），主迴圈依照 key 的順序挑起點。程式碼是有向圖的版本；切換成無向圖時，每條邊只在第一次被看到時分類，從另一頭再看到就直接跳過。</p>
+
+<figure class="viz" data-viz="ch20-dfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="深度優先搜尋的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">dfs_classify</span>(graph):</li><li>    d, f, kind = {}, {}, {}</li><li>    time = <span class="tok-n">0</span></li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):</li><li>        <span class="tok-k">nonlocal</span> time</li><li>        time += <span class="tok-n">1</span></li><li>        d[u] = time                 <span class="tok-c"># 發現 u：變成灰色</span></li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> d:          <span class="tok-c"># v 是白色：樹邊</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;樹邊&#x27;</span></li><li>                visit(v)</li><li>            <span class="tok-k">elif</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> f:        <span class="tok-c"># v 是灰色：回邊</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;回邊&#x27;</span></li><li>            <span class="tok-k">elif</span> d[u] &lt; d[v]:     <span class="tok-c"># 黑色，比 u 晚發現</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;前向邊&#x27;</span></li><li>            <span class="tok-k">else</span>:                   <span class="tok-c"># 黑色，比 u 早發現</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;交叉邊&#x27;</span></li><li>        time += <span class="tok-n">1</span></li><li>        f[u] = time                 <span class="tok-c"># u 結束：變成黑色</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:                 <span class="tok-c"># 主迴圈，依序挑起點</span></li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> d:</li><li>            visit(u)</li><li>    <span class="tok-k">return</span> d, f, kind</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>跟著例子走一遍</h3>
+<p>預設的例子從 A 開始，鄰居一律依字母順序看。時間 1 發現 A；A 的第一個鄰居 B 是白色，於是先把 A 放著，深入 B（時間 2）；B 的第一個鄰居 C 也是白色，再深入 C（時間 3）。C 只有一條邊指回 A，而 A 是灰色的，它還在毛線上，所以這條邊是「回到祖先」的邊。C 沒有別的路可走，在時間 4 結束。</p>
+<p>退回 B，B 還有一條邊通往 E。E 在時間 5 被發現，它唯一的邊指向已經結束的 C，看完就在時間 6 結束；接著 B 也在時間 7 結束。退回 A，A 還有一條邊直接指向 C，可是 C 早就結束了，不用再進去。A 的最後一個鄰居 D 是白色，從時間 8 開始，經過 D → F → G 一路往下，再一路退回來：G 在 11 結束、F 在 12、D 在 13，最後 A 在 14 結束。</p>
+<p>這時候第一棵樹長完了，但 H 還是白色（沒有任何邊指向 H，從 A 永遠走不到它），所以主迴圈會從 H 再出發，長出第二棵樹，時間 15 發現、16 結束。最後每個點的時間是：A 1/14、B 2/7、C 3/4、E 5/6、D 8/13、F 9/12、G 10/11、H 15/16。所有的樹合起來，叫做<strong>深度優先森林（depth-first forest）</strong>。</p>
+<h3>它需要多少時間？</h3>
+<p>主迴圈看過每個點一次；每個點的 <code>visit</code> 只會被呼叫一次（呼叫的當下它就從白色變成灰色，之後不會再是白色）；而 <code>visit(u)</code> 裡的迴圈會把 <var>u</var> 的每條邊看一次。所以全部加起來，點花了 O(<var>V</var>)，邊花了 O(<var>E</var>)，總共是 <strong>O(<var>V</var> + <var>E</var>)</strong>，和 BFS 一樣，和圖的大小成正比。這裡的前提是用鄰接串列；用鄰接矩陣的話，列出鄰居每次要 Θ(<var>V</var>)，總共會變成 O(<var>V</var><sup>2</sup>)。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>Python 預設的遞迴深度上限大約是 1000 層。如果圖是一條很長的鏈，例如 10 萬個點排成一列，遞迴版的 DFS 會直接出錯。解題時可以用 <code>sys.setrecursionlimit</code> 把上限調高（並留意系統的堆疊大小），或是改用自己管理的堆疊寫成迴圈版本。筆記本裡有兩種寫法可以對照。</p></aside>
+
+<h2 id="s6">括號結構</h2>
+<p>把剛剛那條時間軸寫成一行，會得到這樣的東西：</p>
+<div class="formula">(A (B (C C) (E E) B) (D (F (G G) F) D) A) (H H)</div>
+<p>看起來就像一個括號配得整整齊齊的數學式子：每個「(」都有對應的「)」，而且兩對括號之間，要嘛一對完全包住另一對，要嘛兩對完全分開，絕對不會出現「(B (D B) D)」這種交錯的情況。下面把每個點的時間區間 [<var>d</var>, <var>f</var>] 畫成橫條，一層一層疊起來，看得會更清楚：</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 196" role="img" aria-label="深度優先搜尋範例中每個點從發現到結束的時間區間：A 從 1 到 14，包住 B（2 到 7）和 D（8 到 13）；B 包住 C（3 到 4）和 E（5 到 6）；D 包住 F（9 到 12），F 包住 G（10 到 11）；H 是 15 到 16，和 A 完全分開">
+<rect x="28.0" y="22.0" width="466.0" height="24" rx="12" style="fill:var(--c-key, #0a84ff);fill-opacity:0.16;stroke:var(--c-key, #0a84ff);stroke-width:2"/>
+<text x="40.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(A</text>
+<text x="482.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">A)</text>
+<rect x="62.0" y="56.0" width="194.0" height="24" rx="12" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.16;stroke:var(--c-pivot, #b05de0);stroke-width:2"/>
+<text x="74.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(B</text>
+<text x="244.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">B)</text>
+<rect x="96.0" y="90.0" width="58.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="108.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(C</text>
+<text x="142.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">C)</text>
+<rect x="164.0" y="90.0" width="58.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="176.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(E</text>
+<text x="210.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">E)</text>
+<rect x="266.0" y="56.0" width="194.0" height="24" rx="12" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.16;stroke:var(--c-pivot, #b05de0);stroke-width:2"/>
+<text x="278.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(D</text>
+<text x="448.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">D)</text>
+<rect x="300.0" y="90.0" width="126.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="312.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(F</text>
+<text x="414.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">F)</text>
+<rect x="334.0" y="124.0" width="58.0" height="24" rx="12" style="fill:var(--c-current, #ff9500);fill-opacity:0.16;stroke:var(--c-current, #ff9500);stroke-width:2"/>
+<text x="346.0" y="136.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(G</text>
+<text x="380.0" y="136.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">G)</text>
+<rect x="504.0" y="22.0" width="58.0" height="24" rx="12" style="fill:var(--c-key, #0a84ff);fill-opacity:0.16;stroke:var(--c-key, #0a84ff);stroke-width:2"/>
+<text x="516.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(H</text>
+<text x="550.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">H)</text>
+<line x1="26" y1="164" x2="564" y2="164" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<line x1="40" y1="160" x2="40" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="40.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">1</text>
+<line x1="74" y1="160" x2="74" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="74.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">2</text>
+<line x1="108" y1="160" x2="108" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="108.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">3</text>
+<line x1="142" y1="160" x2="142" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="142.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">4</text>
+<line x1="176" y1="160" x2="176" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="176.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">5</text>
+<line x1="210" y1="160" x2="210" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="210.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">6</text>
+<line x1="244" y1="160" x2="244" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="244.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">7</text>
+<line x1="278" y1="160" x2="278" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="278.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">8</text>
+<line x1="312" y1="160" x2="312" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="312.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">9</text>
+<line x1="346" y1="160" x2="346" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="346.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">10</text>
+<line x1="380" y1="160" x2="380" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="380.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">11</text>
+<line x1="414" y1="160" x2="414" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="414.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">12</text>
+<line x1="448" y1="160" x2="448" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="448.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">13</text>
+<line x1="482" y1="160" x2="482" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="482.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">14</text>
+<line x1="516" y1="160" x2="516" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="516.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">15</text>
+<line x1="550" y1="160" x2="550" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="550.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">16</text>
+</svg>
+<figcaption>每個點從發現到結束的時間區間。A 的區間包住了 B 和 D 的，B 的又包住了 C 和 E 的；H 和 A 完全分開。任何兩個區間都不會「一半重疊」。</figcaption>
+</figure>
+<aside class="callout key"><p class="callout-title">括號定理</p><p>做完 DFS 之後，任取兩個點 <var>u</var>、<var>v</var>，它們的時間區間 [<var>u</var>.<var>d</var>, <var>u</var>.<var>f</var>] 和 [<var>v</var>.<var>d</var>, <var>v</var>.<var>f</var>] 只會有兩種關係：完全分開，或是其中一個完全包住另一個。而且「<var>u</var> 的區間包住 <var>v</var> 的」剛好等於「在深度優先森林裡，<var>v</var> 是 <var>u</var> 的子孫」。</p></aside>
+<p>為什麼會這樣？想想毛線就明白了。假設 <var>u</var> 比 <var>v</var> 早被發現。如果 <var>v</var> 是在 <var>u</var> 還是灰色的時候被發現的，那 <var>v</var> 一定是從 <var>u</var> 沿著毛線一路走下去才碰到的，也就是 <var>u</var> 的子孫；堆疊是後進先出的，所以 <var>v</var> 一定比 <var>u</var> 先結束，<var>v</var> 的區間整個落在 <var>u</var> 的區間裡面。反過來，如果 <var>v</var> 被發現時 <var>u</var> 已經結束了，那 <var>u</var>.<var>f</var> &lt; <var>v</var>.<var>d</var>，兩個區間就完全分開。沒有第三種可能。</p>
+<p>這個定理給了我們一個很實用的工具：<strong><var>v</var> 是 <var>u</var> 的子孫，若且唯若 <var>u</var>.<var>d</var> &lt; <var>v</var>.<var>d</var> &lt; <var>v</var>.<var>f</var> &lt; <var>u</var>.<var>f</var></strong>。只要看四個數字，就能判斷兩個點在森林裡的關係，不用真的去爬樹。</p>
+
+<h2 id="s7">白色路徑的想法</h2>
+<p>還有一個問題值得想一想：在 DFS 開始探索 <var>u</var> 的那一刻，哪些點最後會變成 <var>u</var> 的子孫？答案出乎意料地乾淨：</p>
+<aside class="callout key"><p class="callout-title">白色路徑定理</p><p>在深度優先森林裡，<var>v</var> 會成為 <var>u</var> 的子孫，若且唯若在 <var>u</var> 被發現的那一刻（時間 <var>u</var>.<var>d</var>），存在一條從 <var>u</var> 到 <var>v</var>、路上每個點都還是白色的路徑。</p></aside>
+<p>直覺是這樣的：<var>u</var> 出發的時候，只要有一條全白的小路通往 <var>v</var>，那麼在 <var>u</var> 結束之前，DFS 一定會想辦法走到 <var>v</var>。它不一定走你心裡想的那一條路，可能從別的地方繞過去，但不管怎麼繞，<var>v</var> 都會在 <var>u</var> 的毛線還沒收回來之前被發現，所以是 <var>u</var> 的子孫。反過來，如果每一條通往 <var>v</var> 的路上，都卡著一個已經灰色或黑色的點，那 <var>v</var> 就不見得會掛在 <var>u</var> 底下。</p>
+<p>這裡比較抽象，我們慢慢來，第一次讀可以先跳過下面的證明。</p>
+<p>「若」的方向：假設在時間 <var>u</var>.<var>d</var> 有一條白色路徑 <var>u</var> = <var>x</var><sub>0</sub>, <var>x</var><sub>1</sub>, …, <var>x</var><sub><var>k</var></sub> = <var>v</var>，但 <var>v</var> 沒有變成 <var>u</var> 的子孫。在這條路上，找出第一個沒有變成 <var>u</var> 子孫的點 <var>x</var><sub><var>i</var></sub>（<var>i</var> ≥ 1），它的前一個點 <var>x</var><sub><var>i</var>−1</sub> 是 <var>u</var> 本身或 <var>u</var> 的子孫，所以 <var>x</var><sub><var>i</var>−1</sub>.<var>f</var> ≤ <var>u</var>.<var>f</var>。<var>x</var><sub><var>i</var></sub> 在 <var>u</var>.<var>d</var> 時是白色的，所以它在 <var>u</var>.<var>d</var> 之後才被發現；另一方面，<var>x</var><sub><var>i</var>−1</sub> 結束之前一定會看過邊 (<var>x</var><sub><var>i</var>−1</sub>, <var>x</var><sub><var>i</var></sub>)，那時候 <var>x</var><sub><var>i</var></sub> 如果還是白色，就會被發現，所以 <var>x</var><sub><var>i</var></sub>.<var>d</var> &lt; <var>x</var><sub><var>i</var>−1</sub>.<var>f</var> ≤ <var>u</var>.<var>f</var>。於是 <var>u</var>.<var>d</var> &lt; <var>x</var><sub><var>i</var></sub>.<var>d</var> &lt; <var>u</var>.<var>f</var>，由括號定理，<var>x</var><sub><var>i</var></sub> 的區間落在 <var>u</var> 的區間裡，它是 <var>u</var> 的子孫，和假設矛盾。</p>
+<p>「只有若」的方向比較直接：如果 <var>v</var> 是 <var>u</var> 的子孫，那森林裡從 <var>u</var> 往下到 <var>v</var> 的那條樹路徑上，每個點都是 <var>u</var> 的子孫，都比 <var>u</var> 晚被發現，所以在 <var>u</var>.<var>d</var> 那一刻，它們全都還是白色的。</p>
+
+<h2 id="s8">四種邊</h2>
+<p>DFS 走完之後，圖上的每一條邊都可以依照「它和深度優先森林的關係」分成四種。在圖解裡，它們分別用不同的顏色和「樹、回、前、交」四個字標示：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>種類</th><th>意思</th><th>看到邊 (<var>u</var>, <var>v</var>) 的那一刻，怎麼判斷</th><th>預設例子裡的邊</th></tr></thead>
+  <tbody>
+    <tr><td>樹邊（tree edge）</td><td>DFS 真的沿著它走下去的邊，組成了森林</td><td><var>v</var> 是白色</td><td>A→B、B→C、B→E、A→D、D→F、F→G</td></tr>
+    <tr><td>回邊（back edge）</td><td>從子孫指回祖先（包括指向自己）</td><td><var>v</var> 是灰色</td><td>C→A、F→D</td></tr>
+    <tr><td>前向邊（forward edge）</td><td>從祖先指向子孫，但不是樹邊</td><td><var>v</var> 是黑色，而且 <var>u</var>.<var>d</var> &lt; <var>v</var>.<var>d</var></td><td>A→C</td></tr>
+    <tr><td>交叉邊（cross edge）</td><td>其他所有的邊：兩端誰也不是誰的祖先</td><td><var>v</var> 是黑色，而且 <var>u</var>.<var>d</var> &gt; <var>v</var>.<var>d</var></td><td>E→C、D→C、H→E、H→G</td></tr>
+  </tbody>
+</table></div>
+<p>判斷方法其實都來自括號定理。<var>v</var> 是灰色，代表 <var>v</var> 還在毛線上，是 <var>u</var> 的祖先，所以是回邊。<var>v</var> 是黑色而且比 <var>u</var> 晚被發現，代表 <var>v</var> 是在 <var>u</var> 的探索過程中發現、也已經結束了，是 <var>u</var> 的子孫。<var>v</var> 是黑色而且比 <var>u</var> 早被發現，那 <var>v</var> 在 <var>u</var> 出現之前就結束了，兩個區間完全分開，誰也不是誰的祖先。</p>
+<h3>無向圖只有兩種</h3>
+<p>如果是無向圖，情況會單純很多：<strong>每一條邊不是樹邊，就是回邊</strong>。你可以在圖解裡切換成無向圖驗證看看。原因是，對任何一條邊 {<var>u</var>, <var>v</var>}，假設 <var>u</var> 先被發現。在 <var>u</var> 結束之前，它一定會看到這條邊；那時候如果 <var>v</var> 還是白色，這條邊就成為樹邊；如果 <var>v</var> 已經不是白色，那 <var>v</var> 一定是在 <var>u</var> 的探索過程中被發現的，是 <var>u</var> 的子孫，而且這條邊會先從 <var>v</var> 那一頭被看到（<var>v</var> 看到 <var>u</var> 時，<var>u</var> 是灰色的），所以是回邊。不可能出現前向邊或交叉邊。</p>
+<h3>用回邊找環</h3>
+<aside class="callout key"><p class="callout-title">重點</p><p>一張有向圖有環，若且唯若對它做 DFS 時會出現回邊。</p></aside>
+<p>如果出現了回邊 <var>u</var> → <var>v</var>，<var>v</var> 是 <var>u</var> 的祖先，森林裡有一條從 <var>v</var> 往下走到 <var>u</var> 的樹路徑，再加上這條回邊，就繞成一個環了。反過來，假設圖裡有一個環，設 <var>v</var> 是這個環上第一個被發現的點，<var>u</var> 是環上指向 <var>v</var> 的那個點。在 <var>v</var> 被發現的那一刻，環上其他的點都還是白色，所以沿著環從 <var>v</var> 走到 <var>u</var> 是一條白色路徑；由白色路徑定理，<var>u</var> 會成為 <var>v</var> 的子孫。當 <var>u</var> 看到邊 <var>u</var> → <var>v</var> 時，<var>v</var> 還沒結束（它是 <var>u</var> 的祖先），是灰色的，所以這是一條回邊。</p>
+<p>這給了我們一個 O(<var>V</var> + <var>E</var>) 的判斷環的方法：做一次 DFS，只要遇到「指向灰色點的邊」，就知道有環。這個方法在下面的拓撲排序裡馬上就會派上用場。</p>
+
+<h2 id="s9">拓撲排序</h2>
+<p>大學的課程常常有先修規定：要先修過計算機概論，才能修程式設計；修過程式設計，才能修資料結構；演算法則要等資料結構、離散數學和機率都修過之後才能修。把每門課畫成一個點，「X 是 Y 的先修課」就畫一條 X → Y 的箭頭，會得到一張有向圖。現在的問題是：<strong>怎麼把所有的課排成一個順序，讓每一門課都排在它的先修課後面？</strong></p>
+<p>這種排法叫做<strong>拓撲排序（topological sort）</strong>：把有向圖的所有點排成一列，使得每一條邊 <var>u</var> → <var>v</var> 的 <var>u</var> 都排在 <var>v</var> 的前面。想像把所有的點排在一條水平線上，所有的箭頭都必須往右指。</p>
+<p>很明顯的一件事：如果圖裡有環，例如 A → B → C → A，那就不可能排出來，因為 A 要在 B 前面、B 要在 C 前面、C 又要在 A 前面，繞了一圈互相矛盾。所以拓撲排序只對<strong>有向無環圖（DAG）</strong>有意義。好消息是反過來也成立：每一張 DAG 都至少有一種拓撲順序，而且我們有兩種漂亮的方法可以在 O(<var>V</var> + <var>E</var>) 時間內找到它。</p>
+
+<h3>方法一：依結束時間由大到小</h3>
+<p>第一種方法短到讓人有點驚訝：<strong>對整張圖做 DFS，每個點結束的時候，就把它放到清單的最前面。</strong>做完之後，清單就是一個拓撲順序。換句話說，拓撲順序就是「依結束時間 <var>f</var> 由大到小」排列。</p>
+<p>下面的圖解用的就是選課的例子。旁邊的 Python 是筆記本裡的 <code>topological_sort</code>：每個點結束時先接到 <code>finished</code> 的後面，全部做完再整個反過來，效果和「每次放到最前面」一模一樣，所以下方的格子會從右邊往左邊填。用灰色（<code>GRAY</code>）就能抓到回邊：一看到就回傳 <code>False</code>，一路傳回主迴圈，最後回傳 <code>None</code> 代表有環。你也可以切換成「做一杯珍珠奶茶」的步驟，或是加上一條會形成環的邊，看看 DFS 怎麼發現排不出來。</p>
+
+<figure class="viz" data-viz="ch20-topo-dfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="用 DFS 做拓撲排序的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">topological_sort</span>(graph):</li><li>    WHITE, GRAY, BLACK = <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span></li><li>    color = {u: WHITE <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}</li><li>    finished = []                   <span class="tok-c"># 結束的順序</span></li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):</li><li>        color[u] = GRAY</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> color[v] == GRAY:    <span class="tok-c"># 回邊：有環</span></li><li>                <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>            <span class="tok-k">if</span> color[v] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(v):</li><li>                <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>        color[u] = BLACK</li><li>        finished.append(u)          <span class="tok-c"># u 結束了</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">if</span> color[u] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(u):</li><li>            <span class="tok-k">return</span> <span class="tok-k">None</span>             <span class="tok-c"># 有環，排不出來</span></li><li>    finished.reverse()              <span class="tok-c"># 結束時間由大到小</span></li><li>    <span class="tok-k">return</span> finished</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>為什麼這樣排是對的？我們只要確認一件事：對每一條邊 <var>u</var> → <var>v</var>，都有 <var>v</var>.<var>f</var> &lt; <var>u</var>.<var>f</var>，也就是 <var>v</var> 比 <var>u</var> 早結束、所以會排在 <var>u</var> 的後面。看看 DFS 在 <var>u</var> 裡面檢查這條邊的那一刻，<var>v</var> 可能是什麼顏色：</p>
+<ul>
+  <li><var>v</var> 是灰色：那這是一條回邊，圖裡有環，和「圖是 DAG」矛盾，所以不會發生。</li>
+  <li><var>v</var> 是白色：<var>v</var> 會在這時候被探索，成為 <var>u</var> 的子孫，由括號定理，它會比 <var>u</var> 先結束。</li>
+  <li><var>v</var> 是黑色：<var>v</var> 已經結束了，而 <var>u</var> 還沒有，所以 <var>v</var>.<var>f</var> 當然比 <var>u</var>.<var>f</var> 小。</li>
+</ul>
+<p>三種情況都成立，所以每一條箭頭都從結束得比較晚的點，指向結束得比較早的點。依 <var>f</var> 由大到小排，箭頭就全部往右指了。時間就是一次 DFS 的 O(<var>V</var> + <var>E</var>)，「放到最前面」可以用串列的前端插入，或是最後把結束順序反轉一次，都只多花 O(<var>V</var>)。</p>
+
+<h3>方法二：不斷拿走沒有人要等的點（Kahn）</h3>
+<p>第二種方法比較像我們平常排行程的想法。先找出所有「沒有任何先修條件」的課，也就是<strong>入度為 0</strong> 的點，它們現在就可以修。修完一門課之後，把它指出去的箭頭全部拿掉，有些課的入度就會因此降到 0，代表它們的先修條件都滿足了，可以排進來。一直重複，直到沒有點可以拿為止。這個方法常被稱為 <strong>Kahn 演算法</strong>，用一個佇列來放「隨時可以排進去」的點。旁邊的程式碼用 <code>collections.deque</code> 當佇列。</p>
+
+<figure class="viz" data-viz="ch20-topo-kahn">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="Kahn 拓撲排序的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">kahn_order</span>(graph):</li><li>    indeg = {u: <span class="tok-n">0</span> <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}</li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            indeg[v] += <span class="tok-n">1</span>           <span class="tok-c"># 數一數入度</span></li><li>    queue = deque(u <span class="tok-k">for</span> u <span class="tok-k">in</span> graph <span class="tok-k">if</span> indeg[u] == <span class="tok-n">0</span>)</li><li>    order = []</li><li>    <span class="tok-k">while</span> queue:</li><li>        u = queue.popleft()</li><li>        order.append(u)             <span class="tok-c"># 排進順序</span></li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            indeg[v] -= <span class="tok-n">1</span>           <span class="tok-c"># 拿掉 u → v</span></li><li>            <span class="tok-k">if</span> indeg[v] == <span class="tok-n">0</span>:</li><li>                queue.append(v)     <span class="tok-c"># v 可以排了</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(order) &lt; <span class="tok-b">len</span>(graph):</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>                 <span class="tok-c"># 有環</span></li><li>    <span class="tok-k">return</span> order</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>同一張選課圖，兩種方法排出來的順序不一樣：DFS 得到「微積 → 機率 → 離散 → 計概 → 程設 → 資結 → 演算 → 專題」，Kahn 得到「計概 → 離散 → 微積 → 程設 → 機率 → 資結 → 演算 → 專題」。兩個都是對的。拓撲順序通常不只一種，只要每條箭頭都往右指就可以。</p>
+<p>Kahn 的方法為什麼一定能排完一張 DAG？關鍵是：<strong>每一張（非空的）DAG 都至少有一個入度為 0 的點。</strong>想像你從任何一個點出發，沿著「指進來的箭頭」一直往回走。如果每個點都有箭頭指進來，你就可以永遠走下去；可是點的數量是有限的，走久了一定會回到走過的點，那就繞出一個環了，和 DAG 矛盾。所以一定會卡在某個入度為 0 的點。拿掉一個點之後，剩下的圖還是 DAG，於是又能找到下一個入度為 0 的點，一直到全部拿完為止。</p>
+<p>反過來，如果圖裡有環，環上的每個點都有一條來自環上前一個點的箭頭，那條箭頭永遠拿不掉（因為前一個點自己也在等），所以環上的點入度永遠降不到 0，最後排出來的點會少於 <var>V</var> 個。這讓 Kahn 的方法同時也是一個很方便的「判斷有沒有環」的工具。</p>
+<p>時間方面，算入度要看過每條邊一次，之後每個點進出佇列一次、每條邊被拿掉一次，總共也是 O(<var>V</var> + <var>E</var>)。</p>
+<div class="note">如果題目要求「字典序最小」的拓撲順序，例如有好幾門課可以選的時候，永遠先選編號最小的那一門，只要把 Kahn 演算法裡的佇列換成最小堆積（Python 的 <code>heapq</code>），每次取出目前可以選的點裡最小的那一個就好，時間變成 O(<var>V</var> log <var>V</var> + <var>E</var>)。DFS 的方法就沒辦法這麼直接地做到這件事。</div>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>DFS（依結束時間由大到小）</th><th>Kahn（不斷拿走入度 0 的點）</th></tr></thead>
+  <tbody>
+    <tr><td>時間</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var> + <var>E</var>)</td></tr>
+    <tr><td>怎麼發現環</td><td>遇到指向灰色點的回邊</td><td>最後排出來的點少於 <var>V</var> 個</td></tr>
+    <tr><td>寫法</td><td>遞迴，程式很短；要留意遞迴深度</td><td>迴圈加佇列，不用擔心遞迴深度</td></tr>
+    <tr><td>容易做到的變化</td><td>順便拿到結束時間，可以接著做強連通分量</td><td>字典序最小的順序、計算「最少要幾個學期」這類分層問題</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s10">強連通分量</h2>
+<p>回到老城區，假設有些巷子是單行道。你會發現某幾個路口形成了一個小圈圈：在這幾個路口之間，不管從哪裡出發，都可以走到其他任何一個，再走回來。但是一旦離開這個圈圈，走到另一區，可能就再也回不來了。這樣「彼此可以來回」的一群點，就是<strong>強連通分量（strongly connected component，SCC）</strong>。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p>在有向圖裡，如果 <var>u</var> 可以到達 <var>v</var>，<var>v</var> 也可以到達 <var>u</var>，就說 <var>u</var> 和 <var>v</var> 互相可達。依照這個關係，可以把所有的點分成好幾群，每一群裡的點兩兩互相可達，而且沒辦法再加進任何別的點，每一群就是一個強連通分量。一個點自己也可以單獨成為一個分量。</p></aside>
+<p>「互相可達」有一個很好的性質：如果 <var>u</var> 和 <var>v</var> 互相可達、<var>v</var> 和 <var>w</var> 也互相可達，那 <var>u</var> 和 <var>w</var> 一定也互相可達（從 <var>u</var> 經過 <var>v</var> 走到 <var>w</var>，再經過 <var>v</var> 走回來）。所以分出來的群組不會互相重疊，每個點剛好屬於一個分量。</p>
+<h3>把分量縮成一個點</h3>
+<p>找出所有的強連通分量之後，把每個分量縮成一個大點，原本分量之間的邊保留下來，就得到一張<strong>分量圖（component graph）</strong>，有時也叫做「縮點後的圖」。下面是等一下圖解那張圖的分量圖：</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 140" role="img" aria-label="把三個強連通分量各自縮成一個點：{A, B, C} 指向 {D, E}，{D, E} 再指向 {F, G, H}，形成一條沒有環的鏈">
+<rect x="30" y="40" width="150" height="56" rx="28" style="fill:var(--c-found, #00bfb3);fill-opacity:0.18;stroke:var(--c-found, #00bfb3);stroke-width:2.5"/>
+<text x="105.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{A, B, C}</text>
+<rect x="225" y="40" width="150" height="56" rx="28" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.18;stroke:var(--c-pivot, #b05de0);stroke-width:2.5"/>
+<text x="300.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{D, E}</text>
+<rect x="420" y="40" width="150" height="56" rx="28" style="fill:var(--c-compare, #ffc21a);fill-opacity:0.18;stroke:var(--c-compare, #ffc21a);stroke-width:2.5"/>
+<text x="495.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{F, G, H}</text>
+<line x1="182.0" y1="68.0" x2="214.0" y2="68.0" style="stroke:currentColor;stroke-width:2"/><polygon points="223.0,68.0 214.0,73.0 214.0,63.0" style="fill:currentColor"/>
+<line x1="377.0" y1="68.0" x2="409.0" y2="68.0" style="stroke:currentColor;stroke-width:2"/><polygon points="418.0,68.0 409.0,73.0 409.0,63.0" style="fill:currentColor"/>
+<text x="202.0" y="26.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">B→D、C→E</text>
+<text x="397.0" y="26.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">D→G、E→F</text>
+<text x="300.0" y="124.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">每個分量裡面可以互相到達；分量之間的箭頭只會往同一個方向</text>
+</svg>
+<figcaption>圖解裡的 8 個點分成 3 個強連通分量。縮成 3 個點之後，箭頭只會從左往右，沒有環。</figcaption>
+</figure>
+<p>分量圖有一個非常重要的性質：<strong>它一定是一張 DAG</strong>。理由很短：如果分量圖裡有一個環，例如分量 <var>C</var><sub>1</sub> → <var>C</var><sub>2</sub> → <var>C</var><sub>1</sub>，那 <var>C</var><sub>1</sub> 裡的點可以走到 <var>C</var><sub>2</sub> 裡的點，也走得回來，它們應該互相可達、屬於同一個分量才對，和「它們是兩個不同的分量」矛盾。</p>
+<p>這個性質讓強連通分量變成一個強大的工具：遇到一張亂七八糟、到處是環的有向圖，先把它縮成分量圖，就變成一張乾淨的 DAG，接著可以做拓撲排序、在 DAG 上做動態規劃，很多原本很難的問題就迎刃而解了。</p>
+
+<h3>Kosaraju 演算法：兩次 DFS</h3>
+<p>怎麼找出所有的強連通分量呢？有一個只需要兩次 DFS 的方法，通常稱為 <strong>Kosaraju 演算法</strong>，步驟只有三步：</p>
+<ol>
+  <li>對原圖 <var>G</var> 做一次完整的 DFS，記下每個點的結束時間 <var>f</var>。</li>
+  <li>把 <var>G</var> 的每一條邊都反過來，得到<strong>轉置圖（transpose）</strong> <var>G</var><sup>T</sup>。</li>
+  <li>在 <var>G</var><sup>T</sup> 上再做一次 DFS，但主迴圈改成<strong>依結束時間由大到小</strong>挑起點。這次 DFS 長出來的每一棵樹，剛好就是一個強連通分量。</li>
+</ol>
+<p>先看圖解，感受一下它的節奏。第一階段畫面上是原圖，下方依照結束的先後把點排起來；進入第二階段後，畫面會換成每條箭頭都反過來的 <var>G</var><sup>T</sup>，下方的清單也會改成依結束時間由大到小。每找到一個分量，就替它塗上一種顏色。</p>
+
+<figure class="viz" data-viz="ch20-scc">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="Kosaraju 強連通分量演算法的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">strongly_connected_components</span>(graph):</li><li>    seen, finished = <span class="tok-b">set</span>(), []</li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):                   <span class="tok-c"># 第一次 DFS（原圖）</span></li><li>        seen.add(u)</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> seen:</li><li>                visit(v)</li><li>        finished.append(u)          <span class="tok-c"># 記下結束的順序</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> seen:</li><li>            visit(u)</li><li>    reverse = {u: [] <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}  <span class="tok-c"># 轉置圖</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            reverse[v].append(u)</li><li>    owner = {}</li><li>    <span class="tok-k">def</span> <span class="tok-f">collect</span>(u, members):        <span class="tok-c"># 在轉置圖上 DFS</span></li><li>        owner[u] = <span class="tok-k">True</span></li><li>        members.append(u)</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> reverse[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> owner:</li><li>                collect(v, members)</li><li>    components = []</li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">reversed</span>(finished):    <span class="tok-c"># f 由大到小</span></li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> owner:</li><li>            members = []</li><li>            collect(u, members)</li><li>            components.append(<span class="tok-b">sorted</span>(members))</li><li>    <span class="tok-k">return</span> <span class="tok-b">sorted</span>(components)</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼反過來、由大到小就對了？</h3>
+<p>這是這一章最燒腦的地方，我們先講直覺。把邊反過來，有兩件事會發生：同一個分量裡的點，原本兩兩互相可達，反過來之後依然互相可達，所以分量完全不變；但分量圖裡的箭頭全部掉頭了。</p>
+<p>如果我們能在 <var>G</var><sup>T</sup> 裡，先從某個「沒有箭頭往外指」的分量開始做 DFS，那 DFS 就只能在這個分量裡打轉，跑不出去，剛好收集到一整個分量。收完之後，把它當作已經走過，再挑下一個「往外指的箭頭只會碰到已經收好的分量」的分量，以此類推。問題只剩下：要怎麼找到這樣的起點？答案就是第一次 DFS 記下的結束時間。</p>
+<aside class="callout key"><p class="callout-title">關鍵觀察</p><p>如果原圖 <var>G</var> 裡有一條從分量 <var>C</var> 指向分量 <var>C</var>′ 的邊，那麼 <var>C</var> 裡最大的結束時間，一定比 <var>C</var>′ 裡最大的結束時間還要大。</p></aside>
+<p>第一次讀可以先跳過這段證明。看 <var>C</var> 和 <var>C</var>′ 裡最先被發現的點是誰。如果是 <var>C</var> 裡的某個點 <var>z</var>，在 <var>z</var> 被發現的那一刻，<var>C</var> 和 <var>C</var>′ 的點全都是白色，而 <var>z</var> 可以沿著白色路徑走到它們每一個（先在 <var>C</var> 裡走，再經過那條邊進入 <var>C</var>′），由白色路徑定理，它們全部是 <var>z</var> 的子孫，都比 <var>z</var> 早結束，所以 <var>z</var>.<var>f</var> 就是兩個分量裡最大的。如果最先被發現的是 <var>C</var>′ 裡的某個點 <var>w</var>，<var>w</var> 會把整個 <var>C</var>′ 探索完再結束；可是 <var>w</var> 走不到 <var>C</var>（否則 <var>C</var> 和 <var>C</var>′ 就互相可達，會是同一個分量），所以在 <var>C</var>′ 全部結束的時候，<var>C</var> 裡的點都還是白色，之後才會被發現、結束，它們的結束時間全都比 <var>C</var>′ 的大。兩種情況，結論都成立。</p>
+<p>有了這個觀察，第二步就說得通了。結束時間最大的那個點 <var>x</var>，所在的分量 <var>C</var> 在原圖裡不可能有箭頭從別的分量指進來（否則那個分量的最大結束時間會比 <var>x</var>.<var>f</var> 還大）。換到 <var>G</var><sup>T</sup>，就變成 <var>C</var> 沒有任何箭頭往外指，DFS 從 <var>x</var> 出發只能收到 <var>C</var> 自己。接下來，在剩下的點裡挑結束時間最大的，同樣的道理，它在 <var>G</var><sup>T</sup> 裡往外指的箭頭，只會通往結束時間更大、已經收好的分量，DFS 也跑不出去。在圖解裡，這就是那些被特別標出、「碰到別的分量就不走過去」的邊，也就是程式碼裡 <code>if v not in owner</code> 不成立的情況。</p>
+<p>如果把順序改成「由小到大」，就會出錯，小練習裡有一個只要兩個點的反例。至於時間，兩次 DFS 各是 O(<var>V</var> + <var>E</var>)，建轉置圖也是 O(<var>V</var> + <var>E</var>)，所以整體是 <strong>O(<var>V</var> + <var>E</var>)</strong>，和走一次圖一樣快。</p>
+<div class="note">還有另一個常見的方法叫做 Tarjan 演算法，只需要一次 DFS，靠著記錄「每個點往回最遠能連到哪裡」來判斷分量的邊界。兩種方法的時間一樣，Kosaraju 的想法比較容易理解，Tarjan 則少走一次圖。有興趣的話，可以在學會這一章之後再去認識它。</div>
+<h3>它可以用在哪裡？</h3>
+<ul>
+  <li><strong>檢查單行道的設計。</strong>一座城市的道路如果只有一個強連通分量，就代表從任何地方都能開到任何地方再開回來；分量不只一個，就表示有些地方「進得去、出不來」。</li>
+  <li><strong>整理相依關係。</strong>軟體套件、試算表的儲存格公式、模組之間的引用，常常會互相依賴。先把互相依賴的一群縮成一個分量，剩下的就是一張可以拓撲排序的 DAG。</li>
+  <li><strong>社群裡的小圈圈。</strong>在「誰會轉發誰的訊息」這種有向的關係裡，強連通分量就是彼此之間訊息能流通的一群人。</li>
+  <li><strong>邏輯題的判斷。</strong>有一類「每個變數要選真或假、而且要滿足一堆兩兩之間的條件」的問題，可以畫成有向圖，再看同一個變數的「真」和「假」是不是落在同一個強連通分量裡，來判斷有沒有解。</li>
+</ul>
+
+<h2 id="s11">複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>演算法</th><th>鄰接串列</th><th>鄰接矩陣</th><th>一句話說明</th></tr></thead>
+  <tbody>
+    <tr><td>建立表示法（空間）</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>稀疏圖請用鄰接串列</td></tr>
+    <tr><td>廣度優先搜尋 BFS</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td><td>一圈一圈擴散，得到無權圖的最短距離</td></tr>
+    <tr><td>深度優先搜尋 DFS</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>先走到底，記下發現與結束時間</td></tr>
+    <tr><td>判斷有向圖有沒有環</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td><td>DFS 時出現回邊就有環</td></tr>
+    <tr><td>拓撲排序（DFS 或 Kahn）</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>依結束時間由大到小，或不斷拿走入度 0 的點</td></tr>
+    <tr><td>強連通分量（Kosaraju）</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>DFS、轉置、依結束時間由大到小再 DFS</td></tr>
+  </tbody>
+</table></div>
+<p>你會發現這一章的演算法，時間全都是 O(<var>V</var> + <var>E</var>)：它們本質上都只是「把圖走一遍（或兩遍）」，再在走的過程中順手記下一些資訊。這也是為什麼 BFS 和 DFS 被稱為圖論的基本功，後面幾乎每一個圖論演算法裡，都看得到它們的影子。</p>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch20-elementary-graph-algorithms.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">dfs_times</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;回傳 (d, f)：每個點的發現時間與結束時間（時間從 1 開始）。&quot;&quot;&quot;</span>
+    d, f = {}, {}
+    time = <span class="tok-n">0</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        <span class="tok-k">nonlocal</span> time
+        time += <span class="tok-n">1</span>
+        d[u] = time                     <span class="tok-c"># 發現 u：從白色變成灰色</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> d:              <span class="tok-c"># v 還是白色：沿著樹邊走下去</span>
+                visit(v)
+        time += <span class="tok-n">1</span>
+        f[u] = time                     <span class="tok-c"># u 的邊都看完了：變成黑色</span>
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:                     <span class="tok-c"># 主迴圈：每一棵深度優先樹的根</span>
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> d:
+            visit(u)
+    <span class="tok-k">return</span> d, f
+
+
+<span class="tok-k">def</span> <span class="tok-f">topological_sort</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;graph 是 DAG 就回傳一個拓撲順序（list）；有環就回傳 None。&quot;&quot;&quot;</span>
+    WHITE, GRAY, BLACK = <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>
+    color = {u: WHITE <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}
+    finished = []
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        color[u] = GRAY
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> color[v] == GRAY:            <span class="tok-c"># 回邊：v 還在目前的路徑上，有環</span>
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+            <span class="tok-k">if</span> color[v] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(v):
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+        color[u] = BLACK
+        finished.append(u)                  <span class="tok-c"># 結束的順序</span>
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">if</span> color[u] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(u):
+            <span class="tok-k">return</span> <span class="tok-k">None</span>
+    finished.reverse()                      <span class="tok-c"># 結束時間由大到小</span>
+    <span class="tok-k">return</span> finished
+
+
+<span class="tok-k">def</span> <span class="tok-f">strongly_connected_components</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;Kosaraju：回傳強連通分量的 list，每個分量是排好的 list，整體也排好。&quot;&quot;&quot;</span>
+    <span class="tok-c"># 第一步：在原圖上做 DFS，記下結束的順序</span>
+    seen, finished = <span class="tok-b">set</span>(), []
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        seen.add(u)
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> seen:
+                visit(v)
+        finished.append(u)
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> seen:
+            visit(u)
+
+    <span class="tok-c"># 第二步：轉置圖</span>
+    reverse = {u: [] <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            reverse[v].append(u)
+
+    <span class="tok-c"># 第三步：依結束時間由大到小，在轉置圖上收集分量</span>
+    owner = {}
+
+    <span class="tok-k">def</span> <span class="tok-f">collect</span>(u, members):
+        owner[u] = <span class="tok-k">True</span>
+        members.append(u)
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> reverse[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> owner:
+                collect(v, members)
+
+    components = []
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">reversed</span>(finished):
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> owner:
+            members = []
+            collect(u, members)
+            components.append(<span class="tok-b">sorted</span>(members))
+    <span class="tok-k">return</span> <span class="tok-b">sorted</span>(components)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>基本圖論演算法：DFS、拓撲排序與強連通分量</strong><span>ch20-elementary-graph-algorithms.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch20-elementary-graph-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch20-elementary-graph-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch20-elementary-graph-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch20-elementary-graph-algorithms.ipynb" download="ch20-elementary-graph-algorithms.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s12">小練習</h2>
+<details class="exercise">
+  <summary>一張有向圖有五個點 P、Q、R、S、T，邊是 P→Q、P→R、P→S、Q→R、R→P、S→R、S→T、T→Q。從 P 開始做 DFS（鄰居依字母順序看），寫出每個點的發現／結束時間，並把每一條邊分類。</summary>
+  <p>時間 1 發現 P。P → Q 是樹邊，時間 2 發現 Q；Q → R 是樹邊，時間 3 發現 R。R → P 指向灰色的 P，是回邊。R 在時間 4 結束，Q 在時間 5 結束。</p>
+  <p>回到 P，P → R：R 是黑色，而且 P.d = 1 &lt; R.d = 3，R 是 P 的子孫，所以是前向邊。P → S 是樹邊，時間 6 發現 S。S → R：R 是黑色，R.d = 3 &lt; S.d = 6，是交叉邊。S → T 是樹邊，時間 7 發現 T；T → Q：Q 是黑色、Q.d = 2 &lt; T.d = 7，也是交叉邊。T 在 8 結束，S 在 9 結束，P 在 10 結束。</p>
+  <p>結果：P 1/10、Q 2/5、R 3/4、S 6/9、T 7/8。樹邊是 P→Q、Q→R、P→S、S→T；回邊是 R→P；前向邊是 P→R；交叉邊是 S→R、T→Q。時間軸是 (P (Q (R R) Q) (S (T T) S) P)，括號配得整整齊齊。因為有回邊，這張圖有環（P → Q → R → P）。</p>
+</details>
+<details class="exercise">
+  <summary>為什麼對無向圖做 DFS，永遠不會出現交叉邊？</summary>
+  <p>假設有一條邊 {u, v} 是交叉邊，那 u 和 v 誰也不是誰的祖先，它們的時間區間完全分開。不妨設 u 先被發現，那 u 在 v 被發現之前就已經結束了。可是 u 結束之前，一定看過 {u, v} 這條邊（無向的邊兩頭都看得到），那時候 v 還是白色，DFS 就會沿著這條邊去探索 v，讓 v 成為 u 的子孫，u 也就不可能在 v 被發現前結束。這個矛盾說明了交叉邊不會出現。用同樣的想法可以說明前向邊也不會出現：那條邊一定會先從子孫那一端被看到，被當成回邊。</p>
+</details>
+<details class="exercise">
+  <summary>有一張 DAG：C→A、C→B、A→D、B→D、E→B。用 Kahn 的方法，但每次都從「現在可以排的點」裡取出字母最小的那一個，會排出什麼順序？為什麼這就是字典序最小的拓撲順序？</summary>
+  <p>一開始入度為 0 的是 C 和 E，取出比較小的 C；拿掉 C→A、C→B 之後，A 的入度變成 0，B 還有 E→B 這一條，入度是 1。現在可以排的是 A 和 E，取出 A；拿掉 A→D，D 的入度剩 1。現在只有 E，取出 E，B 的入度變成 0；取出 B，D 的入度變成 0；最後取出 D。順序是 C、A、E、B、D。</p>
+  <p>為什麼是字典序最小？拓撲順序的第一個點一定是入度 0 的點，在所有可能的第一個點裡挑最小的，就讓第一個位置盡量小；固定第一個點之後，剩下的問題又是同一種問題，第二個位置也在「當時可以排的點」裡挑最小的……每一步都做出當下最小的選擇，而每個選擇都不會讓之後無路可走（DAG 永遠有入度 0 的點），所以最後得到的就是字典序最小的那一個。</p>
+</details>
+<details class="exercise">
+  <summary>Kosaraju 演算法的第二步，如果改成「依結束時間由小到大」挑起點，會出什麼問題？請舉一個最小的反例。</summary>
+  <p>只要兩個點就夠了：A → B 一條邊。A 和 B 互相到不了對方的「回程」，所以它們應該是兩個各自獨立的分量。第一次 DFS 從 A 開始：A 在時間 1 被發現，B 在時間 2 被發現、3 結束，A 在 4 結束。</p>
+  <p>轉置圖裡只有 B → A。如果依結束時間由小到大，會先從 B（f = 3）出發，在轉置圖裡沿著 B → A 走到 A，把 A、B 收成同一個分量，這就錯了。正確的做法是由大到小，先從 A（f = 4）出發，轉置圖裡 A 沒有往外的邊，只收到 A 自己；再從 B 出發，只收到 B。</p>
+</details>
+<details class="exercise">
+  <summary>一張有 n 個點的 DAG，最多可以有幾條邊？</summary>
+  <p>最多 n(n − 1) / 2 條。先把它排成一個拓撲順序，每一條邊都必須從前面的點指向後面的點，所以每一對點最多只能有一條邊（而且方向固定），一共有 n(n − 1) / 2 對。這個上限也達得到：把點編號 1 到 n，對每一對 i &lt; j 都畫一條 i → j，就是一張有 n(n − 1) / 2 條邊、而且沒有環的圖。</p>
+</details>
+<details class="exercise">
+  <summary>一張道路地圖有 10 萬個路口、30 萬條雙向道路。如果用鄰接矩陣、每格只用 1 個位元組，需要多少記憶體？用鄰接串列呢？</summary>
+  <p>鄰接矩陣需要 10<sup>5</sup> × 10<sup>5</sup> = 10<sup>10</sup> 格，也就是大約 10 GB，而且其中只有 60 萬格是 1（每條雙向道路佔兩格），其他全是 0，非常浪費。鄰接串列只需要 10 萬張清單，加上 2 × 30 萬 = 60 萬個鄰居名字，就算每個名字用 8 個位元組，也只要幾 MB。這就是為什麼稀疏的圖幾乎一定用鄰接串列。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/572.pdf">UVa 572 - Oil Deposits</a><span class="p-algo">圖的搜尋（DFS，用自己的堆疊）、連通分量</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva572_oil_deposits.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule/">207. Course Schedule</a><span class="p-algo">拓撲排序（Kahn 演算法，入度 + 佇列）、有向圖找環</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0207_course_schedule.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule-ii/">210. Course Schedule II</a><span class="p-algo">拓撲排序（DFS 依結束時間由大到小排）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0210_course_schedule_ii.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/all-paths-from-source-to-target/">797. All Paths From Source to Target</a><span class="p-algo">深度優先搜尋（DFS）＋回溯、有向無環圖</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0797_all_paths_from_source_to_target.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s13">接下來</h2>
+<p>這一章的圖，邊都沒有長短之分。下一章的<a href="../../graph/minimum-spanning-trees/">最小生成樹</a>開始替邊加上成本：要用最少的總成本，把所有的點連在一起。它會用到這一章的「環」與「連通」的觀念，也會用到<a href="../../advanced-ds/disjoint-sets/">不相交集合</a>這個資料結構。再往後的<a href="../../graph/shortest-paths/">單源最短路徑</a>，則會把 BFS 的想法推廣到有長短的邊上，而本章的拓撲排序，會在那裡幫我們用最快的方式算出 DAG 上的最短路徑。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch20"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../advanced-ds/van-emde-boas/"><small>上一頁 · 補充章節</small><span>van Emde Boas 樹</span></a><a class="next" href="../../graph/bfs/"><small>下一頁 · 小節</small><span>廣度優先搜尋</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">圖的基本用語</a></li><li><a href="#s3">兩種表示法</a></li><li><a href="#s4">廣度優先搜尋回顧</a></li><li><a href="#s5">深度優先搜尋</a></li><li><a href="#s6">括號結構</a></li><li><a href="#s7">白色路徑的想法</a></li><li><a href="#s8">四種邊</a></li><li><a href="#s9">拓撲排序</a></li><li><a href="#s10">強連通分量</a></li><li><a href="#s11">複雜度整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s12">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s13">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

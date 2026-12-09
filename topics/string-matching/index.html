@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>字串比對視覺化教學：樸素法、Rabin–Karp 滾動雜湊、有限自動機、KMP 與後綴陣列｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解看懂如何在一大段文字裡找出樣式：樸素法為什麼會慢、Rabin–Karp 的滾動雜湊與假警報、KMP 的 π 表（前綴函數）為什麼讓比對變成線性時間，以及後綴陣列與 LCP 陣列的應用，附 CPE 與 LeetCode 題解。">
+<link rel="canonical" href="https://algorithm.sectools.tw/topics/string-matching/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="字串比對（String Matching）">
+<meta property="og:description" content="用互動圖解看懂如何在一大段文字裡找出樣式：樸素法為什麼會慢、Rabin–Karp 的滾動雜湊與假警報、KMP 的 π 表（前綴函數）為什麼讓比對變成線性時間，以及後綴陣列與 LCP 陣列的應用，附 CPE 與 LeetCode 題解。">
+<meta property="og:url" content="https://algorithm.sectools.tw/topics/string-matching/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/strings.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "字串比對（String Matching）",
+   "description": "用互動圖解看懂如何在一大段文字裡找出樣式：樸素法為什麼會慢、Rabin–Karp 的滾動雜湊與假警報、KMP 的 π 表（前綴函數）為什麼讓比對變成線性時間，以及後綴陣列與 LCP 陣列的應用，附 CPE 與 LeetCode 題解。",
+   "url": "https://algorithm.sectools.tw/topics/string-matching/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "字串比對",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT18M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "字串比對",
+     "item": "https://algorithm.sectools.tw/topics/string-matching/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch32" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32" aria-current="page"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VII">第七部　精選主題</a></li><li aria-current="page">字串比對</li></ol></nav>
+<p class="eyebrow">第 32 章 · 第七部 精選主題</p>
+<h1>字串比對（String Matching）</h1>
+<p class="en">String Matching</p>
+<ul class="chips"><li>約 18 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">按下 Ctrl + F 輸入一個詞，編輯器一瞬間就把所有出現的位置標了出來。生物學家在幾十億個鹼基組成的 DNA 裡找一小段基因序列，防毒軟體在檔案裡找已知病毒的特徵碼，做的都是同一件事：<strong>字串比對</strong>。這一章會從最老實的方法出發，看看它在什麼時候會變慢，再一步一步認識 Rabin–Karp、有限自動機、KMP，最後介紹一個「先整理好、之後查很多次」的工具：後綴陣列。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像你手上有一長條寫滿字的紙條，還有一把透明的尺，尺上寫著你要找的那一小段字。最直覺的找法，是把尺放在紙條最左邊，一個字一個字對照；對不上，就把尺往右挪一格，再從頭對一次。一直挪到紙條的尾巴，就能找出所有出現的位置。</p>
+<p>這個方法完全正確，而且對一般的文章來說也不慢，因為通常比到第一個或第二個字就會發現不一樣。但如果紙條上寫的是「aaaaaaaaab」，尺上寫的是「aaab」，你會發現每挪一格，都要辛辛苦苦對上好幾個 a，最後才在 b 的地方失敗，然後挪一格、全部重來。明明剛剛已經看過那些 a 了，卻又看了一遍又一遍。</p>
+<p>這一章所有聰明的方法，都在回答同一個問題：<strong>剛剛比對時得到的資訊，能不能留下來，讓下一次比對少做一點事？</strong></p>
+
+<h2 id="s2">問題與符號</h2>
+<p>我們把要搜尋的長字串叫做<strong>文字（text）</strong> <var>T</var>，長度是 <var>n</var>；要找的短字串叫做<strong>樣式（pattern）</strong> <var>P</var>，長度是 <var>m</var>，通常 <var>m</var> 比 <var>n</var> 小很多。字串裡的每個字都來自某個<strong>字母表（alphabet）</strong> Σ，可能是 26 個英文字母、0 到 9 的數字，或是 DNA 的 A、C、G、T。</p>
+<p>如果 <var>T</var> 從位置 <var>s</var> 開始的 <var>m</var> 個字剛好等於 <var>P</var>，我們就說 <var>P</var> 出現在位置 <var>s</var>，<var>s</var> 也叫做一個<strong>有效的位移（valid shift）</strong>。位置都從 0 開始數，所以 <var>s</var> 的範圍是 0 到 <var>n</var> − <var>m</var>。我們的目標是找出<strong>所有</strong>有效的位移，而且出現的位置可以互相重疊，例如在「abababa」裡找「aba」，答案是 0、2、4。</p>
+
+<h2 id="s3">樸素法</h2>
+<p>樸素法（naive algorithm）就是剛剛那把透明尺：對每一個起點 <var>s</var> = 0, 1, …, <var>n</var> − <var>m</var>，從左到右比較 <var>T</var>[<var>s</var> + <var>j</var>] 和 <var>P</var>[<var>j</var>]，遇到不一樣就換下一個起點，全部一樣就記下 <var>s</var>。</p>
+<p>它的時間取決於「每個起點要比幾個字」。最好的情況下，每個起點比一個字就失敗，總共大約 <var>n</var> 次比較；最壞的情況下，每個起點都要比到最後一個字，總共是 (<var>n</var> − <var>m</var> + 1) × <var>m</var> 次，也就是 O(<var>n</var><var>m</var>)。前面提到的「aaaaaaaaab」找「aaab」就是這種情況。</p>
+<p>樸素法慢的根本原因是<strong>健忘</strong>：它在起點 <var>s</var> 辛苦比對過的字，到了起點 <var>s</var> + 1 全部忘光，從頭再比。後面要介紹的 KMP，正是把「剛剛比過什麼」好好記下來的方法。</p>
+
+<h3>互動圖解：樸素法與 KMP</h3>
+<p>上面一排是文字，下面一排是樣式，樣式會隨著比對的過程往右滑。綠色是已經對上的字，黃色是正在比較的字，紅色是對不上的字，青綠色代表找到一次完整的樣式。下方會一直顯示目前的比較次數。</p>
+<p>你可以在「演算法」選單切換樸素法和 KMP，用同一組文字比比看兩者的比較次數，旁邊的 Python 程式碼也會跟著換成對應的那一段；也可以自己輸入文字和樣式。特別推薦按「樸素法的最壞情況」，再切換兩種演算法各播放一次，差距會非常明顯。KMP 模式下，樣式每個字下方的「π=」小字是等一下要介紹的 π 表。</p>
+
+<figure class="viz" data-viz="ch32-match">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="KMP 字串比對的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">kmp_search</span>(text, pattern):</li><li>    pi = prefix_function(pattern)       <span class="tok-c"># 先準備 π 表</span></li><li>    m, q, found = <span class="tok-b">len</span>(pattern), <span class="tok-n">0</span>, []   <span class="tok-c"># q：已經對上的字數</span></li><li>    <span class="tok-k">for</span> i, ch <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(text):</li><li>        <span class="tok-k">while</span> q &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> ch != pattern[q]:</li><li>            q = pi[q - <span class="tok-n">1</span>]               <span class="tok-c"># 樣式往右滑，i 不後退</span></li><li>        <span class="tok-k">if</span> ch == pattern[q]:</li><li>            q += <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> q == m:</li><li>            found.append(i - m + <span class="tok-n">1</span>)</li><li>            q = pi[q - <span class="tok-n">1</span>]               <span class="tok-c"># 繼續找下一個（可能重疊）</span></li><li>    <span class="tok-k">return</span> found</li></ol>
+  <ol class="code py" aria-label="樸素法的 Python 程式碼（在「演算法」選單選樸素法時顯示）"><li><span class="tok-k">def</span> <span class="tok-f">naive_search</span>(text, pattern):</li><li>    n, m, found = <span class="tok-b">len</span>(text), <span class="tok-b">len</span>(pattern), []</li><li>    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):          <span class="tok-c"># 每一個可能的起點</span></li><li>        j = <span class="tok-n">0</span></li><li>        <span class="tok-k">while</span> j &lt; m <span class="tok-k">and</span> text[s + j] == pattern[j]:</li><li>            j += <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> j == m:                      <span class="tok-c"># 全部對上了</span></li><li>            found.append(s)</li><li>    <span class="tok-k">return</span> found</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2 id="s4">Rabin–Karp：用指紋先篩一遍</h2>
+<p>換一個角度想：比較兩段長度 <var>m</var> 的字串要花 O(<var>m</var>) 的時間，但比較兩個整數只要一步。如果能替每一段字串算出一個數字當作「指紋」，先比指紋，指紋不同就直接跳過，不就快多了嗎？</p>
+<h3>把字串變成數字</h3>
+<p>為了好懂，先假設文字只由 0 到 9 的數字組成。那麼長度 <var>m</var> 的一段文字，可以直接看成一個 <var>m</var> 位數。例如樣式「26」就是整數 26。數字可能很大，所以我們再除以一個數 <var>q</var> 取餘數，用這個餘數當作指紋（也就是<strong>雜湊值（hash）</strong>）。</p>
+<p>指紋有一個很重要的性質：<strong>內容一樣，指紋一定一樣；指紋不一樣，內容一定不一樣。</strong>但反過來不成立：兩段不同的數字，可能剛好有相同的餘數。所以指紋相同時，還是得逐字確認一次。指紋相同、內容卻不同的情況，叫做<strong>假警報（spurious hit）</strong>。</p>
+<h3>滾動雜湊</h3>
+<p>如果每個視窗都重新計算指紋，又回到 O(<var>m</var>) 了。Rabin–Karp 的關鍵是：從起點 <var>s</var> 滑到 <var>s</var> + 1 時，新的視窗只是「去掉最左邊一位、在右邊補上一位」。以十進位來說：</p>
+<div class="formula"><var>t</var><sub><var>s</var>+1</sub> = (10 × (<var>t</var><sub><var>s</var></sub> − <var>T</var>[<var>s</var>] × <var>h</var>) + <var>T</var>[<var>s</var> + <var>m</var>]) mod <var>q</var>，其中 <var>h</var> = 10<sup><var>m</var> − 1</sup> mod <var>q</var></div>
+<p>減掉 <var>T</var>[<var>s</var>] × <var>h</var> 是去掉最高位，乘以 10 是讓剩下的數字往左移一位，加上 <var>T</var>[<var>s</var> + <var>m</var>] 是補上新的最低位。每一步只需要常數次的加減乘，就能得到下一個視窗的指紋。這種可以一路滑過去的雜湊，叫做<strong>滾動雜湊（rolling hash）</strong>。</p>
+<p>來看一個小例子：在 <var>T</var> = 4152698 裡找 <var>P</var> = 26，取 <var>q</var> = 11。樣式的指紋是 26 mod 11 = 4，<var>h</var> = 10 mod 11 = 10。第一個視窗 41 的指紋是 41 mod 11 = 8，和 4 不同，跳過。滑到下一個視窗 15：(10 × (8 − 4 × 10) + 5) mod 11 = (−315) mod 11 = 4，和樣式的指紋一樣！逐字確認：1 和 2 不同，這是一次假警報。再滑到 52，指紋是 8；滑到 26，指紋是 4，逐字確認兩個字都相同，真的找到了。後面的 69 和 98，指紋是 3 和 10，都直接跳過。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>減掉最高位時，括號裡的值可能變成負的，例如上面的 8 − 40 = −32。數學上的 mod 會給出 0 到 <var>q</var> − 1 之間的數，但 C、C++、Java 的 <code>%</code> 遇到負數會給出負的結果。在這些語言裡，請記得把結果再加上 <var>q</var>，或是先加上 <var>q</var> 的倍數再取餘數。Python 的 <code>%</code> 則不用擔心。</p></aside>
+
+<h3>互動圖解：滾動雜湊與假警報</h3>
+<p>文字每一格下方的小數字，是「從這一格開始的視窗」的指紋。黃色是目前的視窗，淡藍色是剛滑過來的視窗，紅色是假警報時逐字比對發現不同的地方。把模數 <var>q</var> 調小，假警報就會變多；調成 101，幾乎就不會有假警報了。</p>
+
+<figure class="viz" data-viz="ch32-rabin-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="Rabin–Karp 演算法的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">rabin_karp</span>(T, P, q):              <span class="tok-c"># T、P：由 0～9 組成的串列</span></li><li>    n, m = <span class="tok-b">len</span>(T), <span class="tok-b">len</span>(P)</li><li>    <span class="tok-k">if</span> m &gt; n:</li><li>        <span class="tok-k">return</span> []</li><li>    h = <span class="tok-b">pow</span>(<span class="tok-n">10</span>, m - <span class="tok-n">1</span>, q)             <span class="tok-c"># 最高位的權重</span></li><li>    p, t, found = <span class="tok-n">0</span>, <span class="tok-n">0</span>, []</li><li>    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(m):</li><li>        p = (<span class="tok-n">10</span> * p + P[k]) % q       <span class="tok-c"># 樣式的指紋</span></li><li>        t = (<span class="tok-n">10</span> * t + T[k]) % q       <span class="tok-c"># 第一個視窗的指紋</span></li><li>    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):</li><li>        <span class="tok-k">if</span> p == t <span class="tok-k">and</span> T[s:s + m] == P:   <span class="tok-c"># 指紋相同才逐字比對</span></li><li>            found.append(s)</li><li>        <span class="tok-k">if</span> s &lt; n - m:                 <span class="tok-c"># 去掉最高位、補上新的一位</span></li><li>            t = (<span class="tok-n">10</span> * (t - T[s] * h) + T[s + m]) % q</li><li>    <span class="tok-k">return</span> found</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>要花多少時間？</h3>
+<p>計算樣式的指紋和第一個視窗的指紋需要 O(<var>m</var>)，之後每滑一格只要 O(1)。真正花時間的是逐字確認：每次指紋相同就要比 O(<var>m</var>) 個字。如果 <var>q</var> 是一個很大的質數，不同內容撞到相同指紋的機會大約只有 1/<var>q</var>，假警報幾乎不會發生，期望的總時間是 O(<var>n</var> + <var>m</var>)，再加上真正找到的次數乘以 <var>m</var>。但如果運氣非常差（或是有人刻意設計資料），每個視窗都可能是假警報，最壞情況仍然是 O(<var>n</var><var>m</var>)。</p>
+<p>真實的文字不只有數字，做法完全一樣：把每個字元換成它的編碼，改用一個比較大的「進位」，例如 256 或 131。Rabin–Karp 特別適合「同時找很多個樣式」的情況：把所有樣式的指紋放進一個雜湊表（見<a href="../../data-structures/hash-tables/">雜湊表</a>），文字只要滑過一次，每個視窗查一次表就好。抄襲偵測、找重複的檔案片段，都會用到這個想法。</p>
+
+<h2 id="s5">有限自動機</h2>
+<p>這一節我們簡短地看一個很漂亮的想法，它也是理解 KMP 的好橋樑。想像一台小機器，它有 0 到 <var>m</var> 共 <var>m</var> + 1 個<strong>狀態</strong>，狀態 <var>k</var> 的意思是「目前讀到的文字，結尾剛好對上了樣式的前 <var>k</var> 個字」。機器從狀態 0 開始，每讀一個字就依照一張表跳到下一個狀態；只要跳進狀態 <var>m</var>，就代表找到一次樣式。</p>
+<p>那張表怎麼填？在狀態 <var>k</var> 讀到字元 <var>c</var> 時，下一個狀態是「<var>P</var> 的前 <var>k</var> 個字再接上 <var>c</var>」這個字串裡，最長的、同時也是 <var>P</var> 開頭的那段結尾有多長。以樣式「aab」為例：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>目前狀態（已對上）</th><th>讀到 a</th><th>讀到 b</th></tr></thead>
+  <tbody>
+    <tr><td>0（還沒對上）</td><td>1</td><td>0</td></tr>
+    <tr><td>1（a）</td><td>2</td><td>0</td></tr>
+    <tr><td>2（aa）</td><td>2</td><td>3</td></tr>
+    <tr><td>3（aab，找到了）</td><td>1</td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p>注意狀態 2 讀到 a 的那一格：已經對上「aa」，再來一個 a 變成「aaa」，最後兩個字「aa」還是樣式的開頭，所以留在狀態 2，而不是退回 0。這就是「不要忘記剛剛看過的東西」。</p>
+<p>有了這張表，比對只要把文字從頭到尾讀一次，每個字查一次表，總共 O(<var>n</var>)。代價是表格有 (<var>m</var> + 1) × |Σ| 格，要事先算好；字母表很大的時候（例如所有的中文字），這張表就太大了。KMP 可以看成是這台機器的「省空間版」：它不把整張表算出來，而是只準備一張長度 <var>m</var> 的 π 表，需要的時候再現場推出下一個狀態。</p>
+
+<h2 id="s6">KMP 與 π 表</h2>
+<p>KMP 演算法的名字來自三位發明者 Knuth、Morris 和 Pratt。它要解決的就是樸素法的健忘：比對失敗時，不要把文字的指標退回去，而是利用「剛剛已經對上的那一段」，直接算出樣式最多可以往右滑多遠。</p>
+<h3>失敗的時候，我們其實知道很多</h3>
+<p>假設樣式已經對上了 <var>q</var> 個字，卻在第 <var>q</var> + 1 個字失敗。這時候我們知道一件很重要的事：文字裡剛剛那 <var>q</var> 個字，就是 <var>P</var> 的前 <var>q</var> 個字。所以「下一個可能成功的起點在哪裡」這個問題，只和樣式本身有關，和文字無關，可以<strong>事先</strong>算好。</p>
+<p>把樣式往右滑之後，如果新的位置還有希望，那麼樣式的開頭一定要和剛剛那 <var>q</var> 個字的<strong>結尾</strong>對得上。換句話說，我們要找的是：在 <var>P</var> 的前 <var>q</var> 個字裡，有沒有一段「既是開頭、也是結尾」的片段？為了不漏掉任何答案，要選<strong>最長</strong>的那一段，這樣滑動的距離最短、最保守。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p>π[<var>i</var>] 是 <var>P</var>[0..<var>i</var>] 這一段裡，「既是開頭、也是結尾」而且不是整段自己的片段，最長的長度。這種片段也叫做<strong>邊界（border）</strong>，π 表也叫做<strong>前綴函數（prefix function）</strong>或<strong>失敗函數（failure function）</strong>。</p></aside>
+<p>以樣式「aabaaab」為例，它的 π 表是：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>i</var></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+  <tbody>
+    <tr><th><var>P</var>[<var>i</var>]</th><td>a</td><td>a</td><td>b</td><td>a</td><td>a</td><td>a</td><td>b</td></tr>
+    <tr><th>π[<var>i</var>]</th><td>0</td><td>1</td><td>0</td><td>1</td><td>2</td><td>2</td><td>3</td></tr>
+  </tbody>
+</table></div>
+<p>例如 π[6] = 3，因為整段「aabaaab」的開頭「aab」也是它的結尾；π[5] = 2，因為「aabaaa」的開頭「aa」也是結尾，而長度 3 的開頭「aab」和結尾「aaa」不一樣。</p>
+
+<h3>用 π 表比對</h3>
+<p>有了 π 表，KMP 的比對規則是這樣的。用 <var>q</var> 記住「已經對上了幾個字」，用 <var>i</var> 依序讀過文字的每一個字：</p>
+<ul>
+  <li><var>T</var>[<var>i</var>] 和 <var>P</var>[<var>q</var>] 一樣：多對上一個字，<var>q</var> 加 1，<var>i</var> 往前走。</li>
+  <li>不一樣，而且 <var>q</var> &gt; 0：把 <var>q</var> 改成 π[<var>q</var> − 1]，也就是把樣式往右滑，讓最長的邊界對齊剛剛的結尾。<var>i</var> 不動，再比一次。</li>
+  <li>不一樣，而且 <var>q</var> = 0：連第一個字都對不上，<var>i</var> 往前走。</li>
+  <li><var>q</var> 等於 <var>m</var>：找到一次！記下起點 <var>i</var> − <var>m</var> + 1，再把 <var>q</var> 改成 π[<var>m</var> − 1]，繼續找下一個，這樣重疊的出現位置也不會漏掉。</li>
+</ul>
+<p>用上面圖解的預設資料走一次：文字是「abaabaababaab」，樣式是「abaab」，π 表是 [0, 0, 1, 1, 2]。前 5 個字直接對上，在位置 0 找到一次；這時 π[4] = 2，表示「ab」既是開頭也是結尾，於是樣式滑到起點 3，前兩個字不用再比。接著又連續對上，在位置 3 找到第二次，同樣滑到起點 6。這次比到 <var>T</var>[9] = b 和 <var>P</var>[3] = a 時失敗了，已經對上的「aba」的 π 值是 1，樣式滑到起點 8、保留一個 a，最後在位置 8 找到第三次。整個過程只比較了 14 次，樸素法則要 26 次。</p>
+<h3>為什麼滑過去不會漏掉答案？</h3>
+<p>假設在目前的起點和滑動後的新起點之間，還有某個起點 <var>s'</var> 其實是答案。那麼樣式放在 <var>s'</var> 時，它的開頭會和剛剛對上的那段文字的結尾重疊，而且重疊的部分完全相同，這表示剛剛對上的那段有一個「比 π 值更長」的邊界，和 π 的定義（最長的邊界）矛盾。所以被跳過的起點都不可能是答案，可以放心地滑。</p>
+
+<h3>互動圖解：一格一格建出 π 表</h3>
+<p>π 表本身也可以在 O(<var>m</var>) 的時間內算好，而且用的是同一個想法：拿樣式自己和自己比。用 <var>k</var> 記住「前一格的 π 值」，也就是目前最長的邊界長度。想算 π[<var>i</var>] 時，看看能不能把這個邊界再延長一個字：比較 <var>P</var>[<var>i</var>] 和 <var>P</var>[<var>k</var>]。一樣的話 π[<var>i</var>] = <var>k</var> + 1；不一樣的話，就退到「下一個比較短的邊界」π[<var>k</var> − 1] 再試，直到成功或是 <var>k</var> 變成 0。</p>
+<p>為什麼「下一個比較短的邊界」是 π[<var>k</var> − 1]？因為長度 <var>k</var> 的邊界既是開頭也是結尾，所以「邊界的邊界」也同時是整段的開頭和結尾。下面的圖解裡，淡藍色標出的是目前正在嘗試延長的開頭與結尾，小字 i 和 k 標出正在比較的兩個位置。</p>
+
+<figure class="viz" data-viz="ch32-prefix">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="建立 π 表的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">prefix_function</span>(p):</li><li>    pi = [<span class="tok-n">0</span>] * <span class="tok-b">len</span>(p)             <span class="tok-c"># pi[0] 一定是 0</span></li><li>    k = <span class="tok-n">0</span>                         <span class="tok-c"># 目前最長的邊界長度</span></li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(p)):</li><li>        <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> p[i] != p[k]:</li><li>            k = pi[k - <span class="tok-n">1</span>]         <span class="tok-c"># 換一個比較短的邊界試試看</span></li><li>        <span class="tok-k">if</span> p[i] == p[k]:</li><li>            k += <span class="tok-n">1</span></li><li>        pi[i] = k</li><li>    <span class="tok-k">return</span> pi</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼是線性時間？</h3>
+<p>KMP 的程式裡有一個 <code>while</code> 迴圈藏在 <code>for</code> 迴圈裡面，乍看之下好像可能是 O(<var>n</var><var>m</var>)。這裡需要換個角度數，我們慢慢來。</p>
+<p>盯著 <var>q</var> 的值看。每讀一個文字的字，<var>q</var> 最多只會加 1，所以整個過程中 <var>q</var> 總共最多增加 <var>n</var>。而 <code>while</code> 迴圈每執行一次，<var>q</var> 至少會減少 1（因為 π[<var>q</var> − 1] &lt; <var>q</var>）。<var>q</var> 永遠不會小於 0，所以「減少」的總次數不可能超過「增加」的總次數，也就是最多 <var>n</var> 次。把成功和失敗的比較加起來，KMP 最多做大約 2<var>n</var> 次比較，時間是 O(<var>n</var>)。建立 π 表用的是一模一樣的論證，時間是 O(<var>m</var>)，所以總共是 O(<var>n</var> + <var>m</var>)。</p>
+<p>這種「看某個量的總變化，而不是看每一步」的分析方法，叫做<strong>攤銷分析</strong>，在<a href="../../techniques/amortized-analysis/">攤銷分析</a>那一章會有更完整的介紹。</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>KMP 的文字指標 <var>i</var> 永遠不後退。比對失敗時，退的是樣式（<var>q</var>），而且退到哪裡，只由樣式本身的 π 表決定。這讓它特別適合處理「只能讀一次」的資料流，例如從網路一點一點傳進來的內容。</p></aside>
+
+<h2 id="s7">後綴陣列與 LCP 陣列</h2>
+<p>前面的方法都是「針對一個樣式，把文字讀一遍」。如果文字固定不變，卻要查詢成千上萬個不同的樣式呢？例如一本電子書，讀者會一直搜尋不同的詞。這時候，先花點時間把<strong>文字</strong>整理好，之後每次查詢都很快，會划算得多。後綴陣列就是這樣的工具。</p>
+<h3>什麼是後綴陣列？</h3>
+<p>字串從某個位置開始一直到結尾的那一段，叫做一個<strong>後綴（suffix）</strong>。長度 <var>n</var> 的字串有 <var>n</var> 個後綴。把所有的後綴依照字典順序排好，記下它們各自的起點，就得到<strong>後綴陣列（suffix array）</strong>。以「papaya」為例：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>排名</th><th>起點</th><th>後綴</th><th>和下一個後綴的共同開頭（LCP）</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>5</td><td>a</td><td>1（a）</td></tr>
+    <tr><td>1</td><td>1</td><td>apaya</td><td>1（a）</td></tr>
+    <tr><td>2</td><td>3</td><td>aya</td><td>0</td></tr>
+    <tr><td>3</td><td>0</td><td>papaya</td><td>2（pa）</td></tr>
+    <tr><td>4</td><td>2</td><td>paya</td><td>0</td></tr>
+    <tr><td>5</td><td>4</td><td>ya</td><td>—</td></tr>
+  </tbody>
+</table></div>
+<p>所以後綴陣列是 [5, 1, 3, 0, 2, 4]。最右邊那一欄是相鄰兩個後綴的<strong>最長共同前綴（longest common prefix）</strong>長度，合起來叫做 <strong>LCP 陣列</strong>，這裡是 [1, 1, 0, 2, 0]。</p>
+<h3>它能做什麼？</h3>
+<ul>
+  <li><strong>找樣式：</strong>樣式出現在文字裡，等於說它是某個後綴的開頭。後綴已經排好了，所以所有「以樣式開頭」的後綴會排在一起，可以用<a href="../../searching/binary-search/">二分搜尋</a>找到這一段，每次查詢 O(<var>m</var> log <var>n</var>)。例如找「pa」，會找到排名 3 和 4 的兩個後綴，起點是 0 和 2。</li>
+  <li><strong>數不同的子字串：</strong>每個子字串都是某個後綴的開頭。依照排名看過去，每個後綴貢獻「它的長度 − 它和前一個後綴的 LCP」個新的子字串。「papaya」共有 6 × 7 ÷ 2 = 21 種「起點、長度」的選法，扣掉 LCP 的總和 4，不同的子字串有 17 個。</li>
+  <li><strong>最長的重複子字串：</strong>出現至少兩次的子字串，一定是兩個後綴的共同開頭，而最長的那一個，會出現在排序後相鄰的兩個後綴之間。所以答案就是 LCP 陣列的最大值，「papaya」裡是「pa」。</li>
+  <li><strong>兩個字串的最長共同子字串：</strong>把兩個字串用一個不會出現的符號接起來，建好後綴陣列和 LCP 陣列，在「相鄰、但分別來自兩個字串」的後綴之間找最大的 LCP。</li>
+</ul>
+<h3>怎麼建？</h3>
+<p>最直接的方法是把 <var>n</var> 個後綴直接排序，但每次比較兩個後綴可能要比 O(<var>n</var>) 個字，總共 O(<var>n</var><sup>2</sup> log <var>n</var>)。一個簡單又夠快的改進叫做<strong>倍增（prefix doubling）</strong>：</p>
+<ol>
+  <li>先只看每個後綴的第一個字，替它們排名（一樣的字排名一樣）。</li>
+  <li>接著看前 2 個字。前 2 個字的大小，可以用「第 1 個字的排名、第 2 個字的排名」這一對數字決定。</li>
+  <li>再看前 4 個字：用「前 2 個字的排名、接下來 2 個字的排名」這一對決定。接下來是 8、16……</li>
+  <li>每一輪的長度都變成兩倍，O(log <var>n</var>) 輪之後，每個後綴的排名都不一樣了，排序完成。</li>
+</ol>
+<p>每一輪用一般的排序是 O(<var>n</var> log <var>n</var>)，總共 O(<var>n</var> log<sup>2</sup> <var>n</var>)，筆記本裡就是這樣寫的；如果每一輪改用<a href="../../sorting/linear-time-sorting/">基數排序</a>，可以降到 O(<var>n</var> log <var>n</var>)。也有更進階的方法可以做到 O(<var>n</var>)。</p>
+<p>LCP 陣列可以用 Kasai 等人提出的方法在 O(<var>n</var>) 內算好。關鍵的觀察是：如果起點 <var>i</var> 的後綴和它在排序中的下一位有長度 <var>h</var> 的共同開頭，那麼把兩者都去掉第一個字，起點 <var>i</var> + 1 的後綴和某個排在它後面的後綴，至少還有 <var>h</var> − 1 個共同的字。所以依照「原字串的順序」處理每個後綴時，共同長度每次最多只會減少 1，總共增加的次數不超過 2<var>n</var>，又是一個攤銷分析的例子。</p>
+
+<h2 id="s8">該選哪一個？</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>前處理</th><th>比對時間</th><th>適合的情況</th></tr></thead>
+  <tbody>
+    <tr><td>樸素法</td><td>不需要</td><td>O((<var>n</var> − <var>m</var> + 1) <var>m</var>)</td><td>資料小、一般的文字；寫起來最不容易錯</td></tr>
+    <tr><td>Rabin–Karp</td><td>O(<var>m</var>)</td><td>期望 O(<var>n</var> + <var>m</var>)，最壞 O(<var>n</var><var>m</var>)</td><td>同時找很多個樣式、比對子字串是否相同</td></tr>
+    <tr><td>有限自動機</td><td>O(<var>m</var> |Σ|)</td><td>O(<var>n</var>)</td><td>字母表小，例如 DNA 或位元</td></tr>
+    <tr><td>KMP</td><td>O(<var>m</var>)</td><td>O(<var>n</var>)</td><td>最常用的線性方法，也能求週期與邊界</td></tr>
+    <tr><td>後綴陣列＋LCP</td><td>O(<var>n</var> log<sup>2</sup> <var>n</var>)</td><td>每次查詢 O(<var>m</var> log <var>n</var>)</td><td>文字固定、要查很多次；子字串相關的各種統計</td></tr>
+  </tbody>
+</table></div>
+<p>在實務上，程式語言內建的字串搜尋（例如 Python 的 <code>str.find</code>）通常已經非常快，日常使用直接呼叫就好。學會這些演算法的價值，在於遇到內建函式幫不上忙的問題時，例如求字串的週期、找最長的迴文開頭、統計不同的子字串，你會知道該拿出哪一把工具。</p>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch32-string-matching.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">prefix_function</span>(p):
+    <span class="tok-s">&quot;&quot;&quot;回傳 π 表：pi[i] 是 p[:i + 1] 裡，既是開頭也是結尾（不含整段）的最長長度。&quot;&quot;&quot;</span>
+    pi = [<span class="tok-n">0</span>] * <span class="tok-b">len</span>(p)
+    k = <span class="tok-n">0</span>                                   <span class="tok-c"># 目前最長的相同前後綴長度</span>
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(p)):
+        <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> p[i] != p[k]:
+            k = pi[k - <span class="tok-n">1</span>]                   <span class="tok-c"># 延長失敗，換下一個比較短的候選</span>
+        <span class="tok-k">if</span> p[i] == p[k]:
+            k += <span class="tok-n">1</span>
+        pi[i] = k
+    <span class="tok-k">return</span> pi
+
+
+<span class="tok-k">def</span> <span class="tok-f">kmp_search</span>(text, pattern):
+    <span class="tok-s">&quot;&quot;&quot;回傳 pattern 在 text 裡所有出現的起點（可以重疊），時間 O(n + m)。&quot;&quot;&quot;</span>
+    pi = prefix_function(pattern)
+    m, q, found = <span class="tok-b">len</span>(pattern), <span class="tok-n">0</span>, []
+    <span class="tok-k">for</span> i, ch <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(text):
+        <span class="tok-k">while</span> q &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> ch != pattern[q]:
+            q = pi[q - <span class="tok-n">1</span>]                   <span class="tok-c"># 樣式往右滑，i 不後退</span>
+        <span class="tok-k">if</span> ch == pattern[q]:
+            q += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> q == m:
+            found.append(i - m + <span class="tok-n">1</span>)
+            q = pi[q - <span class="tok-n">1</span>]                   <span class="tok-c"># 繼續找下一個（可能重疊）</span>
+    <span class="tok-k">return</span> found
+
+
+<span class="tok-k">def</span> <span class="tok-f">rabin_karp</span>(text, pattern, base=<span class="tok-n">256</span>, mod=<span class="tok-n">1_000_000_007</span>):
+    <span class="tok-s">&quot;&quot;&quot;用滾動雜湊找出 pattern 所有出現的起點；指紋相同時逐字確認。&quot;&quot;&quot;</span>
+    n, m = <span class="tok-b">len</span>(text), <span class="tok-b">len</span>(pattern)
+    <span class="tok-k">if</span> m &gt; n:
+        <span class="tok-k">return</span> []
+    h = <span class="tok-b">pow</span>(base, m - <span class="tok-n">1</span>, mod)               <span class="tok-c"># 最高位的權重</span>
+    p = t = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(m):                      <span class="tok-c"># 先算樣式和第一個視窗的指紋</span>
+        p = (p * base + <span class="tok-b">ord</span>(pattern[k])) % mod
+        t = (t * base + <span class="tok-b">ord</span>(text[k])) % mod
+    found = []
+    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):
+        <span class="tok-k">if</span> p == t <span class="tok-k">and</span> text[s:s + m] == pattern:   <span class="tok-c"># 指紋相同，還要逐字確認</span>
+            found.append(s)
+        <span class="tok-k">if</span> s &lt; n - m:                       <span class="tok-c"># 滑到下一個視窗：去掉最左邊、補上最右邊</span>
+            t = ((t - <span class="tok-b">ord</span>(text[s]) * h) * base + <span class="tok-b">ord</span>(text[s + m])) % mod
+    <span class="tok-k">return</span> found</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>字串比對（String Matching）</strong><span>ch32-string-matching.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch32-string-matching.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch32-string-matching.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch32-string-matching.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch32-string-matching.ipynb" download="ch32-string-matching.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s9">小練習</h2>
+<details class="exercise">
+  <summary>寫出樣式「abacabab」的 π 表。</summary>
+  <p>一格一格來：π[0] = 0。「ab」沒有相同的開頭和結尾，π[1] = 0。「aba」的開頭和結尾都是 a，π[2] = 1。「abac」以 c 結尾，開頭不是 c，π[3] = 0。「abaca」π[4] = 1（a）。「abacab」π[5] = 2（ab）。「abacaba」π[6] = 3（aba）。</p>
+  <p>最後一格「abacabab」：想把長度 3 的邊界「aba」延長，要比較 <var>P</var>[7] = b 和 <var>P</var>[3] = c，不一樣；退到 π[2] = 1，比較 <var>P</var>[7] = b 和 <var>P</var>[1] = b，一樣，所以 π[7] = 2（ab）。答案是 [0, 0, 1, 0, 1, 2, 3, 2]。</p>
+</details>
+<details class="exercise">
+  <summary>在「aaaaaaab」裡找「aab」，樸素法和 KMP 各要比較幾次？</summary>
+  <p>樸素法：起點 0 到 4，每次都是 a、a 對上，第三個字 a 和 b 不同，各比 3 次，共 15 次；起點 5 是「aab」，比 3 次找到。總共 18 次。</p>
+  <p>KMP：樣式的 π 表是 [0, 1, 0]。前兩個 a 對上（2 次）。之後每讀一個 a，都先和 b 比較失敗，再退到 π[1] = 1，拿 a 和 a 比較成功，每個字 2 次，<var>T</var>[2] 到 <var>T</var>[6] 共 5 個字，10 次。最後的 b 和 <var>P</var>[2] = b 一樣，1 次，找到位置 5。總共 13 次。每個文字的字最多被比較兩次，所以不會超過 2<var>n</var> = 16 次。</p>
+</details>
+<details class="exercise">
+  <summary>用十進位、<var>q</var> = 7 的 Rabin–Karp，在 <var>T</var> = 4152698 裡找 <var>P</var> = 26，哪些起點會發生假警報？</summary>
+  <p>樣式的指紋是 26 mod 7 = 5。六個視窗依序是 41、15、52、26、69、98，除以 7 的餘數分別是 6、1、3、5、6、0。只有起點 3 的指紋是 5，逐字確認後真的是答案，所以這一次<strong>沒有</strong>假警報。</p>
+  <p>對照正文裡 <var>q</var> = 11 的例子，15 和 26 除以 11 都餘 4，起點 1 就會出現假警報。哪些位置會撞在一起，完全取決於 <var>q</var> 的選擇；<var>q</var> 越大，撞在一起的機會越小。</p>
+</details>
+<details class="exercise">
+  <summary>為什麼字串的最小週期是 <var>n</var> − π[<var>n</var> − 1]（如果它整除 <var>n</var> 的話）？</summary>
+  <p>令 <var>L</var> = π[<var>n</var> − 1]，<var>k</var> = <var>n</var> − <var>L</var>。長度 <var>L</var> 的開頭等於長度 <var>L</var> 的結尾，寫成每個字的關係就是：對所有 0 ≤ <var>i</var> &lt; <var>L</var>，<var>s</var>[<var>i</var>] = <var>s</var>[<var>i</var> + <var>k</var>]。也就是說，把字串往右平移 <var>k</var> 格，重疊的部分完全吻合。如果 <var>k</var> 整除 <var>n</var>，從開頭每 <var>k</var> 個字切一段，每一段都和前一段一樣，所以字串就是前 <var>k</var> 個字重複 <var>n</var> / <var>k</var> 次。</p>
+  <p>它也是最小的：如果某個更小的 <var>k'</var> 也能讓字串由前 <var>k'</var> 個字重複組成，那長度 <var>n</var> − <var>k'</var> 的開頭就等於同樣長度的結尾，是一個比 <var>L</var> 更長的邊界，和 π 的定義矛盾。至於 <var>k</var> 不整除 <var>n</var> 時答案為什麼一定是 <var>n</var>，需要一個叫做 Fine–Wilf 的引理，這裡只說結論：這時字串無法由任何更短的片段完整地重複組成。這正是筆記本挑戰題和 UVa 455 的解法。</p>
+</details>
+<details class="exercise">
+  <summary>用後綴陣列和 LCP 陣列，算出「aaaa」有幾個不同的子字串。</summary>
+  <p>「aaaa」的四個後綴排好之後是 a、aa、aaa、aaaa，後綴陣列是 [3, 2, 1, 0]。相鄰兩個的共同開頭長度是 1、2、3。</p>
+  <p>所有「起點、長度」的選法共有 4 × 5 ÷ 2 = 10 種，扣掉 LCP 的總和 1 + 2 + 3 = 6，不同的子字串有 4 個：a、aa、aaa、aaaa。和直接列出來的結果一樣。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/455.pdf">UVa 455 - Periodic Strings</a><span class="p-algo">KMP 的前綴函數 π（最長的相同前後綴決定最小週期）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva455_periodic_strings.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/">28. Find the Index of the First Occurrence in a String</a><span class="p-algo">KMP 字串比對（前綴函數 π）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0028_find_the_index_of_the_first_occurrence_in_a_string.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-palindrome/">214. Shortest Palindrome</a><span class="p-algo">KMP 的前綴函數 π（找最長的迴文開頭）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0214_shortest_palindrome.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s10">接下來</h2>
+<p>字串比對讓我們看到，同一個問題可以有好多種角度：硬比、用指紋篩、用自動機記住狀態、用 π 表記住邊界，或是先把文字整理好。下一章的<a href="../../topics/machine-learning/">機器學習演算法</a>要換一個完全不同的方向：不是我們告訴電腦規則，而是讓電腦從資料裡自己找出規律。如果你想先看看平面上的點、線段和多邊形，補充章節的<a href="../../topics/computational-geometry/">計算幾何</a>也很適合接著讀。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch32"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../topics/number-theory/"><small>上一頁 · 第 31 章</small><span>數論演算法</span></a><a class="next" href="../../topics/machine-learning/"><small>下一頁 · 第 33 章</small><span>機器學習演算法</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">問題與符號</a></li><li><a href="#s3">樸素法</a></li><li><a href="#s4">Rabin–Karp：用指紋先篩一遍</a></li><li><a href="#s5">有限自動機</a></li><li><a href="#s6">KMP 與 π 表</a></li><li><a href="#s7">後綴陣列與 LCP 陣列</a></li><li><a href="#s8">該選哪一個？</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s9">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s10">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

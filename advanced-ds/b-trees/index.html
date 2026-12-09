@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B 樹 B-Tree 視覺化教學：磁碟區塊、最小分支度 t、分裂與 B+ 樹｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解看懂 B 樹為什麼適合磁碟與資料庫：最小分支度 t 的定義、高度上限 log_t((n+1)/2)、搜尋要讀幾個區塊、往下走時先分裂的插入、刪除時的借與合併，以及 B+ 樹在資料庫索引和檔案系統裡的角色。">
+<link rel="canonical" href="https://algorithm.sectools.tw/advanced-ds/b-trees/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="B 樹（B-Trees）">
+<meta property="og:description" content="用互動圖解看懂 B 樹為什麼適合磁碟與資料庫：最小分支度 t 的定義、高度上限 log_t((n+1)/2)、搜尋要讀幾個區塊、往下走時先分裂的插入、刪除時的借與合併，以及 B+ 樹在資料庫索引和檔案系統裡的角色。">
+<meta property="og:url" content="https://algorithm.sectools.tw/advanced-ds/b-trees/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/btree.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "B 樹（B-Trees）",
+   "description": "用互動圖解看懂 B 樹為什麼適合磁碟與資料庫：最小分支度 t 的定義、高度上限 log_t((n+1)/2)、搜尋要讀幾個區塊、往下走時先分裂的插入、刪除時的借與合併，以及 B+ 樹在資料庫索引和檔案系統裡的角色。",
+   "url": "https://algorithm.sectools.tw/advanced-ds/b-trees/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "B 樹",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT17M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "B 樹",
+     "item": "https://algorithm.sectools.tw/advanced-ds/b-trees/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch18" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18" aria-current="page"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-V">第五部　進階資料結構</a></li><li aria-current="page">B 樹</li></ol></nav>
+<p class="eyebrow">第 18 章 · 第五部 進階資料結構</p>
+<h1>B 樹（B-Trees）</h1>
+<p class="en">B-Trees</p>
+<ul class="chips"><li>約 17 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">到目前為止，我們學過的搜尋樹都住在記憶體裡，比較一次、往下走一層，都快得幾乎感覺不到。可是當資料多到放不進記憶體，必須存在磁碟上時，「往下走一層」就變成了「讀一次磁碟」，而這比在記憶體裡比較一次慢上千倍、甚至十萬倍。B 樹就是為這個世界設計的搜尋樹：它長得又寬又矮，讓每一次讀取磁碟，都能排除一大片資料。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像你在一座非常大的圖書館裡找一本書。這座圖書館的規矩有點特別：每一次你想知道「書在哪一邊」，就必須走到某個服務台去問，而每走一趟都要花上好幾分鐘。</p>
+<p>如果每個服務台只能回答「比這個書號小的往左走、比較大的往右走」，你可能要跑二、三十個服務台才找得到書，一整個下午就沒了。但如果每個服務台都貼著一張大大的分區表，上面寫著「書號 0 到 999 請上二樓、1000 到 1999 請上三樓、……」，一次就把範圍縮小成幾百分之一，那麼你可能只要問三、四次就到了。</p>
+<p>這兩種服務台的差別，就是二元搜尋樹和 B 樹的差別。走路（讀磁碟）很貴，看分區表（在記憶體裡比較）很便宜。既然每一趟路都那麼貴，不如讓每一趟帶回盡可能多的資訊。B 樹的每個節點，就是一張寫滿分界線的大分區表。</p>
+
+<h2 id="s2">為什麼磁碟喜歡又寬又矮的樹</h2>
+<p>電腦的記憶體（RAM）很快，但容量有限，而且一關機內容就消失。真正大量、要長期保存的資料，會放在傳統硬碟（HDD）或固態硬碟（SSD）上。這些儲存裝置有一個共同的特性：它們不是一個位元組、一個位元組地讀，而是一次讀一整個<strong>區塊（block）</strong>，通常是 4 KB 到 16 KB。</p>
+<p>以傳統硬碟來說，讀取頭要先移動到正確的磁軌、再等碟片轉到正確的位置，光是這段等待就要好幾毫秒；一旦開始讀，把整個區塊讀完只要再多一點點時間。換句話說，<strong>讀 1 個位元組和讀 8000 個位元組，花的時間幾乎一樣</strong>。固態硬碟沒有會動的零件，快了很多，但一次隨機讀取仍然要幾十到上百微秒，比記憶體慢上數百倍。</p>
+<p>所以在磁碟的世界裡，衡量一個資料結構好不好，最重要的是「要讀幾個區塊」，而不是「比較了幾次」。假設有十億筆資料：</p>
+<ul>
+  <li>用完全平衡的二元搜尋樹，每個節點只放一個鍵，樹高大約是 30。一次查詢最多要讀 30 個區塊，在傳統硬碟上大約是 0.3 秒，網站的使用者早就不耐煩了。</li>
+  <li>如果每個節點塞進一千個鍵、有一千零一個孩子，樹高就只剩 2 左右，一次查詢讀 3 個區塊就夠了。再加上根節點通常一直留在記憶體裡，實際上可能只要讀一、兩次。</li>
+</ul>
+<p>下面的計算器可以讓你自己感受一下。選一個資料量，再調整 B 樹的最小分支度 t（等一下會正式定義，現在先把它想成「一個節點大概能放幾個鍵的一半」），看看要讀幾次磁碟。</p>
+
+<figure class="viz" data-viz="ch18-btree-height">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">選一個資料量和 t，看看二元樹和 B 樹各要讀幾次磁碟。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>你會發現，t 只要大到幾百，樹高就掉到個位數，而且資料量從十億變成一兆，高度也只多一層。這就是對數的底數變大帶來的威力：log<sub>2</sub> 十億大約是 30，log<sub>1000</sub> 十億只有 3。</p>
+
+<h2 id="s3">B 樹的規則</h2>
+<p>B 樹用一個整數 <var>t</var>（<var>t</var> ≥ 2）來描述它有多「寬」，這個數字叫做<strong>最小分支度（minimum degree）</strong>。所有的規則都繞著它打轉。</p>
+
+<aside class="callout def"><p class="callout-title">定義：最小分支度為 t 的 B 樹</p>
+<p>1. 每個節點存著一串<strong>由小到大排好</strong>的鍵。如果節點有 <var>k</var> 個鍵，而且不是葉子，它就剛好有 <var>k</var> + 1 個孩子。<br>
+2. 鍵是孩子們之間的分界線：第 <var>i</var> 個孩子底下的所有鍵，都介於第 <var>i</var> − 1 個鍵和第 <var>i</var> 個鍵之間（最左邊的孩子沒有下界，最右邊的沒有上界）。<br>
+3. 所有的葉子都在同一層。<br>
+4. 每個節點最多有 2<var>t</var> − 1 個鍵（也就是最多 2<var>t</var> 個孩子）。剛好有 2<var>t</var> − 1 個鍵的節點，我們說它「滿了」。<br>
+5. 除了根以外，每個節點至少要有 <var>t</var> − 1 個鍵（不是葉子的話，就至少有 <var>t</var> 個孩子）。根只要不是空樹，至少有 1 個鍵。</p>
+</aside>
+
+<figure class="diagram"><svg viewBox="0 0 520 175" role="img" aria-label="一個存著 20、40、60 三個鍵的 B 樹節點，下面有四個孩子，分別負責小於 20、20 到 40、40 到 60、大於 60 的鍵">
+  <rect x="110" y="18" width="300" height="46" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+  <line x1="210" y1="18" x2="210" y2="64" stroke="var(--line)" stroke-width="2"/>
+  <line x1="310" y1="18" x2="310" y2="64" stroke="var(--line)" stroke-width="2"/>
+  <text x="160" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">20</text>
+  <text x="260" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">40</text>
+  <text x="360" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">60</text>
+  <line x1="114" y1="64" x2="60" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="210" y1="64" x2="200" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="310" y1="64" x2="320" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="406" y1="64" x2="460" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <rect x="14" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="154" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="274" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="414" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="60" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">比 20 小</text>
+  <text x="200" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">20 到 40</text>
+  <text x="320" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">40 到 60</text>
+  <text x="460" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">比 60 大</text>
+</svg><figcaption>一個有 3 個鍵的節點，就有 4 個孩子；鍵就像路標，告訴你該往哪一個孩子走。</figcaption></figure>
+
+<p>每一條規則背後，都有它想守護的東西：</p>
+<ul>
+  <li><strong>鍵排好、當作分界線</strong>，讓我們在一個節點裡就能決定要往哪個孩子走，這和二元搜尋樹「小的往左、大的往右」是同一個精神，只是一次有很多個方向可以選。</li>
+  <li><strong>所有葉子在同一層</strong>，代表這棵樹永遠是完美平衡的：從根走到任何一片葉子，經過的節點數都一樣。不會有哪一條路特別長。</li>
+  <li><strong>最多 2<var>t</var> − 1 個鍵</strong>，讓一個節點剛好塞得進一個磁碟區塊。實務上，我們會先決定區塊的大小，再反過來算出 <var>t</var>。</li>
+  <li><strong>至少 <var>t</var> − 1 個鍵</strong>，是為了不讓樹變得「瘦瘦高高」。每個節點至少半滿，樹的分支就夠多、高度就夠矮，磁碟空間也不會浪費太多。</li>
+</ul>
+<p>當 <var>t</var> = 2 時，每個節點有 1 到 3 個鍵、2 到 4 個孩子，這種樹有個專門的名字，叫做 <strong>2-3-4 樹</strong>。它和<a href="../../data-structures/red-black-trees/">紅黑樹</a>其實是一體兩面：把 2-3-4 樹的每個節點拆成一個黑色節點加上幾個紅色節點，就得到一棵紅黑樹。所以如果你覺得紅黑樹的旋轉規則很難記，從 B 樹的角度重新看一次，常常會豁然開朗。</p>
+<div class="note">「B 樹」的 B 到底代表什麼，連發明它的人都沒有正式說明過。有人猜是 balanced（平衡），有人猜是 broad（寬），也有人猜是發明者工作的公司。你可以把它當成一個小小的歷史謎題。</div>
+
+<h2 id="s4">它到底有多矮</h2>
+<p>B 樹最重要的保證，就是它的高度。直覺上，每一層的節點數量至少會乘上 <var>t</var>，所以高度大約是 log<sub><var>t</var></sub> <var>n</var>。精確的說法是這樣的：</p>
+<aside class="callout key"><p class="callout-title">重點：高度的上限</p>
+<p>一棵有 <var>n</var> 個鍵（<var>n</var> ≥ 1）、最小分支度為 <var>t</var> 的 B 樹，高度 <var>h</var>（從根走到葉子經過的邊數）滿足</p>
+<div class="formula"><var>h</var> ≤ log<sub><var>t</var></sub>((<var>n</var> + 1) / 2)</div>
+</aside>
+<p>為什麼呢？這裡的推導不難，但第一次讀可以先跳過，記住結論就好。我們來想想：高度是 <var>h</var> 的 B 樹，「最少」要有幾個鍵？要讓鍵最少，就讓每個節點都只放最低限度的鍵：</p>
+<ul>
+  <li>第 0 層只有根，至少 1 個鍵，所以至少有 2 個孩子。</li>
+  <li>第 1 層至少有 2 個節點，每個至少 <var>t</var> 個孩子，所以第 2 層至少有 2<var>t</var> 個節點。</li>
+  <li>依此類推，第 <var>i</var> 層（<var>i</var> ≥ 1）至少有 2<var>t</var><sup><var>i</var>−1</sup> 個節點，每個至少 <var>t</var> − 1 個鍵。</li>
+</ul>
+<p>把它們加起來：</p>
+<div class="formula"><var>n</var> ≥ 1 + (<var>t</var> − 1) · (2 + 2<var>t</var> + 2<var>t</var><sup>2</sup> + … + 2<var>t</var><sup><var>h</var>−1</sup>) = 1 + 2(<var>t</var><sup><var>h</var></sup> − 1) = 2<var>t</var><sup><var>h</var></sup> − 1</div>
+<p>中間那一步用的是等比級數的和：(<var>t</var> − 1)(1 + <var>t</var> + … + <var>t</var><sup><var>h</var>−1</sup>) = <var>t</var><sup><var>h</var></sup> − 1。整理一下就得到 <var>t</var><sup><var>h</var></sup> ≤ (<var>n</var> + 1) / 2，兩邊取以 <var>t</var> 為底的對數，就是上面的結論。</p>
+<p>帶個數字感受一下：<var>t</var> = 512、<var>n</var> = 十億時，(<var>n</var> + 1) / 2 大約是五億，而 512<sup>3</sup> 大約是一億三千萬、512<sup>4</sup> 大約是六百八十億，所以高度最多是 3。也就是說，<strong>從根走到葉子，最多只讀 4 個節點</strong>。而且這還是「每個節點都只有半滿」的最壞情況，真實的樹通常更滿、更矮。</p>
+
+<h2 id="s5">搜尋：每讀一個節點，就排除一大片</h2>
+<p>在 B 樹裡找一個鍵 <var>k</var>，和在二元搜尋樹裡找東西的精神一樣，只是每個節點裡有好幾個鍵要看：</p>
+<ol>
+  <li>從根開始，把這個節點從磁碟讀進記憶體。</li>
+  <li>在節點裡由左往右，找到第一個「不比 <var>k</var> 小」的鍵。如果它剛好等於 <var>k</var>，就找到了。</li>
+  <li>否則，如果這個節點是葉子，就代表 <var>k</var> 不在樹裡。</li>
+  <li>不是葉子的話，<var>k</var> 只可能在剛剛停下來的位置對應的那個孩子底下，其他孩子整棵都可以不用看。讀進那個孩子，回到第 2 步。</li>
+</ol>
+<p>下面的圖解把每一次「讀進一個節點」都標了出來。試著找一個存在的數字和一個不存在的數字，數數看讀了幾次；再把 <var>t</var> 從 2 換成 3，看看同樣多的鍵，樹會不會變矮。</p>
+
+<figure class="viz" data-viz="ch18-btree-search">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="B 樹搜尋的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">search</span>(x, k):</li><li>    i = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:</li><li>        i += <span class="tok-n">1</span></li><li>    <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> x.keys[i] == k:</li><li>        <span class="tok-k">return</span> x, i        <span class="tok-c"># 找到了</span></li><li>    <span class="tok-k">if</span> x.leaf:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>        <span class="tok-c"># 到了葉子還沒有</span></li><li>    child = x.children[i]  <span class="tok-c"># 從磁碟讀進一個區塊</span></li><li>    <span class="tok-k">return</span> search(child, k)</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>要花多少時間呢？我們分成兩種成本來看：</p>
+<ul>
+  <li><strong>讀磁碟的次數</strong>：每一層讀一個節點，總共 O(<var>h</var>) = O(log<sub><var>t</var></sub> <var>n</var>) 次。這是真正決定速度的部分。</li>
+  <li><strong>在記憶體裡的比較次數</strong>：每個節點最多比較 2<var>t</var> − 1 次，總共 O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)。如果在節點裡改用<a href="../../searching/binary-search/">二分搜尋</a>，每個節點只要 O(log <var>t</var>) 次比較，總共就是 O(log <var>t</var> · log<sub><var>t</var></sub> <var>n</var>) = O(log <var>n</var>)，和平衡的二元搜尋樹一樣。</li>
+</ul>
+<p>也就是說，B 樹在「比較次數」上沒有吃虧，卻在「讀磁碟的次數」上大幅領先。這正是它能稱霸資料庫的原因。</p>
+
+<h2 id="s6">插入：先分裂，再往下走</h2>
+<p>新的鍵最後一定會放進某一片葉子裡，這一點和二元搜尋樹一樣。麻煩的是，葉子可能已經滿了（有 2<var>t</var> − 1 個鍵），塞不下新的鍵。B 樹處理這件事的方法，叫做<strong>分裂（split）</strong>：</p>
+<aside class="callout def"><p class="callout-title">分裂一個滿的節點</p>
+<p>一個滿的節點有 2<var>t</var> − 1 個鍵。把正中間那一個（第 <var>t</var> 個）鍵搬到父節點去，左邊的 <var>t</var> − 1 個鍵留在原地，右邊的 <var>t</var> − 1 個鍵搬到一個新的節點，成為父節點裡、中位數右邊的那個孩子。如果被分裂的節點不是葉子，它的 2<var>t</var> 個孩子也一人一半。</p>
+</aside>
+<p>分裂之後，左右兩半都剛好有 <var>t</var> − 1 個鍵，符合「至少 <var>t</var> − 1 個」的規定；中位數搬上去，剛好成為這兩半之間的分界線，排序的規則也沒有被破壞。唯一的問題是：<strong>父節點必須還有空位</strong>，才能收下這個中位數。</p>
+<p>如果父節點也滿了怎麼辦？一種做法是先插入、等葉子爆掉了再往上分裂，必要時一路分裂到根。這樣做沒有錯，但需要「先走下去、再走回來」。這裡介紹另一個很漂亮的做法，只要從上往下走一趟就完成：</p>
+<aside class="callout key"><p class="callout-title">重點：往下走的路上，看到滿的就先分裂</p>
+<p>從根往葉子走的時候，每當我們準備走進一個已經滿了的孩子，就先把它分裂，然後再走下去。這樣可以保證：我們每到達一個節點，它的父節點一定沒有滿，所以分裂時中位數一定搬得上去。走到葉子時，葉子也一定還有空位。</p>
+</aside>
+<p>這有點像出門旅行前先整理背包：與其等到路上撿到紀念品、才發現塞不下而手忙腳亂，不如每經過一站，就先確認背包還有空間。</p>
+<p>根節點需要特別處理，因為它沒有父節點。如果根已經滿了，我們就先做一個新的、空的根，讓舊根成為它唯一的孩子，再把舊根分裂。這是 <strong>B 樹長高的唯一方式</strong>：它不是從葉子往下長，而是從根往上長。正因為如此，所有葉子才會永遠在同一層。</p>
+
+<figure class="viz" data-viz="ch18-btree-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="B 樹插入的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">insert</span>(tree, k):</li><li>    t = tree.t</li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(tree.root.keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:  <span class="tok-c"># 根滿了</span></li><li>        old, tree.root = tree.root, Node(leaf=<span class="tok-k">False</span>)</li><li>        tree.root.children.append(old)</li><li>        split_child(tree, tree.root, <span class="tok-n">0</span>)   <span class="tok-c"># 樹長高一層</span></li><li>    x = tree.root</li><li>    <span class="tok-k">while</span> <span class="tok-k">not</span> x.leaf:</li><li>        i = bisect.bisect(x.keys, k)      <span class="tok-c"># 該走哪個孩子</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(x.children[i].keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:</li><li>            split_child(tree, x, i)       <span class="tok-c"># 中位數搬進 x</span></li><li>            <span class="tok-k">if</span> k &gt; x.keys[i]:</li><li>                i += <span class="tok-n">1</span></li><li>        x = x.children[i]</li><li>    bisect.insort(x.keys, k)              <span class="tok-c"># 放進葉子</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>旁邊的程式碼裡，<code>bisect.bisect(x.keys, k)</code> 會回傳「第一個比 <var>k</var> 大的鍵」的位置，也就是 <var>k</var> 應該走進的那個孩子的編號；<code>bisect.insort(x.keys, k)</code> 則是把 <var>k</var> 依照大小插進葉子的 list。<code>split_child</code> 的完整程式碼，就在下面「用 Python 寫寫看」那一節。</p>
+<p>圖解預設播放的是 <var>t</var> = 2 的樹。建議你看完之後，切換成 <var>t</var> = 3 再看一次：節點變寬了，分裂的次數明顯變少，樹也長得比較慢。也可以試試「由小到大依序插入」，在二元搜尋樹裡這是最糟糕的輸入，會讓樹退化成一條長鏈；但在 B 樹裡，所有葉子依然整整齊齊地待在同一層。</p>
+
+<h3>一步一步走一次</h3>
+<p>我們用 <var>t</var> = 3（每個節點最多 5 個鍵、至少 2 個鍵）的 B 樹，依序插入 10、20、30、40、50、60、70、80、90。</p>
+<ol>
+  <li>插入 10 到 50：樹只有一個根節點，它同時也是葉子，鍵依序放進去，變成「10 · 20 · 30 · 40 · 50」，剛好滿了。</li>
+  <li>插入 60：根已經滿了，所以先長高。中位數 30 成為新的根，左半「10 · 20」和右半「40 · 50」成為它的孩子。接著 60 比 30 大，往右走，放進「40 · 50 · 60」。</li>
+  <li>插入 70、80：都往右邊的孩子走，那片葉子變成「40 · 50 · 60 · 70 · 80」，又滿了。注意這時候我們什麼都不做，滿了並沒有違反規則。</li>
+  <li>插入 90：根「30」沒滿，可以往下走。90 應該去右邊的孩子，但它滿了，所以先分裂：中位數 60 搬進根，根變成「30 · 60」；左半「40 · 50」、右半「70 · 80」。90 比 60 大，走進「70 · 80」，變成「70 · 80 · 90」。</li>
+</ol>
+<p>最後的樹是根「30 · 60」，底下三片葉子「10 · 20」、「40 · 50」、「70 · 80 · 90」。你可以在圖解裡選 <var>t</var> = 3、清空，再依序輸入這些數字，對照看看。</p>
+
+<h3>為什麼這樣做是對的</h3>
+<p>我們只要確認每一個動作都不會破壞 B 樹的規則：</p>
+<ul>
+  <li><strong>分裂</strong>保持了排序（中位數剛好是左右兩半的分界）、保持了鍵數的上下限（兩半各 <var>t</var> − 1 個、父節點多一個但原本沒滿），而且沒有改變任何葉子的深度。</li>
+  <li><strong>根的分裂</strong>讓所有節點的深度同時加 1，所以葉子依然在同一層。</li>
+  <li><strong>放進葉子</strong>只在葉子還沒滿的時候發生，而「往下走時先分裂」保證了這一點。</li>
+</ul>
+<p>至於時間：從根走到葉子只走一趟，每一層最多分裂一次，而一次分裂只需要讀寫常數個節點。所以插入只需要 O(<var>h</var>) = O(log<sub><var>t</var></sub> <var>n</var>) 次磁碟讀寫，在記憶體裡的工作則是 O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)（分裂時要搬動大約 <var>t</var> 個鍵）。</p>
+
+<h2 id="s7">刪除：借一個，或是合併</h2>
+<p>刪除是 B 樹裡最繁瑣的操作，細節很多，但核心的想法和插入是對稱的，我們只看它的輪廓。</p>
+<p>插入時怕的是節點「太滿」，所以往下走之前先分裂；刪除時怕的是節點「太空」，刪掉一個鍵之後少於 <var>t</var> − 1 個。所以刪除也採用「往下走之前先處理」的策略：</p>
+<aside class="callout key"><p class="callout-title">重點：往下走之前，確保孩子至少有 t 個鍵</p>
+<p>每當我們準備走進某個孩子，就先確認它至少有 <var>t</var> 個鍵，也就是比最低限度多一個。這樣不管之後在它底下刪掉什麼，它都不會變得太空。</p>
+</aside>
+<p>如果那個孩子只有 <var>t</var> − 1 個鍵，有兩種補救的方法：</p>
+<ul>
+  <li><strong>向兄弟借一個。</strong>如果旁邊的兄弟節點有至少 <var>t</var> 個鍵，就做一次「繞過父節點的轉移」：父節點裡的分界鍵往下搬給這個孩子，兄弟最靠近這邊的那個鍵往上搬到父節點，補上分界線的位置（如果兄弟不是葉子，它靠這邊的那個孩子指標也一起過來）。這很像紅黑樹的旋轉。</li>
+  <li><strong>和兄弟合併。</strong>如果左右的兄弟也都只有 <var>t</var> − 1 個鍵，就把孩子、兄弟，以及父節點裡夾在它們中間的那個分界鍵，三者合成一個節點：(<var>t</var> − 1) + 1 + (<var>t</var> − 1) = 2<var>t</var> − 1 個鍵，剛好滿。父節點少了一個鍵，但因為我們走到父節點之前已經確保它至少有 <var>t</var> 個鍵，所以不會出問題。</li>
+</ul>
+<p>至於要刪除的鍵本身在哪裡，也分成兩種情況：</p>
+<ul>
+  <li><strong>在葉子裡</strong>：直接拿掉。因為前面的保證，葉子拿掉一個鍵之後依然符合規則。</li>
+  <li><strong>在內部節點裡</strong>：不能直接拿掉，否則兩個孩子之間就少了分界線。做法和二元搜尋樹的刪除很像：用它的「前一個」（左邊子樹裡最大的鍵）或「後一個」（右邊子樹裡最小的鍵）來頂替，再到那棵子樹裡去刪除那個頂替者；如果左右兩個孩子都只有 <var>t</var> − 1 個鍵、不方便借，就先把它們和這個鍵合併成一個節點，再在合併後的節點裡繼續刪除。</li>
+</ul>
+<p>最後還有一個小細節：如果根只剩一個鍵，而它的兩個孩子合併了，根就變成空的。這時候讓合併後的那個孩子成為新的根，樹的高度少 1。這是 <strong>B 樹變矮的唯一方式</strong>，和插入時「只從根長高」剛好對稱。</p>
+<p>舉一個小例子。在 <var>t</var> = 2 的樹「15 · 35」底下有三片葉子「5」、「25」、「45 · 55」，我們要刪除 5。5 在最左邊的葉子裡，但那片葉子只有 1 個鍵（<var>t</var> − 1），而它唯一的兄弟「25」也只有 1 個鍵，借不到，所以合併：「5」、分界鍵 15、「25」合成「5 · 15 · 25」，根剩下「35」。接著走進合併後的葉子，把 5 刪掉，得到「15 · 25」。最後的樹是根「35」，底下是「15 · 25」和「45 · 55」。</p>
+<p>刪除一樣只需要從根往下走一趟（偶爾要回頭處理內部節點的鍵），所以也是 O(<var>h</var>) 次磁碟讀寫。</p>
+
+<h2 id="s8">B+ 樹與真實世界</h2>
+<p>真實的資料庫和檔案系統裡，最常見的其實是 B 樹的一個變形，叫做 <strong>B+ 樹</strong>。它有兩個重要的改變：</p>
+<ul>
+  <li><strong>真正的資料只放在葉子。</strong>內部節點只放用來指路的鍵（有時是葉子裡某個鍵的複本），不放資料本身。這樣內部節點更精簡，一個區塊能塞下更多分界線，樹就更矮。</li>
+  <li><strong>葉子們用指標串成一條鏈。</strong>要找「某個範圍內的所有資料」（例如這個月的所有訂單）時，只要先找到範圍的起點所在的葉子，接著沿著葉子之間的鏈一直往右讀就好，不需要再回到上面的節點。</li>
+</ul>
+<p>這兩個特性讓 B+ 樹非常適合資料庫最常見的工作：用主鍵查一筆資料，以及範圍查詢。大多數關聯式資料庫的索引都是 B+ 樹或它的變形，例如 MySQL 的 InnoDB 會直接把整張資料表依照主鍵存成一棵 B+ 樹；PostgreSQL 和 SQLite 的索引也都建立在 B 樹家族的結構上。許多檔案系統，例如 NTFS、XFS、Btrfs、APFS，也用 B 樹家族來管理目錄或檔案的區塊位置。</p>
+<p>在這些系統裡，一個節點通常就是一個 4 KB 到 16 KB 的頁面（page），能放幾百個鍵，所以 <var>t</var> 動輒是幾百。根節點和上面一兩層幾乎總是待在記憶體的快取裡，一次查詢真正需要碰磁碟的，往往只有最後一兩層。</p>
+<p>當然，B 樹家族也不是唯一的選擇。對於寫入特別頻繁的系統，有一種叫做 LSM 樹（Log-Structured Merge-tree）的結構，把寫入先累積在記憶體裡，再成批地寫到磁碟，常見於一些分散式資料庫與鍵值儲存系統。不過在「讀取」與「範圍查詢」這件事上，B+ 樹至今依然是最可靠的老朋友。</p>
+
+<h2 id="s9">複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>磁碟讀寫次數</th><th>記憶體裡的工作</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>搜尋</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)，節點內用二分搜尋則是 O(log <var>n</var>)</td><td>每一層讀一個節點</td></tr>
+    <tr><td>插入</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)</td><td>往下走時先分裂，一趟完成</td></tr>
+    <tr><td>刪除</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)</td><td>往下走前先確保孩子夠滿：借或合併</td></tr>
+    <tr><td>範圍查詢（B+ 樹）</td><td>O(log<sub><var>t</var></sub> <var>n</var> + <var>k</var> / <var>t</var>)</td><td>O(log <var>n</var> + <var>k</var>)</td><td><var>k</var> 是答案的筆數，沿著葉子的鏈往右讀</td></tr>
+    <tr><td>樹高</td><td colspan="2"><var>h</var> ≤ log<sub><var>t</var></sub>((<var>n</var> + 1) / 2)</td><td>每個節點至少半滿保證了這一點</td></tr>
+    <tr><td>空間</td><td colspan="2">O(<var>n</var>)</td><td>每個節點至少半滿，浪費最多一半</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch18-b-trees.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">search</span>(tree, k):
+    <span class="tok-s">&quot;&quot;&quot;在 B 樹裡找 k，回傳 (True 或 False, 讀了幾個節點)。&quot;&quot;&quot;</span>
+    x, reads = tree.root, <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        reads += <span class="tok-n">1</span>                      <span class="tok-c"># 讀進一個節點（一次磁碟讀取）</span>
+        i = <span class="tok-n">0</span>
+        <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> x.keys[i] == k:
+            <span class="tok-k">return</span> <span class="tok-k">True</span>, reads
+        <span class="tok-k">if</span> x.leaf:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>, reads
+        x = x.children[i]               <span class="tok-c"># 只有這一個孩子可能有 k</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">split_child</span>(tree, x, i):
+    <span class="tok-s">&quot;&quot;&quot;x.children[i] 已經滿了：把它分成兩半，中位數搬進 x。&quot;&quot;&quot;</span>
+    t = tree.t
+    y = x.children[i]
+    z = Node(leaf=y.leaf)
+    median = y.keys[t - <span class="tok-n">1</span>]
+    z.keys = y.keys[t:]                 <span class="tok-c"># 右半邊 t − 1 個鍵</span>
+    y.keys = y.keys[:t - <span class="tok-n">1</span>]             <span class="tok-c"># 左半邊 t − 1 個鍵</span>
+    <span class="tok-k">if</span> <span class="tok-k">not</span> y.leaf:
+        z.children = y.children[t:]     <span class="tok-c"># 孩子也一人一半</span>
+        y.children = y.children[:t]
+    x.keys.insert(i, median)            <span class="tok-c"># 中位數往上搬</span>
+    x.children.insert(i + <span class="tok-n">1</span>, z)
+
+
+<span class="tok-k">def</span> <span class="tok-f">insert</span>(tree, k):
+    <span class="tok-s">&quot;&quot;&quot;把 k 插入 B 樹（k 還不在樹裡）。&quot;&quot;&quot;</span>
+    t = tree.t
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(tree.root.keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:     <span class="tok-c"># 根滿了：樹長高一層</span>
+        old = tree.root
+        tree.root = Node(leaf=<span class="tok-k">False</span>)
+        tree.root.children.append(old)
+        split_child(tree, tree.root, <span class="tok-n">0</span>)
+    x = tree.root
+    <span class="tok-k">while</span> <span class="tok-k">not</span> x.leaf:
+        i = <span class="tok-n">0</span>
+        <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> <span class="tok-b">len</span>(x.children[i].keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:
+            split_child(tree, x, i)          <span class="tok-c"># 先分裂，再往下走</span>
+            <span class="tok-k">if</span> k &gt; x.keys[i]:
+                i += <span class="tok-n">1</span>
+        x = x.children[i]
+    i = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+        i += <span class="tok-n">1</span>
+    x.keys.insert(i, k)                      <span class="tok-c"># 葉子一定還有空位</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>B 樹（B-Trees）</strong><span>ch18-b-trees.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch18-b-trees.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch18-b-trees.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch18-b-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch18-b-trees.ipynb" download="ch18-b-trees.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s10">小練習</h2>
+<details class="exercise">
+  <summary>在 <var>t</var> = 3 的 B 樹裡，一個不是根的節點最少和最多有幾個鍵？如果它不是葉子，最少和最多有幾個孩子？</summary>
+  <p>鍵的數量介於 <var>t</var> − 1 = 2 和 2<var>t</var> − 1 = 5 之間。不是葉子的話，孩子的數量永遠比鍵多一個，所以介於 3 和 6 之間。根比較特別：它最少只要 1 個鍵（不是葉子時就有 2 個孩子），上限則一樣是 5 個鍵。</p>
+</details>
+<details class="exercise">
+  <summary>在一棵空的、<var>t</var> = 2 的 B 樹裡，依序插入 5、15、25、35、45、55（使用「往下走時先分裂」的做法）。最後的樹長什麼樣子？</summary>
+  <p>插入 5、15、25 之後，根是一片葉子「5 · 15 · 25」，滿了。</p>
+  <p>插入 35：根滿了，先分裂。中位數 15 成為新的根，孩子是「5」和「25」。35 比 15 大，往右走，葉子變成「25 · 35」。</p>
+  <p>插入 45：根「15」沒滿；往右邊的孩子「25 · 35」走，它也沒滿，所以直接放進去，變成「25 · 35 · 45」。</p>
+  <p>插入 55：往右走時，發現「25 · 35 · 45」滿了，先分裂：中位數 35 搬進根，根變成「15 · 35」，孩子是「5」、「25」、「45」。55 比 35 大，走進「45」，變成「45 · 55」。</p>
+  <p>最後的樹是根「15 · 35」，底下三片葉子「5」、「25」、「45 · 55」。你可以在上面的圖解裡輸入這些數字驗證看看。</p>
+</details>
+<details class="exercise">
+  <summary>如果 <var>t</var> = 1000，存了十億個鍵的 B 樹，高度最多是多少？一次搜尋最多要讀幾個節點？</summary>
+  <p>用高度的上限：<var>h</var> ≤ log<sub>1000</sub>((10<sup>9</sup> + 1) / 2) ≈ log<sub>1000</sub>(5 × 10<sup>8</sup>)。因為 1000<sup>2</sup> = 10<sup>6</sup> 比 5 × 10<sup>8</sup> 小，而 1000<sup>3</sup> = 10<sup>9</sup> 比它大，所以這個對數介於 2 和 3 之間，高度最多是 2。</p>
+  <p>從根走到葉子經過 3 個節點，所以一次搜尋最多讀 3 個節點。如果根常駐在記憶體裡，真正碰磁碟的只有 2 次。</p>
+</details>
+<details class="exercise">
+  <summary>為什麼 B 樹要求 <var>t</var> ≥ 2？如果允許 <var>t</var> = 1，會發生什麼事？</summary>
+  <p><var>t</var> = 1 時，「至少 <var>t</var> − 1 個鍵」變成「至少 0 個鍵」，「最多 2<var>t</var> − 1 個鍵」變成「最多 1 個鍵」。一個沒有任何鍵的節點沒辦法當作分界線，卻還是可以有孩子，樹就可能出現一長串「什麼都沒存、只是往下指」的節點，高度不再受到控制。</p>
+  <p>另外，分裂一個滿的節點時，要把 2<var>t</var> − 1 個鍵分成「<var>t</var> − 1、中位數、<var>t</var> − 1」三部分；<var>t</var> = 1 時就是「0、1、0」，分出來的兩半都是空的，分裂這個操作也失去了意義。所以 <var>t</var> 至少要是 2，最小的 B 樹就是 2-3-4 樹。</p>
+</details>
+<details class="exercise">
+  <summary>延續第 2 題的樹（根「15 · 35」，葉子「5」、「25」、「45 · 55」），刪除 25。依照「往下走之前，確保孩子至少有 <var>t</var> 個鍵」的做法，過程是什麼？</summary>
+  <p>25 不在根裡，它應該在中間的孩子「25」底下。但這個孩子只有 1 個鍵（<var>t</var> − 1），往下走之前要先補救。</p>
+  <p>看看兄弟：左邊的「5」也只有 1 個鍵，借不到；右邊的「45 · 55」有 2 個鍵（等於 <var>t</var>），可以借。於是做一次轉移：根裡的分界鍵 35 往下搬給中間的孩子，它變成「25 · 35」；右兄弟最左邊的 45 往上搬到根，補上分界線，根變成「15 · 45」；右兄弟剩下「55」。</p>
+  <p>接著走進「25 · 35」，它是葉子，直接刪除 25，剩下「35」。最後的樹是根「15 · 45」，葉子是「5」、「35」、「55」。檢查一下：每個節點都至少有 1 個鍵，葉子都在同一層，而且 5 &lt; 15 &lt; 35 &lt; 45 &lt; 55，排序也正確。</p>
+</details>
+
+
+
+<h2 id="s11">接下來</h2>
+<p>B 樹教我們一件很重要的事：同一個問題，在不同的「成本模型」下，最好的答案可能完全不同。在記憶體裡，二元搜尋樹已經很好；到了磁碟上，又寬又矮的 B 樹才是贏家。</p>
+<p>下一章的<a href="../../advanced-ds/disjoint-sets/">不相交集合</a>，換成另一種完全不同的需求：我們不在乎排序，只在乎「這兩個東西是不是同一組」。你會看到，一片簡單的森林加上兩個小技巧，就能把每一次操作壓到幾乎是常數的時間。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch18"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../advanced-ds/augmenting/"><small>上一頁 · 第 17 章</small><span>擴充資料結構</span></a><a class="next" href="../../advanced-ds/disjoint-sets/"><small>下一頁 · 第 19 章</small><span>不相交集合</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">為什麼磁碟喜歡又寬又矮的樹</a></li><li><a href="#s3">B 樹的規則</a></li><li><a href="#s4">它到底有多矮</a></li><li><a href="#s5">搜尋：每讀一個節點，就排除一大片</a></li><li><a href="#s6">插入：先分裂，再往下走</a></li><li><a href="#s7">刪除：借一個，或是合併</a></li><li><a href="#s8">B+ 樹與真實世界</a></li><li><a href="#s9">複雜度整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s10">小練習</a></li><li><a href="#s11">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

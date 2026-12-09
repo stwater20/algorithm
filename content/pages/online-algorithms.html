@@ -1,0 +1,283 @@
+<!--
+{
+  "id": "ch27",
+  "kind": "chapter",
+  "chapter": "ch27",
+  "notebooks": [
+    "ch27-online-algorithms"
+  ],
+  "slug": "topics/online-algorithms/",
+  "title": "線上演算法 Online Algorithms 視覺化教學：競爭比、租車或買車、Move-to-Front 與 LRU 快取",
+  "h1": "線上演算法（Online Algorithms）",
+  "nav": "線上演算法",
+  "desc": "看不到未來的時候，怎麼做決定才不會輸太多？用互動圖解認識線上演算法與競爭比：租 YouBike 還是買腳踏車的打平策略、搜尋串列的 Move-to-Front，以及 LRU、FIFO 與最佳離線快取策略。",
+  "card": "看不到未來也得馬上決定：用競爭比量量看最多會輸多少。"
+}
+-->
+<p class="lede">有些決定，必須在還看不到全貌的時候就做出來：今天要租車還是乾脆買一台、快取滿了該請哪一筆資料離開、串列裡剛找到的東西要不要往前挪。這一章認識「線上演算法」：資料一筆一筆來、每一筆都得馬上回應的演算法，以及衡量它們的一把尺，叫做競爭比。你會看到，就算完全看不到未來，我們還是能給出「最多只會輸這麼多」的保證。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像你剛搬到一座新的城市，每天騎 YouBike 上下班。租一天大約要 50 元；巷口的腳踏車行有一台二手腳踏車，賣 500 元。買下去之後，往後騎多久都不用再付錢。</p>
+<p>如果你早就知道自己只會在這裡待三天，答案一目了然：租就好，花 150 元。如果你知道會待上一整年，也不用猶豫：第一天就買，花 500 元。麻煩的是，你不知道。也許下個月就被調到別的城市，也許騎了兩個星期就膩了改搭捷運，也許會一直騎下去。你唯一確定的，是「今天早上，我還要騎」。</p>
+<p>每天早上，你都得在這種不確定裡做一次決定：今天要繼續租，還是現在就買？租太久，回頭看會覺得「早知道第一天就買」；太早買，又可能只騎了兩天就不騎了，心疼那 500 元。這種「事後回頭看才知道怎麼做最好，可是當下就得決定」的處境，就是線上演算法要面對的問題。</p>
+<p>這一章想回答的是：在這種處境下，有沒有一種做法，不管未來怎麼發展，都不會讓你後悔得太嚴重？答案是有的，而且道理出乎意料地乾淨。</p>
+
+<h2>線上與離線</h2>
+<p>到目前為止，這個網站介紹的演算法幾乎都是<strong>離線演算法（offline algorithm）</strong>：開始工作之前，整份輸入已經擺在面前。排序的時候，所有數字都看得到；找最短路徑的時候，整張地圖都攤開在桌上。</p>
+<p><strong>線上演算法（online algorithm）</strong>則不一樣。輸入是一串陸續抵達的<strong>請求（request）</strong>，我們把它寫成 σ = σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub>, …。每一個請求抵達時，演算法都必須立刻回應，而且回應之後不能反悔；它看得到過去所有的請求，卻看不到下一個請求是什麼，也不知道請求總共有幾個。</p>
+<p>生活和電腦裡，到處都是線上問題：</p>
+<ul>
+  <li><strong>快取（cache）。</strong>CPU、瀏覽器、資料庫都會把常用的資料放在一個小而快的地方。空間滿了，新資料要進來時，必須馬上決定請誰離開，而不知道接下來誰會被用到。</li>
+  <li><strong>叫車與外送平台。</strong>訂單一張一張進來，每一張都得馬上派給某位司機，不能等到晚上把一整天的訂單收齊再來規劃。</li>
+  <li><strong>伺服器的工作分配。</strong>每個連線進來時，要立刻決定由哪一台機器處理。</li>
+  <li><strong>要不要繼續等。</strong>等一把被別人拿著的鎖、等一台還沒來的電梯、等一封還沒回的信：繼續等下去，還是現在就換一條路？</li>
+</ul>
+<p>對線上問題來說，「平均要花多少」往往很難回答，因為我們根本不知道未來的請求是按照什麼機率出現的。所以這一章換一個角度：拿線上演算法和一位<strong>先知</strong>比較。這位先知事先就知道整串請求，能做出事後看來最好的選擇。我們把先知的花費寫成 OPT（optimal 的縮寫），它也就是同一個問題的<strong>離線最佳解</strong>。</p>
+
+<h2>競爭比：和先知比</h2>
+<p>線上演算法不可能贏過先知，這不是它的錯；我們只希望它不要輸得太多。「輸多少」用倍數來量最自然：</p>
+<aside class="callout def"><p class="callout-title">定義：競爭比</p><p>如果存在一個固定的常數 <var>a</var>，使得對於<strong>每一串</strong>可能的請求 σ，線上演算法 A 的花費都滿足下面的不等式，我們就說 A 是 <var>c</var>-<strong>競爭（<var>c</var>-competitive）</strong>的。能讓這件事成立的最小的 <var>c</var>，叫做 A 的<strong>競爭比（competitive ratio）</strong>。</p></aside>
+<div class="formula">cost<sub>A</sub>(σ) ≤ <var>c</var> · OPT(σ) + <var>a</var></div>
+<p>這個定義有三個值得慢慢體會的地方。</p>
+<p>第一，它要求「每一串」請求都成立，所以這是一種最壞情況的保證。你可以想像有一位<strong>對手（adversary）</strong>，他完全清楚你的演算法怎麼運作，專門挑最讓你難堪的請求順序。競爭比是 2，意思是：就算碰上這位最刁鑽的對手，你的花費也頂多是先知的 2 倍。</p>
+<p>第二，常數 <var>a</var> 允許一筆固定的「開場費」。例如一開始快取是空的，前幾次一定會沒命中，這部分和演算法聰不聰明無關，就用 <var>a</var> 吸收掉。如果連 <var>a</var> 都不需要（<var>a</var> = 0），有時會特別說它是「嚴格的」<var>c</var>-競爭。</p>
+<p>第三，競爭比是一個<strong>悲觀</strong>的量。它告訴你最壞會怎樣，但真實世界的請求通常沒有那麼惡意。所以看到某個演算法的競爭比是 1000，不代表它在實務上很糟；反過來，競爭比好看的演算法，至少讓你晚上睡得比較安穩。</p>
+
+<h2>熱身：租車還是買車</h2>
+<p>回到 YouBike。我們把問題寫得精確一點：每天租車花 <var>r</var> 元，買車花 <var>B</var> 元，並令 <var>k</var> = <var>B</var> / <var>r</var>，也就是「租幾天的錢剛好可以買一台車」。在我們的例子裡，<var>r</var> = 50、<var>B</var> = 500，所以 <var>k</var> = 10。</p>
+<p>先知的做法很清楚：如果總共會騎 <var>d</var> 天，他的花費是 OPT = min(<var>r</var> · <var>d</var>, <var>B</var>)。騎不到 10 天就從頭租到尾，騎 10 天以上就第一天買。</p>
+<p>線上的你呢？因為除了「今天還要騎」之外什麼都不知道，一個確定性的策略其實只能決定一件事：<strong>如果一直都還要騎，打算在第幾天買車</strong>。我們把這一天叫做 <var>x</var>。先看兩個極端：</p>
+<ul>
+  <li><strong>一直租（<var>x</var> = ∞）。</strong>如果你最後騎了 100 天，總共花 5000 元，先知只花 500 元，是 10 倍；騎 1000 天就是 100 倍。未來越長越吃虧，沒有任何固定的倍數能保證它。</li>
+  <li><strong>第一天就買（<var>x</var> = 1）。</strong>如果你只騎了 1 天，花了 500 元，先知只租一天花 50 元，同樣是 10 倍，也就是 <var>k</var> 倍。</li>
+</ul>
+<p>兩種做法各有一種讓你後悔莫及的未來。比較好的想法是在兩種後悔之間取得平衡：<strong>先租，等到已經付出的租金快要和車價一樣多的時候，就買下去</strong>。具體來說，前 <var>k</var> − 1 天租車，如果第 <var>k</var> 天還要騎，就在那天買車。這叫做<strong>打平策略（break-even strategy）</strong>。</p>
+
+<figure class="viz" data-viz="ch27-rent-or-buy">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一天一天慢慢看。</p>
+  <ol class="code" aria-label="租車還是買車的線上策略">
+<li>def rent_or_buy_cost(days, buy_day, rent, buy):</li>
+<li>    spent, bought = 0, False</li>
+<li>    for t in range(1, days + 1):  # 每天早上才知道要不要騎</li>
+<li>        if bought:</li>
+<li>            continue  # 已經有車了：免費騎</li>
+<li>        if t == buy_day:</li>
+<li>            spent += buy  # 到了買車日：買下去</li>
+<li>            bought = True</li>
+<li>        else:</li>
+<li>            spent += rent  # 還沒買車：租一台 YouBike</li>
+<li>    return spent  # 不騎了：結算總花費</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+<p>圖上的藍線是你實際的累積花費，綠線是「如果今天就是最後一天」先知要花的錢，灰色的區域是你還看不到的未來。換幾個策略，再按「對這個策略最壞的未來」，看看對手會選在哪一天讓你停下來。</p>
+
+<h3>為什麼打平策略最多只輸 2 倍</h3>
+<p>假設實際騎了 <var>d</var> 天，分兩種情況就能看清楚：</p>
+<ul>
+  <li><strong>騎不到 <var>k</var> 天（<var>d</var> &lt; <var>k</var>）。</strong>你從頭租到尾，花 <var>r</var> · <var>d</var>；先知也是從頭租到尾，花一樣多。比值是 1，完全沒有輸。</li>
+  <li><strong>騎了 <var>k</var> 天以上（<var>d</var> ≥ <var>k</var>）。</strong>你租了 <var>k</var> − 1 天，再買車，花 (<var>k</var> − 1) · <var>r</var> + <var>B</var> = (2<var>k</var> − 1) · <var>r</var>；先知第一天就買，花 <var>B</var> = <var>k</var> · <var>r</var>。比值是 (2<var>k</var> − 1) / <var>k</var> = 2 − 1/<var>k</var>。</li>
+</ul>
+<p>不論未來怎麼走，比值都不超過 2 − 1/<var>k</var> &lt; 2，所以打平策略是 2-競爭的。以我們的數字來說，最壞是 950 元對 500 元，也就是 1.9 倍。</p>
+<p>這個策略的精神值得記住：<strong>讓兩種後悔一樣大</strong>。當你買車的那一刻，已經付出的租金（450 元）差不多就是車價（500 元）。如果明天就不騎了，你後悔「不該買車」，損失的是 500 元；如果之後一直騎，你後悔「應該早點買」，損失的是 450 元。兩邊差不多，誰都不會特別吃虧。</p>
+
+<h3>沒有更好的確定性策略</h3>
+<p>打平策略能不能再改進呢？對確定性的策略來說，不能。對手只要在你買車的那一天之後就讓你不再騎，也就是讓 <var>d</var> = <var>x</var>，就能讓你付出「租了 <var>x</var> − 1 天又買了車」的全部代價：</p>
+<ul>
+  <li>如果 <var>x</var> ≤ <var>k</var>，先知只要租 <var>x</var> 天，比值是 ((<var>x</var> − 1) + <var>k</var>) / <var>x</var> = 1 + (<var>k</var> − 1) / <var>x</var>，<var>x</var> 越小越糟，最好也只有在 <var>x</var> = <var>k</var> 時的 2 − 1/<var>k</var>。</li>
+  <li>如果 <var>x</var> ≥ <var>k</var>，先知第一天就買，比值是 ((<var>x</var> − 1) + <var>k</var>) / <var>k</var>，<var>x</var> 越大越糟，最好也是在 <var>x</var> = <var>k</var> 時的 2 − 1/<var>k</var>。</li>
+</ul>
+<p>兩邊夾起來，最好的選擇剛好就是 <var>x</var> = <var>k</var>。所以在所有確定性的策略裡，打平策略已經是最好的了。</p>
+<div class="note">如果允許<strong>擲骰子</strong>決定買車的日子（越接近第 <var>k</var> 天的日子機率越高），而對手只知道你的策略、不知道骰子擲出什麼，期望的比值可以降到大約 e / (e − 1) ≈ 1.58。隨機性讓對手沒辦法精準地「在你買車的隔天喊停」。這個想法在本章最後的快取問題裡還會再出現。</div>
+<p>租車或買車的問題，換個樣子就出現在電腦的各個角落：等一把被別人拿著的鎖時，要原地空轉多久才放棄 CPU 去睡覺？手機螢幕多久沒有動作才關掉？雲端的機器要按小時租，還是直接包一整年？它們都是「持續付小錢」和「一次付大錢」之間的取捨，打平的想法在這些地方都派得上用場。</p>
+
+<h2>維護搜尋串列</h2>
+<p>第二個例子比租車複雜一點。假設你用一條<strong>鏈結串列（linked list）</strong>存放 <var>n</var> 個東西。每次有人要找某個東西 <var>x</var>，就只能從最前面開始一個一個往後看：如果 <var>x</var> 在第 <var>i</var> 個位置，就要花 <var>i</var> 的力氣。找到之後，你可以調整串列的順序，讓下次找起來快一點。</p>
+<p>如果事先知道每個東西被找的機率，把機率大的排在前面就好了。可是線上的我們不知道，只能邊找邊調整。這種會自己整理的串列叫做<strong>自我調整串列（self-organizing list）</strong>，常見的調整方法有三種：</p>
+<ul>
+  <li><strong>移到最前面（Move-to-Front，MTF）。</strong>找到之後，直接把它搬到串列最前面。</li>
+  <li><strong>往前換一格（Transpose）。</strong>找到之後，只和它前面那一個交換位置。</li>
+  <li><strong>依次數排序（Frequency Count）。</strong>替每個東西記錄被找過幾次，串列永遠依照次數由多到少排。</li>
+</ul>
+<p>直覺上，Transpose 比較溫和，MTF 有點衝動：只被找了一次就跳到最前面，好像太偏心了。但下面的圖解會告訴你，衝動的那一個反而最可靠。</p>
+
+<figure class="viz" data-viz="ch27-move-to-front">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="在自我調整串列中存取一個東西">
+<li>def access(lst, x, rule):</li>
+<li>    i = 0</li>
+<li>    while lst[i] != x:  # 從頭找，找到時花費是 i + 1</li>
+<li>        i += 1</li>
+<li>    if i == 0:</li>
+<li>        return 1  # 已經在最前面，不用移動</li>
+<li>    if rule == "mtf":</li>
+<li>        lst.insert(0, lst.pop(i))  # MTF：搬到最前面</li>
+<li>    else:  # Transpose：和前一個交換</li>
+<li>        lst[i - 1], lst[i] = lst[i], lst[i - 1]</li>
+<li>    return i + 1</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+<p>上面一列是 MTF，下面一列是 Transpose，兩條串列一開始一模一樣。你可以自己輸入請求（用 A 到 F 的字母，中間用空白隔開），也可以按「對 Transpose 最不利」看看它是怎麼被困住的。</p>
+
+<h3>Transpose 和次數排序為什麼不可靠</h3>
+<p>對手對付 Transpose 的方法是：輪流找串列最後面的兩個東西。最後一個被找到時，它和倒數第二個交換；接著對手就找剛被換到最後面的那一個，它又換回來。兩個東西永遠在最後兩格互相交換，每一次都要花 <var>n</var> 或 <var>n</var> − 1。先知只要在一開始把這兩個東西都搬到最前面，之後每次只花 1 或 2。先知平均每次只花大約 1.5，請求越多，兩者的比值就越接近 2<var>n</var>/3：串列越長輸得越多，沒有固定的倍數可以保證。</p>
+<p>依次數排序也有弱點。對手可以先大量地找第一個東西，再大量地找第二個，接著第三個……。排在後面的東西，要被找很多次之後次數才追得上前面的人，在那之前每次都得走到很後面。串列越長，它輸得越多。</p>
+<p>MTF 對這些刁難都不怕：不管對手要什麼，被要的那一個馬上就到最前面，下一次如果又要它，只要花 1。</p>
+
+<h2>為什麼 MTF 不會輸太多</h2>
+<p>MTF 的保證是這樣的。假設「在第 <var>i</var> 個位置找到要花 <var>i</var>」，而且每交換一次相鄰的兩個東西也要花 1（所以 MTF 把第 <var>i</var> 個搬到最前面，總共要花大約 2<var>i</var>）。那麼對於每一串請求，MTF 的總花費都不會超過<strong>任何</strong>一種做法的 4 倍，包括那種事先知道全部請求、可以隨時任意調整順序的先知。也就是說，MTF 是 4-競爭的。如果把「把剛找到的東西往前搬」當作免費，同樣的論證可以把倍數改進到 2。</p>
+<p>這裡比較抽象，我們慢慢來。先講直覺，再寫證明；第一次讀可以先跳過證明的細節。</p>
+
+<h3>直覺：不一致的地方，就是存起來的錢</h3>
+<p>想像 MTF 的串列和先知的串列並排放著。如果這次 MTF 花了很多力氣，表示 <var>x</var> 在 MTF 的串列裡排得很後面，前面擋著一大群東西。但如果先知的串列裡 <var>x</var> 排得很前面，那擋在 MTF 前面的那一大群東西，大部分在先知那邊都排在 <var>x</var> 的後面。換句話說，兩條串列對「誰該在前面」的看法，在這些東西身上意見不一致。</p>
+<p>把 <var>x</var> 搬到最前面，剛好修正了這些不一致。所以 MTF 每一次「花大錢」，都會同時讓兩條串列變得更像。我們可以把「不一致的程度」看成一個存錢筒：平常不一致會慢慢累積，等到 MTF 必須花大錢的時候，就從存錢筒裡把錢領出來付。這種記帳方法叫做<strong>位能法（potential method）</strong>，在<a href="{{link:ch16}}">攤銷分析</a>那一章會正式介紹。</p>
+<p>「意見不一致」要怎麼數？兩條串列裡，如果某一對東西在一條串列裡是 <var>y</var> 在 <var>x</var> 前面、在另一條串列裡卻是 <var>x</var> 在 <var>y</var> 前面，這一對就叫做一個<strong>逆序對（inversion）</strong>。這和排序時數「逆序數」是同一個概念。</p>
+
+<h3>證明（第一次讀可以先跳過）</h3>
+<p>令存錢筒的金額 Φ 等於兩條串列之間逆序對個數的 2 倍。兩條串列一開始一樣，所以 Φ 從 0 開始，而且永遠不會是負的。</p>
+<p>假設這次要找 <var>x</var>，它在 MTF 的串列裡排第 <var>m</var> 個，在先知的串列裡排第 <var>i</var> 個。MTF 串列裡排在 <var>x</var> 前面的那 <var>m</var> − 1 個東西分成兩群：</p>
+<ul>
+  <li><var>p</var> 個：在先知的串列裡<strong>也</strong>排在 <var>x</var> 前面。因為先知的串列裡 <var>x</var> 前面只有 <var>i</var> − 1 個東西，所以 <var>p</var> ≤ <var>i</var> − 1。</li>
+  <li><var>q</var> 個：在先知的串列裡排在 <var>x</var> <strong>後面</strong>，也就是目前和 <var>x</var> 組成逆序對的那些。</li>
+</ul>
+<p><var>p</var> + <var>q</var> = <var>m</var> − 1。MTF 這一次實際花了 <var>m</var>（往後找）加上 <var>m</var> − 1（一路交換到最前面），共 2<var>m</var> − 1。搬到最前面之後，那 <var>q</var> 個逆序對消失了，又多出 <var>p</var> 個新的逆序對，所以 Φ 變化了 2<var>p</var> − 2<var>q</var>。把實際花費和存錢筒的變化加起來：</p>
+<div class="formula">(2<var>m</var> − 1) + 2<var>p</var> − 2<var>q</var> = 4<var>p</var> + 1 ≤ 4(<var>i</var> − 1) + 1 &lt; 4<var>i</var></div>
+<p>中間那一步是把 <var>m</var> = <var>p</var> + <var>q</var> + 1 代進去。而先知這一次找 <var>x</var> 要花 <var>i</var>，所以 MTF「實際花費加上存錢筒變化」不超過先知花費的 4 倍。先知自己調整順序時，每交換一次要付 1，這一次交換頂多讓逆序對多 1 個、Φ 多 2，仍然在先知所付的 4 倍以內。</p>
+<p>把每一步加起來，存錢筒的變化會一路相消，只剩下「最後的 Φ 減去一開始的 Φ」。最後的 Φ 不會是負的、一開始的 Φ 是 0，所以 MTF 的總花費不超過先知總花費的 4 倍。證明完成。</p>
+<p>MTF 在實務上也很常見：資料壓縮裡有一種叫做「Move-to-Front 轉換」的步驟，就是利用「剛出現過的符號很可能馬上再出現」，把它們編成很小的數字，讓後面的壓縮更有效。</p>
+
+<h2>快取與分頁</h2>
+<p>最後，也是最重要的例子：快取。電腦裡的儲存空間有快有慢，快的地方又小又貴，慢的地方又大又便宜。CPU 旁邊的快取只放得下一小部分資料；記憶體放不下的部分，作業系統會以固定大小的<strong>頁（page）</strong>為單位存到硬碟上。這些地方面對的是同一個問題：</p>
+<ul>
+  <li>快取最多放得下 <var>k</var> 頁。</li>
+  <li>請求一個接一個來，每個請求要用某一頁。如果那一頁已經在快取裡，叫做<strong>命中（hit）</strong>，不用花錢；如果不在，叫做<strong>沒命中（miss）</strong>，要花 1 的代價把它從慢的地方搬進來。</li>
+  <li>快取滿了又沒命中時，必須先<strong>踢掉（evict）</strong>一頁，空出位置。</li>
+</ul>
+<p>唯一要決定的事情，就是「踢掉哪一頁」。這叫做<strong>分頁問題（paging problem）</strong>，也就是線上快取問題。常見的策略有：</p>
+<ul>
+  <li><strong>LRU（Least Recently Used）。</strong>踢掉最久沒被用過的那一頁。</li>
+  <li><strong>FIFO（First In, First Out）。</strong>踢掉最早搬進來的那一頁，像排隊一樣。</li>
+  <li><strong>LFU（Least Frequently Used）。</strong>踢掉被用過次數最少的那一頁。</li>
+  <li><strong>隨機（Random）。</strong>隨便挑一頁踢掉。</li>
+</ul>
+<p>LRU 背後的信念是<strong>區域性（locality）</strong>：程式剛用過的資料，很可能馬上又要用；很久沒用的，大概暫時也用不到。這在真實的程式裡大多成立，所以 LRU 和它的各種近似版本，是最常見的快取策略。</p>
+
+<figure class="viz" data-viz="ch27-paging">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一個請求一個請求慢慢看。</p>
+  <ol class="code" aria-label="處理一串快取請求">
+<li>def count_misses(requests, k, pick_victim):</li>
+<li>    cache, misses = [], 0</li>
+<li>    for t, p in enumerate(requests):</li>
+<li>        if p in cache:</li>
+<li>            continue  # 命中：什麼都不用做</li>
+<li>        misses += 1  # 沒命中：要把 p 搬進來</li>
+<li>        if len(cache) == k:  # 快取滿了，先踢掉一頁</li>
+<li>            # LRU：踢掉最久沒被用過的那一頁</li>
+<li>            # FIFO：踢掉最早被搬進來的那一頁</li>
+<li>            # OPT：踢掉下一次被用到時間最晚的那一頁</li>
+<li>            cache.remove(pick_victim(cache, requests, t))</li>
+<li>        cache.append(p)  # 放進快取</li>
+<li>    return misses</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+<p>表格最上面一排是請求的順序，下面三組格子是三種策略在每個請求處理完之後的快取內容。你可以自己輸入請求（數字或英文字母，用空白隔開），也可以改變快取的大小。請務必試試「對 LRU 最不利的請求」：只在 <var>k</var> + 1 頁之間輪流，LRU 會一次也沒命中。</p>
+<p>圖解旁邊的 Python 程式，把三種策略寫成同一個骨架：命中就跳過，沒命中而且快取滿了，就請 <code>pick_victim</code> 挑一頁踢掉。三種策略的差別，只在 <code>pick_victim</code> 怎麼挑。這裡的 <code>cache</code> 依照搬進來的先後排好，所以 FIFO 只要挑最前面那一頁：</p>
+<pre data-title="victims.py"><code class="language-python">def lru_victim(cache, requests, t):
+    # 每一頁最近一次被用到的時間，越早的就越久沒用
+    last = {q: max(s for s in range(t) if requests[s] == q) for q in cache}
+    return min(cache, key=last.get)
+
+
+def fifo_victim(cache, requests, t):
+    return cache[0]  # cache 依照搬進來的先後排好，最前面的最早
+
+
+def opt_victim(cache, requests, t):
+    def next_use(q):
+        for s in range(t + 1, len(requests)):
+            if requests[s] == q:
+                return s
+        return len(requests)  # 之後再也不會用到：當成最晚
+    return max(cache, key=next_use)
+
+
+reqs = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+for pick in (lru_victim, fifo_victim, opt_victim):
+    print(pick.__name__, count_misses(reqs, 3, pick))  # 10、9、7</code></pre>
+<p>注意 OPT 的 <code>opt_victim</code> 偷看了 <code>requests[t + 1:]</code>，也就是未來的請求；LRU 和 FIFO 只用到過去的資訊。這正是「離線」和「線上」的差別。</p>
+
+<h2>最佳的離線策略</h2>
+<p>如果能偷看未來，該踢掉哪一頁？答案是：<strong>踢掉下一次被用到的時間最晚的那一頁</strong>；如果有某一頁之後再也不會被用到，就先踢它。這個規則常被稱為「最晚才用到的先踢（furthest-in-future）」，也就是圖解裡的 OPT。</p>
+<p>直覺是這樣的：踢掉一頁，代價是它下次被用到時要再搬一次。踢掉最晚才會用到的那一頁，就是把這筆代價盡量往後延；在延後的這段時間裡，其他頁都能安心地待在快取裡被用到。</p>
+<p>要確認它真的是最好的，可以用<strong>交換論證（exchange argument）</strong>，這和<a href="{{link:ch15}}">貪婪演算法</a>那一章常用的手法一樣。假設有一個最好的做法，在某個時刻踢掉了 <var>a</var>，而 OPT 的規則會踢掉 <var>b</var>，並且 <var>a</var> 會比 <var>b</var> 更早被再次用到。我們把那個最好的做法改一下，在這一刻改踢 <var>b</var>，其他時候盡量照抄原本的做法。等到 <var>a</var> 被要求的時候，原本的做法沒命中，修改後的做法卻命中了，先省下一次；之後就算為了讓兩邊的快取重新對齊而多付一次，也只是打平。所以修改後的做法不會比較差。一次又一次這樣修改，就能把任何最好的做法變成 OPT 的樣子，證明 OPT 也是最好的。細節比較繁瑣，這裡只說到直覺的部分。</p>
+<p>OPT 需要知道未來，所以不能拿來當線上策略。但它是一把很好的尺：研究快取設計的人，常常把真實程式的請求記錄下來，再拿 OPT 的沒命中次數當作「不可能更好」的底線來比較。編譯器在分配暫存器時，因為事先看得到整段程式，也會用到類似的想法。</p>
+
+<h2>LRU 為什麼是 k-競爭</h2>
+<p>LRU 和 FIFO 都是 <var>k</var>-競爭的：在任何一串請求上，它們沒命中的次數都不超過 OPT 的 <var>k</var> 倍再加上一個常數。這裡用 LRU 來說明。</p>
+<p>證明的關鍵是把請求切成一段一段的<strong>階段（phase）</strong>：從第一個請求開始，盡量往後延伸，直到再加一個請求就會出現第 <var>k</var> + 1 種不同的頁為止；下一個階段就從那個請求開始。所以每個階段裡，剛好用到最多 <var>k</var> 種不同的頁。</p>
+<p><strong>LRU 在每個階段最多沒命中 <var>k</var> 次。</strong>某一頁在這個階段第一次被用到之後，就不會在同一個階段裡被踢掉。因為 LRU 要踢掉它，它必須是快取裡最久沒被用過的，也就是說快取裡其他 <var>k</var> − 1 頁、再加上這次要搬進來的那一頁，都是在它之後才被用到的；這樣同一個階段裡就有 <var>k</var> + 1 種不同的頁，和階段的切法矛盾。所以每一種頁在一個階段裡最多讓 LRU 沒命中一次，一個階段最多 <var>k</var> 次。</p>
+<p><strong>OPT 每經過一個階段，就至少要沒命中 1 次。</strong>看某個階段的第一個請求，假設它要的是 <var>p</var>。從這之後到「下一個階段的第一個請求」為止，總共會用到 <var>k</var> 種和 <var>p</var> 不一樣的頁（這個階段裡其他的 <var>k</var> − 1 種，加上下一個階段開頭那個新的頁）。剛處理完 <var>p</var> 的時候，<var>p</var> 一定在 OPT 的快取裡，所以只剩 <var>k</var> − 1 個位置給這 <var>k</var> 種頁，至少有一種會沒命中。不同階段的這些區間互不重疊，所以 OPT 的沒命中次數至少是「階段數 − 1」。</p>
+<p>兩件事合起來：LRU 沒命中的次數 ≤ <var>k</var> × 階段數 ≤ <var>k</var> × (OPT + 1)，也就是 <var>k</var> · OPT + <var>k</var>。LRU 是 <var>k</var>-競爭的。</p>
+
+<h3>確定性的策略沒辦法做得更好</h3>
+<p><var>k</var> 倍聽起來很多（快取常常有幾千頁），但這已經是確定性策略能做到的最好了。對手只要準備 <var>k</var> + 1 種頁：快取最多放 <var>k</var> 頁，所以任何時候總有一頁不在快取裡，對手每次都要那一頁。因為策略是確定性的，對手完全算得出它會踢掉哪一頁，於是線上策略每一次都沒命中。</p>
+<p>OPT 呢？每次沒命中時，它踢掉的是最晚才用到的那一頁。因為總共只有 <var>k</var> + 1 種頁，在那一頁再被要求之前，其他 <var>k</var> 頁都在快取裡，不會沒命中；而原本快取裡另外 <var>k</var> − 1 頁都會比它更早被用到，所以至少要經過 <var>k</var> − 1 個命中的請求，才會再沒命中一次。所以 OPT 大約每 <var>k</var> 個請求才沒命中一次，線上策略和它的比值趨近 <var>k</var>。這也是圖解裡「對 LRU 最不利的請求」在做的事。</p>
+<aside class="callout think"><p class="callout-title">想一想</p><p>既然最壞情況這麼悲觀，為什麼大家還是愛用 LRU？一個原因是真實的請求有區域性，不像對手那樣惡意。另一個原因是：如果讓 LRU 的快取比先知稍微大一點，情況就好得多。例如 LRU 有 <var>k</var> 格、先知只有 <var>h</var> 格時，可以證明比值不超過 <var>k</var> / (<var>k</var> − <var>h</var> + 1)；當 LRU 的快取是先知的兩倍大時，比值就不到 2 了。</p></aside>
+
+<h2>隨機化能幫上忙</h2>
+<p>對手之所以能把確定性的策略逼到 <var>k</var> 倍，是因為他知道你下一步會踢掉哪一頁。如果你踢哪一頁是擲骰子決定的，對手就猜不準了。</p>
+<p><strong>標記演算法（marking algorithm）</strong>就是這樣的策略。它也把請求分成階段：每一頁在這個階段被用到時，就在它身上做一個「標記」。沒命中而需要踢掉一頁時，從<strong>還沒有標記</strong>的頁裡隨機挑一頁踢掉；如果快取裡每一頁都有標記了，就把所有標記擦掉，開始新的階段。</p>
+<p>可以證明，面對一位知道演算法、但看不到骰子結果的對手，標記演算法沒命中次數的期望值不超過 OPT 的 2<var>H</var><sub><var>k</var></sub> 倍，其中 <var>H</var><sub><var>k</var></sub> = 1 + 1/2 + 1/3 + … + 1/<var>k</var> 大約是 ln <var>k</var>。快取有 1000 頁時，確定性的保證是 1000 倍，隨機化之後大約只有 15 倍。而且任何隨機化的策略都不可能比 <var>H</var><sub><var>k</var></sub> 倍更好，所以標記演算法只差了一個 2 倍左右的常數。如果想複習期望值與隨機演算法，可以回到<a href="{{link:ch05}}">機率分析與隨機演算法</a>那一章。</p>
+
+<h2>重點整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>線上策略</th><th>競爭比</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>租車還是買車（車價是租金的 <var>k</var> 倍）</td><td>打平策略：第 <var>k</var> 天買</td><td>2 − 1/<var>k</var></td><td>確定性策略裡最好的</td></tr>
+    <tr><td>租車還是買車</td><td>隨機決定買車日</td><td>約 e / (e − 1) ≈ 1.58</td><td>期望值；對手看不到骰子</td></tr>
+    <tr><td>搜尋串列</td><td>Move-to-Front</td><td>4（搬移免費時是 2）</td><td>用逆序對當存錢筒的位能論證</td></tr>
+    <tr><td>搜尋串列</td><td>Transpose、依次數排序</td><td>沒有固定倍數</td><td>對手可以讓它隨著 <var>n</var> 越輸越多</td></tr>
+    <tr><td>快取（<var>k</var> 頁）</td><td>LRU、FIFO</td><td><var>k</var></td><td>任何確定性策略都不可能比 <var>k</var> 更好</td></tr>
+    <tr><td>快取（<var>k</var> 頁）</td><td>隨機標記演算法</td><td>2<var>H</var><sub><var>k</var></sub> ≈ 2 ln <var>k</var></td><td>期望值；隨機策略的下限是 <var>H</var><sub><var>k</var></sub></td></tr>
+    <tr><td>快取（<var>k</var> 頁）</td><td>OPT：最晚才用到的先踢</td><td>1（它就是最佳解）</td><td>需要知道未來，只能離線使用</td></tr>
+  </tbody>
+</table></div>
+<p>實作上的時間也值得一提：用「雜湊表加雙向鏈結串列」實作 LRU，每個請求只要 O(1) 時間（筆記本的挑戰題會帶你做一次）；MTF 在鏈結串列上找東西要 O(<var>n</var>)，搬到最前面只要 O(1)；OPT 若事先算好每個請求「下一次出現的位置」，再配合優先佇列，處理 <var>N</var> 個請求大約只要 O(<var>N</var> log <var>N</var>)。</p>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>如果租一天車要 40 元，買一台車要 600 元，打平策略會在第幾天買車？最壞的比值是多少？</summary>
+  <p><var>k</var> = 600 / 40 = 15，所以前 14 天租車，第 15 天如果還要騎就買車。最壞的未來是剛好騎 15 天：你花了 14 × 40 + 600 = 1160 元，先知第一天就買，只花 600 元。比值是 1160 / 600 ≈ 1.93，也就是 2 − 1/15。騎得比 15 天短，你和先知一樣都是從頭租到尾，比值是 1；騎得比 15 天長，你的花費不再增加，比值維持 1.93。</p>
+</details>
+<details class="exercise">
+  <summary>沿用 <var>r</var> = 50、<var>B</var> = 500。如果你決定「第 5 天就買車」，對手會讓你騎幾天？比值是多少？</summary>
+  <p>對手會讓你剛好騎 5 天，在你買車的隔天就喊停。你花了 4 × 50 + 500 = 700 元；先知知道只騎 5 天，從頭租到尾只要 250 元。比值是 700 / 250 = 2.8，比打平策略的 1.9 糟很多。問題出在買得太早：先知還在用很少的錢租車時，你已經付出了整台車的價錢。你可以在圖解裡選「自己決定第幾天買」、輸入 5，再按「對這個策略最壞的未來」驗證看看。</p>
+</details>
+<details class="exercise">
+  <summary>串列一開始是 A、B、C、D，請求依序是 D、D、C、D、A。分別用 Move-to-Front 和 Transpose，各要花多少？</summary>
+  <p><strong>Move-to-Front：</strong>找 D 在第 4 個，花 4，串列變成 D、A、B、C；再找 D 在第 1 個，花 1；找 C 在第 4 個，花 4，變成 C、D、A、B；找 D 在第 2 個，花 2，變成 D、C、A、B；找 A 在第 3 個，花 3。總共 4 + 1 + 4 + 2 + 3 = 14。</p>
+  <p><strong>Transpose：</strong>找 D 花 4，和 C 交換變成 A、B、D、C；找 D 花 3，變成 A、D、B、C；找 C 花 4，變成 A、D、C、B；找 D 花 2，變成 D、A、C、B；找 A 花 2，變成 A、D、C、B。總共 4 + 3 + 4 + 2 + 2 = 15。</p>
+  <p>這一次 MTF 稍微省一點。如果完全不調整，會花 4 + 4 + 3 + 4 + 1 = 16。</p>
+</details>
+<details class="exercise">
+  <summary>快取大小 <var>k</var> = 2，請求依序是 1、2、3、1、2、3。LRU、FIFO、OPT 各會沒命中幾次？</summary>
+  <p><strong>LRU：</strong>1、2 搬進來（2 次）；3 來了，踢掉最久沒用的 1；1 來了，踢掉 2；2 來了，踢掉 3；3 來了，踢掉 1。每一次都沒命中，共 6 次。這正是「在 <var>k</var> + 1 頁之間輪流」的最壞情況。</p>
+  <p><strong>FIFO：</strong>這組請求裡，最早搬進來的剛好也是最久沒用的，所以和 LRU 一樣是 6 次。</p>
+  <p><strong>OPT：</strong>1、2 搬進來（2 次）；3 來了，1 下一次在第 4 個請求用到、2 在第 5 個，踢掉比較晚才用到的 2；1 命中；2 來了，快取裡是 1 和 3，1 之後不會再用到，踢掉 1；3 命中。共 4 次。</p>
+</details>
+<details class="exercise">
+  <summary>如果快取只放得下 1 頁（<var>k</var> = 1），LRU 的競爭比是多少？這和「LRU 是 <var>k</var>-競爭」吻合嗎？</summary>
+  <p>快取只有 1 格時，每次沒命中都只能踢掉唯一的那一頁，任何策略（包括 OPT）都別無選擇，所以 LRU 的花費和 OPT 完全一樣，競爭比是 1。這正好就是 <var>k</var> = 1 時的 <var>k</var>，吻合。也可以從另一個方向理解：「確定性策略至少要 <var>k</var> 倍」的論證需要 <var>k</var> + 1 = 2 種頁輪流出現，此時先知也必須每次都沒命中，所以對手一點便宜都佔不到。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這一章我們學會在看不到未來的時候，用「最多輸幾倍」來衡量一個決定的好壞；打平、搬到最前面、踢掉最久沒用的，這些樸素的規則，背後都有扎實的保證。下一章<a href="{{link:ch28}}">矩陣運算</a>會換一個方向，回到「整份資料都在手上」的世界：怎麼又快又穩地解一大組線性方程式。如果你對證明 MTF 時用的「存錢筒」記帳法還意猶未盡，也很推薦回頭讀讀<a href="{{link:ch16}}">攤銷分析</a>。</p>

@@ -1,0 +1,283 @@
+<!--
+{
+  "id": "ch13",
+  "kind": "chapter",
+  "chapter": "ch13",
+  "slug": "data-structures/red-black-trees/",
+  "title": "紅黑樹 Red-Black Tree 視覺化教學：五條規則、旋轉與插入修補",
+  "h1": "紅黑樹（Red-Black Tree）",
+  "nav": "紅黑樹",
+  "desc": "用互動動畫看懂紅黑樹：五條顏色規則為什麼能保證高度不超過 2 log(n+1)、左旋與右旋怎麼保住左小右大、插入後依照叔叔的顏色分成三種修補情況，以及刪除時「額外的黑色」的想法、和 AVL 樹的比較與實際應用。",
+  "card": "替節點塗上紅與黑，用幾條規則讓樹永遠不會長歪。",
+  "notebooks": ["ch13-red-black-trees"]
+}
+-->
+<p class="lede">上一章的二元搜尋樹有一個弱點：資料的順序不好，它就會長成一條長鏈，所有操作都退化成一個一個慢慢看。紅黑樹替每個節點多記一個小小的資訊：顏色。只靠幾條關於紅與黑的規則，再加上一個叫做「旋轉」的小動作，它就能保證不管資料用什麼順序進來，搜尋、插入、刪除都只需要 O(log <var>n</var>) 的時間。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像一座城市的捷運網。所有路線都從市中心的總站出發，往外分岔，一路開到城市邊緣的各個終點站。路線上的車站分成兩種：一種是「大站」，一種是「小站」。為了讓每一位乘客的通勤時間都差不多，市政府訂了兩條規定：</p>
+<ul>
+  <li>從總站開到任何一個終點站，途中經過的<strong>大站數量都必須一樣</strong>。</li>
+  <li><strong>小站不能連著出現</strong>：一個小站的下一站，一定要是大站。</li>
+</ul>
+<p>這兩條規定合在一起，會發生一件很妙的事。假設每條路線都剛好經過 3 個大站。最短的路線，頂多就是全部都是大站，共 3 站；最長的路線呢？因為小站不能連著出現，最多只能「大、小、大、小、大、小」這樣交錯，共 6 站。也就是說，<strong>最長的路線，不會超過最短路線的兩倍</strong>。</p>
+<p>紅黑樹就是這座捷運網：根節點是總站，往下走到底的每一條路就是一條路線，黑色節點是大站，紅色節點是小站。只要守住這兩條規定，樹就不可能長成一條細細的長鏈，所有的路都差不多長，搜尋自然就快。這一章剩下的內容，都是在回答一個問題：插入或刪除之後，規定被打破了，要怎麼用最少的力氣把它修好？</p>
+
+<h2>五條規則</h2>
+<p>紅黑樹首先是一棵二元搜尋樹，左小右大的規則完全不變。除此之外，每個節點多了一個顏色屬性，而且整棵樹要遵守下面五條規則：</p>
+<aside class="callout def"><p class="callout-title">定義：紅黑樹的五條規則</p>
+<ol>
+  <li>每個節點不是紅色，就是黑色。</li>
+  <li>根節點是黑色。</li>
+  <li>每一個葉子（<code>nil</code>）都是黑色。</li>
+  <li>紅色節點的兩個孩子都是黑色。也就是說，紅色節點不能和紅色節點相連。</li>
+  <li>對每一個節點來說，從它往下走到任何一個 <code>nil</code> 的每一條路上，經過的黑色節點數量都一樣。</li>
+</ol></aside>
+<p>第 3 條需要多說明一下。在紅黑樹裡，我們把每一個「空的孩子位置」都想成一個真正存在的小葉子，叫做 <code>nil</code>，而且一律算是黑色。存著資料的節點則稱為<strong>內部節點（internal node）</strong>。這樣一來，「走到底」就有了明確的終點，規則 5 說起來也比較乾淨。實作時，有些程式會讓所有的 <code>nil</code> 共用同一個黑色的哨兵節點（sentinel），省下記憶體，也少寫很多「是不是空的」判斷；本頁的 Python 程式則直接用 <code>None</code> 代表 <code>nil</code>，再用一個小函式 <code>is_red(x)</code> 判斷顏色：<code>x</code> 是 <code>None</code> 時一律回傳 <code>False</code>，也就是把空位當成黑色。本頁的互動圖解為了畫面清爽，不會把 <code>nil</code> 畫出來，下面這張靜態圖則把它們都畫上了：</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 400 240" role="img" aria-label="一棵小小的紅黑樹：根 20 是黑色，左孩子 10 是紅色、右孩子 30 是黑色；10 的兩個孩子 5 和 15 都是黑色。5、15、30 底下各有兩個黑色的 nil 小方塊。">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="200" y1="32" x2="110" y2="96"/>
+      <line x1="200" y1="32" x2="290" y2="96"/>
+      <line x1="110" y1="96" x2="60" y2="160"/>
+      <line x1="110" y1="96" x2="160" y2="160"/>
+      <line x1="60" y1="160" x2="36" y2="210"/>
+      <line x1="60" y1="160" x2="84" y2="210"/>
+      <line x1="160" y1="160" x2="136" y2="210"/>
+      <line x1="160" y1="160" x2="184" y2="210"/>
+      <line x1="290" y1="96" x2="266" y2="150"/>
+      <line x1="290" y1="96" x2="314" y2="150"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="200" cy="32" r="19"/>
+      <circle cx="290" cy="96" r="19"/>
+      <circle cx="60" cy="160" r="19"/>
+      <circle cx="160" cy="160" r="19"/>
+      <rect x="29" y="203" width="14" height="14"/>
+      <rect x="77" y="203" width="14" height="14"/>
+      <rect x="129" y="203" width="14" height="14"/>
+      <rect x="177" y="203" width="14" height="14"/>
+      <rect x="259" y="143" width="14" height="14"/>
+      <rect x="307" y="143" width="14" height="14"/>
+    </g>
+    <circle cx="110" cy="96" r="19" fill="var(--c-swap)" stroke="currentColor" stroke-width="2"/>
+    <g font-size="15" text-anchor="middle" dominant-baseline="central">
+      <text x="200" y="32" fill="var(--line)">20</text>
+      <text x="290" y="96" fill="var(--line)">30</text>
+      <text x="60" y="160" fill="var(--line)">5</text>
+      <text x="160" y="160" fill="var(--line)">15</text>
+      <text x="110" y="96" fill="currentColor">10</text>
+    </g>
+    <g fill="currentColor" font-size="13">
+      <text x="226" y="32" dominant-baseline="central">bh = 2</text>
+      <text x="316" y="96" dominant-baseline="central">bh = 1</text>
+      <text x="136" y="92" dominant-baseline="central">bh = 2</text>
+    </g>
+  </svg>
+  <figcaption>實心的圓是黑色節點，紅色的圓是紅色節點，小方塊是黑色的 <code>nil</code> 葉子。從根 20 往下走到任何一個 <code>nil</code>，不算 20 自己的話，路上都剛好經過 2 個黑色的東西（例如 20 → 10 → 5 → <code>nil</code> 經過 5 和 <code>nil</code>；20 → 30 → <code>nil</code> 經過 30 和 <code>nil</code>）。</figcaption>
+</figure>
+
+<p>規則 5 說「每一條路上的黑色節點一樣多」，所以這個數字可以好好地取個名字：節點 <var>x</var> 的<strong>黑高度（black-height）</strong>，記作 bh(<var>x</var>)，是從 <var>x</var> 往下走到任何一個 <code>nil</code> 時，路上經過的黑色節點數，不算 <var>x</var> 自己，但算上最後的 <code>nil</code>。上圖標出了幾個節點的黑高度。你會發現紅色節點 10 的黑高度和它的父親一樣，因為從父親走到它的時候，並沒有經過新的黑色。</p>
+<p>五條規則裡，真正負責「讓樹保持平衡」的是第 4 條和第 5 條，也就是捷運網的那兩條規定；第 1 到第 3 條比較像是把遊戲規則說清楚。第 2 條「根是黑色」則是個方便的約定：根從紅改成黑，所有的路都同時多一個黑色，第 5 條依然成立，所以我們隨時都可以放心地把根塗黑。</p>
+
+<h2>為什麼高度一定很矮</h2>
+<p>先用捷運網的直覺說一次：從根往下的每一條路，黑色節點一樣多，假設都是 <var>b</var> 個；紅色節點不能相連，所以紅色節點最多和黑色節點一樣多。最長的路頂多是最短的路的兩倍。接下來把這個直覺變成精確的數字。</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>一棵有 <var>n</var> 個內部節點的紅黑樹，高度最多是 2 log<sub>2</sub>(<var>n</var> + 1)。所以搜尋、最小值、最大值、後繼、前驅這些「只讀不改」的操作，直接沿用二元搜尋樹的寫法，時間就是 O(log <var>n</var>)。</p></aside>
+<p>下面是證明，第一次讀可以先跳過，直接看下一節的旋轉。</p>
+<p><strong>第一步：黑高度越高，子樹裡的節點就越多。</strong>我們說明「以 <var>x</var> 為根的子樹，至少有 2<sup>bh(<var>x</var>)</sup> − 1 個內部節點」。如果 <var>x</var> 是 <code>nil</code>，它的黑高度是 0，2<sup>0</sup> − 1 = 0，確實至少有 0 個內部節點。如果 <var>x</var> 是內部節點，它有兩個孩子；每個孩子的黑高度，不是和 <var>x</var> 一樣（孩子是紅色時），就是少 1（孩子是黑色時），總之至少是 bh(<var>x</var>) − 1。孩子的子樹比較矮，所以可以先假設它們已經符合這個說法，各自至少有 2<sup>bh(<var>x</var>)−1</sup> − 1 個內部節點。兩個孩子加上 <var>x</var> 自己，至少是 2 × (2<sup>bh(<var>x</var>)−1</sup> − 1) + 1 = 2<sup>bh(<var>x</var>)</sup> − 1 個。從最矮的子樹一路往上推，每一棵子樹都成立。</p>
+<p><strong>第二步：黑高度至少是樹高的一半。</strong>設樹的高度是 <var>h</var>（這裡從根往下數到 <code>nil</code> 為止）。在最長的那條路上，根以下有 <var>h</var> 個節點（包含最後的 <code>nil</code>）；因為紅色不能相連，而且 <code>nil</code> 是黑色，其中至少有一半是黑色。所以 bh(根) ≥ <var>h</var>/2。</p>
+<p><strong>第三步：合起來。</strong>整棵樹的內部節點數 <var>n</var> ≥ 2<sup>bh(根)</sup> − 1 ≥ 2<sup><var>h</var>/2</sup> − 1。移項得到 2<sup><var>h</var>/2</sup> ≤ <var>n</var> + 1，兩邊取 log<sub>2</sub>，就是 <var>h</var> ≤ 2 log<sub>2</sub>(<var>n</var> + 1)。一百萬個節點的紅黑樹，高度不會超過 40。</p>
+
+<h2>旋轉：讓樹換個姿勢</h2>
+<p>插入和刪除會打破規則，修補時除了重新上色，還需要改變樹的形狀。這個改變形狀的基本動作叫做<strong>旋轉（rotation）</strong>。你可以把它想成翹翹板：對節點 <var>x</var> 做<strong>左旋（left rotation）</strong>時，<var>x</var> 的右孩子 <var>y</var> 升上來，<var>x</var> 降下去，成為 <var>y</var> 的左孩子；<strong>右旋（right rotation）</strong>則是左右對調的鏡像。</p>
+<p>旋轉時，牽涉到的子樹有三棵。以左旋為例：<var>x</var> 原本的左子樹 α 一直跟著 <var>x</var>，<var>y</var> 原本的右子樹 γ 一直跟著 <var>y</var>，它們都不用動。唯一需要換父親的，是 <var>y</var> 原本的左子樹 β：β 裡的數字都比 <var>x</var> 大、比 <var>y</var> 小，旋轉之後，它剛好可以掛在 <var>x</var> 空出來的右邊。</p>
+<p>在下面的圖解裡，紫色是往下降的 <var>x</var>，藍色是往上升的 <var>y</var>，黃色是要換父親的 β 整群節點，α、β、γ 的根下方有小字標示。下方那一排是中序走訪，請特別留意它在旋轉前後有沒有改變。你可以從選單挑任何一個節點，按「左旋」或「右旋」。</p>
+
+<figure class="viz" data-viz="ch13-rb-rotate">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="左旋的 Python 程式碼">
+<li>def left_rotate(tree, x):</li>
+<li>    y = x.right                 # y 是要升上來的節點</li>
+<li>    x.right = y.left            # β 改掛到 x 的右邊</li>
+<li>    if y.left is not None:</li>
+<li>        y.left.parent = x</li>
+<li>    y.parent = x.parent         # y 接手 x 在父親底下的位置</li>
+<li>    if x.parent is None:</li>
+<li>        tree.root = y</li>
+<li>    elif x is x.parent.left:</li>
+<li>        x.parent.left = y</li>
+<li>    else:</li>
+<li>        x.parent.right = y</li>
+<li>    y.left = x                  # x 成為 y 的左孩子</li>
+<li>    x.parent = y</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>旋轉有三個很重要的性質：</p>
+<ul>
+  <li><strong>它保住左小右大。</strong>旋轉前的中序走訪是「α、<var>x</var>、β、<var>y</var>、γ」，旋轉後還是「α、<var>x</var>、β、<var>y</var>、γ」，順序完全一樣，所以依然是一棵合法的二元搜尋樹。</li>
+  <li><strong>它只要 O(1) 的時間。</strong>不管子樹有多大，只改了三條父子關係（β 的父親、<var>y</var> 的父親、<var>x</var> 的父親），每條都是兩個指標。</li>
+  <li><strong>它改變了高度的分配。</strong>左旋之後，α 裡的每個節點都往下降了一層，γ 裡的每個節點都往上升了一層，β 的深度不變。所以如果右邊太重，左旋可以把重量往左挪一點。</li>
+</ul>
+<p>右旋的程式碼不用另外背：把 <code>left_rotate</code> 裡所有的 <code>left</code> 和 <code>right</code> 對調，就得到 <code>right_rotate</code>。</p>
+
+<h2>插入：先塗紅，再修補</h2>
+<p>插入分成兩個階段。第一階段和一般的二元搜尋樹一模一樣：從根往下找到空位，把新節點 <var>z</var> 掛上去。第二階段是決定它的顏色，並修補被打破的規則。</p>
+<h3>新節點為什麼塗紅色？</h3>
+<p>如果把 <var>z</var> 塗成黑色，經過它的那些路會多出一個黑色節點，其他的路卻沒有，規則 5 就被打破了，而且是牽動整棵樹的問題，很難修。塗成紅色就溫和多了：紅色不影響任何一條路上的黑色數量，規則 5 一定還成立。可能出問題的只剩兩條：如果 <var>z</var> 是根，違反規則 2；如果 <var>z</var> 的父親也是紅色，違反規則 4。前者把根塗黑就好，真正要花心思的只有後者，而且它只發生在 <var>z</var> 附近的一小塊地方。</p>
+<h3>看叔叔的臉色</h3>
+<p>假設 <var>z</var> 和它的父親 <var>p</var> 都是紅色。因為 <var>p</var> 是紅色，它不可能是根（根是黑色），所以一定有祖父 <var>g</var>，而且 <var>g</var> 一定是黑色（否則 <var>p</var> 和 <var>g</var> 早就紅紅相連了）。祖父的另一個孩子，也就是 <var>p</var> 的兄弟，我們叫它<strong>叔叔</strong> <var>u</var>。怎麼修補，全看叔叔是什麼顏色。以下假設 <var>p</var> 是 <var>g</var> 的左孩子；<var>p</var> 是右孩子的時候，把所有的左右對調就好。</p>
+<ul>
+  <li><strong>情況 1：叔叔 <var>u</var> 是紅色。</strong>這時候 <var>g</var> 是黑色、兩個孩子 <var>p</var> 和 <var>u</var> 都是紅色。把 <var>p</var> 和 <var>u</var> 塗黑，<var>g</var> 塗紅。對每一條經過 <var>g</var> 往下的路來說，少了 <var>g</var> 這個黑色、多了 <var>p</var> 或 <var>u</var> 這個黑色，黑色數量不變，規則 5 依然成立；<var>z</var> 和 <var>p</var> 的紅紅相連也解開了。不過 <var>g</var> 變成紅色，可能又和它自己的父親紅紅相連，所以把 <var>z</var> 移到 <var>g</var>，往上兩層繼續檢查。這個情況只重新上色，不旋轉。</li>
+  <li><strong>情況 2：叔叔是黑色，而且 <var>z</var> 是「內側」的孫子。</strong>也就是 <var>g</var> 往左到 <var>p</var>，<var>p</var> 卻往右到 <var>z</var>，拐了一個彎。先對 <var>p</var> 做一次左旋，把彎拉直，再讓 <var>z</var> 指向原本的 <var>p</var>。兩個節點都是紅色，旋轉不改變任何一條路上的黑色數量。拉直之後，就變成情況 3。</li>
+  <li><strong>情況 3：叔叔是黑色，而且 <var>z</var>、<var>p</var>、<var>g</var> 排成一直線。</strong>把 <var>p</var> 塗黑、<var>g</var> 塗紅，再對 <var>g</var> 做一次右旋。黑色的 <var>p</var> 升上去當這一小段的頂點，紅色的 <var>z</var> 和 <var>g</var> 分站兩邊。這一小段頂端的顏色還是黑色，往下每一條路的黑色數量也都和原來一樣，紅紅相連消失，修補到此結束。</li>
+</ul>
+<p>迴圈結束之後，最後一步是把根塗成黑色（情況 1 有可能一路把紅色推到根上）。</p>
+<p>圖解旁的程式碼用了兩個小幫手：<code>bst_insert(tree, key)</code> 負責第一階段，也就是和二元搜尋樹一樣掛上新節點、塗成紅色；<code>rotate(tree, x, to_left)</code> 在 <code>to_left</code> 是 <code>True</code> 時左旋，否則右旋。第 7 行先記下 <code>left</code>，也就是 <var>p</var> 是不是祖父的左孩子，「左右對調的鏡像」就不必再寫一遍：<var>p</var> 在左邊時，情況 2 對 <var>p</var> 左旋、情況 3 對 <var>g</var> 右旋；<var>p</var> 在右邊時兩個方向剛好都反過來。所以情況 2 寫成 <code>rotate(tree, z, left)</code>，情況 3 寫成 <code>rotate(tree, g, not left)</code>，兩邊都照顧到了。</p>
+<p>下面的圖解一開始會先示範一個很完整的例子：在一棵 9 個節點的紅黑樹裡插入 27。節點下方的小字標出這一步的主角：<var>z</var> 是需要處理的紅色節點，<var>p</var> 是父親，<var>g</var> 是祖父，<var>u</var> 是叔叔；亮起來的邊連著 <var>z</var>、<var>p</var>、<var>g</var>，可以清楚看出它們是「拐彎」還是「一直線」。看完之後，也請按「從空樹依序插入 1～10」：同樣的資料會讓普通的二元搜尋樹長成長鏈，紅黑樹卻一直保持矮矮的。</p>
+
+<figure class="viz" data-viz="ch13-rb-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="紅黑樹插入的 Python 程式碼">
+<li>def rb_insert(tree, key):</li>
+<li>    z = bst_insert(tree, key)       # 一般插入，z 塗成紅色</li>
+<li>    new = z</li>
+<li>    while is_red(z.parent):         # 紅紅相連就要修補</li>
+<li>        p = z.parent</li>
+<li>        g = p.parent                # p 是紅的，一定有祖父</li>
+<li>        left = p is g.left          # p 在祖父的左邊嗎？</li>
+<li>        u = g.right if left else g.left     # 叔叔</li>
+<li>        if is_red(u):               # 情況 1：叔叔是紅色</li>
+<li>            p.color = u.color = BLACK</li>
+<li>            g.color = RED</li>
+<li>            z = g                   # 問題往上搬兩層</li>
+<li>        else:</li>
+<li>            if z is (p.right if left else p.left):</li>
+<li>                z = p               # 情況 2：拐彎，先拉直</li>
+<li>                rotate(tree, z, left)</li>
+<li>                p = z.parent</li>
+<li>            p.color = BLACK         # 情況 3：一直線</li>
+<li>            g.color = RED</li>
+<li>            rotate(tree, g, not left)</li>
+<li>    tree.root.color = BLACK         # 根永遠塗黑</li>
+<li>    return new</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>一起走一遍：插入 27</h3>
+<p>圖解一開始的樹，是把 40、20、60、10、30、50、70、25、35 依序插入一棵空的紅黑樹得到的：根 40 是黑色；它的左孩子 20 是紅色，20 底下是黑色的 10 和黑色的 30，30 底下又掛著紅色的 25 和 35；右邊的 60 是黑色，底下是紅色的 50 和 70。</p>
+<ol>
+  <li>27 沿著 40 → 20 → 30 → 25 往下走，成為 25 的右孩子，塗成紅色。它的父親 25 也是紅色，違反規則 4。</li>
+  <li>叔叔是 35，紅色，所以是情況 1：25 和 35 塗黑，祖父 30 塗紅。問題往上搬：<var>z</var> 移到 30，而 30 的父親 20 也是紅色。</li>
+  <li>現在 <var>z</var> = 30，父親 20，祖父 40，叔叔是 60，黑色。40 往左到 20，20 卻往右到 30，拐了一個彎，所以是情況 2：對 20 左旋，30 升上來，<var>z</var> 改指向 20。</li>
+  <li>現在 20、30、40 排成一直線，是情況 3：30 塗黑、40 塗紅，對 40 右旋。30 成為新的根，左右分別是紅色的 20 和紅色的 40。</li>
+  <li>根 30 已經是黑色，插入完成。每條從根往下的路，依然都剛好經過 2 個黑色節點。</li>
+</ol>
+<h3>為什麼這樣一定會修好？要花多少時間？</h3>
+<p>在整個修補過程中，有一件事一直成立：<var>z</var> 是紅色，而且樹上最多只有一個毛病，要嘛是「<var>z</var> 是紅色的根」，要嘛是「<var>z</var> 和它的父親紅紅相連」，規則 5 則從頭到尾都沒有被打破，因為三種情況都小心地維持了每條路上的黑色數量。情況 1 把這個唯一的毛病往上搬兩層；情況 2 把它轉成情況 3；情況 3 直接解決它。所以迴圈要嘛往上爬，要嘛結束，最後一定會停下來，而停下來的時候唯一可能剩下的毛病「根是紅色」，最後一行就把它處理掉了。</p>
+<p>時間方面，找空位要 O(log <var>n</var>)；情況 1 每次往上兩層，最多做 O(log <var>n</var>) 次，每次只是改顏色；情況 2 和情況 3 各最多發生一次，情況 3 之後迴圈就結束了。所以一次插入是 O(log <var>n</var>) 的時間，而且<strong>最多只旋轉兩次</strong>。旋轉次數這麼少，是紅黑樹很受歡迎的原因之一。</p>
+
+<h2>刪除的大致想法</h2>
+<p>刪除比插入更複雜一些，情況也比較多。第一次讀的時候，不需要把每個情況背下來，抓住「額外的黑色」這個想法就很足夠了，細節等真正要實作時再回來查也沒關係。</p>
+<h3>哪裡會出問題？</h3>
+<p>刪除的第一步，和上一章二元搜尋樹的刪除一樣：如果要刪除的節點最多只有一個孩子，就直接用孩子接手它的位置；如果有兩個孩子，就請後繼來接手，而且讓後繼繼承被刪除節點的顏色。仔細看會發現，不管哪一種，樹上「真正消失」的位置都只有一個：要嘛是被刪除的節點本身，要嘛是後繼原本的位置。</p>
+<p>如果消失的那個位置原本是<strong>紅色</strong>，什麼規則都不會被打破：每條路上的黑色數量沒變；接手的子樹會接到那個紅色節點原本的父親底下，而紅色節點的父親一定是黑色，所以不會產生紅紅相連；紅色節點也不可能是根，所以根還是黑色。真正的麻煩是消失的位置原本是<strong>黑色</strong>：經過那裡的每一條路，都少了一個黑色，規則 5 被打破了。</p>
+<h3>額外的黑色</h3>
+<p>這裡有一個很聰明的想法：假裝那個少掉的黑色並沒有消失，而是「附身」在接手那個位置的節點 <var>x</var> 上。<var>x</var> 現在多背了一個黑色，於是規則 5 在帳面上依然成立，只是 <var>x</var> 變成了一個「紅加黑」或「雙重黑」的奇怪節點，違反了規則 1。接下來的工作，就是想辦法把這個額外的黑色處理掉：</p>
+<ul>
+  <li>如果 <var>x</var> 本身是紅色（紅加黑），直接把它塗成真正的黑色，額外的黑色就安頓好了，結束。</li>
+  <li>如果 <var>x</var> 是根，額外的黑色可以直接丟掉：所有的路同時少一個黑色，依然一樣多。</li>
+  <li>否則 <var>x</var> 是雙重黑，就要向它的兄弟 <var>w</var> 求助。依照兄弟和兄弟孩子們的顏色，分成四種情況。</li>
+</ul>
+<div class="table-wrap"><table>
+  <thead><tr><th>情況</th><th>兄弟 <var>w</var> 的樣子</th><th>做法</th><th>結果</th></tr></thead>
+  <tbody>
+    <tr><td>一</td><td><var>w</var> 是紅色</td><td><var>w</var> 塗黑、父親塗紅，對父親旋轉</td><td>換來一個黑色的兄弟，變成下面三種之一</td></tr>
+    <tr><td>二</td><td><var>w</var> 是黑色，兩個孩子都是黑色</td><td>從 <var>x</var> 和 <var>w</var> 各拿走一層黑色（<var>w</var> 變紅），把額外的黑色交給父親</td><td>問題往上搬一層；如果父親是紅色，塗黑就結束</td></tr>
+    <tr><td>三</td><td><var>w</var> 是黑色，靠近 <var>x</var> 的孩子紅、遠的孩子黑</td><td>對 <var>w</var> 旋轉並交換顏色</td><td>變成情況四</td></tr>
+    <tr><td>四</td><td><var>w</var> 是黑色，離 <var>x</var> 遠的那個孩子是紅色</td><td>對父親旋轉，重新上色，讓那個紅色孩子變黑</td><td>額外的黑色被吸收，結束</td></tr>
+  </tbody>
+</table></div>
+<p>和插入一樣，只有「往上搬」的情況二可能重複很多次，而它只改顏色；其他情況做完一兩次旋轉就會結束。所以刪除也是 O(log <var>n</var>) 的時間，而且<strong>最多旋轉三次</strong>。</p>
+<aside class="callout think"><p class="callout-title">想一想</p><p>為什麼插入時要看「叔叔」，刪除時要看「兄弟」？插入的問題是多了一個紅色，要找一個可以分擔顏色的親戚，而能和父親「一起換色」的就是父親的兄弟，也就是叔叔；刪除的問題是少了一個黑色，<var>x</var> 自己的兄弟 <var>w</var> 那一側的黑色比較多，最有本錢分一點給 <var>x</var> 這一側。</p></aside>
+
+<h2>和 AVL 樹比一比</h2>
+<p>紅黑樹不是唯一會自己保持平衡的搜尋樹。另一種很有名的是 <strong>AVL 樹</strong>，它的規則更嚴格：每個節點的左右子樹，高度最多只能差 1。所以 AVL 樹長得更矮，高度大約不超過 1.44 log<sub>2</sub> <var>n</var>，搜尋時比較的次數稍微少一點。代價是，為了維持這麼嚴格的平衡，插入和刪除時常常需要比較多的旋轉，刪除一次甚至可能一路旋轉 O(log <var>n</var>) 次。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>紅黑樹</th><th>AVL 樹</th></tr></thead>
+  <tbody>
+    <tr><td>平衡的規則</td><td>紅色不相連、每條路黑色一樣多</td><td>左右子樹高度差最多 1</td></tr>
+    <tr><td>高度上限</td><td>2 log<sub>2</sub>(<var>n</var> + 1)</td><td>大約 1.44 log<sub>2</sub> <var>n</var></td></tr>
+    <tr><td>每個節點多存</td><td>1 個位元的顏色</td><td>高度或平衡因子</td></tr>
+    <tr><td>插入時的旋轉</td><td>最多 2 次</td><td>最多 2 次（一次單旋或雙旋）</td></tr>
+    <tr><td>刪除時的旋轉</td><td>最多 3 次</td><td>可能 O(log <var>n</var>) 次</td></tr>
+    <tr><td>比較適合</td><td>插入、刪除頻繁的情況</td><td>查詢遠多於修改的情況</td></tr>
+  </tbody>
+</table></div>
+<p>還有一個很美的連結：如果把每個黑色節點和它的紅色孩子「捏」成一個大節點，紅黑樹就會變成一棵每個節點有 2 到 4 個孩子、所有葉子都在同一層的樹，叫做 2-3-4 樹。紅黑樹的種種規則，其實就是在用二元樹模擬這種多路的平衡樹。第 18 章的 <a href="{{link:ch18}}">B 樹</a>，就是把這個想法推廣到每個節點可以有成百上千個孩子，專門為硬碟和資料庫設計。</p>
+<h3>紅黑樹在哪裡？</h3>
+<p>紅黑樹大概是實務上用得最多的平衡搜尋樹：</p>
+<ul>
+  <li><strong>程式語言的有序容器。</strong>C++ 標準函式庫的 <code>std::map</code>、<code>std::set</code>，常見的實作都是紅黑樹；Java 的 <code>TreeMap</code>、<code>TreeSet</code> 也是。當你需要「依照鍵值順序走訪」或「找出比某個值大的最小鍵值」時，用的就是它。</li>
+  <li><strong>雜湊表的備案。</strong>Java 的 <code>HashMap</code> 在某一格塞了太多資料時，會把那一格的鏈結串列轉成紅黑樹，避免最壞情況退化成一個一個慢慢找。</li>
+  <li><strong>作業系統。</strong>Linux 核心在行程排程、計時器管理等許多地方都使用紅黑樹，因為它的插入和刪除既快、又有可靠的最壞情況保證。</li>
+</ul>
+
+<h2>複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>時間</th><th>旋轉次數</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>搜尋、最小值、最大值</td><td>O(log <var>n</var>)</td><td>0</td><td>和二元搜尋樹的寫法一模一樣</td></tr>
+    <tr><td>後繼、前驅</td><td>O(log <var>n</var>)</td><td>0</td><td>同上</td></tr>
+    <tr><td>旋轉</td><td>O(1)</td><td>1</td><td>只改三組父子關係，中序走訪不變</td></tr>
+    <tr><td>插入</td><td>O(log <var>n</var>)</td><td>最多 2</td><td>情況 1 往上重新上色，情況 2、3 旋轉後結束</td></tr>
+    <tr><td>刪除</td><td>O(log <var>n</var>)</td><td>最多 3</td><td>處理「額外的黑色」，只有往上搬的情況會重複</td></tr>
+    <tr><td>中序走訪</td><td>Θ(<var>n</var>)</td><td>0</td><td>依序列出所有資料</td></tr>
+    <tr><td>空間</td><td>O(<var>n</var>)</td><td>—</td><td>每個節點多 1 個位元的顏色</td></tr>
+  </tbody>
+</table></div>
+<p>所有的 O(log <var>n</var>) 都來自同一個保證：高度不超過 2 log<sub>2</sub>(<var>n</var> + 1)，而且這個保證和資料進來的順序完全無關。</p>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>下面兩棵樹都滿足左小右大，它們是紅黑樹嗎？（A）根 10 黑色，左孩子 5 紅色，右孩子 20 紅色，20 的右孩子 30 紅色。（B）根 10 黑色，左孩子 5 黑色，右孩子 20 黑色，20 的右孩子 30 黑色。</summary>
+  <p>（A）不是。20 和它的孩子 30 都是紅色，紅紅相連，違反規則 4。</p>
+  <p>（B）也不是，問題出在規則 5。從根往下走：10 → 5 → <code>nil</code> 經過 5 和 <code>nil</code> 兩個黑色；10 → 20 → 30 → <code>nil</code> 卻經過 20、30、<code>nil</code> 三個黑色。如果把 30 改成紅色，兩邊就一樣多了，而且 20 是黑色，不會紅紅相連，這樣就是一棵合法的紅黑樹。</p>
+</details>
+<details class="exercise">
+  <summary>一棵根節點黑高度為 <var>k</var> 的紅黑樹，最少有幾個內部節點？最多有幾個？</summary>
+  <p>最少：證明裡的第一步說，至少有 2<sup><var>k</var></sup> − 1 個。這個數字真的達得到：全部都是黑色、而且每一層都填滿的樹。這時候每條從根往下的路，含根在內都剛好經過 <var>k</var> 個黑色的內部節點，樹有 <var>k</var> 層，共 2<sup><var>k</var></sup> − 1 個節點。</p>
+  <p>最多：每條路上含根在內有 <var>k</var> 個黑色內部節點，而紅色不能相連，所以每條路最多再穿插 <var>k</var> 個紅色節點（每個黑色節點底下接一個紅色），也就是最多 2<var>k</var> 個內部節點、2<var>k</var> 層。2<var>k</var> 層全部填滿是 2<sup>2<var>k</var></sup> − 1 = 4<sup><var>k</var></sup> − 1 個節點，而這也達得到：讓奇數層（根所在的第 1 層、第 3 層……）全是黑色，偶數層全是紅色就好。</p>
+</details>
+<details class="exercise">
+  <summary>把 5、10、15、20、25、30 依序插入一棵空的紅黑樹。每一次插入用到了哪一種情況？最後的樹長什麼樣子？</summary>
+  <p>插入 5：成為根，塗黑。插入 10：掛在 5 的右邊，紅色；父親是黑色，不用修補。</p>
+  <p>插入 15：掛在 10 的右邊，父親 10 是紅色，叔叔（5 的左邊）是 <code>nil</code>，算黑色；5 → 10 → 15 一直往右，排成一直線，是情況 3：10 塗黑、5 塗紅，對 5 左旋。樹變成黑色的 10，左右是紅色的 5 和 15。</p>
+  <p>插入 20：掛在 15 的右邊，父親 15 紅色，叔叔 5 也是紅色，是情況 1：5 和 15 塗黑、10 塗紅；10 是根，最後塗回黑色。</p>
+  <p>插入 25：掛在 20 的右邊，父親 20 紅色，叔叔（15 的左邊）是 <code>nil</code>；15 → 20 → 25 一直線，是情況 3：20 塗黑、15 塗紅，對 15 左旋。現在 10 的右孩子是黑色的 20，20 的左右是紅色的 15 和 25。</p>
+  <p>插入 30：掛在 25 的右邊，父親 25 紅色，叔叔 15 也是紅色，是情況 1：15 和 25 塗黑、20 塗紅；20 的父親 10 是黑色，結束。</p>
+  <p>最後的樹：根 10（黑），左孩子 5（黑），右孩子 20（紅）；20 的左右是 15（黑）和 25（黑）；25 的右孩子是 30（紅）。每條從根往下的路都經過 2 個黑色節點，高度是 3。普通的二元搜尋樹在同樣的順序下會長成高度 5 的長鏈。</p>
+</details>
+<details class="exercise">
+  <summary>插入時，情況 1 可能會連續發生好幾次。那情況 2 和情況 3 呢？一次插入最多會旋轉幾次？</summary>
+  <p>情況 3 做完之後，原本的父親 <var>p</var> 變成黑色，坐在這一小段的頂點，迴圈的條件「<var>z</var> 的父親是紅色」不再成立，所以情況 3 一發生，迴圈就結束了。情況 2 做完之後一定緊接著情況 3。因此情況 2 最多一次、情況 3 最多一次，一次插入最多旋轉兩次。</p>
+  <p>情況 1 只重新上色、不旋轉，每次讓 <var>z</var> 往上兩層，所以最多發生大約 (樹高) / 2 次，也就是 O(log <var>n</var>) 次。</p>
+</details>
+<details class="exercise">
+  <summary>如果插入時把新節點塗成黑色，而不是紅色，會發生什麼事？</summary>
+  <p>假設插入前每條從根往下的路都經過 <var>b</var> 個黑色節點。新的黑色節點掛上去之後，經過它的路會變成 <var>b</var> + 1 個，其他的路還是 <var>b</var> 個，規則 5 被打破了。而且這個毛病不是局部的：要讓所有的路重新一樣多，可能得調整離新節點很遠的地方。</p>
+  <p>塗成紅色則完全不影響黑色數量，可能被打破的只有規則 4（和父親紅紅相連）或規則 2（自己是根），而且毛病就在新節點的身邊，可以用前面三種情況就近處理。選紅色，是把問題變小、變局部的聰明選擇。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>到這裡，第三部的資料結構告一段落：你已經有了能依照順序快速插入、刪除、搜尋的紅黑樹。下一章開始進入第四部的設計技巧，從<a href="{{link:ch14}}">動態規劃</a>出發，學習把大問題拆成重疊的小問題。</p>
+<p>如果你對樹還意猶未盡，可以直接跳到<a href="{{link:ch17}}">擴充資料結構</a>：只要在紅黑樹的每個節點上多記一個小小的數字，它就能回答「第 <var>k</var> 小的是誰」、「哪一段時間和這段時間重疊」這類新問題。之後的 <a href="{{link:ch18}}">B 樹</a>，則會把紅黑樹背後那個「多路平衡」的想法發揚光大。</p>

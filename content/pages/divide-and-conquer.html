@@ -1,0 +1,267 @@
+<!--
+{
+  "id": "ch04",
+  "kind": "chapter",
+  "chapter": "ch04",
+  "slug": "basics/divide-and-conquer/",
+  "title": "分治法 Divide and Conquer 視覺化教學：最大子陣列、Strassen 矩陣乘法與主定理",
+  "h1": "分治法（Divide-and-Conquer）",
+  "nav": "分治法",
+  "desc": "用互動圖解學會分治法：把大問題切成小問題、各自解決、再把答案合起來。從最大子陣列與 Kadane 演算法、Strassen 矩陣乘法，到用代入法、遞迴樹與主定理解遞迴式，一步一步建立直覺。",
+  "card": "切成小問題、各自解決、再拼回答案，並學會估算它要花多少時間。",
+  "notebooks": ["ch04-divide-and-conquer"]
+}
+-->
+<p class="lede">很多看起來很大的問題，只要切成幾個一樣形狀、但比較小的問題，就突然變得好處理了。這個想法叫做分治法：先「分」、再「治」、最後「合」。這一章會用幾個例子帶你熟悉這種思考方式，並且學會一件同樣重要的事——怎麼算出這種演算法到底要花多少時間。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>想像學期末，學校要統計全校 1200 份課程問卷的平均分數。一個人從第一張算到最後一張當然可以，但很累，也容易出錯。比較聰明的做法是：教務處把問卷分給各年級，各年級再分給各班，每一班的小老師只要算自己班上那三十幾份。算完之後，班級把小計交給年級，年級把小計交給教務處，教務處把幾個年級的數字合起來，就得到全校的答案。</p>
+<p>這個過程有三個動作。第一是<strong>分</strong>：把一大疊問卷切成好幾小疊，每一小疊的「問題」和原本一模一樣，只是規模比較小。第二是<strong>治</strong>：每一小疊各自解決；如果一小疊還是太多，就用同樣的方法再分下去，直到小到可以直接算為止。第三是<strong>合</strong>：把小疊的答案組合成大疊的答案。</p>
+<p>你在<a href="{{link:ch02-merge-sort}}">合併排序</a>其實已經見過這三個動作了：把陣列切成兩半（分），兩半各自排好（治），再把兩個排好的半邊合併起來（合）。這一章要做的，是把這個想法變成一個可以帶著走的工具：遇到新問題時，問問自己「能不能切成比較小的同一種問題？切完之後，答案要怎麼合起來？」</p>
+
+<h2>分治法的三個步驟</h2>
+<p>說得精確一點，分治法（divide-and-conquer）處理一個規模為 <var>n</var> 的問題時，會做三件事：</p>
+<ol>
+  <li><strong>分（divide）：</strong>把問題切成 <var>a</var> 個子問題（subproblem），每個子問題的規模大約是原本的 1/<var>b</var>。</li>
+  <li><strong>治（conquer）：</strong>用遞迴解決每一個子問題。當子問題小到某個程度（例如只剩一個數字），就直接算出答案，這叫做<strong>基本情況（base case）</strong>。</li>
+  <li><strong>合（combine）：</strong>把子問題的答案組合成原問題的答案。</li>
+</ol>
+<p>如果「分」和「合」加起來要花 <var>f</var>(<var>n</var>) 的時間，那麼整個演算法的執行時間 T(<var>n</var>) 就會滿足一個「用自己來描述自己」的式子，叫做<strong>遞迴式（recurrence）</strong>：</p>
+<div class="formula">T(<var>n</var>) = <var>a</var> · T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>)</div>
+<p>例如合併排序切成 2 份、每份一半，合併要花和 <var>n</var> 成正比的時間，所以 T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>)；二分搜尋每次只留下一半、只需要比較一次，所以 T(<var>n</var>) = T(<var>n</var>/2) + Θ(1)。這一章的後半段，會教你三種從遞迴式「解」出 Θ 答案的方法。</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>分治法的子問題彼此<strong>不重疊</strong>：左半和右半是兩件分開的事。如果切出來的子問題會一再重複出現（例如計算費氏數列時，同一個小問題被算了很多遍），就適合改用<a href="{{link:ch14}}">動態規劃</a>，把算過的答案記下來重複使用。</p></aside>
+
+<h2>暖身：最大子陣列</h2>
+<p>先看一個具體的問題。一間飲料店記錄了連續幾天的盈虧：賺錢記成正數，賠錢記成負數，例如</p>
+<div class="formula">2, −4, 3, −1, 2, −3, 4, −6</div>
+<p>老闆想知道：「連續的哪幾天加起來賺最多？」他想找出那段時間做了什麼對的事。用演算法的語言說，就是在一個有正有負的陣列裡，找出<strong>總和最大的連續子陣列</strong>，這個問題叫做<strong>最大子陣列（maximum subarray）</strong>。如果數字全是正的，答案當然是整個陣列；麻煩的是負數，它們會把一段好好的區間切開，讓我們不確定該不該「忍受一下負數，換取後面更多的正數」。</p>
+<p>最直接的做法是把每一段都加加看：起點有 <var>n</var> 種、終點有 <var>n</var> 種，一共大約 <var>n</var><sup>2</sup>/2 段。如果每一段都重新從頭加，是 Θ(<var>n</var><sup>3</sup>)；固定起點、一邊延長終點一邊累加，可以降到 Θ(<var>n</var><sup>2</sup>)。能不能再快一點？</p>
+
+<h3>用分治法想想看</h3>
+<p>把陣列從中間切成左右兩半。總和最大的那一段，位置只有三種可能：</p>
+<ul>
+  <li><strong>完全在左半。</strong>這就是「左半的最大子陣列」，交給遞迴去找。</li>
+  <li><strong>完全在右半。</strong>同樣交給遞迴。</li>
+  <li><strong>跨過中間。</strong>它一定同時包含中間線左邊的 A[mid] 和右邊的 A[mid + 1]。</li>
+</ul>
+<p>前兩種是原問題縮小一半的版本，分治法會自動處理。真正需要我們動腦的是第三種，而它其實比原問題容易得多：跨過中間的段落，一定是「以 A[mid] 結尾的某一段左半部」接上「以 A[mid + 1] 開頭的某一段右半部」。左右兩邊可以<strong>分開挑</strong>，各自挑最好的就好。要找「以 A[mid] 結尾、總和最大的一段」，只要從 A[mid] 開始往左一格一格累加，記下累加過程中出現過的最大值；右邊也一樣，從 A[mid + 1] 往右累加。兩邊加起來看過的格子數，剛好就是這一段的長度，所以只要線性時間。</p>
+<p>三位候選人都有了之後，選總和最大的那一位，就是這一段的答案。這就是「合」的步驟。</p>
+
+<h3>互動圖解：分治法找最大子陣列</h3>
+<p>上方的樹是遞迴的結構：每個節點代表一個子問題，標籤是它負責的範圍（例如 <code>0–7</code> 代表 A[0..7]），算出答案之後，節點下方會寫上這一段的最大總和。下方是陣列本身：灰掉的格子目前不在處理範圍內，藍色是「跨過中間」的候選段，格子下方的小字是從中間往外累加的過程，綠色是這一段最後選出的答案。你可以換一組數字，也可以試試「全部都是負數」的情況，或在輸入框裡打上自己的數字。</p>
+<figure class="viz" data-viz="ch04-max-subarray">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="分治法找最大子陣列的 Python 程式碼">
+<li>def max_subarray_dc(a, lo, hi):</li>
+<li>    if lo == hi:                  # 只剩一個數字</li>
+<li>        return a[lo]</li>
+<li>    mid = (lo + hi) // 2</li>
+<li>    left = max_subarray_dc(a, lo, mid)        # 左半</li>
+<li>    right = max_subarray_dc(a, mid + 1, hi)   # 右半</li>
+<li>    cross = max_crossing(a, lo, mid, hi)      # 跨過中間</li>
+<li>    return max(left, right, cross)</li>
+<li>def max_crossing(a, lo, mid, hi):</li>
+<li>    total, best_left = 0, float("-inf")</li>
+<li>    for i in range(mid, lo - 1, -1):   # 從中間往左</li>
+<li>        total += a[i]</li>
+<li>        best_left = max(best_left, total)</li>
+<li>    total, best_right = 0, float("-inf")</li>
+<li>    for j in range(mid + 1, hi + 1):   # 從中間往右</li>
+<li>        total += a[j]</li>
+<li>        best_right = max(best_right, total)</li>
+<li>    return best_left + best_right</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>一步一步走一次</h3>
+<p>用飲料店的資料 A = [2, −4, 3, −1, 2, −3, 4, −6] 走一遍最上層。中間位置是 3，左半是 A[0..3] = [2, −4, 3, −1]，右半是 A[4..7] = [2, −3, 4, −6]。</p>
+<p>遞迴會告訴我們：左半最好的一段是 [3]，總和 3；右半最好的一段是 [4]，總和 4。接著找跨過中間的候選人。從 A[3] = −1 往左累加，依序得到 −1、2、−2、0，最大的是 2（從 A[2] 開始）；從 A[4] = 2 往右累加，依序得到 2、−1、3、−3，最大的是 3（到 A[6] 為止）。所以跨過中間最好的一段是 A[2..6] = [3, −1, 2, −3, 4]，總和 2 + 3 = 5。三位候選人 3、4、5 之中，5 最大，答案就是 A[2..6]。</p>
+<p>注意這個答案裡夾著 −1 和 −3 兩個負數。單看左半或右半都找不到它，必須「跨過中間」才看得見——這正是第三位候選人存在的理由。</p>
+
+<h3>為什麼它是對的？</h3>
+<p>我們可以對陣列的長度做數學歸納。長度是 1 的時候，唯一的連續段就是那個數字本身，演算法直接回傳它，正確。長度比較長的時候，假設遞迴對比較短的陣列都會回傳正確答案。真正的最佳段落一定落在三種位置之一：如果完全在左半，它的總和就等於左半的最大值（歸納假設保證 left 是對的）；完全在右半也一樣；如果跨過中間，它可以拆成「以 A[mid] 結尾的一段」加上「以 A[mid + 1] 開頭的一段」，而這兩段各自不會比 sL 和 sR 好，所以它的總和不會超過 cross，而 cross 本身也是某一段真的存在的連續段的總和。三種情況都被照顧到了，取最大值就一定是正確答案。</p>
+
+<h3>它需要多少時間？</h3>
+<p>切成兩個一半大小的子問題，跨過中間的計算要掃過整段一次，所以</p>
+<div class="formula">T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>)</div>
+<p>這和合併排序的遞迴式一模一樣，答案是 Θ(<var>n</var> log <var>n</var>)。直覺上，遞迴樹有大約 log<sub>2</sub> <var>n</var> 層，每一層所有子問題的「跨過中間」加起來，剛好把每個數字看過一次，所以每層花 Θ(<var>n</var>)。比起暴力法的 Θ(<var>n</var><sup>2</sup>)，當 <var>n</var> 是一百萬時，大約快了五萬倍。</p>
+
+<h3>線性時間的另一條路：Kadane 演算法</h3>
+<p>分治法是一個很好用的思考工具，但它不一定是最快的方法。最大子陣列其實可以只走一趟就解決，這個方法通常叫做 Kadane 演算法。</p>
+<p>關鍵是換一個問題來問：對每個位置 <var>i</var>，「<strong>一定要以 A[<var>i</var>] 結尾</strong>」的連續段裡，總和最大是多少？把它叫做 cur。以 A[<var>i</var>] 結尾的段落只有兩種：只有 A[<var>i</var>] 自己，或是「以 A[<var>i</var> − 1] 結尾的某一段」再接上 A[<var>i</var>]。後者最好的情況就是接在前一格的 cur 後面。所以</p>
+<div class="formula">cur<sub><var>i</var></sub> = max(A[<var>i</var>], cur<sub><var>i</var>−1</sub> + A[<var>i</var>])</div>
+<p>用白話說：如果前面累積的 cur 是負的，背著它只會拖累，乾脆從自己重新開始；否則就接下去。一路上記住看過最大的 cur，就是答案。每個數字只看一次，時間是 Θ(<var>n</var>)，額外空間只要兩個變數。</p>
+<figure class="viz" data-viz="ch04-kadane">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Kadane 演算法的 Python 程式碼">
+<li>def kadane(a):</li>
+<li>    cur = best = a[0]</li>
+<li>    for x in a[1:]:</li>
+<li>        cur = max(x, cur + x)    # 接下去，或重新開始</li>
+<li>        best = max(best, cur)</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+<p>為什麼分治法還值得學？因為「切開、各自解決、處理跨過邊界的部分」這個模式，在很多問題上都找不到像 Kadane 這樣的捷徑，例如二維平面上找最近的兩個點、數逆序對、大整數乘法。而 Kadane 的「以這一格結尾的最佳答案」，則是<a href="{{link:ch14}}">動態規劃</a>的典型思考方式，之後會再遇到。同一個問題能用兩種截然不同的角度解決，本身就是很好的一課。</p>
+
+<h2>矩陣乘法與 Strassen 的巧思</h2>
+<p>接下來看一個讓分治法大放異彩的例子。兩個 <var>n</var> × <var>n</var> 的矩陣 A、B 相乘，答案 C 的每一格 C[<var>i</var>][<var>j</var>]，是 A 的第 <var>i</var> 列和 B 的第 <var>j</var> 行「對應相乘再相加」。C 有 <var>n</var><sup>2</sup> 格，每一格要做 <var>n</var> 次乘法，所以照定義算是 Θ(<var>n</var><sup>3</sup>)。矩陣乘法在影像處理、機器學習、物理模擬裡無所不在，能不能比 <var>n</var><sup>3</sup> 快，是一個很實際的問題。</p>
+
+<h3>直接切成四塊：沒有變快</h3>
+<p>把每個矩陣切成四個 <var>n</var>/2 × <var>n</var>/2 的小方塊（假設 <var>n</var> 是 2 的次方）：</p>
+<div class="formula">A = [ A<sub>11</sub> A<sub>12</sub> ; A<sub>21</sub> A<sub>22</sub> ]，B = [ B<sub>11</sub> B<sub>12</sub> ; B<sub>21</sub> B<sub>22</sub> ]</div>
+<p>矩陣乘法的規則對「方塊」也成立，例如 C<sub>11</sub> = A<sub>11</sub>B<sub>11</sub> + A<sub>12</sub>B<sub>21</sub>。四個 C 方塊，每個需要兩次小矩陣乘法，一共 8 次遞迴乘法，再加上 Θ(<var>n</var><sup>2</sup>) 的加法。遞迴式是</p>
+<div class="formula">T(<var>n</var>) = 8T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</div>
+<p>等一下學了主定理，你會發現它的答案還是 Θ(<var>n</var><sup>3</sup>)。直覺上也說得通：我們只是換個順序做同樣多的乘法而已。（順帶一提，「切塊」不需要真的把資料複製出來，只要記住每一塊從第幾列、第幾行開始，就能在 Θ(1) 時間內完成。）</p>
+
+<h3>先看一個小把戲：三次乘法算複數乘積</h3>
+<p>Strassen 的想法乍看很神秘，我們先從一個小例子建立直覺。兩個複數相乘：</p>
+<div class="formula">(<var>a</var> + <var>b</var>i)(<var>c</var> + <var>d</var>i) = (<var>ac</var> − <var>bd</var>) + (<var>ad</var> + <var>bc</var>)i</div>
+<p>照著算需要四次乘法：<var>ac</var>、<var>bd</var>、<var>ad</var>、<var>bc</var>。但其實三次就夠了。先算 <var>k</var><sub>1</sub> = <var>c</var>(<var>a</var> + <var>b</var>)、<var>k</var><sub>2</sub> = <var>a</var>(<var>d</var> − <var>c</var>)、<var>k</var><sub>3</sub> = <var>b</var>(<var>c</var> + <var>d</var>)，那麼實部是 <var>k</var><sub>1</sub> − <var>k</var><sub>3</sub>，虛部是 <var>k</var><sub>1</sub> + <var>k</var><sub>2</sub>。你可以把式子展開驗證看看：多出來的項會剛好互相抵消。</p>
+<p>我們用一次乘法，換來了幾次加減法。對兩個普通的數字來說，這筆交易不太划算，因為乘法和加法差不多快。可是如果 <var>a</var>、<var>b</var>、<var>c</var>、<var>d</var> 本身是<strong>很大的矩陣</strong>，情況就完全不同了：一次「乘法」是一整個遞迴呼叫，代價遠遠超過 Θ(<var>n</var><sup>2</sup>) 的加法。少一次乘法，就是少一整個子問題。</p>
+
+<h3>Strassen：七次就夠了</h3>
+<p>1969 年，Volker Strassen 找到了一組巧妙的組合，只用 7 次小矩陣乘法就能拼出 C。下面是常見的一種寫法（不用背，重點是「做得到」）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>先算 7 個乘積</th><th>再用加減法拼出答案</th></tr></thead>
+  <tbody>
+    <tr><td>M<sub>1</sub> = (A<sub>11</sub> + A<sub>22</sub>)(B<sub>11</sub> + B<sub>22</sub>)</td><td>C<sub>11</sub> = M<sub>1</sub> + M<sub>4</sub> − M<sub>5</sub> + M<sub>7</sub></td></tr>
+    <tr><td>M<sub>2</sub> = (A<sub>21</sub> + A<sub>22</sub>) B<sub>11</sub></td><td>C<sub>12</sub> = M<sub>3</sub> + M<sub>5</sub></td></tr>
+    <tr><td>M<sub>3</sub> = A<sub>11</sub> (B<sub>12</sub> − B<sub>22</sub>)</td><td>C<sub>21</sub> = M<sub>2</sub> + M<sub>4</sub></td></tr>
+    <tr><td>M<sub>4</sub> = A<sub>22</sub> (B<sub>21</sub> − B<sub>11</sub>)</td><td>C<sub>22</sub> = M<sub>1</sub> − M<sub>2</sub> + M<sub>3</sub> + M<sub>6</sub></td></tr>
+    <tr><td>M<sub>5</sub> = (A<sub>11</sub> + A<sub>12</sub>) B<sub>22</sub></td><td></td></tr>
+    <tr><td>M<sub>6</sub> = (A<sub>21</sub> − A<sub>11</sub>)(B<sub>11</sub> + B<sub>12</sub>)</td><td></td></tr>
+    <tr><td>M<sub>7</sub> = (A<sub>12</sub> − A<sub>22</sub>)(B<sub>21</sub> + B<sub>22</sub>)</td><td></td></tr>
+  </tbody>
+</table></div>
+<p>我們驗證其中一格就好：C<sub>12</sub> = M<sub>3</sub> + M<sub>5</sub> = A<sub>11</sub>B<sub>12</sub> − A<sub>11</sub>B<sub>22</sub> + A<sub>11</sub>B<sub>22</sub> + A<sub>12</sub>B<sub>22</sub> = A<sub>11</sub>B<sub>12</sub> + A<sub>12</sub>B<sub>22</sub>，正是我們要的。其他三格也可以這樣展開檢查（有一點點繁瑣，筆記本裡會用程式幫你驗證）。要注意矩陣乘法沒有交換律，所以展開時每一項的左右順序都不能對調。</p>
+<p>這樣一來，遞迴式變成</p>
+<div class="formula">T(<var>n</var>) = 7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>) = Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>) ≈ Θ(<var>n</var><sup>2.81</sup>)</div>
+<p>只是從 8 變成 7，指數就從 3 掉到了 2.81。當 <var>n</var> = 1000 時，<var>n</var><sup>3</sup> 和 <var>n</var><sup>2.81</sup> 大約差了 3.8 倍，而且 <var>n</var> 越大差距越大。這個結果在當時非常震撼，因為大家原本以為 <var>n</var><sup>3</sup> 是不可能被打破的。之後的研究者沿著類似的路線不斷改進，目前理論上最好的上界大約是 <var>n</var><sup>2.37</sup>。</p>
+<div class="note">實務上，Strassen 演算法多出來的加減法有不小的常數，數值誤差也比較大，所以通常只在矩陣很大時才使用，小方塊則改回一般的乘法。「漸近比較快」和「在你的電腦上比較快」是兩件事，筆記本裡有一個小實驗可以親眼看到。</div>
+<p>同樣的把戲也能用在大整數乘法上：把兩個 <var>n</var> 位數各切成前後兩半，原本需要 4 次半長度的乘法，用類似複數的技巧可以只做 3 次，得到 T(<var>n</var>) = 3T(<var>n</var>/2) + Θ(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>) ≈ Θ(<var>n</var><sup>1.58</sup>)，這就是 Karatsuba 乘法。</p>
+
+<h2>解遞迴式：三種工具</h2>
+<p>分治法寫出來之後，我們手上會有一個遞迴式，例如 T(<var>n</var>) = 7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)。它像一道謎題：「我用比較小的自己來描述自己，請問我到底多大？」這一節介紹三種解法。它們各有擅長的地方：</p>
+<ul>
+  <li><strong>遞迴樹</strong>：把遞迴畫成一棵樹，一層一層加起來。最適合用來「猜」答案、建立直覺。</li>
+  <li><strong>主定理</strong>：一個現成的公式，能直接套用在 T(<var>n</var>) = <var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>) 這種形狀上，最快。</li>
+  <li><strong>代入法</strong>：先猜一個答案，再用數學歸納法證明它。最嚴謹，什麼形狀都能用，但需要先有一個好的猜測。</li>
+</ul>
+<p>在開始之前，先放下一個小煩惱：實際的遞迴式常常長得像 T(⌊<var>n</var>/2⌋) + T(⌈<var>n</var>/2⌉)，因為 <var>n</var> 不一定是偶數。在演算法會遇到的絕大多數情況下，把上下取整符號拿掉、直接寫成 <var>n</var>/2，並不會改變 Θ 的答案。這件事可以嚴格證明，我們之後就放心地省略它們，讓式子乾淨一點。另外，我們也總是假設 <var>n</var> 夠小時 T(<var>n</var>) = Θ(1)，所以常常不寫出基本情況。</p>
+
+<h3>遞迴樹：一層一層加起來</h3>
+<p>遞迴樹（recursion tree）是最有畫面的方法。樹根代表原問題，它自己要做 <var>f</var>(<var>n</var>) 的工作（分和合）；它有 <var>a</var> 個孩子，每個孩子代表一個大小 <var>n</var>/<var>b</var> 的子問題，各自要做 <var>f</var>(<var>n</var>/<var>b</var>) 的工作；孩子又有孩子……一直到大小變成 1 的葉子。整個演算法的總工作量，就是樹上所有節點的工作量加起來。</p>
+<p>最好用的加法順序是「一層一層加」。第 <var>i</var> 層有 <var>a</var><sup><var>i</var></sup> 個節點，每個的大小是 <var>n</var>/<var>b</var><sup><var>i</var></sup>，所以這一層的總工作量是 <var>a</var><sup><var>i</var></sup> · <var>f</var>(<var>n</var>/<var>b</var><sup><var>i</var></sup>)。樹一共有大約 log<sub><var>b</var></sub> <var>n</var> 層，最底下的葉子一共有 <var>a</var><sup>log<sub><var>b</var></sub> <var>n</var></sup> = <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup> 片（這個等式可以兩邊取對數驗證）。</p>
+<p>拿 Karatsuba 的 T(<var>n</var>) = 3T(<var>n</var>/2) + <var>n</var> 當例子：第 0 層是 <var>n</var>，第 1 層有 3 個大小 <var>n</var>/2 的節點，合計 (3/2)<var>n</var>；第 2 層合計 (3/2)<sup>2</sup><var>n</var>……每往下一層，工作量變成 1.5 倍。這是一個越來越大的等比數列，總和由最後一項主導，也就是葉子那一層：<var>n</var><sup>log<sub>2</sub> 3</sup> 片葉子，每片 Θ(1)。所以 T(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>)。</p>
+<p>遞迴樹也能處理切得不平均的情況。例如 T(<var>n</var>) = T(<var>n</var>/4) + T(3<var>n</var>/4) + <var>n</var>：每一層的子問題大小加起來還是 <var>n</var>，所以每一層（只要還沒有任何分支走到底）的工作量都是 <var>n</var>。最短的一條路每次縮成 1/4，大約 log<sub>4</sub> <var>n</var> 層就到底；最長的一條路每次只縮成 3/4，大約要 log<sub>4/3</sub> <var>n</var> 層。所以總工作量夾在 <var>n</var> log<sub>4</sub> <var>n</var> 和 <var>n</var> log<sub>4/3</sub> <var>n</var> 之間，兩者都是 Θ(<var>n</var> log <var>n</var>)。</p>
+
+<h3>互動圖解：遞迴樹探索器</h3>
+<p>選一組 <var>a</var>、<var>b</var> 和 <var>f</var>(<var>n</var>)，按「下一步」一層一層把樹畫出來。左邊的圓圈是子問題（數字是大小，子問題太多時只畫一部分），右邊的長條是這一層的總工作量。最後一步會告訴你哪一層最重、總和是多少，以及這是主定理的哪一種情況。試試看上方的幾個按鈕，特別比較「樸素的矩陣乘法」和「Strassen」：只差一個 <var>a</var>，葉子的數量就差了好幾倍。</p>
+<figure class="viz" data-viz="ch04-recursion-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一層一層慢慢看。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>主定理：誰比較重，樹根還是葉子？</h3>
+<p>玩過探索器之後，你可能已經發現一個規律：每往下一層，該層的總工作量大約會乘上一個固定的倍數。以 <var>f</var>(<var>n</var>) = <var>n</var><sup><var>d</var></sup> 為例，第 <var>i</var> 層是 <var>a</var><sup><var>i</var></sup> (<var>n</var>/<var>b</var><sup><var>i</var></sup>)<sup><var>d</var></sup> = <var>n</var><sup><var>d</var></sup> · (<var>a</var>/<var>b</var><sup><var>d</var></sup>)<sup><var>i</var></sup>，倍數就是 <var>r</var> = <var>a</var>/<var>b</var><sup><var>d</var></sup>。整棵樹的總和是一個等比數列，而等比數列只有三種命運：</p>
+<ul>
+  <li><var>r</var> &gt; 1：越往下越重，總和由最後一項（葉子）主導。</li>
+  <li><var>r</var> = 1：每一層一樣重，總和是「一層 × 層數」，多出一個 log <var>n</var>。</li>
+  <li><var>r</var> &lt; 1：越往下越輕，總和由第一項（樹根）主導。</li>
+</ul>
+<p>主定理（master theorem）就是把這個觀察寫成一般的形式。它比較的是兩個量：樹根的工作量 <var>f</var>(<var>n</var>)，以及葉子的總數 <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup>。</p>
+<aside class="callout def"><p class="callout-title">主定理</p><p>設 <var>a</var> ≥ 1、<var>b</var> &gt; 1 是常數，<var>f</var>(<var>n</var>) 是非負的函數，T(<var>n</var>) = <var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>)。令 <var>c</var> = log<sub><var>b</var></sub> <var>a</var>。</p><p><strong>情況一（葉子主導）：</strong>如果 <var>f</var>(<var>n</var>) 比 <var>n</var><sup><var>c</var></sup> 小了「多項式那麼多」，也就是存在某個 ε &gt; 0 使得 <var>f</var>(<var>n</var>) = O(<var>n</var><sup><var>c</var> − ε</sup>)，那麼 T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup>)。</p><p><strong>情況二（一樣重）：</strong>如果 <var>f</var>(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log<sup><var>k</var></sup> <var>n</var>)，其中 <var>k</var> ≥ 0，那麼 T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log<sup><var>k</var>+1</sup> <var>n</var>)。最常見的是 <var>k</var> = 0：T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log <var>n</var>)。</p><p><strong>情況三（樹根主導）：</strong>如果 <var>f</var>(<var>n</var>) = Ω(<var>n</var><sup><var>c</var> + ε</sup>)（大了多項式那麼多），而且還滿足「規律性條件」：存在常數 <var>q</var> &lt; 1，使得 <var>n</var> 夠大時 <var>a</var> · <var>f</var>(<var>n</var>/<var>b</var>) ≤ <var>q</var> · <var>f</var>(<var>n</var>)，那麼 T(<var>n</var>) = Θ(<var>f</var>(<var>n</var>))。</p></aside>
+<p>規律性條件聽起來很抽象，其實說的就是「下一層的總和確實比這一層小一個固定的比例」，也就是遞迴樹真的越往下越輕。對 <var>n</var><sup><var>d</var></sup>、<var>n</var><sup><var>d</var></sup> log <var>n</var> 這類常見的函數，只要落在情況三的範圍，這個條件都會自動成立，所以實際使用時通常不用擔心。</p>
+<p>我們用這一章的例子練習一下：</p>
+<ul>
+  <li>合併排序、最大子陣列：<var>a</var> = 2、<var>b</var> = 2，<var>c</var> = 1，<var>f</var>(<var>n</var>) = Θ(<var>n</var>) 剛好等於 <var>n</var><sup>1</sup>，情況二，Θ(<var>n</var> log <var>n</var>)。</li>
+  <li>二分搜尋：<var>a</var> = 1、<var>b</var> = 2，<var>c</var> = 0，<var>f</var>(<var>n</var>) = Θ(1) = Θ(<var>n</var><sup>0</sup>)，情況二，Θ(log <var>n</var>)。</li>
+  <li>樸素的分治矩陣乘法：<var>a</var> = 8、<var>b</var> = 2，<var>c</var> = 3，<var>f</var>(<var>n</var>) = Θ(<var>n</var><sup>2</sup>) 比 <var>n</var><sup>3</sup> 小，情況一，Θ(<var>n</var><sup>3</sup>)。</li>
+  <li>Strassen：<var>a</var> = 7、<var>b</var> = 2，<var>c</var> = log<sub>2</sub> 7 ≈ 2.81，<var>f</var>(<var>n</var>) = Θ(<var>n</var><sup>2</sup>) 比較小，情況一，Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>)。</li>
+  <li>T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var><sup>2</sup>：<var>c</var> = 1，<var>f</var>(<var>n</var>) = <var>n</var><sup>2</sup> 比較大，而且 2(<var>n</var>/2)<sup>2</sup> = <var>n</var><sup>2</sup>/2 ≤ (1/2)<var>n</var><sup>2</sup>，規律性條件成立，情況三，Θ(<var>n</var><sup>2</sup>)。</li>
+</ul>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>主定理的三種情況之間有「縫隙」。例如 T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var>/log <var>n</var>：<var>f</var>(<var>n</var>) 比 <var>n</var> 小，卻只小了一個 log，不是多項式那麼多，所以不屬於情況一；它也不是 <var>n</var> log<sup><var>k</var></sup> <var>n</var>（<var>k</var> ≥ 0）的形式，不屬於情況二。這時候主定理幫不上忙，要回到遞迴樹或代入法（它的答案是 Θ(<var>n</var> log log <var>n</var>)）。套用之前，先確認形狀真的對得上。</p></aside>
+
+<h3>代入法：先猜，再證明</h3>
+<div class="note">這一小節會用到數學歸納法，比較抽象，第一次讀可以先跳過，等需要嚴格證明時再回來。</div>
+<p>代入法（substitution method）分成兩步：先猜一個答案的形式，再用數學歸納法證明它，並在證明過程中找出常數該是多少。猜測可以來自遞迴樹、主定理，或是和已知遞迴式的相似之處。</p>
+<p>舉例來說，考慮 T(<var>n</var>) = 3T(⌊<var>n</var>/3⌋) + <var>n</var>，T(1) = T(2) = 1。它和合併排序長得很像，我們猜 T(<var>n</var>) ≤ <var>k</var> · <var>n</var> log<sub>3</sub> <var>n</var>，其中 <var>k</var> 是一個還沒決定的常數，並且只要求 <var>n</var> ≥ 3 時成立（因為 log<sub>3</sub> 1 = 0，<var>n</var> = 1 時這個上界是 0，不可能成立，這是很常見的小麻煩）。</p>
+<p><strong>歸納步驟：</strong>假設對所有比 <var>n</var> 小、而且至少是 3 的數都成立。當 <var>n</var> ≥ 9 時，⌊<var>n</var>/3⌋ ≥ 3，可以套用假設：</p>
+<div class="formula">T(<var>n</var>) ≤ 3 · <var>k</var>⌊<var>n</var>/3⌋ log<sub>3</sub>⌊<var>n</var>/3⌋ + <var>n</var> ≤ <var>k</var><var>n</var>(log<sub>3</sub> <var>n</var> − 1) + <var>n</var> = <var>k</var><var>n</var> log<sub>3</sub> <var>n</var> − (<var>k</var> − 1)<var>n</var></div>
+<p>只要 <var>k</var> ≥ 1，最後那一項是在「減掉一個非負的東西」，所以 T(<var>n</var>) ≤ <var>k</var><var>n</var> log<sub>3</sub> <var>n</var>，歸納成立。</p>
+<p><strong>基本情況：</strong><var>n</var> = 3 到 8 這六個數，遞迴會直接碰到 T(1) 或 T(2)，沒辦法用歸納假設。不過它們只有有限多個，我們把它們的值實際算出來（例如 T(3) = 6、T(8) = 3T(2) + 8 = 11），再把 <var>k</var> 取得夠大，讓這六個都滿足不等式就好（<var>k</var> = 2 就足夠）。兩部分合起來，就證明了 T(<var>n</var>) = O(<var>n</var> log <var>n</var>)。</p>
+<p>代入法有一個常見的陷阱。假設要證明 T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var> 是 O(<var>n</var><sup>2</sup>)，直接猜 T(<var>n</var>) ≤ <var>k</var><var>n</var><sup>2</sup>，代進去會得到 T(<var>n</var>) ≤ 4<var>k</var>(<var>n</var>/2)<sup>2</sup> + <var>n</var> = <var>k</var><var>n</var><sup>2</sup> + <var>n</var>。這<strong>不是</strong> ≤ <var>k</var><var>n</var><sup>2</sup>，差了一個 <var>n</var>。千萬不要寫「<var>k</var><var>n</var><sup>2</sup> + <var>n</var> = O(<var>n</var><sup>2</sup>)，所以得證」：歸納法要證明的是<strong>完全相同的不等式</strong>，常數 <var>k</var> 不能每一步偷偷變大。解法反而是猜一個「更強」的答案：T(<var>n</var>) ≤ <var>k</var><var>n</var><sup>2</sup> − <var>d</var><var>n</var>。代進去得到 4(<var>k</var>(<var>n</var>/2)<sup>2</sup> − <var>d</var><var>n</var>/2) + <var>n</var> = <var>k</var><var>n</var><sup>2</sup> − 2<var>d</var><var>n</var> + <var>n</var>，只要 <var>d</var> ≥ 1，它就 ≤ <var>k</var><var>n</var><sup>2</sup> − <var>d</var><var>n</var>。多扣掉一個低次項，讓歸納假設更強，證明反而更順利——這是代入法裡很有用的小技巧。</p>
+
+<h3>更一般的情況：Akra–Bazzi</h3>
+<p>主定理要求每個子問題一樣大。如果子問題大小不一樣，例如 T(<var>n</var>) = T(<var>n</var>/4) + T(3<var>n</var>/4) + <var>n</var>，可以使用更一般的 Akra–Bazzi 方法。它的作法是先找一個數 <var>p</var>，讓「每個子問題的係數 × 縮小比例的 <var>p</var> 次方」加起來剛好等於 1；以這個例子來說，(1/4)<sup><var>p</var></sup> + (3/4)<sup><var>p</var></sup> = 1，答案是 <var>p</var> = 1。接著答案就是 <var>n</var><sup><var>p</var></sup> 乘上「1 加上 <var>f</var>(<var>u</var>)/<var>u</var><sup><var>p</var>+1</sup> 從 1 積分到 <var>n</var>」，在這裡是 <var>n</var> · (1 + ln <var>n</var>) = Θ(<var>n</var> log <var>n</var>)，和遞迴樹的結論一致。你可以把 <var>p</var> 想成「葉子的有效數量是 <var>n</var><sup><var>p</var></sup>」，它扮演的角色就是主定理裡的 log<sub><var>b</var></sub> <var>a</var>。這個方法很強大，但計算比較繁瑣，知道它存在、在需要時查得到就很夠了。</p>
+
+<h2>整理一下</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題與方法</th><th>遞迴式</th><th>時間複雜度</th><th>主定理</th></tr></thead>
+  <tbody>
+    <tr><td>二分搜尋</td><td>T(<var>n</var>/2) + Θ(1)</td><td>Θ(log <var>n</var>)</td><td>情況二</td></tr>
+    <tr><td>快速冪（<var>x</var><sup><var>n</var></sup>）</td><td>T(<var>n</var>/2) + Θ(1)</td><td>Θ(log <var>n</var>)</td><td>情況二</td></tr>
+    <tr><td>合併排序</td><td>2T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>情況二</td></tr>
+    <tr><td>最大子陣列（分治法）</td><td>2T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>情況二</td></tr>
+    <tr><td>最大子陣列（Kadane）</td><td>不需要遞迴</td><td>Θ(<var>n</var>)</td><td>—</td></tr>
+    <tr><td>Karatsuba 大整數乘法</td><td>3T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>) ≈ Θ(<var>n</var><sup>1.58</sup>)</td><td>情況一</td></tr>
+    <tr><td>矩陣乘法（照定義或樸素分治）</td><td>8T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>情況一</td></tr>
+    <tr><td>Strassen 矩陣乘法</td><td>7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>) ≈ Θ(<var>n</var><sup>2.81</sup>)</td><td>情況一</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>解遞迴式的方法</th><th>擅長的事</th><th>要小心的地方</th></tr></thead>
+  <tbody>
+    <tr><td>遞迴樹</td><td>建立直覺、猜答案、處理切得不平均的情況</td><td>加總時要注意最後一層（葉子）的數量</td></tr>
+    <tr><td>主定理</td><td>直接套用在 <var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>) 上，最快</td><td>三種情況之間有縫隙；情況三要有規律性條件</td></tr>
+    <tr><td>代入法</td><td>最嚴謹，任何形狀都能證明</td><td>要先猜對；歸納時常數不能偷偷變大</td></tr>
+    <tr><td>Akra–Bazzi</td><td>子問題大小不一樣時也能用</td><td>計算比較繁瑣，需要解出 <var>p</var></td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>用主定理解這三個遞迴式：T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var>、T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var><sup>2</sup>、T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var><sup>3</sup>。</summary>
+  <p>三題都是 <var>a</var> = 4、<var>b</var> = 2，所以葉子的總數是 <var>n</var><sup>log<sub>2</sub> 4</sup> = <var>n</var><sup>2</sup>，每往下一層，工作量的倍數是 4/2<sup><var>d</var></sup>。</p>
+  <p>第一題 <var>f</var>(<var>n</var>) = <var>n</var>，倍數是 4/2 = 2 &gt; 1，越往下越重；<var>n</var> 比 <var>n</var><sup>2</sup> 小了一個多項式的差距（ε = 1），屬於情況一，T(<var>n</var>) = Θ(<var>n</var><sup>2</sup>)。</p>
+  <p>第二題 <var>f</var>(<var>n</var>) = <var>n</var><sup>2</sup>，倍數是 4/4 = 1，每一層一樣重，屬於情況二，T(<var>n</var>) = Θ(<var>n</var><sup>2</sup> log <var>n</var>)。</p>
+  <p>第三題 <var>f</var>(<var>n</var>) = <var>n</var><sup>3</sup>，倍數是 4/8 = 1/2 &lt; 1，越往下越輕。檢查規律性條件：4 · (<var>n</var>/2)<sup>3</sup> = <var>n</var><sup>3</sup>/2 ≤ (1/2) · <var>n</var><sup>3</sup>，取 <var>q</var> = 1/2 就成立，所以是情況三，T(<var>n</var>) = Θ(<var>n</var><sup>3</sup>)。三題放在一起看，你會發現 <var>f</var>(<var>n</var>) 一路從「被葉子蓋過」變成「和葉子打平」再變成「蓋過葉子」。</p>
+</details>
+<details class="exercise">
+  <summary>用分治法和 Kadane 演算法，分別找出 [−1, 3, −2, 4, −6, 1] 的最大子陣列。</summary>
+  <p><strong>分治法（最上層）：</strong>中間位置是 2，左半是 [−1, 3, −2]，右半是 [4, −6, 1]。左半最好的一段是 [3]，總和 3；右半最好的一段是 [4]，總和 4。跨過中間：從 A[2] = −2 往左累加，得到 −2、1、0，最大是 1（從 A[1] 開始）；從 A[3] = 4 往右累加，得到 4、−2、−1，最大是 4（到 A[3] 為止）。跨過中間最好的是 A[1..3] = [3, −2, 4]，總和 5。三者之中 5 最大。</p>
+  <p><strong>Kadane：</strong>cur 依序是 −1、3（前面的 −1 是負的，重新開始）、1、5、−1、1，best 依序是 −1、3、3、5、5、5。答案也是 5。兩種方法看的角度完全不同，答案卻一樣，這是很好的互相檢查。</p>
+</details>
+<details class="exercise">
+  <summary>畫出 T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var><sup>2</sup> 的遞迴樹，算出每一層的工作量，並說明為什麼答案是 Θ(<var>n</var><sup>2</sup>)。</summary>
+  <p>第 0 層只有樹根，工作量 <var>n</var><sup>2</sup>。第 1 層有 2 個大小 <var>n</var>/2 的節點，每個 (<var>n</var>/2)<sup>2</sup> = <var>n</var><sup>2</sup>/4，合計 <var>n</var><sup>2</sup>/2。第 2 層有 4 個大小 <var>n</var>/4 的節點，合計 4 · <var>n</var><sup>2</sup>/16 = <var>n</var><sup>2</sup>/4。每往下一層，工作量就減半。</p>
+  <p>總和是 <var>n</var><sup>2</sup>(1 + 1/2 + 1/4 + …)，括號裡的等比級數不管加多少項都不會超過 2（見<a href="{{link:appA}}">附錄 A：求和</a>），葉子那一層只有 <var>n</var> 片、每片 Θ(1)，也比 <var>n</var><sup>2</sup> 小得多。所以總和介於 <var>n</var><sup>2</sup> 和 2<var>n</var><sup>2</sup> + O(<var>n</var>) 之間，T(<var>n</var>) = Θ(<var>n</var><sup>2</sup>)。樹根一個人就扛了一半以上的工作，這就是「樹根主導」。</p>
+</details>
+<details class="exercise">
+  <summary>用代入法證明 T(<var>n</var>) = 3T(<var>n</var>/3) + 1 是 O(<var>n</var>)。直接猜 T(<var>n</var>) ≤ <var>k</var><var>n</var> 會發生什麼事？該怎麼修正？</summary>
+  <p>直接猜 T(<var>n</var>) ≤ <var>k</var><var>n</var>，代進去得到 T(<var>n</var>) ≤ 3 · <var>k</var>(<var>n</var>/3) + 1 = <var>k</var><var>n</var> + 1，比目標 <var>k</var><var>n</var> 多了 1，歸納不成立。這不代表答案錯了，而是猜測「太弱」，沒辦法撐住歸納。</p>
+  <p>修正方法是多扣掉一個常數：猜 T(<var>n</var>) ≤ <var>k</var><var>n</var> − <var>d</var>。代進去得到 3(<var>k</var><var>n</var>/3 − <var>d</var>) + 1 = <var>k</var><var>n</var> − 3<var>d</var> + 1。要讓它 ≤ <var>k</var><var>n</var> − <var>d</var>，需要 −3<var>d</var> + 1 ≤ −<var>d</var>，也就是 <var>d</var> ≥ 1/2。取 <var>d</var> = 1，再把 <var>k</var> 取得夠大讓基本情況成立（例如 T(1) = 1 ≤ <var>k</var> − 1，取 <var>k</var> = 2），就證明了 T(<var>n</var>) ≤ 2<var>n</var> − 1 = O(<var>n</var>)。</p>
+</details>
+<details class="exercise">
+  <summary>假如有人發現了一種只用 6 次乘法就能算出 2 × 2 方塊矩陣乘積的方法，矩陣乘法的時間複雜度會變成多少？</summary>
+  <p>遞迴式會變成 T(<var>n</var>) = 6T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)。葉子的數量是 <var>n</var><sup>log<sub>2</sub> 6</sup> ≈ <var>n</var><sup>2.585</sup>，比 <var>n</var><sup>2</sup> 大了多項式那麼多，屬於主定理情況一，T(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 6</sup>) ≈ Θ(<var>n</var><sup>2.585</sup>)。</p>
+  <p>可惜這不會發生：數學家已經證明，在這種「切成 2 × 2 塊、用乘積的線性組合拼出答案」的框架下，7 次就是最少的了。後來更快的演算法，都是改切成更多塊，或是使用更複雜的代數結構。</p>
+</details>
+<details class="exercise">
+  <summary>T(<var>n</var>) = T(<var>n</var>/2) + T(<var>n</var>/3) + <var>n</var> 的子問題大小不一樣，主定理不能直接用。用遞迴樹的想法估計它的量級。</summary>
+  <p>樹根的工作量是 <var>n</var>。第 1 層有兩個子問題，大小是 <var>n</var>/2 和 <var>n</var>/3，工作量合計 (1/2 + 1/3)<var>n</var> = (5/6)<var>n</var>。第 2 層的四個子問題大小加起來是 (5/6)<sup>2</sup><var>n</var>……每往下一層，工作量最多變成上一層的 5/6（有些分支提早結束，只會更少）。</p>
+  <p>所以總和不超過 <var>n</var>(1 + 5/6 + (5/6)<sup>2</sup> + …) = 6<var>n</var>，而且至少有樹根的 <var>n</var>，T(<var>n</var>) = Θ(<var>n</var>)。這和 Akra–Bazzi 的結論一致：(1/2)<sup><var>p</var></sup> + (1/3)<sup><var>p</var></sup> = 1 的解 <var>p</var> 小於 1，所以樹根的 <var>f</var>(<var>n</var>) = <var>n</var> 主導了一切。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這一章的演算法，不管輸入長什麼樣子，做的事情都一樣。下一章<a href="{{link:ch05}}">機率分析與隨機演算法</a>會換一個角度：如果輸入是隨機的，演算法「平均」要花多少時間？更進一步，如果讓演算法自己擲骰子，能不能讓壞運氣不再找上門？那裡會用到一些機率的基本功，如果想先暖身，可以看看<a href="{{link:appC}}">附錄 C：計數與機率</a>；這一章用到的等比級數與求和技巧，則整理在<a href="{{link:appA}}">附錄 A：求和</a>。</p>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NP 完備性視覺化教學：P、NP、憑證驗證、歸約與 NP-complete 問題｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解溫柔地認識 P 與 NP：多項式時間、判定問題、憑證與驗證、多項式時間歸約、NP 困難與 NP 完備，Cook–Levin 定理，從 SAT、3-SAT、團、頂點覆蓋到子集合加總與 TSP 的歸約鏈，以及實務上遇到 NP 完備問題的應對方法。">
+<link rel="canonical" href="https://algorithm.sectools.tw/topics/np-completeness/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="NP 完備性（NP-Completeness）">
+<meta property="og:description" content="用互動圖解溫柔地認識 P 與 NP：多項式時間、判定問題、憑證與驗證、多項式時間歸約、NP 困難與 NP 完備，Cook–Levin 定理，從 SAT、3-SAT、團、頂點覆蓋到子集合加總與 TSP 的歸約鏈，以及實務上遇到 NP 完備問題的應對方法。">
+<meta property="og:url" content="https://algorithm.sectools.tw/topics/np-completeness/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/np.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "NP 完備性（NP-Completeness）",
+   "description": "用互動圖解溫柔地認識 P 與 NP：多項式時間、判定問題、憑證與驗證、多項式時間歸約、NP 困難與 NP 完備，Cook–Levin 定理，從 SAT、3-SAT、團、頂點覆蓋到子集合加總與 TSP 的歸約鏈，以及實務上遇到 NP 完備問題的應對方法。",
+   "url": "https://algorithm.sectools.tw/topics/np-completeness/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "NP 完備性",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT25M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "NP 完備性",
+     "item": "https://algorithm.sectools.tw/topics/np-completeness/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch34" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34" aria-current="page"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VII">第七部　精選主題</a></li><li aria-current="page">NP 完備性</li></ol></nav>
+<p class="eyebrow">第 34 章 · 第七部 精選主題</p>
+<h1>NP 完備性（NP-Completeness）</h1>
+<p class="en">NP-Completeness</p>
+<ul class="chips"><li>約 25 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">這本書走到這裡，你已經看過許多漂亮又快速的演算法：排序、最短路徑、最大流、動態規劃……它們的執行時間都是 <var>n</var>、<var>n</var> log <var>n</var>、<var>n</var><sup>3</sup> 這類「多項式」。可是世界上還有一大群看起來一點也不奇怪的問題，幾十年來沒有人找到快的解法，也沒有人證明快的解法不存在。這一章要帶你認識它們：怎麼辨認、為什麼它們彼此「一樣難」，以及真的遇到時可以怎麼辦。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像學期初，系辦要你幫忙排下學期的課表：四十門課、十二位老師、八間教室，每位老師有不能上課的時段，有些課不能排在同一時間，因為同一批學生都要修。你坐在電腦前試了一個晚上，排了又拆、拆了又排，還是有兩門課撞在一起。</p>
+<p>隔天早上，學長拿了一張他排好的課表給你看。你只花了十分鐘，一門一門對照：每位老師的時段都沒問題、每間教室同一時間只有一門課、會一起修的課也都錯開了。你很快就能確定：「這張課表是對的。」</p>
+<p>這個故事裡藏著這一章最重要的一個落差：<strong>檢查一個答案，往往比找出一個答案容易得多。</strong>檢查只要一項一項對照；尋找卻可能要在天文數字般的可能性裡摸索。</p>
+<p>電腦科學家把「答案很容易檢查」的問題收集成一個大家族，叫做 NP；把「答案很容易找」的問題叫做 P。這一章最有名的一個問題就是：<strong>這兩個家族是不是其實一樣大？</strong>也就是說，凡是答案容易檢查的問題，是不是都有一個聰明的方法可以很快找到答案？這個問題叫做「P 對 NP 問題」，到今天還沒有人解開，它也是克雷數學研究所懸賞一百萬美元的七個千禧年大獎難題之一。</p>
+<p>不用擔心，這一章不會要你解開它。我們要做的是更實際的事：學會辨認那些「很可能沒有快速解法」的問題，這樣你就不會花三個月去追一個大概不存在的完美演算法，而能把力氣放在真正有用的地方。</p>
+
+<h2 id="s2">什麼叫做有效率</h2>
+<p>在比較「容易」和「困難」之前，我們得先約定「快」是什麼意思。這一章採用一個簡單而穩固的標準：如果一個演算法在輸入大小為 <var>n</var> 時，執行時間是 O(<var>n</var><sup><var>k</var></sup>)，其中 <var>k</var> 是某個固定的常數，我們就說它是<strong>多項式時間（polynomial time）</strong>的演算法，並且把它當作「有效率」。</p>
+<p>你可能會想：<var>n</var><sup>100</sup> 也是多項式，可是它一點也不快啊。這個疑問很合理。把界線畫在多項式，主要有三個理由：</p>
+<ul>
+  <li><strong>和指數比起來，差距是天壤之別。</strong>當 <var>n</var> = 60 時，<var>n</var><sup>3</sup> 大約是二十萬，一眨眼就算完；2<sup><var>n</var></sup> 卻超過 10<sup>18</sup>，每秒算一億次也要好幾百年。你可以回到<a href="../../basics/big-o/">漸近符號那一章</a>，用成長速度的圖解再感受一次。</li>
+  <li><strong>實際上出現的多項式，指數通常都很小。</strong>一個問題一旦被找到多項式解法，後來的人往往能再把指數壓低。像 <var>n</var><sup>100</sup> 這種演算法，在實務上幾乎看不到。</li>
+  <li><strong>多項式「組合起來還是多項式」。</strong>一個多項式時間的程式，呼叫另一個多項式時間的副程式多項式次，總時間仍然是多項式。這個性質讓我們可以放心地把演算法當積木來組合，等一下的「歸約」就靠它。</li>
+</ul>
+
+<h3>輸入大小要怎麼算</h3>
+<p>「輸入大小 <var>n</var>」聽起來很直白，但這裡有一個小陷阱，值得慢慢看。電腦裡的資料都是用位元（bit）存的，所以嚴格來說，輸入大小指的是「把輸入寫下來需要幾個位元」。</p>
+<p>舉個例子：想知道一個整數 <var>N</var> 是不是質數，最直接的方法是拿 2、3、4……一路試除到 √<var>N</var>。這看起來只要 O(√<var>N</var>) 步，好像很快？可是寫下 <var>N</var> 只需要大約 <var>b</var> = log<sub>2</sub> <var>N</var> 個位元，而 √<var>N</var> = 2<sup><var>b</var>/2</sup>。換句話說，以真正的輸入大小 <var>b</var> 來看，試除法是<strong>指數</strong>時間：一個 60 位數的數字，只要大約 200 個位元就寫得下，試除卻要做 10<sup>30</sup> 次。</p>
+<p>同樣的道理也出現在等一下會遇到的「子集合加總」：它有一個 O(<var>n</var> · <var>t</var>) 的動態規劃解法，其中 <var>t</var> 是目標數字。<var>t</var> 本身可能大到天文數字，但寫下它只需要 log <var>t</var> 個位元，所以 O(<var>n</var> · <var>t</var>) 其實不是輸入大小的多項式。這種「對數字的大小是多項式、對數字的位元數卻是指數」的演算法，叫做<strong>偽多項式時間（pseudo-polynomial time）</strong>。</p>
+<aside class="callout def"><p class="callout-title">合理的編碼</p><p>我們假設輸入都用「合理」的方式寫下來：數字用二進位（或十進位）、圖用鄰接串列或鄰接矩陣。各種合理的寫法之間，長度只差一個多項式的倍數，所以「是不是多項式時間」的結論不會改變。唯一要避開的是一進位，例如把 1000 寫成一千個 1，這會把輸入灌水，讓原本困難的問題看起來好像變簡單了。</p></aside>
+
+<h2 id="s3">判定問題與最佳化問題</h2>
+<p>我們平常遇到的問題，大多是<strong>最佳化問題（optimization problem）</strong>：最短的路徑有多長？最少要幾個人值班？最多能塞進多少價值的東西？</p>
+<p>這一章的理論則建立在更簡單的<strong>判定問題（decision problem）</strong>上：答案只有「是」或「否」。把最佳化問題改成判定問題的方法很固定，就是多給一個門檻 <var>k</var>：</p>
+<ul>
+  <li>最佳化：這張圖最少要用幾個點才能蓋住所有的邊？</li>
+  <li>判定：這張圖能不能用<strong>不超過 <var>k</var> 個點</strong>蓋住所有的邊？</li>
+</ul>
+<p>為什麼可以只研究判定問題呢？因為兩者的難度幾乎綁在一起。一方面，會解最佳化問題，就一定會解判定問題：算出最少需要幾個點，再和 <var>k</var> 比一比就好，所以判定問題<strong>不會比較難</strong>。另一方面，如果判定問題有快速的解法，我們也能用二分搜尋去試不同的 <var>k</var>，只需要大約 log（可能答案的範圍）次呼叫，就能找出最佳值；而這個次數相對於輸入的位元數仍然是多項式。所以只要證明判定版本很難，最佳化版本也就一定很難。</p>
+<p>理論上，一個判定問題可以看成一個集合：所有答案是「是」的輸入（寫成字串）收集起來的集合。有些書會把它叫做「語言（language）」。這個說法第一次聽起來有點抽象，你只要記得：判定問題就是一台只會亮綠燈或紅燈的機器。</p>
+
+<h2 id="s4">P：可以很快解決的問題</h2>
+<aside class="callout def"><p class="callout-title">定義：複雜度類別 P</p><p><strong>P</strong> 是所有「存在多項式時間演算法可以回答」的判定問題所組成的集合。</p></aside>
+<p>你已經認識很多 P 裡的成員了：「這兩個點之間有沒有路相連？」（用<a href="../../graph/bfs/">廣度優先搜尋</a>）、「從 A 到 B 有沒有長度不超過 <var>k</var> 的路？」（用 <a href="../../graph/dijkstra/">Dijkstra</a>）、「這份名單裡有沒有重複的名字？」（排序之後檢查相鄰的元素）、「這個二分圖能不能讓每個人都配到一份工作？」（用<a href="../../graph/bipartite-matching/">二分圖匹配</a>）。</p>
+<p>它們的共同點是：不管輸入長什麼樣子，演算法都能在多項式時間內給出正確的「是」或「否」。</p>
+
+<h2 id="s5">NP：可以很快檢查的問題</h2>
+<p>現在回到排課表的故事。學長交給你的那張課表，就是一份<strong>憑證（certificate）</strong>：它是一個「答案為是」的證據。你拿著它一項一項檢查，花的時間不多，就能確認它是真的。</p>
+<aside class="callout def"><p class="callout-title">定義：複雜度類別 NP</p><p>一個判定問題屬於 <strong>NP</strong>，意思是存在一個多項式時間的<strong>驗證演算法（verifier）</strong> <var>A</var>(<var>x</var>, <var>y</var>)，滿足：輸入 <var>x</var> 的答案是「是」，若且唯若存在某個長度不超過 <var>x</var> 長度多項式的憑證 <var>y</var>，讓 <var>A</var>(<var>x</var>, <var>y</var>) 回答「是」。</p></aside>
+<p>這個定義有兩個方向，都很重要：</p>
+<ul>
+  <li><strong>答案是「是」的時候，一定有一份簡短的證據</strong>，能讓驗證者點頭。</li>
+  <li><strong>答案是「否」的時候，不管拿什麼東西來，驗證者都不會被騙</strong>，一律回答「否」。</li>
+</ul>
+<p>以頂點覆蓋為例：輸入是一張圖和一個數字 <var>k</var>，問題是能不能用不超過 <var>k</var> 個點蓋住每一條邊。憑證就是那組點 <var>S</var>。驗證者只要做兩件事：數一數 <var>S</var> 有沒有超過 <var>k</var> 個點，再把每一條邊拿出來看，它是不是至少有一個端點在 <var>S</var> 裡。這只需要和邊數差不多的時間。</p>
+
+<h3>互動圖解：當一次驗證者</h3>
+<p>下面的圖裡，紫色的點是目前的集合 <var>S</var>。一開始，電腦已經用暴力法幫你找好一組最佳答案；按「播放」可以看驗證者怎麼一條一條檢查。接著請你自己動手：點一下圖上的點（或下方的字母按鈕）把它加進或移出 <var>S</var>，改一改門檻 <var>k</var>，再播放一次，看看驗證者在哪一步抓到問題。</p>
+<p>你也可以把「問題」換成團（clique）或獨立集（independent set）。這三個問題的憑證都是一組點，只是要檢查的條件不一樣，所以旁邊的 Python 程式把三種情況寫在同一個函式裡：<code>mode</code> 是 <code>'cover'</code> 時走上半段，是團或獨立集時走下半段。程式裡的 <code>edges</code> 是一個集合，每條邊用一對 <code>(u, v)</code> 表示，而且 <code>u &lt; v</code>。最後，按一下「讓電腦暴力找最佳答案」，留意說明文字裡的數字：找答案要試遍 2<sup><var>n</var></sup> 個子集合，檢查答案卻只要看幾條邊。這就是 P 和 NP 之間那道落差的縮影。</p>
+
+<figure class="viz" data-viz="ch34-verify">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="驗證憑證的 Python 程式碼"><li><span class="tok-k">from</span> itertools <span class="tok-k">import</span> combinations</li><li><span class="tok-k">def</span> <span class="tok-f">verify</span>(edges, k, s, mode):       <span class="tok-c"># s 是別人交來的憑證</span></li><li>    <span class="tok-k">if</span> mode == <span class="tok-s">&#x27;cover&#x27;</span>:                <span class="tok-c"># 頂點覆蓋</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(s) &gt; k:</li><li>            <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>        <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:</li><li>            <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> s <span class="tok-k">and</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> s:</li><li>                <span class="tok-k">return</span> <span class="tok-k">False</span>           <span class="tok-c"># 這條邊沒被蓋住</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(s) &lt; k:                     <span class="tok-c"># 團、獨立集</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> combinations(<span class="tok-b">sorted</span>(s), <span class="tok-n">2</span>):</li><li>        linked = (u, v) <span class="tok-k">in</span> edges</li><li>        <span class="tok-k">if</span> linked != (mode == <span class="tok-s">&#x27;clique&#x27;</span>):</li><li>            <span class="tok-k">return</span> <span class="tok-k">False</span>               <span class="tok-c"># 這一對不符合要求</span></li><li>    <span class="tok-k">return</span> <span class="tok-k">True</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>幾個重要的小觀察</h3>
+<p><strong>P 一定包含在 NP 裡。</strong>如果一個問題本來就能在多項式時間內解決，驗證者大可以完全不看憑證，自己把答案算出來就好。所以 P ⊆ NP。真正懸而未決的，是反方向：NP 裡的每個問題，是不是也都在 P 裡？</p>
+<aside class="callout warn"><p class="callout-title">常見的誤會</p><p>NP 的全名是「非決定性多項式時間（Nondeterministic Polynomial time）」，<strong>不是</strong>「非多項式（Non-Polynomial）」。它的意思大致是：如果有一台神奇的機器，每次遇到選擇都能「猜對」，它就能在多項式時間內解決這個問題；而「猜對的那一串選擇」，正好就是我們說的憑證。所以 NP 裡有很多簡單的問題（P 全部都在裡面），不要一看到 NP 就以為「很難」。</p></aside>
+<p><strong>「是」和「否」並不對稱。</strong>要證明一張圖有漢米爾頓迴路（經過每個點剛好一次、最後回到起點的迴路），只要把那條迴路的點依序列出來，驗證者沿著走一遍就知道了。可是要證明一張圖<strong>沒有</strong>漢米爾頓迴路，好像就沒有這麼簡短的證據。「答案為否時有簡短證據」的問題，組成另一個類別叫做 co-NP。NP 和 co-NP 是不是相同，也是一個還沒解開的問題。</p>
+<p><strong>憑證要短。</strong>定義裡要求憑證的長度是輸入長度的多項式。如果允許憑證任意長，例如把整棵搜尋樹都附上，那就失去「容易檢查」的意義了。</p>
+
+<h2 id="s6">歸約：把新問題交給老問題</h2>
+<p>假設你的朋友很會玩數獨，而你手上有一個看起來完全不同的謎題。如果你能找到一套固定的翻譯規則，把你的謎題改寫成一道數獨，而且保證「原謎題有解」剛好等於「這道數獨有解」，那麼你根本不用自己動腦，只要把翻譯好的數獨交給朋友就行了。</p>
+<p>這個想法就叫做<strong>歸約（reduction）</strong>。更精確地說：</p>
+<aside class="callout def"><p class="callout-title">定義：多項式時間歸約</p><p>從問題 <var>B</var> 到問題 <var>A</var> 的多項式時間歸約，是一個能在多項式時間內計算的轉換 <var>f</var>：對 <var>B</var> 的每一個輸入 <var>x</var>，都有「<var>x</var> 在 <var>B</var> 裡答案是『是』」若且唯若「<var>f</var>(<var>x</var>) 在 <var>A</var> 裡答案是『是』」。這時我們寫成 <var>B</var> ≤<sub>P</sub> <var>A</var>，讀作「<var>B</var> 可以歸約到 <var>A</var>」。</p></aside>
+<p>這個符號裡的「≤」很傳神：它的意思是「<var>B</var> 不會比 <var>A</var> 難」。因為只要 <var>A</var> 有快速的解法，我們就能先花多項式時間把 <var>x</var> 翻譯成 <var>f</var>(<var>x</var>)，再交給 <var>A</var> 的解法，於是 <var>B</var> 也有了快速的解法。這裡用到的，正是剛才說的「多項式組合起來還是多項式」。</p>
+<p>歸約還有一個很好用的性質：它可以接力。如果 <var>C</var> ≤<sub>P</sub> <var>B</var> 而且 <var>B</var> ≤<sub>P</sub> <var>A</var>，那麼先把 <var>C</var> 翻成 <var>B</var>、再把 <var>B</var> 翻成 <var>A</var>，就得到 <var>C</var> ≤<sub>P</sub> <var>A</var>。等一下的「歸約鏈」就是靠這一點一節一節接起來的。</p>
+
+<h3>一個暖身的歸約：獨立集、團與頂點覆蓋</h3>
+<p>先看一個非常短、卻很有啟發性的例子。在一張圖 <var>G</var> 裡，一組兩兩之間都沒有邊的點，叫做獨立集。請你想一想：如果 <var>S</var> 是獨立集，那麼剩下的點 <var>V</var> − <var>S</var> 是什麼？</p>
+<p>任何一條邊的兩個端點，不可能同時在 <var>S</var> 裡（否則 <var>S</var> 就不獨立了），所以每一條邊至少有一個端點落在 <var>V</var> − <var>S</var>。也就是說，<var>V</var> − <var>S</var> 是一組頂點覆蓋！反過來的推理也成立。所以：</p>
+<div class="formula"><var>G</var> 有大小 ≥ <var>k</var> 的獨立集 ⇔ <var>G</var> 有大小 ≤ <var>n</var> − <var>k</var> 的頂點覆蓋</div>
+<p>再進一步，把 <var>G</var> 的「有邊」和「沒邊」對調，得到補圖 <var>Ḡ</var>。<var>G</var> 裡兩兩相連的一群點（團），在 <var>Ḡ</var> 裡就變成兩兩不相連的一群點（獨立集）。三個問題就這樣被兩條簡單的翻譯串在一起了。你可以在上面的圖解裡切換三種問題，親手驗證這個關係：同一張圖上，最大獨立集的點數加上最小頂點覆蓋的點數，剛好等於全部的點數。</p>
+<aside class="callout warn"><p class="callout-title">方向很容易弄反</p><p>想證明一個新問題 <var>X</var> 很難，要把一個<strong>已知很難</strong>的問題 <var>Y</var> 歸約<strong>到</strong> <var>X</var>，也就是證明 <var>Y</var> ≤<sub>P</sub> <var>X</var>。意思是「如果 <var>X</var> 很好解，那 <var>Y</var> 也會很好解，但我們相信 <var>Y</var> 不好解」。反過來把 <var>X</var> 歸約到 <var>Y</var>，只能說明 <var>X</var> 不會比 <var>Y</var> 難，對證明 <var>X</var> 很難一點幫助也沒有。初學時幾乎每個人都會弄反一次，弄反了也沒關係，記得回來看這一段。</p></aside>
+
+<h2 id="s7">NP 困難與 NP 完備</h2>
+<p>有了歸約，我們就能說出這一章的主角了。</p>
+<aside class="callout def"><p class="callout-title">定義：NP 困難、NP 完備</p><p>如果 NP 裡的<strong>每一個</strong>問題都能在多項式時間內歸約到問題 <var>X</var>，我們就說 <var>X</var> 是 <strong>NP 困難（NP-hard）</strong>的。如果 <var>X</var> 是 NP 困難的，而且它自己也屬於 NP，就說 <var>X</var> 是 <strong>NP 完備（NP-complete）</strong>的。</p></aside>
+<p>NP 完備的問題，可以說是 NP 裡「最難的那一群」：每一個 NP 問題都能翻譯成它。這帶來一個驚人的結論：</p>
+<aside class="callout key"><p class="callout-title">重點：同生共死</p><p>只要<strong>任何一個</strong> NP 完備問題有多項式時間的解法，NP 裡的所有問題就都有多項式時間的解法，也就是 P = NP。反過來說，只要有任何一個 NP 問題被證明沒有多項式解法，所有 NP 完備問題就都沒有。</p></aside>
+<p>目前已知的 NP 完備問題有好幾千個，橫跨排程、電路設計、生物資訊、密碼學、遊戲（像是踩地雷、俄羅斯方塊的某些推廣版本）等領域。這麼多聰明人在這麼多領域裡努力了這麼久，卻沒有人替其中任何一個找到多項式解法。這就是為什麼大多數研究者相信 P ≠ NP，也是為什麼「證明一個問題是 NP 完備」在實務上這麼有價值：它等於告訴你的老闆，「這不是我不夠努力，而是全世界都還不會。」</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 520 250" width="100%" style="max-width: 520px" role="img" aria-label="假設 P 不等於 NP 時各個類別的關係：P 在 NP 裡面，NP 完備是 NP 和 NP 困難重疊的部分，NP 困難延伸到 NP 外面">
+    <ellipse cx="395" cy="125" rx="118" ry="112" style="fill: var(--c-swap); fill-opacity: 0.1; stroke: var(--c-swap); stroke-width: 2; stroke-dasharray: 7 5"></ellipse>
+    <ellipse cx="215" cy="125" rx="200" ry="104" style="fill: var(--c-key); fill-opacity: 0.08; stroke: var(--c-key); stroke-width: 2"></ellipse>
+    <ellipse cx="140" cy="130" rx="92" ry="62" style="fill: var(--c-sorted); fill-opacity: 0.18; stroke: var(--c-sorted); stroke-width: 2"></ellipse>
+    <text x="140" y="124" text-anchor="middle" style="fill: currentColor; font-size: 22px; font-weight: 700">P</text>
+    <text x="140" y="150" text-anchor="middle" style="fill: currentColor; font-size: 12px">排序、最短路徑、匹配……</text>
+    <text x="235" y="48" text-anchor="middle" style="fill: currentColor; font-size: 20px; font-weight: 700">NP</text>
+    <text x="343" y="122" text-anchor="middle" style="fill: currentColor; font-size: 15px; font-weight: 700">NP 完備</text>
+    <text x="343" y="142" text-anchor="middle" style="fill: currentColor; font-size: 11px">SAT、團、TSP 判定版……</text>
+    <text x="462" y="58" text-anchor="middle" style="fill: currentColor; font-size: 14px; font-weight: 700">NP 困難</text>
+    <text x="462" y="200" text-anchor="middle" style="fill: currentColor; font-size: 11px">停機問題……</text>
+  </svg>
+  <figcaption>大多數人相信的樣子（假設 P ≠ NP）。如果哪天證明了 P = NP，P、NP 與 NP 完備三個區域就會疊成同一塊。</figcaption>
+</figure>
+
+<p>要證明一個新問題 <var>X</var> 是 NP 完備，標準的做法只有三步：</p>
+<ol>
+  <li><strong>證明 <var>X</var> ∈ NP。</strong>說清楚憑證是什麼，以及驗證者怎麼在多項式時間內檢查它。</li>
+  <li><strong>挑一個已知 NP 完備的問題 <var>Y</var>。</strong>挑得好，歸約會輕鬆很多；通常挑「結構最像」的那一個。</li>
+  <li><strong>設計歸約 <var>Y</var> ≤<sub>P</sub> <var>X</var>，並證明兩個方向。</strong><var>Y</var> 答「是」時 <var>f</var>(<var>y</var>) 也答「是」，而且 <var>f</var>(<var>y</var>) 答「是」時 <var>Y</var> 原本也答「是」。最後別忘了確認轉換本身是多項式時間。</li>
+</ol>
+<p>第二步的「已知 NP 完備問題」從哪裡來呢？只要有一個，就能用歸約一個接一個地往外擴張。問題是，第一個要怎麼得到？</p>
+
+<h2 id="s8">第一個 NP 完備問題</h2>
+<p>第一個 NP 完備問題沒有前輩可以歸約，只能從定義硬碰硬：證明 NP 裡的<strong>每一個</strong>問題都能歸約到它。1971 年，Stephen Cook 證明了布林公式的可滿足性問題（satisfiability，簡稱 SAT）做得到這件事；大約同一時間，蘇聯的 Leonid Levin 也獨立得到了相同的結果。這就是 <strong>Cook–Levin 定理</strong>：</p>
+<aside class="callout key"><p class="callout-title">Cook–Levin 定理</p><p>SAT（給一個布林公式，問有沒有一組變數的真假設定，讓整個公式為真）是 NP 完備的。</p></aside>
+<p>完整的證明比較長，這裡用電路的版本說一下直覺。這裡比較抽象，我們慢慢來；第一次讀可以先跳過這兩段，直接看下一節。</p>
+<p>想像一個 NP 問題的驗證程式 <var>A</var>(<var>x</var>, <var>y</var>)。它在電腦上執行時，每一步都只是把記憶體的內容，透過固定的邏輯閘（AND、OR、NOT）算出下一步的內容。既然它只跑多項式步、只用多項式大小的記憶體，我們就可以把「整個執行過程」攤開，畫成一個很大、但大小仍是多項式的布林電路：電路的一部分輸入固定成 <var>x</var>，另一部分輸入是未知的憑證 <var>y</var>，輸出是驗證者最後的「是」或「否」。</p>
+<p>於是，「<var>x</var> 的答案是『是』」⇔「存在某個 <var>y</var> 讓驗證者說是」⇔「這個電路存在一組輸入讓它輸出 1」。後者就是<strong>電路可滿足性（circuit satisfiability，CIRCUIT-SAT）</strong>問題。這個「攤開電路」的動作本身是多項式時間，所以每一個 NP 問題都能歸約到 CIRCUIT-SAT，而它顯然屬於 NP（憑證就是那組輸入，代進去算一遍即可）。CIRCUIT-SAT 就成了我們手上的第一塊基石。</p>
+
+<h2 id="s9">一條歸約的鏈</h2>
+<p>有了第一個 NP 完備問題，接下來就像推骨牌一樣。下面每一個箭頭都是一個多項式時間的歸約，所以箭頭右邊的問題也都是 NP 完備的（它們都很容易驗證，屬於 NP）：</p>
+<div class="formula">CIRCUIT-SAT → SAT → 3-CNF-SAT → 團 → 頂點覆蓋 → 子集合加總</div>
+<div class="formula">（頂點覆蓋 → ）漢米爾頓迴路 → 旅行推銷員（TSP）</div>
+<p>我們一節一節用直覺的方式走過去。每一節你都可以問自己同一個問題：「翻譯之後，為什麼『有解』和『有解』剛好對得上？」</p>
+
+<h3>電路 → 布林公式（SAT）</h3>
+<p>最天真的做法，是把電路直接展開成一個大公式：輸出閘等於某兩個子電路的 AND，子電路再展開……可是電路裡一條線可能同時接到很多個閘，展開時這段子電路就得被複製很多份，公式的長度可能爆炸成指數。</p>
+<p>聰明的做法是<strong>替每一條線取一個新的變數名字</strong>。例如某個 AND 閘的輸入是線 <var>a</var>、<var>b</var>，輸出是線 <var>c</var>，就寫下一小段條件「<var>c</var> ↔ (<var>a</var> ∧ <var>b</var>)」。把所有閘的小條件用 AND 串起來，再加上「輸出線為真」，就得到一個長度和電路大小成正比的公式。電路有一組輸入讓它輸出 1，若且唯若這個公式可以被滿足：只要把每條線實際的值填進對應的變數就好。</p>
+
+<h3>SAT → 3-CNF-SAT</h3>
+<p>3-CNF 是一種很整齊的公式格式：整個公式是好幾個<strong>子句（clause）</strong>的 AND，每個子句是剛好 3 個<strong>文字（literal）</strong>的 OR，而文字就是一個變數或它的否定，例如 (<var>x</var><sub>1</sub> ∨ ¬<var>x</var><sub>2</sub> ∨ <var>x</var><sub>3</sub>)。格式越整齊，下一步的歸約就越好設計。</p>
+<p>把任意公式整理成 3-CNF，一樣是靠「替中間結果取新名字」：每一個小運算都變成幾個最多 3 個文字的子句。這裡介紹一個特別好用的小技巧：如果遇到太長的子句，例如 (<var>a</var> ∨ <var>b</var> ∨ <var>c</var> ∨ <var>d</var>)，可以加一個新變數 <var>z</var>，把它拆成</p>
+<div class="formula">(<var>a</var> ∨ <var>b</var> ∨ <var>z</var>) ∧ (¬<var>z</var> ∨ <var>c</var> ∨ <var>d</var>)</div>
+<p>如果原本的子句成立，代表 <var>a</var>、<var>b</var>、<var>c</var>、<var>d</var> 至少有一個為真：真的在前半，就讓 <var>z</var> 為假，後一個子句靠 ¬<var>z</var> 成立；真的在後半，就讓 <var>z</var> 為真，前一個子句靠 <var>z</var> 成立。反過來，如果兩個新子句都成立，<var>z</var> 不管是真是假，總有一個子句沒辦法靠 <var>z</var>，只能靠原本的文字，所以原本的子句也成立。至於太短的子句，重複寫一個文字補滿 3 個就好（嚴格要求三個文字都不同時，也可以多加幾個輔助變數來補）。</p>
+
+<h3>3-CNF-SAT → 團</h3>
+<p>這是整條鏈裡最有畫面感的一步：我們要把一個邏輯公式，變成一張圖。假設公式有 <var>k</var> 個子句，做法是：</p>
+<ul>
+  <li>每個子句裡的每個文字，各變成一個點；同一個子句的點算同一組。</li>
+  <li>來自<strong>不同組</strong>的兩個點，只要它們不是互相矛盾的一對（像 <var>x</var> 和 ¬<var>x</var>），就連一條邊。同一組的點一律不連。</li>
+  <li>問：這張圖有沒有大小為 <var>k</var> 的團？</li>
+</ul>
+<p>為什麼這樣翻譯是對的？如果公式能被滿足，就從每個子句挑一個為真的文字：這 <var>k</var> 個點來自不同組，而且同時為真的文字不可能互相矛盾，所以它們兩兩相連，是一個大小 <var>k</var> 的團。反過來，如果有大小 <var>k</var> 的團，因為同組的點不相連，這 <var>k</var> 個點一定剛好一組一個；團裡的點兩兩不矛盾，所以可以讓它們全部為真，每個子句就都有一個為真的文字，公式成立。</p>
+<p>下面的圖解會一步一步把公式變成圖。你可以在輸入框裡打自己的公式：子句之間用逗號分開，文字之間用空白分開，前面加上 <code>-</code> 表示「不是」，例如 <code>x1 -x2 x3, -x1 x2 x3</code>。也試試「沒辦法滿足的公式」，看看圖裡是不是真的找不到夠大的團。旁邊的 Python 程式則用整數表示文字：<code>3</code> 代表 <var>x</var><sub>3</sub>、<code>-3</code> 代表 ¬<var>x</var><sub>3</sub>，所以「互相矛盾」只要檢查 <code>x == -y</code>。</p>
+
+<figure class="viz" data-viz="ch34-sat-clique">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="把 3-CNF 公式歸約成團問題的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">sat_to_clique</span>(clauses):           <span class="tok-c"># 文字：3 是 x3，-3 是 ¬x3</span></li><li>    nodes = []                          <span class="tok-c"># (第幾組, 文字)</span></li><li>    <span class="tok-k">for</span> i, clause <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(clauses):</li><li>        <span class="tok-k">for</span> lit <span class="tok-k">in</span> clause:</li><li>            nodes.append((i, lit))      <span class="tok-c"># 每個文字一個點</span></li><li>    edges = <span class="tok-b">set</span>()</li><li>    <span class="tok-k">for</span> a <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(nodes)):</li><li>        <span class="tok-k">for</span> b <span class="tok-k">in</span> <span class="tok-b">range</span>(a + <span class="tok-n">1</span>, <span class="tok-b">len</span>(nodes)):</li><li>            (i, x), (j, y) = nodes[a], nodes[b]</li><li>            <span class="tok-k">if</span> i != j <span class="tok-k">and</span> x != -y:      <span class="tok-c"># 不同組、不矛盾</span></li><li>                edges.add((a, b))</li><li>    <span class="tok-k">return</span> nodes, edges, <span class="tok-b">len</span>(clauses)   <span class="tok-c"># 問：有沒有 k-團？</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>請特別留意一件事：圖解後半段「用暴力法找團」並不是歸約的一部分。歸約只負責<strong>翻譯</strong>，而且翻譯必須很快（這裡只是把每一對文字看一遍，大約是公式長度的平方）。找團這件事本身仍然很難，圖解只是為了讓你親眼確認兩邊的答案一致。</p>
+
+<h3>團 → 頂點覆蓋</h3>
+<p>這一步我們在暖身時已經看過了：把圖 <var>G</var> 換成補圖 <var>Ḡ</var>，<var>G</var> 裡的團就是 <var>Ḡ</var> 裡的獨立集，而獨立集的「剩下的點」正好是頂點覆蓋。所以</p>
+<div class="formula"><var>G</var> 有大小 <var>k</var> 的團 ⇔ <var>Ḡ</var> 有大小 <var>n</var> − <var>k</var> 的頂點覆蓋</div>
+<p>建補圖只需要 O(<var>n</var><sup>2</sup>) 的時間。頂點覆蓋也就加入了 NP 完備的行列。</p>
+
+<h3>頂點覆蓋 → 子集合加總</h3>
+<p>子集合加總（subset sum）問的是：給一串正整數和一個目標 <var>t</var>，能不能挑出其中幾個，加起來剛好是 <var>t</var>？它看起來和圖一點關係也沒有，但我們可以用「數字的每一位代表一條邊」的方式，把圖藏進數字裡。</p>
+<p>假設圖有 <var>m</var> 條邊，我們用四進位來寫數字，最右邊的 <var>m</var> 位各對應一條邊，最左邊再多一位用來數「選了幾個點」：</p>
+<ul>
+  <li>每個<strong>點</strong> <var>v</var> 對應一個數字：最高位是 1；在 <var>v</var> 碰到的那些邊的位置上寫 1，其他位置寫 0。</li>
+  <li>每條<strong>邊</strong> <var>e</var> 再對應一個「補位用」的數字：只有在 <var>e</var> 的位置上寫 1。</li>
+  <li>目標 <var>t</var>：最高位寫 <var>k</var>，每一條邊的位置都寫 2。</li>
+</ul>
+<p>每一條邊的那一位，最多只會被它的兩個端點加上 2、再被補位數字加上 1，總共不超過 3，所以用四進位相加時永遠不會進位，每一位都可以分開來看。要讓邊 <var>e</var> 那一位剛好湊成 2，補位數字最多只能幫忙 1，所以<strong>至少要選到 <var>e</var> 的一個端點</strong>，這正是「<var>e</var> 被蓋住」。最高位則要求剛好選 <var>k</var> 個點。兩邊一對照，就得到「圖有大小 <var>k</var> 的頂點覆蓋 ⇔ 這些數字能湊出 <var>t</var>」。（如果覆蓋少於 <var>k</var> 個點，可以隨便再補幾個點湊滿 <var>k</var>，它仍然是覆蓋。）</p>
+<p>舉一個最小的例子：一條路徑 A–B–C，兩條邊依序是 e<sub>1</sub> = A–B、e<sub>2</sub> = B–C，<var>k</var> = 1。四進位的三位分別是「點數、e<sub>2</sub>、e<sub>1</sub>」：A 是 101<sub>4</sub> = 17，B 是 111<sub>4</sub> = 21，C 是 110<sub>4</sub> = 20，兩個補位數字是 1 和 4，目標是 122<sub>4</sub> = 26。選 B 再加上兩個補位數字：21 + 1 + 4 = 26，剛好對應「只用 B 一個點就能蓋住兩條邊」。</p>
+
+<h3>漢米爾頓迴路 → 旅行推銷員</h3>
+<p>漢米爾頓迴路問的是：圖裡有沒有一條經過每個點剛好一次、最後回到起點的迴路？它也是 NP 完備的，標準的證明是從頂點覆蓋出發，用一些設計精巧的小零件（gadget）拼出一張圖。那個構造比較繁瑣，這裡就不展開了。</p>
+<p>從漢米爾頓迴路到旅行推銷員問題（traveling-salesperson problem，TSP）的歸約卻非常簡單。旅行推銷員的判定版本是：給每兩個城市之間的旅費，問有沒有一條走遍所有城市、最後回家、總旅費不超過 <var>k</var> 的路線？給一張圖 <var>G</var>，我們讓「<var>G</var> 裡有邊」的兩點之間旅費是 0，「沒有邊」的兩點之間旅費是 1，然後問有沒有總旅費不超過 0 的旅程。總旅費是 0，代表每一步都走在 <var>G</var> 的邊上，那正好就是一條漢米爾頓迴路。</p>
+
+<h2 id="s10">遇到 NP 完備問題怎麼辦</h2>
+<p>證明了一個問題是 NP 完備，並不代表故事結束，而是代表你該換一套工具了。這裡整理幾條常見的出路：</p>
+<ol>
+  <li><strong>輸入其實很小。</strong>指數時間的演算法在 <var>n</var> 小的時候完全可以接受。用位元遮罩的<a href="../../techniques/dynamic-programming/">動態規劃</a>，TSP 可以在 O(<var>n</var><sup>2</sup> 2<sup><var>n</var></sup>) 內精確求解，<var>n</var> = 20 左右也只要一眨眼；回溯法加上好的剪枝，往往能處理比理論上限大得多的輸入。</li>
+  <li><strong>你的輸入有特殊結構。</strong>NP 完備說的是「最壞情況下的一般輸入」。很多特殊情況是容易的：樹上的頂點覆蓋可以用簡單的動態規劃解；二分圖上的最小頂點覆蓋等於最大匹配的大小；每個子句只有 2 個文字的 2-SAT 有線性時間的演算法。</li>
+  <li><strong>數字其實不大。</strong>子集合加總和背包問題有 O(<var>n</var> · <var>t</var>) 的偽多項式解法，只要目標 <var>t</var> 不算太大，它就非常實用。</li>
+  <li><strong>某個參數很小。</strong>如果要找的頂點覆蓋只有 <var>k</var> 個點，可以這樣分支：隨便拿一條還沒被蓋住的邊，它的兩個端點至少有一個要選，就分成兩種情況往下試。分支深度最多 <var>k</var>，總時間大約是 O(2<sup><var>k</var></sup> · <var>m</var>)。<var>k</var> = 20 時，即使圖有上百萬條邊也跑得動。</li>
+  <li><strong>不一定要最好，只要夠好。</strong>這正是下一章<a href="../../topics/approximation/">近似演算法</a>的主題：在多項式時間內找到一個保證「不會比最佳差超過幾倍」的答案。</li>
+  <li><strong>交給專門的工具。</strong>現代的 SAT 求解器和整數規劃求解器，在實務上常常能處理上百萬個變數的問題。最壞情況雖然仍是指數，但真實世界的輸入往往沒有那麼刁鑽。區域搜尋、模擬退火這些啟發式方法，也是工程上常用的選擇。</li>
+</ol>
+<aside class="callout think"><p class="callout-title">想一想：先確認它真的難</p><p>很多問題長得和 NP 完備問題非常像，卻其實很簡單。下面這張表的左右兩欄只差一點點，難度卻差了一整個世界。下次遇到新問題時，先想想它比較像哪一欄。</p></aside>
+<div class="table-wrap"><table>
+  <thead><tr><th>容易（在 P 裡）</th><th>看起來很像，卻是 NP 完備</th></tr></thead>
+  <tbody>
+    <tr><td>最短簡單路徑（沒有負環時）</td><td>最長簡單路徑</td></tr>
+    <tr><td>尤拉迴路：每條<strong>邊</strong>剛好走一次</td><td>漢米爾頓迴路：每個<strong>點</strong>剛好走一次</td></tr>
+    <tr><td>2-SAT：每個子句 2 個文字</td><td>3-SAT：每個子句 3 個文字</td></tr>
+    <tr><td>最小割</td><td>最大割</td></tr>
+    <tr><td>二分圖的最小頂點覆蓋</td><td>一般圖的最小頂點覆蓋</td></tr>
+    <tr><td>最小生成樹（連起全部的點）</td><td>斯坦納樹（只需連起指定的點）</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s11">重點整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>名詞</th><th>一句話的意思</th><th>例子</th></tr></thead>
+  <tbody>
+    <tr><td>P</td><td>能在多項式時間內<strong>解決</strong>的判定問題</td><td>連通性、最短路徑 ≤ <var>k</var>、二分圖匹配</td></tr>
+    <tr><td>NP</td><td>答案為「是」時，有簡短憑證能在多項式時間內<strong>驗證</strong></td><td>P 的全部、頂點覆蓋、SAT、TSP 判定版</td></tr>
+    <tr><td>歸約 <var>B</var> ≤<sub>P</sub> <var>A</var></td><td>能在多項式時間把 <var>B</var> 的題目翻譯成 <var>A</var> 的題目，答案不變</td><td>團 ≤<sub>P</sub> 頂點覆蓋（取補圖）</td></tr>
+    <tr><td>NP 困難</td><td>NP 裡每個問題都能歸約到它</td><td>TSP 最佳化版、停機問題</td></tr>
+    <tr><td>NP 完備</td><td>NP 困難，而且自己屬於 NP</td><td>SAT、3-SAT、團、頂點覆蓋、子集合加總、漢米爾頓迴路</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題（判定版）</th><th>憑證</th><th>驗證時間</th><th>在這一章從誰歸約過來</th></tr></thead>
+  <tbody>
+    <tr><td>CIRCUIT-SAT</td><td>一組電路輸入</td><td>O(電路大小)</td><td>NP 的每一個問題（Cook–Levin）</td></tr>
+    <tr><td>SAT</td><td>每個變數的真假</td><td>O(公式長度)</td><td>CIRCUIT-SAT</td></tr>
+    <tr><td>3-CNF-SAT</td><td>每個變數的真假</td><td>O(子句數)</td><td>SAT</td></tr>
+    <tr><td>團</td><td><var>k</var> 個點</td><td>O(<var>k</var><sup>2</sup>)</td><td>3-CNF-SAT</td></tr>
+    <tr><td>頂點覆蓋</td><td>不超過 <var>k</var> 個點</td><td>O(<var>n</var> + <var>m</var>)</td><td>團</td></tr>
+    <tr><td>子集合加總</td><td>挑中的那些數字</td><td>O(數字的總位數)</td><td>頂點覆蓋</td></tr>
+    <tr><td>TSP</td><td>城市的拜訪順序</td><td>O(<var>n</var>)</td><td>漢米爾頓迴路</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch34-np-completeness.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">verify_vertex_cover</span>(n, edges, k, cover):
+    <span class="tok-s">&quot;&quot;&quot;cover 是不是「不超過 k 個點、蓋住每一條邊」的憑證？&quot;&quot;&quot;</span>
+    chosen = <span class="tok-b">set</span>(cover)
+    <span class="tok-k">if</span> <span class="tok-b">any</span>(<span class="tok-k">not</span> <span class="tok-n">0</span> &lt;= v &lt; n <span class="tok-k">for</span> v <span class="tok-k">in</span> chosen):
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(chosen) &gt; k:                          <span class="tok-c"># 太大的集合不算數</span>
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> chosen <span class="tok-k">and</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> chosen:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>                         <span class="tok-c"># 這條邊沒被蓋住</span>
+    <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">verify_3sat</span>(clauses, values):
+    <span class="tok-s">&quot;&quot;&quot;values 這組真假設定，能不能讓公式的每一個子句都成立？&quot;&quot;&quot;</span>
+    <span class="tok-k">for</span> clause <span class="tok-k">in</span> clauses:
+        ok = <span class="tok-k">False</span>
+        <span class="tok-k">for</span> lit <span class="tok-k">in</span> clause:
+            var = <span class="tok-b">abs</span>(lit)
+            <span class="tok-k">if</span> var <span class="tok-k">not</span> <span class="tok-k">in</span> values:
+                <span class="tok-k">return</span> <span class="tok-k">False</span>                     <span class="tok-c"># 少給了變數，憑證不完整</span>
+            <span class="tok-k">if</span> values[var] == (lit &gt; <span class="tok-n">0</span>):         <span class="tok-c"># 這個文字為真</span>
+                ok = <span class="tok-k">True</span>
+        <span class="tok-k">if</span> <span class="tok-k">not</span> ok:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>                         <span class="tok-c"># 這個子句全部為假</span>
+    <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">brute_force_sat</span>(clauses, n):
+    <span class="tok-s">&quot;&quot;&quot;試遍 2ⁿ 種設定，回傳一組滿足公式的 values；沒有的話回傳 None。&quot;&quot;&quot;</span>
+    <span class="tok-k">for</span> bits <span class="tok-k">in</span> itertools.product([<span class="tok-k">False</span>, <span class="tok-k">True</span>], repeat=n):
+        values = {v: bits[v - <span class="tok-n">1</span>] <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>)}
+        <span class="tok-k">if</span> <span class="tok-b">all</span>(<span class="tok-b">any</span>(values[<span class="tok-b">abs</span>(x)] == (x &gt; <span class="tok-n">0</span>) <span class="tok-k">for</span> x <span class="tok-k">in</span> c) <span class="tok-k">for</span> c <span class="tok-k">in</span> clauses):
+            <span class="tok-k">return</span> values
+    <span class="tok-k">return</span> <span class="tok-k">None</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">sat_to_clique</span>(clauses):
+    <span class="tok-s">&quot;&quot;&quot;把 3-CNF 公式翻譯成「找 k-團」的題目。&quot;&quot;&quot;</span>
+    nodes = []                                   <span class="tok-c"># (第幾組, 文字)</span>
+    <span class="tok-k">for</span> i, clause <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(clauses):
+        <span class="tok-k">for</span> lit <span class="tok-k">in</span> clause:
+            nodes.append((i, lit))               <span class="tok-c"># 每個文字一個點</span>
+    edges = <span class="tok-b">set</span>()
+    <span class="tok-k">for</span> a <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(nodes)):
+        <span class="tok-k">for</span> b <span class="tok-k">in</span> <span class="tok-b">range</span>(a + <span class="tok-n">1</span>, <span class="tok-b">len</span>(nodes)):
+            (i, x), (j, y) = nodes[a], nodes[b]
+            <span class="tok-k">if</span> i != j <span class="tok-k">and</span> x != -y:               <span class="tok-c"># 不同組、不矛盾</span>
+                edges.add((a, b))
+    <span class="tok-k">return</span> nodes, edges, <span class="tok-b">len</span>(clauses)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>NP 完備性（NP-Completeness）</strong><span>ch34-np-completeness.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch34-np-completeness.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch34-np-completeness.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch34-np-completeness.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch34-np-completeness.ipynb" download="ch34-np-completeness.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s12">小練習</h2>
+<details class="exercise">
+  <summary>「給一張圖 <var>G</var> 和一個數字 <var>k</var>，問 <var>G</var> 有沒有至少 <var>k</var> 個點的獨立集」屬於 NP 嗎？請說出憑證和驗證方法。</summary>
+  <p>屬於。憑證就是那一組點 <var>S</var>。驗證者先確認 <var>S</var> 至少有 <var>k</var> 個點、而且都是圖裡的點；接著把 <var>S</var> 裡的每一對點拿出來，檢查它們之間有沒有邊。如果用鄰接矩陣，每一對只要 O(1)，全部是 O(<var>k</var><sup>2</sup>) ≤ O(<var>n</var><sup>2</sup>)，是多項式時間。答案為「是」時，真正的獨立集就是能通過檢查的憑證；答案為「否」時，任何點數夠多的集合裡都一定有某一對相鄰，驗證者不會被騙。</p>
+</details>
+<details class="exercise">
+  <summary>子集合加總有一個 O(<var>n</var> · <var>t</var>) 的動態規劃。小美說：「所以子集合加總在 P 裡，P = NP 被我證明了！」她哪裡想錯了？</summary>
+  <p>問題出在「輸入大小」。目標 <var>t</var> 只需要大約 log<sub>2</sub> <var>t</var> 個位元就能寫下來，所以 <var>t</var> 本身可以是輸入長度的指數。例如 <var>t</var> = 2<sup>60</sup>，寫下它只要 61 個位元，動態規劃的表格卻要 2<sup>60</sup> 格。O(<var>n</var> · <var>t</var>) 是偽多項式時間，不是多項式時間，所以這個演算法並沒有證明 P = NP。不過它在 <var>t</var> 不大的時候非常實用，這也是它值得學的原因。</p>
+</details>
+<details class="exercise">
+  <summary>假設有一個黑盒子，能在多項式時間內回答「圖 <var>G</var> 有沒有不超過 <var>k</var> 個點的頂點覆蓋」。你要怎麼用它，在多項式時間內找出一組<strong>最小</strong>的頂點覆蓋（不只是它的大小）？</summary>
+  <p>第一步先找出最小的大小 <var>k</var>*：從 <var>k</var> = 0 開始往上問，最多問 <var>n</var> + 1 次（也可以用二分搜尋）。第二步一個點一個點決定：拿一個點 <var>v</var>，把它和它的邊從圖上拿掉，問黑盒子「剩下的圖有沒有不超過 <var>k</var>* − 1 個點的覆蓋」。如果有，就把 <var>v</var> 放進答案，<var>k</var>* 減 1，在剩下的圖上繼續；如果沒有，代表最小覆蓋用不到 <var>v</var>，就把 <var>v</var> 留在圖上，換下一個點試。每個點只問一次，總共 O(<var>n</var>) 次呼叫。這種「用判定版本一點一點拼出答案」的技巧叫做自我歸約（self-reduction），很多 NP 完備問題都可以這樣做。</p>
+</details>
+<details class="exercise">
+  <summary>小明想證明「最長簡單路徑」（圖裡有沒有一條至少 <var>k</var> 條邊、不重複經過點的路徑）是 NP 困難的。他知道「漢米爾頓路徑」（有沒有一條經過每個點剛好一次的路徑）是 NP 完備的。歸約應該往哪個方向做？具體怎麼做？</summary>
+  <p>要把已知很難的漢米爾頓路徑，歸約到想證明很難的最長簡單路徑，也就是「漢米爾頓路徑 ≤<sub>P</sub> 最長簡單路徑」。做法非常短：給一張有 <var>n</var> 個點的圖 <var>G</var>，直接問「<var>G</var> 裡有沒有至少 <var>n</var> − 1 條邊的簡單路徑」。一條簡單路徑有 <var>n</var> − 1 條邊，就代表它經過了 <var>n</var> 個不同的點，也就是每個點剛好一次，正好是漢米爾頓路徑；反過來也一樣。轉換只是多寫一個數字，是多項式時間。如果方向做反了，只能說明最長路徑「不比」漢米爾頓路徑難，證明不了它很難。</p>
+</details>
+<details class="exercise">
+  <summary>把一個有 5 個文字的子句 (<var>a</var> ∨ <var>b</var> ∨ <var>c</var> ∨ <var>d</var> ∨ <var>e</var>) 改寫成幾個「每個子句剛好 3 個文字」的子句，並說明可滿足性不變。</summary>
+  <p>加兩個新變數 <var>z</var><sub>1</sub>、<var>z</var><sub>2</sub>，寫成 (<var>a</var> ∨ <var>b</var> ∨ <var>z</var><sub>1</sub>) ∧ (¬<var>z</var><sub>1</sub> ∨ <var>c</var> ∨ <var>z</var><sub>2</sub>) ∧ (¬<var>z</var><sub>2</sub> ∨ <var>d</var> ∨ <var>e</var>)。如果原子句成立，假設為真的文字在第 <var>j</var> 個新子句裡，就讓它前面的 <var>z</var> 都為真、後面的 <var>z</var> 都為假：前面的子句靠 <var>z</var> 成立，後面的子句靠 ¬<var>z</var> 成立，第 <var>j</var> 個子句靠那個為真的文字成立。反過來，如果 <var>a</var> 到 <var>e</var> 全部為假，第一個子句逼 <var>z</var><sub>1</sub> 為真，第二個子句接著逼 <var>z</var><sub>2</sub> 為真，最後一個子句就只剩 ¬<var>z</var><sub>2</sub>、<var>d</var>、<var>e</var>，全部為假，不可能成立。所以兩者的可滿足性完全相同。</p>
+</details>
+<details class="exercise">
+  <summary>用「頂點覆蓋 → 子集合加總」的方法處理一個三角形 A、B、C（邊 e<sub>1</sub> = A–B、e<sub>2</sub> = B–C、e<sub>3</sub> = A–C），<var>k</var> = 2。請寫出所有數字和目標，並找出對應 {A, B} 的那組子集合。</summary>
+  <p>四進位的四位依序是「點數、e<sub>3</sub>、e<sub>2</sub>、e<sub>1</sub>」，位值分別是 64、16、4、1。A 碰到 e<sub>1</sub>、e<sub>3</sub>，是 64 + 16 + 1 = 81；B 碰到 e<sub>1</sub>、e<sub>2</sub>，是 64 + 4 + 1 = 69；C 碰到 e<sub>2</sub>、e<sub>3</sub>，是 64 + 16 + 4 = 84。補位數字是 1、4、16。目標是 2 × 64 + 2 × 16 + 2 × 4 + 2 × 1 = 170。選 A 和 B：81 + 69 = 150，這時 e<sub>1</sub> 那一位是 2（兩個端點都選了），e<sub>2</sub>、e<sub>3</sub> 那兩位各是 1，所以再加上補位數字 4 和 16，得到 150 + 4 + 16 = 170，剛好湊到目標。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/partition-to-k-equal-sum-subsets/">698. Partition to K Equal Sum Subsets</a><span class="p-algo">位元遮罩動態規劃（bitmask DP）；子集合加總類的 NP 完備問題</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0698_partition_to_k_equal_sum_subsets.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s13">接下來</h2>
+<p>知道一個問題是 NP 完備之後，我們通常不會放棄，而是退一步問：「如果不要求最好，能不能很快找到一個『保證不會太差』的答案？」下一章的<a href="../../topics/approximation/">近似演算法</a>，就要把這一章遇到的頂點覆蓋、旅行推銷員、集合覆蓋和子集合加總一個一個請回來，看看怎麼在多項式時間內，拿到一個有品質保證的答案。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch34"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../topics/machine-learning/"><small>上一頁 · 第 33 章</small><span>機器學習演算法</span></a><a class="next" href="../../topics/approximation/"><small>下一頁 · 第 35 章</small><span>近似演算法</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">什麼叫做有效率</a></li><li><a href="#s3">判定問題與最佳化問題</a></li><li><a href="#s4">P：可以很快解決的問題</a></li><li><a href="#s5">NP：可以很快檢查的問題</a></li><li><a href="#s6">歸約：把新問題交給老問題</a></li><li><a href="#s7">NP 困難與 NP 完備</a></li><li><a href="#s8">第一個 NP 完備問題</a></li><li><a href="#s9">一條歸約的鏈</a></li><li><a href="#s10">遇到 NP 完備問題怎麼辦</a></li><li><a href="#s11">重點整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s12">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s13">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

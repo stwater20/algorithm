@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>線性規劃 Linear Programming 視覺化教學：可行區域、單形法與對偶｜演算法，慢慢來</title>
+<meta name="description" content="用麵包店的生產計畫認識線性規劃：把問題寫成目標與限制、在可行區域的頂點找最佳解、用單形法一步一步換基底、用 Bland 規則避免繞圈圈，再從對偶價格看懂最佳解的證書，最後把最短路徑與最大流寫成線性規劃。">
+<link rel="canonical" href="https://algorithm.sectools.tw/topics/linear-programming/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="線性規劃（Linear Programming）">
+<meta property="og:description" content="用麵包店的生產計畫認識線性規劃：把問題寫成目標與限制、在可行區域的頂點找最佳解、用單形法一步一步換基底、用 Bland 規則避免繞圈圈，再從對偶價格看懂最佳解的證書，最後把最短路徑與最大流寫成線性規劃。">
+<meta property="og:url" content="https://algorithm.sectools.tw/topics/linear-programming/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/lp.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "線性規劃（Linear Programming）",
+   "description": "用麵包店的生產計畫認識線性規劃：把問題寫成目標與限制、在可行區域的頂點找最佳解、用單形法一步一步換基底、用 Bland 規則避免繞圈圈，再從對偶價格看懂最佳解的證書，最後把最短路徑與最大流寫成線性規劃。",
+   "url": "https://algorithm.sectools.tw/topics/linear-programming/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "線性規劃",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT27M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "線性規劃",
+     "item": "https://algorithm.sectools.tw/topics/linear-programming/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch29" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29" aria-current="page"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VII">第七部　精選主題</a></li><li aria-current="page">線性規劃</li></ol></nav>
+<p class="eyebrow">第 29 章 · 第七部 精選主題</p>
+<h1>線性規劃（Linear Programming）</h1>
+<p class="en">Linear Programming</p>
+<ul class="chips"><li>約 27 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">資源有限、想要的東西很多：烤箱只有幾個小時、麵粉只有幾公斤，要怎麼分配才能賺最多？這類「在限制之下做出最好的決定」的問題，只要每個條件都是線性的，就叫做線性規劃。它是最佳化世界裡最重要的一把工具，從工廠排程、航空公司排班、物流配送，到我們熟悉的最短路徑與最大流，都可以放進同一個框架裡解決。這一章會帶你從一張圖開始，慢慢走到單形法和對偶這兩個最漂亮的想法。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>小美開了一間小小的甜點工作室，每天可以做兩種東西：餅乾和蛋糕，都是一批一批地做。她把每一批需要的材料和能賺的錢整理成下面這張表（利潤以「百元」為單位）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>烤箱時間</th><th>麵粉</th><th>雞蛋</th><th>利潤</th></tr></thead>
+  <tbody>
+    <tr><td>一批餅乾</td><td>1 小時</td><td>2 公斤</td><td>1 盤</td><td>2 百元</td></tr>
+    <tr><td>一批蛋糕</td><td>1 小時</td><td>1 公斤</td><td>3 盤</td><td>3 百元</td></tr>
+    <tr><td>今天最多有</td><td>8 小時</td><td>14 公斤</td><td>18 盤</td><td></td></tr>
+  </tbody>
+</table></div>
+<p>蛋糕比較賺錢，那全部做蛋糕好不好？雞蛋只有 18 盤，每批蛋糕要 3 盤，最多做 6 批，賺 18 百元。全部做餅乾呢？麵粉只夠做 7 批，賺 14 百元，更少。那混著做呢？試試看 3 批餅乾、5 批蛋糕：烤箱用了 8 小時、麵粉用了 11 公斤、雞蛋用了 18 盤，全部沒有超過，利潤是 2 × 3 + 3 × 5 = 21 百元，比只做蛋糕還多。</p>
+<p>可是，21 是最好的嗎？會不會有某個我們沒想到的組合，可以賺到 22？一個一個試下去是試不完的，因為批數也可以是 2.5 批、3.7 批這種小數。我們需要一個有系統的方法，不但能找到最好的答案，還能<strong>證明</strong>它真的是最好的。這正是這一章要做的事。</p>
+
+<h2 id="s2">把問題寫成數學</h2>
+<p>第一步是把文字翻譯成數學。這個翻譯的過程叫做<strong>建模（formulation）</strong>，它常常比後面的計算更需要動腦，所以我們慢慢來。</p>
+<p>首先決定「我們可以控制的是什麼」。小美能決定的是餅乾做幾批、蛋糕做幾批，我們把它們叫做 <var>x</var> 和 <var>y</var>，這兩個數字稱為<strong>決策變數（decision variable）</strong>。接著寫下「我們想要什麼」：利潤是 2<var>x</var> + 3<var>y</var>，希望越大越好，這叫做<strong>目標函式（objective function）</strong>。最後寫下「不能違反什麼」，也就是<strong>限制條件（constraint）</strong>：</p>
+<div class="formula">最大化 2<var>x</var> + 3<var>y</var><br>限制：<var>x</var> + <var>y</var> ≤ 8（烤箱）<br>2<var>x</var> + <var>y</var> ≤ 14（麵粉）<br><var>x</var> + 3<var>y</var> ≤ 18（雞蛋）<br><var>x</var> ≥ 0，<var>y</var> ≥ 0</div>
+<p>最後一行很容易忘記，但它很重要：批數不能是負的。少了它，數學上就允許「做 −5 批餅乾」來把麵粉變回來，這在現實裡當然不可能。</p>
+<p>滿足所有限制的一組 (<var>x</var>, <var>y</var>) 叫做<strong>可行解（feasible solution）</strong>；所有可行解裡，讓目標函式最大的那一個叫做<strong>最佳解（optimal solution）</strong>，它對應的目標值叫做<strong>最佳值</strong>。例如 (3, 5) 是一個可行解，目標值是 21；(8, 8) 就不是可行解，因為它用了 16 小時的烤箱。</p>
+
+<aside class="callout def"><p class="callout-title">定義</p><p><strong>線性規劃（linear programming）</strong>是這樣的問題：有一些實數變數，要讓一個<strong>線性</strong>的目標函式最大（或最小），同時滿足一些<strong>線性</strong>的等式或不等式。「線性」的意思是每一項都只是「常數 × 變數」，加加減減起來；不能有 <var>x</var><sup>2</sup>、<var>x</var><var>y</var>、|<var>x</var>| 或 log <var>x</var> 這種東西。</p></aside>
+
+<p>名字裡的「規劃（programming）」不是寫程式的意思。這個詞出現在 1940 年代，當時的「program」指的是「計畫、排程」，例如軍隊的補給計畫。所以「線性規劃」其實是「用線性的式子來做計畫」。</p>
+
+<div class="note">這一章的變數都可以是小數。如果硬性規定批數一定要是整數，問題就變成<strong>整數規劃（integer programming）</strong>，難度會一下子跳得非常高（它是 NP 困難的問題，在<a href="../../topics/np-completeness/">NP 完備性</a>那一章會再碰到）。線性規劃之所以能有效率地解，正是因為允許小數。</div>
+
+<h3>另一個例子：最便宜的早餐</h3>
+<p>線性規劃不一定是「最大化」。想像你想用燕麥和豆漿搭配出一份早餐，燕麥一份 15 元，含 4 公克蛋白質、3 公克膳食纖維；豆漿一杯 20 元，含 8 公克蛋白質、1 公克膳食纖維。你希望至少吃到 24 公克蛋白質和 9 公克纖維，又想花最少的錢。設燕麥 <var>a</var> 份、豆漿 <var>b</var> 杯：</p>
+<div class="formula">最小化 15<var>a</var> + 20<var>b</var><br>限制：4<var>a</var> + 8<var>b</var> ≥ 24（蛋白質）<br>3<var>a</var> + <var>b</var> ≥ 9（纖維）<br><var>a</var> ≥ 0，<var>b</var> ≥ 0</div>
+<p>這次是「最小化」、限制是「≥」，看起來和麵包店的形狀不太一樣，但本質完全相同。這種「用最少的錢滿足營養需求」的問題，叫做<strong>飲食問題（diet problem）</strong>，它其實是線性規劃最早被認真研究的應用之一。我們把這一題留在小練習裡，讓你親手解一次。</p>
+
+<h2 id="s3">幾何：可行區域與頂點</h2>
+<p>只有兩個變數的時候，線性規劃可以直接畫出來，這會給我們非常好的直覺。</p>
+<p>每一條限制，例如 <var>x</var> + <var>y</var> ≤ 8，在平面上都是一條直線再加上它的一側，也就是一個<strong>半平面（half-plane）</strong>。所有限制的半平面疊在一起，重疊的那一塊就是所有可行解，叫做<strong>可行區域（feasible region）</strong>。麵包店的可行區域是一個五邊形，五個角分別是 (0, 0)、(7, 0)、(6, 2)、(3, 5)、(0, 6)。</p>
+<p>可行區域有一個很重要的性質：它是<strong>凸的（convex）</strong>。意思是區域裡任選兩個點，連起來的線段也整條都在區域裡，不會有凹進去的地方。原因是每個半平面都是凸的，而凸的東西疊在一起，重疊的部分還是凸的。</p>
+<p>那目標函式呢？所有讓 2<var>x</var> + 3<var>y</var> 等於同一個數 <var>k</var> 的點，會排成一條直線，我們叫它<strong>等值線</strong>（在這個例子裡，也可以叫「等利潤線」）。不同的 <var>k</var> 對應一整排互相平行的直線，<var>k</var> 越大，直線就越往 (2, 3) 這個方向移動。所以找最佳解，就像拿一把尺，保持方向不變，從可行區域裡面一直往 (2, 3) 的方向推，推到最後一刻還碰得到區域的地方，就是最佳解。</p>
+
+<h3>互動圖解：轉動目標的方向</h3>
+<p>下面的綠色區域就是麵包店的可行區域，虛線是三條限制。右上角的藍色箭頭是目標的方向，你可以用手指或滑鼠拖曳它，也可以用下方的滑桿慢慢轉。黃色的粗線是碰到最佳頂點的那條等值線，紫色的點是最佳頂點，藍紫色的虛線則是「從原點出發，每次走到比較好的鄰居」會走的路線。</p>
+<p>試著做三件事：第一，慢慢轉動箭頭，觀察最佳頂點怎麼「跳」到另一個角；第二，按「平手的情況」，看看當目標方向剛好和某一條邊垂直時會發生什麼事；第三，勾選「蛋糕最多 4 批」，看看多一條限制之後，雞蛋那條限制怎麼變得完全不重要。</p>
+
+<figure class="viz" data-viz="ch29-feasible-region">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖曳右上角的藍色箭頭，或是用下方的滑桿轉動目標的方向，看看最佳解會落在哪一個頂點。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>最佳解一定在頂點上</h3>
+<p>玩過圖解之後，你大概已經發現了：不管箭頭轉到哪裡，最佳解永遠會碰到某個頂點。就算是平手的情況，等值線整條貼在一條邊上，那條邊的兩個端點也都是最佳解。這不是巧合，而是線性規劃最核心的性質：</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>如果一個線性規劃有最佳解，而且可行區域有頂點，那麼一定有某個<strong>頂點</strong>是最佳解。所以我們只需要在頂點之間找答案。</p></aside>
+<p>為什麼呢？這裡給一個直覺的說明，第一次讀可以先跳過。假設你站在可行區域裡某個不是頂點的點上，例如一條邊的中間，或是區域的正中央。這時候一定找得到某個方向，往前走一小步、往後走一小步都還在區域裡。因為目標函式是線性的，沿著這條線走，目標值的變化也是線性的：往前是增加，往後就是減少；或者兩邊都不變。所以至少有一個方向不會讓目標變差。沿著那個方向一直走，直到撞上新的限制為止。每撞到一條新的限制，你所在的位置就「多被釘住一個方向」；在平面上被兩條限制釘住，就是一個頂點了。整個過程中目標值從來沒有變差，所以那個頂點至少和原本的點一樣好。</p>
+<p>這也解釋了為什麼目標函式和限制都必須是線性的：如果目標函式是彎曲的，最好的地方可能藏在區域中間的某個山頂上，就不會乖乖待在角落了。</p>
+
+<h3>四種可能的結局</h3>
+<p>一個線性規劃，最後只會是下面四種情況之一：</p>
+<ul>
+  <li><strong>剛好一個最佳解</strong>：等值線最後只碰到一個頂點，例如目標 2<var>x</var> + 3<var>y</var> 時的 (3, 5)。</li>
+  <li><strong>無限多個最佳解</strong>：目標方向和某條邊垂直，整條邊都是最佳解，例如目標 <var>x</var> + <var>y</var> 時，從 (6, 2) 到 (3, 5) 的每個點利潤都是 8。</li>
+  <li><strong>不可行（infeasible）</strong>：限制彼此矛盾，可行區域是空的。例如同時要求 <var>x</var> + <var>y</var> ≤ 2 和 <var>x</var> + <var>y</var> ≥ 5。</li>
+  <li><strong>無界（unbounded）</strong>：可行區域往某個方向無限延伸，而目標剛好朝那個方向一直變好，永遠沒有最大值。例如只有 <var>x</var> − <var>y</var> ≤ 2 一條限制，卻要最大化 <var>x</var> + <var>y</var>。</li>
+</ul>
+<p>一個好的演算法，必須能分辨這四種情況，而不是只會在第一種情況下給答案。</p>
+
+<h3>那就把頂點全部列出來？</h3>
+<p>既然答案一定在頂點，最直接的想法是：把所有頂點都找出來，一個一個算目標值，挑最大的。在平面上，每個頂點都是兩條限制的交點，所以只要把限制兩兩配對、解出交點、留下可行的就好。</p>
+<p>這個方法在兩、三個變數時很好用，但變數一多就完全撐不住。有 <var>n</var> 個變數、<var>m</var> 條限制（加上 <var>n</var> 條「變數不為負」）的時候，每個頂點都是從 <var>m</var> + <var>n</var> 條限制裡挑 <var>n</var> 條取等號，組合數可以多到 C(<var>m</var> + <var>n</var>, <var>n</var>)。<var>m</var> = <var>n</var> = 50 的時候，這個數字大約是 10<sup>29</sup>，就算每秒檢查十億個，也要比宇宙的年齡還久。我們需要一個不必走遍所有頂點的方法。</p>
+
+<h2 id="s4">標準型與鬆弛型</h2>
+<p>在介紹那個聰明的方法之前，先把線性規劃整理成統一的樣子，這樣演算法只需要處理一種形狀。</p>
+
+<h3>標準型</h3>
+<p>我們說一個線性規劃是<strong>標準型（standard form）</strong>，如果它長這樣：</p>
+<div class="formula">最大化 <var>c</var><sub>1</sub><var>x</var><sub>1</sub> + <var>c</var><sub>2</sub><var>x</var><sub>2</sub> + … + <var>c</var><sub><var>n</var></sub><var>x</var><sub><var>n</var></sub><br>限制：每一條都是「<var>a</var><sub><var>i</var>1</sub><var>x</var><sub>1</sub> + … + <var>a</var><sub><var>in</var></sub><var>x</var><sub><var>n</var></sub> ≤ <var>b</var><sub><var>i</var></sub>」<br>所有 <var>x</var><sub><var>j</var></sub> ≥ 0</div>
+<p>用矩陣寫就是「最大化 <var>c</var> · <var>x</var>，限制 <var>A</var><var>x</var> ≤ <var>b</var>，<var>x</var> ≥ 0」。任何線性規劃都可以用下面四個小技巧轉成標準型：</p>
+<ol>
+  <li><strong>最小化變成最大化</strong>：最小化 15<var>a</var> + 20<var>b</var>，等於最大化 −15<var>a</var> − 20<var>b</var>，最佳解一樣，只是目標值差一個負號。</li>
+  <li><strong>「≥」變成「≤」</strong>：兩邊同乘 −1，不等號就會翻過來。4<var>a</var> + 8<var>b</var> ≥ 24 等價於 −4<var>a</var> − 8<var>b</var> ≤ −24。</li>
+  <li><strong>等式拆成兩個不等式</strong>：<var>x</var> + <var>y</var> = 5 等價於 <var>x</var> + <var>y</var> ≤ 5 而且 <var>x</var> + <var>y</var> ≥ 5，後者再用上一招翻過來。</li>
+  <li><strong>可以是負數的變數</strong>：如果某個變數 <var>t</var> 沒有「不為負」的限制，就把它寫成兩個不為負的變數相減：<var>t</var> = <var>t</var>′ − <var>t</var>″。任何實數都可以這樣表示，例如 −3 = 0 − 3。</li>
+</ol>
+
+<h3>鬆弛型</h3>
+<p>不等式不太好計算，等式比較好處理。所以我們為每一條限制加上一個新的變數，叫做<strong>鬆弛變數（slack variable）</strong>，代表「這條限制還剩下多少空間」。以麵包店為例：</p>
+<div class="formula"><var>s</var><sub>1</sub> = 8 − <var>x</var> − <var>y</var>（還剩幾小時烤箱）<br><var>s</var><sub>2</sub> = 14 − 2<var>x</var> − <var>y</var>（還剩幾公斤麵粉）<br><var>s</var><sub>3</sub> = 18 − <var>x</var> − 3<var>y</var>（還剩幾盤雞蛋）<br><var>x</var>, <var>y</var>, <var>s</var><sub>1</sub>, <var>s</var><sub>2</sub>, <var>s</var><sub>3</sub> ≥ 0</div>
+<p>原本的「<var>x</var> + <var>y</var> ≤ 8」，現在變成「<var>s</var><sub>1</sub> ≥ 0」。這種寫法叫做<strong>鬆弛型（slack form）</strong>。鬆弛變數的意思非常具體：<var>s</var><sub>1</sub> = 0 表示烤箱剛好用完，這條限制是「緊的」；<var>s</var><sub>1</sub> = 3 表示還有 3 小時沒用。</p>
+<p>注意上面的寫法：等號左邊的 <var>s</var><sub>1</sub>、<var>s</var><sub>2</sub>、<var>s</var><sub>3</sub> 是用右邊的 <var>x</var>、<var>y</var> 表示出來的。左邊這些變數叫做<strong>基底變數（basic variable）</strong>，右邊的叫做<strong>非基底變數（nonbasic variable）</strong>。如果把所有非基底變數都設成 0，基底變數的值就直接是常數項，這組解叫做<strong>基底解（basic solution）</strong>。現在的基底解是 <var>x</var> = <var>y</var> = 0、<var>s</var><sub>1</sub> = 8、<var>s</var><sub>2</sub> = 14、<var>s</var><sub>3</sub> = 18，也就是「什麼都不做、資源全部剩下」，它對應的正是原點這個頂點。</p>
+<p>這是一個很美的對應：<strong>每一個可行的基底解，都對應可行區域的一個頂點。</strong>在平面上，頂點是兩條限制同時取等號的地方；而「取等號」在鬆弛型裡，就是那條限制的鬆弛變數等於 0，或是某個 <var>x</var>、<var>y</var> 等於 0。非基底變數全部等於 0，所以挑哪些變數當非基底，就是挑哪幾條限制取等號，也就是挑哪個頂點。</p>
+
+<h2 id="s5">單形法：沿著邊往上爬</h2>
+<p>現在可以介紹這一章的主角了：<strong>單形法（simplex method）</strong>，由 George Dantzig 在 1947 年提出，至今仍是實務上最常用的線性規劃演算法之一。</p>
+<p>它的想法可以用爬山來想像。可行區域是一座有稜有角的石頭山，每個頂點是一個平台，目標值是平台的高度。你從某個平台出發（通常是原點），看看旁邊沿著稜線走得到的平台，如果有比較高的，就沿著那條稜線走過去；一直走到四周的鄰居都沒有比較高為止。因為可行區域是凸的，不會有「局部的小山頭擋住真正的山頂」這種事：只要附近都沒有更高的平台，這裡就是整座山的最高點。</p>
+<p>在圖解裡，藍紫色的虛線就是這樣爬的：目標是 2<var>x</var> + 3<var>y</var> 時，從 (0, 0) 爬到 (0, 6)，再爬到 (3, 5)，然後停下來。單形法做的就是同一件事，只是用代數來完成「走到鄰居」這個動作，所以在幾百、幾千個變數的時候也能做。</p>
+
+<h3>單形表</h3>
+<p>為了方便計算，我們把鬆弛型的係數排成一張表，叫做<strong>單形表（simplex tableau）</strong>。每一條限制是一列，最下面多一列「z 列」記錄目標函式。z 列放的是目標係數的<strong>相反數</strong>，這是因為我們把目標寫成 <var>z</var> − 2<var>x</var> − 3<var>y</var> = 0，讓它和其他列一樣是「等於某個常數」的形式，之後就能用同樣的列運算處理。麵包店一開始的單形表是：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>基底</th><th><var>x</var></th><th><var>y</var></th><th><var>s</var><sub>1</sub></th><th><var>s</var><sub>2</sub></th><th><var>s</var><sub>3</sub></th><th><var>b</var></th></tr></thead>
+  <tbody>
+    <tr><td><var>s</var><sub>1</sub></td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>8</td></tr>
+    <tr><td><var>s</var><sub>2</sub></td><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>14</td></tr>
+    <tr><td><var>s</var><sub>3</sub></td><td>1</td><td>3</td><td>0</td><td>0</td><td>1</td><td>18</td></tr>
+    <tr><td><var>z</var></td><td>−2</td><td>−3</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p>讀這張表的方法是：最右邊的 <var>b</var> 欄是每個基底變數現在的值，右下角是現在的目標值；z 列裡如果有負的數字，代表那個變數增加的話，目標值還會變大。</p>
+
+<h3>一次換基底的三個步驟</h3>
+<ol>
+  <li><strong>選進入變數（entering variable）</strong>：在 z 列裡找一個負的數字，它所在的那一欄就是要「進入基底」的變數。z 列的 −3 在 <var>y</var> 欄，意思是 <var>y</var> 每增加 1，利潤就增加 3。我們決定讓 <var>y</var> 變大。</li>
+  <li><strong>比值測試（ratio test）</strong>：<var>y</var> 可以增加到多少？看每一列在 <var>y</var> 欄的係數：烤箱列 8 ÷ 1 = 8，麵粉列 14 ÷ 1 = 14，雞蛋列 18 ÷ 3 = 6。最緊的是雞蛋：<var>y</var> 超過 6，雞蛋就不夠了。所以 <var>y</var> 最多增加到 6，而那一列的基底變數 <var>s</var><sub>3</sub> 會變成 0，它就是<strong>離開變數（leaving variable）</strong>。係數是負的或 0 的列不需要算比值，因為 <var>y</var> 變大不會讓那條限制變緊。</li>
+  <li><strong>換基底（pivot）</strong>：雞蛋列和 <var>y</var> 欄交叉的那個 3，叫做<strong>主元（pivot element）</strong>。把雞蛋列整列除以 3，讓主元變成 1；再用這一列把 <var>y</var> 欄其他位置都消成 0。這正是高斯消去法裡的列運算，在<a href="../../topics/matrix-operations/">矩陣運算</a>那一章有更仔細的介紹。</li>
+</ol>
+<p>做完之後，<var>y</var> 取代了 <var>s</var><sub>3</sub> 成為基底變數。新的基底解是 <var>x</var> = 0、<var>y</var> = 6，利潤 18，對應頂點 (0, 6)。z 列變成了 [−1, 0, 0, 0, 1 | 18]：<var>x</var> 欄還有一個 −1，代表讓 <var>x</var> 增加還能再賺。</p>
+<p>於是再做一輪：<var>x</var> 進入；比值分別是 2 ÷ 2/3 = 3、8 ÷ 5/3 = 24/5、6 ÷ 1/3 = 18，最小的是烤箱列的 3，所以 <var>s</var><sub>1</sub> 離開。換基底之後，基底解是 <var>x</var> = 3、<var>y</var> = 5，利潤 21，而 z 列變成 [0, 0, 3/2, 0, 1/2 | 21]，沒有負的數字了。單形法停下來，宣布 (3, 5) 就是最佳解。</p>
+
+<h3>互動圖解：單形表一步一步</h3>
+<p>下面的圖解把每一步都拆開來：黃色的一欄是進入變數，最右邊的「比值」欄是比值測試，綠色是最小的比值，紫色是主元，淡黃色是剛剛被更新的數字。除了麵包店，你也可以試試會出現分數的「三種商品」、找不到上限的「沒有上限的例子」，以及等一下會解釋的「會繞圈圈的例子」。上方的選單可以切換「選進入變數的規則」。</p>
+<p>旁邊的程式碼是本章筆記本裡 <code>solve_tableau</code> 的一個版本：為了讓每一步都看得到，它把換基底（pivot）直接寫在迴圈裡，而且多了一個參數 <code>bland</code>。<code>bland=True</code> 時，<code>neg[0]</code> 就是「編號最小的負係數欄」；<code>bland=False</code> 時改挑 z 列裡最負的那一欄。<code>T</code> 的最後一列是 z 列，每一列的最後一格是 <var>b</var>，和網頁上的單形表一模一樣，可以搭配 <code>fractions.Fraction</code> 直接執行。</p>
+
+<figure class="viz" data-viz="ch29-simplex">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="單形法的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">solve_tableau</span>(T, basis, bland=<span class="tok-k">True</span>):</li><li>    m, w = <span class="tok-b">len</span>(T) - <span class="tok-n">1</span>, <span class="tok-b">len</span>(T[<span class="tok-n">0</span>]) - <span class="tok-n">1</span>  <span class="tok-c"># 限制數、變數數</span></li><li>    <span class="tok-k">while</span> <span class="tok-b">any</span>(v &lt; <span class="tok-n">0</span> <span class="tok-k">for</span> v <span class="tok-k">in</span> T[m][:w]):</li><li>        neg = [j <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(w) <span class="tok-k">if</span> T[m][j] &lt; <span class="tok-n">0</span>]</li><li>        e = neg[<span class="tok-n">0</span>] <span class="tok-k">if</span> bland <span class="tok-k">else</span> <span class="tok-b">min</span>(neg, key=<span class="tok-k">lambda</span> j: T[m][j])</li><li>        ok = [i <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(m) <span class="tok-k">if</span> T[i][e] &gt; <span class="tok-n">0</span>]</li><li>        <span class="tok-k">if</span> <span class="tok-k">not</span> ok:</li><li>            <span class="tok-k">return</span> <span class="tok-k">None</span>  <span class="tok-c"># 無界</span></li><li>        ratio = {i: T[i][w] / T[i][e] <span class="tok-k">for</span> i <span class="tok-k">in</span> ok}</li><li>        r = <span class="tok-b">min</span>(ok, key=<span class="tok-k">lambda</span> i: (ratio[i], basis[i]))</li><li>        T[r] = [v / T[r][e] <span class="tok-k">for</span> v <span class="tok-k">in</span> T[r]]  <span class="tok-c"># 主元變成 1</span></li><li>        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(m + <span class="tok-n">1</span>):</li><li>            <span class="tok-k">if</span> i != r:</li><li>                k = T[i][e]  <span class="tok-c"># 第 e 欄要消成 0</span></li><li>                T[i] = [u - k * v <span class="tok-k">for</span> u, v <span class="tok-k">in</span> <span class="tok-b">zip</span>(T[i], T[r])]</li><li>        basis[r] = e  <span class="tok-c"># e 進入基底</span></li><li>    <span class="tok-k">return</span> T, basis  <span class="tok-c"># 最佳解</span></li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼這樣做是對的</h3>
+<p>單形法的正確性可以拆成三個小問題，我們一個一個看。</p>
+<p><strong>一、每一步都還是可行解嗎？</strong>是的，這正是比值測試的功用。進入變數增加時，每個基底變數都會跟著改變；比值測試挑出「最先降到 0 的那一個」，讓進入變數剛好增加到那裡為止。所以換完基底之後，所有基底變數仍然 ≥ 0，<var>b</var> 欄永遠不會出現負數。</p>
+<p><strong>二、目標值會不會變差？</strong>不會。進入變數在 z 列的係數是負的，代表它每增加 1，目標值就增加一個正數；而它增加的量（最小比值）≥ 0。兩者相乘，目標值只會變大，或者在比值是 0 的時候維持不變。</p>
+<p><strong>三、停下來的時候，為什麼一定是最佳解？</strong>這是最漂亮的部分。單形法停下來時，z 列已經沒有負的數字。以麵包店的最後一張表為例，z 列 [0, 0, 3/2, 0, 1/2 | 21] 翻譯回式子，意思是：</p>
+<div class="formula"><var>z</var> = 21 − (3/2)·<var>s</var><sub>1</sub> − 0·<var>s</var><sub>2</sub> − (1/2)·<var>s</var><sub>3</sub></div>
+<p>這個等式對<strong>每一個</strong>可行的生產計畫都成立（它只是原本的式子做了列運算之後的另一種寫法）。而任何可行的計畫，鬆弛變數都 ≥ 0，所以減掉的東西都 ≥ 0，利潤絕對不可能超過 21。我們現在的計畫剛好讓 <var>s</var><sub>1</sub> = <var>s</var><sub>3</sub> = 0，達到了 21，所以它就是最好的。不需要比較所有頂點，一張表就能證明。</p>
+<p><strong>會不會永遠停不下來？</strong>基底的選法只有有限多種，如果每一步目標值都嚴格變大，就不可能回到以前的基底，所以一定會停。唯一的麻煩出現在「目標值沒有變大」的那種步驟，這就是下一節的主題。</p>
+
+<h2 id="s6">退化與 Bland 規則</h2>
+<p>如果比值測試的最小比值是 0，進入變數其實一點也沒有增加。基底換了，但所在的頂點沒有移動，目標值也沒有改變。這種原地踏步的換基底叫做<strong>退化（degenerate）</strong>。</p>
+<p>退化通常發生在「太多條限制擠在同一個頂點」的時候。在平面上，一個頂點本來只需要兩條限制就能決定；如果剛好有三條直線通過同一點，這個頂點就有好幾種「用哪兩條限制來描述」的方式，對應好幾個不同的基底。單形法在這些基底之間換來換去，看起來在工作，其實人一直站在同一個地方。</p>
+<p>大部分時候，原地踏步幾次之後就會找到出路。但在某些特別設計的例子裡，換基底的選擇會剛好繞成一個圈，回到以前出現過的基底，然後就永遠重複下去。這叫做<strong>循環（cycling）</strong>。在上面的圖解裡選「會繞圈圈的例子」，用「係數最負」的規則播放：每一步都在原地踏步，換了 6 次基底之後，表格又回到一開始的樣子。</p>
+<p>解決的方法出奇地簡單，叫做<strong>Bland 規則（Bland's rule）</strong>，由 Robert Bland 在 1977 年提出：</p>
+<ul>
+  <li>選進入變數時：在 z 列為負的欄位裡，挑<strong>編號最小</strong>的那一個（而不是係數最負的那一個）。</li>
+  <li>選離開變數時：如果有好幾列的比值一樣小，挑<strong>基底變數編號最小</strong>的那一列。</li>
+</ul>
+<p>只要一直照這個規則走，單形法就保證不會循環，所以一定會在有限步之內停下來。這個保證的證明比較長，需要仔細追蹤「如果循環了，編號最大的那個變數會發生什麼事」並推出矛盾，這裡先接受這個結論就好。把圖解的規則換成 Bland 規則再播放一次，你會看到它在原地踏步幾次之後，終於走出去，找到最佳值 5/4。</p>
+<aside class="callout think"><p class="callout-title">想一想</p><p>Bland 規則這麼可靠，為什麼實務上不一直用它？因為「挑編號最小」完全不看哪個變數最划算，平常往往要走比較多步。實際的軟體通常平常用比較聰明的選法，只有偵測到退化時，才換成 Bland 規則或其他防止循環的技巧，例如把 <var>b</var> 加上非常非常小的擾動，讓平手消失。</p></aside>
+
+<h2 id="s7">第一個可行解從哪裡來</h2>
+<p>到目前為止，我們都從原點出發，因為麵包店的 <var>b</var> 全都 ≥ 0，「什麼都不做」一定可行。但如果有一條限制是「至少要做 2 批」，也就是 −<var>x</var> − <var>y</var> ≤ −2，原點就不可行了，單形法連起點都沒有。</p>
+<p>這時候的技巧是先解一個<strong>輔助問題（auxiliary problem）</strong>。我們加上一個新的變數 <var>x</var><sub>0</sub>，把每一條限制都放寬成「左邊 − <var>x</var><sub>0</sub> ≤ <var>b</var><sub><var>i</var></sub>」。只要 <var>x</var><sub>0</sub> 夠大，任何限制都能被滿足，所以輔助問題一定有可行解。接著，讓 <var>x</var><sub>0</sub> 越小越好：</p>
+<ul>
+  <li>如果最小可以壓到 <var>x</var><sub>0</sub> = 0，代表不需要任何放寬，原本的問題就有可行解，而且輔助問題的最後一張表，就是原本問題的起點。</li>
+  <li>如果怎麼樣都壓不到 0，代表原本的限制彼此矛盾，問題是不可行的。</li>
+</ul>
+<p>輔助問題本身也用單形法解，只是第一步需要一個特別的換基底：讓 <var>x</var><sub>0</sub> 進入、讓 <var>b</var> 最負的那一列離開，表格就會變成全部可行的樣子。這種「先找可行解、再找最佳解」的做法，通常叫做<strong>兩階段法（two-phase method）</strong>。它也順便回答了前面「四種結局」裡的不可行情況：單形法不只會在有解的時候給答案，也能告訴你「沒有解」。</p>
+
+<h2 id="s8">對偶：價格與證書</h2>
+<p>這一節是線性規劃裡最優雅的想法。這裡比較抽象，我們慢慢來，用一個故事開始。</p>
+<p>有一位批發商來找小美，說：「你今天的烤箱時間、麵粉和雞蛋，我全部買下來。烤箱每小時付你 <var>u</var><sub>1</sub>、麵粉每公斤付你 <var>u</var><sub>2</sub>、雞蛋每盤付你 <var>u</var><sub>3</sub>。」小美當然會想：如果我拿這些材料自己做一批餅乾，可以賺 2 百元；所以一批餅乾用到的材料，你付的錢至少要有 2 百元，我才願意賣。蛋糕也一樣。批發商想讓小美點頭，又想花最少的錢，於是他要解的問題是：</p>
+<div class="formula">最小化 8<var>u</var><sub>1</sub> + 14<var>u</var><sub>2</sub> + 18<var>u</var><sub>3</sub><br>限制：<var>u</var><sub>1</sub> + 2<var>u</var><sub>2</sub> + <var>u</var><sub>3</sub> ≥ 2（買下做一批餅乾的材料，至少要付 2）<br><var>u</var><sub>1</sub> + <var>u</var><sub>2</sub> + 3<var>u</var><sub>3</sub> ≥ 3（買下做一批蛋糕的材料，至少要付 3）<br><var>u</var><sub>1</sub>, <var>u</var><sub>2</sub>, <var>u</var><sub>3</sub> ≥ 0</div>
+<p>這個問題叫做原本問題的<strong>對偶問題（dual）</strong>，原本的問題則叫做<strong>原始問題（primal）</strong>。仔細看，對偶問題的係數就是原始問題的係數「轉置」過來：原本的每一條限制變成一個價格變數，原本的每一個變數變成一條限制，最大化變成最小化，<var>b</var> 和 <var>c</var> 互換位置。</p>
+
+<h3>弱對偶：任何價格都是上界</h3>
+<p>批發商只要出了一組滿足條件的價格，總價就一定不少於小美能賺的錢。原因只需要幾行，請慢慢讀：對任何可行的生產計畫 (<var>x</var>, <var>y</var>)，</p>
+<div class="formula">2<var>x</var> + 3<var>y</var><br>≤ (<var>u</var><sub>1</sub> + 2<var>u</var><sub>2</sub> + <var>u</var><sub>3</sub>)<var>x</var> + (<var>u</var><sub>1</sub> + <var>u</var><sub>2</sub> + 3<var>u</var><sub>3</sub>)<var>y</var><br>= <var>u</var><sub>1</sub>(<var>x</var> + <var>y</var>) + <var>u</var><sub>2</sub>(2<var>x</var> + <var>y</var>) + <var>u</var><sub>3</sub>(<var>x</var> + 3<var>y</var>)<br>≤ 8<var>u</var><sub>1</sub> + 14<var>u</var><sub>2</sub> + 18<var>u</var><sub>3</sub></div>
+<p>第一個不等號用到對偶的限制（而且 <var>x</var>, <var>y</var> ≥ 0），中間只是重新整理，第二個不等號用到原始的限制（而且價格 ≥ 0）。這個結論叫做<strong>弱對偶（weak duality）</strong>：原始問題的任何可行解，目標值都 ≤ 對偶問題的任何可行解的目標值。</p>
+<p>例如價格 (3, 0, 0) 滿足條件（3 ≥ 2、3 ≥ 3），總價是 24，所以小美的利潤絕對不超過 24。價格 (1, 0, 1) 也可以，總價 26，又是一個上界，只是比較鬆。</p>
+
+<h3>強對偶：最好的價格剛好等於最佳利潤</h3>
+<p>那最便宜的價格是多少？答案是 (3/2, 0, 1/2)，總價 8 × 3/2 + 18 × 1/2 = 12 + 9 = 21，剛好等於小美的最佳利潤！這不是巧合，而是線性規劃最重要的定理之一，叫做<strong>強對偶（strong duality）</strong>：只要原始問題有最佳解，對偶問題也有，而且兩者的最佳值完全相等。</p>
+<p>更妙的是，你不需要另外解對偶問題。回頭看單形法最後的 z 列 [0, 0, 3/2, 0, 1/2 | 21]：鬆弛變數 <var>s</var><sub>1</sub>、<var>s</var><sub>2</sub>、<var>s</var><sub>3</sub> 底下的數字，正好就是 3/2、0、1/2。單形法在找最佳生產計畫的同時，也順手把最佳價格算出來了。</p>
+<aside class="callout key"><p class="callout-title">重點</p><p>對偶解是最佳解的<strong>證書（certificate）</strong>。把烤箱的限制乘上 3/2、雞蛋的限制乘上 1/2，加起來得到 2<var>x</var> + 3<var>y</var> ≤ 21。任何人拿到這組乘數，都能用幾次乘法和加法自己驗證「利潤不可能超過 21」，完全不需要相信你的程式。</p></aside>
+<p>這些價格還有很實際的意思，叫做<strong>影子價格（shadow price）</strong>：烤箱的價格是 3/2，代表如果小美多借到 1 小時烤箱，最佳利潤大約會增加 1.5 百元；麵粉的價格是 0，因為她本來就用不完（最佳解只用了 11 公斤），多給麵粉也沒有用；雞蛋多一盤，大約多賺 0.5 百元。所以如果有人要賣她烤箱時間，每小時 1 百元是划算的，3 百元就不划算了。</p>
+<p>你也會注意到一個規律：最佳解裡有剩下的資源（麵粉），價格一定是 0；價格不是 0 的資源（烤箱、雞蛋），在最佳解裡一定剛好用完。這叫做<strong>互補鬆弛（complementary slackness）</strong>，它是檢查一組解是否最佳的另一個好用工具。</p>
+
+<h2 id="s9">把圖論問題寫成線性規劃</h2>
+<p>線性規劃的威力，在於很多看起來毫不相關的問題，都能翻譯成它。我們用兩個你可能已經認識的圖論問題來示範。</p>
+
+<h3>最短路徑</h3>
+<p>在<a href="../../graph/shortest-paths/">單源最短路徑</a>裡，我們要找起點 <var>s</var> 到每個點的最短距離。給每個點 <var>v</var> 一個變數 <var>d</var><sub><var>v</var></sub>，對每一條從 <var>u</var> 到 <var>v</var>、長度 <var>w</var> 的邊，寫下限制：</p>
+<div class="formula"><var>d</var><sub><var>v</var></sub> ≤ <var>d</var><sub><var>u</var></sub> + <var>w</var>　　（對每一條邊 <var>u</var> → <var>v</var>）<br><var>d</var><sub><var>s</var></sub> = 0<br>最大化 所有 <var>d</var><sub><var>v</var></sub> 的總和</div>
+<p>為什麼是「最大化」？想像每個點是一顆珠子，每條邊是一段長度為 <var>w</var> 的繩子，起點釘在牆上。限制的意思是「珠子 <var>v</var> 離牆的距離，不能超過珠子 <var>u</var> 再加上繩子的長度」。現在把每顆珠子都盡量往外拉，拉到繩子繃緊為止，每顆珠子停下來的位置，剛好就是它的最短距離。如果改成「最小化」，所有 <var>d</var><sub><var>v</var></sub> 都設成 0 就滿足限制了，什麼資訊都得不到。</p>
+<p>舉個小例子：<var>s</var> 到 <var>a</var> 有一條長 4 的路，<var>s</var> 到 <var>b</var> 長 1，<var>b</var> 到 <var>a</var> 長 2。限制是 <var>d</var><sub><var>a</var></sub> ≤ 4、<var>d</var><sub><var>b</var></sub> ≤ 1、<var>d</var><sub><var>a</var></sub> ≤ <var>d</var><sub><var>b</var></sub> + 2。<var>d</var><sub><var>b</var></sub> 最多是 1，所以 <var>d</var><sub><var>a</var></sub> 最多是 3，比直接走的 4 還小，正是繞路比較近的答案。這一章的筆記本裡有一個挑戰，就是用你自己寫的單形法，照這個方式解一個 LeetCode 題型。</p>
+
+<h3>最大流</h3>
+<p>在<a href="../../graph/maximum-flow/">最大流</a>裡，每條邊 (<var>u</var>, <var>v</var>) 有容量 <var>c</var>(<var>u</var>, <var>v</var>)，要從源點 <var>s</var> 送最多的東西到匯點 <var>t</var>。給每條邊一個變數 <var>f</var><sub><var>uv</var></sub> 代表流量：</p>
+<div class="formula">0 ≤ <var>f</var><sub><var>uv</var></sub> ≤ <var>c</var>(<var>u</var>, <var>v</var>)　　（每條邊不能超過容量）<br>流進 <var>v</var> 的總量 = 流出 <var>v</var> 的總量　　（除了 <var>s</var>、<var>t</var> 以外的每個點）<br>最大化 從 <var>s</var> 流出的總量 − 流進 <var>s</var> 的總量</div>
+<p>每一條都是線性的，所以最大流就是一個線性規劃。更有趣的是，寫出這個線性規劃的對偶問題，再仔細整理，會得到「最小割」：最大流最小割定理，其實就是強對偶穿上了圖論的衣服。</p>
+<p>還有一個好消息：對最短路徑和最大流這類問題，只要邊長或容量都是整數，單形法找到的最佳頂點也一定是整數。這來自限制矩陣的一個特殊性質（叫做全單模，totally unimodular），它讓這些問題不會掉進「整數規劃很難」的陷阱。</p>
+
+<h2 id="s10">單形法有多快</h2>
+<p>單形法每換一次基底，要對整張表做列運算，<var>m</var> 條限制、<var>n</var> 個變數時大約是 O(<var>m</var>(<var>m</var> + <var>n</var>)) 的工作。真正的問題是：要換幾次基底？</p>
+<p>令人驚訝的是，理論上的答案並不好看。1972 年，Klee 和 Minty 構造出一系列「被壓扁的立方體」，讓採用「係數最負」規則的單形法必須走過所有 2<sup><var>n</var></sup> 個頂點，所以最壞情況是指數時間。後來人們也為許多其他的選法找到了類似的壞例子。</p>
+<p>但在實務上，單形法幾乎總是很快，換基底的次數通常和限制的數量差不多。為什麼最壞情況和實際表現差這麼多，一直是很有意思的研究題目；後來有一種叫做「平滑分析（smoothed analysis）」的理論，證明了對某一種版本的單形法來說，只要輸入帶一點點隨機的雜訊，期望上就只需要多項式時間，那些壞例子其實非常「脆弱」。</p>
+<p>理論上，線性規劃確實可以在多項式時間內解出來。1979 年的<strong>橢球法（ellipsoid method）</strong>第一次證明了這件事，但它實際跑起來很慢；1984 年的<strong>內點法（interior-point method）</strong>則從可行區域的「內部」直接朝最佳解前進，不沿著邊走，既有多項式時間的保證，實際上也非常快。今天的商用求解器，通常同時具備單形法和內點法。</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>時間</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>列舉所有頂點</td><td>O(C(<var>m</var> + <var>n</var>, <var>n</var>) · <var>n</var><sup>3</sup>)</td><td>每個頂點解一次方程組；只適合非常小的問題</td></tr>
+    <tr><td>單形法：換一次基底</td><td>O(<var>m</var>(<var>m</var> + <var>n</var>))</td><td>對整張單形表做一次列運算</td></tr>
+    <tr><td>單形法：總共</td><td>最壞是指數時間</td><td>實務上換基底的次數通常很少，是最常用的方法之一</td></tr>
+    <tr><td>單形法＋Bland 規則</td><td>保證會停</td><td>不會循環；但平常走的步數可能比較多</td></tr>
+    <tr><td>橢球法</td><td>多項式時間</td><td>理論上的里程碑，實務上很慢</td></tr>
+    <tr><td>內點法</td><td>多項式時間</td><td>理論和實務都很好，大型問題常用</td></tr>
+    <tr><td>整數規劃</td><td>NP 困難</td><td>變數必須是整數時，難度跳到另一個層級</td></tr>
+  </tbody>
+</table></div>
+
+<p>最後，把這一章的重要名詞整理在一起，方便你複習：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>名詞</th><th>意思</th><th>在麵包店的例子裡</th></tr></thead>
+  <tbody>
+    <tr><td>可行區域</td><td>滿足所有限制的點，是一個凸的區域</td><td>五個角的五邊形</td></tr>
+    <tr><td>鬆弛變數</td><td>每條限制還剩下的空間</td><td>還剩幾小時烤箱、幾公斤麵粉、幾盤雞蛋</td></tr>
+    <tr><td>基底解</td><td>非基底變數設成 0 得到的解，對應一個頂點</td><td>一開始是原點，最後是 (3, 5)</td></tr>
+    <tr><td>進入／離開變數</td><td>z 列為負的欄／比值最小的列</td><td>第一步 <var>y</var> 進入、<var>s</var><sub>3</sub> 離開</td></tr>
+    <tr><td>退化</td><td>最小比值是 0，換了基底卻沒有移動</td><td>這個例子沒有發生</td></tr>
+    <tr><td>對偶價格</td><td>最後 z 列在鬆弛變數底下的數字</td><td>烤箱 3/2、麵粉 0、雞蛋 1/2</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch29-linear-programming.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">pivot</span>(T, r, e):
+    <span class="tok-s">&quot;&quot;&quot;以 T[r][e] 為主元換基底，回傳新的單形表（不修改原本的 T）。&quot;&quot;&quot;</span>
+    a = T[r][e]
+    new_r = [v / a <span class="tok-k">for</span> v <span class="tok-k">in</span> T[r]]             <span class="tok-c"># 主元那一列整列除以主元，主元變成 1</span>
+    result = []
+    <span class="tok-k">for</span> i, row <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(T):
+        <span class="tok-k">if</span> i == r:
+            result.append(new_r)
+        <span class="tok-k">else</span>:
+            k = row[e]                        <span class="tok-c"># 用主元列把這一列的第 e 欄消成 0</span>
+            result.append([row[j] - k * new_r[j] <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(row))])
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">solve_tableau</span>(T, basis):
+    <span class="tok-s">&quot;&quot;&quot;用 Bland 規則一直換基底。回傳 (最後的單形表, 基底)；如果無界，回傳 None。&quot;&quot;&quot;</span>
+    m = <span class="tok-b">len</span>(T) - <span class="tok-n">1</span>
+    width = <span class="tok-b">len</span>(T[<span class="tok-n">0</span>]) - <span class="tok-n">1</span>                     <span class="tok-c"># 最後一欄是 b，不算變數</span>
+    basis = <span class="tok-b">list</span>(basis)
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        z = T[m]
+        <span class="tok-c"># 進入變數：z 列為負的欄裡，編號最小的那一個</span>
+        e = <span class="tok-b">next</span>((j <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(width) <span class="tok-k">if</span> z[j] &lt; <span class="tok-n">0</span>), <span class="tok-k">None</span>)
+        <span class="tok-k">if</span> e <span class="tok-k">is</span> <span class="tok-k">None</span>:
+            <span class="tok-k">return</span> T, basis                   <span class="tok-c"># 沒有負的了：已經是最佳解</span>
+        rows = [i <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(m) <span class="tok-k">if</span> T[i][e] &gt; <span class="tok-n">0</span>]
+        <span class="tok-k">if</span> <span class="tok-k">not</span> rows:
+            <span class="tok-k">return</span> <span class="tok-k">None</span>                       <span class="tok-c"># 這個變數可以無限增加：無界</span>
+        <span class="tok-c"># 離開變數：比值最小的列；平手時挑基底變數編號最小的</span>
+        r = <span class="tok-b">min</span>(rows, key=<span class="tok-k">lambda</span> i: (T[i][-<span class="tok-n">1</span>] / T[i][e], basis[i]))
+        T = pivot(T, r, e)
+        basis[r] = e</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>線性規劃（Linear Programming）</strong><span>ch29-linear-programming.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch29-linear-programming.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch29-linear-programming.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch29-linear-programming.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch29-linear-programming.ipynb" download="ch29-linear-programming.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s11">小練習</h2>
+<details class="exercise">
+  <summary>解出「最便宜的早餐」：最小化 15<var>a</var> + 20<var>b</var>，限制 4<var>a</var> + 8<var>b</var> ≥ 24、3<var>a</var> + <var>b</var> ≥ 9、<var>a</var>, <var>b</var> ≥ 0。</summary>
+  <p>先畫出可行區域。這次的限制是「≥」，所以可行區域在兩條直線的「外側」，往右上方無限延伸。它沒有上界，但因為我們要的是最小值，而價錢在右上方只會越來越貴，最小值仍然存在。</p>
+  <p>可行區域的角有三個。第一個在 <var>b</var> 軸上：<var>a</var> = 0 時，纖維需要 <var>b</var> ≥ 9，蛋白質需要 <var>b</var> ≥ 3，所以是 (0, 9)，花 180 元。第二個在 <var>a</var> 軸上：<var>b</var> = 0 時，蛋白質需要 <var>a</var> ≥ 6、纖維需要 <var>a</var> ≥ 3，所以是 (6, 0)，花 90 元。第三個是兩條直線的交點：由 3<var>a</var> + <var>b</var> = 9 得到 <var>b</var> = 9 − 3<var>a</var>，代入 4<var>a</var> + 8<var>b</var> = 24，得到 4<var>a</var> + 72 − 24<var>a</var> = 24，所以 <var>a</var> = 2.4、<var>b</var> = 1.8，花 15 × 2.4 + 20 × 1.8 = 36 + 36 = 72 元。</p>
+  <p>比較三個角，最便宜的是 2.4 份燕麥配 1.8 杯豆漿，72 元。這時兩種營養都剛好達標，沒有多吃一點浪費的部分，這也很符合直覺。</p>
+</details>
+<details class="exercise">
+  <summary>把這個線性規劃改寫成標準型：最小化 3<var>x</var> − 2<var>t</var>，限制 <var>x</var> + <var>t</var> ≥ 2、<var>x</var> − <var>t</var> ≤ 4、<var>x</var> ≥ 0，而 <var>t</var> 可以是任何實數。</summary>
+  <p>照四個小技巧一步一步來。第一，<var>t</var> 沒有不為負的限制，所以寫成 <var>t</var> = <var>t</var>′ − <var>t</var>″，其中 <var>t</var>′, <var>t</var>″ ≥ 0。第二，最小化 3<var>x</var> − 2<var>t</var> 改成最大化 −3<var>x</var> + 2<var>t</var>′ − 2<var>t</var>″。第三，<var>x</var> + <var>t</var>′ − <var>t</var>″ ≥ 2 兩邊乘 −1，變成 −<var>x</var> − <var>t</var>′ + <var>t</var>″ ≤ −2。第四，第二條本來就是「≤」，代入後是 <var>x</var> − <var>t</var>′ + <var>t</var>″ ≤ 4。</p>
+  <p>所以標準型是：最大化 −3<var>x</var> + 2<var>t</var>′ − 2<var>t</var>″，限制 −<var>x</var> − <var>t</var>′ + <var>t</var>″ ≤ −2、<var>x</var> − <var>t</var>′ + <var>t</var>″ ≤ 4，<var>x</var>, <var>t</var>′, <var>t</var>″ ≥ 0。注意第一條的右邊是 −2，原點不可行，所以真的要解的話，需要先用兩階段法找出第一個可行解。</p>
+</details>
+<details class="exercise">
+  <summary>用單形法（進入變數挑 z 列最負的）解：最大化 3<var>x</var> + <var>y</var>，限制 <var>x</var> + <var>y</var> ≤ 4、<var>x</var> − <var>y</var> ≤ 2、<var>x</var>, <var>y</var> ≥ 0。最後的對偶價格是多少？</summary>
+  <p>初始單形表的 z 列是 [−3, −1, 0, 0 | 0]，最負的是 <var>x</var> 欄的 −3，讓 <var>x</var> 進入。比值測試：第一列 4 ÷ 1 = 4，第二列 2 ÷ 1 = 2，最小的是第二列，<var>s</var><sub>2</sub> 離開，主元是 1。第二列除以 1 不變，是 [1, −1, 0, 1 | 2]；第一列減去它，得到 [0, 2, 1, −1 | 2]；z 列加上它的 3 倍，得到 [0, −4, 0, 3 | 6]。現在 <var>x</var> = 2、<var>y</var> = 0，利潤 6。</p>
+  <p>z 列在 <var>y</var> 欄還有 −4，讓 <var>y</var> 進入。第一列的係數是 2，比值 2 ÷ 2 = 1；第二列的係數是 −1，不用算。所以 <var>s</var><sub>1</sub> 離開，主元是 2。第一列除以 2 得到 [0, 1, 1/2, −1/2 | 1]；第二列加上它，得到 [1, 0, 1/2, 1/2 | 3]；z 列加上它的 4 倍，得到 [0, 0, 2, 1 | 10]。</p>
+  <p>z 列沒有負的數字了，最佳解是 <var>x</var> = 3、<var>y</var> = 1，最大值 10。對偶價格是鬆弛變數底下的 2 和 1。驗證證書：第一條限制乘 2、第二條乘 1，加起來是 3<var>x</var> + <var>y</var> ≤ 2 × 4 + 1 × 2 = 10，正好等於最佳值。</p>
+</details>
+<details class="exercise">
+  <summary>有人說「最大化 <var>x</var> + 2<var>y</var>，限制 <var>x</var> + <var>y</var> ≤ 5、<var>y</var> ≤ 3、<var>x</var>, <var>y</var> ≥ 0」的最佳值是 8。不用解整個問題，你能怎麼確認他是對的？</summary>
+  <p>要確認兩件事。第一，8 真的做得到：(<var>x</var>, <var>y</var>) = (2, 3) 滿足 2 + 3 = 5 ≤ 5、3 ≤ 3，目標值是 2 + 6 = 8。第二，不可能超過 8：把第一條限制乘 1、第二條限制乘 1 加起來，得到 <var>x</var> + 2<var>y</var> ≤ 5 + 3 = 8。乘數 1 和 1 都不為負，而且組合出來的左邊每個係數都不小於目標的係數（這裡剛好相等），所以這是一張合格的證書。</p>
+  <p>兩件事合起來，8 就是最佳值。這就是對偶的力量：一組乘數，就能取代一整個搜尋的過程。</p>
+</details>
+<details class="exercise">
+  <summary>在麵包店的例子裡，如果目標改成 <var>x</var> + <var>y</var>，(6, 2) 和 (3, 5) 都是最佳解。請說明它們連線上的每一點也都是最佳解。</summary>
+  <p>線段上的點可以寫成 <var>p</var> = <var>t</var>·(6, 2) + (1 − <var>t</var>)·(3, 5)，其中 0 ≤ <var>t</var> ≤ 1。首先，<var>p</var> 是可行的，因為可行區域是凸的：兩個端點都在區域裡，連線也整條在區域裡。其次，目標函式是線性的，所以 <var>p</var> 的目標值是 <var>t</var> × 8 + (1 − <var>t</var>) × 8 = 8，和兩個端點一樣，也就是最佳值。</p>
+  <p>同樣的論證告訴我們一件更一般的事：線性規劃的所有最佳解，會組成一個凸的集合（一個點、一條邊、一個面……），不會出現兩個分開的最佳解中間夾著比較差的解。</p>
+</details>
+<details class="exercise">
+  <summary>把最短路徑寫成線性規劃時，如果把「最大化所有 <var>d</var><sub><var>v</var></sub> 的總和」改成「最小化」，會發生什麼事？</summary>
+  <p>所有 <var>d</var><sub><var>v</var></sub> 都設成 0 時，每條限制 <var>d</var><sub><var>v</var></sub> ≤ <var>d</var><sub><var>u</var></sub> + <var>w</var> 都會變成 0 ≤ <var>w</var>，在邊長不為負時一定成立。所以最小值就是 0，完全沒有告訴我們任何距離的資訊。</p>
+  <p>限制 <var>d</var><sub><var>v</var></sub> ≤ <var>d</var><sub><var>u</var></sub> + <var>w</var> 只能給距離「上界」（不會比這條走法還遠），所以要讓每個 <var>d</var><sub><var>v</var></sub> 盡量往上頂，頂到再也頂不動的地方，才是真正的最短距離。這就像繩子要拉緊，才量得出長度。</p>
+</details>
+
+
+
+<h2 id="s12">接下來</h2>
+<p>線性規劃把許多問題收進同一個框架：最短路徑、最大流、資源分配，甚至很多近似演算法，都是先解一個線性規劃，再把答案「四捨五入」成整數解（在<a href="../../topics/approximation/">近似演算法</a>那一章會看到）。如果你想回頭複習單形法背後的列運算，可以看<a href="../../topics/matrix-operations/">矩陣運算</a>；想看看圖論的原貌，可以回到<a href="../../graph/shortest-paths/">單源最短路徑</a>和<a href="../../graph/maximum-flow/">最大流</a>。</p>
+<p>下一章的<a href="../../topics/fft/">多項式與快速傅立葉轉換</a>會換一個完全不同的方向：兩個多項式相乘，直接算要 O(<var>n</var><sup>2</sup>)，但換一種表示法之後，可以在 O(<var>n</var> log <var>n</var>) 之內完成。那又是一個「換個角度看問題，就變得簡單」的漂亮故事。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch29"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../topics/matrix-operations/"><small>上一頁 · 第 28 章</small><span>矩陣運算</span></a><a class="next" href="../../topics/fft/"><small>下一頁 · 第 30 章</small><span>多項式與 FFT</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">把問題寫成數學</a></li><li><a href="#s3">幾何：可行區域與頂點</a></li><li><a href="#s4">標準型與鬆弛型</a></li><li><a href="#s5">單形法：沿著邊往上爬</a></li><li><a href="#s6">退化與 Bland 規則</a></li><li><a href="#s7">第一個可行解從哪裡來</a></li><li><a href="#s8">對偶：價格與證書</a></li><li><a href="#s9">把圖論問題寫成線性規劃</a></li><li><a href="#s10">單形法有多快</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s11">小練習</a></li><li><a href="#s12">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

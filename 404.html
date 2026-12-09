@@ -2,41 +2,49 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>找不到這一頁｜演算法，慢慢來</title>
 <meta name="description" content="找不到你要的頁面。">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/site.js" defer></script>
 </head>
-<body>
+<body data-root="/" data-page="404" class="kind-404">
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="/">演算法，慢慢來</a>
-    <nav class="site-nav" aria-label="主要導覽">
-      <a href="/#topics">全部主題</a>
+  <div class="bar">
+    
+    <a class="brand" href="/" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="/#contents">完整目錄</a>
+      <a href="/practice/">解題練習</a>
+      <a href="/practice/templates/">解題模板</a>
       <a href="/about/">關於</a>
     </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
   </div>
 </header>
-<div class="layout layout-single">
-<main id="main" class="404">
-<article class="prose">
-<h1>這一頁好像迷路了</h1>
-<p class="lede">你要找的頁面可能已經搬家了，或是網址裡有一個小小的打字錯誤。沒關係，這種事情常常發生。</p>
-<p>你可以回到<a href="/">首頁</a>，或是直接從<a href="/#topics">全部主題</a>裡挑一篇開始讀。</p>
-</article>
+<main id="main" class="lost">
+<div class="lost-card"><p class="eyebrow">404</p><h1>這一頁好像迷路了</h1>
+<p>你要找的頁面可能已經搬家了，或是網址裡有一個小小的打字錯誤。沒關係，迷路也是旅程的一部分。</p>
+<p>可以回到首頁從完整目錄慢慢逛，或是直接搜尋你想讀的主題。</p>
+<p class="hero-actions" style="justify-content:center">
+  <a class="button primary" href="/">回到首頁</a>
+  <button class="button" type="button" data-search-open>搜尋章節</button>
+</p></div>
 </main>
-</div>
 <footer class="site-footer">
-  <div class="wrap">
-    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
-    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="/about/">關於本站</a></p>
-    <p class="fine">© 2026 演算法，慢慢來</p>
-  </div>
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
 </footer>
 </body>
 </html>

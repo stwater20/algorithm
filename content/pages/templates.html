@@ -1,0 +1,63 @@
+<!--
+{
+  "id": "templates",
+  "kind": "page",
+  "slug": "practice/templates/",
+  "title": "Python 解題模板：CPE 快速輸入輸出、二分搜尋、BFS、Dijkstra、並查集、動態規劃",
+  "h1": "Python 解題模板",
+  "nav": "解題模板",
+  "eyebrow": "TEMPLATES",
+  "desc": "可以直接複製使用的 Python 解題模板：CPE／UVa 的快速輸入輸出、排序、二分搜尋、BFS 與拓撲排序、Dijkstra 與 Floyd–Warshall、並查集、動態規劃、數論與字串比對，每一段都有中文說明與自我測試。",
+  "card": "可以直接複製使用的 CPE 與 LeetCode Python 模板。"
+}
+-->
+<p class="lede">比賽和面試的時候，最怕的不是想不出方法，而是想到了卻在細節上卡住：二分搜尋的邊界、Dijkstra 的重複節點、輸入讀到一半就結束。這一頁把常用的寫法整理成模板，每一份都附有中文說明和自我測試，可以直接複製使用。</p>
+
+<aside class="callout warn"><p class="callout-title">使用前的小提醒</p><p>模板是用來節省時間的，不是用來取代理解的。第一次使用某個模板之前，請先回到對應的章節讀懂它為什麼對，這樣遇到題目需要小小變形時，你才知道該改哪裡。每個檔案都可以直接執行：<code>python3 code/templates/檔名.py</code>，看到「全部測試通過 ✓」就代表一切正常。</p></aside>
+
+<h2 id="cpe-io">CPE 的輸入與輸出</h2>
+<p>UVa 的題目通常要讀到檔案結尾（EOF）為止，資料量也可能很大。Python 一行一行用 <code>input()</code> 讀會太慢，一次把全部讀進來再切開，是最穩定的做法。</p>
+{{template:cpe_io.py}}
+
+<h2 id="leetcode">在自己電腦上測試 LeetCode</h2>
+<p>LeetCode 已經幫你準備好鏈結串列和二元樹的節點類別，但在自己電腦上測試時，需要自己建立它們。這些小工具能把一般的 list 轉成串列或樹，也能轉回來方便比對答案。</p>
+{{template:leetcode_helpers.py}}
+
+<h2 id="sorting">排序</h2>
+<p>大部分時候直接用內建的 <code>sorted</code> 就好。但題目要你數逆序數、或是需要自訂比較規則時，這些寫法就派得上用場。相關章節：<a href="{{link:ch02-merge-sort}}">合併排序</a>、<a href="{{link:ch07}}">快速排序</a>、<a href="{{link:ch08}}">線性時間排序</a>。</p>
+{{template:sorting.py}}
+
+<h2 id="binary-search">二分搜尋</h2>
+<p>二分搜尋的想法很單純，但邊界非常容易寫錯。這裡統一使用「左閉右開」的區間，並且把「在答案上二分」整理成一個通用的函式。相關章節：<a href="{{link:ch02-binary-search}}">二分搜尋</a>。</p>
+{{template:binary_search.py}}
+
+<h2 id="graph">圖的走訪</h2>
+<p>建圖、BFS、DFS、拓撲排序與連通元件，幾乎是所有圖論題目的起點。相關章節：<a href="{{link:ch20-bfs}}">廣度優先搜尋</a>、<a href="{{link:ch20}}">基本圖論演算法</a>。</p>
+{{template:graph_traversal.py}}
+
+<h2 id="shortest-paths">最短路徑</h2>
+<p>邊權都一樣用 BFS，只有 0 和 1 用 0-1 BFS，沒有負邊用 Dijkstra，有負邊用 Bellman–Ford，點很少又要所有點對就用 Floyd–Warshall。相關章節：<a href="{{link:ch22-dijkstra}}">Dijkstra</a>、<a href="{{link:ch22}}">單源最短路徑</a>、<a href="{{link:ch23}}">全點對最短路徑</a>。</p>
+{{template:shortest_paths.py}}
+
+<h2 id="union-find">並查集與最小生成樹</h2>
+<p>需要一邊合併群組、一邊問「這兩個是不是同一群」的時候，並查集幾乎是常數時間就能回答。相關章節：<a href="{{link:ch19}}">不相交集合</a>、<a href="{{link:ch21}}">最小生成樹</a>。</p>
+{{template:union_find.py}}
+
+<h2 id="dp">動態規劃</h2>
+<p>動態規劃的關鍵是定義好「狀態」與「轉移」。這些經典題型的寫法，可以當作設計新題目時的參考。相關章節：<a href="{{link:ch14}}">動態規劃</a>。</p>
+{{template:dynamic_programming.py}}
+
+<h2 id="number-theory">數論</h2>
+<p>最大公因數、模反元素、快速冪、質數篩法，是 CPE 很常出現的工具。相關章節：<a href="{{link:ch31}}">數論演算法</a>。</p>
+{{template:number_theory.py}}
+
+<h2 id="strings">字串</h2>
+<p>在長字串裡找短字串、判斷週期、比較子字串，都可以用這幾個工具在線性時間內完成。相關章節：<a href="{{link:ch32}}">字串比對</a>。</p>
+{{template:strings.py}}
+
+<h2 id="data-structures">常用資料結構</h2>
+<p>堆積、單調堆疊、單調佇列、前綴和與樹狀陣列，是讓一個 O(<var>n</var><sup>2</sup>) 的想法變成 O(<var>n</var> log <var>n</var>) 的常用幫手。相關章節：<a href="{{link:ch06}}">堆積排序</a>、<a href="{{link:ch10}}">基本資料結構</a>。</p>
+{{template:data_structures.py}}
+
+<h2>接下來</h2>
+<p>模板背熟了，就去<a href="{{root}}practice/">解題練習</a>找幾題試試看吧。真正寫過幾次之後，這些寫法就會變成你自己的。</p>

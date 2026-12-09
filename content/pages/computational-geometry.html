@@ -1,0 +1,264 @@
+<!--
+{
+  "id": "ext-geo",
+  "kind": "chapter",
+  "chapter": "ext-geo",
+  "slug": "topics/computational-geometry/",
+  "title": "計算幾何視覺化教學：叉積與方向、線段相交、掃描線、凸包（Andrew 單調鏈）與最近點對",
+  "h1": "計算幾何（Computational Geometry）",
+  "nav": "計算幾何",
+  "desc": "用可以拖拉的互動圖解看懂叉積如何判斷左轉右轉、兩條線段怎麼判斷相交（含共線的特殊情況）、掃描線的想法、用堆疊建立凸包的 Andrew 單調鏈，以及分治法求最近點對，附 CPE 與 LeetCode 題解。",
+  "card": "平面上的點與線段：叉積、線段相交、凸包與最近點對。",
+  "notebooks": ["ext-computational-geometry"]
+}
+-->
+<p class="lede">地圖程式要判斷你的位置在不在某個行政區裡，遊戲要判斷子彈有沒有打中牆壁，繪圖軟體要找出把一堆點全部圍起來的最小外框。這些問題的主角都是平面上的點和線段，處理它們的演算法叫做<strong>計算幾何（computational geometry）</strong>。這一章會從一個小小的工具「叉積」出發，用它判斷轉彎的方向、判斷線段相交，再一路走到凸包與最近點對。整章幾乎只用到加、減、乘，連除法和三角函數都不需要。</p>
+<div class="note">這是一個補充章節。演算法導論第 3 版有一整章介紹計算幾何，第 4 版把它拿掉了；不過這些技巧在程式競賽（包括 CPE）和實務上仍然很常見，所以我們把它整理在這裡。</div>
+
+<h2>先從一個畫面開始</h2>
+<p>想像你在開車，前方是一個岔路口。你從 A 點開到 B 點，接下來要開往 C 點。不用看任何數字，你也知道自己要「左轉」、「右轉」，還是「直直往前開」。這個每個駕駛都有的直覺，就是計算幾何最基本的問題：<strong>從 p 走到 q，再走到 r，是左轉還是右轉？</strong></p>
+<p>這一章幾乎所有的演算法，最後都會歸結到這個問題。判斷兩條線段有沒有交叉，要問四次「左邊還是右邊」；把一堆點用橡皮筋圍起來，則是沿著外圍一直走，只要發現「向右轉了」，就知道剛剛那個點不該在外圍上。所以我們先把這個工具磨利。</p>
+
+<h2>叉積：判斷左轉右轉</h2>
+<p>平面上的點用座標 (<var>x</var>, <var>y</var>) 表示。從點 <var>p</var> 指向點 <var>q</var> 的箭頭叫做<strong>向量</strong>，寫成 <var>q</var> − <var>p</var>，它的兩個分量是 (<var>q<sub>x</sub></var> − <var>p<sub>x</sub></var>, <var>q<sub>y</sub></var> − <var>p<sub>y</sub></var>)。兩個向量 <var>u</var> = (<var>u<sub>x</sub></var>, <var>u<sub>y</sub></var>) 和 <var>v</var> = (<var>v<sub>x</sub></var>, <var>v<sub>y</sub></var>) 的<strong>叉積（cross product）</strong>定義成</p>
+<div class="formula"><var>u</var> × <var>v</var> = <var>u<sub>x</sub></var> · <var>v<sub>y</sub></var> − <var>u<sub>y</sub></var> · <var>v<sub>x</sub></var></div>
+<p>我們最常用的是「以 <var>p</var> 為起點」的版本：cross(<var>p</var>, <var>q</var>, <var>r</var>) = (<var>q</var> − <var>p</var>) × (<var>r</var> − <var>p</var>)。它的正負號正好回答了開車的問題：</p>
+<ul>
+  <li><strong>大於 0</strong>：從 <var>p</var> 往 <var>q</var> 的方向看，<var>r</var> 在<strong>左邊</strong>，也就是 <var>p</var> → <var>q</var> → <var>r</var> 是逆時針、左轉。</li>
+  <li><strong>小於 0</strong>：<var>r</var> 在<strong>右邊</strong>，順時針、右轉。</li>
+  <li><strong>等於 0</strong>：三點<strong>共線</strong>，<var>r</var> 落在直線 <var>pq</var> 上（可能在線段裡面，也可能在延長線上）。</li>
+</ul>
+<h3>為什麼正負號就是方向？</h3>
+<p>叉積的絕對值，是由兩個向量撐開的平行四邊形的面積，也就是三角形 <var>pqr</var> 面積的兩倍。至於正負號，可以這樣想：先試最標準的情況，<var>u</var> = (1, 0) 指向正東，<var>v</var> = (0, 1) 指向正北，從東轉到北是逆時針，叉積是 1 × 1 − 0 × 0 = 1，正的。如果把 <var>v</var> 換成指向正南的 (0, −1)，叉積變成 −1，負的。一般的情況可以把整個圖形旋轉，讓 <var>u</var> 指向正東；旋轉不會改變面積，也不會改變「逆時針還是順時針」，所以結論都一樣。</p>
+<p>來算一個例子：<var>p</var> = (2, 2)、<var>q</var> = (8, 3)、<var>r</var> = (5, 7)。<var>q</var> − <var>p</var> = (6, 1)，<var>r</var> − <var>p</var> = (3, 5)，叉積 = 6 × 5 − 1 × 3 = 27，是正的，所以是左轉；三角形 <var>pqr</var> 的面積是 27 ÷ 2 = 13.5。</p>
+<pre data-title="cross.py"><code class="language-python">def cross(o, a, b):
+    """(a − o) × (b − o)：正的是左轉，負的是右轉，0 是共線。"""
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+
+def orientation(p, q, r):
+    c = cross(p, q, r)
+    return (c &gt; 0) - (c &lt; 0)     # 1：左轉，-1：右轉，0：共線
+
+
+print(cross((2, 2), (8, 3), (5, 7)))         # 27，左轉
+print(orientation((1, 1), (5, 3), (11, 6)))  # 0，三點共線
+</code></pre>
+
+<h3>互動圖解：拖拉三個點</h3>
+<p>用滑鼠（或手指）拖拉 <var>p</var>、<var>q</var>、<var>r</var> 三個點。虛線是通過 <var>p</var>、<var>q</var> 的直線，淡淡的綠色是它的「左邊」。三角形的顏色會告訴你叉積的正負號：綠色是左轉，紅色是右轉，黃色是共線。下方的說明會即時算出叉積的每一項。</p>
+
+<figure class="viz" data-viz="ext-geo-orientation">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖拉方格紙上的三個點，看看叉積的正負號怎麼變化。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<aside class="callout key"><p class="callout-title">為什麼不用角度？</p><p>判斷左轉右轉，也可以用 <code>atan2</code> 算出兩個方向的角度再相減，但這會帶來浮點數誤差：三點幾乎共線的時候，角度差可能是 0.0000001，也可能被誤差算成 −0.0000001，答案就反過來了。叉積只用到乘法和減法，座標是整數的時候，結果是<strong>完全精確</strong>的整數。這是計算幾何最重要的習慣：<strong>能用整數，就不要用浮點數；能用叉積，就不要算角度、斜率或除法。</strong>唯一要注意的是溢位，座標到 10<sup>9</sup> 時，乘積會到 10<sup>18</sup>，C++ 要用 <code>long long</code>。</p></aside>
+
+<h3>順便算出多邊形的面積</h3>
+<p>既然叉積是三角形面積的兩倍，就可以用它算任何多邊形的面積。把多邊形的頂點依序（順時針或逆時針）排好，對每一條邊 (<var>x<sub>i</sub></var>, <var>y<sub>i</sub></var>) → (<var>x<sub>i+1</sub></var>, <var>y<sub>i+1</sub></var>) 算出 <var>x<sub>i</sub></var> · <var>y<sub>i+1</sub></var> − <var>x<sub>i+1</sub></var> · <var>y<sub>i</sub></var>，全部加起來再除以 2，取絕對值就是面積。這個公式叫做<strong>鞋帶公式（shoelace formula）</strong>，因為交叉相乘的樣子很像綁鞋帶。如果不取絕對值，正負號還能告訴你頂點是逆時針（正）還是順時針（負）排列。</p>
+<pre data-title="polygon_area.py"><code class="language-python">def polygon_area2(poly):
+    """回傳多邊形面積的兩倍（逆時針為正），全程都是整數。"""
+    total = 0
+    for i in range(len(poly)):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % len(poly)]   # 最後一個頂點接回第一個
+        total += x1 * y2 - x2 * y1
+    return total
+
+
+print(polygon_area2([(0, 0), (4, 0), (4, 3), (0, 3)]) / 2)   # 12.0
+</code></pre>
+
+<h2>兩條線段相交嗎？</h2>
+<p>給你線段 <var>ab</var> 和線段 <var>cd</var>，它們有沒有碰在一起？碰到端點也算。直覺的做法是解聯立方程式求交點，但那需要除法，還要另外處理平行的情況，很容易出錯。用叉積的想法清楚得多。</p>
+<h3>互相跨過</h3>
+<p>如果兩條線段在「中間」交叉，那麼 <var>c</var> 和 <var>d</var> 一定分別在直線 <var>ab</var> 的兩側，而且 <var>a</var> 和 <var>b</var> 也一定分別在直線 <var>cd</var> 的兩側。反過來，兩個條件同時成立時，兩條線段一定交叉。所以只要算四個叉積：</p>
+<ul>
+  <li>side_a = cross(<var>c</var>, <var>d</var>, <var>a</var>)、side_b = cross(<var>c</var>, <var>d</var>, <var>b</var>)：<var>a</var>、<var>b</var> 在直線 <var>cd</var> 的哪一側；</li>
+  <li>side_c = cross(<var>a</var>, <var>b</var>, <var>c</var>)、side_d = cross(<var>a</var>, <var>b</var>, <var>d</var>)：<var>c</var>、<var>d</var> 在直線 <var>ab</var> 的哪一側。</li>
+</ul>
+<p>如果 side_a、side_b 一正一負，而且 side_c、side_d 也一正一負，兩條線段<strong>互相跨過</strong>，一定相交。只有其中一組一正一負是不夠的：例如 <var>cd</var> 很短，它雖然被直線 <var>ab</var> 分在兩側，卻可能整條都在線段 <var>ab</var> 的延長線旁邊，根本碰不到。</p>
+<h3>麻煩的特殊情況</h3>
+<p>如果某個叉積剛好是 0，代表某個端點和另一條線段<strong>共線</strong>。這時候它可能剛好落在線段上（例如 T 字形，或兩條線段在同一條直線上部分重疊），也可能落在延長線上、碰不到。所以要再檢查一件事：這個端點的座標，有沒有落在另一條線段兩個端點圍成的範圍裡。因為已經知道三點共線，只要檢查 <var>x</var> 和 <var>y</var> 都夾在兩個端點之間就夠了。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>最常見的錯誤是忘了「共線但分開」的情況。例如 (0, 0)–(2, 2) 和 (3, 3)–(5, 5) 這兩條線段，四個叉積全部是 0，如果程式只看「有沒有異號」或「是不是有 0」，就會誤判成相交。另一個常見錯誤是用 side_a × side_b &lt; 0 判斷異號時，座標很大導致乘積溢位；在 C++ 裡可以改成分別比較正負號。</p></aside>
+<p>完整的判斷寫成 Python 放在下面的「用 Python 寫寫看」裡（<code>segments_intersect</code>）。</p>
+
+<h3>互動圖解：拖拉兩條線段</h3>
+<p>拖拉 <var>A</var>、<var>B</var>、<var>C</var>、<var>D</var> 四個端點，說明會列出四個叉積並解釋判斷的理由。不相交的時候，線段會畫成虛線。記得試試下方的幾個按鈕，特別是「T 字形」、「共線而且重疊」、「共線但分開」和「延長線碰到，線段沒碰到」，它們正好對應前面說的每一種特殊情況。</p>
+
+<figure class="viz" data-viz="ext-geo-segments">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">拖拉兩條線段的端點，看看四個叉積怎麼決定它們有沒有相交。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2>掃描線：很多條線段</h2>
+<p>如果有 <var>n</var> 條線段，想知道「有沒有任何兩條相交」，最直接的方法是兩兩檢查，共 <var>n</var>(<var>n</var> − 1)/2 對，O(<var>n</var><sup>2</sup>)。當 <var>n</var> 是十萬的時候，這要檢查五十億對，太慢了。</p>
+<p>一個很漂亮的想法叫做<strong>掃描線（sweep line）</strong>。想像一條鉛直線從最左邊慢慢往右掃過整個平面。在任何一個時刻，和這條線相交的線段，可以依照「和掃描線的交點由下往上」排成一個順序。關鍵的觀察是：<strong>如果有兩條線段相交，那麼在它們相交之前，一定有某個時刻，它們在這個順序裡是相鄰的。</strong>所以我們不用檢查所有的配對，只要檢查「曾經相鄰」的配對就好。</p>
+<p>掃描線不會真的連續移動，它只會停在線段的端點上，這些位置叫做<strong>事件點</strong>。把 2<var>n</var> 個端點依照 <var>x</var> 座標排序，依序處理：</p>
+<ul>
+  <li>遇到某條線段的<strong>左端點</strong>：把它插入目前的順序裡，檢查它和新的上方鄰居、下方鄰居有沒有相交。</li>
+  <li>遇到某條線段的<strong>右端點</strong>：把它從順序裡刪除。原本夾著它的上下兩條線段變成相鄰了，檢查它們有沒有相交。</li>
+</ul>
+<p>只要有任何一次檢查發現相交，就可以停下來回報。「目前的順序」需要支援插入、刪除、找上下鄰居，用<a href="{{link:ch13}}">紅黑樹</a>之類的平衡二元搜尋樹，每個操作都是 O(log <var>n</var>)。排序 O(<var>n</var> log <var>n</var>)，加上 2<var>n</var> 個事件各 O(log <var>n</var>)，總共是 O(<var>n</var> log <var>n</var>)。</p>
+<p>實作時要小心幾件事：多條線段的端點有相同的 <var>x</var> 座標時，要先處理左端點、再處理右端點，才不會漏掉「碰到端點」的相交；鉛直的線段也需要特別約定。這也是為什麼競賽中遇到 <var>n</var> 不大的題目，大家通常寧可兩兩檢查。掃描線的想法本身用途很廣，求矩形聯集的面積、找最近點對，都能用掃描線來做。</p>
+
+<h2>凸包</h2>
+<p>在木板上釘一堆釘子，拿一條橡皮筋撐開到包住所有的釘子，然後放手。橡皮筋縮緊之後貼住的那些釘子，圍成的多邊形就是這些點的<strong>凸包（convex hull）</strong>。更精確地說，凸包是包含所有點的最小凸多邊形；「凸」的意思是多邊形裡任兩點的連線都還在多邊形裡面，沒有凹進去的地方。</p>
+<p>凸包是計算幾何的明星問題：求一群點裡距離最遠的兩點（它們一定都在凸包上）、碰撞偵測、圖形辨識，常常都要先算凸包。如果沿著凸包逆時針走一圈，<strong>每一個轉角都是左轉</strong>。這個性質就是演算法的核心。</p>
+<h3>Andrew 單調鏈</h3>
+<p>有好幾種經典的凸包演算法，這裡介紹最容易寫對的 <strong>Andrew 單調鏈（monotone chain）</strong>。它把凸包分成上下兩半：</p>
+<ol>
+  <li>把點依照 <var>x</var> 座標由小到大排序（<var>x</var> 一樣就比 <var>y</var>）。最左邊和最右邊的點一定在凸包上。</li>
+  <li><strong>下凸殼</strong>：從左往右掃過每一個點，用一個堆疊記住「目前認為在下緣上的點」。每看到一個新的點 <var>p</var>，就檢查堆疊最上面兩個點和 <var>p</var> 是不是左轉。如果不是（右轉或共線），堆疊最上面的點就不可能在凸包上，把它彈出，再繼續檢查，直到左轉或堆疊只剩一個點為止。最後把 <var>p</var> 推進堆疊。</li>
+  <li><strong>上凸殼</strong>：從右往左，用一模一樣的規則再走一次。</li>
+  <li>把兩段接起來。兩段的頭尾都是最左和最右的點，各去掉一次，就得到依逆時針排列的凸包。</li>
+</ol>
+<p>為什麼「不是左轉就彈出」是對的？假設堆疊最上面兩個點是 <var>a</var>、<var>b</var>，新的點 <var>p</var> 讓 <var>a</var> → <var>b</var> → <var>p</var> 變成右轉，那 <var>b</var> 就落在線段 <var>ap</var> 的上方（或線上），被 <var>a</var>、<var>p</var> 和更下方的點包住了，橡皮筋從 <var>a</var> 直接拉到 <var>p</var> 會更緊，所以 <var>b</var> 不可能是下凸殼的頂點。</p>
+<h3>互動圖解：用堆疊建立凸包</h3>
+<p>圖解會一步一步建出下凸殼和上凸殼，畫面下方是堆疊的內容。黃色的兩段折線是正在檢查的轉彎，紅色的點是被彈出的點。你可以點方格紙加上或拿掉點，也可以試試「很多點排成一直線」，看看共線的點怎麼被處理。旁邊的程式碼和筆記本裡的 <code>convex_hull</code> 是同一個寫法，<code>cross</code> 就是前面定義的叉積。</p>
+
+<figure class="viz" data-viz="ext-geo-hull">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Andrew 單調鏈求凸包的 Python 程式碼">
+<li>def convex_hull(points):</li>
+<li>    pts = sorted(set(points))         # 依 x 排序，x 一樣再比 y</li>
+<li>    if len(pts) &lt;= 2:</li>
+<li>        return pts</li>
+<li>    def half(seq):                    # 沿著一側走，留下凸殼</li>
+<li>        st = []                       # 堆疊</li>
+<li>        for p in seq:</li>
+<li>            while len(st) &gt; 1 and cross(st[-2], st[-1], p) &lt;= 0:</li>
+<li>                st.pop()              # 沒有左轉：彈出</li>
+<li>            st.append(p)</li>
+<li>        return st</li>
+<li>    lower = half(pts)                 # 由左到右：下凸殼</li>
+<li>    upper = half(pts[::-1])           # 由右到左：上凸殼</li>
+<li>    return lower[:-1] + upper[:-1]    # 頭尾重複，各去掉一次</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>要花多少時間？</h3>
+<p>排序需要 O(<var>n</var> log <var>n</var>)。排好之後，雖然 <code>for</code> 迴圈裡面又有一個 <code>while</code>，但是每個點在每一趟裡<strong>最多被推進一次、彈出一次</strong>，所以兩趟加起來的工作量是 O(<var>n</var>)。總時間由排序決定，是 O(<var>n</var> log <var>n</var>)。</p>
+<p>能不能更快？一般來說不行：如果有一個比 O(<var>n</var> log <var>n</var>) 更快的凸包演算法，就可以拿來排序（把每個數 <var>x</var> 變成拋物線上的點 (<var>x</var>, <var>x</var><sup>2</sup>)，它們全部在凸包上，凸包的順序就是排好的順序），而以比較為基礎的排序做不到比 O(<var>n</var> log <var>n</var>) 更快。</p>
+<h3>其他的凸包演算法</h3>
+<ul>
+  <li><strong>Graham 掃描（Graham scan）</strong>：先找出最下方的點當作基準，其他點依照「相對於基準點的角度」排序，然後用和上面一樣的堆疊規則走一圈。比較角度時同樣可以用叉積，不需要真的算角度。它和 Andrew 單調鏈的時間一樣，差別在於排序的方式；Andrew 的版本只需要依座標排序，比較不容易在共線的情況出錯。</li>
+  <li><strong>Jarvis 步進（Jarvis march）</strong>，也叫<strong>禮物包裝法（gift wrapping）</strong>：從最左邊的點出發，每一步在所有點裡找出「最右邊的方向」，像包禮物一樣一圈一圈包過去。每一步要看過全部 <var>n</var> 個點，凸包有 <var>h</var> 個頂點，所以時間是 O(<var>n</var><var>h</var>)。凸包頂點很少的時候，它反而比 O(<var>n</var> log <var>n</var>) 更快。</li>
+</ul>
+<aside class="callout think"><p class="callout-title">想一想</p><p>程式碼裡彈出的條件是叉積 ≤ 0，所以落在凸包邊上的共線點會被丟掉。如果題目要求「邊上的點也要算」（例如 LeetCode 587），該怎麼改？答案在下面的小練習裡。</p></aside>
+
+<h2>最近點對</h2>
+<p>平面上有 <var>n</var> 個點，找出距離最近的兩個。飛航管制系統要找出最接近的兩架飛機，就是這個問題。暴力法檢查全部 <var>n</var>(<var>n</var> − 1)/2 對，O(<var>n</var><sup>2</sup>)。用<a href="{{link:ch04}}">分治法</a>可以做到 O(<var>n</var> log <var>n</var>)，而且它的關鍵步驟非常有啟發性。</p>
+<h3>分而治之</h3>
+<ol>
+  <li>把點依照 <var>x</var> 座標排序。點數不超過 3 個時，直接兩兩比較。</li>
+  <li>從中間切開，用一條鉛直線 <var>x</var> = ℓ 把點分成左右兩半，各自遞迴求出最近距離，取比較小的那個叫做 δ。</li>
+  <li>最近的一對也可能是「一個在左、一個在右」。這種點對的距離如果要比 δ 小，兩個點離分界線的水平距離都必須小於 δ。所以只要考慮分界線左右寬度各 δ 的一條<strong>帶子</strong>裡的點。</li>
+  <li>把帶子裡的點依 <var>y</var> 座標排好。對每個點，只往後看 <var>y</var> 座標差不到 δ 的點；一旦 <var>y</var> 差超過 δ，後面的點只會更遠，可以停下來。</li>
+</ol>
+<h3>為什麼帶子裡只要比幾個點？</h3>
+<p>這是整個演算法最精彩的地方，我們慢慢來。帶子裡的點可能很多，但對某個點 <var>a</var> 來說，需要比較的點 <var>b</var> 都落在一個「寬 2δ、高 δ」的長方形裡（左右各 δ，往上 δ）。把這個長方形切成 8 個邊長 δ/2 的小正方形，左右各 4 個。</p>
+<p>同一個小正方形裡最多只能有一個點：小正方形整個落在分界線的同一側，裡面任兩點的距離最多是對角線 δ/√2，比 δ 還小；但同一側的點，彼此的距離至少是 δ（δ 是那一側的最近距離），矛盾。所以長方形裡最多只有 8 個點，扣掉 <var>a</var> 自己，<var>a</var> 最多只要和後面 7 個點比較。帶子的檢查就是 O(<var>n</var>)。</p>
+<p>如果每一層都重新把帶子依 <var>y</var> 排序，時間是 <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + O(<var>n</var> log <var>n</var>) = O(<var>n</var> log<sup>2</sup> <var>n</var>)，圖解和下面的程式碼用的是這個比較好懂的版本。想要真正的 O(<var>n</var> log <var>n</var>)，可以讓遞迴順便回傳「依 <var>y</var> 排好的點」，像<a href="{{link:ch02-merge-sort}}">合併排序</a>一樣把左右兩半合併，筆記本裡的挑戰題就是這樣寫的。</p>
+<p>距離一律用<strong>平方</strong>來比較：比較 √<var>A</var> &lt; √<var>B</var> 和比較 <var>A</var> &lt; <var>B</var> 是同一件事，這樣就不用開根號，全程都是精確的整數。下面是圖解旁邊那段程式碼需要的兩個小幫手，以及對外的函式：</p>
+<pre data-title="closest_pair.py"><code class="language-python">def d2(a, b):
+    """兩點距離的平方。"""
+    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+
+
+def brute_force(px):
+    """點很少的時候，兩兩比較。"""
+    return min(d2(px[i], px[j]) for i in range(len(px)) for j in range(i + 1, len(px)))
+
+
+def closest_pair_sq(points):
+    """至少兩個點。回傳最近兩點距離的平方。closest 就是圖解旁邊那段程式碼。"""
+    return closest(sorted(points))      # 先依 x 排好
+</code></pre>
+
+<h3>互動圖解：分治法與帶子</h3>
+<p>灰色的點不在目前處理的這一段裡。鉛直的線是分界線，淡黃色的區域是寬度 δ 的帶子，帶子裡的點會依 <var>y</var> 座標列在下方。預設的 10 個點裡，左半最近的距離是 √13、右半是 √10，但真正最近的一對 (7, 7) 和 (9, 6)，距離只有 √5，剛好跨在最上層的分界線兩側。看看演算法怎麼在帶子裡把它們找出來。</p>
+
+<figure class="viz" data-viz="ext-geo-closest">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="分治法求最近點對的 Python 程式碼">
+<li>def closest(px):                      # px 依 x 排好；回傳距離的平方</li>
+<li>    if len(px) &lt;= 3:</li>
+<li>        return brute_force(px)        # 點很少：兩兩比較</li>
+<li>    mid = len(px) // 2</li>
+<li>    line_x = px[mid][0]               # 從中間切開</li>
+<li>    best = min(closest(px[:mid]), closest(px[mid:]))</li>
+<li>    near = [p for p in px if (p[0] - line_x) ** 2 &lt; best]</li>
+<li>    near.sort(key=lambda p: p[1])     # 帶子裡的點，依 y 排好</li>
+<li>    for i, a in enumerate(near):</li>
+<li>        for b in near[i + 1:]:</li>
+<li>            if (b[1] - a[1]) ** 2 &gt;= best:</li>
+<li>                break                 # y 差太多，後面都不用看</li>
+<li>            if d2(a, b) &lt; best:</li>
+<li>                best = d2(a, b)       # 更近了：更新 δ²</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2>複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>方法</th><th>時間</th><th>重點</th></tr></thead>
+  <tbody>
+    <tr><td>左轉還是右轉</td><td>叉積</td><td>O(1)</td><td>只用乘法與減法，整數座標完全精確</td></tr>
+    <tr><td>多邊形面積</td><td>鞋帶公式</td><td>O(<var>n</var>)</td><td>正負號代表頂點的方向</td></tr>
+    <tr><td>兩條線段相交</td><td>四個叉積＋共線檢查</td><td>O(1)</td><td>別忘了「共線但分開」</td></tr>
+    <tr><td><var>n</var> 條線段有沒有任兩條相交</td><td>掃描線＋平衡樹</td><td>O(<var>n</var> log <var>n</var>)</td><td>只檢查曾經相鄰的線段</td></tr>
+    <tr><td>凸包</td><td>Andrew 單調鏈、Graham 掃描</td><td>O(<var>n</var> log <var>n</var>)</td><td>每個點最多推進、彈出各一次</td></tr>
+    <tr><td>凸包</td><td>Jarvis 步進</td><td>O(<var>n</var><var>h</var>)</td><td><var>h</var> 是凸包的頂點數</td></tr>
+    <tr><td>最近點對</td><td>分治法</td><td>O(<var>n</var> log <var>n</var>)</td><td>帶子裡每個點最多比 7 個</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>令 <var>p</var> = (1, 1)、<var>q</var> = (5, 2)。分別判斷 <var>r</var> = (3, 6)、(9, 3)、(6, 0) 在有向直線 <var>p</var> → <var>q</var> 的哪一側。</summary>
+  <p><var>q</var> − <var>p</var> = (4, 1)。</p>
+  <p><var>r</var> = (3, 6)：<var>r</var> − <var>p</var> = (2, 5)，叉積 = 4 × 5 − 1 × 2 = 18 &gt; 0，在左邊（左轉）。</p>
+  <p><var>r</var> = (9, 3)：<var>r</var> − <var>p</var> = (8, 2)，叉積 = 4 × 2 − 1 × 8 = 0，三點共線。事實上 (8, 2) 剛好是 (4, 1) 的兩倍，<var>r</var> 在 <var>pq</var> 的延長線上。</p>
+  <p><var>r</var> = (6, 0)：<var>r</var> − <var>p</var> = (5, −1)，叉積 = 4 × (−1) − 1 × 5 = −9 &lt; 0，在右邊（右轉）。</p>
+</details>
+<details class="exercise">
+  <summary>線段 (0, 0)–(4, 4) 和線段 (1, 3)–(3, 1) 相交嗎？線段 (0, 0)–(2, 2) 和線段 (3, 3)–(5, 5) 呢？</summary>
+  <p>第一組：令 <var>a</var> = (0, 0)、<var>b</var> = (4, 4)、<var>c</var> = (1, 3)、<var>d</var> = (3, 1)。<var>d</var> − <var>c</var> = (2, −2)。side_a = (2, −2) × (<var>a</var> − <var>c</var>) = (2, −2) × (−1, −3) = 2 × (−3) − (−2) × (−1) = −8；side_b = (2, −2) × (3, 1) = 2 × 1 − (−2) × 3 = 8，一負一正。side_c = (4, 4) × (1, 3) = 12 − 4 = 8；side_d = (4, 4) × (3, 1) = 4 − 12 = −8，也是一正一負。兩條線段互相跨過，相交（交點是 (2, 2)）。</p>
+  <p>第二組：四個點全部在直線 <var>y</var> = <var>x</var> 上，四個叉積都是 0。接著檢查範圍：(3, 3) 和 (5, 5) 的 <var>x</var> 都不在 0 到 2 之間，(0, 0) 和 (2, 2) 的 <var>x</var> 也都不在 3 到 5 之間，沒有任何端點落在另一條線段上，所以<strong>不相交</strong>。這就是「共線但分開」的情況。</p>
+</details>
+<details class="exercise">
+  <summary>用鞋帶公式求四邊形 (1, 0) → (4, 1) → (3, 4) → (0, 2) 的面積，並判斷頂點是順時針還是逆時針排列。</summary>
+  <p>每一條邊算 <var>x<sub>i</sub></var> · <var>y<sub>i+1</sub></var> − <var>x<sub>i+1</sub></var> · <var>y<sub>i</sub></var>：(1, 0) → (4, 1) 得 1 × 1 − 4 × 0 = 1；(4, 1) → (3, 4) 得 4 × 4 − 3 × 1 = 13；(3, 4) → (0, 2) 得 3 × 2 − 0 × 4 = 6；(0, 2) → (1, 0) 得 0 × 0 − 1 × 2 = −2。</p>
+  <p>總和是 1 + 13 + 6 − 2 = 18，面積是 18 ÷ 2 = 9。總和是正的，所以頂點依逆時針排列。</p>
+</details>
+<details class="exercise">
+  <summary>用 Andrew 單調鏈求 (0, 0)、(1, 3)、(2, 2)、(3, 5)、(4, 1)、(6, 3) 的凸包，寫出每一次彈出。</summary>
+  <p>這些點已經依 <var>x</var> 排好了。下凸殼（由左到右）：推進 (0, 0)、(1, 3)。看 (2, 2)：cross((0, 0), (1, 3), (2, 2)) = 1 × 2 − 3 × 2 = −4，右轉，彈出 (1, 3)，推進 (2, 2)。推進 (3, 5)（叉積 = 2 × 3 − 2 × 1 = 4，左轉）。看 (4, 1)：cross((2, 2), (3, 5), (4, 1)) = −7，彈出 (3, 5)；cross((0, 0), (2, 2), (4, 1)) = −6，再彈出 (2, 2)；推進 (4, 1)。看 (6, 3)：cross((0, 0), (4, 1), (6, 3)) = 4 × 3 − 1 × 6 = 6，左轉，推進。下凸殼是 (0, 0) → (4, 1) → (6, 3)。</p>
+  <p>上凸殼（由右到左）：推進 (6, 3)、(4, 1)。看 (3, 5)：cross((6, 3), (4, 1), (3, 5)) = −10，彈出 (4, 1)，推進 (3, 5)。推進 (2, 2)。看 (1, 3)：cross((3, 5), (2, 2), (1, 3)) = −4，彈出 (2, 2)，推進 (1, 3)。看 (0, 0)：左轉，推進。上凸殼是 (6, 3) → (3, 5) → (1, 3) → (0, 0)。</p>
+  <p>接起來並去掉重複的頭尾，凸包依逆時針是 (0, 0) → (4, 1) → (6, 3) → (3, 5) → (1, 3)，點 (2, 2) 在裡面。</p>
+</details>
+<details class="exercise">
+  <summary>如果凸包邊上的共線點也要保留（LeetCode 587 的要求），程式碼要怎麼改？</summary>
+  <p>把彈出的條件從 <code>cross(...) &lt;= 0</code> 改成 <code>cross(...) &lt; 0</code>，也就是只有真的「右轉」才彈出，共線的點留在堆疊裡。這樣下凸殼和上凸殼都會保留邊上的點。</p>
+  <p>要小心一個情況：如果所有的點都在同一條直線上，下凸殼和上凸殼會包含同樣的點（只是方向相反），接起來會重複。所以最後要去掉重複的點，例如用 <code>set</code>。完整的做法可以參考這一章「練習題」裡的題解。</p>
+</details>
+<details class="exercise">
+  <summary>最近點對的帶子檢查中，為什麼「<var>y</var> 差超過 δ 就停下來」不會漏掉答案？又為什麼每個點最多只比 7 次？</summary>
+  <p>帶子裡的點依 <var>y</var> 由小到大排好。如果 <var>b</var> 的 <var>y</var> 座標比 <var>a</var> 大了 δ 以上，那 <var>a</var>、<var>b</var> 的距離至少是 δ，不可能更近；而排在 <var>b</var> 後面的點，<var>y</var> 只會更大，也一樣不可能。所以可以直接停下來。至於排在 <var>a</var> 前面的點，在處理它們自己的時候已經和 <var>a</var> 比過了。</p>
+  <p>需要比較的點都落在一個以分界線為中心、寬 2δ、高 δ 的長方形裡。把它切成 8 個邊長 δ/2 的小正方形，每個小正方形都完全在分界線的某一側，裡面任兩點距離最多 δ/√2 &lt; δ，而同一側的點彼此至少相距 δ，所以每個小正方形最多一個點。長方形裡最多 8 個點，扣掉 <var>a</var> 自己，最多比 7 次。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>到這裡，我們看過的每一個問題都有「快」的演算法：排序、最短路徑、字串比對、凸包，時間都是 <var>n</var> 的多項式。但是有一大群看起來同樣樸素的問題，例如「能不能找到一條路線，剛好經過每個城市一次？」，至今沒有人找到多項式時間的解法，也沒有人證明它不存在。下一章的<a href="{{link:ch34}}">NP 完備性</a>，要帶你認識這群問題，以及電腦科學裡最有名的未解之謎：P 是否等於 NP。如果你想回頭複習，前兩章的<a href="{{link:ch31}}">數論演算法</a>和<a href="{{link:ch32}}">字串比對</a>也同樣大量使用了「只用整數、避免誤差」的想法。</p>

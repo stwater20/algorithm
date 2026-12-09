@@ -1,0 +1,288 @@
+<!--
+{
+  "id": "ch02",
+  "kind": "chapter",
+  "chapter": "ch02",
+  "notebooks": [
+    "ch02-getting-started"
+  ],
+  "slug": "basics/getting-started/",
+  "title": "演算法入門：迴圈不變量、RAM 模型、執行時間分析與分治法",
+  "h1": "開始入門：證明它對，數出它多快",
+  "nav": "開始入門",
+  "desc": "用迴圈不變量證明演算法正確，用 RAM 模型一行一行數出插入排序的執行時間，比較最好、最壞與平均情況，認識成長的階數，再用合併排序與遞迴樹第一次見到分治法和遞迴式。",
+  "card": "迴圈不變量、執行時間分析與分治法：分析演算法的第一套工具。"
+}
+-->
+<p class="lede">第一章說，好的演算法要「正確」又要「有效率」。這一章要把這兩句話變成真正能用的工具：怎麼說服自己一個迴圈一定會給出對的答案？怎麼不靠碼錶，就算出一個演算法要花多少時間？以及，把大問題切成小問題的「分治法」，為什麼能讓排序快上好幾個數量級。</p>
+
+<p>這一章有四篇小節，各自介紹一個具體的演算法，每一篇都有可以一步一步播放的動畫。這一頁則把它們背後共同的道理放在一起講：迴圈不變量、RAM 模型、最好與最壞情況、成長的階數、分治法與遞迴式。建議的讀法是先讀插入排序那一篇，熟悉了它的動作，再回到這一頁看「怎麼分析它」；合併排序則可以在讀到這一頁的分治法之前或之後看，都很順。</p>
+
+{{sections}}
+
+<h2>先從整理漫畫開始</h2>
+<p>假設你的書架上有一整套漫畫，集數亂成一團。你可能會這樣整理：從左邊開始，一本一本往右看。每拿起一本，就把它往左邊滑，滑過所有集數比它大的書，直到左邊那一本的集數比它小，再把它插進去。整理到最右邊時，整排漫畫就排好了。</p>
+<p>這個方法就是<a href="{{link:ch02-insertion-sort}}">插入排序（insertion sort）</a>。它的想法非常自然，可是如果有人問你兩個問題，你能回答得多清楚呢？</p>
+<ul>
+  <li><strong>它一定會排好嗎？</strong>不管一開始亂成什麼樣子，最後都排得好？你試過的幾種情況都對，可是「每一種」情況都對嗎？</li>
+  <li><strong>它要花多少時間？</strong>一套 10 本的漫畫和一整間 10 萬本書的圖書館，要花的時間差多少？是多 1 萬倍，還是多 1 億倍？</li>
+</ul>
+<p>這一章前半部回答第一個問題，用的工具叫做<strong>迴圈不變量</strong>；後半部回答第二個問題，用的工具是 <strong>RAM 模型</strong>和<strong>成長的階數</strong>。最後我們會看到另一種完全不同的設計方式：分治法。</p>
+
+<h2>迴圈不變量</h2>
+<p>先離開程式，到夜市逛一逛。一個攤位老闆每天開店時，會在錢箱裡放 2,000 元零錢。之後每賣出一份東西，客人付的錢放進去、找的零錢拿出來，錢箱裡的錢剛好增加那一份的售價。不管什麼時候打開錢箱，下面這句話都成立：</p>
+<div class="formula">錢箱裡的錢 = 2,000 元 + 到目前為止所有已經結帳的金額</div>
+<p>這句話有三個很棒的特性。第一，開店的那一刻它就成立（還沒賣出任何東西，錢箱裡正好 2,000 元）。第二，每結帳一次，它都繼續成立（兩邊都增加同樣的金額）。第三，收攤的時候，把它拿出來用，就能算出今天的營業額：錢箱裡的錢減掉 2,000。如果對不起來，就代表中間某一步出錯了。</p>
+<p>在演算法裡，這種「每一輪都成立的一句話」叫做<strong>迴圈不變量（loop invariant）</strong>。要用它證明一個迴圈是正確的，需要說明三件事：</p>
+
+<aside class="callout def"><p class="callout-title">迴圈不變量的三個步驟</p><p><strong>初始化（initialization）</strong>：第一輪開始之前，這句話就成立。<br><strong>維持（maintenance）</strong>：如果某一輪開始前它成立，那麼這一輪做完、下一輪開始前，它依然成立。<br><strong>終止（termination）</strong>：迴圈一定會停下來；停下來的時候，把這句話和「迴圈為什麼停」放在一起，就能推出我們想要的結論。</p></aside>
+
+<p>前兩個步驟很像推倒一排骨牌：第一塊會倒，而且每一塊倒下都會推倒下一塊，所以每一塊都會倒。如果你學過數學歸納法（mathematical induction），會發現它們正好對應「基底」和「歸納步驟」。不過數學歸納法通常會一直推下去，迴圈不變量則在迴圈停下來的地方收手，用停下來那一刻的狀態，換到我們要的正確性。第三個步驟，正是它和一般歸納法最不一樣的地方。</p>
+
+<h3>第一個例子：找出最大的數</h3>
+<p>先看一個很小的演算法：從一串數字裡找出最大的那一個。我們讓變數 <var>best</var> 記住「到目前為止看過的最大值」，然後從左到右看過去。它的迴圈不變量是：</p>
+<div class="formula">每一輪開始前，<var>best</var> 是 <var>A</var>[0..<var>i</var> − 1] 裡最大的數</div>
+<p>這裡 <var>A</var>[0..<var>i</var> − 1] 代表「從位置 0 到位置 <var>i</var> − 1 的那一段」，也就是已經看過的部分。下面的圖解會在每一步檢查這句話，並且在上方標出現在是在做三個步驟中的哪一個。</p>
+
+<figure class="viz" data-viz="ch02-invariant-max">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="找出最大值的 Python 程式">
+<li>def find_max(a):</li>
+<li>    best = a[0]</li>
+<li>    # 不變量：每輪開始前，best 是 a[0..i−1] 的最大值</li>
+<li>    for i in range(1, len(a)):</li>
+<li>        if a[i] &gt; best:</li>
+<li>            best = a[i]</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>把三個步驟寫完整：</p>
+<ul>
+  <li><strong>初始化</strong>：第一輪開始前 <var>i</var> = 1，看過的只有 <var>A</var>[0]，而 <var>best</var> = <var>A</var>[0]，它當然是唯一那個數裡最大的。</li>
+  <li><strong>維持</strong>：假設第 <var>i</var> 輪開始前，<var>best</var> 是 <var>A</var>[0..<var>i</var> − 1] 的最大值。這一輪只多看了 <var>A</var>[<var>i</var>]：如果它比 <var>best</var> 大，就換成它；否則不換。不論哪一種，<var>best</var> 都變成了 <var>A</var>[0..<var>i</var>] 的最大值，也就是下一輪（<var>i</var> + 1）開始前不變量所說的樣子。</li>
+  <li><strong>終止</strong>：<var>i</var> 每一輪加一，所以迴圈一定會在 <var>i</var> = <var>n</var> 時停下來。把 <var>i</var> = <var>n</var> 代進不變量，得到「<var>best</var> 是 <var>A</var>[0..<var>n</var> − 1] 裡最大的數」，而那正是全部的數字。</li>
+</ul>
+
+<h3>第二個例子：插入排序</h3>
+<p>回到整理漫畫的插入排序。它的外層迴圈每一輪處理一本「新拿起來的書」，迴圈不變量是：</p>
+<div class="formula">每一輪開始前，<var>A</var>[0..<var>i</var> − 1] 正好是原本的前 <var>i</var> 個數，而且已經由小到大排好</div>
+<p>注意這句話裡有<strong>兩個</strong>條件：「排好了」以及「正好是原本的前 <var>i</var> 個數」。第一章說過，排序的輸出必須同時滿足這兩件事；如果不變量只寫「左邊排好了」，最後就推不出「整個陣列是原本那些數字排好的樣子」。</p>
+
+<figure class="viz" data-viz="ch02-insertion-invariant">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="插入排序的 Python 程式與迴圈不變量">
+<li>def insertion_sort(a):</li>
+<li>    for i in range(1, len(a)):</li>
+<li>        # 不變量：a[0..i−1] 是原本前 i 個數排好的樣子</li>
+<li>        key, j = a[i], i - 1</li>
+<li>        while j &gt;= 0 and a[j] &gt; key:</li>
+<li>            a[j + 1] = a[j]  # 比 key 大的往右挪</li>
+<li>            j -= 1</li>
+<li>        # 停下來時：j &lt; 0，或 a[j] &lt;= key</li>
+<li>        a[j + 1] = key</li>
+<li>    return a  # 不變量 + i 跑完 ⇒ 整個排好了</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<ul>
+  <li><strong>初始化</strong>：<var>i</var> = 1 時，左邊只有 <var>A</var>[0] 一個數字。它就是原本的第一個數，而只有一個數字的一段，本來就算排好了。</li>
+  <li><strong>維持</strong>：第 <var>i</var> 輪把 <var>key</var> = <var>A</var>[<var>i</var>] 拿起來，把左邊比它大的數字一個一個往右挪，直到碰到不比它大的數字（或走到最前面），再把 <var>key</var> 放進空出來的位置。放好之後，<var>key</var> 左邊的數都不比它大、右邊的數都比它大，所以 <var>A</var>[0..<var>i</var>] 是排好的；數字只是被挪動，沒有增加或減少，所以它正好是原本的前 <var>i</var> + 1 個數。</li>
+  <li><strong>終止</strong>：外層迴圈在 <var>i</var> = <var>n</var> 時停下，代入不變量就得到「<var>A</var>[0..<var>n</var> − 1] 是原本全部 <var>n</var> 個數排好的樣子」。</li>
+</ul>
+<p>圖解裡有一段標著「搬移中」：內層迴圈挪動數字的途中，左邊那一段會暫時被打亂（某個數字會被複製成兩份）。這沒有關係，因為迴圈不變量只要求在每一輪<strong>開始前</strong>成立，不要求每一刻都成立。就像錢箱在找零的那一瞬間，金額也會暫時對不上。</p>
+<p>嚴格來說，「維持」那一段還藏著一個內層的 <code>while</code> 迴圈，要完全嚴謹的話，也可以替它寫一個自己的不變量（例如「<var>A</var>[<var>j</var> + 2..<var>i</var>] 裡的數都比 <var>key</var> 大」）。這一章先用文字說明就好，等你熟悉之後，再回頭補上會更有感覺。</p>
+
+<aside class="callout warn"><p class="callout-title">不變量要選得夠強</p><p>「<var>best</var> 是陣列裡的某一個數」也是一句每一輪都成立的話，但它在終止時什麼都推不出來。選不變量時，可以問自己：「迴圈做到一半的時候，已經完成了什麼？」答案通常就是一個好的不變量。它要弱到一開始就成立，又要強到最後能推出結論。</p></aside>
+
+<h2>RAM 模型</h2>
+<p>接下來談效率。如果直接拿碼錶量，結果會受到太多東西影響：電腦的型號、程式語言、編譯器、當下有沒有其他程式在跑。我們想要的是一種不依賴這些細節的量法，讓「演算法 A 比演算法 B 快」這句話，在任何一台電腦上都有意義。</p>
+<p>為此，我們先約好一台想像中的電腦，叫做<strong>隨機存取機（random-access machine，RAM）</strong>模型。它的規則很單純：</p>
+<ul>
+  <li>只有一個處理器，指令一個接著一個執行，不會同時做兩件事。</li>
+  <li>每一個<strong>基本指令</strong>都花固定的時間：加減乘除、取餘數、無條件捨去或進位、比較大小、把資料從一個地方複製到另一個地方、讀寫陣列裡的某一格、條件判斷與跳躍、呼叫函式和回傳。</li>
+  <li>能處理的資料型別是整數、浮點數和字元。一個整數有固定的位元數，大約是 <var>c</var> log<sub>2</sub> <var>n</var> 個位元（<var>c</var> 是某個不小於 1 的常數）。位元數至少要有 log<sub>2</sub> <var>n</var>，才能替 <var>n</var> 個資料編號；但也不能無限大，否則有人可以把一整個陣列塞進一個整數，再用一個指令處理完，那就不公平了。</li>
+</ul>
+<p>RAM 模型刻意忽略了一些真實電腦的細節，例如快取記憶體（cache）和虛擬記憶體。在真實的電腦上，連續讀取相鄰的資料，常常比跳來跳去讀快得多；這些效應很重要，但會讓分析複雜很多。對於大部分的演算法，RAM 模型已經能很準確地預測「哪一個比較快」，所以它是我們分析演算法時的共同語言。</p>
+<p>也有一些灰色地帶需要小心。例如「計算 2 的 <var>k</var> 次方」算不算一個基本指令？一般的次方運算不算，因為它要做很多次乘法；但只要 <var>k</var> 不超過一個整數的位元數，2<sup><var>k</var></sup> 可以用一次「左移」做出來，所以通常可以當成一個指令。</p>
+
+<h3>輸入大小與執行時間</h3>
+<p>在數步驟之前，還要先說好兩個名詞。</p>
+<p><strong>輸入大小（input size）</strong>要看是什麼問題。排序時，最自然的是資料的筆數 <var>n</var>；兩個很大的整數相乘時，比較適合用它們總共有幾個位元；處理地圖這類的圖時，通常要用兩個數字來描述：有幾個點、有幾條邊。每次分析時，都要先說清楚輸入大小指的是什麼。</p>
+<p><strong>執行時間（running time）</strong>則是在某個輸入上，RAM 模型總共執行了幾個基本步驟。我們假設程式碼的每一行都花固定的時間，第 <var>k</var> 行每執行一次花 <var>c</var><sub><var>k</var></sub>。不同的行可以花不同的時間，但同一行每次花的都一樣。如果某一行呼叫了另一個函式，呼叫這個動作本身是固定時間，被呼叫的函式要花多久則另外計算。</p>
+
+<h2>一行一行數成本</h2>
+<p>現在來數插入排序到底執行了幾步。為了方便標行號，這次把程式寫得比較細，一行只做一件事。假設第 <var>i</var> 輪裡，第 5 行的 <code>while</code> 檢查一共執行了 <var>t</var><sub><var>i</var></sub> 次。它至少是 1 次（第一次檢查就不成立），最多是 <var>i</var> + 1 次（<var>key</var> 一路走到最前面，再加上最後一次不成立的檢查）。</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>行號</th><th>程式</th><th>每次的成本</th><th>執行次數</th></tr></thead>
+  <tbody>
+    <tr><td>2</td><td><code>for i in range(1, len(a)):</code></td><td><var>c</var><sub>2</sub></td><td><var>n</var></td></tr>
+    <tr><td>3</td><td><code>key = a[i]</code></td><td><var>c</var><sub>3</sub></td><td><var>n</var> − 1</td></tr>
+    <tr><td>4</td><td><code>j = i - 1</code></td><td><var>c</var><sub>4</sub></td><td><var>n</var> − 1</td></tr>
+    <tr><td>5</td><td><code>while j &gt;= 0 and a[j] &gt; key:</code></td><td><var>c</var><sub>5</sub></td><td>Σ <var>t</var><sub><var>i</var></sub></td></tr>
+    <tr><td>6</td><td><code>a[j + 1] = a[j]</code></td><td><var>c</var><sub>6</sub></td><td>Σ (<var>t</var><sub><var>i</var></sub> − 1)</td></tr>
+    <tr><td>7</td><td><code>j -= 1</code></td><td><var>c</var><sub>7</sub></td><td>Σ (<var>t</var><sub><var>i</var></sub> − 1)</td></tr>
+    <tr><td>8</td><td><code>a[j + 1] = key</code></td><td><var>c</var><sub>8</sub></td><td><var>n</var> − 1</td></tr>
+  </tbody>
+</table></div>
+<p>表格裡的 Σ 都是把 <var>i</var> 從 1 加到 <var>n</var> − 1。第 2 行執行 <var>n</var> 次而不是 <var>n</var> − 1 次，是因為 <code>for</code> 每一輪開始前都要檢查「還有沒有下一個 <var>i</var>」，最後還有一次發現「沒有了」的檢查。第 6、7 行比第 5 行每一輪少一次，也是同樣的道理：最後那一次檢查失敗之後，就不會再搬了。把每一行的「成本 × 次數」加起來，就是執行時間：</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>c</var><sub>2</sub><var>n</var> + (<var>c</var><sub>3</sub> + <var>c</var><sub>4</sub> + <var>c</var><sub>8</sub>)(<var>n</var> − 1) + <var>c</var><sub>5</sub> Σ <var>t</var><sub><var>i</var></sub> + (<var>c</var><sub>6</sub> + <var>c</var><sub>7</sub>) Σ (<var>t</var><sub><var>i</var></sub> − 1)</div>
+<p>下面的圖解會實際跑一次插入排序，並且在右邊的表格裡即時記錄每一行執行了幾次。為了讓數字好讀，這裡把每一行的成本都當作 1，所以「合計」就是總共執行了幾行。</p>
+
+<figure class="viz" data-viz="ch02-cost-count">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="插入排序的 Python 程式，用來計算每一行的執行次數">
+<li>def insertion_sort(a):</li>
+<li>    for i in range(1, len(a)):</li>
+<li>        key = a[i]</li>
+<li>        j = i - 1</li>
+<li>        while j &gt;= 0 and a[j] &gt; key:</li>
+<li>            a[j + 1] = a[j]</li>
+<li>            j -= 1</li>
+<li>        a[j + 1] = key</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>預設的實例 [24, 9, 37, 15, 8, 42, 30] 一共執行了 58 行。按「最好情況」和「最壞情況」的按鈕，你會看到同樣是 7 個數字，合計卻分別是 31 和 94。執行時間不只和 <var>n</var> 有關，也和輸入長什麼樣子有關。</p>
+
+<h2>最好、最壞與平均</h2>
+<h3>最好情況：已經排好</h3>
+<p>如果陣列一開始就由小到大排好，每一輪的 <var>key</var> 都不比左邊的數小，第 5 行第一次檢查就不成立，所以每個 <var>t</var><sub><var>i</var></sub> = 1，第 6、7 行一次都不執行。代回去：</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>c</var><sub>2</sub><var>n</var> + (<var>c</var><sub>3</sub> + <var>c</var><sub>4</sub> + <var>c</var><sub>5</sub> + <var>c</var><sub>8</sub>)(<var>n</var> − 1)</div>
+<p>整理一下，它的形狀是 <var>an</var> + <var>b</var>，其中 <var>a</var>、<var>b</var> 是由那些 <var>c</var><sub><var>k</var></sub> 決定的常數。我們說它是 <var>n</var> 的<strong>線性函數（linear function）</strong>。每一行成本都是 1 時，就是 <var>n</var> + 4(<var>n</var> − 1) = 5<var>n</var> − 4；<var>n</var> = 7 時正好是圖解裡的 31。</p>
+
+<h3>最壞情況：完全反過來</h3>
+<p>如果陣列一開始由大到小排列，每一個 <var>key</var> 都比左邊所有的數小，必須一路走到最前面，所以 <var>t</var><sub><var>i</var></sub> = <var>i</var> + 1。需要兩個加總：</p>
+<div class="formula">Σ<sub><var>i</var> = 1..<var>n</var> − 1</sub> (<var>i</var> + 1) = <var>n</var>(<var>n</var> + 1) / 2 − 1　　　Σ<sub><var>i</var> = 1..<var>n</var> − 1</sub> <var>i</var> = <var>n</var>(<var>n</var> − 1) / 2</div>
+<p>代回去之後，<var>T</var>(<var>n</var>) 的形狀變成 <var>an</var><sup>2</sup> + <var>bn</var> + <var>c</var>，是 <var>n</var> 的<strong>二次函數（quadratic function）</strong>。每一行成本都是 1 時：</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>n</var> + 3(<var>n</var> − 1) + (<var>n</var>(<var>n</var> + 1) / 2 − 1) + 2 · <var>n</var>(<var>n</var> − 1) / 2 = (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4</div>
+<p><var>n</var> = 7 時是 73.5 + 24.5 − 4 = 94，和圖解一致。</p>
+
+<h3>為什麼最在意最壞情況</h3>
+<p>同一個 <var>n</var> 會有很多種輸入，分析時最常用的是<strong>最壞情況執行時間（worst-case running time）</strong>，也就是所有大小為 <var>n</var> 的輸入裡，最久的那一個。理由有三個：</p>
+<ul>
+  <li><strong>它是一個保證。</strong>知道了最壞情況，就知道不管遇到什麼輸入，都不會比這更慢。做售票系統或醫療設備時，這種保證特別重要。</li>
+  <li><strong>最壞情況其實很常見。</strong>例如在資料庫裡查一筆不存在的資料，搜尋常常就要走最長的那條路，而「查不到」在現實中天天都在發生。</li>
+  <li><strong>平均情況常常和最壞情況差不多。</strong>以插入排序來說，如果資料是隨機排列的，平均起來每個 <var>key</var> 大約要越過左邊一半的數字，所以 <var>t</var><sub><var>i</var></sub> 大約是 <var>i</var> / 2 + 1。這樣算出來依然是 <var>n</var> 的二次函數，只是係數小了一些。</li>
+</ul>
+<p><strong>平均情況（average case）</strong>的分析需要先說好「輸入是怎麼隨機產生的」，例如「每一種排列出現的機率都一樣」。第 5 章的<a href="{{link:ch05}}">機率分析與隨機演算法</a>會專門介紹這套工具，到時候你會看到，隨機排列的平均搬移次數正好是 <var>n</var>(<var>n</var> − 1) / 4。</p>
+
+<h2>成長的階數</h2>
+<p>前面的式子裡有一大堆常數 <var>c</var><sub><var>k</var></sub>，可是我們在意的，其實只是「<var>n</var> 變大時，時間怎麼跟著變大」。所以分析時會再做兩個簡化：</p>
+<ul>
+  <li><strong>只留下最高次的項。</strong>當 <var>n</var> 很大時，<var>an</var><sup>2</sup> 會把 <var>bn</var> + <var>c</var> 遠遠甩在後面。以 (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4 為例，<var>n</var> = 1,000 時，平方項是 1,500,000，其他兩項加起來不到 3,500，只占大約 0.23%。</li>
+  <li><strong>連最高次項的係數也不看。</strong>那個係數取決於每一行的成本，而成本取決於電腦和程式語言；它會改變「快幾倍」，卻不會改變「成長的樣子」。</li>
+</ul>
+<p>簡化之後剩下的，叫做<strong>成長的階數（order of growth）</strong>。我們會說插入排序最壞情況的執行時間是 Θ(<var>n</var><sup>2</sup>)，讀作「theta of n 平方」；最好情況則是 Θ(<var>n</var>)。暫時可以把 Θ 想成「大約是這個等級，忽略常數倍與次要的項」，下一章<a href="{{link:ch03}}">刻畫執行時間</a>會給出精確的定義。</p>
+<p>如果演算法 A 最壞情況的成長階數比 B 低，我們通常說 A 比較有效率。小心這句話的範圍：當 <var>n</var> 很小時，常數和次要的項可能讓 B 反而比較快，就像第一章那場比賽裡，班上 35 個人的資料是電競桌機贏。但只要 <var>n</var> 夠大，成長階數低的一方終究會勝出。</p>
+
+<h2>分治法</h2>
+<p>插入排序是一步一步「累積」答案的：每一輪把排好的那一段多加長一格。這叫做<strong>增量法（incremental method）</strong>。接下來介紹另一種非常重要的設計方式：<strong>分治法（divide-and-conquer）</strong>。它的每一層遞迴都做三件事：</p>
+<ul>
+  <li><strong>切分（divide）</strong>：把問題切成幾個同樣形狀、但比較小的子問題。</li>
+  <li><strong>解決（conquer）</strong>：用遞迴把每個子問題解決；子問題小到一個程度時，就直接處理。</li>
+  <li><strong>合併（combine）</strong>：把子問題的答案組合成原本問題的答案。</li>
+</ul>
+<p>把它套到排序上，就是<a href="{{link:ch02-merge-sort}}">合併排序（merge sort）</a>：把陣列切成左右兩半，各自排好，再把兩個排好的半邊合併成一個。</p>
+
+<h3>合併兩疊排好的考卷</h3>
+<p>分治法的關鍵是「合併」這一步要夠快。想像老師手上有兩疊考卷，各自已經依照座號由小到大排好，要合成一疊。做法很直接：每次只看兩疊最上面的那一張，把座號比較小的拿下來，放到新的那一疊；其中一疊拿完之後，另一疊剩下的直接整疊放上去。</p>
+<pre data-title="merge.py"><code class="language-python">def merge(left, right):
+    out, i, j = [], 0, 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:      # 等於時拿左邊的，保持穩定
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    return out + left[i:] + right[j:]  # 有一疊拿完了，另一疊直接接上
+
+
+print(merge([3, 15, 24], [8, 9, 30, 37]))  # [3, 8, 9, 15, 24, 30, 37]</code></pre>
+
+<p>每看一次就拿走一張考卷，所以兩疊加起來有 <var>n</var> 張時，最多做 <var>n</var> 次比較和搬動，合併只要 Θ(<var>n</var>) 的時間。它的正確性，同樣可以用迴圈不變量說明：「每一步開始前，新的那一疊正好是兩疊裡最小的那幾張，而且已經排好；兩疊最上面的，分別是各自剩下來最小的那一張。」</p>
+
+<h2>遞迴式與遞迴樹</h2>
+<p>合併排序呼叫了自己，所以它的執行時間也會用自己來描述。設 <var>T</var>(<var>n</var>) 是排好 <var>n</var> 個數字的時間。只有 1 個數字時不用做任何事；否則要排好兩個大約一半大小的子陣列，再花大約 <var>n</var> 步合併：</p>
+<div class="formula"><var>T</var>(1) = 1　　　<var>T</var>(<var>n</var>) = <var>T</var>(⌈<var>n</var>/2⌉) + <var>T</var>(⌊<var>n</var>/2⌋) + <var>n</var>　（<var>n</var> ≥ 2）</div>
+<p>這種「用比較小的輸入來描述自己」的式子，叫做<strong>遞迴式（recurrence）</strong>。要解開它，一個很直觀的方法是畫出<strong>遞迴樹（recursion tree）</strong>：樹根是原本的問題，它的兩個孩子是兩個子問題，一路往下展開到大小為 1 為止；每個節點標上「自己這一層」花的步數，最後全部加起來。</p>
+
+<figure class="viz" data-viz="ch02-recursion-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="合併排序的 Python 程式">
+<li>def merge_sort(a):  # 排好 a，花 T(n)</li>
+<li>    if len(a) &lt;= 1:  # 只剩 1 個：T(1) = 1</li>
+<li>        return a</li>
+<li>    mid = (len(a) + 1) // 2</li>
+<li>    left = merge_sort(a[:mid])  # T(⌈n/2⌉)</li>
+<li>    right = merge_sort(a[mid:])  # T(⌊n/2⌋)</li>
+<li>    return merge(left, right)  # 合併，約 n 步</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>當 <var>n</var> 是 2 的次方時，規律特別清楚。第 0 層是一個大小 <var>n</var> 的問題，花 <var>n</var>；第 1 層是兩個大小 <var>n</var>/2 的問題，加起來還是 <var>n</var>；第 2 層是四個大小 <var>n</var>/4 的問題，加起來依然是 <var>n</var>……每一層的總和都是 <var>n</var>。大小每往下一層就減半，從 <var>n</var> 減到 1 需要 log<sub>2</sub> <var>n</var> 次，所以一共有 log<sub>2</sub> <var>n</var> + 1 層：</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>n</var> · (log<sub>2</sub> <var>n</var> + 1) = <var>n</var> log<sub>2</sub> <var>n</var> + <var>n</var></div>
+<p>例如 <var>n</var> = 8 時有 4 層，每層 8，總共 32，和圖解一樣。成長的階數是 Θ(<var>n</var> log <var>n</var>)。<var>n</var> 不是 2 的次方時，每一層的總和最多是 <var>n</var>，層數是 ⌈log<sub>2</sub> <var>n</var>⌉ + 1，所以階數不變。</p>
+<p>Θ(<var>n</var> log <var>n</var>) 和 Θ(<var>n</var><sup>2</sup>) 差多少？排 100 萬筆隨機資料時，插入排序平均大約要搬 <var>n</var><sup>2</sup>/4 = 2.5 × 10<sup>11</sup> 次；合併排序大約做 <var>n</var> log<sub>2</sub> <var>n</var> ≈ 2 × 10<sup>7</sup> 步，相差一萬倍以上。這就是第一章那場比賽背後的數學。第 4 章<a href="{{link:ch04}}">分治法</a>會介紹更多解遞迴式的方法，包括可以直接套用的「主定理」。</p>
+
+<h2>這一章的重點整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>工具</th><th>用來回答</th><th>這一章的例子</th></tr></thead>
+  <tbody>
+    <tr><td>迴圈不變量</td><td>迴圈結束時答案一定對嗎？（初始化、維持、終止）</td><td>找最大值、插入排序、合併兩疊考卷</td></tr>
+    <tr><td>RAM 模型</td><td>怎麼不靠碼錶計算時間？每個基本指令花固定時間</td><td>每一行成本 <var>c</var><sub><var>k</var></sub>、執行次數 <var>t</var><sub><var>i</var></sub></td></tr>
+    <tr><td>最好／最壞／平均情況</td><td>同樣大小的輸入，時間差多少？</td><td>插入排序：5<var>n</var> − 4 到 (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4</td></tr>
+    <tr><td>成長的階數</td><td><var>n</var> 很大時，時間長成什麼樣子？</td><td>插入排序最壞 Θ(<var>n</var><sup>2</sup>)、最好 Θ(<var>n</var>)</td></tr>
+    <tr><td>分治法</td><td>能不能把大問題切成小問題？</td><td>合併排序：切兩半、各自排好、合併</td></tr>
+    <tr><td>遞迴式與遞迴樹</td><td>遞迴演算法要花多少時間？</td><td><var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + <var>n</var>，得到 Θ(<var>n</var> log <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>「線性搜尋」從左到右一個一個檢查 <var>A</var>[<var>i</var>] 是不是 <var>x</var>，找到就回傳 <var>i</var>，全部看完都沒有就回傳 −1。請寫出它的迴圈不變量，並說明初始化、維持、終止。</summary>
+  <p>不變量：「每一輪開始前，<var>A</var>[0..<var>i</var> − 1] 裡沒有 <var>x</var>。」</p>
+  <p><strong>初始化</strong>：<var>i</var> = 0 時，<var>A</var>[0..−1] 是空的一段，裡面當然沒有 <var>x</var>。</p>
+  <p><strong>維持</strong>：第 <var>i</var> 輪檢查 <var>A</var>[<var>i</var>]。如果它就是 <var>x</var>，演算法回傳 <var>i</var>；因為不變量保證前面都沒有 <var>x</var>，這個 <var>i</var> 正是第一次出現的位置，答案是對的。如果不是，那麼 <var>A</var>[0..<var>i</var>] 裡依然沒有 <var>x</var>，下一輪開始前不變量成立。</p>
+  <p><strong>終止</strong>：如果迴圈一路跑到 <var>i</var> = <var>n</var> 才停，代入不變量得到「<var>A</var>[0..<var>n</var> − 1] 裡沒有 <var>x</var>」，所以回傳 −1 也是對的。</p>
+</details>
+<details class="exercise">
+  <summary>把每一行的成本都當作 1，插入排序在 <var>n</var> = 5 時，最好情況和最壞情況各要執行幾行？在 [3, 1, 2, 5, 4] 上呢？</summary>
+  <p>最好情況：5<var>n</var> − 4 = 21。最壞情況：(3/2) × 25 + (7/2) × 5 − 4 = 37.5 + 17.5 − 4 = 51。</p>
+  <p>[3, 1, 2, 5, 4]：四輪的 <var>t</var><sub><var>i</var></sub> 分別是 2（1 越過 3）、2（2 越過 3）、1（5 不用動）、2（4 越過 5），所以 Σ <var>t</var><sub><var>i</var></sub> = 7、Σ (<var>t</var><sub><var>i</var></sub> − 1) = 3。合計是 <var>n</var> + 3(<var>n</var> − 1) + 7 + 2 × 3 = 5 + 12 + 7 + 6 = 30，落在 21 和 51 之間。你可以在上面的圖解裡輸入這組數字驗證看看。</p>
+</details>
+<details class="exercise">
+  <summary>某個演算法的步數是 0.002<var>n</var><sup>3</sup> + 500<var>n</var><sup>2</sup> + 10<sup>6</sup><var>n</var>。用 Θ 寫出它的成長階數；<var>n</var> 要多大，立方項才會是三項裡最大的？</summary>
+  <p>只留最高次項、拿掉係數，得到 Θ(<var>n</var><sup>3</sup>)。</p>
+  <p>立方項要比平方項大：0.002<var>n</var><sup>3</sup> &gt; 500<var>n</var><sup>2</sup>，也就是 <var>n</var> &gt; 250,000。立方項要比一次項大：0.002<var>n</var><sup>3</sup> &gt; 10<sup>6</sup><var>n</var>，也就是 <var>n</var><sup>2</sup> &gt; 5 × 10<sup>8</sup>，<var>n</var> &gt; 22,361 左右。兩個條件都要成立，所以要等到 <var>n</var> 超過 25 萬，立方項才是最大的。這個例子提醒我們：成長階數描述的是「夠大以後」的樣子，係數很懸殊時，「夠大」可能要非常大。</p>
+</details>
+<details class="exercise">
+  <summary>如果把合併排序改成「切成三份、各自排好、再合併三疊」，而合併三疊共 <var>n</var> 個數字花 <var>n</var> 步，寫出它的遞迴式，並用遞迴樹估計它的成長階數。</summary>
+  <p>遞迴式是 <var>T</var>(<var>n</var>) = 3<var>T</var>(<var>n</var>/3) + <var>n</var>，<var>T</var>(1) = 1（假設 <var>n</var> 是 3 的次方）。</p>
+  <p>遞迴樹的第 <var>k</var> 層有 3<sup><var>k</var></sup> 個大小 <var>n</var>/3<sup><var>k</var></sup> 的子問題，加起來還是 <var>n</var>。大小每一層變成三分之一，所以有 log<sub>3</sub> <var>n</var> + 1 層，總共 <var>n</var>(log<sub>3</sub> <var>n</var> + 1)。因為 log<sub>3</sub> <var>n</var> = log<sub>2</sub> <var>n</var> / log<sub>2</sub> 3，只差一個常數倍，所以成長階數依然是 Θ(<var>n</var> log <var>n</var>)。切成三份讓樹變矮了，但每一層的工作沒有變少，階數也就沒有改變。</p>
+</details>
+<details class="exercise">
+  <summary>真實的合併排序每一步比較複雜，假設它要花 10(<var>n</var> log<sub>2</sub> <var>n</var> + <var>n</var>) 步，而插入排序最壞要花 (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4 步。<var>n</var> = 8、32、64 時，誰比較快？</summary>
+  <p><var>n</var> = 8：插入排序 96 + 28 − 4 = 120；合併排序 10 × (24 + 8) = 320。插入排序比較快。</p>
+  <p><var>n</var> = 32：插入排序 1,536 + 112 − 4 = 1,644；合併排序 10 × (160 + 32) = 1,920。插入排序依然比較快。</p>
+  <p><var>n</var> = 64：插入排序 6,144 + 224 − 4 = 6,364；合併排序 10 × (384 + 64) = 4,480。這次換合併排序比較快。</p>
+  <p>交叉點落在 32 和 64 之間。這也是為什麼實務上的排序函式，常常在子陣列很小時改用插入排序：成長階數決定了大資料時誰贏，而小資料時，常數才是關鍵。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這一章用到了 Θ 這個符號，但只給了直覺上的說法。下一章<a href="{{link:ch03}}">刻畫執行時間</a>會把 O、Ω、Θ 說得精確，並且整理常見函數的成長速度。想先看分治法更多的例子，可以直接跳到第 4 章<a href="{{link:ch04}}">分治法</a>，那裡有矩陣乘法和解遞迴式的主定理。</p>
+<p>這一章的 Jupyter 筆記本會請你親手寫出帶有迴圈不變量檢查的程式、數一數插入排序每一行的執行次數，並且驗證合併排序的遞迴式。</p>

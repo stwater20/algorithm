@@ -1,0 +1,186 @@
+<!--
+{
+  "id": "ch05",
+  "kind": "chapter",
+  "chapter": "ch05",
+  "slug": "basics/probabilistic-analysis/",
+  "title": "機率分析與隨機演算法：雇用問題、指示隨機變數、Fisher–Yates 洗牌與生日問題",
+  "h1": "機率分析與隨機演算法",
+  "nav": "機率與隨機化",
+  "desc": "用互動模擬理解機率分析與隨機演算法：雇用問題（搬家問題）與調和級數、指示隨機變數與期望值的線性性質、公平洗牌 Fisher–Yates 與天真洗法的偏差、生日問題、球與箱子、集點卡、連續正面，以及只能選一次的 1/e 法則。",
+  "card": "當輸入是隨機的、或演算法自己擲骰子時，平均要花多少力氣？",
+  "notebooks": ["ch05-probabilistic-analysis"]
+}
+-->
+<p class="lede">到目前為止，我們分析演算法時都在問「最壞的情況要花多少時間」。但很多時候，最壞的情況極少發生，平常的表現好得多。這一章學的是另一種眼光：把輸入想成隨機的，算出演算法「平均」的表現；甚至更進一步，讓演算法自己擲骰子，讓壞運氣再也沒辦法刻意找上門。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>你剛到一座新城市工作，需要找房子。仲介說，接下來每個週末會帶你看一間，看完當場決定要不要租。你是一個很實際的人，給自己訂了一條規則：<strong>只要比現在住的好，就搬過去</strong>。第一間一定先住進去（總不能睡在街上），之後遇到更好的就搬。</p>
+<p>看房子本身不太花錢，搬家卻很貴：要請搬家公司、要付新的押金、要重新申請網路。於是你開始擔心：照這條規則，我總共會搬幾次家？</p>
+<p>最壞的情況很容易想像：如果仲介剛好照「一間比一間好」的順序帶你看，你每個週末都要搬，看幾間就搬幾次。可是仲介通常不會這樣安排，房子出現的順序比較像是隨機的。那麼「平均」會搬幾次呢？答案會讓你鬆一口氣：如果要看 100 間，平均只會搬 5 次多一點。這一章就從這個問題出發，一路認識機率分析的幾個基本工具。</p>
+
+<h2>搬家問題</h2>
+<p>這個問題在演算法書裡常被叫做<strong>雇用問題（hiring problem）</strong>：一個一個面試應徵者，只要比目前的員工好，就換人。我們換成找房子的版本，道理完全一樣。把規則寫成 Python，就是下面互動圖解旁的 <code>count_moves</code>：用 <code>best</code> 記住現在住的房子有多好，每看一間就和它比一比，<code>moves</code> 數著搬了幾次。這裡的 <code>rand_int(lo, hi)</code>、<code>scores</code> 等名稱，和筆記本裡的寫法一模一樣。</p>
+<p>假設看一間房子的成本是 <var>c</var><sub>看</sub>（很小），搬一次家的成本是 <var>c</var><sub>搬</sub>（很大）。看 <var>n</var> 間房子、搬了 <var>m</var> 次，總成本是 <var>n</var> · <var>c</var><sub>看</sub> + <var>m</var> · <var>c</var><sub>搬</sub>。第一項不管怎樣都跑不掉，我們真正關心的是 <var>m</var>。最壞的情況 <var>m</var> = <var>n</var>，最好的情況 <var>m</var> = 1（第一間就是最好的）。</p>
+<p>要談「平均」，就得先說清楚「平均是對什麼取平均」。這裡我們做一個假設：<strong>房子出現的順序是隨機的</strong>，也就是 <var>n</var> 間房子的 <var>n</var>! 種排列順序，每一種出現的機會都一樣。這種「假設輸入有某種機率分布，再算出期望的表現」的做法，叫做<strong>機率分析（probabilistic analysis）</strong>。</p>
+
+<h3>互動圖解：一間一間看房子</h3>
+<p>格子裡的數字是你心中每間房子的分數，還沒看到的房子是問號。黃色是這個週末看的房子，青綠色是你現在住的房子，淡藍色是以前住過、後來搬走的房子，下方的小字記錄這是第幾次搬家。看完一組之後，試試「最不走運」和「最幸運」的順序，再按「模擬 2000 種隨機順序」，看看平均搬幾次，和下面推導出來的理論值比一比。</p>
+<figure class="viz" data-viz="ch05-hiring">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一個週末一個週末慢慢看。</p>
+  <ol class="code" aria-label="搬家問題的 Python 程式碼">
+<li>def count_moves(scores):</li>
+<li>    best = float("-inf")     # 現在住的房子的分數</li>
+<li>    moves = 0</li>
+<li>    for s in scores:         # 一個週末看一間</li>
+<li>        if s &gt; best:         # 比現在住的好</li>
+<li>            best = s         # 搬過去（要花一筆錢）</li>
+<li>            moves += 1</li>
+<li>    return moves</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2>指示隨機變數</h2>
+<p>要算平均搬幾次，最直接的方法是把所有 <var>n</var>! 種順序列出來，每一種數一數搬了幾次，再平均。<var>n</var> = 3 還可以手算，<var>n</var> = 10 就有三百多萬種，已經不是手算能完成的事了。我們需要一個更聰明的工具，它的名字有點長，叫做<strong>指示隨機變數（indicator random variable）</strong>，但想法非常樸素。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p>對一個事件 <var>A</var>，它的指示隨機變數 I{<var>A</var>} 在 <var>A</var> 發生時等於 1，沒發生時等於 0。</p></aside>
+<p>它就像一盞小燈：事件發生就亮，沒發生就暗。它有一個非常好用的性質：<strong>小燈亮的期望值，剛好等於事件發生的機率</strong>，也就是 E[I{<var>A</var>}] = P(<var>A</var>)。理由很直接：它只有 1 和 0 兩種值，期望值是 1 · P(<var>A</var>) + 0 · P(不發生) = P(<var>A</var>)。</p>
+<p>另一個要搭配的工具是<strong>期望值的線性性質（linearity of expectation）</strong>：不管 <var>X</var> 和 <var>Y</var> 之間有沒有關係，E[<var>X</var> + <var>Y</var>] = E[<var>X</var>] + E[<var>Y</var>] 一定成立。這件事的威力在於「不管有沒有關係」：很多隨機變數彼此糾纏得很厲害，直接算它們加起來的分布非常困難，但期望值卻可以一項一項分開算，再加起來。</p>
+<p>先看一個暖身的例子。丟 <var>n</var> 次公平的硬幣，平均會有幾次正面？令 <var>X</var><sub><var>i</var></sub> = I{第 <var>i</var> 次是正面}，總正面數 <var>X</var> = <var>X</var><sub>1</sub> + … + <var>X</var><sub><var>n</var></sub>。每個 E[<var>X</var><sub><var>i</var></sub>] = 1/2，加起來 E[<var>X</var>] = <var>n</var>/2。如果不用這個技巧，就得先算出「剛好 <var>k</var> 次正面」的機率，再做一個帶有組合數的加總，麻煩得多。</p>
+
+<h3>用小燈算搬家次數</h3>
+<p>現在回到搬家問題。為每一間房子放一盞小燈：</p>
+<div class="formula"><var>X</var><sub><var>i</var></sub> = I{第 <var>i</var> 間房子讓你搬家}，總搬家次數 <var>X</var> = <var>X</var><sub>1</sub> + <var>X</var><sub>2</sub> + … + <var>X</var><sub><var>n</var></sub></div>
+<p>第 <var>i</var> 間房子會讓你搬家，若且唯若它比前面 <var>i</var> − 1 間都好，也就是它是「前 <var>i</var> 間裡最好的一間」。在隨機的順序下，前 <var>i</var> 間房子是隨機排好的，其中最好的那一間落在 <var>i</var> 個位置中的任何一個，機會都一樣，所以落在最後一個位置的機率是 1/<var>i</var>。因此 E[<var>X</var><sub><var>i</var></sub>] = 1/<var>i</var>，加起來：</p>
+<div class="formula">E[<var>X</var>] = 1 + 1/2 + 1/3 + … + 1/<var>n</var> = <var>H</var><sub><var>n</var></sub> = ln <var>n</var> + O(1)</div>
+<p>這個和叫做<strong>調和級數（harmonic series）</strong>，它長得非常慢：<var>n</var> = 10 時約 2.93，<var>n</var> = 100 時約 5.19，<var>n</var> = 一百萬時也才 14.4 左右（它為什麼和 ln <var>n</var> 差不多，<a href="{{link:appA}}">附錄 A</a> 有一張很好看的圖）。所以在隨機順序下，平均搬家的總成本是 O(<var>c</var><sub>搬</sub> · ln <var>n</var>)，比最壞情況的 O(<var>c</var><sub>搬</sub> · <var>n</var>) 好太多了。</p>
+<aside class="callout warn"><p class="callout-title">常見錯誤</p><p>線性性質只對「加法」成立。E[<var>X</var> · <var>Y</var>] = E[<var>X</var>] · E[<var>Y</var>] 一般來說<strong>不成立</strong>，要 <var>X</var> 和 <var>Y</var> 獨立才可以。另外，這裡的 <var>X</var><sub><var>i</var></sub> 彼此其實有關係（例如第 2 間有沒有讓你搬，會影響後面的比較基準），但我們完全不需要處理這些關係，這正是線性性質最貼心的地方。</p></aside>
+
+<h2>隨機演算法：自己製造隨機</h2>
+<p>機率分析有一個弱點：它依賴「輸入是隨機的」這個假設。萬一仲介想多賺幾筆仲介費，故意由差到好帶你看呢？那平均的保證就失效了。</p>
+<p>解決的方法出奇地簡單：<strong>不要相信輸入的順序，自己把它打亂。</strong>假設仲介先給你一份 <var>n</var> 間房子的清單，由你決定看的順序。你先把清單公平地洗一次牌，再照洗過的順序去看。這樣一來，不管清單原本是怎麼排的，你看到的順序都是隨機的，平均搬家次數就保證是 <var>H</var><sub><var>n</var></sub>。</p>
+<p>這種「在演算法裡面使用隨機選擇」的演算法，叫做<strong>隨機演算法（randomized algorithm）</strong>。它和機率分析的差別很微妙，但很重要：</p>
+<ul>
+  <li>機率分析說的是：<strong>如果</strong>輸入是隨機的，平均表現是多少。壞的輸入仍然存在，只是我們假設它不常出現。</li>
+  <li>隨機演算法說的是：對<strong>每一個</strong>輸入，演算法自己擲骰子之後的期望表現是多少。沒有哪一個特定的輸入能讓它一定表現很差；表現差只會因為骰子擲得不好，而那是機率很小的事。</li>
+</ul>
+<p>我們把隨機演算法的期望時間叫做<strong>期望執行時間（expected running time）</strong>，把機率分析得到的叫做<strong>平均情況執行時間（average-case running time）</strong>。你在<a href="{{link:ch07}}">快速排序</a>看過的「隨機選基準點」，就是同樣的想法：不讓「已經排好的資料」這種輸入有機會讓它變慢。</p>
+
+<h2>公平地洗牌：Fisher–Yates</h2>
+<p>要把清單「公平地」打亂，意思是 <var>n</var>! 種排列裡，每一種出現的機會都是 1/<var>n</var>!。最常用的方法是 Fisher–Yates 洗牌法（也叫 Knuth 洗牌）：從最後一個位置往前，一次決定一個位置。輪到位置 <var>i</var> 時，從還沒定下來的位置 0～<var>i</var> 裡公平地抽一個 <var>j</var>，把 A[<var>i</var>] 和 A[<var>j</var>] 交換。交換之後，位置 <var>i</var> 就定下來，之後不會再動了。</p>
+<figure class="viz" data-viz="ch05-fisher-yates">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="Fisher–Yates 洗牌的 Python 程式碼">
+<li>def fisher_yates(a, rand_int):</li>
+<li>    for i in range(len(a) - 1, 0, -1):</li>
+<li>        j = rand_int(0, i)         # 公平地抽 0～i</li>
+<li>        a[i], a[j] = a[j], a[i]    # 位置 i 定下來</li>
+<li>    return a</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼它是公平的？</h3>
+<p>有兩種看法，都值得認識。</p>
+<p><strong>數數看的看法。</strong>整個過程一共抽 <var>n</var> − 1 次籤：第一次有 <var>n</var> 種結果，第二次有 <var>n</var> − 1 種……最後一次有 2 種，所以「抽法」一共有 <var>n</var> × (<var>n</var> − 1) × … × 2 = <var>n</var>! 種，每一種的機率都是 1/<var>n</var>!。接著觀察：不同的抽法一定洗出不同的順序（從最後一個位置開始比，第一個抽得不一樣的那一步，會讓那個位置放了不同的牌，之後再也不會改）。<var>n</var>! 種抽法對應到 <var>n</var>! 種不同的排列，剛好一對一，所以每一種排列的機率都是 1/<var>n</var>!。</p>
+<p><strong>一個位置一個位置看的看法。</strong>最後一個位置：每張牌被抽中、換到這裡的機率都是 1/<var>n</var>。倒數第二個位置：某一張牌要放在這裡，需要「第一次沒被抽走」（機率 (<var>n</var> − 1)/<var>n</var>）而且「第二次被抽中」（機率 1/(<var>n</var> − 1)），乘起來還是 1/<var>n</var>。一路推下去，每張牌落在每個位置的機會都一樣。這裡要特別注意「<var>j</var> 可以等於 <var>i</var>」：牌可以選擇留在原地。少了這個選項，原本在位置 <var>i</var> 的牌就永遠沒機會留下來，洗牌就不公平了。</p>
+<p>Fisher–Yates 只需要 Θ(<var>n</var>) 的時間、不需要額外空間，是實務上的標準做法。Python 的 <code>random.shuffle</code> 用的就是它。另一種做法是幫每個元素抽一個隨機的「優先序」（例如 0 到 1 之間的實數），再依照優先序排序；只要抽的範圍夠大、幾乎不會撞號，它也是公平的，但排序要 Θ(<var>n</var> log <var>n</var>)，比較慢。</p>
+
+<h3>天真的洗法為什麼不公平</h3>
+<p>很多人第一次寫洗牌，會寫成「讓每個位置都和<strong>任何一個</strong>位置交換」：<var>i</var> 從 0 跑到 <var>n</var> − 1，每次的 <var>j</var> 都從 0～<var>n</var> − 1 裡抽。看起來更「亂」，其實反而不公平。</p>
+<p>道理還是數數看：這種寫法抽了 <var>n</var> 次籤、每次 <var>n</var> 種，一共 <var>n</var><sup><var>n</var></sup> 種同樣可能的抽法，卻要分給 <var>n</var>! 種排列。<var>n</var> = 3 時，27 種抽法分給 6 種排列，27 ÷ 6 不是整數，所以不可能每一種都分到一樣多：實際上有三種排列各分到 5 次，另外三種各分到 4 次。差距不大，但它是確確實實的偏差。如果你寫的是線上撲克或抽獎程式，這種偏差就可能被人利用。下面的圖把兩種方法放在一起比較，你也可以按「實際各洗 30000 次」親眼確認。</p>
+<figure class="viz" data-viz="ch05-shuffle-bias">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">圖解載入之後，這裡會說明兩種洗法的差別。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能使用，不過上面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2>生日問題</h2>
+<p>一個房間裡要有幾個人，才會有一半以上的機會出現「兩個人同一天生日」？很多人的直覺是一百多人，因為一年有 365 天。真正的答案只有 <strong>23 人</strong>。</p>
+<p>先算反面比較容易：「大家的生日都不一樣」的機率。第 1 個人隨便哪一天都可以；第 2 個人要避開 1 天，機率 364/365；第 3 個人要避開 2 天，機率 363/365……假設每個人的生日獨立、平均地落在 365 天中的某一天（先不考慮 2 月 29 日），<var>k</var> 個人都不一樣的機率是</p>
+<div class="formula">P(都不一樣) = (364/365) × (363/365) × … × ((365 − <var>k</var> + 1)/365)</div>
+<p><var>k</var> = 23 時，這個乘積大約是 0.493，所以至少兩人同一天生日的機率大約是 50.7%。</p>
+<p>為什麼這麼少人就夠了？關鍵在於我們比較的不是「人」，而是「一對一對的人」。用指示隨機變數來看：為每一對人放一盞小燈，同一天生日就亮。每一對亮的機率是 1/365，而 <var>k</var> 個人一共有 <var>k</var>(<var>k</var> − 1)/2 對，所以平均有 <var>k</var>(<var>k</var> − 1)/730 對撞生日。23 個人有 253 對，平均就有約 0.69 對；28 個人有 378 對，平均已經超過 1 對了。人數變成兩倍，配對數大約變成四倍，這就是機率爬得這麼快的原因。</p>
+<figure class="viz" data-viz="ch05-birthday">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">圖解載入之後，拖動人數，看看機率怎麼變化。</p>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能使用，不過上面的文字說明一樣完整。</p></noscript>
+</figure>
+<p>生日問題在電腦科學裡非常實際。把資料放進<a href="{{link:ch11}}">雜湊表</a>時，「生日」就是雜湊值、「365 天」就是表格的大小：就算表格很大，資料量大約到表格大小的平方根時，碰撞就幾乎一定會出現。設計雜湊表、估計密碼雜湊被撞出相同值的風險，都會用到這個估計。</p>
+
+<h2>球與箱子、集點卡</h2>
+<p>另一個經典模型是<strong>球與箱子（balls and bins）</strong>：把球一顆一顆隨機丟進 <var>b</var> 個箱子，每顆球落在每個箱子的機會都一樣，而且彼此獨立。雜湊、負載平衡、隨機抽樣，很多問題都可以畫成這個樣子。</p>
+<p><strong>會有幾個空箱子？</strong>為每個箱子放一盞小燈，「是空的」就亮。一個箱子在每次丟球時都沒被選中的機率是 1 − 1/<var>b</var>，丟 <var>n</var> 顆之後還是空的機率是 (1 − 1/<var>b</var>)<sup><var>n</var></sup>。所以空箱子的期望個數是 <var>b</var>(1 − 1/<var>b</var>)<sup><var>n</var></sup>。當球和箱子一樣多（<var>n</var> = <var>b</var>）時，(1 − 1/<var>n</var>)<sup><var>n</var></sup> 大約是 1/<var>e</var> ≈ 0.368，也就是大約有 37% 的箱子是空的——就算球的數量和箱子一樣多。</p>
+<p><strong>要丟幾顆，才能讓每個箱子都至少有一顆？</strong>這個問題換個說法就是<strong>集點卡問題（coupon collector）</strong>：便利商店的公仔有 <var>n</var> 款，每次隨機拿到一款，平均要買幾次才能集滿？把過程分成幾個階段：已經有 <var>i</var> 款的時候，下一次拿到新款的機率是 (<var>n</var> − <var>i</var>)/<var>n</var>，平均要等 <var>n</var>/(<var>n</var> − <var>i</var>) 次（成功機率是 <var>p</var> 的事，平均要試 1/<var>p</var> 次，<a href="{{link:appC}}">附錄 C</a> 會說明為什麼）。把每個階段加起來：</p>
+<div class="formula"><var>n</var>/<var>n</var> + <var>n</var>/(<var>n</var> − 1) + … + <var>n</var>/1 = <var>n</var> · <var>H</var><sub><var>n</var></sub> ≈ <var>n</var> ln <var>n</var></div>
+<p>集 10 款，平均要買大約 29 次；集 50 款，平均要 225 次。剛開始幾乎每次都是新的，最後一兩款卻要等很久，這就是集點的辛苦之處。</p>
+
+<h2>連續的正面</h2>
+<p>丟 <var>n</var> 次公平的硬幣，最長的「連續正面」大約有多長？答案是大約 log<sub>2</sub> <var>n</var>。丟 1000 次，最長的連續正面通常在 9 次左右；丟一百萬次，也只有 20 次上下。</p>
+<p>先說為什麼不會太長。一段從某個位置開始、長度為 <var>k</var> 的連續正面，出現的機率是 1/2<sup><var>k</var></sup>。起點最多有 <var>n</var> 個，所以「某處出現長度 <var>k</var> 的連續正面」的機率，最多是 <var>n</var>/2<sup><var>k</var></sup>（把每個起點的機率加起來，這個不等式叫做聯集上界，即使事件互相重疊也成立）。當 <var>k</var> = 2 log<sub>2</sub> <var>n</var> 時，這個上界是 <var>n</var>/<var>n</var><sup>2</sup> = 1/<var>n</var>，非常小。</p>
+<p>再說為什麼不會太短。長度 <var>k</var> 的連續正面，期望出現的次數大約是 <var>n</var>/2<sup><var>k</var></sup>。當 <var>k</var> 比 log<sub>2</sub> <var>n</var> 小一些時，這個期望值會大於 1，而且因為起點很多、彼此大多不太相關，實際上很可能真的出現。所以最長的連續正面，就落在 log<sub>2</sub> <var>n</var> 附近。筆記本裡有實驗，可以看到模擬的結果和 log<sub>2</sub> <var>n</var> 非常接近。</p>
+<p>這個結果有一個溫柔的提醒：看到一長串連續的正面（或連續的好運、壞運）時，不一定代表有什麼特別的原因。在足夠長的隨機序列裡，長度 log<sub>2</sub> <var>n</var> 的巧合本來就會出現。</p>
+
+<h2>只能搬一次的找房子</h2>
+<p>回到找房子。這次的規則變了：你只能搬一次。房東們都很搶手，看過的房子當場不租，就會被別人租走，而你希望一次就租到全部 <var>n</var> 間裡最好的那一間。這種「資料一個一個出現、必須當場做決定、不能反悔」的問題，叫做<strong>線上（online）</strong>問題。</p>
+<p>一個簡單又漂亮的策略是：<strong>先看前 <var>k</var> 間，只看不租</strong>，記住其中最好的分數；之後遇到第一間比這個分數還好的房子，就立刻租下來（如果一直沒遇到，就只好租最後一間）。<var>k</var> 該取多少呢？太小，觀察不夠，很容易被一間普通的房子騙走；太大，最好的那一間很可能已經在觀察期裡錯過了。</p>
+<p>我們來算成功的機率。最好的那一間落在第 <var>i</var> 個位置的機率是 1/<var>n</var>。如果它在觀察期裡（<var>i</var> ≤ <var>k</var>），一定失敗。如果它在觀察期之後，我們會成功若且唯若「前 <var>i</var> − 1 間裡最好的那一間落在觀察期內」，因為這樣在第 <var>k</var> + 1 到第 <var>i</var> − 1 間之間，沒有任何一間能超過觀察期的標準，我們會一路等到第 <var>i</var> 間。這件事的機率是 <var>k</var>/(<var>i</var> − 1)。全部加起來：</p>
+<div class="formula">P(成功) = (<var>k</var>/<var>n</var>) · (1/<var>k</var> + 1/(<var>k</var> + 1) + … + 1/(<var>n</var> − 1)) ≈ (<var>k</var>/<var>n</var>) · ln(<var>n</var>/<var>k</var>)</div>
+<p>令 <var>x</var> = <var>k</var>/<var>n</var>，要讓 <var>x</var> ln(1/<var>x</var>) 最大。微分之後令它等於 0，得到 ln(1/<var>x</var>) = 1，也就是 <var>x</var> = 1/<var>e</var>。代回去，成功率也是 1/<var>e</var> ≈ 37%。結論很好記：<strong>先觀察大約 37% 的選項，之後遇到比觀察期都好的就立刻決定</strong>，大約有 37% 的機會選到全部裡最好的那一個。不管 <var>n</var> 是 10 還是一萬，這個機率都不會掉下去，這是很令人驚訝的地方。</p>
+<div class="note">這個結論常被叫做「秘書問題」或「37% 法則」。它的前提是你只在乎「是不是最好的那一個」，而且順序是隨機的。真實人生的決定通常沒有這麼單純，但「先觀察一陣子，建立標準，再果斷決定」這個想法，確實很有參考價值。</div>
+
+<h2>整理一下</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>用到的工具</th><th>結論</th></tr></thead>
+  <tbody>
+    <tr><td>搬家問題（隨機順序）</td><td>指示隨機變數、期望值的線性性質</td><td>平均搬 <var>H</var><sub><var>n</var></sub> ≈ ln <var>n</var> 次；最壞 <var>n</var> 次</td></tr>
+    <tr><td>讓輸入變隨機</td><td>隨機演算法（先洗牌）</td><td>對任何輸入，期望搬 <var>H</var><sub><var>n</var></sub> 次</td></tr>
+    <tr><td>公平洗牌</td><td>Fisher–Yates</td><td>每種排列 1/<var>n</var>!，Θ(<var>n</var>) 時間</td></tr>
+    <tr><td>天真的洗法</td><td>數數看：<var>n</var><sup><var>n</var></sup> 種抽法分給 <var>n</var>! 種排列</td><td><var>n</var> ≥ 3 時一定有偏差</td></tr>
+    <tr><td>生日問題</td><td>補事件、配對的指示隨機變數</td><td>23 人就超過 50%；平均 <var>k</var>(<var>k</var> − 1)/730 對撞生日</td></tr>
+    <tr><td>球與箱子</td><td>指示隨機變數</td><td><var>n</var> 顆球丟 <var>n</var> 個箱子，約 <var>n</var>/<var>e</var> 個空箱</td></tr>
+    <tr><td>集點卡</td><td>分階段＋等待時間的期望值</td><td>平均 <var>n</var><var>H</var><sub><var>n</var></sub> ≈ <var>n</var> ln <var>n</var> 次</td></tr>
+    <tr><td>最長的連續正面</td><td>聯集上界、期望個數</td><td>大約 log<sub>2</sub> <var>n</var></td></tr>
+    <tr><td>只能選一次</td><td>先觀察 <var>n</var>/<var>e</var> 個</td><td>約 1/<var>e</var> ≈ 37% 選到最好的</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>小安想換手機，打算依隨機順序試用 8 支，只要比手上的好就換（第一支一定先拿著）。平均會換幾次？剛好只換一次的機率是多少？</summary>
+  <p>這就是搬家問題，<var>n</var> = 8。平均次數是 <var>H</var><sub>8</sub> = 1 + 1/2 + … + 1/8 = 761/280 ≈ 2.72 次。</p>
+  <p>「剛好只換一次」代表第一支拿到之後就再也沒有更好的，也就是第一支剛好是 8 支裡最好的。在隨機順序下，最好的那一支落在第一個位置的機率是 1/8。</p>
+</details>
+<details class="exercise">
+  <summary>把 1、2、…、<var>n</var> 隨機打亂，平均有幾個數字「剛好留在自己原本的位置」？</summary>
+  <p>為每個位置放一盞小燈：<var>X</var><sub><var>i</var></sub> = I{數字 <var>i</var> 還在第 <var>i</var> 個位置}。隨機打亂之後，第 <var>i</var> 個位置上放的是每個數字的機會都一樣，所以剛好是 <var>i</var> 的機率是 1/<var>n</var>。用線性性質加起來，期望值是 <var>n</var> × 1/<var>n</var> = 1。</p>
+  <p>有趣的是，不管 <var>n</var> 是 3 還是一百萬，答案都是 1。這些小燈彼此有關係（例如前 <var>n</var> − 1 個都留在原位，最後一個也一定留在原位），但線性性質讓我們完全不用管這些關係。</p>
+</details>
+<details class="exercise">
+  <summary>一個隨機打亂的陣列，平均有幾個逆序對（前面比後面大的配對）？這對<a href="{{link:ch02-insertion-sort}}">插入排序</a>的平均時間有什麼意義？</summary>
+  <p>一共有 <var>n</var>(<var>n</var> − 1)/2 對位置 (<var>i</var>, <var>j</var>)，<var>i</var> &lt; <var>j</var>。為每一對放一盞小燈，「A[<var>i</var>] &gt; A[<var>j</var>]」就亮。在隨機順序下，兩個不同的數字誰前誰後的機會各一半，所以每盞燈亮的機率是 1/2，期望的逆序對數量是 <var>n</var>(<var>n</var> − 1)/4。</p>
+  <p>插入排序每做一次「往右挪」，剛好消掉一個逆序對，所以它的平均工作量也是 <var>n</var>(<var>n</var> − 1)/4 左右，平均情況和最壞情況一樣是 Θ(<var>n</var><sup>2</sup>)，只差了一半的常數。</p>
+</details>
+<details class="exercise">
+  <summary>天真的洗法在 <var>n</var> = 2 時公平嗎？為什麼 <var>n</var> ≥ 3 時一定不公平？</summary>
+  <p><var>n</var> = 2 時有 2<sup>2</sup> = 4 種抽法，從 [A, B] 開始一一算過：兩次都抽 0 得到 BA、先 0 後 1 得到 AB、先 1 後 0 得到 AB、兩次都抽 1 得到 BA。AB 和 BA 各 2 種，剛好公平。</p>
+  <p><var>n</var> ≥ 3 時，要公平就必須讓 <var>n</var>! 整除 <var>n</var><sup><var>n</var></sup>。但 <var>n</var> − 1 是 <var>n</var>! 的因數，而 <var>n</var> − 1 和 <var>n</var> 互質（相鄰的兩個整數沒有大於 1 的公因數），所以 <var>n</var> − 1 和 <var>n</var><sup><var>n</var></sup> 也互質。<var>n</var> − 1 ≥ 2 卻整除不了 <var>n</var><sup><var>n</var></sup>，<var>n</var>! 當然也整除不了它，所以不可能平均分配。</p>
+</details>
+<details class="exercise">
+  <summary>一直擲一顆公平的骰子，平均要擲幾次，才能讓 1～6 每一面都至少出現一次？</summary>
+  <p>這是 <var>n</var> = 6 的集點卡問題。已經看過 <var>i</var> 種點數時，下一次出現新點數的機率是 (6 − <var>i</var>)/6，平均要等 6/(6 − <var>i</var>) 次。加起來是 6/6 + 6/5 + 6/4 + 6/3 + 6/2 + 6/1 = 6 · <var>H</var><sub>6</sub> = 14.7 次。最後一面平均就要等 6 次，佔了將近一半。</p>
+</details>
+<details class="exercise">
+  <summary>一班有 30 位同學，平均有幾對同學同一天生日？至少有一對的機率大約是多少？</summary>
+  <p>30 人可以湊成 30 × 29 / 2 = 435 對，每一對同一天生日的機率是 1/365，所以平均有 435/365 ≈ 1.19 對。</p>
+  <p>至少有一對的機率是 1 − (364/365)(363/365)…(336/365)，算出來大約是 70.6%。所以一個 30 人的班級裡，有人同一天生日其實是比較常見的情況。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>這一章的工具會在全書反覆出現：<a href="{{link:ch07}}">快速排序</a>的期望時間、<a href="{{link:ch11}}">雜湊表</a>的碰撞分析、<a href="{{link:ch09}}">隨機選擇第 <var>k</var> 小的數字</a>，都要靠指示隨機變數和期望值的線性性質。如果想把機率的基本規則補得更紮實，可以讀<a href="{{link:appC}}">附錄 C：計數與機率</a>。下一章<a href="{{link:ch06}}">堆積排序</a>則會回到確定性的世界，認識一棵「爸爸一定比孩子大」的樹，以及它如何幫我們排序。</p>

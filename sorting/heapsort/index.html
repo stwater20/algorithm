@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>堆積排序 Heapsort 視覺化教學：最大堆積、建堆與優先佇列｜演算法，慢慢來</title>
+<meta name="description" content="用樹與陣列同步的互動圖解看懂二元堆積：最大堆積的規則、往下調整（sift-down）、為什麼由下往上建堆只要 O(n)、堆積排序的 O(n log n)，以及優先佇列與 Python heapq 的用法。">
+<link rel="canonical" href="https://algorithm.sectools.tw/sorting/heapsort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="堆積排序（Heapsort）">
+<meta property="og:description" content="用樹與陣列同步的互動圖解看懂二元堆積：最大堆積的規則、往下調整（sift-down）、為什麼由下往上建堆只要 O(n)、堆積排序的 O(n log n)，以及優先佇列與 Python heapq 的用法。">
+<meta property="og:url" content="https://algorithm.sectools.tw/sorting/heapsort/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/heap.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "堆積排序（Heapsort）",
+   "description": "用樹與陣列同步的互動圖解看懂二元堆積：最大堆積的規則、往下調整（sift-down）、為什麼由下往上建堆只要 O(n)、堆積排序的 O(n log n)，以及優先佇列與 Python heapq 的用法。",
+   "url": "https://algorithm.sectools.tw/sorting/heapsort/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "堆積排序",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT19M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "堆積排序",
+     "item": "https://algorithm.sectools.tw/sorting/heapsort/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ch06" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06" aria-current="page"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-II">第二部　排序與順序統計量</a></li><li aria-current="page">堆積排序</li></ol></nav>
+<p class="eyebrow">第 6 章 · 第二部 排序與順序統計量</p>
+<h1>堆積排序（Heapsort）</h1>
+<p class="en">Heapsort</p>
+<ul class="chips"><li>約 19 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">有些時候，我們不需要把所有東西都排好，只想隨時知道「現在最重要的是哪一個」。堆積（heap）就是為了這件事而生的資料結構：它只維持一種很寬鬆的秩序，卻能在 O(log <var>n</var>) 的時間裡放進新東西、拿出最大的那一個。把這個本事重複 <var>n</var> 次，就得到一個保證 O(<var>n</var> log <var>n</var>)、而且不需要額外空間的排序方法：堆積排序（heapsort）。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>想像一間公司的組織圖。最上面是總經理，底下有兩位副總，每位副總底下又各有兩位經理，再往下是組長……這間公司有一條很特別的規矩：<strong>每一位主管的年資，都不少於他直屬的部屬</strong>。</p>
+<p>這條規矩只管「上司和直屬部屬」之間的關係，所以它其實很寬鬆。兩位副總之間誰比較資深？不知道，也不需要知道。A 部門的組長和 B 部門的經理誰比較資深？同樣沒有規定。可是有一件事，卻可以完全確定：<strong>整間公司最資深的人，一定是總經理</strong>。因為任何一個人往上追溯，年資只會越來越多（或一樣），一路追到最上面，就是總經理。</p>
+<p>再想一個問題：如果總經理退休了，誰來接位？我們不需要把全公司的人都拿出來比一遍。只要看看兩位副總，讓比較資深的那一位升上來；他空出來的位置，再由他底下兩位經理中比較資深的那一位遞補……一層一層往下，每一層只比一次，很快就能讓整間公司重新符合規矩。</p>
+<p>這就是堆積的全部精神：<strong>只維持「上面不比下面小」這種局部的秩序，就足以隨時找到最大的那一個，而且修補起來非常快</strong>。接下來，我們會把這間公司塞進一個普通的陣列裡，再用它來排序、來排優先順序。</p>
+
+<h2 id="s2">堆積長什麼樣子</h2>
+<h3>一棵塞得很整齊的樹</h3>
+<p>二元堆積（binary heap）在概念上是一棵<strong>完全二元樹（complete binary tree）</strong>：每個節點最多有兩個孩子，而且樹是一層一層、從左到右填滿的。除了最底下那一層，每一層都是滿的；最底下那一層，則是從最左邊開始連續地放，中間不會有空洞。</p>
+<p>因為形狀這麼整齊，我們根本不需要真的用指標把節點連起來。只要把節點「一層一層、從左到右」依序編號，放進一個陣列，父母和孩子的位置就可以直接算出來。用從 0 開始的陣列索引（和 Python 一樣）：</p>
+<div class="formula">位置 <var>k</var> 的左孩子 = 2<var>k</var> + 1　　右孩子 = 2<var>k</var> + 2　　父母 = ⌊(<var>k</var> − 1) / 2⌋</div>
+<p>舉個例子：位置 0 是樹根，它的孩子在位置 1 和 2；位置 1 的孩子在 3 和 4；位置 2 的孩子在 5 和 6。反過來，位置 5 的父母是 ⌊(5 − 1) / 2⌋ = 2。你可以在等一下的互動圖解裡對照看看：每個圓圈下方的小字，就是它在陣列裡的位置。</p>
+<div class="note">有些書和程式會讓陣列從 1 開始編號，那時候公式會變成「左孩子 2<var>k</var>、右孩子 2<var>k</var> + 1、父母 ⌊<var>k</var> / 2⌋」，看起來更整齊一點。兩種寫法的想法完全一樣，只是差了一格。這個網站一律用從 0 開始的寫法，和 Python 的 list 一致。</div>
+
+<h3>最大堆積的規則</h3>
+<aside class="callout def"><p class="callout-title">定義：最大堆積（max-heap）</p><p>一個陣列 <code>a[0..n−1]</code>，如果對每一個不是樹根的位置 <var>k</var>，都有 <code>a[父母(k)] ≥ a[k]</code>，就稱它是一個最大堆積。換句話說，每個節點都不比它的孩子小。把「≥」換成「≤」，就是最小堆積（min-heap）。</p></aside>
+<p>這條規則會帶來幾個直接的結果，值得慢慢想一下：</p>
+<ul>
+  <li><strong>最大值一定在位置 0。</strong>從任何一個節點往上走到樹根，經過的數字只會變大或不變，所以沒有人能比樹根大。</li>
+  <li><strong>從樹根往下走的任何一條路徑，數字都是由大到小（或相等）。</strong>這就像組織圖裡任何一條「上司 → 部屬」的鏈。</li>
+  <li><strong>堆積不是排好的陣列。</strong>兄弟之間、不同分支之間都沒有大小規定。例如 [9, 4, 7, 3, 1, 2] 是一個最大堆積，但 4 排在 7 的前面。</li>
+  <li><strong>樹很矮。</strong>第 0 層有 1 個節點、第 1 層有 2 個、第 2 層有 4 個……第 <var>d</var> 層最多有 2<sup><var>d</var></sup> 個。<var>n</var> 個節點的完全二元樹，高度是 ⌊log<sub>2</sub> <var>n</var>⌋。一百萬個數字的堆積，也只有 19 層高。</li>
+</ul>
+<p>最後這一點是堆積之所以快的關鍵。等一下所有的操作，都是「沿著一條從上到下（或從下到上）的路走一趟」，所以花的時間都和高度成正比，也就是 O(log <var>n</var>)。</p>
+
+<h2 id="s3">往下調整：修補堆積的基本動作</h2>
+<p>想像有一個節點，它底下的左子樹和右子樹都已經各自是合格的最大堆積了，只有它自己「可能太小」。就像新上任的總經理年資不夠，坐在他不該坐的位置上。這時候要怎麼修？</p>
+<p>方法和前面「總經理退休」的故事一樣：看看它的兩個孩子，挑出<strong>比較大的那一個</strong>。如果它不比這個孩子小，表示這裡已經沒問題，可以停下來；如果它比較小，就和這個孩子交換，然後在新的位置上繼續同樣的檢查。這個動作叫做<strong>往下調整（sift-down，也有人叫 heapify）</strong>。</p>
+<aside class="callout think"><p class="callout-title">想一想</p><p>為什麼一定要和「比較大的」孩子交換？假設兩個孩子是 8 和 5，如果把 5 換上來當父母，它就會比另一個孩子 8 還小，馬上又違反規則。換上來的那一位，必須同時當得起兩個孩子的父母，所以只能是比較大的那一個。</p></aside>
+<p>每往下走一層，只需要兩次比較（先比兩個孩子，再和比較大的孩子比），而且最多走到最底層，所以往下調整的時間是 O(高度) = O(log <var>n</var>)。如果從比較低的位置開始，路就更短：從高度為 <var>h</var> 的節點開始，最多只要交換 <var>h</var> 次。這個小小的觀察，等一下會變得很重要。</p>
+<p>為什麼調整完之後一定是合格的堆積？因為每一次交換，被換上來的孩子比原本的父母大，也不比另一個孩子小，所以「上面」那一層是對的；唯一可能出問題的，只剩下被換下去的那個數字和它新的孩子之間，而那正是下一步要檢查的地方。問題就這樣一層一層往下推，直到消失，或是走到葉子為止。</p>
+
+<h2 id="s4">互動圖解：建堆與堆積排序</h2>
+<p>上半部是「把陣列看成樹」的樣子，下半部是真正存放數字的陣列，兩邊會同步變化。橘色是正在往下調整的數字，黃色是正在比較的孩子，紅色是剛剛交換的兩個位置，綠色有兩種意思：在樹裡表示「這裡已經符合規則、可以停了」，在陣列裡則是已經排好、離開堆積的數字。</p>
+<p>建議先切換成「只看建堆」，用「下一步」慢慢看幾次；接著試試「由小到大」的資料，這是建堆最辛苦的情況，數一數總共交換了幾次。最後再切回「完整的堆積排序」，看看最大的數字怎麼一個一個被請到陣列的後面。</p>
+
+<figure class="viz" data-viz="ch06-heap">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code py" aria-label="堆積排序的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">heap_sort</span>(a):</li><li>    n = <span class="tok-b">len</span>(a)</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span> - <span class="tok-n">1</span>, -<span class="tok-n">1</span>, -<span class="tok-n">1</span>):  <span class="tok-c"># 由下往上建堆</span></li><li>        sift_down(a, i, n)</li><li>    <span class="tok-k">for</span> end <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):</li><li>        a[<span class="tok-n">0</span>], a[end] = a[end], a[<span class="tok-n">0</span>]  <span class="tok-c"># 最大的放到最後</span></li><li>        sift_down(a, <span class="tok-n">0</span>, end)  <span class="tok-c"># 堆積縮小一格，修補樹根</span></li><li><span class="tok-k">def</span> <span class="tok-f">sift_down</span>(a, i, n):  <span class="tok-c"># 只看 a[0:n]</span></li><li>    <span class="tok-k">while</span> <span class="tok-n">2</span> * i + <span class="tok-n">1</span> &lt; n:  <span class="tok-c"># i 還有孩子</span></li><li>        c = <span class="tok-n">2</span> * i + <span class="tok-n">1</span>  <span class="tok-c"># 先看左孩子</span></li><li>        <span class="tok-k">if</span> c + <span class="tok-n">1</span> &lt; n <span class="tok-k">and</span> a[c + <span class="tok-n">1</span>] &gt; a[c]:</li><li>            c += <span class="tok-n">1</span>  <span class="tok-c"># 右孩子比較大</span></li><li>        <span class="tok-k">if</span> a[c] &lt;= a[i]:</li><li>            <span class="tok-k">return</span>  <span class="tok-c"># 已經符合最大堆積的規則</span></li><li>        a[i], a[c] = a[c], a[i]</li><li>        i = c</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h2 id="s5">由下往上建堆</h2>
+<h3>做法</h3>
+<p>給你一個亂七八糟的陣列，要怎麼把它整理成最大堆積？關鍵是先注意到一件事：<strong>葉子不需要整理</strong>。一個沒有孩子的節點，自己就是一個合格的（很小的）堆積。在 <var>n</var> 個節點的完全二元樹裡，位置 ⌊<var>n</var>/2⌋ 到 <var>n</var> − 1 全部都是葉子，大約佔了一半。</p>
+<p>所以我們從最後一個「有孩子」的位置 ⌊<var>n</var>/2⌋ − 1 開始，<strong>由後往前</strong>，對每個位置做一次往下調整。輪到位置 <var>i</var> 的時候，它的兩個孩子的位置都比 <var>i</var> 大，早就整理過了，正好符合往下調整需要的前提：「兩棵子樹都已經是堆積，只有自己可能太小」。一路做到位置 0，整個陣列就是最大堆積了。</p>
+<p>這個順序很重要。如果反過來從樹根開始往下調整，樹根底下的子樹都還是亂的，前提不成立，結果就不保證正確。由下往上，就像蓋房子先打地基：每一次的工作，都站在已經整理好的基礎上。</p>
+
+<h3>為什麼只要 O(<var>n</var>)？</h3>
+<p>這裡有一個常讓人意外的地方，我們慢慢來。直覺上，我們對大約 <var>n</var>/2 個位置各做一次往下調整，每次最多 O(log <var>n</var>)，總共應該是 O(<var>n</var> log <var>n</var>)。這個估計沒有錯，只是太悲觀了。真正的答案是 O(<var>n</var>)。</p>
+<p>秘密在於：<strong>大部分的節點都住在很低的地方，而從低的地方往下調整，路很短</strong>。用一棵有 15 個節點、剛好 4 層滿的樹來數數看：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>節點所在的高度</th><th>有幾個這樣的節點</th><th>每個最多交換幾次</th><th>小計</th></tr></thead>
+  <tbody>
+    <tr><td>0（葉子）</td><td>8</td><td>0</td><td>0</td></tr>
+    <tr><td>1</td><td>4</td><td>1</td><td>4</td></tr>
+    <tr><td>2</td><td>2</td><td>2</td><td>4</td></tr>
+    <tr><td>3（樹根）</td><td>1</td><td>3</td><td>3</td></tr>
+    <tr><td colspan="3">全部加起來，最多</td><td>11 次，比 <var>n</var> = 15 還少</td></tr>
+  </tbody>
+</table></div>
+<p>只有一個節點（樹根）需要走 3 層，卻有 8 個節點一步都不用走。工作量大的節點很少，工作量小的節點很多，兩者剛好互相抵銷。把同樣的表格擴大到 1023 個節點（10 層），總和是 0 × 512 + 1 × 256 + 2 × 128 + 3 × 64 + … + 9 × 1 = 1013，依然比 <var>n</var> 還少。</p>
+<p>用一般的 <var>n</var> 來寫：高度為 <var>h</var> 的節點大約有 <var>n</var> / 2<sup><var>h</var>+1</sup> 個，每個最多交換 <var>h</var> 次，所以總工作量大約是</p>
+<div class="formula"><var>n</var> · (1/4 + 2/8 + 3/16 + 4/32 + …) = <var>n</var> · ∑ <var>h</var> / 2<sup><var>h</var>+1</sup> ≤ <var>n</var></div>
+<p>括號裡的數列加起來剛好是 1（第一次讀可以先相信這件事；想驗證的話，把前幾項加加看：0.25、0.5、0.6875、0.8125……會越來越靠近 1，但永遠不會超過）。所以由下往上建堆是 O(<var>n</var>)，和「把每個數字看一遍」是同一個等級。</p>
+<aside class="callout warn"><p class="callout-title">常見的誤會</p><p>如果改成「一個一個 Insert 進一個空的堆積」，最壞情況真的會是 O(<var>n</var> log <var>n</var>)：例如資料由小到大進來，每個新數字都要一路浮到樹根，而大部分的數字都住在很深的地方。兩種建法結果都是堆積，但由下往上的做法讓「走得遠」的節點只有少數幾個，這就是它快的原因。</p></aside>
+
+<h2 id="s6">堆積排序</h2>
+<h3>想法</h3>
+<p>有了最大堆積，排序就變得很自然：最大的數字在位置 0，而它在排好的陣列裡，應該站在最後一格。那就把它和最後一格交換！交換之後，最後一格已經就位，我們把它「請出」堆積，讓堆積的範圍縮小一格。新換到樹根的數字多半很小，於是對樹根做一次往下調整，堆積又恢復了，第二大的數字浮到了樹根。再把它和堆積的最後一格交換……重複 <var>n</var> − 1 次，就排好了。</p>
+<p>整個過程裡，陣列被切成兩段：前面是一個越來越小的最大堆積，後面是一段越來越長、已經排好的「最大的那幾個數字」。這兩段共用同一個陣列，所以堆積排序是<strong>原地（in-place）</strong>的，只需要 O(1) 的額外空間。</p>
+
+<h3>用一個小例子走一遍</h3>
+<p>我們拿 [4, 1, 7, 3, 9, 2] 來試試看。<var>n</var> = 6，最後一個有孩子的位置是 ⌊6/2⌋ − 1 = 2。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>步驟</th><th>陣列（| 右邊是已排好的部分）</th><th>發生了什麼</th></tr></thead>
+  <tbody>
+    <tr><td>建堆 i = 2</td><td>[4, 1, 7, 3, 9, 2]</td><td>7 的孩子只有 2，7 不比它小，不用動。</td></tr>
+    <tr><td>建堆 i = 1</td><td>[4, 9, 7, 3, 1, 2]</td><td>1 的孩子是 3 和 9，比較大的是 9；1 比 9 小，交換。</td></tr>
+    <tr><td>建堆 i = 0</td><td>[9, 4, 7, 3, 1, 2]</td><td>4 的孩子是 9 和 7，和 9 交換；4 來到位置 1，孩子是 3 和 1，不用再換。</td></tr>
+    <tr><td>取出 9</td><td>[7, 4, 2, 3, 1 | 9]</td><td>9 和 2 交換；2 往下調整，和比較大的孩子 7 交換。</td></tr>
+    <tr><td>取出 7</td><td>[4, 3, 2, 1 | 7, 9]</td><td>7 和 1 交換；1 先和 4 交換，再和 3 交換。</td></tr>
+    <tr><td>取出 4</td><td>[3, 1, 2 | 4, 7, 9]</td><td>4 和 1 交換；1 和比較大的孩子 3 交換。</td></tr>
+    <tr><td>取出 3</td><td>[2, 1 | 3, 4, 7, 9]</td><td>3 和 2 交換；2 不比孩子 1 小，不用動。</td></tr>
+    <tr><td>取出 2</td><td>[1 | 2, 3, 4, 7, 9]</td><td>2 和 1 交換，只剩一個數字，完成。</td></tr>
+  </tbody>
+</table></div>
+<p>最後得到 [1, 2, 3, 4, 7, 9]。你可以在互動圖解裡用類似的資料再看一次，特別留意每次交換之後，樹的大小是怎麼一格一格縮小的。</p>
+
+<h3>為什麼一定會排好？</h3>
+<p>我們用一句「每一輪開始時都成立」的話來說明（這種話叫做迴圈不變量，loop invariant，在<a href="../../sorting/insertion-sort/">插入排序</a>那一篇也用過）：</p>
+<aside class="callout key"><p class="callout-title">不變量</p><p>排序迴圈每一輪開始時，<code>a[0..end]</code> 是一個最大堆積，裡面是目前最小的 end + 1 個數字；<code>a[end+1..n−1]</code> 則是最大的那幾個數字，而且已經由小到大排好。</p></aside>
+<p>一開始 end = <var>n</var> − 1，後面那一段是空的，前面是剛建好的堆積，成立。每一輪，堆積的樹根是堆積裡最大的數字，它又不比後面那一段的任何數字大，所以把它放到位置 end，後面那一段依然由小到大排好，而且多了一個。堆積縮小一格之後，只有樹根可能太小，往下調整一次就修好了，所以下一輪開始時依然成立。迴圈結束時 end = 0，後面那一段就是整個陣列除了位置 0 以外的部分，而位置 0 是剩下的最小值，整個陣列都排好了。</p>
+
+<h3>時間與空間</h3>
+<p>建堆 O(<var>n</var>)，接著做 <var>n</var> − 1 次「交換＋往下調整」，每次 O(log <var>n</var>)，所以總共是 O(<var>n</var> log <var>n</var>)。而且這是<strong>最壞情況</strong>的保證，不像快速排序可能退化成 O(<var>n</var><sup>2</sup>)；同時它又像快速排序一樣原地排序，不像合併排序需要 O(<var>n</var>) 的額外空間。</p>
+<p>既然這麼好，為什麼大家平常不太直接用它？有兩個比較實際的原因。第一，往下調整時會在陣列裡大步跳躍（位置 <var>k</var> 跳到 2<var>k</var> + 1），對電腦的快取不太友善，實際跑起來通常比<a href="../../sorting/quick-sort/">快速排序</a>慢一些。第二，它<strong>不是穩定</strong>的排序：一樣大的數字，先後順序可能被打亂。所以它常常扮演「保險」的角色，例如有些語言的內建排序平常用快速排序，一旦發現遞迴太深，就改用堆積排序，保證不會掉進 O(<var>n</var><sup>2</sup>)。</p>
+
+<h2 id="s7">優先佇列</h2>
+<h3>排隊，但不是先來先服務</h3>
+<p>醫院急診室的掛號，並不是先到的人先看診，而是依照傷勢的嚴重程度。作業系統排程程式時，也會讓優先權高的工作先執行。這種「每次都取出優先權最高的那一個」的資料結構，叫做<strong>優先佇列（priority queue）</strong>。它需要支援幾個操作：</p>
+<ul>
+  <li><code>Insert(x)</code>：放進一個新的東西（下面的程式寫成 <code>heap_push</code>）。</li>
+  <li><code>Max()</code>：看看目前優先權最高的是誰（不取出）。</li>
+  <li><code>ExtractMax()</code>：取出優先權最高的那一個（程式裡的 <code>heap_pop_max</code>）。</li>
+  <li><code>IncreaseKey(k, v)</code>：把某個東西的優先權調高成 <var>v</var>（例如病人的狀況突然惡化；程式裡的 <code>increase_key</code>）。</li>
+</ul>
+<p>最大堆積剛好就是為它量身打造的：<code>Max</code> 只要看位置 0，O(1)；其他三個操作，都只需要沿著一條路走一趟，O(log <var>n</var>)。</p>
+
+<h3>往上浮：Insert 與 IncreaseKey</h3>
+<p>放進新數字時，為了讓樹的形狀保持完整，我們先把它放在陣列的最後面，也就是最底層最左邊的空位。這時候形狀沒問題，但它可能比它的父母大。解決方法和往下調整剛好相反：只要它比父母大，就和父母交換，一路<strong>往上浮（sift-up）</strong>，直到父母不比它小，或是它已經到了樹根。</p>
+<p><code>IncreaseKey</code> 也是同一個道理：一個數字變大了，它和孩子之間的關係不會出問題（孩子本來就不比原本的值大），唯一可能出問題的是它和父母之間，所以同樣往上浮就好。</p>
+
+<h3>往下沉：ExtractMax</h3>
+<p>取出樹根之後，位置 0 空了。我們把陣列的最後一個數字搬到位置 0，陣列縮短一格，形狀又完整了，接著對位置 0 做一次往下調整，和堆積排序裡每一輪做的事一模一樣。</p>
+<p>下面的遊樂場可以讓你自己動手：在「數字」欄填一個 1 到 99 的數字放進去，或是取出最大值；也可以在「位置」欄指定一個格子，把它調高成「數字」欄的值。每一個操作都會自動播放，想慢慢看的話，按「上一步」或拖曳進度條回頭看就好。</p>
+
+<figure class="viz" data-viz="ch06-priority-queue">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">試著放一個數字進去，或是取出最大值，看看堆積怎麼重新整理自己。</p>
+  <ol class="code py" aria-label="優先佇列操作的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">heap_push</span>(h, x):</li><li>    h.append(x)  <span class="tok-c"># 先放到最後面</span></li><li>    float_up(h, <span class="tok-b">len</span>(h) - <span class="tok-n">1</span>)</li><li><span class="tok-k">def</span> <span class="tok-f">float_up</span>(h, k):</li><li>    <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> h[(k - <span class="tok-n">1</span>) // <span class="tok-n">2</span>] &lt; h[k]:</li><li>        p = (k - <span class="tok-n">1</span>) // <span class="tok-n">2</span>  <span class="tok-c"># 父母的位置</span></li><li>        h[k], h[p] = h[p], h[k]  <span class="tok-c"># 比父母大，往上換</span></li><li>        k = p</li><li><span class="tok-k">def</span> <span class="tok-f">heap_pop_max</span>(h):</li><li>    <span class="tok-k">if</span> <span class="tok-k">not</span> h:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span></li><li>    top = h[<span class="tok-n">0</span>]  <span class="tok-c"># 最大的一定在樹根</span></li><li>    last = h.pop()</li><li>    <span class="tok-k">if</span> h:</li><li>        h[<span class="tok-n">0</span>] = last  <span class="tok-c"># 最後一個搬到樹根</span></li><li>        sift_down(h, <span class="tok-n">0</span>, <span class="tok-b">len</span>(h))</li><li>    <span class="tok-k">return</span> top</li><li><span class="tok-k">def</span> <span class="tok-f">increase_key</span>(h, k, v):  <span class="tok-c"># 要求 v &gt;= h[k]</span></li><li>    h[k] = v</li><li>    float_up(h, k)</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>和其他做法比一比</h3>
+<p>優先佇列當然也可以用一般的陣列來做，只是總會有某個操作很慢。堆積的厲害之處，在於它讓所有操作都「還算快」，沒有任何一個會拖垮整體：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>用什麼來做</th><th>Insert</th><th>ExtractMax</th><th>Max</th></tr></thead>
+  <tbody>
+    <tr><td>沒排序的陣列</td><td>O(1)</td><td>O(<var>n</var>)，要全部找一遍</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>排好的陣列</td><td>O(<var>n</var>)，要挪出位置</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>二元堆積</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(1)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s8">堆積在哪裡派上用場</h2>
+<ul>
+  <li><strong>工作排程。</strong>印表機的列印工作、作業系統裡等待執行的程式、伺服器上排隊的請求，只要有「優先權」的概念，背後常常就是一個堆積。</li>
+  <li><strong>最短路徑。</strong><a href="../../graph/shortest-paths/">Dijkstra 演算法</a>每一輪都要找出「目前距離最小、還沒確定」的地點，用最小堆積來找，就能把時間降到 O((<var>V</var> + <var>E</var>) log <var>V</var>)。第 21 章最小生成樹的 Prim 演算法，也是同樣的道理。</li>
+  <li><strong>前 k 名（top-k）。</strong>想從一大串資料裡找出最大的 <var>k</var> 個，可以維護一個大小為 <var>k</var> 的<strong>最小</strong>堆積：堆積裡永遠是「目前看過的前 <var>k</var> 名」，樹根是其中最小的那一位，也就是門檻。新資料比門檻大，就把門檻踢掉、讓新資料進來。總共 O(<var>n</var> log <var>k</var>)，而且只需要 O(<var>k</var>) 的記憶體，資料多到放不進記憶體也沒關係。</li>
+  <li><strong>合併好幾串排好的資料。</strong>把每一串的第一個數字放進最小堆積，每次取出最小的，再補上同一串的下一個。<var>k</var> 串合計 <var>N</var> 個數字，只要 O(<var>N</var> log <var>k</var>)。</li>
+  <li><strong>隨時知道中位數。</strong>用一個最大堆積裝「比較小的那一半」，一個最小堆積裝「比較大的那一半」，兩個樹根就夾住了中位數。</li>
+  <li><strong>模擬。</strong>依照時間先後處理一連串的事件（例如銀行櫃檯的排隊模擬），把事件依照發生時間放進最小堆積，每次取出最早發生的那一個。</li>
+</ul>
+
+<h2 id="s9">Python 的 heapq</h2>
+<p>Python 內建的 <code>heapq</code> 模組，直接把一個普通的 list 當成堆積來操作，用的正是這一章的陣列表示法。不過要特別注意：<strong><code>heapq</code> 是最小堆積</strong>，<code>h[0]</code> 永遠是最小值。想要最大堆積，最常見的做法是把數字變號（乘上 −1）再放進去，取出時再變回來。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">heapq_demo.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> heapq
+<span class="tok-k">import</span> itertools
+
+h = []
+<span class="tok-k">for</span> x <span class="tok-k">in</span> [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>]:
+    heapq.heappush(h, x)          <span class="tok-c"># 放進去：O(log n)</span>
+<span class="tok-b">print</span>(h[<span class="tok-n">0</span>])                       <span class="tok-c"># 1：最小的永遠在 h[0]</span>
+<span class="tok-b">print</span>(heapq.heappop(h))           <span class="tok-c"># 1：取出最小值，h 仍然是堆積</span>
+
+data = [<span class="tok-n">7</span>, <span class="tok-n">2</span>, <span class="tok-n">9</span>, <span class="tok-n">4</span>]
+heapq.heapify(data)               <span class="tok-c"># 由下往上建堆：O(n)，直接改動 data</span>
+
+<span class="tok-c"># 想要「最大堆積」：變號之後放進去，取出時再變回來</span>
+max_h = []
+<span class="tok-k">for</span> x <span class="tok-k">in</span> [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>]:
+    heapq.heappush(max_h, -x)
+<span class="tok-b">print</span>(-heapq.heappop(max_h))      <span class="tok-c"># 8</span>
+
+<span class="tok-c"># 前 k 名：內建的 nlargest 就是用大小為 k 的堆積做的</span>
+<span class="tok-b">print</span>(heapq.nlargest(<span class="tok-n">3</span>, [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>]))   <span class="tok-c"># [9, 8, 5]</span>
+
+<span class="tok-c"># 優先權一樣時，加一個遞增的編號來分出先後，也避免去比較後面的資料</span>
+order = itertools.count()
+tasks = []
+heapq.heappush(tasks, (<span class="tok-n">2</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;寫報告&quot;</span>))
+heapq.heappush(tasks, (<span class="tok-n">1</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;回信&quot;</span>))
+heapq.heappush(tasks, (<span class="tok-n">2</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;開會&quot;</span>))
+<span class="tok-k">while</span> tasks:
+    priority, _, name = heapq.heappop(tasks)
+    <span class="tok-b">print</span>(priority, name)         <span class="tok-c"># 1 回信 → 2 寫報告 → 2 開會</span></code></pre></figure>
+<p><code>heapq</code> 沒有提供 <code>IncreaseKey</code>，因為它不知道每個東西目前在陣列的哪一格。實務上常用一個小技巧，叫做<strong>延遲刪除（lazy deletion）</strong>：優先權改變時，不去找舊的那一筆，而是直接放一筆新的進去；之後取出時，如果發現取到的是已經過時的舊資料，就跳過它。寫 Dijkstra 演算法時，幾乎都是這樣做的。</p>
+
+<h2 id="s10">複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>時間</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>看最大值（Max）</td><td>O(1)</td><td>就在位置 0</td></tr>
+    <tr><td>往下調整（SiftDown）</td><td>O(log <var>n</var>)</td><td>最多走樹的高度那麼多層，每層兩次比較</td></tr>
+    <tr><td>Insert、IncreaseKey</td><td>O(log <var>n</var>)</td><td>往上浮，最多走到樹根</td></tr>
+    <tr><td>ExtractMax</td><td>O(log <var>n</var>)</td><td>最後一個搬到樹根，再往下調整</td></tr>
+    <tr><td>由下往上建堆</td><td>O(<var>n</var>)</td><td>大部分節點都住在低處，路很短</td></tr>
+    <tr><td>堆積排序</td><td>O(<var>n</var> log <var>n</var>)</td><td>最好、平均、最壞都一樣；原地，額外空間 O(1)；不穩定</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch06-heapsort.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">sift_down</span>(a, i, n):
+    <span class="tok-s">&quot;&quot;&quot;把 a[i] 在 a[0..n-1] 裡往下調整到對的位置（直接修改 a），回傳交換的次數。&quot;&quot;&quot;</span>
+    swaps = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-n">2</span> * i + <span class="tok-n">1</span> &lt; n:                    <span class="tok-c"># i 還有孩子</span>
+        c = <span class="tok-n">2</span> * i + <span class="tok-n">1</span>                       <span class="tok-c"># 先假設左孩子比較大</span>
+        <span class="tok-k">if</span> c + <span class="tok-n">1</span> &lt; n <span class="tok-k">and</span> a[c + <span class="tok-n">1</span>] &gt; a[c]:
+            c += <span class="tok-n">1</span>                          <span class="tok-c"># 右孩子更大</span>
+        <span class="tok-k">if</span> a[c] &lt;= a[i]:
+            <span class="tok-k">break</span>                           <span class="tok-c"># 已經符合最大堆積的規則</span>
+        a[i], a[c] = a[c], a[i]
+        i = c
+        swaps += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> swaps
+
+
+<span class="tok-k">def</span> <span class="tok-f">build_max_heap</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;把 a 原地整理成最大堆積，回傳 a。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span> - <span class="tok-n">1</span>, -<span class="tok-n">1</span>, -<span class="tok-n">1</span>):     <span class="tok-c"># 由下往上</span>
+        sift_down(a, i, n)
+    <span class="tok-k">return</span> a
+
+
+<span class="tok-k">def</span> <span class="tok-f">heap_sort</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;用堆積排序把 a 由小到大排好（原地修改），回傳 a。&quot;&quot;&quot;</span>
+    build_max_heap(a)
+    <span class="tok-k">for</span> end <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(a) - <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):
+        a[<span class="tok-n">0</span>], a[end] = a[end], a[<span class="tok-n">0</span>]         <span class="tok-c"># 最大的放到堆積的最後一格</span>
+        sift_down(a, <span class="tok-n">0</span>, end)                <span class="tok-c"># 堆積縮小一格，修補樹根</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>堆積排序（Heapsort）</strong><span>ch06-heapsort.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ch06-heapsort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ch06-heapsort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ch06-heapsort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ch06-heapsort.ipynb" download="ch06-heapsort.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s11">小練習</h2>
+<details class="exercise">
+  <summary>陣列 [9, 7, 8, 3, 6, 10, 4] 是不是一個最大堆積？如果不是，問題出在哪裡，又該怎麼修？</summary>
+  <p>一個一個檢查父母和孩子：位置 0 的 9，孩子是 7 和 8，沒問題；位置 1 的 7，孩子是位置 3、4 的 3 和 6，沒問題；位置 2 的 8，孩子是位置 5、6 的 10 和 4。這裡出問題了：10 比它的父母 8 大。</p>
+  <p>只有 10 這一個數字「太大」，所以讓它往上浮就好：先和父母 8 交換，得到 [9, 7, 10, 3, 6, 8, 4]；10 來到位置 2，父母是位置 0 的 9，10 還是比較大，再交換一次，得到 [10, 7, 9, 3, 6, 8, 4]。現在 10 在樹根，每一對父母和孩子都符合規則了。</p>
+</details>
+<details class="exercise">
+  <summary>用「由下往上建堆」整理 [2, 9, 4, 7, 1, 8]，結果是什麼？總共交換了幾次？</summary>
+  <p><var>n</var> = 6，從位置 ⌊6/2⌋ − 1 = 2 開始往前做。</p>
+  <p>位置 2 的 4：唯一的孩子是位置 5 的 8，4 比較小，交換，得到 [2, 9, 8, 7, 1, 4]。位置 1 的 9：孩子是 7 和 1，9 不比它們小，不用動。位置 0 的 2：孩子是 9 和 8，和比較大的 9 交換，得到 [9, 2, 8, 7, 1, 4]；2 來到位置 1，孩子是 7 和 1，再和 7 交換，得到 [9, 7, 8, 2, 1, 4]；2 來到位置 3，已經沒有孩子了。</p>
+  <p>結果是 [9, 7, 8, 2, 1, 4]，總共交換了 3 次。可以再檢查一遍：9 ≥ 7、8；7 ≥ 2、1；8 ≥ 4，全部符合。</p>
+</details>
+<details class="exercise">
+  <summary>在一個裝了 <var>n</var> 個不同數字的最大堆積裡，最小的數字可能在哪些位置？第二大的數字呢？</summary>
+  <p>最小的數字不可能有孩子，因為孩子必須比它小（數字都不同），而它已經是最小的了。所以它一定是一片葉子，也就是位置 ⌊<var>n</var>/2⌋ 到 <var>n</var> − 1 之間的某一格。這也說明了：想在最大堆積裡找最小值，最好的做法仍然要看過大約一半的數字。</p>
+  <p>第二大的數字，它的父母一定要比它大，而比它大的只有最大值，所以它的父母就是樹根。也就是說，它一定在位置 1 或位置 2（只要 <var>n</var> ≥ 2）。</p>
+</details>
+<details class="exercise">
+  <summary>堆積排序是穩定的嗎？請舉一個小例子說明。</summary>
+  <p>不是。拿兩個一樣大的數字來看就夠了：假設陣列是 [5<sub>甲</sub>, 5<sub>乙</sub>]，下標只是用來分辨它們原本的先後。建堆時，位置 0 的 5<sub>甲</sub> 不比孩子 5<sub>乙</sub> 小，不用動。接著排序：把樹根 5<sub>甲</sub> 和最後一格的 5<sub>乙</sub> 交換，得到 [5<sub>乙</sub>, 5<sub>甲</sub>]。原本排在前面的甲，現在跑到後面去了，所以堆積排序不穩定。</p>
+  <p>如果需要穩定，可以把「原本的位置」也當成比較的一部分，例如比較 (值, 原本的位置) 這一對，代價是多存一份資料。</p>
+</details>
+<details class="exercise">
+  <summary>有一百萬筆分數不斷湧進來，你只想隨時知道「目前的前 10 名」。為什麼要用大小為 10 的<strong>最小</strong>堆積，而不是最大堆積？</summary>
+  <p>我們要隨時判斷「新來的分數，有沒有資格擠進前 10 名」。資格的門檻，是目前前 10 名裡<strong>最低</strong>的那一位。用最小堆積來裝這 10 個分數，門檻就在樹根，看一眼 O(1)。新分數比門檻高，就把樹根換成新分數，再往下調整，O(log 10)；不比門檻高，就直接略過。</p>
+  <p>如果改用最大堆積，樹根是第一名，對判斷門檻沒有幫助，最低分反而藏在某片葉子裡，每次都要找一遍。整體來說，最小堆積的做法是 O(<var>n</var> log <var>k</var>)，這裡 <var>k</var> = 10，幾乎就是把資料看一遍的時間，而且只需要記住 10 個數字。</p>
+</details>
+
+<h2 id="practice">解題練習</h2>
+<p>學會了之後，可以用這些題目檢驗自己。每一題都附有我們自己寫的解說與可以直接執行的 Python 解法；題目的完整敘述請到原網站閱讀。先自己想一想，真的卡住了再看解法，這樣收穫會最多。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/top-k-frequent-elements/">347. Top K Frequent Elements</a><span class="p-algo">雜湊表計數 + 大小為 k 的最小堆積（前 k 名）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0347_top_k_frequent_elements.py">看解法 →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/">703. Kth Largest Element in a Stream</a><span class="p-algo">大小為 k 的最小堆積（隨時維護前 k 名）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0703_kth_largest_element_in_a_stream.py">看解法 →</a></li>
+</ul>
+
+<h2 id="s12">接下來</h2>
+<p>堆積排序用「挑出最大的」來排序，保證 O(<var>n</var> log <var>n</var>)。下一章的<a href="../../sorting/quick-sort/">快速排序</a>走的是完全不同的路：先「分成兩群」，再各自處理。它的最壞情況比較差，實際上卻常常更快，我們會看到隨機性怎麼讓它變得可靠。之後在<a href="../../sorting/order-statistics/">中位數與順序統計量</a>，你會再遇到「前 k 名」這個問題，並學到一個不用堆積、平均只要 O(<var>n</var>) 的做法。如果你對更快的優先佇列感興趣，<a href="../../advanced-ds/fibonacci-heaps/">費氏堆積</a>能把 IncreaseKey 降到攤銷 O(1)，讓 Dijkstra 演算法跑得更快。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch06"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../basics/probabilistic-analysis/"><small>上一頁 · 第 5 章</small><span>機率與隨機化</span></a><a class="next" href="../../sorting/quick-sort/"><small>下一頁 · 第 7 章</small><span>快速排序</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">堆積長什麼樣子</a></li><li><a href="#s3">往下調整：修補堆積的基本動作</a></li><li><a href="#s4">互動圖解：建堆與堆積排序</a></li><li><a href="#s5">由下往上建堆</a></li><li><a href="#s6">堆積排序</a></li><li><a href="#s7">優先佇列</a></li><li><a href="#s8">堆積在哪裡派上用場</a></li><li><a href="#s9">Python 的 heapq</a></li><li><a href="#s10">複雜度整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s11">小練習</a></li><li><a href="#practice">解題練習</a></li><li><a href="#s12">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

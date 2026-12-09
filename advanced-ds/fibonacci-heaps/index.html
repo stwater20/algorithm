@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>費氏堆積 Fibonacci Heap 視覺化教學：懶惰的根串列、合併整理與連鎖切斷｜演算法，慢慢來</title>
+<meta name="description" content="用互動圖解看懂費氏堆積：為什麼 insert、union、decrease-key 都只要攤銷 O(1)，extract-min 怎麼用度數表整理根串列，連鎖切斷與標記的用意，位能函數 t(H) + 2m(H) 的分析，以及度數上限和費氏數列的關係。">
+<link rel="canonical" href="https://algorithm.sectools.tw/advanced-ds/fibonacci-heaps/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="演算法，慢慢來">
+<meta property="og:title" content="費氏堆積（Fibonacci Heaps）">
+<meta property="og:description" content="用互動圖解看懂費氏堆積：為什麼 insert、union、decrease-key 都只要攤銷 O(1)，extract-min 怎麼用度數表整理根串列，連鎖切斷與標記的用意，位能函數 t(H) + 2m(H) 的分析，以及度數上限和費氏數列的關係。">
+<meta property="og:url" content="https://algorithm.sectools.tw/advanced-ds/fibonacci-heaps/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-09">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script src="../../assets/viz.js" defer></script>
+<script src="../../assets/viz/fibheap.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "費氏堆積（Fibonacci Heaps）",
+   "description": "用互動圖解看懂費氏堆積：為什麼 insert、union、decrease-key 都只要攤銷 O(1)，extract-min 怎麼用度數表整理根串列，連鎖切斷與標記的用意，位能函數 t(H) + 2m(H) 的分析，以及度數上限和費氏數列的關係。",
+   "url": "https://algorithm.sectools.tw/advanced-ds/fibonacci-heaps/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "費氏堆積",
+   "learningResourceType": "互動教學",
+   "timeRequired": "PT15M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "費氏堆積",
+     "item": "https://algorithm.sectools.tw/advanced-ds/fibonacci-heaps/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="ext-fib" class="kind-chapter">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../../#contents">完整目錄</a>
+      <a href="../../practice/">解題練習</a>
+      <a href="../../practice/templates/">解題模板</a>
+      <a href="../../about/">關於</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib" aria-current="page"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../practice/">解題練習與筆記本</a><a href="../../practice/templates/">解題模板</a><a href="../../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-V">第五部　進階資料結構</a></li><li aria-current="page">費氏堆積</li></ol></nav>
+<p class="eyebrow">補充章節 · 第五部 進階資料結構</p>
+<h1>費氏堆積（Fibonacci Heaps）</h1>
+<p class="en">Fibonacci Heaps</p>
+<ul class="chips"><li>約 15 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>第三版第 19 章</li><li>更新於 2026-12-09</li></ul>
+</header>
+<article class="prose">
+<p class="lede">二元堆積已經很好用了，為什麼還要再學一種堆積？因為有些演算法（例如 Dijkstra 最短路徑和 Prim 最小生成樹）會做非常非常多次「把某個值改小」的操作，而二元堆積每次都要花 O(log <var>n</var>)。費氏堆積用一種「能拖就拖」的策略，把插入、合併、改小這三個操作都壓到攤銷 O(1)，只有取出最小值時才一口氣整理。這一頁是 CLRS 第三版第 19 章的內容，第四版雖然拿掉了，但它的想法非常值得一學。</p>
+
+<h2 id="s1">先從一個畫面開始</h2>
+<p>期末考前一週，老師、助教、社團學長姐不停丟工作給你。有一種同學，每收到一張單子就立刻依照截止日期排進資料夾裡，資料夾永遠整整齊齊，但每收一張都要花時間翻找位置。另一種同學則是收到就往桌上一丟，完全不整理；只有在真的要決定「現在先做哪一件」的時候，才把桌上的單子一口氣理一理，順便把同一類的疊在一起。</p>
+<p>第二種同學看起來很混，但仔細想想：有很多單子可能在被處理之前就被改了期限、甚至取消了，提早整理根本是白費工夫。而且「一口氣整理」時可以順便合併，整理一次之後，桌面就會清爽很長一段時間。</p>
+<p>費氏堆積就是第二種同學。它平常什麼都不整理，只在 extract-min 的時候才把帳一次算清。用<a href="../../techniques/amortized-analysis/">攤銷分析</a>的眼光來看，這種偷懶完全划算。</p>
+
+<h2 id="s2">可合併堆積要做哪些事</h2>
+<p>費氏堆積是一種<strong>可合併堆積（mergeable heap）</strong>，支援下面這些操作（這裡用最小堆積來說明）：</p>
+<ul>
+  <li><strong>insert(H, x)</strong>：放進一個新元素。</li>
+  <li><strong>minimum(H)</strong>：看看最小的元素是誰。</li>
+  <li><strong>extract_min(H)</strong>：取出並刪除最小的元素。</li>
+  <li><strong>union(H1, H2)</strong>：把兩個堆積合成一個。</li>
+  <li><strong>decrease_key(H, x, k)</strong>：把元素 <var>x</var> 的鍵改成比較小的 <var>k</var>。</li>
+  <li><strong>delete(H, x)</strong>：刪除元素 <var>x</var>。做法是先把它的鍵改成負無限大，再做一次 extract_min。</li>
+</ul>
+<p>在<a href="../../sorting/heapsort/">堆積排序</a>那一章學過的二元堆積，union 需要把兩個陣列接起來重新建堆，要 Θ(<var>n</var>)；其他操作大多是 O(log <var>n</var>)。費氏堆積的目標，是讓除了 extract_min 和 delete 以外的操作都變成攤銷 O(1)。</p>
+
+<h2 id="s3">結構：一串懶散的樹</h2>
+<p>費氏堆積是一群樹的集合。每一棵樹都滿足<strong>最小堆積的規則</strong>：父節點的鍵不比孩子大，所以每棵樹的根就是那棵樹裡最小的。所有樹的根串成一條<strong>根串列（root list）</strong>，再用一個 <code>min</code> 指標指向根串列裡最小的那一個根，它就是整個堆積的最小值。</p>
+<p>每個節點除了鍵以外，還記著這些東西：</p>
+<ul>
+  <li><code>parent</code> 和 <code>children</code>：父節點和孩子們。</li>
+  <li><code>degree</code>（度數）：孩子的數量。</li>
+  <li><code>mark</code>（標記）：一個布林值，記錄「這個節點成為別人的孩子之後，是不是已經失去過一個孩子」。等一下介紹 decrease_key 時會用到。</li>
+</ul>
+<p>為了好讀，我們用 Python 的 list 存根串列和孩子們。真正的實作會用<strong>環狀雙向鏈結串列</strong>，這樣把兩條串列接起來、或是從中間拿掉一個節點，都只要 O(1)。下面的分析都是以鏈結串列為準。</p>
+
+<h2 id="s4">懶惰的 insert 和 union</h2>
+<p>insert 只做一件事：做一棵只有一個點的樹，直接放進根串列，必要時更新 <code>min</code>。不比較、不往上浮、不整理，O(1) 就完成了。union 也一樣懶：把兩條根串列接起來，<code>min</code> 取兩邊比較小的那個，完全不碰任何樹。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">fib_insert.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">FibNode</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, key):
+        self.key = key
+        self.parent = <span class="tok-k">None</span>
+        self.children = []
+        self.mark = <span class="tok-k">False</span>
+
+    <span class="tok-k">@</span><span class="tok-b">property</span>
+    <span class="tok-k">def</span> <span class="tok-f">degree</span>(self):
+        <span class="tok-k">return</span> <span class="tok-b">len</span>(self.children)
+
+
+<span class="tok-k">class</span> <span class="tok-f">FibHeap</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self):
+        self.roots = []        <span class="tok-c"># 根串列</span>
+        self.<span class="tok-b">min</span> = <span class="tok-k">None</span>        <span class="tok-c"># 指向最小的根</span>
+        self.n = <span class="tok-n">0</span>             <span class="tok-c"># 節點總數</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">insert</span>(heap, key):
+    x = FibNode(key)
+    heap.roots.append(x)       <span class="tok-c"># 直接放進根串列，什麼都不整理</span>
+    heap.n += <span class="tok-n">1</span>
+    <span class="tok-k">if</span> heap.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> key &lt; heap.<span class="tok-b">min</span>.key:
+        heap.<span class="tok-b">min</span> = x
+    <span class="tok-k">return</span> x
+
+
+<span class="tok-k">def</span> <span class="tok-f">union</span>(h1, h2):
+    h = FibHeap()
+    h.roots = h1.roots + h2.roots          <span class="tok-c"># 兩條根串列接起來</span>
+    h.n = h1.n + h2.n
+    mins = [m <span class="tok-k">for</span> m <span class="tok-k">in</span> (h1.<span class="tok-b">min</span>, h2.<span class="tok-b">min</span>) <span class="tok-k">if</span> m <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>]
+    h.<span class="tok-b">min</span> = <span class="tok-b">min</span>(mins, key=<span class="tok-k">lambda</span> m: m.key, default=<span class="tok-k">None</span>)
+    <span class="tok-k">return</span> h
+
+
+a, b = FibHeap(), FibHeap()
+<span class="tok-k">for</span> k <span class="tok-k">in</span> (<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>):
+    insert(a, k)
+<span class="tok-k">for</span> k <span class="tok-k">in</span> (<span class="tok-n">8</span>, <span class="tok-n">1</span>):
+    insert(b, k)
+h = union(a, b)
+<span class="tok-b">print</span>(<span class="tok-b">len</span>(h.roots), h.<span class="tok-b">min</span>.key)   <span class="tok-c"># 5 1：五棵只有一個點的樹</span></code></pre></figure>
+<p>如果一直 insert 卻從不 extract_min，根串列就會越來越長，變成一長排單獨的小點。這沒關係，反正沒人要看；等到真的要取最小值時，再來收拾。</p>
+
+<h2 id="s5">extract-min：把帳一次算清</h2>
+<p>取出最小值的步驟分成兩段。第一段很直接：</p>
+<ol>
+  <li>拿出 <code>min</code> 指向的根 <var>z</var>，它就是答案。</li>
+  <li>把 <var>z</var> 的孩子們全部搬到根串列上，各自成為獨立的樹（順便清掉它們的標記）。</li>
+  <li>把 <var>z</var> 從根串列上拿掉。</li>
+</ol>
+<p>現在麻煩來了：根串列上可能有一大堆樹，而且我們不知道新的最小值是誰。如果只是掃一遍找最小值，下一次 extract_min 又要再掃一遍，前面偷的懶永遠還不完。所以第二段要<strong>整理（consolidate）</strong>：反覆把<strong>度數相同</strong>的兩棵樹合成一棵（鍵比較大的根接到比較小的根底下），直到根串列上每一種度數最多只剩一棵樹。</p>
+<p>整理的時候會用到一張表 <var>A</var>：<var>A</var>[<var>d</var>] 記錄「目前看過的樹裡，度數剛好是 <var>d</var> 的那一棵」。我們一棵一棵地看根串列上的樹：如果 <var>A</var>[<var>d</var>] 是空的，就把它登記上去；如果已經有一棵度數也是 <var>d</var> 的樹，就把兩棵合併成一棵度數 <var>d</var> + 1 的樹，再去看 <var>A</var>[<var>d</var> + 1]，就像二進位加法的進位一樣。</p>
+
+<figure class="viz" data-viz="ext-fib-extract">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">按下「播放」，看 extract-min 取走最小值之後，怎麼把剩下的九棵小樹整理成兩棵。也可以自己 insert 幾個數字再試。</p>
+  <ol class="code py" aria-label="extract-min 的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">extract_min</span>(heap):</li><li>    z = heap.<span class="tok-b">min</span>                 <span class="tok-c"># 最小的根</span></li><li>    <span class="tok-k">for</span> c <span class="tok-k">in</span> z.children:         <span class="tok-c"># 孩子們搬上根串列</span></li><li>        c.parent, c.mark = <span class="tok-k">None</span>, <span class="tok-k">False</span></li><li>        heap.roots.append(c)</li><li>    heap.roots.remove(z)</li><li>    A = {}                       <span class="tok-c"># 度數 → 樹根</span></li><li>    <span class="tok-k">for</span> w <span class="tok-k">in</span> <span class="tok-b">list</span>(heap.roots):</li><li>        x = w</li><li>        <span class="tok-k">while</span> x.degree <span class="tok-k">in</span> A:</li><li>            y = A.pop(x.degree)  <span class="tok-c"># 度數相同的另一棵</span></li><li>            <span class="tok-k">if</span> y.key &lt; x.key:</li><li>                x, y = y, x      <span class="tok-c"># x 是比較小的根</span></li><li>            link(y, x)           <span class="tok-c"># y 接到 x 底下</span></li><li>        A[x.degree] = x</li><li>    heap.roots = <span class="tok-b">list</span>(A.values())</li><li>    heap.<span class="tok-b">min</span> = <span class="tok-b">min</span>(heap.roots, key=<span class="tok-k">lambda</span> r: r.key, default=<span class="tok-k">None</span>)</li><li>    <span class="tok-k">return</span> z</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>程式碼裡的 <code>link(y, x)</code> 把根 <var>y</var> 接成 <var>x</var> 的孩子，並清掉 <var>y</var> 的標記；<var>x</var> 的度數因此加 1，所以 <code>while</code> 迴圈要再檢查一次新的度數。筆記本裡把第 7 行以後拆成一個獨立的函式 <code>consolidate</code>，並且順便維護節點總數 <code>n</code>。</p>
+<p>我們用圖解的範例走一遍。依序 insert 14、6、21、9、3、17、11、25、8、19 之後，根串列上有十棵單點的樹。extract_min 取走 3，剩下九棵，開始整理：</p>
+<ul>
+  <li>14 登記在 <var>A</var>[0]。6 的度數也是 0，和 14 比一比，6 比較小，14 接到 6 底下，6 變成度數 1，登記在 <var>A</var>[1]。</li>
+  <li>21 登記在 <var>A</var>[0]。9 來了，先和 21 合成「9 底下有 21」，度數 1；<var>A</var>[1] 已經有 6，再合一次，6 比 9 小，變成一棵度數 2 的樹，登記在 <var>A</var>[2]。</li>
+  <li>17 和 11 合成度數 1 的「11」；25 和 8 合成度數 1 的「8」，又遇到 <var>A</var>[1] 的 11，合成度數 2 的「8」，又遇到 <var>A</var>[2] 的 6，合成一棵以 6 為根、度數 3、共 8 個點的大樹。</li>
+  <li>最後 19 登記在 <var>A</var>[0]。</li>
+</ul>
+<p>整理完只剩兩棵樹：6（度數 3）和 19（度數 0），新的最小值是 6。注意，那棵 8 個點的樹剛好是「兩棵 4 個點的樹接起來、而 4 個點的樹又是兩棵 2 個點的樹接起來」，結構非常整齊。</p>
+
+<h2 id="s6">為什麼偷懶是划算的：位能分析</h2>
+<p>這次整理做了很多工作，但那都是之前偷懶「欠下」的。我們用位能法來記帳：替堆積定義一個<strong>位能</strong></p>
+<div class="formula">Φ(<var>H</var>) = <var>t</var>(<var>H</var>) + 2 <var>m</var>(<var>H</var>)</div>
+<p>其中 <var>t</var>(<var>H</var>) 是根串列上樹的數量，<var>m</var>(<var>H</var>) 是被標記的節點數量。可以把它想成：每個根身上存了 1 枚硬幣，每個被標記的節點身上存了 2 枚硬幣。一個操作的<strong>攤銷成本</strong> = 實際成本 + 位能的變化。只要位能一開始是 0、而且永遠不會變成負的，攤銷成本的總和就是實際成本總和的上界。</p>
+<p>令 <var>D</var>(<var>n</var>) 是「<var>n</var> 個節點的費氏堆積裡，任何節點的度數上限」。等一下會證明 <var>D</var>(<var>n</var>) = O(log <var>n</var>)。</p>
+<ul>
+  <li><strong>insert</strong>：實際 O(1)，根多了一個，位能加 1。攤銷 O(1)。</li>
+  <li><strong>union</strong>：實際 O(1)，根和標記的總數都沒變，位能不變。攤銷 O(1)。</li>
+  <li><strong>extract_min</strong>：搬孩子最多 <var>D</var>(<var>n</var>) 個；整理時要看的根最多 <var>t</var>(<var>H</var>) + <var>D</var>(<var>n</var>) 個，而每做一次合併，根就少一個，所以整理的實際成本是 O(<var>t</var>(<var>H</var>) + <var>D</var>(<var>n</var>))。整理完每種度數最多一棵，根最多剩 <var>D</var>(<var>n</var>) + 1 棵，標記沒有增加。位能的變化最多是 (<var>D</var>(<var>n</var>) + 1) − <var>t</var>(<var>H</var>)。兩者相加，<var>t</var>(<var>H</var>) 被抵銷掉了（只要把硬幣的面額定得夠大，足以支付一棵樹的整理成本），攤銷成本是 O(<var>D</var>(<var>n</var>)) = O(log <var>n</var>)。</li>
+</ul>
+<p>直覺上就是：根串列上每多一棵樹，都是當初 insert 時先存好 1 枚硬幣；整理時每處理一棵樹，就花掉它身上的那枚硬幣。所以不管根串列堆了多長，整理的帳都早就有人付了。</p>
+
+<h2 id="s7">decrease-key：剪下來就好</h2>
+<p>把節點 <var>x</var> 的鍵改小之後，如果它還是不比父節點小，堆積的規則沒被破壞，什麼都不用做。麻煩的是改得比父節點還小的情況。二元堆積會一路往上交換，要 O(log <var>n</var>)；費氏堆積的做法乾脆得多：<strong>直接把 <var>x</var> 連同它底下的整棵子樹剪下來，丟進根串列</strong>。一刀 O(1)，最小堆積的規則立刻恢復。</p>
+<p>但如果一直剪，樹可能被剪得稀稀落落：一個根有很多孩子，每個孩子底下卻都空空的。等一下就會看到，度數上限 <var>D</var>(<var>n</var>) = O(log <var>n</var>) 靠的正是「度數大的樹一定很大」，所以我們不能讓樹被剪得太稀疏。這就是<strong>標記</strong>和<strong>連鎖切斷（cascading cut）</strong>的用途：</p>
+<ul>
+  <li>一個節點成為別人的孩子之後，第一次失去孩子時，替它做個標記，記住「它已經失去過一個孩子了」。</li>
+  <li>如果一個已經有標記的節點又失去一個孩子，就把它自己也剪下來放進根串列（清掉標記），然後對它原本的父節點做同樣的檢查，一路往上，直到遇到沒有標記的節點或是根為止。</li>
+</ul>
+<p>下面的圖解準備了一個堆積：根串列上有 5、2、26 三棵樹，深色的 12 和 18 已經有標記。先試試把 14 改成 11（不違反規則，什麼都不用做），再試試「連鎖切斷示範」：把 30 改成 1。</p>
+
+<figure class="viz" data-viz="ext-fib-decrease">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">選一個節點、填一個比較小的新值，按下 decrease-key。</p>
+  <ol class="code py" aria-label="decrease-key 與連鎖切斷的 Python 程式碼"><li><span class="tok-k">def</span> <span class="tok-f">decrease_key</span>(heap, x, k):</li><li>    x.key = k</li><li>    y = x.parent</li><li>    <span class="tok-k">if</span> y <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x.key &lt; y.key:  <span class="tok-c"># 違反堆積規則</span></li><li>        cut(heap, x)                     <span class="tok-c"># 剪下來放進根串列</span></li><li>        cascading_cut(heap, y)</li><li>    <span class="tok-k">if</span> x.key &lt; heap.<span class="tok-b">min</span>.key:</li><li>        heap.<span class="tok-b">min</span> = x</li><li><span class="tok-k">def</span> <span class="tok-f">cascading_cut</span>(heap, y):</li><li>    <span class="tok-k">while</span> y.parent <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:          <span class="tok-c"># 走到根就停</span></li><li>        <span class="tok-k">if</span> <span class="tok-k">not</span> y.mark:</li><li>            y.mark = <span class="tok-k">True</span>                <span class="tok-c"># 第一次：做標記</span></li><li>            <span class="tok-k">return</span></li><li>        z = y.parent</li><li>        cut(heap, y)                     <span class="tok-c"># 第二次：也剪下來</span></li><li>        y = z</li></ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能操作，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<p>程式碼裡的 <code>cut</code> 很短，就是把節點從父節點底下拿掉、清掉標記、放進根串列：</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">fib_cut.py</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">cut</span>(heap, x):
+    y = x.parent
+    y.children.remove(x)       <span class="tok-c"># 從父節點底下拿掉</span>
+    x.parent = <span class="tok-k">None</span>
+    x.mark = <span class="tok-k">False</span>             <span class="tok-c"># 變成根，標記清掉</span>
+    heap.roots.append(x)</code></pre></figure>
+<p>連鎖切斷示範發生的事情是這樣的：30 改成 1 之後比父節點 18 小，剪下來。18 原本就有標記，現在又失去一個孩子，所以 18 也被剪下來；它的父節點 12 也有標記，再剪；12 的父節點 5 是根，連鎖停止。最後新的最小值是 1，一次 decrease_key 總共剪了 3 刀。</p>
+<p>用位能來記帳：假設一次 decrease_key 總共剪了 <var>c</var> 刀（包括 <var>x</var> 自己那一刀），實際成本是 O(<var>c</var>)。根多了 <var>c</var> 棵；除了 <var>x</var> 以外的 <var>c</var> − 1 個被剪的節點原本都有標記，現在都清掉了，最後最多再多標記一個節點。所以</p>
+<div class="formula">ΔΦ ≤ <var>c</var> + 2 · (−(<var>c</var> − 1) + 1) = 4 − <var>c</var></div>
+<p>實際成本 O(<var>c</var>) 加上 4 − <var>c</var>，只剩一個常數：decrease_key 的攤銷成本是 O(1)。這裡也看得出標記為什麼要算 2 枚硬幣：每剪一個有標記的節點，它變成根要存 1 枚，清掉標記會釋放 2 枚，淨賺的 1 枚剛好付掉這一刀的工錢。</p>
+
+<h2 id="s8">為什麼叫「費氏」：度數的上限</h2>
+<p>前面的分析都欠著一句話：<var>D</var>(<var>n</var>) = O(log <var>n</var>)。這是整個結構最漂亮的地方，也是它名字的由來。</p>
+<p>先看一個節點 <var>x</var>，把它的孩子依照「被接到 <var>x</var> 底下的先後順序」排成 <var>y</var><sub>1</sub>、<var>y</var><sub>2</sub>、…、<var>y</var><sub><var>k</var></sub>。考慮 <var>y</var><sub><var>i</var></sub> 被接上去的那一刻：那時 <var>x</var> 已經有 <var>y</var><sub>1</sub> 到 <var>y</var><sub><var>i</var>−1</sub> 這些孩子，度數至少是 <var>i</var> − 1；而整理時只會合併度數相同的兩棵樹，所以 <var>y</var><sub><var>i</var></sub> 當時的度數也至少是 <var>i</var> − 1。在那之後，<var>y</var><sub><var>i</var></sub> 最多只能失去一個孩子（失去第二個就會被連鎖切斷剪走），所以</p>
+<aside class="callout key"><p class="callout-title">重點：第 i 個孩子的度數至少是 i − 2</p>
+<p>任何節點的第 <var>i</var> 個孩子（<var>i</var> ≥ 2），度數至少是 <var>i</var> − 2。由此可以推出：度數為 <var>k</var> 的節點，它的子樹至少有 <var>F</var><sub><var>k</var>+2</sub> 個點，其中 <var>F</var> 是費氏數列（<var>F</var><sub>1</sub> = <var>F</var><sub>2</sub> = 1，<var>F</var><sub><var>i</var></sub> = <var>F</var><sub><var>i</var>−1</sub> + <var>F</var><sub><var>i</var>−2</sub>）。</p>
+</aside>
+<p>令 <var>s</var><sub><var>k</var></sub> 是「度數為 <var>k</var> 的節點，子樹最少有幾個點」。數一數：自己 1 個，第 1 個孩子至少 1 個，第 <var>i</var> 個孩子（<var>i</var> ≥ 2）的度數至少 <var>i</var> − 2，子樹至少 <var>s</var><sub><var>i</var>−2</sub> 個點。所以</p>
+<div class="formula"><var>s</var><sub><var>k</var></sub> ≥ 2 + <var>s</var><sub>0</sub> + <var>s</var><sub>1</sub> + … + <var>s</var><sub><var>k</var>−2</sub></div>
+<p>從 <var>s</var><sub>0</sub> = 1、<var>s</var><sub>1</sub> = 2 開始算，得到 1、2、3、5、8、13、21……正是費氏數列！用歸納法可以證明 <var>s</var><sub><var>k</var></sub> ≥ <var>F</var><sub><var>k</var>+2</sub>，而費氏數列成長得跟黃金比例 φ = (1 + √5) / 2 ≈ 1.618 的次方一樣快：<var>F</var><sub><var>k</var>+2</sub> ≥ φ<sup><var>k</var></sup>。</p>
+<p>既然一棵子樹最多只有 <var>n</var> 個點，φ<sup><var>k</var></sup> ≤ <var>n</var>，也就是 <var>k</var> ≤ log<sub>φ</sub> <var>n</var> ≈ 1.44 log<sub>2</sub> <var>n</var>。這就證明了 <var>D</var>(<var>n</var>) = O(log <var>n</var>)，也解釋了圖解裡那張表 <var>A</var> 為什麼只需要 ⌊log<sub>φ</sub> <var>n</var>⌋ + 1 格。</p>
+<div class="note">如果完全不做 decrease_key，費氏堆積裡的每一棵樹都是「兩棵一樣的樹接在一起」長出來的，度數 <var>k</var> 的樹剛好有 2<sup><var>k</var></sup> 個點。剪樹讓它們變瘦了，但連鎖切斷保證它們不會瘦得比費氏數列還快。</div>
+
+<h2 id="s9">實務上呢？</h2>
+<p>理論上，費氏堆積讓 <a href="../../graph/dijkstra/">Dijkstra 演算法</a>從二元堆積的 O((<var>V</var> + <var>E</var>) log <var>V</var>) 進步到 O(<var>E</var> + <var>V</var> log <var>V</var>)，<a href="../../graph/minimum-spanning-trees/">Prim 的最小生成樹演算法</a>也一樣。當圖很稠密（<var>E</var> 遠大於 <var>V</var>）時，這是實實在在的進步。</p>
+<p>不過在真實的程式裡，費氏堆積常常跑得比二元堆積慢。原因有幾個：每個節點要存好幾個指標，記憶體用量大；節點散落在記憶體各處，對快取不友善；常數因子也比較大。實務上常見的替代方案是：</p>
+<ul>
+  <li><strong>二元堆積加上「懶惰刪除」</strong>：不做 decrease_key，而是直接把新的（距離, 點）再 push 一次，取出時遇到過期的就跳過。Python 的 <code>heapq</code> 寫 Dijkstra 幾乎都這樣做。</li>
+  <li><strong>配對堆積（pairing heap）</strong>：結構更簡單、實際速度很快，理論上的 decrease_key 稍微差一點點。</li>
+</ul>
+<p>筆記本最後的實驗會讓你親自比一比，結果可能會讓你驚訝。即使如此，費氏堆積仍然是理解「攤銷分析可以多強大」的經典範例，而且它證明了 Dijkstra 演算法的理論上限，這是二元堆積做不到的。</p>
+
+<h2 id="s10">複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>二元堆積（最壞情況）</th><th>費氏堆積（攤銷）</th><th>費氏堆積怎麼做到的</th></tr></thead>
+  <tbody>
+    <tr><td>insert</td><td>Θ(log <var>n</var>)</td><td>Θ(1)</td><td>直接放進根串列</td></tr>
+    <tr><td>minimum</td><td>Θ(1)</td><td>Θ(1)</td><td>看 min 指標</td></tr>
+    <tr><td>extract_min</td><td>Θ(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>孩子搬上根串列，再整理成每種度數一棵</td></tr>
+    <tr><td>union</td><td>Θ(<var>n</var>)</td><td>Θ(1)</td><td>兩條根串列接起來</td></tr>
+    <tr><td>decrease_key</td><td>Θ(log <var>n</var>)</td><td>Θ(1)</td><td>剪下來，加上連鎖切斷</td></tr>
+    <tr><td>delete</td><td>Θ(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>decrease_key 到負無限大，再 extract_min</td></tr>
+    <tr><td>度數上限</td><td colspan="2"><var>D</var>(<var>n</var>) ≤ ⌊log<sub>φ</sub> <var>n</var>⌋ ≈ 1.44 log<sub>2</sub> <var>n</var></td><td>度數 <var>k</var> 的子樹至少有 <var>F</var><sub><var>k</var>+2</sub> 個點</td></tr>
+  </tbody>
+</table></div>
+<p>要特別注意，費氏堆積的時間都是<strong>攤銷</strong>的：單獨一次 extract_min 可能要整理很長的根串列，花 Θ(<var>n</var>)。如果你的程式需要每一次操作都快（例如即時系統），二元堆積的最壞情況保證反而比較可靠。</p>
+
+<h2 id="python">用 Python 寫寫看</h2>
+<p>下面的 Python 程式碼摘自這一頁的 Jupyter 筆記本，可以直接在自己的電腦上執行。建議先打開「練習版」，關鍵的地方會留空讓你自己寫，寫完執行測試格子就會告訴你對不對；卡住的時候，再打開「解答版」對照就好。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ext-fibonacci-heaps.py · 節錄自筆記本</span><span class="cb-actions"><button type="button" class="cb-copy">複製</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">consolidate</span>(heap):
+    <span class="tok-s">&quot;&quot;&quot;整理根串列：度數相同的樹兩兩合併，直到每一種度數最多一棵；最後更新 heap.min。&quot;&quot;&quot;</span>
+    A = {}                                  <span class="tok-c"># 度數 → 那一棵樹的根</span>
+    <span class="tok-k">for</span> w <span class="tok-k">in</span> <span class="tok-b">list</span>(heap.roots):
+        x = w
+        <span class="tok-k">while</span> x.degree <span class="tok-k">in</span> A:
+            y = A.pop(x.degree)             <span class="tok-c"># 度數一樣的另一棵</span>
+            <span class="tok-k">if</span> y.key &lt; x.key:
+                x, y = y, x                 <span class="tok-c"># 讓 x 是根比較小的那一棵</span>
+            link(y, x)                      <span class="tok-c"># x 的度數加 1，再檢查一次</span>
+        A[x.degree] = x
+    heap.roots = <span class="tok-b">list</span>(A.values())
+    heap.<span class="tok-b">min</span> = <span class="tok-b">min</span>(heap.roots, key=<span class="tok-k">lambda</span> r: r.key)
+
+
+<span class="tok-k">def</span> <span class="tok-f">cut</span>(heap, x):
+    <span class="tok-s">&quot;&quot;&quot;把 x 從它的父節點底下剪下來，放進根串列。&quot;&quot;&quot;</span>
+    y = x.parent
+    y.children.remove(x)
+    x.parent = <span class="tok-k">None</span>
+    x.mark = <span class="tok-k">False</span>
+    heap.roots.append(x)
+
+
+<span class="tok-k">def</span> <span class="tok-f">cascading_cut</span>(heap, y):
+    <span class="tok-s">&quot;&quot;&quot;y 剛剛失去一個孩子：第一次就做標記，第二次就把 y 也剪下來，一路往上。&quot;&quot;&quot;</span>
+    <span class="tok-k">while</span> y.parent <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+        <span class="tok-k">if</span> <span class="tok-k">not</span> y.mark:
+            y.mark = <span class="tok-k">True</span>
+            <span class="tok-k">return</span>
+        z = y.parent
+        cut(heap, y)
+        y = z
+
+
+<span class="tok-k">def</span> <span class="tok-f">decrease_key</span>(heap, x, k):
+    <span class="tok-s">&quot;&quot;&quot;把節點 x 的鍵改成比較小的 k。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> k &gt; x.key:
+        <span class="tok-k">raise</span> <span class="tok-b">ValueError</span>(<span class="tok-s">&quot;decrease_key 只能把鍵變小&quot;</span>)
+    x.key = k
+    y = x.parent
+    <span class="tok-k">if</span> y <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x.key &lt; y.key:     <span class="tok-c"># 違反堆積順序：剪下來</span>
+        cut(heap, x)
+        cascading_cut(heap, y)
+    <span class="tok-k">if</span> x.key &lt; heap.<span class="tok-b">min</span>.key:
+        heap.<span class="tok-b">min</span> = x</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>費氏堆積（Fibonacci Heaps）</strong><span>ext-fibonacci-heaps.ipynb · 練習版附自動檢查，解答版是完整的參考寫法</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ext-fibonacci-heaps.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/solutions/ext-fibonacci-heaps.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ext-fibonacci-heaps.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ext-fibonacci-heaps.ipynb" download="ext-fibonacci-heaps.ipynb">下載</a></div></div>
+<p class="fine">第一次在自己電腦上跑 Jupyter 嗎？<a href="../../practice/#setup">這裡有一步一步的安裝說明</a>。</p>
+
+<h2 id="s11">小練習</h2>
+<details class="exercise">
+  <summary>在空的費氏堆積裡依序 insert 7、3、9、1、5，然後做一次 extract_min（根串列依照插入的順序整理）。最後的堆積長什麼樣子？位能從多少變成多少？</summary>
+  <p>insert 完有五棵單點的樹，位能是 5。extract_min 取走 1，根串列剩下 7、3、9、5，開始整理：7 登記在 <var>A</var>[0]；3 遇到 7，3 比較小，7 接到 3 底下，3 的度數變成 1，登記在 <var>A</var>[1]；9 登記在 <var>A</var>[0]；5 遇到 9，合成「5 底下有 9」，度數 1，又遇到 <var>A</var>[1] 的 3，3 比較小，5 接到 3 底下。</p>
+  <p>最後只剩一棵樹：根是 3，孩子是 7 和 5，而 5 底下還有 9。新的最小值是 3，位能變成 1（一棵樹、沒有標記）。</p>
+</details>
+<details class="exercise">
+  <summary>圖解裡的範例堆積，根串列上有 5、2、26 三棵樹，12 和 18 有標記。把 30 改成 1 之後，位能從多少變成多少？這次 decrease_key 的攤銷成本是多少個單位？</summary>
+  <p>改之前：<var>t</var> = 3、<var>m</var> = 2，Φ = 3 + 2 × 2 = 7。改之後：根串列上有 5、2、26、1、18、12 六棵樹，12 和 18 被剪下來時標記都清掉了，<var>m</var> = 0，Φ = 6。</p>
+  <p>這次一共剪了 <var>c</var> = 3 刀，實際成本 3 個單位，位能變化 −1，攤銷成本是 3 + (−1) = 2 個單位。和公式 ΔΦ ≤ 4 − <var>c</var> = 1 對照，確實成立（這次連鎖停在根，沒有新的標記，所以比上限還少 2）。</p>
+</details>
+<details class="exercise">
+  <summary>如果把位能改成 Φ = <var>t</var>(<var>H</var>) + <var>m</var>(<var>H</var>)（標記只算 1 枚硬幣），decrease_key 的分析會出什麼問題？</summary>
+  <p>連鎖切斷每剪一個有標記的節點，根多 1 個（+1），標記少 1 個（−1），位能完全不變，沒有任何硬幣可以付這一刀的工錢。一次剪 <var>c</var> 刀的攤銷成本就變成 O(<var>c</var>)，而 <var>c</var> 可能和樹高一樣大，decrease_key 就不再是 O(1) 了。</p>
+  <p>標記算 2 枚硬幣時，清掉標記釋放 2 枚，其中 1 枚存到新的根身上（等之後 extract_min 整理時用），另外 1 枚剛好付這一刀。這就是係數 2 的由來。</p>
+</details>
+<details class="exercise">
+  <summary>一個有 100 個節點的費氏堆積，任何節點的度數最多是多少？用費氏數列算算看，再和 log<sub>φ</sub> 100 比較。</summary>
+  <p>度數 <var>k</var> 的節點，子樹至少有 <var>F</var><sub><var>k</var>+2</sub> 個點。費氏數列是 1、1、2、3、5、8、13、21、34、55、89、144……其中 <var>F</var><sub>11</sub> = 89 ≤ 100，<var>F</var><sub>12</sub> = 144 &gt; 100，所以 <var>k</var> + 2 ≤ 11，度數最多是 9。</p>
+  <p>另一方面，log<sub>φ</sub> 100 = ln 100 / ln 1.618 ≈ 4.605 / 0.481 ≈ 9.57，取整數也是 9，兩種算法一致。整理時那張表 <var>A</var> 只要 10 格就夠了。</p>
+</details>
+<details class="exercise">
+  <summary>如果 decrease_key 只剪 <var>x</var> 那一刀、完全不做連鎖切斷，哪一個保證會壞掉？為什麼？</summary>
+  <p>壞掉的是度數上限 <var>D</var>(<var>n</var>) = O(log <var>n</var>)。沒有連鎖切斷的話，一個節點可以留著所有孩子，卻讓孫子們全部被剪走：度數是 <var>k</var>，子樹卻只有 <var>k</var> + 1 個點。這樣的「瘦樹」反覆合併、再剪，度數就能長到遠超過 log <var>n</var>。</p>
+  <p>度數上限一旦失守，extract_min 搬孩子和整理的成本 O(<var>D</var>(<var>n</var>)) 就不再是 O(log <var>n</var>)，整個結構的保證也跟著垮掉。連鎖切斷保證每個節點最多只失去一個孩子，讓「度數大的樹一定很大」繼續成立。</p>
+</details>
+<details class="exercise">
+  <summary>一張有 <var>V</var> = 10<sup>4</sup> 個點、<var>E</var> = 10<sup>7</sup> 條邊的稠密圖，Dijkstra 演算法用二元堆積和用費氏堆積，大約各要做多少基本操作？</summary>
+  <p>Dijkstra 會做 <var>V</var> 次 extract_min，以及最多 <var>E</var> 次 decrease_key。log<sub>2</sub> 10<sup>4</sup> ≈ 14。</p>
+  <p>二元堆積：每個操作都要 O(log <var>V</var>)，大約 (10<sup>4</sup> + 10<sup>7</sup>) × 14 ≈ 1.4 × 10<sup>8</sup>。費氏堆積：decrease_key 是 O(1)，大約 10<sup>7</sup> + 10<sup>4</sup> × 14 ≈ 1.0 × 10<sup>7</sup>，少了一個數量級以上。不過實際跑起來，費氏堆積的常數比較大，差距會縮小很多；圖越稠密，費氏堆積的優勢越明顯。</p>
+</details>
+
+
+
+<h2 id="s12">接下來</h2>
+<p>費氏堆積告訴我們：只要把帳記清楚，偷懶可以是一種很有效率的策略。同樣的想法在不相交集合的路徑壓縮、動態陣列的倍增裡都看得到。筆記本的挑戰題會讓你用自己寫的費氏堆積實作 Dijkstra，和 LeetCode 743 題的想法相同。</p>
+<p>下一個補充章節是 <a href="../../advanced-ds/van-emde-boas/">van Emde Boas 樹</a>，它換了一個角度：如果鍵都是範圍不大的整數，能不能比 O(log <var>n</var>) 更快？讀完之後，就可以進入第六部的<a href="../../graph/elementary/">基本圖論演算法</a>，在那裡，這一頁學到的 extract_min 和 decrease_key 會在最短路徑上大顯身手。</p>
+</article>
+<section class="finish-card" aria-label="閱讀完成">
+<div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>
+<button class="button primary" type="button" data-mark-read="ext-fib"><span class="when-unread">標記為已讀</span><span class="when-read">已讀 ✓ 再按一次取消</span></button>
+</section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="../../advanced-ds/disjoint-sets/"><small>上一頁 · 第 19 章</small><span>不相交集合</span></a><a class="next" href="../../advanced-ds/van-emde-boas/"><small>下一頁 · 補充章節</small><span>van Emde Boas 樹</span></a></nav>
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">先從一個畫面開始</a></li><li><a href="#s2">可合併堆積要做哪些事</a></li><li><a href="#s3">結構：一串懶散的樹</a></li><li><a href="#s4">懶惰的 insert 和 union</a></li><li><a href="#s5">extract-min：把帳一次算清</a></li><li><a href="#s6">為什麼偷懶是划算的：位能分析</a></li><li><a href="#s7">decrease-key：剪下來就好</a></li><li><a href="#s8">為什麼叫「費氏」：度數的上限</a></li><li><a href="#s9">實務上呢？</a></li><li><a href="#s10">複雜度整理</a></li><li><a href="#python">用 Python 寫寫看</a></li><li><a href="#s11">小練習</a></li><li><a href="#s12">接下來</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
+</footer>
+</body>
+</html>

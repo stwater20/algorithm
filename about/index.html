@@ -2,149 +2,314 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>關於本站｜演算法，慢慢來</title>
-<meta name="description" content="關於「演算法，慢慢來」：網站的初衷、內容的原則、使用的技術，以及如何給我們回饋。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>關於本站：CLRS 演算法導論的溫柔中文導讀｜演算法，慢慢來</title>
+<meta name="description" content="關於「演算法，慢慢來」：網站的初衷、內容原則與授權、和 CLRS 第三版與第四版的章節對照，以及網站是怎麼做出來的、如何給我們回饋。">
 <link rel="canonical" href="https://algorithm.sectools.tw/about/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="關於這個網站">
-<meta property="og:description" content="關於「演算法，慢慢來」：網站的初衷、內容的原則、使用的技術，以及如何給我們回饋。">
+<meta property="og:description" content="關於「演算法，慢慢來」：網站的初衷、內容原則與授權、和 CLRS 第三版與第四版的章節對照，以及網站是怎麼做出來的、如何給我們回饋。">
 <meta property="og:url" content="https://algorithm.sectools.tw/about/">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141614" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@graph": [
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "headline": "關於這個網站",
+   "description": "關於「演算法，慢慢來」：網站的初衷、內容原則與授權、和 CLRS 第三版與第四版的章節對照，以及網站是怎麼做出來的、如何給我們回饋。",
+   "url": "https://algorithm.sectools.tw/about/",
+   "inLanguage": "zh-Hant-TW",
+   "dateModified": "2026-12-09",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
     {
-      "@type": "AboutPage",
-      "headline": "關於這個網站",
-      "description": "關於「演算法，慢慢來」：網站的初衷、內容的原則、使用的技術，以及如何給我們回饋。",
-      "url": "https://algorithm.sectools.tw/about/",
-      "inLanguage": "zh-Hant-TW",
-      "dateModified": "2026-12-09",
-      "isPartOf": {
-        "@id": "https://algorithm.sectools.tw/#website"
-      },
-      "isAccessibleForFree": true
+     "@type": "ListItem",
+     "position": 1,
+     "name": "首頁",
+     "item": "https://algorithm.sectools.tw/"
     },
     {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "首頁",
-          "item": "https://algorithm.sectools.tw/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "關於本站",
-          "item": "https://algorithm.sectools.tw/about/"
-        }
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://algorithm.sectools.tw/#website",
-      "name": "演算法，慢慢來",
-      "description": "用看得見的方式，溫柔地學演算法",
-      "url": "https://algorithm.sectools.tw/",
-      "inLanguage": "zh-Hant-TW"
+     "@type": "ListItem",
+     "position": 2,
+     "name": "關於本站",
+     "item": "https://algorithm.sectools.tw/about/"
     }
-  ]
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/#website",
+   "name": "演算法，慢慢來",
+   "description": "用互動圖解、Python 筆記本與解題模板，一章一章讀懂《演算法導論》",
+   "url": "https://algorithm.sectools.tw/",
+   "inLanguage": "zh-Hant-TW",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
 }
 </script>
 </head>
-<body>
+<body data-root="../" data-page="about" class="kind-page">
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="../">演算法，慢慢來</a>
-    <nav class="site-nav" aria-label="主要導覽">
-      <a href="../#topics">全部主題</a>
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟全書目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../" aria-label="演算法，慢慢來 首頁">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>演算法，慢慢來</strong><small>CLRS 全書溫柔導讀</small></span>
+    </a>
+    <nav class="top-nav" aria-label="主要導覽">
+      <a href="../#contents">完整目錄</a>
+      <a href="../practice/">解題練習</a>
+      <a href="../practice/templates/">解題模板</a>
       <a href="../about/">關於</a>
     </nav>
+    <div class="bar-actions">
+      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="在 GitHub 上給我們一顆星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>給星</span></a>
+    </div>
   </div>
 </header>
-<div class="layout">
-<main id="main">
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="全書目錄">
+<div class="side-card">
+<p class="side-eyebrow">CLRS 溫柔導讀</p>
+<p class="side-tag">35 章與附錄，一章一章慢慢讀。讀完一章，就在文末按下「標記已讀」。</p>
+<div class="progress"><div class="progress-head"><span>我的進度</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第一部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>演算法在計算中的角色</span></a>
+</li>
+<li><a href="../basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>開始入門</span></a>
+<ol class="secs">
+<li><a href="../sorting/insertion-sort/" data-page-id="ch02-insertion-sort">插入排序</a></li>
+<li><a href="../sorting/merge-sort/" data-page-id="ch02-merge-sort">合併排序</a></li>
+<li><a href="../sorting/bubble-sort/" data-page-id="ch02-bubble-sort">泡沫排序</a></li>
+<li><a href="../searching/binary-search/" data-page-id="ch02-binary-search">二分搜尋</a></li>
+</ol>
+</li>
+<li><a href="../basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>刻畫執行時間</span></a>
+</li>
+<li><a href="../basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分治法</span></a>
+</li>
+<li><a href="../basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>機率分析與隨機演算法</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第二部</span><span class="part-name">排序與順序統計量</span></summary><ol>
+<li><a href="../sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>堆積排序</span></a>
+</li>
+<li><a href="../sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>快速排序</span></a>
+</li>
+<li><a href="../sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線性時間排序</span></a>
+</li>
+<li><a href="../sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中位數與順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第三部</span><span class="part-name">資料結構</span></summary><ol>
+<li><a href="../data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本資料結構</span></a>
+</li>
+<li><a href="../data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>雜湊表</span></a>
+</li>
+<li><a href="../data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二元搜尋樹</span></a>
+</li>
+<li><a href="../data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>紅黑樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第四部</span><span class="part-name">進階設計與分析技巧</span></summary><ol>
+<li><a href="../techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動態規劃</span></a>
+</li>
+<li><a href="../techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪婪演算法</span></a>
+</li>
+<li><a href="../techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>攤銷分析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第五部</span><span class="part-name">進階資料結構</span></summary><ol>
+<li><a href="../advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>擴充資料結構</span></a>
+</li>
+<li><a href="../advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 樹</span></a>
+</li>
+<li><a href="../advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>不相交集合</span></a>
+</li>
+<li><a href="../advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>費氏堆積</span></a>
+</li>
+<li><a href="../advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 樹</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第六部</span><span class="part-name">圖論演算法</span></summary><ol>
+<li><a href="../graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本圖論演算法</span></a>
+<ol class="secs">
+<li><a href="../graph/bfs/" data-page-id="ch20-bfs">廣度優先搜尋</a></li>
+</ol>
+</li>
+<li><a href="../graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小生成樹</span></a>
+</li>
+<li><a href="../graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>單源最短路徑</span></a>
+<ol class="secs">
+<li><a href="../graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra 最短路徑</a></li>
+</ol>
+</li>
+<li><a href="../graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全點對最短路徑</span></a>
+</li>
+<li><a href="../graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大流</span></a>
+</li>
+<li><a href="../graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二分圖匹配</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第七部</span><span class="part-name">精選主題</span></summary><ol>
+<li><a href="../topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>平行演算法</span></a>
+</li>
+<li><a href="../topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>線上演算法</span></a>
+</li>
+<li><a href="../topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>矩陣運算</span></a>
+</li>
+<li><a href="../topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線性規劃</span></a>
+</li>
+<li><a href="../topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式與快速傅立葉轉換</span></a>
+</li>
+<li><a href="../topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>數論演算法</span></a>
+</li>
+<li><a href="../topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>字串比對</span></a>
+</li>
+<li><a href="../topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機器學習演算法</span></a>
+</li>
+<li><a href="../topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完備性</span></a>
+</li>
+<li><a href="../topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似演算法</span></a>
+</li>
+<li><a href="../topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">附錄</span><span class="part-name">數學基礎</span></summary><ol>
+<li><a href="../math/summations/" data-page-id="appA"><span class="no">A</span><span>求和</span></a>
+</li>
+<li><a href="../math/sets/" data-page-id="appB"><span class="no">B</span><span>集合、關係、函數、圖與樹</span></a>
+</li>
+<li><a href="../math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>計數與機率</span></a>
+</li>
+<li><a href="../math/matrices/" data-page-id="appD"><span class="no">D</span><span>矩陣</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../practice/">解題練習與筆記本</a><a href="../practice/templates/">解題模板</a><a href="../about/">關於本站</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
 <nav class="crumbs" aria-label="目前位置"><ol><li><a href="../">首頁</a></li><li aria-current="page">關於本站</li></ol></nav>
-<article class="prose">
+<p class="eyebrow">ABOUT</p>
 <h1>關於這個網站</h1>
-<p class="lede">謝謝你點進這一頁。這裡想簡單地聊聊這個網站是怎麼來的、它相信哪些事情，以及它是用什麼方式做出來的。</p>
 
-<h2>為什麼會有這個網站</h2>
-<p>演算法是電腦科學裡最美的一部分之一。它讓我們看到，同一件事情可以有完全不同的做法，而一個好的想法，能讓原本要花上好幾年的計算，在一眨眼之間就完成。可惜的是，許多人第一次認識它時，留下的印象卻是艱澀、緊張，甚至有點挫折。</p>
-<p>這個網站希望換一種方式介紹演算法：先說故事，再看動畫，最後才是嚴謹的分析。我們相信，當一個人能夠「看見」演算法在做什麼時，那些原本冰冷的符號，就會慢慢變成有溫度的直覺。</p>
 
-<h2>我們在意的幾件事</h2>
+</header>
+<article class="prose">
+<p class="lede">謝謝你點進這一頁。這裡想簡單地聊聊這個網站是怎麼來的、它相信哪些事情、它和《演算法導論》是什麼關係，以及它是用什麼方式做出來的。</p>
+
+<h2 id="s1">為什麼會有這個網站</h2>
+<p>演算法是電腦科學裡最美的一部分之一。它讓我們看到，同一件事情可以有完全不同的做法，而一個好的想法，能讓原本要花上好幾年的計算，在一眨眼之間就完成。可惜的是，許多人第一次認識它時，留下的印象卻是艱澀、緊張，甚至有點挫折：一本上千頁的教科書、滿頁的符號、看不懂又不好意思問的證明。</p>
+<p>這個網站希望換一種方式陪你讀完它：先說故事，再看動畫，然後自己動手寫，最後才是嚴謹的分析。我們相信，當一個人能夠「看見」演算法在做什麼時，那些原本冰冷的符號，就會慢慢變成有溫度的直覺。</p>
+
+<h2 id="s2">和《演算法導論》的關係</h2>
+<p>網站的章節安排，對應 Cormen、Leiserson、Rivest、Stein 合著的《Introduction to Algorithms》（常簡稱為 CLRS）第四版，從第 1 章一路到第 35 章，再加上四個數學附錄。第三版才有、第四版移除的三章（費氏堆積、van Emde Boas 樹、計算幾何），我們也保留下來，放在對應的部分裡。</p>
+<p>需要特別說明的是：<strong>本站是一份獨立撰寫的學習導讀，不是那本書的翻譯、摘要或習題解答</strong>。我們只沿用「主題」與章節順序，方便正在讀那本書的你對照；所有的文字、比喻、例子、圖解、虛擬碼、練習題與程式碼，都是重新撰寫的原創內容，沒有摘錄書中的任何文字、圖表或習題。本站與該書的作者及出版社沒有任何關係。如果你想要最完整、最嚴謹的版本，非常推薦去讀原書。</p>
+
+<h3>第三版與第四版的章節對照</h3>
+<p>第四版調整了部分章節的順序，也新增了幾章。如果你手上是第三版，可以用這張表找到對應的頁面（每一章的標頭也會標示第三版的章號）：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>主題</th><th>第四版</th><th>第三版</th></tr></thead>
+  <tbody>
+    <tr><td>第 1～13 章（基礎、排序、資料結構）</td><td>1～13</td><td>1～13（相同）</td></tr>
+    <tr><td>動態規劃、貪婪演算法、攤銷分析</td><td>14、15、16</td><td>15、16、17</td></tr>
+    <tr><td>擴充資料結構</td><td>17</td><td>14</td></tr>
+    <tr><td>B 樹</td><td>18</td><td>18</td></tr>
+    <tr><td>不相交集合</td><td>19</td><td>21</td></tr>
+    <tr><td>費氏堆積、van Emde Boas 樹</td><td>（已移除，本站保留）</td><td>19、20</td></tr>
+    <tr><td>基本圖論、最小生成樹、單源最短路徑、全點對最短路徑、最大流</td><td>20～24</td><td>22～26</td></tr>
+    <tr><td>二分圖匹配</td><td>25（新增）</td><td>（第 26 章的一節）</td></tr>
+    <tr><td>平行演算法</td><td>26</td><td>27（多執行緒演算法）</td></tr>
+    <tr><td>線上演算法</td><td>27（新增）</td><td>—</td></tr>
+    <tr><td>矩陣運算、線性規劃、FFT、數論、字串比對</td><td>28～32</td><td>28～32</td></tr>
+    <tr><td>機器學習演算法</td><td>33（新增）</td><td>—</td></tr>
+    <tr><td>計算幾何</td><td>（已移除，本站保留）</td><td>33</td></tr>
+    <tr><td>NP 完備性、近似演算法</td><td>34、35</td><td>34、35</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s3">我們在意的幾件事</h2>
 <ul>
-  <li><strong>溫柔而清楚的文字。</strong>我們盡量用完整的句子把事情說清楚，不跳步驟，也不預設讀者應該早就知道。遇到比較難的地方，會多花一點篇幅慢慢解釋。</li>
-  <li><strong>內容皆為原創。</strong>本站所有的文字、圖解與程式碼都是重新撰寫的，沒有摘錄任何教科書或其他網站的內容。演算法本身是人類共同的知識，但說明它的方式，我們希望是自己的。</li>
-  <li><strong>安靜的閱讀環境。</strong>沒有廣告、沒有追蹤程式、沒有跳出來的視窗，也不需要註冊。打開就能讀，讀完就能離開。</li>
-  <li><strong>每個人都能使用。</strong>網站支援深色模式、會尊重「減少動態效果」的系統設定，互動元件也盡量讓鍵盤可以操作。如果你在使用上遇到任何不方便，非常歡迎告訴我們。</li>
+  <li><strong>溫柔而清楚的文字。</strong>我們盡量用完整的句子把事情說清楚，不跳步驟，也不預設讀者應該早就知道。遇到比較難的地方，會老實地說「這裡比較抽象」，然後多花一點篇幅慢慢解釋。</li>
+  <li><strong>內容皆為原創。</strong>演算法本身是人類共同的知識，但說明它的方式，我們希望是自己的。題解只用自己的話描述題意，測試資料也全部自己出，題目的完整敘述請到原網站閱讀。</li>
+  <li><strong>可以動手。</strong>每一章都有可以操作的互動圖解，以及可以在自己電腦上執行的 Jupyter 筆記本，練習版附有自動檢查，解答版完整對照。</li>
+  <li><strong>安靜的閱讀環境。</strong>沒有廣告、沒有追蹤程式、不需要註冊。「已讀」紀錄只存在你自己的瀏覽器裡。</li>
+  <li><strong>每個人都能使用。</strong>網站會尊重「減少動態效果」的系統設定，互動元件也盡量讓鍵盤可以操作（在圖解裡可以用左右方向鍵前後移動）。如果你在使用上遇到任何不方便，非常歡迎告訴我們。</li>
 </ul>
 
-<h2>網站是怎麼做出來的</h2>
-<p>整個網站只用了最基本的 HTML、CSS 和 JavaScript，沒有使用任何框架或外部字型，所以載入得很快，在網路不太穩定的地方也能順利閱讀。每一個互動圖解的做法都一樣：先把演算法完整地執行一遍，把每一步的狀態記錄下來，再交給播放器一格一格地畫出來。也因為這樣，你才能自由地前進、後退，或是直接拖曳到任何一個步驟。</p>
-<p>網站的原始碼放在 <a href="https://github.com/stwater20/algorithm">GitHub</a> 上。如果你發現了錯字、說明不清楚的地方，或是希望我們加入某個主題，都歡迎在那裡留下 issue。每一則回饋，我們都會認真地看。</p>
+<h2 id="s4">網站是怎麼做出來的</h2>
+<p>整個網站只用了最基本的 HTML、CSS 和 JavaScript，沒有使用任何框架、外部字型或第三方服務，所以載入得很快，在網路不太穩定的地方也能順利閱讀。頁面是由一支只用 Python 標準函式庫寫成的小程式產生的，筆記本的練習版和解答版也是從同一份原始檔自動產生，確保兩個版本永遠一致。</p>
+<p>每一個互動圖解的做法都一樣：先把演算法完整地執行一遍，把每一步的狀態記錄下來，再交給播放器一格一格地畫出來。也因為這樣，你才能自由地前進、後退，或是直接拖曳到任何一個步驟。</p>
+<p>網站的原始碼放在 <a href="https://github.com/stwater20/algorithm">GitHub</a> 上。如果你發現了錯字、說明不清楚的地方、程式的錯誤，或是希望我們加入某個主題，都歡迎在那裡留下 issue。每一則回饋，我們都會認真地看。</p>
 
-<h2>姊妹站</h2>
-<p>如果你在學完演算法之後，對研究工具或資訊安全也有興趣，這幾個網站或許會對你有幫助：</p>
-<ul class="link-list">
-  <li><a href="https://research.sectools.tw/"><span class="t">研知 SecTools</span><span class="d">免費的研究工具與學術指南：混淆矩陣計算、資料集切分、LaTeX 表格與 BibTeX 產生器、Overleaf 中文教學，以及如何解讀訓練曲線、ROC 與 PR 曲線。</span><span class="u">research.sectools.tw</span></a></li>
-  <li><a href="https://sectools.tw/"><span class="t">SecTools.tw</span><span class="d">資安工具教學、資安新聞與研究論文的繁體中文整理。</span><span class="u">sectools.tw</span></a></li>
-  <li><a href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 繁體中文實戰手冊</span><span class="d">威脅情資平台 OpenCTI 的完整中文教學。</span><span class="u">octi-zh.sectools.tw</span></a></li>
-  <li><a href="https://misp-zh.sectools.tw/"><span class="t">MISP 繁體中文實戰手冊</span><span class="d">威脅情資分享平台 MISP 的完整中文教學。</span><span class="u">misp-zh.sectools.tw</span></a></li>
+<h2 id="s5">姊妹站</h2>
+<p>如果你在學完演算法之後，對研究工具或資訊安全也有興趣，這幾個同樣由 SecTools.tw 維護的網站或許會對你有幫助：</p>
+<ul class="sisters">
+  <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools</span><span class="d">免費的研究工具與學術指南：混淆矩陣計算、資料集切分、LaTeX 表格與 BibTeX 產生器、Overleaf 中文教學。</span><span class="u">research.sectools.tw</span></a></li>
+  <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw</span><span class="d">資安工具教學、資安新聞與研究論文的繁體中文整理。</span><span class="u">sectools.tw</span></a></li>
+  <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 繁體中文實戰手冊</span><span class="d">威脅情資平台 OpenCTI 的完整中文教學。</span><span class="u">octi-zh.sectools.tw</span></a></li>
+  <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP 繁體中文實戰手冊</span><span class="d">威脅情資分享平台 MISP 的完整中文教學。</span><span class="u">misp-zh.sectools.tw</span></a></li>
 </ul>
 
-<h2>延伸閱讀</h2>
-<p>如果你讀完這裡的內容，想要更深入、更嚴謹地學習，下面這些經典的教科書都很值得一讀。它們的內容比本站完整許多，也包含了詳細的證明：</p>
+<h2 id="s6">延伸閱讀</h2>
+<p>讀完這裡的內容，想要更深入、更嚴謹地學習的話，下面這些經典的教科書都很值得一讀，它們包含了完整的證明與大量的習題：</p>
 <ul>
-  <li>Cormen、Leiserson、Rivest、Stein 合著的《Introduction to Algorithms》，常被簡稱為 CLRS。</li>
+  <li>Cormen、Leiserson、Rivest、Stein 合著的《Introduction to Algorithms》。</li>
   <li>Sedgewick 與 Wayne 合著的《Algorithms》，附有大量的程式範例。</li>
   <li>Kleinberg 與 Tardos 合著的《Algorithm Design》，特別擅長說明「怎麼想出一個演算法」。</li>
 </ul>
 <p>本站與上述書籍及其作者、出版社沒有任何關係，列出來只是單純的推薦。</p>
 </article>
 
+
+<section class="closing" aria-label="延伸探索">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">慢慢來，其實比較快。</p>
+<p>演算法是一輩子都用得到的思考方式。如果你也對資訊安全有興趣，SecTools.tw 還有更多免費的學習資源。</p>
+<a class="button primary" href="https://sectools.tw/">探索 SecTools.tw</a>
+</section>
 </main>
-<aside class="sidebar">
-<nav aria-label="章節目錄">
-<p class="sidebar-title">章節目錄</p>
-<div class="sidebar-group"><p>入門</p><ul>
-<li><a href="../basics/big-o/">時間複雜度</a></li>
-</ul></div>
-<div class="sidebar-group"><p>排序</p><ul>
-<li><a href="../sorting/bubble-sort/">泡沫排序</a></li>
-<li><a href="../sorting/insertion-sort/">插入排序</a></li>
-<li><a href="../sorting/merge-sort/">合併排序</a></li>
-<li><a href="../sorting/quick-sort/">快速排序</a></li>
-</ul></div>
-<div class="sidebar-group"><p>搜尋</p><ul>
-<li><a href="../searching/binary-search/">二分搜尋</a></li>
-</ul></div>
-<div class="sidebar-group"><p>圖論</p><ul>
-<li><a href="../graph/bfs/">廣度優先搜尋</a></li>
-<li><a href="../graph/dijkstra/">Dijkstra 最短路徑</a></li>
-</ul></div>
-<div class="sidebar-group"><ul><li><a href="../about/" aria-current="page">關於本站</a></li></ul></div>
-</nav>
+<aside class="toc" aria-label="本頁閱讀路線">
+<div class="toc-card">
+<p class="toc-title">本頁閱讀路線</p>
+<ol><li><a href="#s1">為什麼會有這個網站</a></li><li><a href="#s2">和《演算法導論》的關係</a></li><li><a href="#s3">我們在意的幾件事</a></li><li><a href="#s4">網站是怎麼做出來的</a></li><li><a href="#s5">姊妹站</a></li><li><a href="#s6">延伸閱讀</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>閱讀進度</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
 </aside>
 </div>
 <footer class="site-footer">
-  <div class="wrap">
-    <p>演算法，慢慢來 · 用看得見的方式，溫柔地學演算法</p>
-    <p>本站的文字、圖解與程式碼皆為原創撰寫。<a href="https://github.com/stwater20/algorithm">在 GitHub 上查看原始碼</a> · <a href="../about/">關於本站</a></p>
-    <p class="fine">© 2026 演算法，慢慢來</p>
-  </div>
+  <p>由 <a href="https://sectools.tw/">SecTools.tw</a> 維護</p>
 </footer>
 </body>
 </html>

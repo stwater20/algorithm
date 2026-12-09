@@ -1,0 +1,64 @@
+<!--
+{
+  "id": "practice",
+  "kind": "page",
+  "slug": "practice/",
+  "title": "解題練習：CPE（UVa）與 LeetCode 題解、每章 Jupyter 筆記本",
+  "h1": "解題練習",
+  "nav": "解題練習",
+  "eyebrow": "PRACTICE",
+  "desc": "依照 CLRS 章節整理的 CPE（UVa）與 LeetCode 題目，每一題都附有原創的中文解說與可執行的 Python 解法；另外提供每一章的 Jupyter 筆記本練習版與解答版，以及在自己電腦上執行的步驟。",
+  "card": "CPE 與 LeetCode 題解，以及每一章的 Python 筆記本。"
+}
+-->
+<p class="lede">讀懂一個演算法和寫得出來之間，還隔著一小段路。這一頁整理了全站所有可以動手的東西：每一章的 Jupyter 筆記本、CPE（UVa）題解和 LeetCode 題解。挑一個你喜歡的開始就好，不必全部做完。</p>
+
+<aside class="callout key"><p class="callout-title">建議的順序</p><p>先讀網站上的那一章 → 打開筆記本的「練習版」把空格寫完，看到每一格都出現綠色的 ✓ → 再挑一兩題 CPE 或 LeetCode 試試看。題解只在真的卡住的時候才打開，先自己想十五分鐘，收穫會多很多。</p></aside>
+
+<h2 id="setup">在自己電腦上執行筆記本</h2>
+<p>筆記本（<code>.ipynb</code>）是一種把文字說明、程式碼和執行結果放在一起的檔案。每一章都有兩個版本：<strong>練習版</strong>會把關鍵的程式碼留空，旁邊附有自動檢查的測試；<strong>解答版</strong>則是完整的參考寫法。兩個版本都只用 Python 標準函式庫，不需要安裝其他套件（少數畫圖的格子會用到 matplotlib，沒有安裝也沒關係，它會溫柔地跳過）。</p>
+
+<h3>方法一：在瀏覽器裡用 Google Colab（不用安裝任何東西）</h3>
+<p>在下面的筆記本列表裡按「Colab」，就會在 Google Colab 打開那一本筆記本。登入 Google 帳號後，按上方選單的「執行階段 → 全部執行」，就可以開始練習了。在 Colab 裡做的修改，記得用「檔案 → 在雲端硬碟中儲存複本」保存下來。</p>
+
+<h3>方法二：在自己電腦上用 Jupyter</h3>
+<ol>
+  <li>安裝 Python 3.8 以上的版本（到 python.org 下載，或是安裝 Anaconda 都可以）。</li>
+  <li>打開終端機（Windows 是「命令提示字元」或 PowerShell），安裝 JupyterLab：</li>
+</ol>
+<pre data-title="終端機"><code class="language-bash">python3 -m pip install jupyterlab</code></pre>
+<ol start="3">
+  <li>下載本站的程式碼。會用 git 的話可以直接複製整個專案；不會也沒關係，到 GitHub 頁面按「Code → Download ZIP」再解壓縮就好。</li>
+</ol>
+<pre data-title="終端機"><code class="language-bash">git clone https://github.com/stwater20/algorithm.git
+cd algorithm
+python3 -m jupyter lab code/notebooks</code></pre>
+<ol start="4">
+  <li>瀏覽器會自動打開 JupyterLab。點開任何一本筆記本，按上方選單的「Run → Run All Cells」，再從第一個 ✏️ 的地方開始寫。</li>
+</ol>
+<p>習慣用 VS Code 的話，安裝官方的「Jupyter」擴充功能之後，直接打開 <code>.ipynb</code> 檔案也可以執行。</p>
+
+<h2 id="notebooks">全部的 Python 筆記本</h2>
+<p>檔名開頭的 <code>ch06</code> 代表第 6 章，<code>ch02a</code>、<code>ch02b</code> 是第 2 章底下的小節，<code>ext</code> 是第三版才有的補充章節，<code>app</code> 是附錄。</p>
+{{notebooks}}
+
+<h2 id="cpe">CPE（UVa）題解</h2>
+<p>CPE（大學程式能力檢定）的題目大多來自 UVa Online Judge。這裡的每一份解法都是一個完整的程式：從標準輸入讀資料、把答案印到標準輸出，檔案開頭用我們自己的話說明題意和解題想法。每一題也附有我們自己出的測資，可以這樣在自己電腦上測試：</p>
+<pre data-title="終端機"><code class="language-bash">cd code/problems/cpe
+python3 uva10810_ultra_quicksort.py &lt; tests/uva10810_ultra_quicksort/1.in</code></pre>
+<p>題目的完整敘述、輸入輸出格式與官方範例，請到 UVa 或 CPE 的官方網站閱讀。</p>
+{{problems:cpe}}
+
+<h2 id="leetcode">LeetCode 題解</h2>
+<p>每一份 LeetCode 題解都包含 <code>class Solution</code> 和一段只在自己電腦上用的測試。提交到 LeetCode 時，只要複製 <code>class Solution</code> 那一段就好；在自己電腦上直接執行檔案，看到「全部測試通過 ✓」就代表解法正確。</p>
+<pre data-title="終端機"><code class="language-bash">python3 code/problems/leetcode/0743_network_delay_time.py</code></pre>
+{{problems:leetcode}}
+
+<h2>寫題目的小建議</h2>
+<ul>
+  <li><strong>先想清楚再寫。</strong>在紙上用一個小例子手算一次，確定自己知道「每一步要做什麼」，再開始打字。這個習慣能省下大量除錯的時間。</li>
+  <li><strong>先估算複雜度。</strong>看看資料量有多大：十萬筆資料通常需要 O(<var>n</var> log <var>n</var>) 以內的方法，幾千筆的話 O(<var>n</var><sup>2</sup>) 也許就夠了。</li>
+  <li><strong>特別留意邊界。</strong>空的輸入、只有一個元素、全部一樣大、答案超過 32 位元整數……很多錯誤都藏在這些地方。</li>
+  <li><strong>錯了也很好。</strong>每一次 Wrong Answer 都在告訴你一件你還沒想到的事。把它記下來，下一次就不會再錯了。</li>
+</ul>
+<p>想要直接套用的程式碼骨架，可以看看<a href="{{root}}practice/templates/">解題模板</a>。</p>

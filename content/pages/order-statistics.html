@@ -1,0 +1,208 @@
+<!--
+{
+  "id": "ch09",
+  "kind": "chapter",
+  "chapter": "ch09",
+  "slug": "sorting/order-statistics/",
+  "title": "中位數與順序統計量視覺化教學：Quickselect 與中位數的中位數",
+  "h1": "中位數與順序統計量（Medians and Order Statistics）",
+  "nav": "中位數與順序統計量",
+  "desc": "不用把整個陣列排好，也能在 O(n) 時間找到第 k 小的數字。用互動圖解看懂成對比較找最大最小值、隨機的 quickselect、最壞情況也是線性的中位數的中位數（median of medians），以及中位數、百分位數與前 k 名的應用。",
+  "card": "只想知道第 k 小，不必把全部排好。",
+  "notebooks": ["ch09-order-statistics"]
+}
+-->
+<p class="lede">排序可以回答很多問題：誰最小、誰最大、誰排在正中間、前 10 名是哪些人。可是如果你只想知道<strong>其中一個</strong>答案，例如「中位數是多少」，把全部的資料排好，就像為了找一本書而把整座圖書館重新整理一遍。這一章要告訴你：找第 <var>k</var> 小的數字，平均只要 O(<var>n</var>)；而且只要多花一點巧思，就連最壞的情況也是 O(<var>n</var>)。</p>
+
+<h2>先從一個畫面開始</h2>
+<p>班上 31 位同學要拍團體照，攝影師希望「身高剛好排在正中間」的那位同學站在最中央。最直接的方法，是請全班依照身高排好隊，再數到第 16 位。但這樣要讓每個人都找到自己精確的位置，其實做了很多不必要的工作：攝影師根本不在乎第 3 高和第 4 高誰站前面。</p>
+<p>有一個更省力的方法：隨便請一位同學出來，請比他矮的同學站到左邊、比他高的站到右邊，然後數一數。假設左邊有 11 個人，那他就是第 12 矮，比中間那位矮，所以答案一定在右邊那群人裡。左邊的 11 位同學和他自己，可以直接回座位休息了。接著在右邊那群裡，用同樣的方法再找一次「這群裡的第 4 矮」（因為已經排除了 12 個人，16 − 12 = 4）。每一輪都有一群人可以回座位，很快就只剩下答案。</p>
+<p>這就是這一章最重要的演算法 quickselect。你可能已經發現，它就是<a href="{{link:ch07}}">快速排序</a>的分割，只是每次只需要往一邊走。</p>
+
+<h2>什麼是順序統計量</h2>
+<aside class="callout def"><p class="callout-title">定義</p><p>一組 <var>n</var> 個數字裡，由小到大排好之後的第 <var>i</var> 個，叫做第 <var>i</var> 個<strong>順序統計量（order statistic）</strong>。第 1 個是最小值，第 <var>n</var> 個是最大值。在一組數字裡找出第 <var>i</var> 個順序統計量的問題，叫做<strong>選擇問題（selection problem）</strong>。</p></aside>
+<p><strong>中位數（median）</strong>是排在「正中間」的那一個。<var>n</var> 是奇數時只有一個，例如 7 個數字的中位數是第 4 小；<var>n</var> 是偶數時有兩個候選，例如 8 個數字的第 4 小和第 5 小，分別叫做下中位數和上中位數。統計課上常說的「偶數個時取中間兩個的平均」，只是其中一種約定；在演算法裡，我們通常直接挑其中一個，這一章預設用下中位數。</p>
+<p>關於編號，請稍微留意：說話的時候，「第 1 小」就是最小值，從 1 開始數；寫 Python 的時候，我們常用「排好之後的位置 <var>k</var>」，從 0 開始數，所以第 1 小對應位置 0。圖解和筆記本裡兩種說法都會出現，我們會盡量把兩個都寫出來。</p>
+
+<h2>最小值與最大值</h2>
+<h3>只找一個：n − 1 次剛剛好</h3>
+<p>找最小值很直接：拿著目前看過最小的數字，一個一個往後比，遇到更小的就換手。<var>n</var> 個數字需要比較 <var>n</var> − 1 次。能不能更少？不行。可以把它想成一場淘汰賽：除了冠軍（最小值）以外，每個數字都必須至少「輸」一次，才能確定它不是最小值，而每次比較最多只會讓一個數字輸，所以至少要 <var>n</var> − 1 次。</p>
+<h3>兩個一起找：成對比較</h3>
+<p>如果最小值和最大值都要，最直接的做法是分開找，一共 2<var>n</var> − 2 次。但這浪費了一些資訊。換個方式：<strong>每次拿兩個數字</strong>，先讓它們自己比一次，比較小的那個只需要去挑戰「目前最小」，比較大的那個只需要去挑戰「目前最大」。比較小的那個不可能是最大值，比較大的那個也不可能是最小值，所以各自只要比一次。</p>
+<p>每兩個數字花 3 次比較，而不是 4 次，總共大約 3<var>n</var>/2 次，省下了四分之一。開頭怎麼處理要看 <var>n</var> 的奇偶：<var>n</var> 是奇數時，讓第一個數字同時當目前的最小和最大；<var>n</var> 是偶數時，先比較前兩個數字決定兩者。這樣一來，奇數時是 3(<var>n</var> − 1)/2 次，偶數時是 3<var>n</var>/2 − 2 次，都不超過 3⌊<var>n</var>/2⌋。</p>
+
+<figure class="viz" data-viz="ch09-min-max">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="成對比較找最小值與最大值的 Python 程式碼">
+<li>def min_max(a):</li>
+<li>    n = len(a)</li>
+<li>    if n % 2 == 1:  # 奇數個：第一個同時當最小和最大</li>
+<li>        mn = mx = a[0]</li>
+<li>        start = 1</li>
+<li>    else:  # 偶數個：先比較前兩個</li>
+<li>        mn, mx = a[0], a[1]</li>
+<li>        if mx &lt; mn:</li>
+<li>            mn, mx = mx, mn</li>
+<li>        start = 2</li>
+<li>    for i in range(start, n - 1, 2):  # 兩個兩個一組</li>
+<li>        s, b = a[i], a[i + 1]</li>
+<li>        if b &lt; s:  # 這一對自己先比一次</li>
+<li>            s, b = b, s</li>
+<li>        if s &lt; mn:  # 小的只挑戰目前最小</li>
+<li>            mn = s</li>
+<li>        if b &gt; mx:  # 大的只挑戰目前最大</li>
+<li>            mx = b</li>
+<li>    return mn, mx</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+<p>這種「先讓候選者互相比，再只派代表去挑戰」的想法，在設計演算法時很常見。它也提醒我們：O(<var>n</var>) 和 O(<var>n</var>) 之間，常數還是可以差很多，在資料量很大、比較又很昂貴（例如比較的是很長的字串）的時候，省下四分之一的比較是很實在的。</p>
+
+<h2>Quickselect：平均線性時間</h2>
+<h3>做法</h3>
+<p>回到團體照的故事。用程式的語言來說：要找排好之後位置 <var>k</var> 的數字，就在目前的範圍 <code>a[lo..hi]</code> 裡隨機挑一個基準點，用快速排序的分割把範圍分成「比它小」和「不比它小」兩群，基準點會站到它最終的位置 <var>p</var>：</p>
+<ul>
+  <li>如果 <var>p</var> = <var>k</var>，基準點就是答案。</li>
+  <li>如果 <var>p</var> &lt; <var>k</var>，答案在右邊，把範圍縮成 <code>a[p+1..hi]</code>。</li>
+  <li>如果 <var>p</var> &gt; <var>k</var>，答案在左邊，把範圍縮成 <code>a[lo..p−1]</code>。</li>
+</ul>
+<p>和快速排序最大的不同，是<strong>分割之後只往一邊走</strong>，另一邊整個放下。因為只往一邊走，也不需要遞迴，用一個迴圈就能寫完。下面的圖解裡，<code>k</code> 標記著答案最後會站的位置，變淡的部分是已經放下、不用再找的數字。</p>
+
+<figure class="viz" data-viz="ch09-quickselect">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="quickselect 的 Python 程式碼">
+<li>def quickselect(a, k):  # 找排好之後位置 k 的數字</li>
+<li>    lo, hi = 0, len(a) - 1</li>
+<li>    while lo &lt; hi:</li>
+<li>        r = random.randint(lo, hi)  # 隨機挑基準點</li>
+<li>        a[r], a[hi] = a[hi], a[r]  # 先換到最右邊</li>
+<li>        p = partition(a, lo, hi)  # 和快速排序一樣的分割</li>
+<li>        if p == k:</li>
+<li>            return a[p]</li>
+<li>        elif p &lt; k:</li>
+<li>            lo = p + 1  # 答案在右邊</li>
+<li>        else:</li>
+<li>            hi = p - 1  # 答案在左邊</li>
+<li>    return a[lo]  # 只剩一格，它就是答案</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼平均是 O(<var>n</var>)？</h3>
+<p>先用一個樂觀的情況建立直覺：如果每次基準點都剛好把範圍切成一半，第一輪要看 <var>n</var> 個數字，第二輪 <var>n</var>/2 個，第三輪 <var>n</var>/4 個……總共是 <var>n</var> + <var>n</var>/2 + <var>n</var>/4 + … ＜ 2<var>n</var>。快速排序之所以要 <var>n</var> log <var>n</var>，是因為兩邊都要處理，每一層加起來都是 <var>n</var>；quickselect 只處理一邊，每一輪的工作量都在縮小，加起來就收斂到常數倍的 <var>n</var>。</p>
+<p>當然，基準點不會每次都剛好在正中間。我們可以退一步，只要求它「還不錯」：如果基準點落在排好之後的中間那一半（從第 25% 到第 75% 之間），那不管答案在哪一邊，剩下的範圍最多只有原本的 3/4。隨機挑選時，挑到「還不錯」的機率是 1/2，所以平均挑 2 次就會遇到一次。於是每「平均兩輪」，範圍至少縮成 3/4，總工作量大約不超過</p>
+<div class="formula">2<var>n</var> · (1 + 3/4 + (3/4)<sup>2</sup> + (3/4)<sup>3</sup> + …) = 2<var>n</var> · 4 = 8<var>n</var></div>
+<p>這是一個很寬鬆的估計，但已經足以說明期望時間是 O(<var>n</var>)。實際上沒有這麼多：找最小值時平均大約 2<var>n</var> 次比較，找中位數時平均大約 3.4<var>n</var> 次。和快速排序一樣，這個「平均」是對基準點的隨機選擇取的，不管輸入長什麼樣子都成立。</p>
+<aside class="callout warn"><p class="callout-title">最壞情況</p><p>運氣非常不好時，例如每次都挑到範圍裡最大的數字，每輪只能放下一個，quickselect 就會變成 O(<var>n</var><sup>2</sup>)。隨機挑選讓這件事幾乎不會發生，但「幾乎」不是「保證」。另外，如果資料裡有大量重複的數字，請改用快速排序那一章的三向分割，否則一整排一樣的數字也會讓它退化。</p></aside>
+
+<h2>最壞情況也線性：中位數的中位數</h2>
+<h3>想法：花一點力氣，選一個夠好的基準點</h3>
+<p>quickselect 的弱點在於基準點全憑運氣。如果我們能<strong>保證</strong>每次的基準點都「不太差」，例如保證兩邊各至少有 30% 的數字，那最壞情況也能維持線性。問題是：怎麼在不排序的情況下，快速找到這樣的基準點？</p>
+<p>1973 年，Blum、Floyd、Pratt、Rivest、Tarjan 五位學者提出了一個很漂亮的答案，常被叫做<strong>中位數的中位數（median of medians）</strong>：</p>
+<ol>
+  <li>把 <var>n</var> 個數字每 5 個分成一組（最後一組可能不滿 5 個）。</li>
+  <li>把每一組排好（每組只有 5 個，花的是常數時間），找出每一組的中位數。</li>
+  <li>對這大約 <var>n</var>/5 個中位數，<strong>遞迴地</strong>呼叫同一個選擇演算法，找出它們的中位數 <var>x</var>。</li>
+  <li>用 <var>x</var> 當基準點，把所有數字分成比 <var>x</var> 小、等於 <var>x</var>、比 <var>x</var> 大三群。</li>
+  <li>看答案落在哪一群：如果在「等於」那一群，<var>x</var> 就是答案；否則只對答案所在的那一群遞迴。</li>
+</ol>
+
+<figure class="viz" data-viz="ch09-median-of-medians">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備好了的話，按下「播放」，或是用「下一步」一格一格慢慢看。</p>
+  <ol class="code" aria-label="中位數的中位數選擇演算法的 Python 程式碼">
+<li>def mom_select(a, k):  # 找排好之後位置 k 的數字</li>
+<li>    if len(a) &lt;= 5:</li>
+<li>        return sorted(a)[k]  # 很短：排好直接回答</li>
+<li>    groups = [sorted(a[i:i + 5]) for i in range(0, len(a), 5)]</li>
+<li>    medians = [g[(len(g) - 1) // 2] for g in groups]</li>
+<li>    x = mom_select(medians, (len(medians) - 1) // 2)</li>
+<li>    less = [v for v in a if v &lt; x]</li>
+<li>    greater = [v for v in a if v &gt; x]</li>
+<li>    equal = len(a) - len(less) - len(greater)</li>
+<li>    if k &lt; len(less):</li>
+<li>        return mom_select(less, k)</li>
+<li>    if k &lt; len(less) + equal:</li>
+<li>        return x</li>
+<li>    return mom_select(greater, k - len(less) - equal)</li>
+  </ol>
+  <noscript><p>這個互動圖解需要開啟 JavaScript 才能播放，不過下面的文字說明一樣完整。</p></noscript>
+</figure>
+
+<h3>為什麼 x 一定不太差？</h3>
+<p>圖解裡有一個很好用的畫面：把每一組排好、直直地排成一欄，再把這些欄依照中位數由小到大排列。<var>x</var> 是中位數的中位數，所以大約有一半的欄，中位數 ≤ <var>x</var>。在這些欄裡，中位數本身和排在它上面的兩個數字，都 ≤ 中位數 ≤ <var>x</var>，也就是每欄至少貢獻 3 個「保證 ≤ <var>x</var>」的數字。</p>
+<p>一共大約 <var>n</var>/5 欄，其中大約一半（<var>n</var>/10 欄）有這樣的貢獻，所以保證 ≤ <var>x</var> 的數字至少大約有 3 × <var>n</var>/10 = 3<var>n</var>/10 個。扣掉最後一組可能不滿、以及 <var>x</var> 自己那一組這些零頭，精確一點的說法是至少 3<var>n</var>/10 − 6 個。同樣的道理，保證 ≥ <var>x</var> 的數字也至少有這麼多。</p>
+<p>所以不管答案在哪一邊，第 5 步遞迴的那一群最多只有大約 7<var>n</var>/10 + 6 個數字。</p>
+<h3>為什麼總共是 O(<var>n</var>)？</h3>
+<p>這裡有兩次遞迴：第 3 步在大約 <var>n</var>/5 個中位數上，第 5 步在最多大約 7<var>n</var>/10 個數字上；其他的分組、排序小組、分割都是 O(<var>n</var>)。寫成式子是：</p>
+<div class="formula">T(<var>n</var>) ≤ T(<var>n</var>/5) + T(7<var>n</var>/10 + 6) + <var>c</var><var>n</var></div>
+<p>直覺上可以這樣看：第一層做了 <var>c</var><var>n</var> 的工作，交給下一層的兩個子問題，大小加起來是 <var>n</var>/5 + 7<var>n</var>/10 = 9<var>n</var>/10。也就是說，每往下一層，總工作量至少縮小成 9/10。全部加起來是 <var>c</var><var>n</var> · (1 + 9/10 + (9/10)<sup>2</sup> + …) = 10<var>c</var><var>n</var>，所以 T(<var>n</var>) = O(<var>n</var>)，而且這是<strong>最壞情況</strong>的保證。（嚴格的證明要處理那個 +6 和取整數的細節，方法是用代入法猜 T(<var>n</var>) ≤ <var>d</var><var>n</var> 再驗證，第一次讀可以先跳過。）</p>
+<aside class="callout think"><p class="callout-title">想一想：為什麼是 5 個一組？</p><p>如果改成 3 個一組，保證的比例會變成大約 1/3，子問題大小變成 <var>n</var>/3 + 2<var>n</var>/3 = <var>n</var>，工作量不再縮小，結果會是 O(<var>n</var> log <var>n</var>)。5 個一組時是 1/5 + 7/10 = 9/10 ＜ 1，剛好能縮小。7 個一組也可以（1/7 + 5/7 = 6/7），只是每組排序的成本變高一點。5 是能讓工作量一層一層縮小的最小組大小。</p></aside>
+<p>這個演算法在理論上非常重要：它告訴我們選擇問題和「把資料看一遍」一樣難，不需要排序的 log <var>n</var>。不過它的常數很大，實務上通常比隨機的 quickselect 慢。常見的折衷是 introselect：平常用 quickselect，發現進展太慢時，才換成中位數的中位數來保底，C++ 標準函式庫的 <code>nth_element</code> 就是這種想法。</p>
+
+<h2>它們能用在哪裡</h2>
+<h3>中位數比平均數更「穩」</h3>
+<p>一間小公司有 9 位員工，月薪大多在 4 萬到 6 萬之間，老闆自己領 300 萬。平均月薪會被老闆拉到 30 幾萬，完全不能代表一般員工；中位數則仍然落在 5 萬左右。中位數不容易被少數極端值拉走，這種性質叫做<strong>穩健（robust）</strong>。房價、所得、網站的回應時間，常常都報告中位數，而不是平均數。</p>
+<h3>百分位數</h3>
+<p>中位數是第 50 百分位數。第 <var>p</var> 百分位數大致是排好之後第 ⌈<var>p</var>/100 · <var>n</var>⌉ 個數字，也是一個順序統計量。例如伺服器常常監控「第 99 百分位的回應時間」（常寫作 P99）：一百萬筆請求裡，第 990,000 慢的那一筆花了多久。用選擇演算法，就不需要把一百萬筆時間全部排好。</p>
+<h3>前 k 名</h3>
+<p>想找出最大的 <var>k</var> 個數字（不在乎它們彼此的順序），可以先用選擇演算法找出第 <var>k</var> 大的數字，再用它分割一次，比它大的那一邊（加上它自己）就是答案，總共 O(<var>n</var>)。三種常見做法可以這樣比較：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>做法</th><th>時間</th><th>適合的情況</th></tr></thead>
+  <tbody>
+    <tr><td>全部排序，再取前 <var>k</var> 個</td><td>O(<var>n</var> log <var>n</var>)</td><td>寫起來最簡單；資料不多，或之後還要用到排好的結果</td></tr>
+    <tr><td>大小為 <var>k</var> 的最小堆積（<a href="{{link:ch06}}">堆積排序</a>那一章）</td><td>O(<var>n</var> log <var>k</var>)</td><td>資料一筆一筆湧進來、記憶體只放得下 <var>k</var> 筆</td></tr>
+    <tr><td>選擇演算法找第 <var>k</var> 大，再分割</td><td>平均 O(<var>n</var>)</td><td>資料已經全部在記憶體裡，<var>k</var> 也可能很大</td></tr>
+  </tbody>
+</table></div>
+<h3>選一個離大家最近的地點</h3>
+<p>一條筆直的街上住著幾戶人家，大家想選一個地點設置共用的回收站，讓每一戶走過去的<strong>總距離</strong>最小。答案是：選在住戶位置的中位數。理由很直觀：如果回收站往右移一步，在它右邊的住戶每戶少走一步，在它左邊的住戶每戶多走一步；只要左邊的住戶比右邊少，往右移就划算，反之亦然。兩邊人數一樣多（或差不多）的地方，就是中位數。CPE 的題目 UVa 10041（Vito's Family）就是這個想法。</p>
+
+<h2>複雜度整理</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題或方法</th><th>時間</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>只找最小值（或最大值）</td><td><var>n</var> − 1 次比較</td><td>不可能更少：除了冠軍，每個數字都要輸一次</td></tr>
+    <tr><td>同時找最小值和最大值</td><td>大約 3<var>n</var>/2 次比較</td><td>成對比較，每兩個數字 3 次</td></tr>
+    <tr><td>Quickselect（隨機基準點）</td><td>期望 O(<var>n</var>)，最壞 O(<var>n</var><sup>2</sup>)</td><td>找中位數平均約 3.4<var>n</var> 次比較；實務上最常用</td></tr>
+    <tr><td>中位數的中位數</td><td>最壞 O(<var>n</var>)</td><td>理論上的保證，常數比較大</td></tr>
+    <tr><td>先排序再取第 <var>k</var> 個</td><td>O(<var>n</var> log <var>n</var>)</td><td>需要好幾個順序統計量時，排一次反而划算</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>小練習</h2>
+<details class="exercise">
+  <summary>用成對比較同時找最小值和最大值，9 個數字要比較幾次？10 個數字呢？和分開找相比省了多少？</summary>
+  <p>9 個是奇數：第一個數字同時當最小和最大，不用比較；剩下 8 個分成 4 對，每對 3 次，共 12 次。分開找要 2 × 8 = 16 次，省了 4 次。</p>
+  <p>10 個是偶數：先比較前兩個（1 次），剩下 8 個分成 4 對（12 次），共 13 次。分開找要 2 × 9 = 18 次，省了 5 次。</p>
+</details>
+<details class="exercise">
+  <summary>用 quickselect 在 [9, 4, 7, 1, 8, 2] 裡找第 3 小的數字（排好之後的位置 2）。為了方便手算，這一題每次都選範圍最右邊的數字當基準點，請寫出每一輪的過程。</summary>
+  <p>第一輪：範圍是位置 0～5，基準點是 2。比 2 小的只有 1，分割後得到 [1, 2, 7, 9, 8, 4]，基準點站在位置 1。1 比目標位置 2 小，答案在右邊，範圍縮成位置 2～5。</p>
+  <p>第二輪：範圍是 [7, 9, 8, 4]，基準點是最右邊的 4。這一段沒有比 4 小的數字，分割後 4 站到位置 2，得到 [1, 2, 4, 9, 8, 7]。位置 2 正好是目標，所以第 3 小的數字是 4。</p>
+  <p>驗算一下：排好之後是 [1, 2, 4, 7, 8, 9]，第 3 個確實是 4。注意右邊的 [9, 8, 7] 到最後都沒有排好，因為我們根本不需要知道它們的順序。</p>
+</details>
+<details class="exercise">
+  <summary>中位數的中位數如果改成每 3 個一組，為什麼就不保證線性時間了？</summary>
+  <p>3 個一組時，有大約 <var>n</var>/3 個中位數，第一次遞迴的大小是 <var>n</var>/3。保證 ≤ <var>x</var> 的數字，來自大約一半的組、每組 2 個，也就是大約 2 × <var>n</var>/6 = <var>n</var>/3，所以另一邊最多可能剩下大約 2<var>n</var>/3。</p>
+  <p>兩次遞迴的大小加起來是 <var>n</var>/3 + 2<var>n</var>/3 = <var>n</var>，每一層的總工作量都不會縮小。這和合併排序的情況一樣，大約有 log <var>n</var> 層，每層 O(<var>n</var>)，總共是 O(<var>n</var> log <var>n</var>)，失去了線性的保證。</p>
+</details>
+<details class="exercise">
+  <summary>一條街上的住戶位置是 1、3、4、10、12。回收站設在哪裡，大家走的總距離最小？如果設在平均位置 6 呢？</summary>
+  <p>中位數是 4。設在 4 時，總距離是 3 + 1 + 0 + 6 + 8 = 18。</p>
+  <p>設在平均位置 6 時，總距離是 5 + 3 + 2 + 4 + 6 = 20，比較遠。從 4 往右移到 6 的這兩步，左邊三戶（1、3、4）每步都多走 1，右邊兩戶（10、12）每步各少走 1，每一步淨增加 1，兩步就多了 2。這也說明了為什麼「總距離」的最佳答案是中位數，而不是平均數。</p>
+</details>
+<details class="exercise">
+  <summary>你有一百萬筆資料，想找出最大的 10 筆。排序、大小為 10 的堆積、選擇演算法，三種方法各大約要做多少事？如果資料是從網路上一筆一筆傳進來的呢？</summary>
+  <p>排序大約需要 <var>n</var> log<sub>2</sub> <var>n</var> ≈ 2,000 萬次比較。大小為 10 的最小堆積，每筆資料最多 log<sub>2</sub> 10 ≈ 3.3 次操作，大約幾百萬次，而且大部分的資料只要和樹根比一次就能略過。選擇演算法平均也是幾百萬次比較。</p>
+  <p>如果資料是一筆一筆傳進來的，選擇演算法需要先把所有資料存下來才能開始，堆積卻可以邊收邊處理，而且只需要記住 10 筆，這時候堆積是最自然的選擇。</p>
+</details>
+
+{{practice}}
+
+<h2>接下來</h2>
+<p>到這裡，第二部「排序與順序統計量」就告一段落了。你看過了用比較來排序的各種方法和它們共同的極限，也看過了不比較就能排序的技巧，以及「只找一個」可以比「全部排好」省多少力氣。下一部要進入<a href="{{link:ch10}}">基本資料結構</a>：堆疊、佇列、鏈結串列與樹的表示法，它們是之後所有進階結構的基礎。如果想再複習一次分割的細節，隨時可以回到<a href="{{link:ch07}}">快速排序</a>。</p>

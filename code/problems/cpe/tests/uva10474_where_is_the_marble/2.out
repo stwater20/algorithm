@@ -1,0 +1,10 @@
+CASE# 1:
+0 not found
+10000 found at 1
+9999 not found
+CASE# 2:
+0 found at 1
+1 not found
+2 found at 3
+3 not found
+2 found at 3
