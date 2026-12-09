@@ -323,12 +323,12 @@
     lastSorted(countingFrames([7, 0, 3], 7), 'B', '計數排序'),
   ]);
   V.register('ch08-radix-sort', setupRadix, () => [
-    lastSorted(radixFrames([329, 457, 657, 839, 436, 720, 355], 3), 'arr', '基數排序'),
+    lastSorted(radixFrames([418, 237, 905, 162, 731, 594, 286], 3), 'arr', '基數排序'),
     lastSorted(radixFrames([5, 82, 301, 47, 9, 120], 3), 'arr', '基數排序'),
     lastSorted(radixFrames([7], 1), 'arr', '基數排序'),
   ]);
   V.register('ch08-bucket-sort', setupBucket, () => [
-    lastSorted(bucketFrames([78, 17, 39, 26, 72, 94, 21, 12, 23, 68]), 'arr', '桶子排序'),
+    lastSorted(bucketFrames([64, 13, 47, 88, 21, 59, 32, 95, 18, 43]), 'arr', '桶子排序'),
     lastSorted(bucketFrames([51, 55, 50, 58, 53, 57, 52]), 'arr', '桶子排序'),
     lastSorted(bucketFrames([40]), 'arr', '桶子排序'),
   ]);

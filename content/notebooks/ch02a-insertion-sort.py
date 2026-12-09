@@ -31,7 +31,7 @@ def insertion_sort_trace(a):
     return a
 
 
-insertion_sort_trace([5, 2, 4, 6, 1, 3])
+insertion_sort_trace([8, 3, 6, 1, 7, 2])
 
 # %% [markdown]
 # ## 2. 自己寫一次
@@ -56,7 +56,7 @@ def insertion_sort(a):
 
 
 ### BEGIN SOLUTION
-print(insertion_sort([5, 2, 4, 6, 1, 3]))   # [1, 2, 3, 4, 5, 6]
+print(insertion_sort([8, 3, 6, 1, 7, 2]))   # [1, 2, 3, 6, 7, 8]
 ### END SOLUTION
 ### BEGIN EXERCISE
 ### END EXERCISE
@@ -66,7 +66,7 @@ check(insertion_sort, [
     (([],), []),
     (([7],), [7]),
     (([2, 1],), [1, 2]),
-    (([5, 2, 4, 6, 1, 3],), [1, 2, 3, 4, 5, 6]),
+    (([8, 3, 6, 1, 7, 2],), [1, 2, 3, 6, 7, 8]),
     (([3, 3, 1, 2, 1],), [1, 1, 2, 3, 3]),
     (([1, 2, 3, 4],), [1, 2, 3, 4]),
     (([4, 3, 2, 1],), [1, 2, 3, 4]),
