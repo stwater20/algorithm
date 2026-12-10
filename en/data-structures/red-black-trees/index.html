@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Red-Black Trees Visualized: The Five Rules, Rotations and Repairs After Insertion | Algorithms, Gently</title>
+<meta name="description" content="Understand red-black trees with interactive animations: why five color rules keep the height below 2 log(n+1), how left and right rotations keep keys in order, the three insertion repair cases decided by the uncle&#x27;s color, the extra-black idea behind deletion, and how they compare with AVL trees.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/data-structures/red-black-trees/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/data-structures/red-black-trees/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/data-structures/red-black-trees/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/data-structures/red-black-trees/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Red-Black Trees">
+<meta property="og:description" content="Understand red-black trees with interactive animations: why five color rules keep the height below 2 log(n+1), how left and right rotations keep keys in order, the three insertion repair cases decided by the uncle&#x27;s color, the extra-black idea behind deletion, and how they compare with AVL trees.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/data-structures/red-black-trees/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/rbtree.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Red-Black Trees",
+   "description": "Understand red-black trees with interactive animations: why five color rules keep the height below 2 log(n+1), how left and right rotations keep keys in order, the three insertion repair cases decided by the uncle's color, the extra-black idea behind deletion, and how they compare with AVL trees.",
+   "url": "https://algorithm.sectools.tw/en/data-structures/red-black-trees/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Red-black trees",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT25M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Red-black trees",
+     "item": "https://algorithm.sectools.tw/en/data-structures/red-black-trees/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch13" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../data-structures/red-black-trees/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/data-structures/red-black-trees/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13" aria-current="page"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-III">Part III: Data Structures</a></li><li aria-current="page">Red-black trees</li></ol></nav>
+<p class="eyebrow">Chapter 13 · Part III Data Structures</p>
+<h1>Red-Black Trees</h1>
+
+<ul class="chips"><li>About 25 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">The binary search tree from the last chapter has one weak spot: feed it data in a bad order and it grows into a long chain, and every operation slows down to checking one node at a time. A red-black tree stores one tiny extra piece of information in each node: a color. With just a few rules about red and black, plus a small move called a "rotation," it guarantees that searching, inserting and deleting all take only O(log <var>n</var>) time, no matter what order the data arrives in.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine a city's subway network. Every line starts at the central station downtown, branches outward, and runs all the way to a terminal at the edge of the city. The stations along the lines come in two kinds: "major stations" and "minor stations." To keep everyone's commute about the same length, the city sets two rules:</p>
+<ul>
+  <li>Riding from the central station to any terminal, <strong>you pass the same number of major stations</strong>, whichever terminal you pick.</li>
+  <li><strong>Minor stations never come two in a row</strong>: the stop after a minor station must be a major station.</li>
+</ul>
+<p>Put these two rules together and something neat happens. Say every line passes exactly 3 major stations. The shortest possible line is all major stations, 3 stops. And the longest? Since minor stations can't come in a row, the best it can do is alternate "major, minor, major, minor, major, minor," for 6 stops. In other words, <strong>the longest line is never more than twice as long as the shortest one</strong>.</p>
+<p>A red-black tree is this subway network: the root is the central station, each path from the root down to the bottom is a line, black nodes are major stations, and red nodes are minor stations. As long as the two rules hold, the tree can't stretch into a thin chain; all the paths have roughly the same length, and searching is naturally fast. The rest of this chapter answers one question: when an insert or delete breaks the rules, how do we fix them with as little effort as possible?</p>
+
+<h2 id="s2">The five rules</h2>
+<p>A red-black tree is a binary search tree first and foremost; the smaller-left, larger-right rule doesn't change at all. On top of that, each node carries a color, and the whole tree has to follow these five rules:</p>
+<aside class="callout def"><p class="callout-title">Definition: the five rules of a red-black tree</p>
+<ol>
+  <li>Each node is painted one of two colors: red or black.</li>
+  <li>The root must be black.</li>
+  <li>Every empty leaf (<code>nil</code>) counts as black.</li>
+  <li>A red node's two children are both black. Put another way, two red nodes are never directly connected.</li>
+  <li>Pick any node: every path from it down to a <code>nil</code> below it passes through the same number of black nodes.</li>
+</ol></aside>
+<p>Rule 3 needs a bit more explanation. In a red-black tree, we think of every "empty child slot" as a real little leaf called <code>nil</code>, and it always counts as black. The nodes that hold data are called <strong>internal nodes</strong>. This way, "going all the way down" has a clear endpoint, and rule 5 is cleaner to state. In real code, some implementations let every <code>nil</code> share a single black sentinel node, which saves memory and removes lots of "is this empty?" checks. The Python code on this page simply uses <code>None</code> for <code>nil</code> and a small function <code>is_red(x)</code> to read the color: when <code>x</code> is <code>None</code> it always returns <code>False</code>, which treats an empty slot as black. To keep things uncluttered, the interactive demos on this page don't draw the <code>nil</code> leaves, but the static picture below shows them all:</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 400 240" role="img" aria-label="A small red-black tree: the root 20 is black, its left child 10 is red and its right child 30 is black; 10's two children, 5 and 15, are both black. Under 5, 15 and 30 hang two small black nil squares each.">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="200" y1="32" x2="110" y2="96"/>
+      <line x1="200" y1="32" x2="290" y2="96"/>
+      <line x1="110" y1="96" x2="60" y2="160"/>
+      <line x1="110" y1="96" x2="160" y2="160"/>
+      <line x1="60" y1="160" x2="36" y2="210"/>
+      <line x1="60" y1="160" x2="84" y2="210"/>
+      <line x1="160" y1="160" x2="136" y2="210"/>
+      <line x1="160" y1="160" x2="184" y2="210"/>
+      <line x1="290" y1="96" x2="266" y2="150"/>
+      <line x1="290" y1="96" x2="314" y2="150"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="200" cy="32" r="19"/>
+      <circle cx="290" cy="96" r="19"/>
+      <circle cx="60" cy="160" r="19"/>
+      <circle cx="160" cy="160" r="19"/>
+      <rect x="29" y="203" width="14" height="14"/>
+      <rect x="77" y="203" width="14" height="14"/>
+      <rect x="129" y="203" width="14" height="14"/>
+      <rect x="177" y="203" width="14" height="14"/>
+      <rect x="259" y="143" width="14" height="14"/>
+      <rect x="307" y="143" width="14" height="14"/>
+    </g>
+    <circle cx="110" cy="96" r="19" fill="var(--c-swap)" stroke="currentColor" stroke-width="2"/>
+    <g font-size="15" text-anchor="middle" dominant-baseline="central">
+      <text x="200" y="32" fill="var(--line)">20</text>
+      <text x="290" y="96" fill="var(--line)">30</text>
+      <text x="60" y="160" fill="var(--line)">5</text>
+      <text x="160" y="160" fill="var(--line)">15</text>
+      <text x="110" y="96" fill="currentColor">10</text>
+    </g>
+    <g fill="currentColor" font-size="13">
+      <text x="226" y="32" dominant-baseline="central">bh = 2</text>
+      <text x="316" y="96" dominant-baseline="central">bh = 1</text>
+      <text x="136" y="92" dominant-baseline="central">bh = 2</text>
+    </g>
+  </svg>
+  <figcaption>Solid circles are black nodes, the red circle is a red node, and the small squares are black <code>nil</code> leaves. Walking from the root 20 down to any <code>nil</code>, and not counting 20 itself, you always pass exactly 2 black things (for example, 20 → 10 → 5 → <code>nil</code> passes 5 and <code>nil</code>; 20 → 30 → <code>nil</code> passes 30 and <code>nil</code>).</figcaption>
+</figure>
+
+<p>Rule 5 says "every path has the same number of black nodes," so that number deserves a name. The <strong>black-height</strong> of a node <var>x</var>, written bh(<var>x</var>), is what you get when you count the black nodes you meet walking down from <var>x</var> to any <code>nil</code>: leave <var>x</var> itself out, but include the <code>nil</code> at the end. The picture above labels the black-height of a few nodes. Notice that the red node 10 has the same black-height as its parent, because stepping from the parent down to it doesn't pass any new black.</p>
+<p>Of the five rules, the ones that really "keep the tree balanced" are rules 4 and 5, the subway network's two rules. Rules 1 through 3 mostly make the rules of the game clear. Rule 2, "the root is black," is a convenient agreement: changing the root from red to black adds one black to every path at once, so rule 5 still holds. That means we can always safely paint the root black whenever we like.</p>
+
+<h2 id="s3">Why the height is always small</h2>
+<p>First, the subway intuition once more: every path down from the root has the same number of black nodes, say <var>b</var>. Red nodes can't come in a row, so a path has at most as many red nodes as black ones. The longest path is at most twice the shortest. Next, let's turn that intuition into precise numbers.</p>
+<aside class="callout key"><p class="callout-title">Key point</p><p>If a red-black tree has <var>n</var> internal nodes, its height is never more than 2 log<sub>2</sub>(<var>n</var> + 1). So the "read-only" operations, search, minimum, maximum, successor and predecessor, can reuse the binary search tree code unchanged and run in O(log <var>n</var>) time.</p></aside>
+<p>Here's the proof. On a first read you can skip it and go straight to the next section on rotations.</p>
+<p><strong>Step 1: the higher the black-height, the more nodes in the subtree.</strong> We'll show that "the subtree rooted at <var>x</var> has at least 2<sup>bh(<var>x</var>)</sup> − 1 internal nodes." If <var>x</var> is <code>nil</code>, its black-height is 0 and 2<sup>0</sup> − 1 = 0, so it does have at least 0 internal nodes. If <var>x</var> is an internal node, it has two children. Each child's black-height is either the same as <var>x</var>'s (when the child is red) or one less (when the child is black); either way it's at least bh(<var>x</var>) − 1. The children's subtrees are shorter, so we can assume they already satisfy the claim, each having at least 2<sup>bh(<var>x</var>)−1</sup> − 1 internal nodes. The two children plus <var>x</var> itself give at least 2 × (2<sup>bh(<var>x</var>)−1</sup> − 1) + 1 = 2<sup>bh(<var>x</var>)</sup> − 1. Working upward from the shortest subtrees, the claim holds for every subtree.</p>
+<p><strong>Step 2: the black-height is at least half the height.</strong> Let the height of the tree be <var>h</var> (counting here from the root all the way down to a <code>nil</code>). On the longest path there are <var>h</var> nodes below the root (including the final <code>nil</code>). Since reds can't come in a row and <code>nil</code> is black, at least half of them are black. So bh(root) ≥ <var>h</var>/2.</p>
+<p><strong>Step 3: put them together.</strong> The number of internal nodes in the whole tree is <var>n</var> ≥ 2<sup>bh(root)</sup> − 1 ≥ 2<sup><var>h</var>/2</sup> − 1. Rearranging gives 2<sup><var>h</var>/2</sup> ≤ <var>n</var> + 1, and taking log<sub>2</sub> of both sides gives <var>h</var> ≤ 2 log<sub>2</sub>(<var>n</var> + 1). A red-black tree with a million nodes is never taller than 40.</p>
+
+<h2 id="s4">Rotations: changing the tree's posture</h2>
+<p>Insertions and deletions can break the rules, and fixing them sometimes takes more than recoloring; we also need to change the shape of the tree. The basic move for changing shape is called a <strong>rotation</strong>. Think of it as a seesaw: a <strong>left rotation</strong> on node <var>x</var> lifts <var>x</var>'s right child <var>y</var> up and lowers <var>x</var> down to become <var>y</var>'s left child. A <strong>right rotation</strong> is the mirror image, with left and right swapped.</p>
+<p>Three subtrees are involved in a rotation. Take a left rotation: <var>x</var>'s original left subtree α stays with <var>x</var> the whole time, and <var>y</var>'s original right subtree γ stays with <var>y</var>, so neither has to move. The only one that needs a new parent is <var>y</var>'s original left subtree β. Every number in β is larger than <var>x</var> and smaller than <var>y</var>, so after the rotation it fits perfectly into the spot that just opened up on <var>x</var>'s right.</p>
+<p>In the demo below, purple is <var>x</var> moving down, blue is <var>y</var> moving up, and yellow is the whole group of nodes in β that changes parent; small labels under the roots mark α, β and γ. The row at the bottom is the inorder traversal; watch closely whether it changes before and after the rotation. You can pick any node from the menu and press "Rotate left" or "Rotate right."</p>
+
+<figure class="viz" data-viz="ch13-rb-rotate">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for a left rotation"><li><span class="tok-k">def</span> <span class="tok-f">left_rotate</span>(tree, x):</li><li>    y = x.right                 <span class="tok-c"># y is the node moving up</span></li><li>    x.right = y.left            <span class="tok-c"># β moves over to x&#x27;s right</span></li><li>    <span class="tok-k">if</span> y.left <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:</li><li>        y.left.parent = x</li><li>    y.parent = x.parent         <span class="tok-c"># y takes x&#x27;s place under its parent</span></li><li>    <span class="tok-k">if</span> x.parent <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        tree.root = y</li><li>    <span class="tok-k">elif</span> x <span class="tok-k">is</span> x.parent.left:</li><li>        x.parent.left = y</li><li>    <span class="tok-k">else</span>:</li><li>        x.parent.right = y</li><li>    y.left = x                  <span class="tok-c"># x becomes y&#x27;s left child</span></li><li>    x.parent = y</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Rotations have three very important properties:</p>
+<ul>
+  <li><strong>They keep smaller-left, larger-right intact.</strong> Before the rotation the inorder traversal is "α, <var>x</var>, β, <var>y</var>, γ," and afterwards it is still "α, <var>x</var>, β, <var>y</var>, γ." The order is exactly the same, so the result is still a valid binary search tree.</li>
+  <li><strong>They take only O(1) time.</strong> However big the subtrees are, only three parent-child links change (β's parent, <var>y</var>'s parent and <var>x</var>'s parent), each of which is two pointers.</li>
+  <li><strong>They shift how the height is distributed.</strong> After a left rotation, every node in α moves down one level, every node in γ moves up one level, and β's depth stays the same. So if the right side is too heavy, a left rotation can shift some weight over to the left.</li>
+</ul>
+<p>There's no need to memorize the code for a right rotation separately: swap every <code>left</code> and <code>right</code> in <code>left_rotate</code> and you have <code>right_rotate</code>.</p>
+
+<h2 id="s5">Insertion: paint it red, then repair</h2>
+<p>Insertion happens in two stages. The first stage is exactly the same as in an ordinary binary search tree: walk down from the root to an empty spot and hang the new node <var>z</var> there. The second stage chooses its color and repairs any rule that got broken.</p>
+<h3>Why paint the new node red?</h3>
+<p>If we painted <var>z</var> black, the paths through it would gain one black node while the other paths wouldn't, breaking rule 5. That's a problem that involves the whole tree and is hard to fix. Painting it red is much gentler: a red node doesn't affect the number of blacks on any path, so rule 5 definitely still holds. Only two rules could be in trouble: if <var>z</var> is the root, rule 2 breaks; if <var>z</var>'s parent is also red, rule 4 breaks. The first is fixed by painting the root black, so the only one that really takes thought is the second, and it happens only in a small area around <var>z</var>.</p>
+<h3>Look at the uncle</h3>
+<p>Suppose <var>z</var> and its parent <var>p</var> are both red. Since <var>p</var> is red, it can't be the root (the root is black), so there must be a grandparent <var>g</var>, and <var>g</var> must be black (otherwise <var>p</var> and <var>g</var> would already be two reds in a row). The grandparent's other child, <var>p</var>'s sibling, is called the <strong>uncle</strong> <var>u</var>. How we repair things depends entirely on the uncle's color. Below we assume <var>p</var> is <var>g</var>'s left child; when <var>p</var> is the right child, just swap every left and right.</p>
+<ul>
+  <li><strong>Case 1: the uncle <var>u</var> is red.</strong> Here <var>g</var> is black and its two children <var>p</var> and <var>u</var> are both red. Paint <var>p</var> and <var>u</var> black and paint <var>g</var> red. Every path going down through <var>g</var> loses <var>g</var>'s black but gains the black of <var>p</var> or <var>u</var>, so the black count is unchanged and rule 5 still holds; the red-red link between <var>z</var> and <var>p</var> is gone too. However, <var>g</var> is now red and might form a red-red link with its own parent, so move <var>z</var> up to <var>g</var> and keep checking two levels higher. This case only recolors; it never rotates.</li>
+  <li><strong>Case 2: the uncle is black, and <var>z</var> is an "inner" grandchild.</strong> That is, <var>g</var> goes left to <var>p</var>, but <var>p</var> goes right to <var>z</var>, so the path bends. First do a left rotation on <var>p</var> to straighten the bend, then let <var>z</var> point to the old <var>p</var>. Both nodes are red, so the rotation doesn't change the black count on any path. Once it's straightened out, we're in case 3.</li>
+  <li><strong>Case 3: the uncle is black, and <var>z</var>, <var>p</var> and <var>g</var> form a straight line.</strong> Paint <var>p</var> black and <var>g</var> red, then do a right rotation on <var>g</var>. The black <var>p</var> moves up to become the top of this little section, with the red <var>z</var> and <var>g</var> on either side. The color at the top of the section is still black, every path below it has the same number of blacks as before, the red-red link is gone, and the repair is finished.</li>
+</ul>
+<p>After the loop ends, the last step is to paint the root black (case 1 can push red all the way up to the root).</p>
+<p>The code next to the demo uses two little helpers: <code>bst_insert(tree, key)</code> handles the first stage, hanging the new node just like a binary search tree would and painting it red; <code>rotate(tree, x, to_left)</code> does a left rotation when <code>to_left</code> is <code>True</code> and a right rotation otherwise. Line 7 records <code>left</code>, that is, whether <var>p</var> is the grandparent's left child, so we don't have to write out the mirror image separately. When <var>p</var> is on the left, case 2 rotates <var>p</var> left and case 3 rotates <var>g</var> right; when <var>p</var> is on the right, both directions flip. That's why case 2 is written <code>rotate(tree, z, left)</code> and case 3 is written <code>rotate(tree, g, not left)</code>: both sides are covered.</p>
+<p>The demo below starts with a very complete example: inserting 27 into a red-black tree with 9 nodes. The small labels under the nodes mark the key players at each step: <var>z</var> is the red node that needs attention, <var>p</var> is its parent, <var>g</var> is the grandparent and <var>u</var> is the uncle. The highlighted edges connect <var>z</var>, <var>p</var> and <var>g</var>, so you can clearly see whether they "bend" or form a "straight line." Afterwards, please also press "Insert 1–10 into an empty tree": the same data would turn an ordinary binary search tree into a long chain, but the red-black tree stays short the whole time.</p>
+
+<figure class="viz" data-viz="ch13-rb-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for red-black tree insertion"><li><span class="tok-k">def</span> <span class="tok-f">rb_insert</span>(tree, key):</li><li>    z = bst_insert(tree, key)       <span class="tok-c"># ordinary insert, z painted red</span></li><li>    new = z</li><li>    <span class="tok-k">while</span> is_red(z.parent):         <span class="tok-c"># two reds in a row: repair</span></li><li>        p = z.parent</li><li>        g = p.parent                <span class="tok-c"># p is red, so a grandparent exists</span></li><li>        left = p <span class="tok-k">is</span> g.left          <span class="tok-c"># is p on the grandparent&#x27;s left?</span></li><li>        u = g.right <span class="tok-k">if</span> left <span class="tok-k">else</span> g.left     <span class="tok-c"># the uncle</span></li><li>        <span class="tok-k">if</span> is_red(u):               <span class="tok-c"># case 1: the uncle is red</span></li><li>            p.color = u.color = BLACK</li><li>            g.color = RED</li><li>            z = g                   <span class="tok-c"># the problem moves up two levels</span></li><li>        <span class="tok-k">else</span>:</li><li>            <span class="tok-k">if</span> z <span class="tok-k">is</span> (p.right <span class="tok-k">if</span> left <span class="tok-k">else</span> p.left):</li><li>                z = p               <span class="tok-c"># case 2: a bend, straighten it first</span></li><li>                rotate(tree, z, left)</li><li>                p = z.parent</li><li>            p.color = BLACK         <span class="tok-c"># case 3: a straight line</span></li><li>            g.color = RED</li><li>            rotate(tree, g, <span class="tok-k">not</span> left)</li><li>    tree.root.color = BLACK         <span class="tok-c"># the root is always black</span></li><li>    <span class="tok-k">return</span> new</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Walking through it together: inserting 27</h3>
+<p>The tree the demo starts with comes from inserting 40, 20, 60, 10, 30, 50, 70, 25, 35 in order into an empty red-black tree. The root 40 is black. Its left child 20 is red, with a black 10 and a black 30 below it, and below 30 hang a red 25 and a red 35. On the right, 60 is black, with a red 50 and a red 70 below it.</p>
+<ol>
+  <li>27 travels down 40 → 20 → 30 → 25 and becomes 25's right child, painted red. Its parent 25 is also red, breaking rule 4.</li>
+  <li>The uncle is 35, which is red, so this is case 1: paint 25 and 35 black and the grandparent 30 red. The problem moves up: <var>z</var> moves to 30, and 30's parent 20 is red too.</li>
+  <li>Now <var>z</var> = 30, its parent is 20, its grandparent is 40, and the uncle is 60, which is black. 40 goes left to 20, but 20 goes right to 30, so the path bends: case 2. Rotate 20 left; 30 moves up, and <var>z</var> now points to 20.</li>
+  <li>Now 20, 30 and 40 form a straight line: case 3. Paint 30 black and 40 red, then rotate 40 right. 30 becomes the new root, with a red 20 and a red 40 on its left and right.</li>
+  <li>The root 30 is already black, so the insertion is complete. Every path down from the root still passes through exactly 2 black nodes.</li>
+</ol>
+<h3>Why does this always work, and how long does it take?</h3>
+<p>Throughout the repair, one thing stays true: <var>z</var> is red, and the tree has at most one problem, either "<var>z</var> is a red root" or "<var>z</var> and its parent are two reds in a row." Rule 5 is never broken from start to finish, because all three cases carefully preserve the black count on every path. Case 1 moves that single problem up two levels; case 2 turns it into case 3; case 3 solves it outright. So each time around, the loop either climbs or stops, which means it must eventually stop, and the only problem that could remain when it does, "the root is red," is handled by the last line.</p>
+<p>As for time, finding the empty spot takes O(log <var>n</var>). Case 1 climbs two levels each time, so it happens at most O(log <var>n</var>) times, and each time it only changes colors. Cases 2 and 3 each happen at most once, and the loop ends right after case 3. So one insertion takes O(log <var>n</var>) time and <strong>uses at most two rotations</strong>. Needing so few rotations is one of the reasons red-black trees are so popular.</p>
+
+<h2 id="s6">The big idea behind deletion</h2>
+<p>Deletion is a bit more complicated than insertion and has more cases. On a first read there's no need to memorize every case; grasping the idea of an "extra black" is plenty. You can come back for the details whenever you actually need to implement it.</p>
+<h3>Where do things go wrong?</h3>
+<p>The first step of deletion is the same as deleting from a binary search tree in the last chapter: if the node to delete has at most one child, that child simply takes over its position; if it has two children, its successor takes over, inheriting the deleted node's color. Look closely and you'll see that either way, only one position in the tree "truly disappears": either the deleted node itself or the successor's original position.</p>
+<p>If the position that disappeared was <strong>red</strong>, no rule is broken. The black count on every path is unchanged. The subtree that takes over is attached under the red node's old parent, and a red node's parent is always black, so no red-red link appears. A red node can't be the root either, so the root is still black. The real trouble is when the position that disappeared was <strong>black</strong>: every path through that spot is now one black short, and rule 5 is broken.</p>
+<h3>The extra black</h3>
+<p>Here's a very clever idea: pretend that the missing black didn't vanish but instead "attached itself" to the node <var>x</var> that took over that position. <var>x</var> is now carrying one extra black, so on paper rule 5 still holds; <var>x</var> has just become a strange "red-and-black" or "doubly black" node, which breaks rule 1. The job from here on is to get rid of this extra black:</p>
+<ul>
+  <li>If <var>x</var> itself is red (red-and-black), simply paint it truly black. The extra black has found a home, and we're done.</li>
+  <li>If <var>x</var> is the root, the extra black can just be dropped: every path loses one black at the same time and they all stay equal.</li>
+  <li>Otherwise <var>x</var> is doubly black and must ask its sibling <var>w</var> for help. Depending on the colors of the sibling and the sibling's children, there are four cases.</li>
+</ul>
+<div class="table-wrap"><table>
+  <thead><tr><th>Case</th><th>What sibling <var>w</var> looks like</th><th>What to do</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><var>w</var> is red</td><td>Paint <var>w</var> black and the parent red, then rotate at the parent</td><td>We get a black sibling instead and land in one of the three cases below</td></tr>
+    <tr><td>2</td><td><var>w</var> is black and both its children are black</td><td>Take one layer of black off both <var>x</var> and <var>w</var> (<var>w</var> turns red) and hand the extra black to the parent</td><td>The problem moves up one level; if the parent is red, paint it black and we're done</td></tr>
+    <tr><td>3</td><td><var>w</var> is black, its child nearer to <var>x</var> is red and the farther child is black</td><td>Rotate at <var>w</var> and swap colors</td><td>Becomes case 4</td></tr>
+    <tr><td>4</td><td><var>w</var> is black and its child farther from <var>x</var> is red</td><td>Rotate at the parent and recolor so that the red child turns black</td><td>The extra black is absorbed; done</td></tr>
+  </tbody>
+</table></div>
+<p>Just like with insertion, only case 2, the one that "moves the problem up," can repeat many times, and it only changes colors. Every other case ends after one or two rotations. So deletion also takes O(log <var>n</var>) time and <strong>uses at most three rotations</strong>.</p>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>Why does insertion look at the "uncle" while deletion looks at the "sibling"? Insertion's problem is one red too many, so we look for a relative who can share the color change, and the one who can "swap colors together" with the parent is the parent's sibling, the uncle. Deletion's problem is one black too few, and on <var>x</var>'s own sibling <var>w</var>'s side there are more blacks, so that side is best placed to lend some to <var>x</var>'s side.</p></aside>
+
+<h2 id="s7">Comparing with AVL trees</h2>
+<p>Red-black trees aren't the only search trees that keep themselves balanced. Another famous one is the <strong>AVL tree</strong>, which has a stricter rule: at every node, the heights of the left and right subtrees can differ by at most 1. So an AVL tree is even shorter, with a height of no more than about 1.44 log<sub>2</sub> <var>n</var>, and a search makes slightly fewer comparisons. The price is that keeping such a strict balance often takes more rotations during inserts and deletes; a single deletion may even rotate O(log <var>n</var>) times on its way up.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>Red-black tree</th><th>AVL tree</th></tr></thead>
+  <tbody>
+    <tr><td>Balance rule</td><td>No two reds in a row; the same number of blacks on every path</td><td>Left and right subtree heights differ by at most 1</td></tr>
+    <tr><td>Height limit</td><td>2 log<sub>2</sub>(<var>n</var> + 1)</td><td>About 1.44 log<sub>2</sub> <var>n</var></td></tr>
+    <tr><td>Extra storage per node</td><td>1 bit of color</td><td>A height or balance factor</td></tr>
+    <tr><td>Rotations per insertion</td><td>At most 2</td><td>At most 2 (one single or one double rotation)</td></tr>
+    <tr><td>Rotations per deletion</td><td>At most 3</td><td>Possibly O(log <var>n</var>)</td></tr>
+    <tr><td>Best suited for</td><td>Workloads with frequent inserts and deletes</td><td>Workloads with far more lookups than updates</td></tr>
+  </tbody>
+</table></div>
+<p>There's also a beautiful connection: if you "squeeze" each black node together with its red children into one big node, a red-black tree turns into a tree where every node has 2 to 4 children and all leaves sit on the same level, called a 2-3-4 tree. All the rules of a red-black tree are really a way of simulating this kind of multi-way balanced tree with a binary tree. The <a href="../../../en/advanced-ds/b-trees/">B-trees</a> of Chapter 18 take this idea further, letting each node have hundreds or thousands of children, and are designed especially for disks and databases.</p>
+<h3>Where are red-black trees used?</h3>
+<p>Red-black trees are probably the most widely used balanced search trees in practice:</p>
+<ul>
+  <li><strong>Ordered containers in programming languages.</strong> The common implementations of <code>std::map</code> and <code>std::set</code> in the C++ standard library are red-black trees, and so are Java's <code>TreeMap</code> and <code>TreeSet</code>. Whenever you need to "walk through keys in order" or "find the smallest key larger than some value," this is what you're using.</li>
+  <li><strong>A backup plan for hash tables.</strong> When one slot of Java's <code>HashMap</code> gets too crowded, it converts that slot's linked list into a red-black tree, so the worst case doesn't degrade into checking items one by one.</li>
+  <li><strong>Operating systems.</strong> The Linux kernel uses red-black trees in many places, such as process scheduling and timer management, because their inserts and deletes are fast and come with a reliable worst-case guarantee.</li>
+</ul>
+
+<h2 id="s8">Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Time</th><th>Rotations</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Search, minimum, maximum</td><td>O(log <var>n</var>)</td><td>0</td><td>Exactly the same code as a binary search tree</td></tr>
+    <tr><td>Successor, predecessor</td><td>O(log <var>n</var>)</td><td>0</td><td>Same as above</td></tr>
+    <tr><td>Rotation</td><td>O(1)</td><td>1</td><td>Changes only three parent-child links; the inorder traversal stays the same</td></tr>
+    <tr><td>Insert</td><td>O(log <var>n</var>)</td><td>At most 2</td><td>Case 1 recolors its way up; cases 2 and 3 rotate and finish</td></tr>
+    <tr><td>Delete</td><td>O(log <var>n</var>)</td><td>At most 3</td><td>Deals with the "extra black"; only the case that moves up can repeat</td></tr>
+    <tr><td>Inorder traversal</td><td>Θ(<var>n</var>)</td><td>0</td><td>Lists all the data in order</td></tr>
+    <tr><td>Space</td><td>O(<var>n</var>)</td><td>—</td><td>One extra bit of color per node</td></tr>
+  </tbody>
+</table></div>
+<p>Every O(log <var>n</var>) here comes from the same guarantee: the height never exceeds 2 log<sub>2</sub>(<var>n</var> + 1), and that guarantee has nothing to do with the order the data comes in.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch13-red-black-trees.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">check_rb</span>(tree):
+    <span class="tok-s">&quot;&quot;&quot;For a valid red-black tree, return the number of black nodes on each root-to-nil path; otherwise return -1.&quot;&quot;&quot;</span>
+    <span class="tok-k">def</span> <span class="tok-f">walk</span>(x, low, high):
+        <span class="tok-k">if</span> x <span class="tok-k">is</span> <span class="tok-k">None</span>:
+            <span class="tok-k">return</span> <span class="tok-n">0</span>                                    <span class="tok-c"># nil: black, but not counted</span>
+        <span class="tok-k">if</span> x.color <span class="tok-k">not</span> <span class="tok-k">in</span> (RED, BLACK):
+            <span class="tok-k">return</span> -<span class="tok-n">1</span>                                   <span class="tok-c"># rule 1</span>
+        <span class="tok-k">if</span> (low <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x.key &lt;= low) <span class="tok-k">or</span> (high <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x.key &gt;= high):
+            <span class="tok-k">return</span> -<span class="tok-n">1</span>                                   <span class="tok-c"># smaller left, larger right is broken</span>
+        <span class="tok-k">if</span> is_red(x) <span class="tok-k">and</span> (is_red(x.left) <span class="tok-k">or</span> is_red(x.right)):
+            <span class="tok-k">return</span> -<span class="tok-n">1</span>                                   <span class="tok-c"># rule 4: two reds in a row</span>
+        a = walk(x.left, low, x.key)
+        b = walk(x.right, x.key, high)
+        <span class="tok-k">if</span> a &lt; <span class="tok-n">0</span> <span class="tok-k">or</span> b &lt; <span class="tok-n">0</span> <span class="tok-k">or</span> a != b:
+            <span class="tok-k">return</span> -<span class="tok-n">1</span>                                   <span class="tok-c"># rule 5: the two sides have different black counts</span>
+        <span class="tok-k">return</span> a + (<span class="tok-n">1</span> <span class="tok-k">if</span> x.color == BLACK <span class="tok-k">else</span> <span class="tok-n">0</span>)
+
+    <span class="tok-k">if</span> is_red(tree.root):
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>                                       <span class="tok-c"># rule 2: the root is black</span>
+    <span class="tok-k">return</span> walk(tree.root, <span class="tok-k">None</span>, <span class="tok-k">None</span>)
+
+
+<span class="tok-k">def</span> <span class="tok-f">left_rotate</span>(tree, x):
+    <span class="tok-s">&quot;&quot;&quot;Rotate left at x. x.right is guaranteed not to be None.&quot;&quot;&quot;</span>
+    y = x.right
+    x.right = y.left                    <span class="tok-c"># β moves over to x&#x27;s right</span>
+    <span class="tok-k">if</span> y.left <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+        y.left.parent = x
+    y.parent = x.parent                 <span class="tok-c"># y takes x&#x27;s place under its parent</span>
+    <span class="tok-k">if</span> x.parent <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        tree.root = y
+    <span class="tok-k">elif</span> x <span class="tok-k">is</span> x.parent.left:
+        x.parent.left = y
+    <span class="tok-k">else</span>:
+        x.parent.right = y
+    y.left = x                          <span class="tok-c"># x becomes y&#x27;s left child</span>
+    x.parent = y
+
+
+<span class="tok-k">def</span> <span class="tok-f">right_rotate</span>(tree, x):
+    <span class="tok-s">&quot;&quot;&quot;Rotate right at x. x.left is guaranteed not to be None.&quot;&quot;&quot;</span>
+    y = x.left
+    x.left = y.right                    <span class="tok-c"># β moves over to x&#x27;s left</span>
+    <span class="tok-k">if</span> y.right <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+        y.right.parent = x
+    y.parent = x.parent
+    <span class="tok-k">if</span> x.parent <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        tree.root = y
+    <span class="tok-k">elif</span> x <span class="tok-k">is</span> x.parent.right:
+        x.parent.right = y
+    <span class="tok-k">else</span>:
+        x.parent.left = y
+    y.right = x                         <span class="tok-c"># x becomes y&#x27;s right child</span>
+    x.parent = y</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Red-Black Trees</strong><span>ch13-red-black-trees.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch13-red-black-trees.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch13-red-black-trees.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch13-red-black-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch13-red-black-trees.ipynb" download="ch13-red-black-trees.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s9">Practice questions</h2>
+<details class="exercise">
+  <summary>Both trees below follow smaller-left, larger-right. Are they red-black trees? (A) Root 10 is black, its left child 5 is red, its right child 20 is red, and 20's right child 30 is red. (B) Root 10 is black, its left child 5 is black, its right child 20 is black, and 20's right child 30 is black.</summary>
+  <p>(A) No. 20 and its child 30 are both red, two reds in a row, which breaks rule 4.</p>
+  <p>(B) Also no, and this time the problem is rule 5. Walking down from the root, 10 → 5 → <code>nil</code> passes two blacks, 5 and <code>nil</code>, while 10 → 20 → 30 → <code>nil</code> passes three: 20, 30 and <code>nil</code>. If you change 30 to red, both sides have the same count, and since 20 is black there's no red-red link, so that would be a valid red-black tree.</p>
+</details>
+<details class="exercise">
+  <summary>A red-black tree has a root with black-height <var>k</var>. What is the smallest number of internal nodes it can have? The largest?</summary>
+  <p>Smallest: step 1 of the proof says at least 2<sup><var>k</var></sup> − 1, and this number really can be reached: a tree where every node is black and every level is full. Then every path down from the root passes exactly <var>k</var> black internal nodes, root included, the tree has <var>k</var> levels, and there are 2<sup><var>k</var></sup> − 1 nodes in total.</p>
+  <p>Largest: every path has <var>k</var> black internal nodes, root included, and reds can't come in a row, so each path can have at most <var>k</var> more red nodes woven in (one red under each black). That's at most 2<var>k</var> internal nodes and 2<var>k</var> levels. Filling all 2<var>k</var> levels gives 2<sup>2<var>k</var></sup> − 1 = 4<sup><var>k</var></sup> − 1 nodes, and this can be reached too: make every odd level (level 1 where the root is, level 3, …) entirely black and every even level entirely red.</p>
+</details>
+<details class="exercise">
+  <summary>Insert 5, 10, 15, 20, 25, 30 in that order into an empty red-black tree. Which case does each insertion use? What does the final tree look like?</summary>
+  <p>Insert 5: it becomes the root and is painted black. Insert 10: it hangs on 5's right, red; its parent is black, so no repair is needed.</p>
+  <p>Insert 15: it hangs on 10's right. Its parent 10 is red, and the uncle (5's left) is <code>nil</code>, which counts as black. 5 → 10 → 15 keeps going right, a straight line, so this is case 3: paint 10 black and 5 red, then rotate 5 left. The tree becomes a black 10 with a red 5 and a red 15 on either side.</p>
+  <p>Insert 20: it hangs on 15's right. Its parent 15 is red and the uncle 5 is red too, so this is case 1: paint 5 and 15 black and 10 red. 10 is the root, so at the end it's painted black again.</p>
+  <p>Insert 25: it hangs on 20's right. Its parent 20 is red and the uncle (15's left) is <code>nil</code>. 15 → 20 → 25 is a straight line, so this is case 3: paint 20 black and 15 red, then rotate 15 left. Now 10's right child is a black 20, with a red 15 and a red 25 on its left and right.</p>
+  <p>Insert 30: it hangs on 25's right. Its parent 25 is red and the uncle 15 is red too, so this is case 1: paint 15 and 25 black and 20 red. 20's parent 10 is black, so we're done.</p>
+  <p>The final tree: root 10 (black), left child 5 (black), right child 20 (red); 20's children are 15 (black) and 25 (black); 25's right child is 30 (red). Every path down from the root passes 2 black nodes, and the height is 3. An ordinary binary search tree with the same insertion order would become a chain of height 5.</p>
+</details>
+<details class="exercise">
+  <summary>During insertion, case 1 can happen several times in a row. What about cases 2 and 3? At most how many rotations does one insertion use?</summary>
+  <p>After case 3, the old parent <var>p</var> is black and sits at the top of the little section, so the loop condition "<var>z</var>'s parent is red" no longer holds. As soon as case 3 happens, the loop ends. Case 2 is always followed immediately by case 3. So case 2 happens at most once, case 3 at most once, and one insertion uses at most two rotations.</p>
+  <p>Case 1 only recolors and never rotates. Each time it moves <var>z</var> up two levels, so it happens at most about (tree height) / 2 times, which is O(log <var>n</var>).</p>
+</details>
+<details class="exercise">
+  <summary>What would happen if insertion painted the new node black instead of red?</summary>
+  <p>Suppose every path down from the root passes <var>b</var> black nodes before the insertion. Once the new black node is attached, the paths through it pass <var>b</var> + 1 blacks while the other paths still pass <var>b</var>, so rule 5 breaks. And this problem isn't local: making all the paths equal again could mean adjusting places far away from the new node.</p>
+  <p>Painting it red doesn't affect the black counts at all. The only rules that might break are rule 4 (a red-red link with the parent) or rule 2 (the new node is the root), and the problem sits right next to the new node, where the three cases above can handle it locally. Choosing red is a clever way of making the problem small and local.</p>
+</details>
+
+
+
+<h2 id="s10">What's next</h2>
+<p>That wraps up the data structures of Part III: you now have the red-black tree, which keeps things in order while inserting, deleting and searching quickly. The next chapter begins Part IV on design techniques, starting with <a href="../../../en/techniques/dynamic-programming/">dynamic programming</a>, where you'll learn to break a big problem into overlapping smaller ones.</p>
+<p>If you'd like more trees right now, you can jump straight to <a href="../../../en/advanced-ds/augmenting/">augmenting data structures</a>: store one small extra number in each node of a red-black tree and it can answer new questions like "which key is the <var>k</var>-th smallest?" and "which time slot overlaps this one?" Later, <a href="../../../en/advanced-ds/b-trees/">B-trees</a> take the "multi-way balance" idea hiding behind red-black trees and run with it.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch13"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/data-structures/binary-search-trees/"><small>Previous · Chapter 12</small><span>Binary search trees</span></a><a class="next" href="../../../en/techniques/dynamic-programming/"><small>Next · Chapter 14</small><span>Dynamic programming</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">The five rules</a></li><li><a href="#s3">Why the height is always small</a></li><li><a href="#s4">Rotations: changing the tree&#x27;s posture</a></li><li><a href="#s5">Insertion: paint it red, then repair</a></li><li><a href="#s6">The big idea behind deletion</a></li><li><a href="#s7">Comparing with AVL trees</a></li><li><a href="#s8">Complexity summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s9">Practice questions</a></li><li><a href="#s10">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!--
+{
+  "id": "about",
+  "kind": "page",
+  "slug": "about/",
+  "title": "About This Site: A Gentle Guide to CLRS Introduction to Algorithms",
+  "h1": "About This Website",
+  "nav": "About this site",
+  "eyebrow": "ABOUT",
+  "desc": "About Algorithms, Gently: why the site exists, its content principles and licensing, a chapter map between the third and fourth editions of CLRS, how the site is built, and how to send us feedback.",
+  "card": "Why the site exists, what it believes in, a chapter map, and how it's built."
+}
+-->
+<p class="lede">Thanks for stopping by this page. Here we'd like to talk briefly about how this website came about, what it believes in, how it relates to <cite>Introduction to Algorithms</cite>, and how it was made.</p>
+
+<h2>Why this website exists</h2>
+<p>Algorithms are one of the most beautiful parts of computer science. They show us that the same task can be done in completely different ways, and that one good idea can turn a computation that would take years into something that finishes in the blink of an eye. Sadly, many people come away from their first encounter with algorithms feeling that the subject is difficult, stressful, even a little discouraging: a textbook over a thousand pages long, pages full of symbols, proofs they can't follow and feel too embarrassed to ask about.</p>
+<p>This website hopes to keep you company through that book in a different way: a story first, then an animation, then writing the code yourself, and only after that the rigorous analysis. We believe that once you can "see" what an algorithm is doing, symbols that once felt cold slowly turn into warm, familiar intuition.</p>
+
+<h2>How this site relates to <cite>Introduction to Algorithms</cite></h2>
+<p>The site's chapters follow the fourth edition of <cite>Introduction to Algorithms</cite> by Cormen, Leiserson, Rivest and Stein (often called CLRS), from Chapter 1 all the way to Chapter 35, plus four math appendices. The three chapters that appeared in the third edition but were removed from the fourth (Fibonacci heaps, van Emde Boas trees and computational geometry) are kept here too, in their matching parts.</p>
+<p>We want to be especially clear about one thing: <strong>this site is an independently written study guide. It is not a translation, summary or solutions manual for that book.</strong> We follow only its "topics" and chapter order, so that you can easily match things up if you are reading the book. All of the text, analogies, examples and sample data, visualizations, practice questions and Python code are newly written, original content; nothing has been excerpted from the book, whether text, figures, pseudocode or exercises. This site has no connection whatsoever with the book's authors or publisher. If you want the most complete and rigorous treatment, we highly recommend reading the original book. The English version of this site is translated from the site's original Traditional Chinese text.</p>
+
+<h3>Chapter map: third edition and fourth edition</h3>
+<p>The fourth edition rearranged some chapters and added a few new ones. If you have the third edition, use this table to find the matching page (each chapter's header also shows its third-edition chapter number):</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Topic</th><th>4th edition</th><th>3rd edition</th></tr></thead>
+  <tbody>
+    <tr><td>Chapters 1–13 (foundations, sorting, data structures)</td><td>1–13</td><td>1–13 (the same)</td></tr>
+    <tr><td>Dynamic programming, greedy algorithms, amortized analysis</td><td>14, 15, 16</td><td>15, 16, 17</td></tr>
+    <tr><td>Augmenting data structures</td><td>17</td><td>14</td></tr>
+    <tr><td>B-trees</td><td>18</td><td>18</td></tr>
+    <tr><td>Disjoint sets</td><td>19</td><td>21</td></tr>
+    <tr><td>Fibonacci heaps, van Emde Boas trees</td><td>(removed; kept on this site)</td><td>19, 20</td></tr>
+    <tr><td>Elementary graph algorithms, minimum spanning trees, single-source shortest paths, all-pairs shortest paths, maximum flow</td><td>20–24</td><td>22–26</td></tr>
+    <tr><td>Bipartite matching</td><td>25 (new)</td><td>(a section of Chapter 26)</td></tr>
+    <tr><td>Parallel algorithms</td><td>26</td><td>27 (multithreaded algorithms)</td></tr>
+    <tr><td>Online algorithms</td><td>27 (new)</td><td>—</td></tr>
+    <tr><td>Matrix operations, linear programming, FFT, number theory, string matching</td><td>28–32</td><td>28–32</td></tr>
+    <tr><td>Machine learning algorithms</td><td>33 (new)</td><td>—</td></tr>
+    <tr><td>Computational geometry</td><td>(removed; kept on this site)</td><td>33</td></tr>
+    <tr><td>NP-completeness, approximation algorithms</td><td>34, 35</td><td>34, 35</td></tr>
+  </tbody>
+</table></div>
+
+<h2>What we care about</h2>
+<ul>
+  <li><strong>Gentle, clear writing.</strong> We try to explain things in complete sentences, without skipping steps and without assuming you should already know them. When we reach a harder part, we say honestly that "this part is more abstract," then take a bit more space to explain it slowly.</li>
+  <li><strong>All content is original.</strong> Algorithms themselves are knowledge shared by everyone, but we want the way we explain them to be our own. Our solutions describe each problem only in our own words, and all the test data is our own too; please read each problem's full statement on its original site.</li>
+  <li><strong>Hands-on learning.</strong> Every chapter has interactive visualizations you can play with, plus Jupyter notebooks you can run on your own computer: the exercise edition checks your answers automatically, and the solution edition has everything for comparison.</li>
+  <li><strong>A quiet place to read.</strong> No ads, no trackers, no sign-up. Your "read" record is stored only in your own browser.</li>
+  <li><strong>Usable by everyone.</strong> The site respects the "reduce motion" system setting, and the interactive parts are designed to work with a keyboard as much as possible (in a visualization, the left and right arrow keys step backward and forward). If anything about the site is inconvenient for you, we'd love to hear about it.</li>
+</ul>
+
+<h2>How the website is built</h2>
+<p>The whole site uses only plain HTML, CSS and JavaScript, with no frameworks, web fonts or third-party services, so it loads quickly and stays readable even on a shaky connection. The pages are generated by a small program written using only the Python standard library, and each notebook's exercise and solution editions are generated automatically from the same source file, so the two always match.</p>
+<p>Every interactive visualization works the same way: the algorithm is first run all the way through while the state at every step is recorded, and then a player draws those steps one at a time. That's what lets you move forward, step back, or jump straight to any step you like.</p>
+<p>The site's source code is on <a href="https://github.com/stwater20/algorithm">GitHub</a>. If you find a typo, an explanation that isn't clear, a bug in the code, or a topic you'd like us to add, please open an issue there. We read every piece of feedback carefully.</p>
+
+<h2>Sister sites</h2>
+<p>If, after learning algorithms, you become interested in research tools or information security, these sites, also maintained by SecTools.tw, might help (they are written in Traditional Chinese):</p>
+<ul class="sisters">
+  <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools (in Chinese)</span><span class="d">Free research tools and academic guides: a confusion matrix calculator, dataset splitting, LaTeX table and BibTeX generators, and Overleaf tutorials.</span><span class="u">research.sectools.tw</span></a></li>
+  <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw (in Chinese)</span><span class="d">Security tool tutorials, security news and research paper roundups in Traditional Chinese.</span><span class="u">sectools.tw</span></a></li>
+  <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI Hands-On Handbook (in Chinese)</span><span class="d">A complete tutorial for the OpenCTI threat intelligence platform.</span><span class="u">octi-zh.sectools.tw</span></a></li>
+  <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP Hands-On Handbook (in Chinese)</span><span class="d">A complete tutorial for the MISP threat intelligence sharing platform.</span><span class="u">misp-zh.sectools.tw</span></a></li>
+</ul>
+
+<h2>Further reading</h2>
+<p>After working through this site, if you'd like to study more deeply and more rigorously, these classic textbooks are all well worth reading; they include complete proofs and plenty of exercises:</p>
+<ul>
+  <li><cite>Introduction to Algorithms</cite> by Cormen, Leiserson, Rivest and Stein.</li>
+  <li><cite>Algorithms</cite> by Sedgewick and Wayne, with lots of code examples.</li>
+  <li><cite>Algorithm Design</cite> by Kleinberg and Tardos, which is especially good at explaining "how to come up with an algorithm."</li>
+</ul>
+<p>This site has no connection with the books above, their authors or their publishers; we list them simply as recommendations.</p>

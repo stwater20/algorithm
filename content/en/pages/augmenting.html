@@ -1,0 +1,209 @@
+<!--
+{
+  "id": "ch17",
+  "kind": "chapter",
+  "chapter": "ch17",
+  "slug": "advanced-ds/augmenting/",
+  "title": "Augmenting Data Structures Visualized: Order-Statistic Trees and Interval Trees",
+  "h1": "Augmenting Data Structures",
+  "nav": "Augmenting data structures",
+  "desc": "See with interactive animations how storing a little extra information in a search tree pays off: keep each subtree's size to find the k-th smallest key or a key's rank in O(log n), keep the latest end time to find overlapping intervals fast, and learn which extra fields can be maintained through rotations.",
+  "card": "Store one extra number in every node, and a search tree can answer many more kinds of questions.",
+  "notebooks": ["ch17-augmenting-data-structures"]
+}
+-->
+<p class="lede">The search trees from the last two chapters are great at answering "is this number here?" and "what's the next one bigger than it?" But real questions are often trickier: "Who's in 100th place right now?" "What's my rank?" "Does this time slot clash with someone else's booking?" Most of the time you don't need to invent a brand-new data structure. You just take the familiar red-black tree, have every node <strong>remember one small extra number</strong>, and make sure that number can be updated along the way during inserts, deletes and rotations. This chapter teaches you that craft of "adding a little extra."</p>
+
+<h2>Start with a picture</h2>
+<p>Imagine you run the live leaderboard for an online marathon. Runners cross the finish line one after another, and results keep pouring in. Meanwhile, viewers can ask two kinds of questions at any moment: "Who's in 100th place right now?" and "What place is runner #2718 in?"</p>
+<p>If you keep the results in a sorted array, finding 100th place just means looking at slot 100, which is very fast. But every new result forces you to shift everything after it down by one, which costs O(<var>n</var>) per result. If you switch to a red-black tree, inserting takes only O(log <var>n</var>), but the tree has no idea where its 100th node is. The only way to find out is to count one by one with an inorder traversal, and you're back to O(<var>n</var>).</p>
+<p>Is there a way to get the best of both? Think about the org chart of a big company. Under the CEO are two vice presidents, and each VP has several departments. Suppose every manager remembers "how many people are in my whole unit, including everyone below me." To find "the person whose employee number ranks 100th," the CEO just checks how many people are in the left VP's unit. If it's fewer than 100, the answer must be on the right, and within the right unit you're now looking for person number "100 minus the left side's headcount, minus the CEO." Keep asking level by level and you'll find them in a few steps, with no need to line everyone up and count.</p>
+<p>That's the core idea of this chapter: <strong>at each node, keep a small summary of its whole subtree</strong>, so that during a search you can tell at a glance which side the answer is on.</p>
+
+<h2>Four steps to augmenting</h2>
+<p>When you augment a data structure, you can usually think it through in the four steps below. Both examples later on will check themselves against this list step by step.</p>
+<ol>
+  <li><strong>Pick a base.</strong> Start from a data structure you already know. This chapter always uses a red-black tree, because it guarantees an O(log <var>n</var>) height and keeps the data in order.</li>
+  <li><strong>Decide what extra to store.</strong> Work out exactly which number each node will store. It's best if it's "a summary of the whole subtree," such as how many nodes the subtree has, or the largest value of something in it.</li>
+  <li><strong>Make sure it can be maintained.</strong> Inserts, deletes and rotations all change the shape of the tree. The extra number has to be updated along with them, without slowing down the original O(log <var>n</var>) time.</li>
+  <li><strong>Write the new operations.</strong> Only now comes the main event: use the extra number to build new features that were impossible, or very slow, before.</li>
+</ol>
+<p>Step 3 is the easiest to overlook, yet it's the most important. However handy a field is, if every insert takes O(<var>n</var>) to update it, it's worth nothing. In a moment you'll see a very practical way to tell whether a field passes.</p>
+
+<h2>Order-statistic trees: storing subtree sizes</h2>
+<aside class="callout def"><p class="callout-title">Definition</p><p>Give every node <var>x</var> of a red-black tree one extra field, <code>x.size</code>: the number of nodes in the subtree rooted at <var>x</var> (counting <var>x</var> itself). An empty subtree has size 0. So for every node, <code>x.size = size(x.left) + size(x.right) + 1</code>. A tree like this is called an <strong>order-statistic tree</strong>.</p></aside>
+<p>With <code>size</code>, you can answer two questions. <strong>Select</strong> finds the node with the <var>k</var>-th smallest key in the whole tree. <strong>Rank</strong> tells you where a given key ranks, counting from the smallest. The <a href="{{link:ch09}}">selection problem</a> in Chapter 9 also looks for the <var>k</var>-th smallest, but there each question means processing a whole array again, at O(<var>n</var>). An order-statistic tree handles data that keeps changing, and each query takes only O(log <var>n</var>).</p>
+
+<h3>Select: which key is the k-th smallest?</h3>
+<p>Standing at node <var>x</var>, first compute <var>r</var> = size(<var>x</var>.left) + 1. Within the group of numbers in <var>x</var>'s subtree, everything in the left subtree is smaller than <var>x</var>, so <var>x</var> is exactly the <var>r</var>-th smallest. Now compare <var>k</var> with <var>r</var>:</p>
+<ul>
+  <li><var>k</var> = <var>r</var>: the answer is <var>x</var>.</li>
+  <li><var>k</var> &lt; <var>r</var>: the answer is smaller than <var>x</var>, so it must be in the left subtree, where it's also the <var>k</var>-th smallest.</li>
+  <li><var>k</var> &gt; <var>r</var>: the answer is in the right subtree. The left subtree's numbers plus <var>x</var> itself, <var>r</var> in all, are smaller than the answer, so in the right subtree you look for the (<var>k</var> − <var>r</var>)-th smallest.</li>
+</ul>
+<p>Let's try it on the tree the demo below starts with: 12 numbers, root 40, whose left subtree has 5 nodes. To find the 5th smallest: at 40, <var>r</var> = 6 and 5 &lt; 6, so go left to 21. 21's left subtree has 2 nodes, so <var>r</var> = 3 and 5 &gt; 3; go right, now looking for the 2nd smallest. At 27 the left side is empty, so <var>r</var> = 1 and 2 &gt; 1; go right again, now looking for the 1st smallest. At 33, <var>r</var> = 1, an exact match, so the answer is 33. Compare with the inorder traversal 8, 15, 21, 27, 33: the 5th one really is 33.</p>
+
+<h3>Rank: what place am I in?</h3>
+<p>Going the other way, you're given a key and want to know where it ranks. Walk down from the root looking for it, counting along the way "how many numbers are smaller than it" and keeping the tally in <var>r</var>, which starts at 0:</p>
+<ul>
+  <li>If the key is smaller than the current node <var>x</var>, go left. <var>x</var> and its right subtree are all larger than the key, so add nothing.</li>
+  <li>If the key is larger than <var>x</var>, go right. <var>x</var> itself and its entire left subtree are smaller than the key, so add size(<var>x</var>.left) + 1 to <var>r</var>.</li>
+  <li>Once you find the key, its own left subtree is also smaller than it, so the answer is <var>r</var> + size(<var>x</var>.left) + 1.</li>
+</ul>
+<p>For example, to look up 52: at 40, 52 is larger, and 40 plus the 5 numbers on its left are all smaller than 52, so <var>r</var> = 6. At 59, 52 is smaller, so go left without adding. At 46, 52 is larger, so add 0 + 1 and <var>r</var> becomes 7. At 52 you've found it; it has no left subtree, so its rank is 7 + 0 + 1 = 8.</p>
+<p>If you reach an empty spot without finding it, the key isn't in the tree, and at that point <var>r</var> is exactly "how many numbers in the tree are smaller than the key." That by-product is very useful. For instance, to find "how many numbers lie between <var>a</var> and <var>b</var>," two calls are all it takes.</p>
+<p>In the demo below, you can type either <var>k</var> or any number into the box. The s under each node is its subtree size. Yellow is the node being examined, light blue marks numbers already known to be smaller than the answer and counted in, and gray marks the parts you can safely skip. Also try "Insert this number" and watch the s values along the path go up by one, one after another.</p>
+
+<figure class="viz" data-viz="ch17-os-select">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for Select and Rank">
+<li>def size(x):</li>
+<li>    return x.size if x is not None else 0</li>
+<li>def select(x, k):</li>
+<li>    while True:</li>
+<li>        r = size(x.left) + 1        # x is the r-th smallest in this subtree</li>
+<li>        if k == r:</li>
+<li>            return x</li>
+<li>        if k &lt; r:</li>
+<li>            x = x.left              # answer is on the left, k stays the same</li>
+<li>        else:</li>
+<li>            k -= r                  # skip the left subtree and x, r in all</li>
+<li>            x = x.right</li>
+<li>def rank(root, key):</li>
+<li>    r, x = 0, root</li>
+<li>    while x is not None:</li>
+<li>        if key &lt; x.key:</li>
+<li>            x = x.left              # going left: add nothing</li>
+<li>        elif key &gt; x.key:</li>
+<li>            r += size(x.left) + 1   # x and its left subtree are smaller than key</li>
+<li>            x = x.right</li>
+<li>        else:</li>
+<li>            return r + size(x.left) + 1</li>
+<li>    return None                     # key is not in the tree</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Both functions walk along a single path down from the root, doing only a few additions, subtractions and comparisons per step, so both take O(<var>h</var>) time. In a red-black tree, <var>h</var> = O(log <var>n</var>).</p>
+
+<h3>Keeping size up to date during inserts and deletes</h3>
+<p>Now for step 3: making sure <code>size</code> can be maintained. Insertion into a red-black tree happens in two stages, so let's look at them separately.</p>
+<p><strong>Stage one: walking down to an empty spot.</strong> The new node becomes a descendant of every node along the path, so each of those nodes gets one added to its size. Nodes off the path have unchanged subtrees, so leave them alone. The new node's own size is 1. This is just one extra addition per step along a path you were walking anyway, so it's still O(log <var>n</var>). Deletion works the same way: from where the removed node (or the successor that moved) used to be, all the way up to the root, each node's size goes down by one.</p>
+<p><strong>Stage two: fixing the colors.</strong> Recoloring doesn't affect size at all. The only thing that really changes the shape is a rotation. Take a left rotation, where <var>x</var> moves down and its right child <var>y</var> moves up:</p>
+<ul>
+  <li>The new subtree rooted at <var>y</var> holds exactly the same nodes as the old subtree rooted at <var>x</var>, so <code>y.size = x.size</code>; just hand the old value over.</li>
+  <li><var>x</var> is now left with only the subtrees α and β plus itself, so recompute it from its two new children: <code>x.size = size(x.left) + size(x.right) + 1</code>.</li>
+  <li>Nodes inside α, β and γ have unchanged subtrees, and the ancestors of <var>x</var> and <var>y</var> still have the same set of nodes below them. So nothing else needs to change.</li>
+</ul>
+<p>Watch the order: first hand <var>x</var>'s old value to <var>y</var>, then recompute <var>x</var>. Do it the other way around and you'll hand <var>x</var>'s new value to <var>y</var> by mistake. Each rotation adds only O(1) work, and a red-black tree rotates at most twice per insert and three times per delete, so with size added, inserting and deleting are still O(log <var>n</var>).</p>
+
+<aside class="callout think"><p class="callout-title">Think about it</p><p>If we want to know ranks, why not simply store "what place am I in" in every node? The trouble is step 3. Say the tree holds a million numbers, and you insert a new one smaller than all of them. Every existing node's rank goes up by one, so a single insert has to update a million fields. Subtree sizes don't have this problem: inserting a number changes the size of its ancestors only. A rank is "global" information, where one small change ripples through everything; a subtree size is "local" information that depends only on the nodes below, and that's why it can be maintained.</p></aside>
+
+<h3>How to tell whether a field can be maintained</h3>
+<p>The size example leads to a very handy test: <strong>if a field's value can be computed from just the node itself and the same field in its two children</strong>, then it can always be maintained in a red-black tree without slowing down inserts and deletes.</p>
+<p>Here's why. When a node changes, the only nodes affected are the node itself and its ancestors, because only their subtrees changed. Starting from where the change happened, recompute upward all the way to the root, at O(1) per node, for O(log <var>n</var>) in total. During a rotation, only two nodes have subtrees that change, so just recompute those two, again O(1).</p>
+<p>size passes this test, and so does the "latest end time in the subtree" that the interval tree will store in a moment. On the other hand, information that needs the ancestors to work out, like "the node's depth," fails: a single rotation can push a whole subtree's depth up or down by one, and maintaining it could cost O(<var>n</var>).</p>
+
+<h2>Interval trees: storing the latest end time</h2>
+<p>The second example is about scheduling. A meeting room already has many bookings, each a time slot [<var>lo</var>, <var>hi</var>] that includes both ends. Now someone wants to book <var>q</var> = [<var>lo</var>, <var>hi</var>], and we need to answer quickly: <strong>does any existing booking overlap it?</strong> If so, find at least one.</p>
+<p>First, let's pin down what "overlap" means. Two time slots [<var>a</var>, <var>b</var>] and [<var>lo</var>, <var>hi</var>] fail to overlap in only two ways: the first ends before the second begins (<var>b</var> &lt; <var>lo</var>), or the first begins after the second ends (<var>a</var> &gt; <var>hi</var>). Rule out those two and what's left is an overlap, so the condition for overlapping is:</p>
+<p class="formula"><var>a</var> ≤ <var>hi</var> and <var>lo</var> ≤ <var>b</var></p>
+<p>Checking every booking one by one takes O(<var>n</var>). Let's augment, following the four steps:</p>
+<ol>
+  <li><strong>Base:</strong> a red-black tree in which every node stores one interval, ordered by its left endpoint <var>lo</var> as the key.</li>
+  <li><strong>Extra:</strong> <code>x.max</code>, the "latest end time" among all the intervals in the subtree rooted at <var>x</var>.</li>
+  <li><strong>Maintenance:</strong> <code>x.max = max(x.hi, x.left.max, x.right.max)</code> (ignoring empty children). It only looks at the node and its two children, so it passes the test above and can be maintained through inserts, deletes and rotations.</li>
+  <li><strong>New operation:</strong> find an interval that overlaps <var>q</var>.</li>
+</ol>
+
+<h3>Overlap search: left or right?</h3>
+<p>Start at the root. If the current interval <var>x</var> overlaps <var>q</var>, you've found one. Otherwise you have to choose a direction, and the rule fits in one sentence: <strong>if the left child exists and the left subtree's max is not less than <var>q</var>'s start <var>lo</var>, go left; otherwise go right.</strong> Reaching an empty spot means no interval overlaps.</p>
+<p>The demo below uses ten bookings for one meeting room. Each node shows its interval, and the small text underneath is max. The timeline below the tree draws each booking as a horizontal bar, and the query interval <var>q</var> is the blue band. You can enter <var>q</var>'s start and end yourself, or press "Find a query that misses" to see how the search moves when there's nothing to find.</p>
+
+<figure class="viz" data-viz="ch17-interval-search">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the interval tree overlap search">
+<li>def overlaps(x, lo, hi):</li>
+<li>    return x.lo &lt;= hi and lo &lt;= x.hi</li>
+<li>def interval_overlap(root, lo, hi):</li>
+<li>    x = root</li>
+<li>    while x is not None and not overlaps(x, lo, hi):</li>
+<li>        if x.left is not None and x.left.max &gt;= lo:</li>
+<li>            x = x.left              # something on the left lasts past lo</li>
+<li>        else:</li>
+<li>            x = x.right             # everything on the left ends before lo</li>
+<li>    return x                        # the interval found, or None</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>The demo starts by searching for <var>q</var> = [15, 16]. The root is [11, 14], which ends at 14, so no overlap. Its left subtree's max is only 12, meaning everything on the left ends before 15 and can't overlap, so go right. Next is [20, 21], which doesn't start until 20, so no overlap either. Its left subtree's max is 22, so some interval lasts until 22; go left. Next is [13, 22]: 13 ≤ 16 and 15 ≤ 22, so you've found one. Out of ten bookings, you looked at just three.</p>
+
+<h3>Why is one side enough?</h3>
+<p>The reason for going right is straightforward: the left subtree's max is less than <var>lo</var>, so every interval on the left ends before <var>q</var> begins, and the left definitely has no answer. Even if going right finds nothing, you didn't miss anything.</p>
+<p>The reason for going left takes a little more thought. You go left because some interval <var>i</var> in the left subtree ends at that max, which is ≥ <var>lo</var>. If the left side really has an answer, great. But what if the left side has no overlapping interval at all? Then <var>i</var> doesn't overlap <var>q</var> either. Its end time is ≥ <var>lo</var>, so the only way it can miss is by starting after <var>q</var> ends, that is, <var>i</var>.lo &gt; <var>hi</var>. The tree is ordered by left endpoint and <var>i</var> is in the left subtree, so every interval in the right subtree starts at least as late as <var>x</var>.lo, and therefore at least as late as <var>i</var>.lo. They all start after <var>q</var> ends. The conclusion: <strong>whenever the left side comes up empty, the right side would too</strong>, so when you go left you can safely throw away the whole right side.</p>
+<p>Each step moves down one level, so there are at most <var>h</var> steps, which makes the overlap search O(log <var>n</var>). As for maintaining max: during an insert, compare the new interval's end time with the max of each ancestor along the way; during a rotation, recompute max for just the two nodes <var>x</var> and <var>y</var> from their children. Neither slows the red-black tree down.</p>
+
+<h2>Where are these trees used?</h2>
+<p>Order-statistic trees show up in leaderboards and in live percentile statistics (such as "which top percentage does this response time fall into?"). If you do competitive programming, you may have used C++'s <code>__gnu_pbds::tree</code>. It's a red-black tree augmented with subtree sizes, and its two operations <code>find_by_order</code> and <code>order_of_key</code> correspond exactly to Select and Rank from this chapter.</p>
+<p>Interval trees suit any question of the form "do these time slots or address ranges collide?": calendars and meeting-room bookings, checking whether segments of a gene sequence overlap, or finding the objects on screen that intersect the mouse position. The Linux kernel even provides a library of "augmentable red-black trees," and its memory management uses it to build interval trees that quickly find which mappings use a given range of addresses.</p>
+
+<h2>Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Data structure</th><th>Extra field</th><th>New operation</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Order-statistic tree</td><td><code>size</code>: number of nodes in the subtree</td><td>Select (the <var>k</var>-th smallest)</td><td>O(log <var>n</var>)</td></tr>
+    <tr><td>Order-statistic tree</td><td><code>size</code></td><td>Rank (what place), count of keys smaller than a key</td><td>O(log <var>n</var>)</td></tr>
+    <tr><td>Interval tree</td><td><code>max</code>: the latest end time in the subtree</td><td>Find one overlapping interval</td><td>O(log <var>n</var>)</td></tr>
+    <tr><td>Both</td><td>—</td><td>Insert, delete (including field upkeep)</td><td>O(log <var>n</var>)</td></tr>
+    <tr><td>Both</td><td>—</td><td>Updating fields during one rotation</td><td>O(1)</td></tr>
+    <tr><td>Both</td><td>—</td><td>Space</td><td>O(<var>n</var>), one extra number per node</td></tr>
+  </tbody>
+</table></div>
+<p>Compare that with the approaches that don't augment anything: in a sorted array, finding the <var>k</var>-th smallest is O(1) but inserting is O(<var>n</var>); in a plain red-black tree, inserting is O(log <var>n</var>) but finding the <var>k</var>-th smallest is O(<var>n</var>). Add one field, and both become O(log <var>n</var>).</p>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Using the tree the demo on this page starts with (its inorder traversal is 8, 15, 21, 27, 33, 40, 46, 52, 59, 64, 71, 78; the root is 40, 40's right child is 59, 59's left child 46 has a right child 52, and 59's right child 71 has children 64 and 78), work out select(root, 10) and rank(root, 27) by hand.</summary>
+  <p>select with <var>k</var> = 10: at 40 the left subtree has 5 nodes, so <var>r</var> = 6 and 10 &gt; 6; go right with <var>k</var> now 4. At 59 the left subtree (46, 52) has 2 nodes, so <var>r</var> = 3 and 4 &gt; 3; go right with <var>k</var> now 1. At 71 the left subtree is just 64, so <var>r</var> = 2 and 1 &lt; 2; go left. At 64, <var>r</var> = 1, a match, so the answer is 64. The 10th key in the inorder traversal really is 64.</p>
+  <p>rank with key = 27: at 40, 27 is smaller, so go left with <var>r</var> still 0. At 21, 27 is larger, and 21 plus its left subtree (8 and 15, two nodes) are all smaller than 27, so <var>r</var> = 0 + 2 + 1 = 3; go right. At 27 you've found it; it has no left subtree, so the answer is 3 + 0 + 1 = 4.</p>
+</details>
+<details class="exercise">
+  <summary>In an order-statistic tree, how can you count "the keys between <var>a</var> and <var>b</var> (both ends included)" in O(log <var>n</var>) time? Assume all keys are integers.</summary>
+  <p>First write <code>count_less(root, key)</code>: walk down the way rank does, adding size(<var>x</var>.left) + 1 whenever you go right. When you find the key, add size(<var>x</var>.left), but <em>don't</em> count the key itself; if you reach an empty spot, just return the running total. Whether or not the key is in the tree, this returns "how many numbers are smaller than the key."</p>
+  <p>The answer is <code>count_less(root, b + 1) - count_less(root, a)</code>: the numbers smaller than <var>b</var> + 1, that is, ≤ <var>b</var>, minus the ones smaller than <var>a</var>, leaves exactly those in [<var>a</var>, <var>b</var>]. Each of the two queries is O(log <var>n</var>).</p>
+</details>
+<details class="exercise">
+  <summary>Sam wants every node of a red-black tree to also store "which level am I on (my depth)," so it's always easy to tell how far a node is from the root. Can this field be maintained?</summary>
+  <p>No. You need the ancestors to know a depth; it can't be computed from the node and its children alone. A single left rotation moves the whole subtree α down one level and the whole subtree γ up one level, changing the depth of every node inside them. If those subtrees are large, one rotation has to update Θ(<var>n</var>) fields, and the red-black tree's O(log <var>n</var>) is lost.</p>
+  <p>If you really need a node's depth, just count the steps while you search for it. That's O(log <var>n</var>) too, with no need to store anything.</p>
+</details>
+<details class="exercise">
+  <summary>In an interval tree, could you store "the earliest start time min in the subtree" instead, and use min to choose the direction during a search?</summary>
+  <p>It wouldn't help much. The tree is already ordered by start time <var>lo</var>, so the earliest start time in a subtree is simply the <var>lo</var> of its leftmost node, which you can find by walking down the left side. There's no need to store it separately.</p>
+  <p>The information that's really missing is the end times. End times on the left and right have no order at all, and an interval that starts very early can drag on for a long time. That's why max records "how late anything in this whole group lasts." When you decide whether to go left, the question you're asking is exactly "does anything on the left last past the start of <var>q</var>?"</p>
+</details>
+<details class="exercise">
+  <summary>What would you change to list <strong>every</strong> interval that overlaps <var>q</var> = [<var>lo</var>, <var>hi</var>], instead of finding just one?</summary>
+  <p>Now both sides might hold answers, so you have to search both, but you can use max and <var>lo</var> to skip whole subtrees that have no hope. If a subtree's max &lt; <var>lo</var>, everything in it ends before <var>q</var> begins, so turn back right away. If <var>x</var>.lo &gt; <var>hi</var>, everything in the right subtree starts after <var>q</var> ends, so skip the right side.</p>
+<pre data-title="all_overlaps.py"><code class="language-python">def all_overlaps(x, lo, hi, out):
+    if x is None or x.max &lt; lo:
+        return                      # the whole subtree ends before lo
+    all_overlaps(x.left, lo, hi, out)
+    if x.lo &lt;= hi and lo &lt;= x.hi:
+        out.append(x)
+    if x.lo &lt;= hi:                  # nothing on the right starts earlier than x.lo
+        all_overlaps(x.right, lo, hi, out)
+</code></pre>
+  <p>In the worst case every interval overlaps, and of course that takes O(<var>n</var>). When there are only a few answers, almost every subtree you step into gets stopped quickly by these two conditions, which is much faster than checking interval by interval.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>The craft from this chapter works in lots of places: as long as the extra number is "a summary of the subtree" that can be computed from the two children, you can safely add it to a red-black tree. You might also look back at the rotations and insertion in <a href="{{link:ch13}}">red-black trees</a> and picture which two nodes need their size and max recomputed after each rotation.</p>
+<p>The next chapter, <a href="{{link:ch18}}">B-trees</a>, goes in a different direction: instead of adding one number to each node, it lets a single node hold many keys, making the tree short and wide. When the data is so big it has to live on disk, where every read is expensive, that idea really pays off.</p>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quicksort Explained Visually: Pivots, Partitioning and Why It&#x27;s Fast | Algorithms, Gently</title>
+<meta name="description" content="Watch quicksort choose a pivot and partition an array, step by step: Lomuto and Hoare partitioning, three-way partitioning for lots of duplicates, why a random pivot needs only about 1.39 n log n comparisons on average, and a trick that keeps recursion shallow.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/sorting/quick-sort/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/sorting/quick-sort/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/sorting/quick-sort/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/sorting/quick-sort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Quicksort">
+<meta property="og:description" content="Watch quicksort choose a pivot and partition an array, step by step: Lomuto and Hoare partitioning, three-way partitioning for lots of duplicates, why a random pivot needs only about 1.39 n log n comparisons on average, and a trick that keeps recursion shallow.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/sorting/quick-sort/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/quick-extra.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Quicksort",
+   "description": "Watch quicksort choose a pivot and partition an array, step by step: Lomuto and Hoare partitioning, three-way partitioning for lots of duplicates, why a random pivot needs only about 1.39 n log n comparisons on average, and a trick that keeps recursion shallow.",
+   "url": "https://algorithm.sectools.tw/en/sorting/quick-sort/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Quicksort",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT21M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Quicksort",
+     "item": "https://algorithm.sectools.tw/en/sorting/quick-sort/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch07" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../sorting/quick-sort/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/sorting/quick-sort/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07" aria-current="page"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-II">Part II: Sorting and Order Statistics</a></li><li aria-current="page">Quicksort</li></ol></nav>
+<p class="eyebrow">Chapter 7 · Part II Sorting and Order Statistics</p>
+<h1>Quicksort</h1>
+
+<ul class="chips"><li>About 21 min</li><li>3 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">The name "quicksort" sounds a little confident, but it earns it: in most situations it is one of the fastest sorting methods in practice. At its heart is a single move called "partitioning", and this article will walk you through it slowly. After that, you'll meet a partitioning method that makes fewer swaps, a three-way partition that handles lots of duplicate values, and you'll see exactly why "choose the pivot at random" makes quicksort so dependable.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine a class of students who need to line up by height. The teacher picks any one student to step forward as the "reference" and says, "If you're shorter than this student, please stand on their left. Everyone else, please stand on their right."</p>
+<p>Once everyone has moved, something wonderful has happened: the reference student is already standing in their final spot. Everyone shorter is on the left and everyone not shorter is on the right, so no matter how the two sides rearrange themselves later, the reference student never has to move again.</p>
+<p>Next, the teacher just does the same thing for the group on the left and the group on the right: pick a reference and split everyone into two sides. Keep splitting group by group until each group has only one person, and the whole line is in order. That is the entire idea of quicksort.</p>
+
+<h2 id="s2">Animation</h2>
+<p>The purple bar is this round's pivot, yellow is the number currently being compared with the pivot, and red marks positions that were just swapped. The small labels <code>i</code> and <code>j</code> under the bars are two pointers; we'll explain their roles in detail shortly. Gray parts are ranges we aren't working on right now, and green marks numbers whose positions are final.</p>
+<p>After you've watched a random case, be sure to try the "nearly sorted" case. You'll find that quicksort struggles badly there, and that is the most important lesson for understanding it.</p>
+
+<figure class="viz" data-viz="quick-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for quicksort"><li><span class="tok-k">def</span> <span class="tok-f">quick_sort</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span></li><li>    pivot = a[hi]  <span class="tok-c"># use the rightmost number as the pivot</span></li><li>    i = lo</li><li>    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(lo, hi):</li><li>        <span class="tok-k">if</span> a[j] &lt; pivot:</li><li>            a[i], a[j] = a[j], a[i]</li><li>            i += <span class="tok-n">1</span></li><li>    a[i], a[hi] = a[hi], a[i]  <span class="tok-c"># put the pivot in its place</span></li><li>    quick_sort(a, lo, i - <span class="tok-n">1</span>)</li><li>    quick_sort(a, i + <span class="tok-n">1</span>, hi)</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h2 id="s3">Step by step: partitioning</h2>
+<p>The key to quicksort is how to get "smaller on the left, everything else on the right" done inside the original array. Here is a very common way to do it that is also easy to understand.</p>
+<p>First, we take the rightmost number in the range as the pivot. Then we set up two pointers: <code>j</code> walks from left to right, checking each number in turn, and <code>i</code> marks "where the next number smaller than the pivot should go". You can think of the area to the left of <code>i</code> as a "small numbers club". At the start, the club has no members.</p>
+<p>Whenever <code>j</code> finds a number smaller than the pivot, we swap it with the number at position <code>i</code> so it joins the club, and then <code>i</code> moves one step right, making the club a little bigger. If the number isn't smaller than the pivot, we do nothing and let <code>j</code> keep going.</p>
+<p>When <code>j</code> has finished, everything to the left of <code>i</code> is smaller than the pivot, and everything from <code>i</code> up to just before the pivot is not smaller than it. Finally, we swap the pivot with the number at position <code>i</code>, and the pivot ends up right between the two groups, which is its final position.</p>
+<p>This style of partitioning, with "one pointer scanning ahead and one pointer marking the club's boundary", is often called <strong>Lomuto partitioning</strong>. Its advantages are that it's easy to understand, easy to write, and hard to get the edge cases wrong, so many textbooks teach it first. But it's not the only method, and it's not the original one either.</p>
+
+<h2 id="s4">Another partition: Hoare's way</h2>
+<p>Tony Hoare, who invented quicksort, first proposed a partitioning method that looks rather different. Picture two students standing at the two ends of the line and walking toward the middle. The one on the left walks right and stops at someone who "belongs on the right side"; the one on the right walks left and stops at someone who "belongs on the left side". When both have stopped, the two people on the wrong sides trade places, and the walkers continue toward the middle. Once the two walkers meet or pass each other, the line is split.</p>
+<p>In program terms: choose a pivot <var>p</var>. Pointer <code>i</code> starts from the left, skips numbers smaller than <var>p</var>, and stops at the first number that is "not smaller than <var>p</var>". Pointer <code>j</code> starts from the right, skips numbers larger than <var>p</var>, and stops at the first number that is "not larger than <var>p</var>". If <code>i</code> is still to the left of <code>j</code>, swap them; otherwise <code>j</code> is the dividing point: nothing in <code>a[lo..j]</code> is larger than <var>p</var>, and nothing in <code>a[j+1..hi]</code> is smaller than <var>p</var>.</p>
+
+<figure class="viz" data-viz="ch07-hoare">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for Hoare partitioning"><li><span class="tok-k">def</span> <span class="tok-f">hoare_partition</span>(a, lo, hi):</li><li>    p = a[lo]  <span class="tok-c"># here the leftmost number is the pivot</span></li><li>    i, j = lo - <span class="tok-n">1</span>, hi + <span class="tok-n">1</span></li><li>    <span class="tok-k">while</span> <span class="tok-k">True</span>:</li><li>        i += <span class="tok-n">1</span></li><li>        <span class="tok-k">while</span> a[i] &lt; p:  <span class="tok-c"># move right to find one not smaller than p</span></li><li>            i += <span class="tok-n">1</span></li><li>        j -= <span class="tok-n">1</span></li><li>        <span class="tok-k">while</span> a[j] &gt; p:  <span class="tok-c"># move left to find one not larger than p</span></li><li>            j -= <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> i &gt;= j:</li><li>            <span class="tok-k">return</span> j  <span class="tok-c"># a[lo..j] &lt;= p &lt;= a[j+1..hi]</span></li><li>        a[i], a[j] = a[j], a[i]</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>After partitioning, quicksort goes on to handle the two pieces <code>a[lo..j]</code> and <code>a[j+1..hi]</code>. The biggest difference from Lomuto is that <strong>the pivot isn't necessarily sitting on the dividing line</strong>. It may still be somewhere inside the left or right piece, so both pieces must include it when we recurse; we can't "skip the pivot" the way we did before.</p>
+<p>Put the two methods side by side and you'll see that each has its own personality:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Aspect</th><th>Lomuto (the method at the top of this page)</th><th>Hoare</th></tr></thead>
+  <tbody>
+    <tr><td>How the pointers move</td><td>Both pointers go left to right</td><td>The two pointers move from the ends toward the middle</td></tr>
+    <tr><td>Number of swaps</td><td>One swap for every smaller number found</td><td>Each swap fixes two misplaced numbers at once; on large inputs, about a third as many as Lomuto on average</td></tr>
+    <tr><td>Equal numbers</td><td>All go to the right; if every number is the same, each round removes only one, giving O(<var>n</var><sup>2</sup>)</td><td><code>i</code> and <code>j</code> both stop at equal values and swap, so equal numbers are spread evenly across both sides</td></tr>
+    <tr><td>Where the pivot ends up</td><td>In its final position</td><td>Not necessarily; carry it along when you recurse</td></tr>
+    <tr><td>Easy to get right?</td><td>Fairly forgiving</td><td>The edge cases are delicate; one wrong symbol can cause endless recursion</td></tr>
+  </tbody>
+</table></div>
+<aside class="callout warn"><p class="callout-title">A common mistake</p><p>The code above takes the leftmost <code>a[lo]</code> as the pivot and returns <code>j</code>. If you switch to the rightmost <code>a[hi]</code> but still return <code>j</code>, some inputs (such as [1, 2]) give "the left piece is the whole range and the right piece is empty", and the recursion never stops. To use a different pivot, the safest approach is to first swap your chosen number with <code>a[lo]</code>, then run the original code unchanged.</p></aside>
+
+<h2 id="s5">How long does it take?</h2>
+<p>Each partition looks at every number in its range once. If every pivot happens to land right in the middle, the array gets split evenly in half, and just like merge sort we only need about log <var>n</var> levels, for a total of O(<var>n</var> log <var>n</var>).</p>
+<p>But what if we're unlucky and every pivot is the largest or smallest number? Then each partition removes just one number from one side, and the other side gets nothing. That takes <var>n</var> levels, for a total of O(<var>n</var><sup>2</sup>). And the "always pick the rightmost" strategy runs into exactly this worst luck when the data is already sorted or nearly sorted, which is what you saw in the animation.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Case</th><th>Time complexity</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Best case</td><td>O(<var>n</var> log <var>n</var>)</td><td>Every split lands right in the middle</td></tr>
+    <tr><td>Average case</td><td>O(<var>n</var> log <var>n</var>)</td><td>With random data, splits are usually pretty good</td></tr>
+    <tr><td>Worst case</td><td>O(<var>n</var><sup>2</sup>)</td><td>Every pivot is the largest or smallest number</td></tr>
+    <tr><td>Extra space</td><td>O(log <var>n</var>) on average</td><td>Stack space for the recursive calls</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s6">No more fear of the worst case</h2>
+<p>The good news is that the worst case can be gently avoided. The most common approach is to <strong>choose the pivot at random</strong>: before partitioning, pick a random number from the range, swap it with the rightmost number, then proceed as before. Now, no matter what the data looks like, the chance of picking a terrible pivot many times in a row becomes extremely small, and the expected running time is O(<var>n</var> log <var>n</var>).</p>
+<p>Another common approach is to look at the first, middle and last numbers of the range and use the median of the three as the pivot. That also does a good job of avoiding trouble with sorted data.</p>
+<p>One more reminder: quicksort is <strong>not stable</strong>. The long-distance swaps during partitioning can change the relative order of equal numbers.</p>
+
+<h2 id="s7">Random pivots: how many comparisons?</h2>
+<p>Behind the statement "with a random pivot, the expected time is O(<var>n</var> log <var>n</var>)" lies a really beautiful argument. It doesn't require solving a recurrence. It only asks one small question: <strong>when do two numbers get compared?</strong></p>
+<h3>Building intuition first</h3>
+<p>To keep things clear, let's call the numbers in sorted order <var>z</var><sub>1</sub> &lt; <var>z</var><sub>2</sub> &lt; … &lt; <var>z</var><sub><var>n</var></sub> (assume no duplicates for now). Note that this is just naming; the algorithm itself doesn't know this order.</p>
+<p>First observation: every comparison in quicksort is "some number compared with the pivot". Once a partition is done, the pivot stays put and never takes part in another comparison. So <strong>any two numbers are compared at most once</strong>.</p>
+<p>Second observation: look at <var>z</var><sub><var>i</var></sub> and <var>z</var><sub><var>j</var></sub> (<var>i</var> &lt; <var>j</var>) together with all the numbers between them, <var>z</var><sub><var>i</var></sub>, <var>z</var><sub><var>i</var>+1</sub>, …, <var>z</var><sub><var>j</var></sub>, which is <var>j</var> − <var>i</var> + 1 numbers in all. As long as the pivot is chosen from "outside" this group, smaller numbers go left and larger ones go right, so the whole group moves to the same side together, and none of them gets separated. The group is broken up for the first time when some pivot <strong>happens to be one of the numbers in this group</strong>:</p>
+<ul>
+  <li>If that pivot is <var>z</var><sub><var>i</var></sub> or <var>z</var><sub><var>j</var></sub> itself, it gets compared with every number in the range, including the other one, so the two are compared once.</li>
+  <li>If that pivot is one of the numbers in between, <var>z</var><sub><var>i</var></sub> goes to the left and <var>z</var><sub><var>j</var></sub> goes to the right. From then on they go their separate ways, never meet again, and so are never compared.</li>
+</ul>
+<p>Because the pivot is random, at the moment the group is first hit, each of these <var>j</var> − <var>i</var> + 1 numbers is equally likely to be the one chosen. Only two of them (the two ends) lead to a comparison, so:</p>
+<div class="formula">P(<var>z</var><sub><var>i</var></sub> and <var>z</var><sub><var>j</var></sub> are compared) = 2 / (<var>j</var> − <var>i</var> + 1)</div>
+<p>This formula matches intuition nicely. Two numbers that are neighbors in sorted order (<var>j</var> = <var>i</var> + 1) have probability 1: they're always compared, because nothing can come between them. Two numbers far apart in size have a crowd of potential "separators" between them, so the chance they're compared is small. For example, among 1 to 100, the probability that 1 and 100 are compared is only 2/100.</p>
+<h3>Adding it up</h3>
+<p>This part uses a little bit of summation. On a first read you can skip it and just remember the conclusion. The expected total number of comparisons is the sum of the probabilities over all pairs:</p>
+<div class="formula">E[comparisons] = ∑<sub><var>i</var> &lt; <var>j</var></sub> 2 / (<var>j</var> − <var>i</var> + 1) &lt; 2<var>n</var> · (1/2 + 1/3 + … + 1/<var>n</var>) ≈ 2<var>n</var> ln <var>n</var></div>
+<p>The middle step works like this: fix <var>i</var> and let <var>j</var> count up from <var>i</var> + 1. The denominators are 2, 3, 4, … and go up to at most <var>n</var>. No <var>i</var> contributes more than that sum, and there are at most <var>n</var> values of <var>i</var>. The sum in the parentheses is called the harmonic series, and it's about ln <var>n</var> (the natural logarithm). Converted to base 2, 2<var>n</var> ln <var>n</var> ≈ 1.39 <var>n</var> log<sub>2</sub> <var>n</var>, only about 39% more than perfectly splitting in half every time.</p>
+<p>Let's check with 4 numbers. The three neighboring pairs (1 and 2, 2 and 3, 3 and 4) contribute 1 each; the two pairs that are 2 apart contribute 2/3 each; and 1 and 4 contribute 2/4. That adds up to 3 + 4/3 + 1/2 ≈ 4.83 comparisons. As you might guess, the best case is 4 comparisons and the worst is 6, and the random average falls in between, on the good side.</p>
+<aside class="callout key"><p class="callout-title">Key point</p><p>This expected value is an average over the random choices of pivot, and it <strong>holds no matter what the input looks like</strong>. We don't need to assume the data is random. Even if someone deliberately feeds in sorted data, the average is still O(<var>n</var> log <var>n</var>). That's the power of randomized algorithms: they take "luck" out of the data's hands and put it back in ours.</p></aside>
+
+<h2 id="s8">Lots of duplicates: three-way partitioning</h2>
+<p>A random pivot handles sorted data, but it can't handle another kind of trouble: <strong>lots of duplicate numbers</strong>. Imagine a million exam scores that can only take the 101 values from 0 to 100, or an entire array of identical numbers. With Lomuto partitioning, every number equal to the pivot goes to the right. If all the numbers are the same, each partition only puts the pivot itself in place, and the remaining <var>n</var> − 1 numbers all crowd onto one side. We're back to O(<var>n</var><sup>2</sup>), and random choice doesn't help at all, since every choice is the same value.</p>
+<p>The fix is to split the line into <strong>three groups</strong> instead of two: smaller than the pivot, equal to the pivot, and larger than the pivot. Once split, the whole "equal" group is in its final position, and the recursive calls on both sides never touch it again. This is also known as the "Dutch national flag problem", because it's like arranging red, white and blue balls into three bands.</p>
+<p>It uses three pointers and always keeps the array in this shape:</p>
+<div class="formula">a[lo..lt−1] &lt; <var>p</var>&emsp;|&emsp;a[lt..i−1] = <var>p</var>&emsp;|&emsp;a[i..gt] not yet examined&emsp;|&emsp;a[gt+1..hi] &gt; <var>p</var></div>
+<p>At each step, look at <code>a[i]</code>. If it's smaller than <var>p</var>, swap it with the number at <code>lt</code>, and move both <code>lt</code> and <code>i</code> one step right. If it's larger than <var>p</var>, swap it with the number at <code>gt</code> and move <code>gt</code> one step left, but leave <code>i</code> where it is, because the number that just came over hasn't been examined yet. If it equals <var>p</var>, just move <code>i</code> one step right. Every step shrinks the "not yet examined" area by one, so a range of length <var>m</var> is fully split after exactly <var>m</var> steps.</p>
+
+<figure class="viz" data-viz="ch07-three-way">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for three-way partitioning quicksort"><li><span class="tok-k">def</span> <span class="tok-f">quick_sort_3way</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span></li><li>    p = a[(lo + hi) // <span class="tok-n">2</span>]  <span class="tok-c"># here the middle number is the pivot</span></li><li>    lt, gt = partition3(a, lo, hi, p)</li><li>    quick_sort_3way(a, lo, lt - <span class="tok-n">1</span>)  <span class="tok-c"># the group smaller than p</span></li><li>    quick_sort_3way(a, gt + <span class="tok-n">1</span>, hi)  <span class="tok-c"># the group larger than p</span></li><li><span class="tok-k">def</span> <span class="tok-f">partition3</span>(a, lo, hi, p):</li><li>    lt, i, gt = lo, lo, hi</li><li>    <span class="tok-k">while</span> i &lt;= gt:</li><li>        <span class="tok-k">if</span> a[i] &lt; p:</li><li>            a[lt], a[i] = a[i], a[lt]</li><li>            lt += <span class="tok-n">1</span></li><li>            i += <span class="tok-n">1</span></li><li>        <span class="tok-k">elif</span> a[i] &gt; p:</li><li>            a[i], a[gt] = a[gt], a[i]</li><li>            gt -= <span class="tok-n">1</span>  <span class="tok-c"># the swapped-in number is unexamined; i stays</span></li><li>        <span class="tok-k">else</span>:</li><li>            i += <span class="tok-n">1</span>  <span class="tok-c"># equal to p: it stays in the middle</span></li><li>    <span class="tok-k">return</span> lt, gt  <span class="tok-c"># a[lt..gt] all equal p and are in place</span></li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Press "All the same" to try it: three-way partitioning finishes after a single pass, taking only O(<var>n</var>). In general, if the data has only <var>k</var> distinct values, each partition retires the entire value that equals the pivot, so the recursion never goes deeper than <var>k</var> levels. Combined with a random pivot, the average is about O(<var>n</var> log <var>k</var>). When <var>k</var> is much smaller than <var>n</var>, that's far better than O(<var>n</var> log <var>n</var>). To make it easier to watch, the animation always uses the number in the middle position as the pivot; in real code, picking at random is still recommended.</p>
+<p>LeetCode's "Sort Colors" is the most direct application of three-way partitioning: the array holds only the values 0, 1 and 2, and a single partition around 1 sorts it completely.</p>
+
+<h2 id="s9">Recursion depth: smaller side first</h2>
+<p>Besides time, quicksort has a cost that's easy to overlook: recursion needs stack space. In the worst case, each partition removes only one number, and the recursion piles up <var>n</var> levels deep. Python's default recursion limit is only about 1000 levels, so ten thousand sorted numbers are enough to crash it on the spot. Even in other languages, recursion that's too deep can use up all the stack memory.</p>
+<p>A clever little trick guarantees the recursion never gets too deep: <strong>after partitioning, recurse only on the shorter piece, and handle the longer piece with a loop</strong>. The shorter piece is at most half the original length, so with every level of recursion the problem shrinks by at least half, and the recursion stacks up at most log<sub>2</sub> <var>n</var> levels. For a million numbers, that's about 20 levels at most.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">quick_sort_small_first.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">quick_sort_small_first</span>(a, lo=<span class="tok-n">0</span>, hi=<span class="tok-k">None</span>):
+    <span class="tok-s">&quot;&quot;&quot;Recurse on the shorter piece and loop on the longer one: recursion depth is at most log₂ n.&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> hi <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        hi = <span class="tok-b">len</span>(a) - <span class="tok-n">1</span>
+    <span class="tok-k">while</span> lo &lt; hi:
+        p = partition(a, lo, hi)          <span class="tok-c"># any partition that puts the pivot in its final place works</span>
+        <span class="tok-k">if</span> p - lo &lt; hi - p:               <span class="tok-c"># left side is shorter: recurse on the left</span>
+            quick_sort_small_first(a, lo, p - <span class="tok-n">1</span>)
+            lo = p + <span class="tok-n">1</span>                    <span class="tok-c"># right side is longer: leave it to the next loop round</span>
+        <span class="tok-k">else</span>:                             <span class="tok-c"># right side is shorter: recurse on the right</span>
+            quick_sort_small_first(a, p + <span class="tok-n">1</span>, hi)
+            hi = p - <span class="tok-n">1</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<p>This trick is really a hand-made version of "tail-call elimination": if the last thing a function does is call itself, that call can be rewritten as "update the parameters and jump back to the top of the loop", with no extra stack level. We're just choosing cleverly so that the piece being rewritten away is always the longer one. Keep in mind that it guarantees <strong>space</strong>: the worst-case time is still O(<var>n</var><sup>2</sup>), so in practice it's used together with a random pivot.</p>
+
+<h2 id="s10">Why is it so popular in practice?</h2>
+<p>If merge sort guarantees O(<var>n</var> log <var>n</var>), why is quicksort still so popular? There are two main reasons. First, it swaps directly within the original array and doesn't need a big chunk of extra space. Second, it accesses memory in a very concentrated, regular way, which modern computer caches love, so in real runs its constant factors tend to be smaller.</p>
+<p>Many programming languages build their standard sort on quicksort, add the improvements mentioned above, switch to another guaranteed O(<var>n</var> log <var>n</var>) method (such as <a href="../../../en/sorting/heapsort/">heapsort</a>) when the recursion gets too deep, and switch to insertion sort when a piece is very small. A practical algorithm is often exactly this: several ideas gently combined.</p>
+
+<h2 id="s11">All the improvements at a glance</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Technique</th><th>Problem it solves</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td>Random pivot</td><td>Sorted or nearly sorted data makes a fixed pivot choice unlucky</td><td>For any input, the expected number of comparisons is about 2<var>n</var> ln <var>n</var> ≈ 1.39 <var>n</var> log<sub>2</sub> <var>n</var></td></tr>
+    <tr><td>Median of three</td><td>Same as above, without needing random numbers</td><td>Very effective on sorted data, but can still be beaten by carefully crafted data</td></tr>
+    <tr><td>Hoare partitioning</td><td>Lomuto makes too many swaps and splits badly when there are duplicates</td><td>Far fewer swaps; equal numbers are spread evenly across both sides</td></tr>
+    <tr><td>Three-way partitioning</td><td>Lots of duplicate numbers</td><td>Everything equal to the pivot is placed at once; an all-equal array takes only O(<var>n</var>)</td></tr>
+    <tr><td>Recurse on the shorter piece first</td><td>Recursion too deep, stack runs out</td><td>Even in the worst case, extra space is only O(log <var>n</var>)</td></tr>
+    <tr><td>Insertion sort for small pieces</td><td>Recursing on tiny pieces has relatively high overhead</td><td>Smaller constant factors, faster real-world runs</td></tr>
+    <tr><td>Switch to heapsort when too deep</td><td>In case the worst case shows up anyway</td><td>Guarantees O(<var>n</var> log <var>n</var>) even in the worst case</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch07-quick-sort.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">partition</span>(a, lo, hi):
+    <span class="tok-s">&quot;&quot;&quot;Partition a[lo..hi] around the pivot a[hi]; return the pivot&#x27;s final position.&quot;&quot;&quot;</span>
+    pivot = a[hi]
+    i = lo                              <span class="tok-c"># everything left of i is smaller than pivot</span>
+    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(lo, hi):
+        <span class="tok-k">if</span> a[j] &lt; pivot:
+            a[i], a[j] = a[j], a[i]
+            i += <span class="tok-n">1</span>
+    a[i], a[hi] = a[hi], a[i]           <span class="tok-c"># put the pivot in its place</span>
+    <span class="tok-k">return</span> i
+
+
+<span class="tok-k">def</span> <span class="tok-f">quick_sort</span>(a, lo=<span class="tok-n">0</span>, hi=<span class="tok-k">None</span>):
+    <span class="tok-s">&quot;&quot;&quot;Sort a from small to large with quicksort (modifies a directly), and return a.&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> hi <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        hi = <span class="tok-b">len</span>(a) - <span class="tok-n">1</span>
+    <span class="tok-k">if</span> lo &lt; hi:
+        p = partition(a, lo, hi)
+        quick_sort(a, lo, p - <span class="tok-n">1</span>)        <span class="tok-c"># left of the pivot</span>
+        quick_sort(a, p + <span class="tok-n">1</span>, hi)        <span class="tok-c"># right of the pivot</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Quicksort</strong><span>ch07-quick-sort.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch07-quick-sort.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch07-quick-sort.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch07-quick-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch07-quick-sort.ipynb" download="ch07-quick-sort.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s12">Practice questions</h2>
+<details class="exercise">
+  <summary>Partition [4, 8, 2, 7, 5] once, using the rightmost 5 as the pivot. What is the result?</summary>
+  <p>At the start, i is at position 0. j sees 4, which is smaller than 5 and already sitting at position i, so nothing moves and i becomes 1. It sees 8: nothing happens. It sees 2, which is smaller than 5, so it swaps with the 8 at position 1, giving [4, 2, 8, 7, 5], and i becomes 2. It sees 7: nothing happens. Finally the pivot 5 swaps with the 8 at position 2, giving [4, 2, 5, 7, 8]. The 5 is now in its final position.</p>
+</details>
+<details class="exercise">
+  <summary>You run quicksort with "the rightmost number is the pivot" on an array of length <var>n</var> that is already sorted from small to large. How many comparisons does it make in total?</summary>
+  <p>Every pivot is the largest number, so each partition removes only one number. The number of comparisons is (<var>n</var> − 1) + (<var>n</var> − 2) + … + 1 = <var>n</var>(<var>n</var> − 1) / 2, which is O(<var>n</var><sup>2</sup>).</p>
+</details>
+<details class="exercise">
+  <summary>Use Hoare partitioning (with the leftmost 5 as the pivot) on [5, 3, 8, 1, 9, 2]. What is the result? Does the pivot end up on the dividing line?</summary>
+  <p>At the start, i is one step before the left end and j is one step past the right end. Round one: i moves one step right and stops at 5 (it's not smaller than 5); j moves one step left and stops at 2 (it's not larger than 5). i is to the left of j, so they swap, giving [2, 3, 8, 1, 9, 5].</p>
+  <p>Round two: i skips 3 and stops at 8; j skips 9 and stops at 1. They swap, giving [2, 3, 1, 8, 9, 5]. Round three: i moves right and stops at 8 (position 3); j moves left and stops at 1 (position 2). Now i has passed j, so the dividing point j = 2 is returned.</p>
+  <p>The result is a left piece [2, 3, 1] and a right piece [8, 9, 5]. Nothing on the left is larger than 5 and nothing on the right is smaller than 5, with only 2 swaps in total. The pivot 5 is not on the dividing line; it ended up at the very end of the right piece. So the next recursive calls handle [2, 3, 1] and [8, 9, 5], and the 5 gets sorted along with them.</p>
+</details>
+<details class="exercise">
+  <summary>Use three-way partitioning with pivot 1 on [2, 0, 2, 1, 1, 0]. Write down the array after each step, and the final positions of lt and gt.</summary>
+  <p>At the start, lt = 0, i = 0, gt = 5.</p>
+  <ol>
+    <li>a[0] = 2 is larger than 1: swap with the 0 at gt, giving [0, 0, 2, 1, 1, 2]. gt becomes 4, and i stays.</li>
+    <li>a[0] = 0 is smaller than 1: swap with position lt (which is itself). lt and i both become 1.</li>
+    <li>a[1] = 0 is smaller than 1: again nothing actually moves. lt and i both become 2.</li>
+    <li>a[2] = 2 is larger than 1: swap with the 1 at gt, giving [0, 0, 1, 1, 2, 2]. gt becomes 3.</li>
+    <li>a[2] = 1 equals the pivot: i becomes 3.</li>
+    <li>a[3] = 1 equals the pivot: i becomes 4, which is past gt = 3, so we're done.</li>
+  </ol>
+  <p>The final array is [0, 0, 1, 1, 2, 2], with lt = 2 and gt = 3: positions 0–1 are smaller than 1, positions 2–3 equal 1, and positions 4–5 are larger than 1. Since there are only three distinct values, a single partition sorts everything.</p>
+</details>
+<details class="exercise">
+  <summary>You sort the numbers 1 to 100 with randomized quicksort. What's the probability that 1 and 100 are compared? What about 40 and 41? And 10 and 20?</summary>
+  <p>Think in terms of "which one gets picked as a pivot first, before they're separated". From 1 to 100 (inclusive) there are 100 numbers, and the two are compared only if 1 or 100 is picked first, so the probability is 2/100 = 1/50.</p>
+  <p>Nothing can come between 40 and 41. The group is just the two of them, and whichever is picked first, they get compared. The probability is 2/2 = 1.</p>
+  <p>From 10 to 20 there are 11 numbers, so the probability is 2/11, about 18%.</p>
+</details>
+<details class="exercise">
+  <summary>With the "recurse on the shorter piece first" trick, how deep can the recursion get when sorting a million numbers? Does it improve the worst-case time?</summary>
+  <p>With every level of recursion, the length of the piece at least halves. Starting from 1,000,000, about 20 halvings (2<sup>20</sup> ≈ 1,048,576) at most bring it down to 1, so the recursion stacks up about 20 levels at most, and the extra space is O(log <var>n</var>).</p>
+  <p>The time does not improve. If every partition is very lopsided, the longer piece shrinks by just one each time, the loop still runs <var>n</var> rounds, and the total time is still O(<var>n</var><sup>2</sup>). This trick only takes care of space; time is protected by the random pivot. They work best together.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10041.pdf">UVa 10041 - Vito&#x27;s Family</a><span class="p-algo">Quickselect (borrowing quicksort&#x27;s &quot;pick a pivot, split into two sides&quot; idea to find the median)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10041_vitos_family.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-colors/">75. Sort Colors</a><span class="p-algo">Three-way partitioning from quicksort</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0075_sort_colors.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-an-array/">215. Kth Largest Element in an Array</a><span class="p-algo">Quickselect (random pivot + three-way partitioning)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0215_kth_largest_element_in_an_array.py">Solution →</a></li>
+</ul>
+
+<h2 id="s13">What's next</h2>
+<p>So far, every sorting method we've seen makes its decisions by "comparing which of two numbers is bigger". The next chapter, <a href="../../../en/sorting/linear-time-sorting/">Sorting in Linear Time</a>, first proves that sorting by comparisons alone can never beat O(<var>n</var> log <var>n</var>), and then introduces several methods that never compare sizes at all yet sort in O(<var>n</var>) time. As for quickselect, the close relative that "only finds the k-th smallest", it makes its official appearance in the chapter on <a href="../../../en/sorting/order-statistics/">Medians and Order Statistics</a>.</p>
+<p>What is sorted data good for? One of the most direct benefits is that searching becomes extremely fast. The <a href="../../../en/searching/binary-search/">binary search</a> article shows you how to find the number you want among a million sorted numbers after looking at only about 20 of them.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch07"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/sorting/heapsort/"><small>Previous · Chapter 6</small><span>Heapsort</span></a><a class="next" href="../../../en/sorting/linear-time-sorting/"><small>Next · Chapter 8</small><span>Linear-time sorting</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">Animation</a></li><li><a href="#s3">Step by step: partitioning</a></li><li><a href="#s4">Another partition: Hoare&#x27;s way</a></li><li><a href="#s5">How long does it take?</a></li><li><a href="#s6">No more fear of the worst case</a></li><li><a href="#s7">Random pivots: how many comparisons?</a></li><li><a href="#s8">Lots of duplicates: three-way partitioning</a></li><li><a href="#s9">Recursion depth: smaller side first</a></li><li><a href="#s10">Why is it so popular in practice?</a></li><li><a href="#s11">All the improvements at a glance</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s12">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s13">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

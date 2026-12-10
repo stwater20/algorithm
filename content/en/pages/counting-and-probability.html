@@ -1,0 +1,212 @@
+<!--
+{
+  "id": "appC",
+  "kind": "chapter",
+  "chapter": "appC",
+  "slug": "math/counting-and-probability/",
+  "title": "Counting and Probability Explained Visually: Permutations, Combinations, Pascal's Triangle, Bayes' Theorem and the Binomial Distribution",
+  "h1": "Counting and Probability",
+  "nav": "Counting and probability",
+  "desc": "An interactive review of the counting and probability behind algorithm analysis: the sum and product rules, permutations and combinations, Pascal's triangle, the binomial theorem, Bayes' theorem, expectation and variance, geometric and binomial distributions, and tail bounds.",
+  "card": "First count how many possibilities there are, then work out how often each one happens.",
+  "notebooks": ["appC-counting-and-probability"]
+}
+-->
+<p class="lede">When you analyze an algorithm, you keep running into two kinds of questions: "How many possibilities are there?" and "How often does something happen?" The first is counting, the second is probability. This appendix starts with the menu at a bubble tea shop and works all the way up to expectation, variance and bounds on the tail. For every formula, you'll get the intuition first, then the precise statement, and finally an example you can actually work out.</p>
+
+<h2>Start with a picture</h2>
+<p>The bubble tea shop on the corner offers 5 tea bases, 5 sweetness levels (full, less, half, light, none) and 4 ice levels (regular, less, light, none). There are also 6 toppings, and you can add at most 2 per cup. The sign out front says "Over two thousand combinations to choose from!" Is that true?</p>
+<p>Tea base, sweetness and ice are three decisions made one after another, and the number of options for each doesn't depend on the others, so there are 5 × 5 × 4 = 100 basic drinks. For toppings, there's 1 way to add none, 6 ways to add one and 15 ways to add two (you'll see how to work that out below), for 22 in all. Multiply the two together, 100 × 22 = 2200, and the sign is telling the truth.</p>
+<p>Counting in algorithms works the same way; only the things being counted are now data. <var>n</var> numbers can be arranged in <var>n</var>! orders, so sorting by comparisons alone needs at least lg <var>n</var>! comparisons. <var>n</var> items have 2<sup><var>n</var></sup> subsets, so an algorithm that tries every subset by brute force takes exponential time. <var>n</var> points form <var>n</var>(<var>n</var> − 1)/2 pairs, so an algorithm that "compares every pair of points" is Θ(<var>n</var><sup>2</sup>).</p>
+
+<h2>The sum rule and the product rule</h2>
+<p><strong>The sum rule:</strong> if a task can be done by a method of type A or by a method of type B, and no method belongs to both types, then the number of ways is the two counts added together. For example, if today you want either a tea (5 kinds) or a juice (3 kinds), and you'll have only one drink, you have 8 choices. In the language of sets, two sets A and B with nothing in common satisfy |A ∪ B| = |A| + |B|. If the two types do overlap, the overlap gets counted twice and you have to subtract it back out: |A ∪ B| = |A| + |B| − |A ∩ B|. This is called the <strong>inclusion–exclusion principle</strong>.</p>
+<p><strong>The product rule:</strong> if a task happens in several steps, with <var>a</var> ways to do the first step and, whatever you chose there, <var>b</var> ways to do the second, then there are <var>a</var> × <var>b</var> ways in all. That's exactly where the drinks' 5 × 5 × 4 came from.</p>
+<p>The most common application is to strings: there are <var>m</var><sup><var>k</var></sup> strings of length <var>k</var> where each position holds one of <var>m</var> symbols. A 4-digit combination lock has 10<sup>4</sup> = 10,000 settings, and there are 2<sup><var>n</var></sup> 0/1 strings of length <var>n</var>. You can look at the latter another way, too: line up <var>n</var> items, and let a 1 in position <var>i</var> mean "pick item <var>i</var>." Each 0/1 string matches exactly one subset, so <var>n</var> items have 2<sup><var>n</var></sup> subsets. "Find a one-to-one match that swaps something hard to count for something easy to count" is the handiest trick in all of counting.</p>
+
+<h2>Permutations: order matters</h2>
+<p>Line up <var>n</var> different items in a row: the first position has <var>n</var> choices, the second has <var>n</var> − 1 left, …, and the last has just 1. By the product rule, there are <var>n</var>! = <var>n</var> × (<var>n</var> − 1) × … × 1 arrangements.</p>
+<p>If you line up only <var>k</var> of them, you multiply only the first <var>k</var> factors, which gives <var>n</var>(<var>n</var> − 1)⋯(<var>n</var> − <var>k</var> + 1) = <var>n</var>! / (<var>n</var> − <var>k</var>)!, called the number of <var>k</var>-permutations. For example, if a class of 30 students elects a president, a vice president and a secretary, the three positions are different and order matters, so there are 30 × 29 × 28 = 24,360 possible outcomes.</p>
+
+<h2>Combinations: order doesn't matter</h2>
+<p>Now suppose you're choosing 3 of the 30 students to be classroom helpers for the day. All three do the same job, so who comes first makes no difference. Among the 24,360 outcomes above, each group of 3 people shows up once in each of its 3! = 6 orders, so we divide by 6 and get 4,060. In general, the number of ways to choose <var>k</var> of <var>n</var> different items, ignoring order, is</p>
+<div class="formula">C(<var>n</var>, <var>k</var>) = <var>n</var>! / (<var>k</var>! (<var>n</var> − <var>k</var>)!)</div>
+<p>This number is called a <strong>binomial coefficient</strong>, and it's often written with <var>n</var> stacked above <var>k</var> and read "<var>n</var> choose <var>k</var>." The "add two toppings" count from the start is C(6, 2) = 15. It has a symmetry you can see at a glance: C(<var>n</var>, <var>k</var>) = C(<var>n</var>, <var>n</var> − <var>k</var>), because choosing the <var>k</var> you want is the same as choosing the <var>n</var> − <var>k</var> you don't.</p>
+<p>You can also "grow" binomial coefficients one row at a time. Focus on the <var>n</var>th item: if you pick it, you still need <var>k</var> − 1 from the first <var>n</var> − 1; if you don't pick it, you need <var>k</var> from the first <var>n</var> − 1. The two cases don't overlap, so by the sum rule:</p>
+<div class="formula">C(<var>n</var>, <var>k</var>) = C(<var>n</var> − 1, <var>k</var> − 1) + C(<var>n</var> − 1, <var>k</var>)</div>
+<p>Arrange these numbers in a triangle where each number is the sum of the two above it (upper left and directly above), and you get <strong>Pascal's triangle</strong>. The diagram below fills it in one cell at a time, and at each step explains what kind of choice that addition stands for.</p>
+
+<figure class="viz" data-viz="appC-pascal">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Row <var>n</var> of Pascal's triangle is exactly the list of coefficients you get when you multiply out (<var>x</var> + <var>y</var>)<sup><var>n</var></sup>. This is the <strong>binomial theorem</strong>:</p>
+<div class="formula">(<var>x</var> + <var>y</var>)<sup><var>n</var></sup> = Σ<sub><var>k</var>=0</sub><sup><var>n</var></sup> C(<var>n</var>, <var>k</var>) <var>x</var><sup><var>k</var></sup> <var>y</var><sup><var>n</var>−<var>k</var></sup></div>
+<p>Why? When you multiply out <var>n</var> copies of (<var>x</var> + <var>y</var>), each pair of parentheses contributes either an <var>x</var> or a <var>y</var>. The ways to end up with <var>x</var><sup><var>k</var></sup><var>y</var><sup><var>n</var>−<var>k</var></sup> are the ways to choose which <var>k</var> of the <var>n</var> parentheses contribute an <var>x</var>, and there are C(<var>n</var>, <var>k</var>) of those. Plug in <var>x</var> = <var>y</var> = 1 and you get the sum of each row, Σ C(<var>n</var>, <var>k</var>) = 2<sup><var>n</var></sup>. That's the same fact as "there are 2<sup><var>n</var></sup> subsets," just counted by grouping the subsets by size.</p>
+<p>Python's <code>math.comb</code> and <code>itertools</code> can check these formulas directly. In the notebook, you'll be asked to write <code>binomial(n, k)</code> yourself using only the Pascal's triangle rule:</p>
+<pre data-title="counting.py"><code class="language-python">import itertools
+import math
+
+people = range(30)
+officers = itertools.permutations(people, 3)   # order matters
+helpers = itertools.combinations(people, 3)    # order doesn't matter
+print(sum(1 for _ in officers), math.perm(30, 3))   # 24360 24360
+print(sum(1 for _ in helpers), math.comb(30, 3))    # 4060 4060
+print(sum(math.comb(6, k) for k in range(3)))       # toppings: 22
+</code></pre>
+
+<h3>Choosing with repetition</h3>
+<p>What if you're allowed to repeat? Say you're buying 3 drinks from 5 flavors, and you can buy several of the same flavor. How do you count that? Picture the 3 drinks as 3 stars and use 4 dividers to split them into 5 sections; the number of stars in section <var>i</var> is how many drinks of flavor <var>i</var> you bought. Each way of buying matches exactly one arrangement of "3 stars and 4 dividers," that is, a choice of 3 of the 7 positions to hold stars, so there are C(7, 3) = 35 ways. In general, choosing <var>k</var> items from <var>n</var> kinds with repetition allowed can be done in C(<var>n</var> + <var>k</var> − 1, <var>k</var>) ways. This method is often called "stars and bars."</p>
+
+<h3>Estimating size</h3>
+<p>Factorials and binomial coefficients grow incredibly fast, and in analysis you often need only their order of growth. The most famous estimate is <strong>Stirling's approximation</strong>:</p>
+<div class="formula"><var>n</var>! ≈ √(2π<var>n</var>) (<var>n</var>/e)<sup><var>n</var></sup></div>
+<p>Plug in <var>n</var> = 10 and the approximation comes to about 3,598,696, while the real 10! = 3,628,800, less than 1% off, and the relative error shrinks as <var>n</var> grows. Take a logarithm and you get lg <var>n</var>! = Θ(<var>n</var> log <var>n</var>), matching what we trapped with integrals in <a href="{{link:appA}}">Appendix A</a>. Binomial coefficients have a pair of easy-to-remember bounds: (<var>n</var>/<var>k</var>)<sup><var>k</var></sup> ≤ C(<var>n</var>, <var>k</var>) ≤ (e<var>n</var>/<var>k</var>)<sup><var>k</var></sup>.</p>
+
+<h2>The basic rules of probability</h2>
+<p>Before talking about probability, you need to be clear about what "all the possible outcomes" are. That set is called the <strong>sample space</strong> S, and each of its elements is an elementary outcome; a subset of S is called an <strong>event</strong>. If you roll two dice, the sample space is the 36 ordered pairs (1, 1), (1, 2), …, (6, 6), and "the total is 7" is an event containing 6 elementary outcomes.</p>
+<p>A probability is a rule that assigns a number to each event, and it only has to meet three requirements: no event has probability below 0; the whole sample space has probability 1; and for events with nothing in common, the probabilities add. Every property you'll commonly use follows from these three:</p>
+<ul>
+  <li>Complement: P(A doesn't happen) = 1 − P(A).</li>
+  <li>If A ⊆ B, then P(A) ≤ P(B).</li>
+  <li>P(A ∪ B) = P(A) + P(B) − P(A ∩ B) ≤ P(A) + P(B). That last inequality is called the <strong>union bound</strong>: no matter how events overlap, the probability that "at least one of them happens" is at most the sum of their individual probabilities. <a href="{{link:ch05}}">Chapter 5</a> uses it to estimate the longest streak of heads.</li>
+</ul>
+<p>When the sample space is finite and every elementary outcome is equally likely, P(A) = |A| / |S|, and a probability question turns into a counting question. The probability that two dice total 7 is 6/36 = 1/6.</p>
+<p><strong>The complement is one of the handiest tools there is.</strong> Roll a die 4 times: what's the probability of getting at least one 6? Counting "at least one" directly means juggling lots of cases, but its opposite, "none at all," is easy: each roll misses 6 with probability 5/6, so all 4 miss with probability (5/6)<sup>4</sup> = 625/1296. So the answer is 1 − 625/1296 ≈ 51.8%, just a bit more than half.</p>
+
+<h2>Conditional probability and independence</h2>
+<p>If you already know B happened, what becomes of the probability of A? Intuitively: shrink the world down to B, then see how much of it A takes up:</p>
+<div class="formula">P(A | B) = P(A ∩ B) / P(B)</div>
+<p>For example, roll two dice, and suppose you know the total is 8. What's the probability that the first die is a 6? The outcomes that total 8 are (2, 6), (3, 5), (4, 4), (5, 3) and (6, 2), five of them, and only one has a 6 first, so the answer is 1/5. That's a little higher than the original 1/6: knowing the total is large makes a large first die more likely too.</p>
+<p>If knowing that B happened doesn't change the probability of A at all, that is, P(A ∩ B) = P(A) P(B), we say A and B are <strong>independent</strong>. Two dice rolled separately are like this: "the first die is a 6" and "the second die is a 6" are independent. Be careful, though: events that are independent "in pairs" aren't necessarily independent "all together." One of the practice questions has an example.</p>
+
+<h3>Bayes' theorem: turning the condition around</h3>
+<p>Scam-text detectors on phones are everywhere. Suppose 2% of all text messages are scams. The detector catches 95% of scam texts (its detection rate), but it also wrongly flags 5% of normal texts as scams (its false-alarm rate). A message has just been flagged. What's the probability that it really is a scam?</p>
+<p>Many people's first instinct is 95%, but that mixes up two different things: 95% is "the probability of being flagged, given that it's a scam," while what we want is "the probability of being a scam, given that it's flagged." <strong>Bayes' theorem</strong> is the formula that converts between the two:</p>
+<div class="formula">P(scam | flagged) = P(flagged | scam) · P(scam) / P(flagged)</div>
+<p>The denominator splits into two cases added together: P(flagged) = 0.95 × 0.02 + 0.05 × 0.98 = 0.019 + 0.049 = 0.068. So the answer is 0.019 / 0.068 ≈ 27.9%. Only a little over a quarter of the flagged messages are actually scams!</p>
+<p>Counting makes it even clearer. Picture 1,000 text messages: 20 are scams, and 19 of those get caught; of the 980 normal messages, 5%, or 49, are wrongly flagged. That's 68 flagged in all, and only 19 of them are real scams. The trouble is that there are just so many normal messages that even a small share of false alarms outnumbers the real scams. The diagram below draws the 1,000 messages as 1,000 small squares, and you can adjust the three numbers to see how the answer changes.</p>
+
+<figure class="viz" data-viz="appC-bayes">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Adjust the share of scams, the detection rate and the false-alarm rate, and see how many of the flagged messages really are scams.</p>
+  <noscript><p>This interactive diagram needs JavaScript to work, but the explanation above is just as complete.</p></noscript>
+</figure>
+
+<p>If you don't quite trust the formula, you can let the computer simulate it:</p>
+<pre data-title="scam_sms.py"><code class="language-python">import random
+
+def simulate(trials, prior=0.02, sens=0.95, fpr=0.05):
+    flagged = real = 0
+    for _ in range(trials):
+        scam = random.random() &lt; prior
+        rate = sens if scam else fpr
+        if random.random() &lt; rate:      # it got flagged
+            flagged += 1
+            real += scam
+    return real / flagged
+
+print(round(simulate(200000), 3))       # about 0.279
+</code></pre>
+
+<h2>Random variables, expectation and variance</h2>
+<p>A <strong>random variable</strong> is a function that turns each elementary outcome into a number. When you roll two dice, "the total" is a random variable X: it turns (2, 5) into 7 and (6, 6) into 12.</p>
+<p>The <strong>expectation</strong> (or expected value) multiplies each possible value by its probability and adds them up: E[X] = Σ <var>x</var> · P(X = <var>x</var>). You can think of it as "the average after repeating many, many times." The expectation of one die is (1 + 2 + … + 6)/6 = 3.5.</p>
+<aside class="callout key"><p class="callout-title">Linearity of expectation</p><p>Whether or not X and Y have anything to do with each other, E[X + Y] = E[X] + E[Y], and E[<var>a</var>X] = <var>a</var>E[X] always holds too. For the expected total of two dice, you don't need to list all 36 cases: it's just 3.5 + 3.5 = 7. Combine this with <strong>indicator random variables</strong>, which only take the values 0 and 1, and many expectations that look hard can be worked out in one line. For example, 10 people check their umbrellas at a counter and get them handed back at random. What's the expected number of people who get their own umbrella back? Each person gets the right one with probability 1/10, and there are 10 people, so the expectation is 10 × 1/10 = 1, no matter how many people there are. <a href="{{link:ch05}}">Chapter 5</a> uses this trick a lot.</p></aside>
+<p>Multiplication, on the other hand, isn't so convenient: E[XY] = E[X] E[Y] is only guaranteed when X and Y are independent.</p>
+<p>The expectation only tells you "where the center is." The <strong>variance</strong> describes "how far from the center things usually land":</p>
+<div class="formula">Var[X] = E[(X − E[X])<sup>2</sup>] = E[X<sup>2</sup>] − E[X]<sup>2</sup></div>
+<p>For one die, E[X<sup>2</sup>] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6, so Var[X] = 91/6 − 49/4 = 35/12 ≈ 2.92. The square root of the variance is called the <strong>standard deviation</strong>; it's in the same units as X, which makes it easier to picture. Two properties come up often: Var[<var>a</var>X] = <var>a</var><sup>2</sup> Var[X], and if X and Y are independent, Var[X + Y] = Var[X] + Var[Y]. So the variance of the total of two dice is 35/6.</p>
+
+<h2>Two common distributions</h2>
+<p>Many randomized algorithms can be seen as repeating the same experiment over and over: each time it succeeds with probability <var>p</var> and fails with probability <var>q</var> = 1 − <var>p</var>, and the attempts are independent of one another. This is called a <strong>Bernoulli trial</strong>. Two questions about it matter most.</p>
+<h3>The geometric distribution: how long do you wait?</h3>
+<p>If you keep trying until the first success, how many tries does it take? Call that number X. The first <var>k</var> − 1 tries fail and try <var>k</var> succeeds with probability P(X = <var>k</var>) = <var>q</var><sup><var>k</var>−1</sup><var>p</var>. Its expectation falls right out of the differentiated geometric series from <a href="{{link:appA}}">Appendix A</a>:</p>
+<div class="formula">E[X] = Σ<sub><var>k</var>=1</sub><sup>∞</sup> <var>k</var> <var>q</var><sup><var>k</var>−1</sup> <var>p</var> = <var>p</var> / (1 − <var>q</var>)<sup>2</sup> = 1/<var>p</var></div>
+<p>The result fits intuition nicely: if a prize draw in a game wins with probability 5%, you need 1/0.05 = 20 draws on average. But an average is only an average, and when luck is against you, the wait can be long: the probability of still having nothing after 60 draws is 0.95<sup>60</sup> ≈ 4.6%, so roughly 1 player in 22 will run into it. The variance of the geometric distribution is <var>q</var>/<var>p</var><sup>2</sup>.</p>
+<h3>The binomial distribution: how many successes?</h3>
+<p>If you make a fixed <var>n</var> tries, how many succeed in all? Call that number X. There are C(<var>n</var>, <var>k</var>) ways to say which <var>k</var> tries succeed, and each has probability <var>p</var><sup><var>k</var></sup><var>q</var><sup><var>n</var>−<var>k</var></sup>, so</p>
+<div class="formula">P(X = <var>k</var>) = C(<var>n</var>, <var>k</var>) <var>p</var><sup><var>k</var></sup> <var>q</var><sup><var>n</var>−<var>k</var></sup></div>
+<p>The "binomial" in the name comes from the fact that these probabilities are exactly the terms of (<var>p</var> + <var>q</var>)<sup><var>n</var></sup> multiplied out, so they add up to 1<sup><var>n</var></sup> = 1. You don't need to grind through this formula to get the expectation: write X as the sum of <var>n</var> indicator random variables, each with expectation <var>p</var>, and linearity gives E[X] = <var>np</var>. Since the tries are independent, the variances add up directly too; each one is <var>p</var> − <var>p</var><sup>2</sup> = <var>pq</var>, so Var[X] = <var>npq</var>.</p>
+<pre data-title="binomial_check.py"><code class="language-python">import math
+
+def pmf(n, p):
+    return [math.comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n + 1)]
+
+probs = pmf(20, 0.5)
+mean = sum(k * pk for k, pk in enumerate(probs))
+var = sum((k - mean) ** 2 * pk for k, pk in enumerate(probs))
+print(round(sum(probs), 6), round(mean, 6), round(var, 6))   # 1.0 10.0 5.0
+</code></pre>
+
+<h2>How small is the tail?</h2>
+<p>When you analyze a randomized algorithm, knowing the expectation isn't enough. You also want to know how unlikely "really bad luck" is, which is the <strong>tail</strong> of the distribution. The two most basic tools need very little information.</p>
+<p><strong>Markov's inequality:</strong> if X is never negative, then for any <var>t</var> &gt; 0, P(X ≥ <var>t</var>) ≤ E[X] / <var>t</var>. Here's why: the cases where X ≥ <var>t</var> contribute at least <var>t</var> · P(X ≥ <var>t</var>) to the expectation all by themselves, and that can't be more than the whole expectation. Intuitively, at a company where the average salary is $50,000, no more than a tenth of the people can earn $500,000 or more.</p>
+<p><strong>Chebyshev's inequality:</strong> if you also know the variance, you can do better: P(|X − E[X]| ≥ <var>t</var>) ≤ Var[X] / <var>t</var><sup>2</sup>. The proof just applies Markov's inequality to (X − E[X])<sup>2</sup>, a random variable that is never negative.</p>
+<p><strong>Try an example:</strong> flip a fair coin 20 times. What's the probability of at least 15 heads? The exact answer is 21700/2<sup>20</sup> ≈ 2.07%. Markov's inequality knows only that the mean is 10, so its bound is 10/15 ≈ 66.7%. Chebyshev's inequality also knows the variance is 5, so it gives 5/5<sup>2</sup> = 20%. Both bounds are correct, just not very tight. The stronger Chernoff bounds use the fact that the tries are independent and can prove that tails like this shrink exponentially in <var>n</var>; they show up all the time in the analysis of hashing and randomized algorithms. In the diagram below, you can adjust <var>n</var>, <var>p</var> and the threshold to compare the true tail with the two bounds.</p>
+
+<figure class="viz" data-viz="appC-binomial">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Drag the sliders to see the shape of the binomial distribution and how far the tail is from the bounds.</p>
+  <noscript><p>This interactive diagram needs JavaScript to work, but the explanation above is just as complete.</p></noscript>
+</figure>
+
+<h2>Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>What you're counting</th><th>How many</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Strings of length <var>k</var> with <var>m</var> symbols per position</td><td><var>m</var><sup><var>k</var></sup></td><td>4-digit codes: 10<sup>4</sup></td></tr>
+    <tr><td>Subsets of <var>n</var> items</td><td>2<sup><var>n</var></sup></td><td>Any mix of 6 toppings: 64</td></tr>
+    <tr><td>All <var>n</var> items in a row</td><td><var>n</var>!</td><td>Possible input orders for sorting</td></tr>
+    <tr><td>Line up <var>k</var> of them (order matters)</td><td><var>n</var>!/(<var>n</var> − <var>k</var>)!</td><td>Three class officers: 30 × 29 × 28</td></tr>
+    <tr><td>Choose <var>k</var> of them (order doesn't matter)</td><td>C(<var>n</var>, <var>k</var>)</td><td>Three classroom helpers: C(30, 3)</td></tr>
+    <tr><td>Choose <var>k</var> with repetition</td><td>C(<var>n</var> + <var>k</var> − 1, <var>k</var>)</td><td>3 drinks from 5 flavors: C(7, 3)</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Distribution</th><th>P(X = <var>k</var>)</th><th>Expectation</th><th>Variance</th></tr></thead>
+  <tbody>
+    <tr><td>Bernoulli (success counts as 1)</td><td><var>p</var> or <var>q</var></td><td><var>p</var></td><td><var>pq</var></td></tr>
+    <tr><td>Geometric (wait for the first success)</td><td><var>q</var><sup><var>k</var>−1</sup><var>p</var></td><td>1/<var>p</var></td><td><var>q</var>/<var>p</var><sup>2</sup></td></tr>
+    <tr><td>Binomial (successes in <var>n</var> tries)</td><td>C(<var>n</var>, <var>k</var>)<var>p</var><sup><var>k</var></sup><var>q</var><sup><var>n</var>−<var>k</var></sup></td><td><var>np</var></td><td><var>npq</var></td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>How many different 5-card hands can you draw from a 52-card deck? What's the probability that all 5 cards are the same suit?</summary>
+  <p>A hand ignores order, so there are C(52, 5) = 2,598,960 hands. For a single suit: first pick the suit (4 ways), then pick 5 of that suit's 13 cards (C(13, 5) = 1287 ways), so by the product rule there are 4 × 1287 = 5148 in all. The probability is 5148 / 2,598,960 ≈ 0.198%, about once every 505 hands.</p>
+</details>
+<details class="exercise">
+  <summary>8 classmates line up in a row for a photo, and Mia and Ben must stand next to each other. How many arrangements are there? If they line up at random, what's the probability that Mia and Ben end up side by side?</summary>
+  <p>Tie Mia and Ben together into one "big person," and you have 7 units to line up: 7! = 5040 ways. The two of them can also stand left-right in 2 ways, so there are 2 × 5040 = 10,080 arrangements in all. Lining up at random gives 8! = 40,320 arrangements, so the probability is 10,080 / 40,320 = 1/4. Here's another way: Mia stands at one of the two ends with probability 2/8, and then she has only 1 neighbor spot, which Ben fills with probability 1/7; Mia stands in the middle with probability 6/8, and then she has 2 neighbor spots, so the probability is 2/7. Altogether that's (2/8)(1/7) + (6/8)(2/7) = 14/56 = 1/4, and both methods agree.</p>
+</details>
+<details class="exercise">
+  <summary>Switch to a more accurate detector: 99% detection rate, 1% false-alarm rate, but scams make up only 0.5% of messages. What's the probability that a flagged message really is a scam? If a second, independent detector that's just as accurate checks the message and flags it too, what does the probability become?</summary>
+  <p>By Bayes' theorem, 0.005 × 0.99 / (0.005 × 0.99 + 0.995 × 0.01) = 0.00495 / 0.0149 ≈ 33.2%. The detector looks 99% accurate, yet only a third of the flagged messages are scams, because scams are so rare to begin with.</p>
+  <p>For the second check, use 33.2% as the new "prior probability" and compute again: 0.332 × 0.99 / (0.332 × 0.99 + 0.668 × 0.01) ≈ 98.0%. Stack two independent pieces of evidence, and the conclusion becomes very confident. This is the same reason a positive screening test in medicine is followed by a confirmation test.</p>
+</details>
+<details class="exercise">
+  <summary>Roll a fair die. On average, how many rolls does it take to see the first 6? On average, how many rolls does it take until all six faces have shown up at least once?</summary>
+  <p>The first question is a geometric distribution with success probability 1/6, so the expectation is 6 rolls.</p>
+  <p>For the second, split the process into six stretches. When you've already seen <var>i</var> different faces, the next roll shows a new face with probability (6 − <var>i</var>)/6, so that stretch takes 6/(6 − <var>i</var>) rolls on average. By linearity of expectation, the expected total is 6/6 + 6/5 + 6/4 + 6/3 + 6/2 + 6/1 = 6 × (1 + 1/2 + … + 1/6) = 6 × 49/20 = 14.7 rolls. This is the coupon collector's problem from <a href="{{link:ch05}}">Chapter 5</a>, and the part in parentheses is exactly the harmonic number H<sub>6</sub>.</p>
+</details>
+<details class="exercise">
+  <summary>Flip two fair coins. A: the first coin is heads; B: the second coin is heads; C: the two coins match. Show that A, B and C are pairwise independent, but not independent all together.</summary>
+  <p>The four outcomes (HH, HT, TH, TT) are equally likely. P(A) = P(B) = 1/2, and P(C) = 2/4 = 1/2. A ∩ B is just HH, with probability 1/4 = P(A)P(B); A ∩ C is also just HH, with probability 1/4 = P(A)P(C); and B ∩ C is again HH, with probability 1/4. So all three pairs are independent.</p>
+  <p>But A ∩ B ∩ C is also just HH, with probability 1/4, while P(A)P(B)P(C) = 1/8, and those aren't equal. Intuitively, once you know A and B, C is completely determined. So "pairwise independent" is weaker than "independent all together," and when you write a proof, check carefully which one you need.</p>
+</details>
+<details class="exercise">
+  <summary>Roll two dice. What's the probability that the total X is at least 11? Use Markov's and Chebyshev's inequalities to bound it from above.</summary>
+  <p>The exact value: a total of 11 happens 2 ways and 12 happens 1 way, so it's 3/36 = 1/12 ≈ 8.3%.</p>
+  <p>Markov: E[X] = 7, so P(X ≥ 11) ≤ 7/11 ≈ 63.6%. Chebyshev: Var[X] = 35/6, and X ≥ 11 means X is at least 4 away from 7, so P(X ≥ 11) ≤ P(|X − 7| ≥ 4) ≤ (35/6)/16 = 35/96 ≈ 36.5%. Both bounds are correct, and the more information a bound uses, the closer it gets to the true 8.3%.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>The most direct use of these tools is in <a href="{{link:ch05}}">Chapter 5</a>, on probabilistic analysis and randomized algorithms: indicator random variables, the birthday problem and the coupon collector all build on the counting and expectation here. Later, <a href="{{link:ch07}}">quicksort</a> and <a href="{{link:ch11}}">hash tables</a> lean again and again on linearity of expectation and tail bounds. If you need to brush up on summation techniques, head back to <a href="{{link:appA}}">Appendix A: Summations</a>; the next appendix, <a href="{{link:appD}}">Matrices</a>, gathers the basic tools of linear algebra.</p>

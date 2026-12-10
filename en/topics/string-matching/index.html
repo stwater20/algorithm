@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>String Matching Algorithms Visualized: Naive Search, Rabin–Karp Rolling Hash, Finite Automata, KMP and Suffix Arrays | Algorithms, Gently</title>
+<meta name="description" content="Interactive visuals for finding a pattern in a long text: why naive search can be slow, Rabin–Karp&#x27;s rolling hash and spurious hits, how KMP&#x27;s π table (prefix function) makes matching linear time, plus suffix arrays and LCP arrays, with Python code and practice problems.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/topics/string-matching/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/string-matching/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/string-matching/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/string-matching/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="String Matching">
+<meta property="og:description" content="Interactive visuals for finding a pattern in a long text: why naive search can be slow, Rabin–Karp&#x27;s rolling hash and spurious hits, how KMP&#x27;s π table (prefix function) makes matching linear time, plus suffix arrays and LCP arrays, with Python code and practice problems.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/topics/string-matching/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/strings.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "String Matching",
+   "description": "Interactive visuals for finding a pattern in a long text: why naive search can be slow, Rabin–Karp's rolling hash and spurious hits, how KMP's π table (prefix function) makes matching linear time, plus suffix arrays and LCP arrays, with Python code and practice problems.",
+   "url": "https://algorithm.sectools.tw/en/topics/string-matching/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "String matching",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "String matching",
+     "item": "https://algorithm.sectools.tw/en/topics/string-matching/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch32" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../topics/string-matching/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/string-matching/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32" aria-current="page"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VII">Part VII: Selected Topics</a></li><li aria-current="page">String matching</li></ol></nav>
+<p class="eyebrow">Chapter 32 · Part VII Selected Topics</p>
+<h1>String Matching</h1>
+
+<ul class="chips"><li>About 23 min</li><li>3 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Press Ctrl + F, type a word, and your editor highlights every occurrence in an instant. A biologist searching billions of DNA bases for a short gene sequence, or antivirus software scanning a file for the signature of a known virus, is doing the very same thing: <strong>string matching</strong>. This chapter starts with the most honest method there is, looks at when it gets slow, and then introduces Rabin–Karp, finite automata and KMP one step at a time. At the end we meet a tool for "organize once, search many times": the suffix array.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine you have a long strip of paper covered in writing, plus a clear ruler with the short piece of text you're looking for written on it. The most natural way to search is to lay the ruler at the far left of the strip and compare character by character. If it doesn't match, slide the ruler one place to the right and compare again from the start. Keep sliding until you reach the end of the strip, and you'll have found every occurrence.</p>
+<p>This method is completely correct, and for ordinary writing it isn't slow either, because you usually notice a difference at the first or second character. But suppose the strip says "aaaaaaaaab" and the ruler says "aaab." Every time you slide, you painstakingly match several a's, only to fail at the b; then you slide one place and start all over. You had already looked at those a's, yet you look at them again and again.</p>
+<p>Every clever method in this chapter is answering the same question: <strong>can we keep what we learned during the last comparison, so that the next one has less work to do?</strong></p>
+
+<h2 id="s2">The problem and notation</h2>
+<p>We call the long string we search in the <strong>text</strong> <var>T</var>, with length <var>n</var>, and the short string we're looking for the <strong>pattern</strong> <var>P</var>, with length <var>m</var>. Usually <var>m</var> is much smaller than <var>n</var>. Every character comes from some <strong>alphabet</strong> Σ, which might be the 26 English letters, the digits 0 to 9, or the DNA letters A, C, G and T.</p>
+<p>If the <var>m</var> characters of <var>T</var> starting at position <var>s</var> are exactly <var>P</var>, we say <var>P</var> occurs at position <var>s</var>, and <var>s</var> is called a <strong>valid shift</strong>. Positions are counted from 0, so <var>s</var> ranges from 0 to <var>n</var> − <var>m</var>. Our goal is to find <strong>all</strong> valid shifts, and occurrences are allowed to overlap. For example, searching "abababa" for "aba" gives 0, 2 and 4.</p>
+
+<h2 id="s3">The naive method</h2>
+<p>The naive algorithm is that clear ruler. For each starting position <var>s</var> = 0, 1, …, <var>n</var> − <var>m</var>, compare <var>T</var>[<var>s</var> + <var>j</var>] with <var>P</var>[<var>j</var>] from left to right. As soon as they differ, move to the next starting position; if they all match, record <var>s</var>.</p>
+<p>Its running time depends on "how many characters each starting position compares." In the best case, every starting position fails after one character, for about <var>n</var> comparisons in total. In the worst case, every starting position compares all the way to the last character, for (<var>n</var> − <var>m</var> + 1) × <var>m</var> comparisons, which is O(<var>n</var><var>m</var>). Searching "aaaaaaaaab" for "aaab," as above, is exactly that kind of case.</p>
+<p>The root cause of the naive method's slowness is that it's <strong>forgetful</strong>: everything it worked so hard to compare at position <var>s</var> is completely forgotten by position <var>s</var> + 1, and it compares from scratch. KMP, which we'll meet later, is precisely a method that carefully remembers "what we just compared."</p>
+
+<h3>Interactive visualization: naive method and KMP</h3>
+<p>The top row is the text and the bottom row is the pattern, which slides to the right as matching goes on. Green characters already match, yellow is the character being compared, red is a mismatch, and teal marks a complete occurrence of the pattern. The running number of comparisons is shown underneath.</p>
+<p>Use the "Algorithm" menu to switch between the naive method and KMP and compare their comparison counts on the same text; the Python code beside it switches to the matching version too. You can also type your own text and pattern. We especially recommend pressing "Worst case for the naive method" and then playing it once with each algorithm: the difference is striking. In KMP mode, the small "π=" under each pattern character is the π table we're about to introduce.</p>
+
+<figure class="viz" data-viz="ch32-match">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for KMP string matching"><li><span class="tok-k">def</span> <span class="tok-f">kmp_search</span>(text, pattern):</li><li>    pi = prefix_function(pattern)       <span class="tok-c"># prepare the π table first</span></li><li>    m, q, found = <span class="tok-b">len</span>(pattern), <span class="tok-n">0</span>, []   <span class="tok-c"># q: number of characters matched</span></li><li>    <span class="tok-k">for</span> i, ch <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(text):</li><li>        <span class="tok-k">while</span> q &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> ch != pattern[q]:</li><li>            q = pi[q - <span class="tok-n">1</span>]               <span class="tok-c"># slide the pattern right; i never moves back</span></li><li>        <span class="tok-k">if</span> ch == pattern[q]:</li><li>            q += <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> q == m:</li><li>            found.append(i - m + <span class="tok-n">1</span>)</li><li>            q = pi[q - <span class="tok-n">1</span>]               <span class="tok-c"># keep looking for the next one (may overlap)</span></li><li>    <span class="tok-k">return</span> found</li></ol>
+  <ol class="code py" aria-label="Python code for the naive method (shown when the naive method is chosen in the Algorithm menu)"><li><span class="tok-k">def</span> <span class="tok-f">naive_search</span>(text, pattern):</li><li>    n, m, found = <span class="tok-b">len</span>(text), <span class="tok-b">len</span>(pattern), []</li><li>    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):          <span class="tok-c"># every possible starting position</span></li><li>        j = <span class="tok-n">0</span></li><li>        <span class="tok-k">while</span> j &lt; m <span class="tok-k">and</span> text[s + j] == pattern[j]:</li><li>            j += <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> j == m:                      <span class="tok-c"># everything matched</span></li><li>            found.append(s)</li><li>    <span class="tok-k">return</span> found</li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h2 id="s4">Rabin–Karp: screen with fingerprints</h2>
+<p>Let's look at it from another angle. Comparing two strings of length <var>m</var> takes O(<var>m</var>) time, but comparing two integers takes one step. If we could compute a number for each piece of text to serve as its "fingerprint," and compare fingerprints first, skipping right past any piece whose fingerprint is different, wouldn't that be much faster?</p>
+<h3>Turning strings into numbers</h3>
+<p>To keep things easy, assume for now that the text consists only of the digits 0 to 9. Then a piece of text of length <var>m</var> can be read directly as an <var>m</var>-digit number. For example, the pattern "26" is just the integer 26. The numbers can get big, so we divide by some number <var>q</var> and use the remainder as the fingerprint (in other words, a <strong>hash value</strong>).</p>
+<p>Fingerprints have one very important property: <strong>if the contents are the same, the fingerprints are the same; if the fingerprints differ, the contents differ.</strong> The reverse isn't true, though: two different numbers can happen to leave the same remainder. So when the fingerprints match, we still have to check character by character. When the fingerprints match but the contents don't, it's called a <strong>spurious hit</strong>.</p>
+<h3>The rolling hash</h3>
+<p>If we recomputed the fingerprint for every window from scratch, we'd be back to O(<var>m</var>). The key to Rabin–Karp is that when we slide from position <var>s</var> to <var>s</var> + 1, the new window simply "drops the leftmost digit and adds one on the right." In base ten:</p>
+<div class="formula"><var>t</var><sub><var>s</var>+1</sub> = (10 × (<var>t</var><sub><var>s</var></sub> − <var>T</var>[<var>s</var>] × <var>h</var>) + <var>T</var>[<var>s</var> + <var>m</var>]) mod <var>q</var>, where <var>h</var> = 10<sup><var>m</var> − 1</sup> mod <var>q</var></div>
+<p>Subtracting <var>T</var>[<var>s</var>] × <var>h</var> removes the highest digit, multiplying by 10 shifts the remaining digits one place left, and adding <var>T</var>[<var>s</var> + <var>m</var>] brings in the new lowest digit. Each step needs only a constant number of additions, subtractions and multiplications to get the next window's fingerprint. A hash you can slide along like this is called a <strong>rolling hash</strong>.</p>
+<p>Here's a small example: search <var>T</var> = 4152698 for <var>P</var> = 26, with <var>q</var> = 11. The pattern's fingerprint is 26 mod 11 = 4, and <var>h</var> = 10 mod 11 = 10. The first window, 41, has fingerprint 41 mod 11 = 8, which isn't 4, so we skip it. Sliding to the next window, 15: (10 × (8 − 4 × 10) + 5) mod 11 = (−315) mod 11 = 4, the same as the pattern's fingerprint! Checking character by character, 1 and 2 differ, so this is a spurious hit. Slide to 52 and the fingerprint is 8; slide to 26 and the fingerprint is 4. Checking character by character, both match: a real occurrence. The remaining windows, 69 and 98, have fingerprints 3 and 10, so they're skipped right away.</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>When you subtract the highest digit, the value inside the parentheses can go negative, like 8 − 40 = −32 above. Mathematical mod gives a number between 0 and <var>q</var> − 1, but in C, C++ and Java, <code>%</code> on a negative number gives a negative result. In those languages, remember to add <var>q</var> to the result, or add a multiple of <var>q</var> before taking the remainder. With Python's <code>%</code> you don't need to worry.</p></aside>
+
+<h3>Interactive visualization: rolling hash and spurious hits</h3>
+<p>The small number under each box of the text is the fingerprint of "the window starting at that box." Yellow is the current window, light blue is the window that just slid in, and red marks where a character-by-character check found a difference during a spurious hit. Make the modulus <var>q</var> smaller and spurious hits become more common; set it to 101 and they almost never happen.</p>
+
+<figure class="viz" data-viz="ch32-rabin-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for the Rabin–Karp algorithm"><li><span class="tok-k">def</span> <span class="tok-f">rabin_karp</span>(T, P, q):              <span class="tok-c"># T, P: lists of digits 0 to 9</span></li><li>    n, m = <span class="tok-b">len</span>(T), <span class="tok-b">len</span>(P)</li><li>    <span class="tok-k">if</span> m &gt; n:</li><li>        <span class="tok-k">return</span> []</li><li>    h = <span class="tok-b">pow</span>(<span class="tok-n">10</span>, m - <span class="tok-n">1</span>, q)             <span class="tok-c"># weight of the highest digit</span></li><li>    p, t, found = <span class="tok-n">0</span>, <span class="tok-n">0</span>, []</li><li>    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(m):</li><li>        p = (<span class="tok-n">10</span> * p + P[k]) % q       <span class="tok-c"># fingerprint of the pattern</span></li><li>        t = (<span class="tok-n">10</span> * t + T[k]) % q       <span class="tok-c"># fingerprint of the first window</span></li><li>    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):</li><li>        <span class="tok-k">if</span> p == t <span class="tok-k">and</span> T[s:s + m] == P:   <span class="tok-c"># compare characters only if fingerprints match</span></li><li>            found.append(s)</li><li>        <span class="tok-k">if</span> s &lt; n - m:                 <span class="tok-c"># drop the highest digit, add the new one</span></li><li>            t = (<span class="tok-n">10</span> * (t - T[s] * h) + T[s + m]) % q</li><li>    <span class="tok-k">return</span> found</li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h3>How long does it take?</h3>
+<p>Computing the fingerprints of the pattern and of the first window takes O(<var>m</var>), and after that each slide is O(1). The real cost is the character-by-character checks: every time the fingerprints match, we compare O(<var>m</var>) characters. If <var>q</var> is a large prime, the chance that different contents collide on the same fingerprint is only about 1/<var>q</var>, so spurious hits almost never happen, and the expected total time is O(<var>n</var> + <var>m</var>), plus <var>m</var> for each real occurrence. But with terrible luck (or with data someone designed on purpose), every window could be a spurious hit, so the worst case is still O(<var>n</var><var>m</var>).</p>
+<p>Real text isn't just digits, but the method is exactly the same: replace each character with its code and use a bigger "base," such as 256 or 131. Rabin–Karp is especially good at "searching for many patterns at once": put every pattern's fingerprint into a hash table (see <a href="../../../en/data-structures/hash-tables/">hash tables</a>), then slide through the text just once, looking up each window in the table. Plagiarism detection and finding duplicated chunks of files both use this idea.</p>
+
+<h2 id="s5">Finite automata</h2>
+<p>In this section we take a brief look at a lovely idea that also makes a great bridge to understanding KMP. Imagine a little machine with <var>m</var> + 1 <strong>states</strong>, numbered 0 to <var>m</var>. State <var>k</var> means "the text read so far ends with exactly the first <var>k</var> characters of the pattern." The machine starts in state 0 and, for each character it reads, jumps to the next state according to a table. Whenever it lands in state <var>m</var>, it has found an occurrence of the pattern.</p>
+<p>How do we fill in that table? In state <var>k</var>, after reading character <var>c</var>, the next state is the length of the longest ending of the string "first <var>k</var> characters of <var>P</var>, followed by <var>c</var>" that is also a beginning of <var>P</var>. Take the pattern "aab" as an example:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Current state (matched so far)</th><th>Read a</th><th>Read b</th></tr></thead>
+  <tbody>
+    <tr><td>0 (nothing yet)</td><td>1</td><td>0</td></tr>
+    <tr><td>1 (a)</td><td>2</td><td>0</td></tr>
+    <tr><td>2 (aa)</td><td>2</td><td>3</td></tr>
+    <tr><td>3 (aab, found)</td><td>1</td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p>Look at the cell for state 2 reading an a. We've already matched "aa"; another a makes "aaa," and its last two characters "aa" are still the start of the pattern, so we stay in state 2 rather than dropping back to 0. That's what "don't forget what you just saw" looks like.</p>
+<p>With this table, matching means reading the text once from start to finish and doing one table lookup per character, O(<var>n</var>) in total. The price is that the table has (<var>m</var> + 1) × |Σ| cells that must be computed in advance; when the alphabet is huge (for example, all the characters in Chinese), the table gets too big. You can think of KMP as a "space-saving version" of this machine: instead of computing the whole table, it prepares just a π table of length <var>m</var> and works out the next state on the spot when needed.</p>
+
+<h2 id="s6">KMP and the π table</h2>
+<p>The KMP algorithm is named after its three inventors, Knuth, Morris and Pratt. It fixes exactly the naive method's forgetfulness: when a comparison fails, it doesn't move the text pointer back. Instead, it uses "the part that just matched" to work out directly how far the pattern can safely slide to the right.</p>
+<h3>When we fail, we actually know a lot</h3>
+<p>Suppose <var>q</var> characters of the pattern have matched, but the (<var>q</var> + 1)-th fails. At this moment we know something very important: the last <var>q</var> characters of the text are exactly the first <var>q</var> characters of <var>P</var>. So the question "where is the next starting position that could succeed?" depends only on the pattern, not on the text, and can be worked out <strong>in advance</strong>.</p>
+<p>After the pattern slides right, if the new position has any hope, the beginning of the pattern must line up with the <strong>ending</strong> of those <var>q</var> characters. In other words, we're asking: among the first <var>q</var> characters of <var>P</var>, is there a piece that is "both a beginning and an ending"? To avoid missing any answer, we pick the <strong>longest</strong> such piece, so that the slide is as short and cautious as possible.</p>
+<aside class="callout def"><p class="callout-title">Definition</p><p>π[<var>i</var>] is the length of the longest piece of <var>P</var>[0..<var>i</var>] that is "both a beginning and an ending" and isn't the whole piece itself. Such a piece is also called a <strong>border</strong>, and the π table is also called the <strong>prefix function</strong> or <strong>failure function</strong>.</p></aside>
+<p>For the pattern "aabaaab," the π table is:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>i</var></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+  <tbody>
+    <tr><th><var>P</var>[<var>i</var>]</th><td>a</td><td>a</td><td>b</td><td>a</td><td>a</td><td>a</td><td>b</td></tr>
+    <tr><th>π[<var>i</var>]</th><td>0</td><td>1</td><td>0</td><td>1</td><td>2</td><td>2</td><td>3</td></tr>
+  </tbody>
+</table></div>
+<p>For example, π[6] = 3 because the whole string "aabaaab" begins with "aab" and also ends with it. And π[5] = 2 because "aabaaa" begins and ends with "aa," while its length-3 beginning "aab" and length-3 ending "aaa" are different.</p>
+
+<h3>Matching with the π table</h3>
+<p>With the π table in hand, here are KMP's matching rules. Use <var>q</var> to remember "how many characters have matched," and use <var>i</var> to read each character of the text in turn:</p>
+<ul>
+  <li><var>T</var>[<var>i</var>] equals <var>P</var>[<var>q</var>]: one more character matches, so <var>q</var> goes up by 1 and <var>i</var> moves forward.</li>
+  <li>They differ and <var>q</var> &gt; 0: change <var>q</var> to π[<var>q</var> − 1]. This slides the pattern right so that its longest border lines up with the end of what just matched. <var>i</var> stays put, and we compare again.</li>
+  <li>They differ and <var>q</var> = 0: not even the first character matches, so <var>i</var> moves forward.</li>
+  <li><var>q</var> equals <var>m</var>: found one! Record the starting position <var>i</var> − <var>m</var> + 1, then change <var>q</var> to π[<var>m</var> − 1] and keep looking for the next one, so overlapping occurrences aren't missed.</li>
+</ul>
+<p>Let's walk through the visualization's default data. The text is "abaabaababaab," the pattern is "abaab," and the π table is [0, 0, 1, 1, 2]. The first 5 characters match straight away, so we find one at position 0. Now π[4] = 2, meaning "ab" is both a beginning and an ending, so the pattern slides to position 3 and the first two characters don't need comparing again. Matching continues and we find a second one at position 3, after which the pattern again slides, to position 6. This time the comparison fails at <var>T</var>[9] = b versus <var>P</var>[3] = a. The π value for the matched "aba" is 1, so the pattern slides to position 8, keeping one a, and we finally find a third one at position 8. The whole process took only 14 comparisons; the naive method needs 26.</p>
+<h3>Why doesn't sliding skip any answers?</h3>
+<p>Suppose some starting position <var>s'</var> between the current one and the new one after sliding were actually an answer. With the pattern placed at <var>s'</var>, its beginning would overlap the end of the text that just matched, and the overlapping parts would be identical. That would mean the matched part has a border "longer than its π value," which contradicts the definition of π (the longest border). So none of the skipped positions can be an answer, and it's safe to slide.</p>
+
+<h3>Interactive visualization: building the π table one box at a time</h3>
+<p>The π table itself can be computed in O(<var>m</var>) time, using the same idea: compare the pattern against itself. Use <var>k</var> to remember "the π value of the previous box," which is the length of the longest border so far. To compute π[<var>i</var>], see whether that border can be extended by one character: compare <var>P</var>[<var>i</var>] with <var>P</var>[<var>k</var>]. If they're equal, π[<var>i</var>] = <var>k</var> + 1. If not, fall back to "the next shorter border," π[<var>k</var> − 1], and try again, until you succeed or <var>k</var> reaches 0.</p>
+<p>Why is "the next shorter border" π[<var>k</var> − 1]? Because a border of length <var>k</var> is both a beginning and an ending, so "a border of that border" is also both a beginning and an ending of the whole piece. In the visualization below, light blue marks the beginning and ending we're currently trying to extend, and the small labels i and k mark the two positions being compared.</p>
+
+<figure class="viz" data-viz="ch32-prefix">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for building the π table"><li><span class="tok-k">def</span> <span class="tok-f">prefix_function</span>(p):</li><li>    pi = [<span class="tok-n">0</span>] * <span class="tok-b">len</span>(p)             <span class="tok-c"># pi[0] is always 0</span></li><li>    k = <span class="tok-n">0</span>                         <span class="tok-c"># length of the longest border so far</span></li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(p)):</li><li>        <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> p[i] != p[k]:</li><li>            k = pi[k - <span class="tok-n">1</span>]         <span class="tok-c"># try a shorter border instead</span></li><li>        <span class="tok-k">if</span> p[i] == p[k]:</li><li>            k += <span class="tok-n">1</span></li><li>        pi[i] = k</li><li>    <span class="tok-k">return</span> pi</li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h3>Why is it linear time?</h3>
+<p>KMP's code has a <code>while</code> loop tucked inside a <code>for</code> loop, so at first glance it might look like O(<var>n</var><var>m</var>). We need to count from a different angle here, so let's go slowly.</p>
+<p>Keep your eye on the value of <var>q</var>. For each character of the text, <var>q</var> goes up by at most 1, so over the whole run <var>q</var> increases by at most <var>n</var> in total. Each time the <code>while</code> loop runs, <var>q</var> goes down by at least 1 (because π[<var>q</var> − 1] &lt; <var>q</var>). Since <var>q</var> never drops below 0, the total amount of "going down" can't exceed the total amount of "going up," which is at most <var>n</var>. Adding up successful and failed comparisons, KMP makes at most about 2<var>n</var> comparisons, so its time is O(<var>n</var>). Building the π table uses the very same argument and takes O(<var>m</var>), for O(<var>n</var> + <var>m</var>) in total.</p>
+<p>This way of analyzing, "look at the total change in some quantity rather than at each step," is called <strong>amortized analysis</strong>, and the <a href="../../../en/techniques/amortized-analysis/">amortized analysis</a> chapter covers it in more depth.</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>KMP's text pointer <var>i</var> never moves backward. When a comparison fails, it's the pattern (<var>q</var>) that falls back, and where it falls back to is decided by the pattern's own π table alone. That makes KMP especially good for data streams you can "read only once," such as content arriving bit by bit over the network.</p></aside>
+
+<h2 id="s7">Suffix arrays and LCP arrays</h2>
+<p>The methods so far all "read the text once for one pattern." But what if the text never changes and you have to look up thousands of different patterns? Think of an e-book whose readers keep searching for different words. Then it pays to spend some time organizing the <strong>text</strong> first, so that every lookup afterwards is fast. The suffix array is a tool for exactly that.</p>
+<h3>What is a suffix array?</h3>
+<p>The piece of a string that runs from some position to the end is called a <strong>suffix</strong>. A string of length <var>n</var> has <var>n</var> suffixes. Sort all the suffixes in dictionary order and write down where each one starts, and you get the <strong>suffix array</strong>. Take "papaya" as an example:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Rank</th><th>Start</th><th>Suffix</th><th>Common beginning with the next suffix (LCP)</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>5</td><td>a</td><td>1 (a)</td></tr>
+    <tr><td>1</td><td>1</td><td>apaya</td><td>1 (a)</td></tr>
+    <tr><td>2</td><td>3</td><td>aya</td><td>0</td></tr>
+    <tr><td>3</td><td>0</td><td>papaya</td><td>2 (pa)</td></tr>
+    <tr><td>4</td><td>2</td><td>paya</td><td>0</td></tr>
+    <tr><td>5</td><td>4</td><td>ya</td><td>—</td></tr>
+  </tbody>
+</table></div>
+<p>So the suffix array is [5, 1, 3, 0, 2, 4]. The rightmost column gives the length of the <strong>longest common prefix</strong> of each pair of neighboring suffixes; together these form the <strong>LCP array</strong>, here [1, 1, 0, 2, 0].</p>
+<h3>What can it do?</h3>
+<ul>
+  <li><strong>Find a pattern:</strong> a pattern occurs in the text exactly when it is the beginning of some suffix. The suffixes are already sorted, so all suffixes that "start with the pattern" sit next to each other, and <a href="../../../en/searching/binary-search/">binary search</a> can find that block in O(<var>m</var> log <var>n</var>) per lookup. For example, searching for "pa" finds the suffixes ranked 3 and 4, which start at 0 and 2.</li>
+  <li><strong>Count distinct substrings:</strong> every substring is the beginning of some suffix. Going through the suffixes in rank order, each one contributes "its length − its LCP with the previous suffix" new substrings. "papaya" has 6 × 7 ÷ 2 = 21 ways to choose "a start and a length"; subtract the LCP total of 4 and there are 17 distinct substrings.</li>
+  <li><strong>Longest repeated substring:</strong> a substring that appears at least twice must be a common beginning of two suffixes, and the longest one shows up between two suffixes that are next to each other after sorting. So the answer is the maximum of the LCP array; in "papaya" it's "pa."</li>
+  <li><strong>Longest common substring of two strings:</strong> join the two strings with a separator character that appears in neither, build the suffix array and LCP array, and find the largest LCP between neighboring suffixes that come from different strings.</li>
+</ul>
+<h3>How do you build one?</h3>
+<p>The most direct way is to sort the <var>n</var> suffixes as they are, but comparing two suffixes can take O(<var>n</var>) character comparisons, for O(<var>n</var><sup>2</sup> log <var>n</var>) in total. A simple improvement that's fast enough is called <strong>prefix doubling</strong>:</p>
+<ol>
+  <li>First look only at the first character of each suffix and rank them (equal characters get equal ranks).</li>
+  <li>Next, look at the first 2 characters. Their order is decided by the pair "rank of the 1st character, rank of the 2nd character."</li>
+  <li>Then the first 4 characters, decided by the pair "rank of the first 2 characters, rank of the next 2 characters." After that come 8, 16, and so on.</li>
+  <li>The length doubles every round, so after O(log <var>n</var>) rounds every suffix has a different rank, and the sorting is done.</li>
+</ol>
+<p>With an ordinary sort, each round is O(<var>n</var> log <var>n</var>), for O(<var>n</var> log<sup>2</sup> <var>n</var>) in total; that's how the notebook does it. If each round uses <a href="../../../en/sorting/linear-time-sorting/">radix sort</a> instead, it drops to O(<var>n</var> log <var>n</var>). There are also more advanced methods that reach O(<var>n</var>).</p>
+<p>The LCP array can be computed in O(<var>n</var>) with the method of Kasai and colleagues. The key observation: if the suffix starting at <var>i</var> shares a common beginning of length <var>h</var> with the next suffix in sorted order, then after removing the first character from both, the suffix starting at <var>i</var> + 1 shares at least <var>h</var> − 1 characters with some suffix ranked after it. So when you process the suffixes "in the order they start in the original string," the common length drops by at most 1 each time, and it increases at most 2<var>n</var> times in total. That's another example of amortized analysis.</p>
+
+<h2 id="s8">Which one should you pick?</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Preprocessing</th><th>Matching time</th><th>Good for</th></tr></thead>
+  <tbody>
+    <tr><td>Naive method</td><td>None</td><td>O((<var>n</var> − <var>m</var> + 1) <var>m</var>)</td><td>Small data and ordinary text; the hardest to get wrong</td></tr>
+    <tr><td>Rabin–Karp</td><td>O(<var>m</var>)</td><td>Expected O(<var>n</var> + <var>m</var>), worst O(<var>n</var><var>m</var>)</td><td>Searching for many patterns at once; checking whether substrings are equal</td></tr>
+    <tr><td>Finite automaton</td><td>O(<var>m</var> |Σ|)</td><td>O(<var>n</var>)</td><td>Small alphabets, such as DNA or bits</td></tr>
+    <tr><td>KMP</td><td>O(<var>m</var>)</td><td>O(<var>n</var>)</td><td>The most widely used linear method; also gives periods and borders</td></tr>
+    <tr><td>Suffix array + LCP</td><td>O(<var>n</var> log<sup>2</sup> <var>n</var>)</td><td>O(<var>m</var> log <var>n</var>) per lookup</td><td>A fixed text searched many times; all kinds of substring statistics</td></tr>
+  </tbody>
+</table></div>
+<p>In practice, the built-in string search of your programming language (like Python's <code>str.find</code>) is usually already very fast, so for everyday use just call it. The value of learning these algorithms is that when you meet a problem the built-in functions can't help with, such as finding a string's period, the longest palindromic beginning, or the number of distinct substrings, you'll know which tool to reach for.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch32-string-matching.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">prefix_function</span>(p):
+    <span class="tok-s">&quot;&quot;&quot;Return the π table: pi[i] is the length of the longest piece of p[:i + 1] that is both a beginning and an ending (not the whole piece).&quot;&quot;&quot;</span>
+    pi = [<span class="tok-n">0</span>] * <span class="tok-b">len</span>(p)
+    k = <span class="tok-n">0</span>                                   <span class="tok-c"># length of the longest matching prefix/suffix so far</span>
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(p)):
+        <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> p[i] != p[k]:
+            k = pi[k - <span class="tok-n">1</span>]                   <span class="tok-c"># can&#x27;t extend: try the next shorter candidate</span>
+        <span class="tok-k">if</span> p[i] == p[k]:
+            k += <span class="tok-n">1</span>
+        pi[i] = k
+    <span class="tok-k">return</span> pi
+
+
+<span class="tok-k">def</span> <span class="tok-f">kmp_search</span>(text, pattern):
+    <span class="tok-s">&quot;&quot;&quot;Return every starting position of pattern in text (overlaps allowed), in O(n + m) time.&quot;&quot;&quot;</span>
+    pi = prefix_function(pattern)
+    m, q, found = <span class="tok-b">len</span>(pattern), <span class="tok-n">0</span>, []
+    <span class="tok-k">for</span> i, ch <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(text):
+        <span class="tok-k">while</span> q &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> ch != pattern[q]:
+            q = pi[q - <span class="tok-n">1</span>]                   <span class="tok-c"># the pattern slides right; i never moves back</span>
+        <span class="tok-k">if</span> ch == pattern[q]:
+            q += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> q == m:
+            found.append(i - m + <span class="tok-n">1</span>)
+            q = pi[q - <span class="tok-n">1</span>]                   <span class="tok-c"># keep looking for the next one (it may overlap)</span>
+    <span class="tok-k">return</span> found
+
+
+<span class="tok-k">def</span> <span class="tok-f">rabin_karp</span>(text, pattern, base=<span class="tok-n">256</span>, mod=<span class="tok-n">1_000_000_007</span>):
+    <span class="tok-s">&quot;&quot;&quot;Find every starting position of pattern using a rolling hash; check character by character when fingerprints match.&quot;&quot;&quot;</span>
+    n, m = <span class="tok-b">len</span>(text), <span class="tok-b">len</span>(pattern)
+    <span class="tok-k">if</span> m &gt; n:
+        <span class="tok-k">return</span> []
+    h = <span class="tok-b">pow</span>(base, m - <span class="tok-n">1</span>, mod)               <span class="tok-c"># weight of the highest digit</span>
+    p = t = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(m):                      <span class="tok-c"># fingerprints of the pattern and the first window</span>
+        p = (p * base + <span class="tok-b">ord</span>(pattern[k])) % mod
+        t = (t * base + <span class="tok-b">ord</span>(text[k])) % mod
+    found = []
+    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):
+        <span class="tok-k">if</span> p == t <span class="tok-k">and</span> text[s:s + m] == pattern:   <span class="tok-c"># same fingerprint: still check every character</span>
+            found.append(s)
+        <span class="tok-k">if</span> s &lt; n - m:                       <span class="tok-c"># slide to the next window: drop the leftmost, add the rightmost</span>
+            t = ((t - <span class="tok-b">ord</span>(text[s]) * h) * base + <span class="tok-b">ord</span>(text[s + m])) % mod
+    <span class="tok-k">return</span> found</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>String Matching</strong><span>ch32-string-matching.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch32-string-matching.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch32-string-matching.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch32-string-matching.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch32-string-matching.ipynb" download="ch32-string-matching.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s9">Exercises</h2>
+<details class="exercise">
+  <summary>Write out the π table for the pattern "abacabab."</summary>
+  <p>One box at a time: π[0] = 0. "ab" has no matching beginning and ending, so π[1] = 0. "aba" begins and ends with a, so π[2] = 1. "abac" ends with c and doesn't begin with c, so π[3] = 0. "abaca": π[4] = 1 (a). "abacab": π[5] = 2 (ab). "abacaba": π[6] = 3 (aba).</p>
+  <p>The last box, "abacabab": to extend the length-3 border "aba," compare <var>P</var>[7] = b with <var>P</var>[3] = c. They differ, so fall back to π[2] = 1 and compare <var>P</var>[7] = b with <var>P</var>[1] = b. They match, so π[7] = 2 (ab). The answer is [0, 0, 1, 0, 1, 2, 3, 2].</p>
+</details>
+<details class="exercise">
+  <summary>Searching "aaaaaaab" for "aab," how many comparisons do the naive method and KMP each make?</summary>
+  <p>Naive method: at each starting position from 0 to 4, a and a match, then the third character, a, differs from b, so that's 3 comparisons each, 15 in total. Position 5 is "aab," found after 3 comparisons. 18 in total.</p>
+  <p>KMP: the pattern's π table is [0, 1, 0]. The first two a's match (2 comparisons). After that, each a that is read is first compared with b and fails, then falls back to π[1] = 1 and compares a with a successfully: 2 comparisons per character, and <var>T</var>[2] through <var>T</var>[6] are 5 characters, so 10 comparisons. The final b equals <var>P</var>[2] = b, 1 comparison, and we find position 5. 13 in total. Each character of the text is compared at most twice, so it can never exceed 2<var>n</var> = 16.</p>
+</details>
+<details class="exercise">
+  <summary>Using decimal Rabin–Karp with <var>q</var> = 7 to search <var>T</var> = 4152698 for <var>P</var> = 26, at which starting positions do spurious hits occur?</summary>
+  <p>The pattern's fingerprint is 26 mod 7 = 5. The six windows are 41, 15, 52, 26, 69 and 98, which leave remainders 6, 1, 3, 5, 6 and 0 when divided by 7. Only position 3 has fingerprint 5, and the character check confirms it really is an answer, so this time there are <strong>no</strong> spurious hits.</p>
+  <p>Compare this with the <var>q</var> = 11 example in the text: 15 and 26 both leave 4 when divided by 11, so position 1 gives a spurious hit. Which positions collide depends entirely on the choice of <var>q</var>; the bigger <var>q</var> is, the less likely a collision becomes.</p>
+</details>
+<details class="exercise">
+  <summary>Why is the smallest period of a string <var>n</var> − π[<var>n</var> − 1] (provided it divides <var>n</var>)?</summary>
+  <p>Let <var>L</var> = π[<var>n</var> − 1] and <var>k</var> = <var>n</var> − <var>L</var>. The beginning of length <var>L</var> equals the ending of length <var>L</var>; character by character, that says <var>s</var>[<var>i</var>] = <var>s</var>[<var>i</var> + <var>k</var>] for every 0 ≤ <var>i</var> &lt; <var>L</var>. In other words, if you shift the string <var>k</var> places to the right, the overlapping parts match perfectly. If <var>k</var> divides <var>n</var>, cut the string into pieces of <var>k</var> characters from the start; each piece equals the one before it, so the string is its first <var>k</var> characters repeated <var>n</var> / <var>k</var> times.</p>
+  <p>It's also the smallest: if some smaller <var>k'</var> let the string be built by repeating its first <var>k'</var> characters, then the beginning of length <var>n</var> − <var>k'</var> would equal the ending of the same length, giving a border longer than <var>L</var>, which contradicts the definition of π. As for why the answer must be <var>n</var> when <var>k</var> doesn't divide <var>n</var>, that needs a result called the Fine–Wilf lemma, so we'll just state the conclusion: in that case the string can't be built by fully repeating any shorter piece. This is exactly how the notebook's challenge and UVa 455 are solved.</p>
+</details>
+<details class="exercise">
+  <summary>Use the suffix array and LCP array to count the distinct substrings of "aaaa."</summary>
+  <p>The four suffixes of "aaaa," sorted, are a, aa, aaa, aaaa, so the suffix array is [3, 2, 1, 0]. The common beginnings of neighboring pairs have lengths 1, 2 and 3.</p>
+  <p>There are 4 × 5 ÷ 2 = 10 ways to choose "a start and a length"; subtract the LCP total 1 + 2 + 3 = 6, and there are 4 distinct substrings: a, aa, aaa and aaaa. That matches listing them directly.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/455.pdf">UVa 455 - Periodic Strings</a><span class="p-algo">KMP prefix function π (the longest prefix that is also a suffix gives the smallest period)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva455_periodic_strings.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/">28. Find the Index of the First Occurrence in a String</a><span class="p-algo">KMP string matching (prefix function π)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0028_find_the_index_of_the_first_occurrence_in_a_string.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-palindrome/">214. Shortest Palindrome</a><span class="p-algo">KMP prefix function π (finding the longest palindromic prefix)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0214_shortest_palindrome.py">Solution →</a></li>
+</ul>
+
+<h2 id="s10">What's next</h2>
+<p>String matching shows that a single problem can be approached from many angles: compare by brute force, screen with fingerprints, remember the state with an automaton, remember borders with a π table, or organize the text first. The next chapter, <a href="../../../en/topics/machine-learning/">machine learning algorithms</a>, heads in a completely different direction: instead of us telling the computer the rules, we let it discover patterns in data on its own. If you'd rather look at points, line segments and polygons first, the bonus chapter on <a href="../../../en/topics/computational-geometry/">computational geometry</a> is a great next read too.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch32"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/topics/number-theory/"><small>Previous · Chapter 31</small><span>Number theory</span></a><a class="next" href="../../../en/topics/machine-learning/"><small>Next · Chapter 33</small><span>Machine learning</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">The problem and notation</a></li><li><a href="#s3">The naive method</a></li><li><a href="#s4">Rabin–Karp: screen with fingerprints</a></li><li><a href="#s5">Finite automata</a></li><li><a href="#s6">KMP and the π table</a></li><li><a href="#s7">Suffix arrays and LCP arrays</a></li><li><a href="#s8">Which one should you pick?</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s9">Exercises</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s10">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

@@ -6,12 +6,16 @@
 <title>二分圖匹配視覺化教學：增廣路徑、Hopcroft–Karp、穩定配對 Gale–Shapley 與匈牙利演算法｜演算法，慢慢來</title>
 <meta name="description" content="用互動圖解一步一步看懂二分圖匹配：交錯路徑與增廣路徑為什麼能讓配對變多、Hopcroft–Karp 的 O(E√V)、König 定理、Gale–Shapley 穩定配對與提出方最優，以及指派問題的匈牙利演算法。">
 <link rel="canonical" href="https://algorithm.sectools.tw/graph/bipartite-matching/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/bipartite-matching/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/bipartite-matching/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/bipartite-matching/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="二分圖匹配（Matchings in Bipartite Graphs）">
 <meta property="og:description" content="用互動圖解一步一步看懂二分圖匹配：交錯路徑與增廣路徑為什麼能讓配對變多、Hopcroft–Karp 的 O(E√V)、König 定理、Gale–Shapley 穩定配對與提出方最優，以及指派問題的匈牙利演算法。">
 <meta property="og:url" content="https://algorithm.sectools.tw/graph/bipartite-matching/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
 <meta property="article:modified_time" content="2026-12-09">
 <meta name="theme-color" content="#fcf3e8">
@@ -95,7 +99,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../graph/bipartite-matching/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/graph/bipartite-matching/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -229,7 +233,7 @@
 <nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VI">第六部　圖論演算法</a></li><li aria-current="page">二分圖匹配</li></ol></nav>
 <p class="eyebrow">第 25 章 · 第六部 圖論演算法</p>
 <h1>二分圖匹配（Matchings in Bipartite Graphs）</h1>
-<p class="en">Matchings in Bipartite Graphs</p>
+<p class="en" lang="en">Matchings in Bipartite Graphs</p>
 <ul class="chips"><li>約 20 分鐘</li><li>互動圖解 × 4</li><li>Python 筆記本</li><li>第四版新增</li><li>更新於 2026-12-09</li></ul>
 </header>
 <article class="prose">

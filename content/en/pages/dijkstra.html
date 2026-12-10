@@ -1,0 +1,101 @@
+<!--
+{
+  "id": "ch22-dijkstra",
+  "kind": "section",
+  "chapter": "ch22",
+  "notebooks": [
+    "ch22a-dijkstra"
+  ],
+  "slug": "graph/dijkstra/",
+  "title": "Dijkstra's Shortest Path Algorithm Explained Visually",
+  "h1": "Dijkstra's Shortest Path Algorithm",
+  "nav": "Dijkstra's algorithm",
+  "desc": "An interactive, step-by-step look at how Dijkstra's algorithm finds shortest paths on a map where roads have lengths: always settle the closest place next, relax the edges around it, and see why edge weights must never be negative.",
+  "card": "When roads have different lengths, settle the closest place first, one at a time."
+}
+-->
+<p class="lede">When every road on a map has a different length, "the fewest steps" is no longer the same as "the shortest distance." Dijkstra's algorithm solves this with a very steady strategy: each time, it first settles the place that is currently closest to the start.</p>
+
+<h2>Start with a picture</h2>
+<p>Imagine you live in a small town with a handful of places in it, connected by little roads of different lengths. You want to know the shortest distance from your home to every place in town.</p>
+<p>Here is a very down-to-earth way to do it. At first, you are sure of only one thing: the distance from home to home is 0. Next, you look at the places you can walk to directly from home, and you write down the lengths of those roads as your current "tentative shortest distances."</p>
+<p>Then, among all the places that aren't settled yet, you pick the one with the smallest tentative distance. That place's distance can now be settled for good. Why? Any other way of getting there would have to pass through some place that is already farther away, and since road lengths are never negative, a detour can only make the trip longer, never shorter.</p>
+<p>Once that place is settled, you set off from it and check whether it makes the tentative distance to any other place shorter. You keep settling the closest place, one at a time, until every place is settled.</p>
+
+<h2>Interactive animation</h2>
+<p>The circles in the picture are places, the numbers on the lines are road lengths, and the small number next to each circle is the shortest distance recorded so far. A red circle is the place being processed, light green means its distance is settled, the thick yellow line is the road being checked, and the green lines are the roads that the current shortest paths to each place go through. The table below keeps track of each place's distance and "where it came from."</p>
+<p>Try a different starting point and see how the shape of the shortest paths changes.</p>
+
+<figure class="viz" data-viz="dijkstra">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for Dijkstra's algorithm">
+<li>def dijkstra(graph, s):</li>
+<li>    dist = {v: float("inf") for v in graph}</li>
+<li>    dist[s] = 0</li>
+<li>    done = set()</li>
+<li>    while len(done) &lt; len(graph):</li>
+<li>        u = min((v for v in graph if v not in done), key=dist.get)</li>
+<li>        if dist[u] == float("inf"):</li>
+<li>            break  # none of the remaining places can be reached</li>
+<li>        done.add(u)  # u's shortest distance is now final</li>
+<li>        for v, w in graph[u]:</li>
+<li>            if v not in done and dist[u] + w &lt; dist[v]:</li>
+<li>                dist[v] = dist[u] + w</li>
+<li>    return dist</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h2>Step by step</h2>
+<p>Dijkstra's algorithm keeps two records for every place: <code>dist</code> is "the shortest distance found so far," and <code>prev</code> is "the place this shortest route arrives from at the very end." At the start, only the starting point has <code>dist</code> equal to 0. Every other place is ∞, meaning we don't know how to get there yet.</p>
+<p>In each round, the algorithm picks the place <code>u</code> with the smallest <code>dist</code> among those not yet settled, and marks it as "settled." Then it checks every road leaving <code>u</code>: if going to <code>u</code> first and then following this road to <code>v</code> gives a shorter total than what <code>v</code> currently has, it updates <code>v</code>'s distance and records <code>prev[v] = u</code>.</p>
+<p>This move, "check whether another road makes it shorter," has a special name: <strong>relaxation</strong> (we say we <strong>relax</strong> an edge). The name may sound a little odd, but you can picture it like this: an estimate that was pulled tight eases off a bit, because we found a better way to get there.</p>
+<p>Once every place is settled, you can follow <code>prev</code> backward from any place to rebuild the shortest path from the start to that place.</p>
+
+<h2>How it relates to BFS</h2>
+<p>If you've read the previous article on <a href="{{link:ch20-bfs}}">breadth-first search</a>, you may feel the two look alike. They really do! BFS explores from near to far by <em>number of steps</em>, while Dijkstra explores from near to far by <em>actual distance</em>. When every road has length 1, Dijkstra's algorithm does exactly the same thing as BFS.</p>
+<p>The difference is that BFS can use a plain queue, because a square discovered earlier is always at least as close. Dijkstra has to pick "the place with the smallest current distance" every time, so it needs a tool that can find the minimum quickly.</p>
+
+<h2>An important rule: no negative lengths</h2>
+<p>Dijkstra's algorithm dares to say "once settled, never changed" because it trusts one fact: a detour can only make a trip longer, never shorter. If some road had a negative length (say, taking it would give you distance back), that trust would break. A place that has already been settled might become closer thanks to a negative road found later, but the algorithm would never go back to check it again.</p>
+<p>So when a graph has edges with negative lengths, we switch to a different method, such as the Bellman-Ford algorithm. It is somewhat slower, but it handles negative edge lengths correctly and can even detect a negative cycle, a loop that makes the distance smaller every time you go around it.</p>
+
+<h2>How much time does it take?</h2>
+<p>Suppose there are <var>V</var> places and <var>E</var> roads. The time goes mainly into two things: finding the place with the smallest distance in each round, and relaxing every road.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>How we find the minimum</th><th>Time complexity</th><th>Works best when</th></tr></thead>
+  <tbody>
+    <tr><td>Scan every place each round</td><td>O(<var>V</var><sup>2</sup>)</td><td>There are lots of roads, with almost every pair of places directly connected</td></tr>
+    <tr><td>Use a binary heap (priority queue)</td><td>O((<var>V</var> + <var>E</var>) log <var>V</var>)</td><td>Roads are relatively few, as on a real road map</td></tr>
+  </tbody>
+</table></div>
+<p>To keep things easy to follow, the animation uses the first method. In real programs, most languages come with a ready-made priority queue, and using it doesn't make the code much more complicated.</p>
+
+<h2>Where else is it useful?</h2>
+<ul>
+  <li><strong>Map navigation.</strong> Finding the shortest or fastest route between two places. Real navigation systems add many speed-up tricks, but the core idea is very close to Dijkstra's.</li>
+  <li><strong>Network routing.</strong> When a packet travels from one computer to another, routers have to decide which link to send it along, and some routing protocols use Dijkstra's algorithm to do it.</li>
+  <li><strong>All kinds of "minimum cost" problems.</strong> Whenever you can draw a problem as a graph whose edge lengths are never negative, such as the cost of moving from one state to another, you can use it to find the cheapest way through.</li>
+</ul>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>On the map in the animation, starting from A, why is the shortest distance to B equal to 3 and not 4, the length of the road that connects them directly?</summary>
+  <p>Because A to D takes only 1, and D to B takes only 2, so going around that way costs 3 in total, which is shorter than the direct road of 4. That is exactly what relaxation is about: the road that connects two places directly is not always the shortest way between them.</p>
+</details>
+<details class="exercise">
+  <summary>If every road has length 1, how does the order in which Dijkstra's algorithm settles places relate to BFS?</summary>
+  <p>Both handle places in the same "distance layers": first the start at distance 0, then all places at distance 1, then all places at distance 2. The order inside a layer may differ, but the shortest distance computed for every place will be exactly the same.</p>
+</details>
+<details class="exercise">
+  <summary>If the length of the road from E to C in the animation changed from 1 to −5, would Dijkstra's algorithm still be correct?</summary>
+  <p>It is no longer guaranteed to be correct. Once a negative edge shows up, the assumption that "a settled distance can never get shorter" is broken. In that case you should switch to a method that can handle negative edges, such as Bellman-Ford.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Congratulations on making it this far! From time complexity, which measures how fast things run, through sorting and searching, all the way to shortest paths on graphs, you've now met several of the most central ideas in the world of algorithms. If you'd like to find the shortest distance between <em>every</em> pair of points in one go, continue with <a href="{{link:ch23}}">all-pairs shortest paths</a>. And feel free to <a href="{{root}}#contents">go back to the full table of contents</a> anytime and pick one you like to explore or review.</p>

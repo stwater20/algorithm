@@ -143,7 +143,7 @@ for n in [100, 10_000, 1_000_000]:
 def lower_bound(a, x):
     """回傳第一個 a[i] >= x 的位置 i；如果沒有，回傳 len(a)。"""
     ### BEGIN SOLUTION
-    lo, hi = 0, len(a)               # 答案在 [lo, hi] 裡
+    lo, hi = 0, len(a)               # 搜尋範圍是 [lo, hi)，答案最大可能是 len(a)
     while lo < hi:
         mid = (lo + hi) // 2
         if a[mid] < x:

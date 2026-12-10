@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parallel Algorithms Explained: Spawn and Sync, Work and Span, Greedy Scheduling and Parallel Merge Sort | Algorithms, Gently</title>
+<meta name="description" content="Learn parallel algorithms with interactive visualizations: spawn and sync in the fork-join model, computation DAGs, work T₁ and span T∞, parallelism and speedup, the greedy scheduler bound T_P ≤ T₁/P + T∞, parallel loops and matrix multiplication, race conditions, and the span of parallel merge sort.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/topics/parallel-algorithms/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/parallel-algorithms/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/parallel-algorithms/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/parallel-algorithms/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Parallel Algorithms">
+<meta property="og:description" content="Learn parallel algorithms with interactive visualizations: spawn and sync in the fork-join model, computation DAGs, work T₁ and span T∞, parallelism and speedup, the greedy scheduler bound T_P ≤ T₁/P + T∞, parallel loops and matrix multiplication, race conditions, and the span of parallel merge sort.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/topics/parallel-algorithms/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/parallel.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Parallel Algorithms",
+   "description": "Learn parallel algorithms with interactive visualizations: spawn and sync in the fork-join model, computation DAGs, work T₁ and span T∞, parallelism and speedup, the greedy scheduler bound T_P ≤ T₁/P + T∞, parallel loops and matrix multiplication, race conditions, and the span of parallel merge sort.",
+   "url": "https://algorithm.sectools.tw/en/topics/parallel-algorithms/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Parallel algorithms",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT21M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Parallel algorithms",
+     "item": "https://algorithm.sectools.tw/en/topics/parallel-algorithms/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch26" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../topics/parallel-algorithms/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/parallel-algorithms/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26" aria-current="page"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VII">Part VII: Selected Topics</a></li><li aria-current="page">Parallel algorithms</li></ol></nav>
+<p class="eyebrow">Chapter 26 · Part VII Selected Topics</p>
+<h1>Parallel Algorithms</h1>
+
+<ul class="chips"><li>About 21 min</li><li>3 interactive visualizations</li><li>Python notebook</li><li>Chapter 27 in the 3rd edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Today's computers, and even phones, have several processor cores inside. Getting them to help each other takes more than "just add more workers": you have to think about which jobs can run at the same time, which ones must wait for others to finish, and how much faster things really get when you add more help. This chapter uses a very simple model to describe parallel programs, shows you how to judge a parallel algorithm with just two numbers, "work" and "span," and finally turns good old merge sort into a version that truly runs in parallel.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine your class is putting on a school fair, and you are the lead organizer. There is a lot to do: book the venue, design the posters, print the posters, buy ingredients, cook the food, set up the booths... If you did everything yourself, one task after another, the total time would be the sum of the times of all the tasks.</p>
+<p>Now several classmates offer to help. "Design the posters" and "buy ingredients" have nothing to do with each other, so two people can do them at the same time. But "print the posters" has to wait until the design is ready, and "cook the food" has to wait until the ingredients are back. Even if all forty of your classmates pitched in, the chain "design → print → put up" would still happen one step after another. More people cannot make that chain any shorter.</p>
+<p>This little scene hides the two main characters of this chapter:</p>
+<ul>
+  <li><strong>How much work there is in total</strong>: this decides how long things take when you have very few helpers.</li>
+  <li><strong>How long the longest chain of "must wait for the previous one" tasks is</strong>: this is the limit you can never beat, no matter how many helpers you have.</li>
+</ul>
+<p>Designing a parallel algorithm is all about balancing these two: the total work should not be much more than in the ordinary algorithm, and that longest chain should be as short as possible.</p>
+
+<h2 id="s2">The fork-join model: spawn and sync</h2>
+<p>We will write parallel programs in a very lean way, adding just two instructions to an ordinary program:</p>
+<ul>
+  <li><strong>spawn</strong>: "this function call can be handed off to someone else." The caller doesn't have to wait for it to come back; it can keep going with its own work.</li>
+  <li><strong>sync</strong>: "hold on, I won't continue until every call I spawned earlier has finished."</li>
+</ul>
+<p>This style of splitting off (fork) and then meeting up again (join) is called <strong>fork-join parallelism</strong>. Here is what the Fibonacci numbers look like written this way (spawn and sync are written as comments):</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">pfib.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">pfib</span>(n):
+    <span class="tok-k">if</span> n &lt;= <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> n
+    x = pfib(n - <span class="tok-n">1</span>)     <span class="tok-c"># spawn: this call can go to another processor</span>
+    y = pfib(n - <span class="tok-n">2</span>)     <span class="tok-c"># meanwhile, compute this one yourself</span>
+    <span class="tok-c"># sync: wait for the spawned call to finish before using x</span>
+    <span class="tok-k">return</span> x + y
+
+
+<span class="tok-b">print</span>(pfib(<span class="tok-n">10</span>))         <span class="tok-c"># 55</span></code></pre></figure>
+<aside class="callout key">
+  <p class="callout-title">Key idea: remove spawn and sync, and you get the original program</p>
+  <p>spawn and sync only say which things <strong>may</strong> happen at the same time; they never say they <em>must</em>. Take them out and what's left is an ordinary sequential program that gives exactly the same answer. That lets us get correctness straight first and talk about speed afterward. How many processors to use, and who runs which piece, is left to the system's <strong>scheduler</strong>.</p>
+</aside>
+<p>In Python, you can build the same structure with threads: <code>start()</code> plays the role of spawn, and <code>join()</code> plays the role of sync.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">spawn_sync.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> threading
+
+
+<span class="tok-k">def</span> <span class="tok-f">part_sum</span>(nums, lo, hi, out, slot):
+    out[slot] = <span class="tok-b">sum</span>(nums[lo:hi])
+
+
+nums = <span class="tok-b">list</span>(<span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-n">101</span>))
+out = [<span class="tok-n">0</span>, <span class="tok-n">0</span>]
+left = threading.Thread(target=part_sum, args=(nums, <span class="tok-n">0</span>, <span class="tok-n">50</span>, out, <span class="tok-n">0</span>))
+left.start()                     <span class="tok-c"># spawn: hand the left half to another thread</span>
+part_sum(nums, <span class="tok-n">50</span>, <span class="tok-n">100</span>, out, <span class="tok-n">1</span>)  <span class="tok-c"># compute the right half yourself at the same time</span>
+left.join()                      <span class="tok-c"># sync: wait for the left half to finish</span>
+<span class="tok-b">print</span>(out[<span class="tok-n">0</span>] + out[<span class="tok-n">1</span>])           <span class="tok-c"># 5050</span></code></pre></figure>
+<p>A quick note: CPython lets only one thread run Python code at a time (this limit is called the GIL), so the program above shows the <em>structure</em> but won't actually get faster. To use several cores, Python programs usually switch to several processes (<code>multiprocessing</code>). What this chapter cares about is the way of analyzing parallel programs, and that doesn't depend on which language you use.</p>
+
+<h2 id="s3">Computation DAGs: drawing a parallel program</h2>
+<p>To analyze a parallel program, we draw its execution as a directed graph with no cycles, called a <strong>computation DAG</strong>:</p>
+<ul>
+  <li>Each node is a <strong>strand</strong>: a run of instructions with no spawn, no sync, and no function call or return in the middle.</li>
+  <li>An arrow from <var>u</var> to <var>v</var> means "<var>v</var> has to wait until <var>u</var> is done before it can start."</li>
+</ul>
+<p>Take <code>pfib(k)</code> (with <var>k</var> ≥ 2) as an example. One call gets cut into three strands: "<var>k</var>" checks whether <var>k</var> ≤ 1 and spawns <code>pfib(k - 1)</code>; "<var>k</var>′" calls <code>pfib(k - 2)</code> itself; and "<var>k</var>+" adds the two answers after the sync. A call with <var>k</var> ≤ 1 has only one strand. To keep the picture simple, we assume every node takes one unit of time.</p>
+<p>If there is a path between two nodes, one must come before the other. If no path connects them, they are <strong>logically parallel</strong>, and they can run at the same time. The figure below assumes you have infinitely many processors: at each step, every node whose prerequisites are all done runs at once.</p>
+
+<figure class="viz" data-viz="ch26-fib-dag">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+
+<p>For PFib(4), the picture has 17 nodes in total. Even with infinitely many processors it takes 8 steps, because the longest path has 8 nodes. These two numbers are exactly the work and span we are about to define.</p>
+
+<h2 id="s4">Work and span</h2>
+<aside class="callout def">
+  <p class="callout-title">Definition: work, span, and parallelism</p>
+  <p>Let <var>T</var><sub><var>P</var></sub> be the running time on <var>P</var> processors.</p>
+  <p><strong>Work</strong> <var>T</var><sub>1</sub>: the time it takes with a single processor, which is the total time of all the nodes in the computation DAG.</p>
+  <p><strong>Span</strong> <var>T</var><sub>∞</sub>: the time it takes with infinitely many processors, which is the length of the longest path in the DAG (the critical path).</p>
+  <p><strong>Parallelism</strong>: <var>T</var><sub>1</sub> / <var>T</var><sub>∞</sub>, which tells you roughly how many things can happen at once, on average.</p>
+</aside>
+<p>These two numbers immediately give two lower bounds that no schedule can escape:</p>
+<div class="formula">Work law: <var>T</var><sub><var>P</var></sub> ≥ <var>T</var><sub>1</sub> / <var>P</var>&emsp;&emsp;&emsp;Span law: <var>T</var><sub><var>P</var></sub> ≥ <var>T</var><sub>∞</sub></div>
+<p>The first holds because <var>P</var> processors can do at most <var>P</var> units of work per step. The second holds because a limited number of processors can never be faster than an unlimited number.</p>
+<p><var>T</var><sub>1</sub> / <var>T</var><sub><var>P</var></sub> is called the <strong>speedup</strong>: how many times faster you are than with one processor. The work law says the speedup is at most <var>P</var>. When the speedup grows in proportion to <var>P</var>, we call it <strong>linear speedup</strong>, and a speedup of exactly <var>P</var> is the ideal. The span law says the speedup can't exceed the parallelism either: once you have more processors than the parallelism, adding more is wasted. The parallelism divided by <var>P</var> is called the <strong>slackness</strong>. As you'll see shortly, the bigger it is, the easier it is to get nearly perfect speedup.</p>
+
+<h3>How do the pieces add up?</h3>
+<p>When you analyze a parallel program, you usually combine the results for small pieces:</p>
+<ul>
+  <li>Two pieces of work done <strong>one after the other</strong>: the works add up, and the spans add up too.</li>
+  <li>Two pieces of work done <strong>at the same time</strong> (split by a spawn and joined by a sync at the end): the works still add up, but the span is just <strong>the larger of the two</strong>.</li>
+</ul>
+<p>Let's apply these two rules to <code>pfib</code>. The work satisfies <var>T</var><sub>1</sub>(<var>n</var>) = <var>T</var><sub>1</sub>(<var>n</var> − 1) + <var>T</var><sub>1</sub>(<var>n</var> − 2) + Θ(1), which grows exponentially just like the Fibonacci numbers: it is Θ(φ<sup><var>n</var></sup>), where φ ≈ 1.618 is the golden ratio. The span is <var>T</var><sub>∞</sub>(<var>n</var>) = max(<var>T</var><sub>∞</sub>(<var>n</var> − 1), <var>T</var><sub>∞</sub>(<var>n</var> − 2)) + Θ(1) = Θ(<var>n</var>). The parallelism, Θ(φ<sup><var>n</var></sup> / <var>n</var>), grows very fast: counting the way the figure does, PFib(5) has work 29 and span 10, so its parallelism is under 3; PFib(12) has work 929 and span 24, and its parallelism is already close to 39. (Computing Fibonacci numbers this way is very wasteful; we're only using it to practice the analysis.)</p>
+
+<h2 id="s5">Greedy schedulers: when processors are limited</h2>
+<p>A real computer has only <var>P</var> processors. At every step, the scheduler has to decide which of the "ready" nodes to run. The most natural idea is <strong>greedy scheduling</strong>: run as many as you can, and never let a processor sit idle when there is work available.</p>
+<ul>
+  <li>If <var>P</var> or more nodes are ready: pick <var>P</var> of them to run. This is called a <strong>complete step</strong>.</li>
+  <li>If fewer than <var>P</var> are ready: run them all, and some processors have to sit idle. This is called an <strong>incomplete step</strong>.</li>
+</ul>
+<p>The program and the figure below follow the same rule: at each step, pick the ready nodes with the smallest numbers. Drag the "Processors" slider and watch how the number of steps changes.</p>
+
+<figure class="viz" data-viz="ch26-greedy">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <ol class="code py" aria-label="A greedy scheduler (Python)"><li><span class="tok-k">def</span> <span class="tok-f">greedy_steps</span>(n_nodes, edges, p):</li><li>    waiting = [<span class="tok-n">0</span>] * n_nodes        <span class="tok-c"># how many prerequisites are still unfinished</span></li><li>    succs = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes)]</li><li>    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:</li><li>        waiting[v] += <span class="tok-n">1</span></li><li>        succs[u].append(v)</li><li>    ready = [v <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes) <span class="tok-k">if</span> waiting[v] == <span class="tok-n">0</span>]</li><li>    steps = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> ready:</li><li>        steps += <span class="tok-n">1</span></li><li>        ready.sort()               <span class="tok-c"># smaller numbers go first</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(ready) &gt;= p:        <span class="tok-c"># complete step: all p processors are busy</span></li><li>            run, ready = ready[:p], ready[p:]</li><li>        <span class="tok-k">else</span>:                      <span class="tok-c"># incomplete step: run them all; some sit idle</span></li><li>            run, ready = ready, []</li><li>        <span class="tok-k">for</span> u <span class="tok-k">in</span> run:</li><li>            <span class="tok-k">for</span> v <span class="tok-k">in</span> succs[u]:</li><li>                waiting[v] -= <span class="tok-n">1</span></li><li>                <span class="tok-k">if</span> waiting[v] == <span class="tok-n">0</span>:</li><li>                    ready.append(v)</li><li>    <span class="tok-k">return</span> steps</li></ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+
+<p>Take PFib(5): its work is 29 and its span is 10. With just 1 processor it takes 29 steps; with 2 processors, 16 steps; with 3, 13 steps; and with 4, the count drops to 10, which equals the span. Adding more processors after that doesn't help at all. That's exactly what "parallelism under 3" means.</p>
+
+<h3>What greedy scheduling guarantees</h3>
+<aside class="callout key">
+  <p class="callout-title">Theorem: the greedy scheduler</p>
+  <p>On <var>P</var> processors, a greedy scheduler runs any computation DAG in time</p>
+  <p class="formula"><var>T</var><sub><var>P</var></sub> ≤ <var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub></p>
+</aside>
+<p>The proof counts the two kinds of steps separately:</p>
+<p><strong>There are at most <var>T</var><sub>1</sub> / <var>P</var> complete steps.</strong> Every complete step runs <var>P</var> nodes, and there are only <var>T</var><sub>1</sub> nodes in total, so the number of complete steps can't be more than <var>T</var><sub>1</sub> / <var>P</var>.</p>
+<p><strong>There are at most <var>T</var><sub>∞</sub> incomplete steps.</strong> Look at the smaller graph formed by the nodes that haven't run yet. In any longest path of that graph, the first node has no unfinished prerequisites, so it is ready. An incomplete step runs every ready node, so every longest path loses its first node, and the span of what's left drops by at least 1. The span starts at <var>T</var><sub>∞</sub>, so there can be at most <var>T</var><sub>∞</sub> incomplete steps.</p>
+<p>Add the two counts together and you get the bound in the theorem. This bound has two very handy consequences:</p>
+<ol>
+  <li><strong>It is never more than twice as slow as the best schedule.</strong> Any schedule needs at least max(<var>T</var><sub>1</sub> / <var>P</var>, <var>T</var><sub>∞</sub>) steps, and <var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub> is at most twice that lower bound.</li>
+  <li><strong>With enough slackness, the speedup is almost perfectly linear.</strong> If <var>P</var> is much smaller than the parallelism <var>T</var><sub>1</sub> / <var>T</var><sub>∞</sub>, then <var>T</var><sub>∞</sub> is much smaller than <var>T</var><sub>1</sub> / <var>P</var>, so <var>T</var><sub><var>P</var></sub> ≈ <var>T</var><sub>1</sub> / <var>P</var>, and the speedup is close to <var>P</var>.</li>
+</ol>
+<p>This gives parallel algorithm design a clear goal: <strong>keep the work close to that of the best sequential algorithm, and make the parallelism much larger than the number of processors.</strong> Real systems use a technique called "work stealing," where idle processors go and take jobs from busy ones, and it performs quite close to greedy scheduling.</p>
+
+<h2 id="s6">Parallel loops</h2>
+<p>Many computations are "do the same thing for every <var>i</var>," with each iteration independent of the others. In that case you can mark the loop as a <strong>parallel loop (parallel for)</strong>: all the iterations may run at the same time. Under the hood, the system splits the range in half again and again with divide-and-conquer, spawning all the way down, so a parallel loop over <var>n</var> iterations has a span of Θ(log <var>n</var>) all by itself. The span of the whole loop is Θ(log <var>n</var>) plus the span of the slowest iteration.</p>
+<p>Take multiplying a matrix by a vector. Each row's result is written only to <code>y[i]</code>, so the rows don't interfere with each other and the outer loop can be parallel. The inner sum writes to the same <code>y[i]</code> over and over, so it runs in order:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">mat_vec.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">mat_vec</span>(a, x):
+    n = <span class="tok-b">len</span>(a)
+    y = [<span class="tok-n">0</span>] * n
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):          <span class="tok-c"># parallel for: the rows don&#x27;t affect each other</span>
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):      <span class="tok-c"># this loop runs in order, since it keeps writing y[i]</span>
+            y[i] += a[i][j] * x[j]
+    <span class="tok-k">return</span> y
+
+
+<span class="tok-b">print</span>(mat_vec([[<span class="tok-n">1</span>, <span class="tok-n">2</span>], [<span class="tok-n">3</span>, <span class="tok-n">4</span>]], [<span class="tok-n">10</span>, <span class="tok-n">1</span>]))   <span class="tok-c"># [12, 34]</span></code></pre></figure>
+<p>The work is Θ(<var>n</var><sup>2</sup>), the same as the sequential version. The span is the parallel loop's Θ(log <var>n</var>) plus one run of the inner loop, Θ(<var>n</var>), so Θ(<var>n</var>) overall. The parallelism is Θ(<var>n</var><sup>2</sup>) / Θ(<var>n</var>) = Θ(<var>n</var>).</p>
+
+<h2 id="s7">Parallel matrix multiplication</h2>
+<p>When you multiply two <var>n</var> × <var>n</var> matrices, <code>c[i][j]</code> depends only on row <var>i</var> and column <var>j</var>, so both of the outer loops can be parallel:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">mat_mul.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">mat_mul</span>(a, b):
+    n = <span class="tok-b">len</span>(a)
+    c = [[<span class="tok-n">0</span>] * n <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):              <span class="tok-c"># parallel for</span>
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):          <span class="tok-c"># parallel for</span>
+            <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n):      <span class="tok-c"># in order: every iteration writes c[i][j]</span>
+                c[i][j] += a[i][k] * b[k][j]
+    <span class="tok-k">return</span> c
+
+
+<span class="tok-b">print</span>(mat_mul([[<span class="tok-n">1</span>, <span class="tok-n">2</span>], [<span class="tok-n">3</span>, <span class="tok-n">4</span>]], [[<span class="tok-n">5</span>, <span class="tok-n">6</span>], [<span class="tok-n">7</span>, <span class="tok-n">8</span>]]))   <span class="tok-c"># [[19, 22], [43, 50]]</span></code></pre></figure>
+<p>The work is Θ(<var>n</var><sup>3</sup>). The span is Θ(log <var>n</var>) + Θ(log <var>n</var>) for the two parallel loops, plus Θ(<var>n</var>) for the innermost loop, so Θ(<var>n</var>) in total. The parallelism is Θ(<var>n</var><sup>2</sup>). If <var>n</var> = 1000, the parallelism is about a million, far more than the number of cores in any computer, so a greedy scheduler can get almost perfect speedup.</p>
+<p>If you want an even smaller span, you can use divide-and-conquer: cut each matrix into four blocks, do the eight smaller multiplications at the same time (with an extra temporary matrix to hold four of the results), and finally add the two sets of results together with a parallel loop. The span satisfies <var>S</var>(<var>n</var>) = <var>S</var>(<var>n</var> / 2) + Θ(log <var>n</var>), which is Θ(log<sup>2</sup> <var>n</var>). The price is Θ(<var>n</var><sup>2</sup>) of extra temporary space.</p>
+
+<h2 id="s8">Race conditions: the most common bug</h2>
+<p>Why can't the innermost loop of <code>mat_mul</code> be parallel too? Because every iteration of it changes the same <code>c[i][j]</code>. When two things change the same spot at the same time, the result can surprise you.</p>
+<aside class="callout def">
+  <p class="callout-title">Definition: race condition</p>
+  <p>When two <strong>logically parallel</strong> pieces of code access the same memory location and at least one of them <strong>writes</strong> to it, that's called a <strong>race condition (determinacy race)</strong>. A program with a race condition may give a different result every time you run it.</p>
+</aside>
+<p>Here is the smallest possible example. A sign-up system has a counter <code>x</code>, currently 10. Two workers each sign up one more person at the same time, each doing <code>x = x + 1</code>, so the answer should be 12. But inside the computer, <code>x = x + 1</code> is really three actions: read <code>x</code>, add 1 in your own register, and write the result back to <code>x</code>. The program below spells out those three actions separately; the left worker uses <code>r1</code> and the right worker uses <code>r2</code>:</p>
+
+<figure class="viz" data-viz="ch26-race">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <ol class="code py" aria-label="Two workers adding 1 to x at the same time (Python)"><li>x = <span class="tok-n">10</span>                  <span class="tok-c"># the shared counter</span></li><li><span class="tok-k">def</span> <span class="tok-f">left_worker</span>():</li><li>    <span class="tok-k">global</span> x</li><li>    r1 = x              <span class="tok-c"># read: copy x into your own register</span></li><li>    r1 = r1 + <span class="tok-n">1</span>         <span class="tok-c"># add: change only your own register</span></li><li>    x = r1              <span class="tok-c"># write: put the result back into x</span></li><li><span class="tok-k">def</span> <span class="tok-f">right_worker</span>():</li><li>    <span class="tok-k">global</span> x</li><li>    r2 = x</li><li>    r2 = r2 + <span class="tok-n">1</span></li><li>    x = r2</li></ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+
+<p>If both workers read 10 before the other one writes back, they each compute 11, the later write covers up the earlier one, and you end up with just 11. Press "Show all 20" and you'll see that, out of every possible interleaving, only the two where "one worker finishes completely before the other starts" are correct. Worse still, this kind of bug may almost never appear during testing and then pop up now and then once the program is in real use, which makes it very hard to track down.</p>
+<p>The best way to avoid race conditions is to design the parallel parts so that <strong>each one writes to its own place</strong>. For example, to add up a list of numbers, don't let every iteration of a parallel loop add to the same <code>total</code>. Use divide-and-conquer instead: each half computes its own total, and after the sync you add the two together.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">p_sum.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">p_sum</span>(nums, lo, hi):
+    <span class="tok-k">if</span> hi - lo == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> nums[lo]
+    mid = (lo + hi) // <span class="tok-n">2</span>
+    left = p_sum(nums, lo, mid)     <span class="tok-c"># spawn</span>
+    right = p_sum(nums, mid, hi)    <span class="tok-c"># runs at the same time as the line above</span>
+    <span class="tok-c"># sync: both subtotals are ready; each wrote its own value, so no race</span>
+    <span class="tok-k">return</span> left + right
+
+
+<span class="tok-b">print</span>(p_sum([<span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">6</span>], <span class="tok-n">0</span>, <span class="tok-n">8</span>))   <span class="tok-c"># 31</span></code></pre></figure>
+<p>The work is still Θ(<var>n</var>), and the span is only Θ(log <var>n</var>). Another approach is to use a lock to wrap "read, add, write" into one piece that can't be interrupted, but locks make everyone wait in line, and much of the benefit of parallelism is lost. The notebook has an experiment that really starts several threads, so you can see the missing counts for yourself, along with the result once a lock is added.</p>
+
+<h2 id="s9">Parallel merge sort</h2>
+<p>Merge sort is a natural fit for parallelism: sorting the left half and the right half are independent, so you spawn one, do the other yourself, and merge after the sync. Unfortunately, if the merge still uses "two pointers comparing one element at a time," the merge step alone has a span of Θ(<var>n</var>):</p>
+<div class="formula"><var>T</var><sub>∞</sub>(<var>n</var>) = <var>T</var><sub>∞</sub>(<var>n</var> / 2) + Θ(<var>n</var>) = Θ(<var>n</var>)</div>
+<p>The work is Θ(<var>n</var> log <var>n</var>), so the parallelism is only Θ(log <var>n</var>). With a million items, log <var>n</var> is about 20, so no matter how many processors you have, you'll only be about 20 times faster. The bottleneck is the merge, so the merge itself needs to become parallel.</p>
+
+<h3>Splitting the merge in half, too</h3>
+<p>To merge two sorted lists <var>a</var> and <var>b</var>, here's the idea:</p>
+<ol>
+  <li>Let <var>a</var> be the longer of the two, and take the number <var>x</var> right in its middle.</li>
+  <li>Use binary search to find how many numbers in <var>b</var> are smaller than <var>x</var>, and cut <var>b</var> into a part "smaller than <var>x</var>" and a part "not smaller than <var>x</var>."</li>
+  <li>Merging "the left half of <var>a</var> with the front part of <var>b</var>" and merging "the right half of <var>a</var> with the back part of <var>b</var>" are two jobs that <strong>can run at the same time</strong>; <var>x</var> goes between the two results.</li>
+</ol>
+<figure class="diagram">
+  <svg viewBox="0 0 600 250" role="img" aria-label="How parallel merge splits the work: a is 2, 5, 8, 11, 14, 17, 20, and the 11 in the middle is x. Binary search shows that 3 and 9 in b are smaller than 11, while 12 and 16 are not. 2, 5, 8 from a are merged with 3, 9 from b, and 14, 17, 20 from a are merged with 12, 16 from b; the two merges happen at the same time, with 11 in between">
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="60" y="20" width="50" height="40"/>
+      <rect x="110" y="20" width="50" height="40"/>
+      <rect x="160" y="20" width="50" height="40"/>
+      <rect x="210" y="20" width="50" height="40" stroke="var(--c-pivot)" stroke-width="3"/>
+      <rect x="260" y="20" width="50" height="40"/>
+      <rect x="310" y="20" width="50" height="40"/>
+      <rect x="360" y="20" width="50" height="40"/>
+      <rect x="60" y="120" width="50" height="40"/>
+      <rect x="110" y="120" width="50" height="40"/>
+      <rect x="160" y="120" width="50" height="40"/>
+      <rect x="210" y="120" width="50" height="40"/>
+      <line x1="160" y1="110" x2="160" y2="170" stroke="var(--c-pivot)" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <path d="M62,68 v8 h146 v-8"/>
+      <path d="M262,68 v8 h146 v-8"/>
+      <path d="M62,168 v8 h96 v-8"/>
+      <path d="M162,168 v8 h96 v-8"/>
+    </g>
+    <g fill="currentColor" font-size="16" text-anchor="middle">
+      <text x="30" y="46">a</text>
+      <text x="30" y="146">b</text>
+      <text x="85" y="46">2</text>
+      <text x="135" y="46">5</text>
+      <text x="185" y="46">8</text>
+      <text x="235" y="46" font-weight="bold">11</text>
+      <text x="285" y="46">14</text>
+      <text x="335" y="46">17</text>
+      <text x="385" y="46">20</text>
+      <text x="85" y="146">3</text>
+      <text x="135" y="146">9</text>
+      <text x="185" y="146">12</text>
+      <text x="235" y="146">16</text>
+    </g>
+    <g fill="currentColor" font-size="14">
+      <text x="135" y="96" text-anchor="middle">① less than 11</text>
+      <text x="335" y="96" text-anchor="middle">② not less than 11</text>
+      <text x="110" y="196" text-anchor="middle">①</text>
+      <text x="210" y="196" text-anchor="middle">②</text>
+      <text x="420" y="46">← x = 11 (middle of a)</text>
+      <text x="275" y="146">← binary search: 2 numbers in b are below 11</text>
+      <text x="300" y="236" text-anchor="middle">The ① parts and the ② parts merge at the same time; 11 goes in between</text>
+    </g>
+  </svg>
+  <figcaption>Parallel merge: the middle value of the longer list cuts both lists into two parts, and the two merges can run at the same time.</figcaption>
+</figure>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">p_merge.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> bisect
+
+
+<span class="tok-k">def</span> <span class="tok-f">p_merge</span>(a, b):
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt; <span class="tok-b">len</span>(b):
+        a, b = b, a                    <span class="tok-c"># make a the longer one</span>
+    <span class="tok-k">if</span> <span class="tok-k">not</span> a:
+        <span class="tok-k">return</span> []
+    mid = <span class="tok-b">len</span>(a) // <span class="tok-n">2</span>
+    x = a[mid]
+    k = bisect.bisect_left(b, x)       <span class="tok-c"># everything in b[:k] is smaller than x</span>
+    left = p_merge(a[:mid], b[:k])     <span class="tok-c"># spawn</span>
+    right = p_merge(a[mid + <span class="tok-n">1</span>:], b[k:])  <span class="tok-c"># runs at the same time as the line above</span>
+    <span class="tok-c"># sync</span>
+    <span class="tok-k">return</span> left + [x] + right
+
+
+<span class="tok-k">def</span> <span class="tok-f">p_merge_sort</span>(a):
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt;= <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> a[:]
+    half = <span class="tok-b">len</span>(a) // <span class="tok-n">2</span>
+    left = p_merge_sort(a[:half])      <span class="tok-c"># spawn</span>
+    right = p_merge_sort(a[half:])     <span class="tok-c"># runs at the same time as the line above</span>
+    <span class="tok-c"># sync</span>
+    <span class="tok-k">return</span> p_merge(left, right)
+
+
+<span class="tok-b">print</span>(p_merge([<span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">8</span>, <span class="tok-n">11</span>, <span class="tok-n">14</span>, <span class="tok-n">17</span>, <span class="tok-n">20</span>], [<span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">12</span>, <span class="tok-n">16</span>]))
+<span class="tok-b">print</span>(p_merge_sort([<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">9</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">3</span>]))   <span class="tok-c"># [1, 2, 3, 5, 5, 6, 9]</span></code></pre></figure>
+<p>(To keep it readable, this code uses slices. A real implementation would pass indices and write straight into different positions of one shared output array. The two sides never write to the same positions, so there is no race condition.)</p>
+
+<h3>The span: why 3/4?</h3>
+<p>Say the two lists hold <var>n</var> numbers in total, with <var>n</var><sub><var>a</var></sub> in <var>a</var> and <var>n</var><sub><var>b</var></sub> in <var>b</var>. Since <var>a</var> is the longer one, <var>n</var><sub><var>a</var></sub> ≥ <var>n</var> / 2. Each recursive call gets at most half of <var>a</var> plus all of <var>b</var>, which is</p>
+<div class="formula"><var>n</var><sub><var>a</var></sub> / 2 + <var>n</var><sub><var>b</var></sub> = <var>n</var> − <var>n</var><sub><var>a</var></sub> / 2 ≤ <var>n</var> − <var>n</var> / 4 = 3<var>n</var> / 4</div>
+<p>So with every level down, the problem shrinks to at most 3/4 of its size. The two recursive calls run at the same time, so the span counts only the larger one, and each level adds the Θ(log <var>n</var>) of the binary search:</p>
+<div class="formula">Span of the merge: <var>M</var>(<var>n</var>) ≤ <var>M</var>(3<var>n</var> / 4) + Θ(log <var>n</var>) = Θ(log<sup>2</sup> <var>n</var>)</div>
+<p>There are about log<sub>4/3</sub> <var>n</var> levels, each costing Θ(log <var>n</var>), which multiplies out to Θ(log<sup>2</sup> <var>n</var>). What about the work of the merge? Every number serves as <var>x</var> exactly once, and most calls are tiny, so the binary searches still add up to Θ(<var>n</var>), the same as an ordinary merge. (Proving this carefully means solving a more delicate recurrence, so for now we'll take this result as given.)</p>
+<p>Now put it back into merge sort:</p>
+<div class="formula">Span of the sort: <var>T</var><sub>∞</sub>(<var>n</var>) = <var>T</var><sub>∞</sub>(<var>n</var> / 2) + Θ(log<sup>2</sup> <var>n</var>) = Θ(log<sup>3</sup> <var>n</var>)</div>
+<p>The work is still Θ(<var>n</var> log <var>n</var>), and the parallelism becomes Θ(<var>n</var> log <var>n</var> / log<sup>3</sup> <var>n</var>) = Θ(<var>n</var> / log<sup>2</sup> <var>n</var>). With a million items, that's about 10<sup>6</sup> / 400 = 2500, more than a hundred times bigger than the 20 we had before. The notebook has a small experiment that actually counts the span of both kinds of merge, so you can see how they change as <var>n</var> grows.</p>
+
+<h2 id="s10">Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Algorithm</th><th>Work <var>T</var><sub>1</sub></th><th>Span <var>T</var><sub>∞</sub></th><th>Parallelism</th></tr></thead>
+  <tbody>
+    <tr><td>pfib(<var>n</var>)</td><td>Θ(φ<sup><var>n</var></sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(φ<sup><var>n</var></sup> / <var>n</var>)</td></tr>
+    <tr><td>Parallel sum (divide-and-conquer p_sum)</td><td>Θ(<var>n</var>)</td><td>Θ(log <var>n</var>)</td><td>Θ(<var>n</var> / log <var>n</var>)</td></tr>
+    <tr><td>Matrix times vector (outer loop parallel)</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(<var>n</var>)</td></tr>
+    <tr><td>Matrix multiplication (two outer loops parallel)</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>Merge sort (ordinary merge)</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>Θ(<var>n</var>)</td><td>Θ(log <var>n</var>)</td></tr>
+    <tr><td>Parallel merge p_merge</td><td>Θ(<var>n</var>)</td><td>Θ(log<sup>2</sup> <var>n</var>)</td><td>Θ(<var>n</var> / log<sup>2</sup> <var>n</var>)</td></tr>
+    <tr><td>Parallel merge sort</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>Θ(log<sup>3</sup> <var>n</var>)</td><td>Θ(<var>n</var> / log<sup>2</sup> <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>Two more relationships worth remembering: every schedule has <var>T</var><sub><var>P</var></sub> ≥ max(<var>T</var><sub>1</sub> / <var>P</var>, <var>T</var><sub>∞</sub>), and greedy scheduling guarantees <var>T</var><sub><var>P</var></sub> ≤ <var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub>.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch26-parallel-algorithms.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">work_and_span</span>(n_nodes, edges):
+    <span class="tok-s">&quot;&quot;&quot;Return (work, span): the work is the number of nodes, the span is how many nodes are on the longest path.&quot;&quot;&quot;</span>
+    succs = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes)]
+    indegree = [<span class="tok-n">0</span>] * n_nodes
+    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:
+        succs[u].append(v)
+        indegree[v] += <span class="tok-n">1</span>
+    longest = [<span class="tok-n">1</span>] * n_nodes          <span class="tok-c"># longest[v]: how many nodes are on the longest path ending at v</span>
+    queue = [v <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes) <span class="tok-k">if</span> indegree[v] == <span class="tok-n">0</span>]
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> queue:                  <span class="tok-c"># topological order: everything u depends on has been handled</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> succs[u]:
+            longest[v] = <span class="tok-b">max</span>(longest[v], longest[u] + <span class="tok-n">1</span>)
+            indegree[v] -= <span class="tok-n">1</span>
+            <span class="tok-k">if</span> indegree[v] == <span class="tok-n">0</span>:
+                queue.append(v)
+    <span class="tok-k">return</span> n_nodes, <span class="tok-b">max</span>(longest, default=<span class="tok-n">0</span>)
+
+
+<span class="tok-k">def</span> <span class="tok-f">greedy_steps</span>(n_nodes, edges, p):
+    <span class="tok-s">&quot;&quot;&quot;Greedy scheduling: at each step, run up to p ready nodes (smaller numbers first); return the number of steps.&quot;&quot;&quot;</span>
+    waiting = [<span class="tok-n">0</span>] * n_nodes        <span class="tok-c"># how many prerequisites are still unfinished</span>
+    succs = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes)]
+    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:
+        waiting[v] += <span class="tok-n">1</span>
+        succs[u].append(v)
+    ready = [v <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes) <span class="tok-k">if</span> waiting[v] == <span class="tok-n">0</span>]
+    steps = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> ready:
+        steps += <span class="tok-n">1</span>
+        ready.sort()               <span class="tok-c"># smaller numbers go first</span>
+        <span class="tok-k">if</span> <span class="tok-b">len</span>(ready) &gt;= p:        <span class="tok-c"># complete step: all p processors are busy</span>
+            run, ready = ready[:p], ready[p:]
+        <span class="tok-k">else</span>:                      <span class="tok-c"># incomplete step: run them all; some sit idle</span>
+            run, ready = ready, []
+        <span class="tok-k">for</span> u <span class="tok-k">in</span> run:
+            <span class="tok-k">for</span> v <span class="tok-k">in</span> succs[u]:
+                waiting[v] -= <span class="tok-n">1</span>
+                <span class="tok-k">if</span> waiting[v] == <span class="tok-n">0</span>:
+                    ready.append(v)
+    <span class="tok-k">return</span> steps
+
+
+<span class="tok-k">def</span> <span class="tok-f">all_outcomes</span>(prog_a, prog_b, x0):
+    <span class="tok-s">&quot;&quot;&quot;Try every interleaving of A&#x27;s and B&#x27;s actions and return the possible final values of x (sorted).&quot;&quot;&quot;</span>
+    results = <span class="tok-b">set</span>()
+
+    <span class="tok-k">def</span> <span class="tok-f">go</span>(i, j, x, ra, rb):
+        <span class="tok-k">if</span> i == <span class="tok-b">len</span>(prog_a) <span class="tok-k">and</span> j == <span class="tok-b">len</span>(prog_b):
+            results.add(x)                     <span class="tok-c"># both workers are done</span>
+            <span class="tok-k">return</span>
+        <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(prog_a):                    <span class="tok-c"># give the next action to A</span>
+            nx, nra = apply(prog_a[i], x, ra)
+            go(i + <span class="tok-n">1</span>, j, nx, nra, rb)
+        <span class="tok-k">if</span> j &lt; <span class="tok-b">len</span>(prog_b):                    <span class="tok-c"># or give it to B</span>
+            nx, nrb = apply(prog_b[j], x, rb)
+            go(i, j + <span class="tok-n">1</span>, nx, ra, nrb)
+
+    go(<span class="tok-n">0</span>, <span class="tok-n">0</span>, x0, <span class="tok-n">0</span>, <span class="tok-n">0</span>)
+    <span class="tok-k">return</span> <span class="tok-b">sorted</span>(results)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Parallel Algorithms</strong><span>ch26-parallel-algorithms.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch26-parallel-algorithms.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch26-parallel-algorithms.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch26-parallel-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch26-parallel-algorithms.ipynb" download="ch26-parallel-algorithms.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s11">Quick exercises</h2>
+<details class="exercise">
+  <summary>A program spends 2 units getting ready, then spawns a job X that takes 5 units while it does a job Y that takes 3 units itself, and after the sync it spends 1 unit wrapping up. What are its work, span, and parallelism?</summary>
+  <p>The work is the total of all the jobs: 2 + 5 + 3 + 1 = 11.</p>
+  <p>The span is the longest path: 2 to get ready, then X and Y run at the same time, so take the longer one, 5, and finally 1 to wrap up, for 2 + 5 + 1 = 8 in total. The parallelism is 11 / 8 ≈ 1.4, which means that no matter how many processors you have, you can only be about 1.4 times faster than with one processor.</p>
+</details>
+<details class="exercise">
+  <summary>A parallel program has work <var>T</var><sub>1</sub> = 48 and span <var>T</var><sub>∞</sub> = 8. One person says they ran it on 4 processors in only 10 steps; another says they ran it on 100 processors in 7 steps. Could either claim be true?</summary>
+  <p>Neither one is possible. With 4 processors, the work law requires <var>T</var><sub>4</sub> ≥ 48 / 4 = 12, so 10 steps is too few.</p>
+  <p>With 100 processors, the work law only asks for at least 0.48 steps, but the span law requires <var>T</var><sub>100</sub> ≥ <var>T</var><sub>∞</sub> = 8, so 7 steps is impossible too. No matter how many processors you add, the longest path still has to be walked one step at a time.</p>
+</details>
+<details class="exercise">
+  <summary>A program has work 1200 and span 30. If a greedy scheduler runs it on 8 processors, what is the most number of steps it can take? What is the fewest it could possibly take? What are the parallelism and the slackness?</summary>
+  <p>The greedy scheduler's upper bound is 1200 / 8 + 30 = 180 steps, and the lower bound for any schedule is max(1200 / 8, 30) = 150 steps. So the actual number of steps is between 150 and 180.</p>
+  <p>The parallelism is 1200 / 30 = 40, and the slackness is 40 / 8 = 5. The slackness is comfortably above 1, so the span term (30) is much smaller than <var>T</var><sub>1</sub> / <var>P</var> (150), and the speedup is at least 1200 / 180 ≈ 6.7, close to the ideal of 8.</p>
+</details>
+<details class="exercise">
+  <summary>In <code>mat_mul</code>, what would happen if you also turned the innermost <code>for k in range(n)</code> into a parallel loop? How could you make the <var>k</var> loop parallel without introducing a bug?</summary>
+  <p>All <var>n</var> iterations for the same (<var>i</var>, <var>j</var>) would do <code>c[i][j] += …</code>, which is the three actions "read, add, write." Logically parallel iterations would overwrite each other. That's a race condition, and the answer could come out smaller than it should.</p>
+  <p>The right way is to let each part of the <var>k</var> loop "write to its own place": use divide-and-conquer like <code>p_sum</code>, adding the <var>n</var> products together in pairs, where each level only adds two subtotals, and write into <code>c[i][j]</code> only at the very end. Then each <code>c[i][j]</code> has a span of Θ(log <var>n</var>), and the span of the whole multiplication drops to Θ(log <var>n</var>). The price is extra space for the intermediate subtotals.</p>
+</details>
+<details class="exercise">
+  <summary>Use <code>p_merge</code> to merge <var>a</var> = [1, 4, 6, 10, 13, 15] and <var>b</var> = [2, 3, 11, 12]. Which number is chosen as <var>x</var> at the top level? How many numbers does each of the two recursive calls get? Does either one go over 3/4?</summary>
+  <p><var>a</var> is the longer one, and its middle element is <code>a[3]</code> = 10, so <var>x</var> = 10. The numbers in <var>b</var> smaller than 10 are 2 and 3, so <code>k</code> = 2.</p>
+  <p>The left call merges [1, 4, 6] with [2, 3], 5 numbers in total; the right call merges [13, 15] with [11, 12], 4 numbers in total. There are <var>n</var> = 10 numbers altogether, and 3/4 of that is 7.5, so neither side goes over. The most lopsided case is when all of <var>b</var> lands on the same side; then that side gets half of <var>a</var> plus all of <var>b</var>, which is exactly the upper bound we worked out above.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/print-in-order/">1114. Print in Order</a><span class="p-algo">The fork-join parallel model, ordering in a computation DAG (synchronized with threading.Event)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1114_print_in_order.py">Solution →</a></li>
+</ul>
+
+<h2 id="s12">What's next</h2>
+<p>All the algorithms in this chapter share one assumption: all the data is in hand from the start, and we only have to decide how to divide up the work. The next chapter, <a href="../../../en/topics/online-algorithms/">Online Algorithms</a>, changes the setting: the data arrives one piece at a time, you have to respond to each piece right away, and you can't see the future. If you'd like to review the original version of parallel merge sort, head back to <a href="../../../en/sorting/merge-sort/">Merge Sort</a>.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch26"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/graph/bipartite-matching/"><small>Previous · Chapter 25</small><span>Bipartite matching</span></a><a class="next" href="../../../en/topics/online-algorithms/"><small>Next · Chapter 27</small><span>Online algorithms</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">The fork-join model: spawn and sync</a></li><li><a href="#s3">Computation DAGs: drawing a parallel program</a></li><li><a href="#s4">Work and span</a></li><li><a href="#s5">Greedy schedulers: when processors are limited</a></li><li><a href="#s6">Parallel loops</a></li><li><a href="#s7">Parallel matrix multiplication</a></li><li><a href="#s8">Race conditions: the most common bug</a></li><li><a href="#s9">Parallel merge sort</a></li><li><a href="#s10">Summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s11">Quick exercises</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s12">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

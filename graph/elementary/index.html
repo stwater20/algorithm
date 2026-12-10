@@ -6,14 +6,18 @@
 <title>基本圖論演算法視覺化教學：鄰接串列、DFS、拓撲排序與強連通分量｜演算法，慢慢來</title>
 <meta name="description" content="用互動圖解認識圖的兩種表示法（鄰接串列與鄰接矩陣），看懂深度優先搜尋 DFS 的發現與結束時間、括號結構和四種邊的分類，再用它完成拓撲排序與強連通分量（Kosaraju 演算法）。">
 <link rel="canonical" href="https://algorithm.sectools.tw/graph/elementary/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/elementary/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/elementary/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/elementary/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="基本圖論演算法">
 <meta property="og:description" content="用互動圖解認識圖的兩種表示法（鄰接串列與鄰接矩陣），看懂深度優先搜尋 DFS 的發現與結束時間、括號結構和四種邊的分類，再用它完成拓撲排序與強連通分量（Kosaraju 演算法）。">
 <meta property="og:url" content="https://algorithm.sectools.tw/graph/elementary/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -31,7 +35,7 @@
    "description": "用互動圖解認識圖的兩種表示法（鄰接串列與鄰接矩陣），看懂深度優先搜尋 DFS 的發現與結束時間、括號結構和四種邊的分類，再用它完成拓撲排序與強連通分量（Kosaraju 演算法）。",
    "url": "https://algorithm.sectools.tw/graph/elementary/",
    "inLanguage": "zh-Hant-TW",
-   "dateModified": "2026-12-09",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://algorithm.sectools.tw/#website"
    },
@@ -95,7 +99,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../graph/elementary/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/graph/elementary/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -229,8 +233,8 @@
 <nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VI">第六部　圖論演算法</a></li><li aria-current="page">基本圖論演算法</li></ol></nav>
 <p class="eyebrow">第 20 章 · 第六部 圖論演算法</p>
 <h1>基本圖論演算法</h1>
-<p class="en">Elementary Graph Algorithms</p>
-<ul class="chips"><li>約 30 分鐘</li><li>互動圖解 × 5</li><li>Python 筆記本</li><li>第三版第 22 章</li><li>更新於 2026-12-09</li></ul>
+<p class="en" lang="en">Elementary Graph Algorithms</p>
+<ul class="chips"><li>約 30 分鐘</li><li>互動圖解 × 5</li><li>Python 筆記本</li><li>第三版第 22 章</li><li>更新於 2026-12-10</li></ul>
 </header>
 <article class="prose">
 <p class="lede">捷運路線、朋友關係、課程的先修規定、網頁之間的超連結，看起來是完全不同的東西，卻都可以畫成同一種圖案：一些點，加上連接它們的線。這一章要學的，就是怎麼把這種「圖」存進電腦，以及怎麼有系統地走遍它。學會了這些，後面的最小生成樹、最短路徑、最大流，都是在這個基礎上一層一層蓋起來的。</p>
@@ -431,7 +435,7 @@ matrix = [[<span class="tok-n">0</span>] * <span class="tok-b">len</span>(names)
 <h2 id="s9">拓撲排序</h2>
 <p>大學的課程常常有先修規定：要先修過計算機概論，才能修程式設計；修過程式設計，才能修資料結構；演算法則要等資料結構、離散數學和機率都修過之後才能修。把每門課畫成一個點，「X 是 Y 的先修課」就畫一條 X → Y 的箭頭，會得到一張有向圖。現在的問題是：<strong>怎麼把所有的課排成一個順序，讓每一門課都排在它的先修課後面？</strong></p>
 <p>這種排法叫做<strong>拓撲排序（topological sort）</strong>：把有向圖的所有點排成一列，使得每一條邊 <var>u</var> → <var>v</var> 的 <var>u</var> 都排在 <var>v</var> 的前面。想像把所有的點排在一條水平線上，所有的箭頭都必須往右指。</p>
-<p>很明顯的一件事：如果圖裡有環，例如 A → B → C → A，那就不可能排出來，因為 A 要在 B 前面、B 要在 C 前面、C 又要在 A 前面，繞了一圈互相矛盾。所以拓撲排序只對<strong>有向無環圖（DAG）</strong>有意義。好消息是反過來也成立：每一張 DAG 都至少有一種拓撲順序，而且我們有兩種漂亮的方法可以在 O(<var>V</var> + <var>E</var>) 時間內找到它。</p>
+<p>先想一個簡單的情況：如果圖裡有環，例如 A → B → C → A，那就不可能排出來，因為 A 要在 B 前面、B 要在 C 前面、C 又要在 A 前面，繞了一圈互相矛盾。所以拓撲排序只對<strong>有向無環圖（DAG）</strong>有意義。好消息是反過來也成立：每一張 DAG 都至少有一種拓撲順序，而且我們有兩種漂亮的方法可以在 O(<var>V</var> + <var>E</var>) 時間內找到它。</p>
 
 <h3>方法一：依結束時間由大到小</h3>
 <p>第一種方法短到讓人有點驚訝：<strong>對整張圖做 DFS，每個點結束的時候，就把它放到清單的最前面。</strong>做完之後，清單就是一個拓撲順序。換句話說，拓撲順序就是「依結束時間 <var>f</var> 由大到小」排列。</p>

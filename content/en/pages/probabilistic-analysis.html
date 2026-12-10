@@ -1,0 +1,186 @@
+<!--
+{
+  "id": "ch05",
+  "kind": "chapter",
+  "chapter": "ch05",
+  "slug": "basics/probabilistic-analysis/",
+  "title": "Probabilistic Analysis and Randomized Algorithms: The Hiring Problem, Indicator Random Variables, Fisher–Yates Shuffle and the Birthday Problem",
+  "h1": "Probabilistic Analysis and Randomized Algorithms",
+  "nav": "Probability and randomization",
+  "desc": "Understand probabilistic analysis and randomized algorithms through interactive simulations: the hiring problem and the harmonic series, indicator random variables and linearity of expectation, the fair Fisher–Yates shuffle versus a biased naive one, the birthday paradox, and the 1/e rule.",
+  "card": "When the input is random, or the algorithm rolls its own dice, how much effort does it take on average?",
+  "notebooks": ["ch05-probabilistic-analysis"]
+}
+-->
+<p class="lede">So far, whenever we analyzed an algorithm, we asked: "How much time does the worst case take?" But often the worst case almost never happens, and everyday performance is much better. This chapter teaches a different way of looking: picture the input as random and work out how the algorithm does "on average." Going one step further, we can even let the algorithm roll its own dice, so that bad luck can never find it on purpose.</p>
+
+<h2>Start with a picture</h2>
+<p>You've just moved to a new city for work, and you need a place to live. A real estate agent says that every weekend from now on, they'll show you one apartment, and you decide on the spot whether to rent it. You're a practical person, so you set yourself one rule: <strong>if it's better than where you live now, you move</strong>. You always move into the first one (you can't sleep on the street), and after that you move whenever something better comes along.</p>
+<p>Looking at an apartment costs almost nothing, but moving is expensive: you hire movers, pay a new deposit, and set up the internet all over again. So you start to worry: following this rule, how many times will I end up moving?</p>
+<p>The worst case is easy to picture. If the agent happens to show you apartments in order from worst to best, you'll move every weekend, once for every apartment you see. But agents don't usually arrange things that way; the order is closer to random. So how many times do you move "on average"? The answer will be a relief: if you look at 100 apartments, you'll move only a little over 5 times on average. This chapter starts from that question and introduces the basic tools of probabilistic analysis along the way.</p>
+
+<h2>The moving problem</h2>
+<p>Algorithm books often call this the <strong>hiring problem</strong>: you interview candidates one by one and replace your current employee whenever someone better comes along. We'll use the apartment-hunting version instead; the reasoning is exactly the same. Written in Python, the rule is <code>count_moves</code>, shown next to the animation below: <code>best</code> remembers how good your current place is, each apartment you see gets compared with it, and <code>moves</code> counts how many times you've moved. Names such as <code>rand_int(lo, hi)</code> and <code>scores</code> are written exactly as in the notebook.</p>
+<p>Suppose looking at one apartment costs <var>c</var><sub>look</sub> (small) and moving once costs <var>c</var><sub>move</sub> (large). If you look at <var>n</var> apartments and move <var>m</var> times, the total cost is <var>n</var> · <var>c</var><sub>look</sub> + <var>m</var> · <var>c</var><sub>move</sub>. The first term can't be avoided, so what we really care about is <var>m</var>. In the worst case <var>m</var> = <var>n</var>; in the best case <var>m</var> = 1 (the first one is the best).</p>
+<p>To talk about "average," we first have to say clearly what we are averaging over. Here we make one assumption: <strong>the apartments come in a random order</strong>, meaning each of the <var>n</var>! possible orderings of the <var>n</var> apartments is equally likely. This approach, "assume the input follows some probability distribution, then compute the expected performance," is called <strong>probabilistic analysis</strong>.</p>
+
+<h3>Interactive animation: one apartment at a time</h3>
+<p>The number in each cell is your personal score for that apartment, and apartments you haven't seen yet are question marks. Yellow is this weekend's apartment, teal is where you live now, light blue marks places you lived in before and then left, and the small text underneath records which move it was. After watching one round, try the "Unluckiest" and "Luckiest" orders, then press "Simulate 2000 random orders" to see how many times you move on average, and compare it with the theoretical value we'll derive below.</p>
+<figure class="viz" data-viz="ch05-hiring">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one weekend at a time.</p>
+  <ol class="code" aria-label="Python code for the moving problem">
+<li>def count_moves(scores):</li>
+<li>    best = float("-inf")     # score of the place you live in now</li>
+<li>    moves = 0</li>
+<li>    for s in scores:         # one apartment per weekend</li>
+<li>        if s &gt; best:         # better than where you live now</li>
+<li>            best = s         # move there (this costs money)</li>
+<li>            moves += 1</li>
+<li>    return moves</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h2>Indicator random variables</h2>
+<p>The most direct way to find the average number of moves is to list all <var>n</var>! orders, count the moves for each, and take the average. For <var>n</var> = 3 you can still do it by hand, but <var>n</var> = 10 already has more than three million orders, far beyond hand calculation. We need a smarter tool. Its name is a bit long, <strong>indicator random variable</strong>, but the idea is very down to earth.</p>
+<aside class="callout def"><p class="callout-title">Definition</p><p>For an event <var>A</var>, its indicator random variable I{<var>A</var>} equals 1 when <var>A</var> happens and 0 when it doesn't.</p></aside>
+<p>Think of it as a little light: it turns on when the event happens and stays off when it doesn't. It has one very handy property: <strong>the expected value of the light equals the probability of the event</strong>, that is, E[I{<var>A</var>}] = P(<var>A</var>). The reason is simple: it only takes the values 1 and 0, so its expected value is 1 · P(<var>A</var>) + 0 · P(not <var>A</var>) = P(<var>A</var>).</p>
+<p>The tool that goes with it is <strong>linearity of expectation</strong>: whether or not <var>X</var> and <var>Y</var> are related, E[<var>X</var> + <var>Y</var>] = E[<var>X</var>] + E[<var>Y</var>] always holds. Its power lies in that "whether or not": many random variables are tangled up with each other, and working out the distribution of their sum directly is very hard, yet their expected values can be computed one term at a time and then added up.</p>
+<p>Here's a warm-up example. Toss a fair coin <var>n</var> times. How many heads do you get on average? Let <var>X</var><sub><var>i</var></sub> = I{toss <var>i</var> is heads}, so the total number of heads is <var>X</var> = <var>X</var><sub>1</sub> + … + <var>X</var><sub><var>n</var></sub>. Each E[<var>X</var><sub><var>i</var></sub>] = 1/2, and adding them up gives E[<var>X</var>] = <var>n</var>/2. Without this trick, you'd first have to compute the probability of "exactly <var>k</var> heads" and then do a sum with binomial coefficients, which is much more work.</p>
+
+<h3>Counting moves with little lights</h3>
+<p>Now back to the moving problem. Put a little light on each apartment:</p>
+<div class="formula"><var>X</var><sub><var>i</var></sub> = I{apartment <var>i</var> makes you move}, total moves <var>X</var> = <var>X</var><sub>1</sub> + <var>X</var><sub>2</sub> + … + <var>X</var><sub><var>n</var></sub></div>
+<p>Apartment <var>i</var> makes you move exactly when it beats all <var>i</var> − 1 apartments before it, that is, when it is "the best among the first <var>i</var>." In a random order, the first <var>i</var> apartments are themselves randomly arranged, so the best of them is equally likely to be in any of the <var>i</var> positions, and the chance that it's in the last one is 1/<var>i</var>. So E[<var>X</var><sub><var>i</var></sub>] = 1/<var>i</var>, and adding them up:</p>
+<div class="formula">E[<var>X</var>] = 1 + 1/2 + 1/3 + … + 1/<var>n</var> = <var>H</var><sub><var>n</var></sub> = ln <var>n</var> + O(1)</div>
+<p>This sum is called the <strong>harmonic series</strong>, and it grows very slowly: about 2.93 at <var>n</var> = 10, about 5.19 at <var>n</var> = 100, and only around 14.4 at <var>n</var> = one million (to see why it's so close to ln <var>n</var>, <a href="{{link:appA}}">Appendix A</a> has a lovely picture). So with a random order, the average total cost of moving is O(<var>c</var><sub>move</sub> · ln <var>n</var>), far better than the worst case's O(<var>c</var><sub>move</sub> · <var>n</var>).</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>Linearity works only for "addition." In general, E[<var>X</var> · <var>Y</var>] = E[<var>X</var>] · E[<var>Y</var>] does <strong>not</strong> hold; it needs <var>X</var> and <var>Y</var> to be independent. Also, the <var>X</var><sub><var>i</var></sub> here are actually related to each other (for example, whether apartment 2 made you move changes the bar that later apartments are compared against), but we don't have to deal with those relationships at all. That's exactly what makes linearity so kind to us.</p></aside>
+
+<h2>Randomized algorithms: making your own randomness</h2>
+<p>Probabilistic analysis has one weak spot: it depends on the assumption that "the input is random." What if the agent wants a few extra commissions and deliberately shows you apartments from worst to best? Then the average-case guarantee is gone.</p>
+<p>The fix is surprisingly simple: <strong>don't trust the input's order; shuffle it yourself.</strong> Suppose the agent first gives you a list of <var>n</var> apartments and lets you decide the viewing order. You shuffle the list fairly once and then visit in the shuffled order. Now, no matter how the list was arranged, the order you see is random, and the average number of moves is guaranteed to be <var>H</var><sub><var>n</var></sub>.</p>
+<p>An algorithm like this, one that "makes random choices inside the algorithm," is called a <strong>randomized algorithm</strong>. The difference between it and probabilistic analysis is subtle but important:</p>
+<ul>
+  <li>Probabilistic analysis says: <strong>if</strong> the input is random, here is the average performance. Bad inputs still exist; we just assume they don't show up often.</li>
+  <li>A randomized algorithm says: for <strong>every</strong> input, here is the expected performance after the algorithm rolls its own dice. No particular input can force it to do badly; it does badly only when the dice roll badly, and that happens with small probability.</li>
+</ul>
+<p>We call a randomized algorithm's expected time its <strong>expected running time</strong>, and what probabilistic analysis gives us the <strong>average-case running time</strong>. "Choosing the pivot at random," which you saw in <a href="{{link:ch07}}">quicksort</a>, is the same idea: it gives inputs like "already sorted data" no chance to slow it down.</p>
+
+<h2>A fair shuffle: Fisher–Yates</h2>
+<p>Shuffling a list "fairly" means every one of the <var>n</var>! orderings comes up with probability 1/<var>n</var>!. The most common method is the Fisher–Yates shuffle (also called the Knuth shuffle): working backward from the last position, settle one position at a time. When it's position <var>i</var>'s turn, fairly draw a <var>j</var> from the positions not yet settled, 0 to <var>i</var>, and swap A[<var>i</var>] with A[<var>j</var>]. After the swap, position <var>i</var> is settled and never moves again.</p>
+<figure class="viz" data-viz="ch05-fisher-yates">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the Fisher–Yates shuffle">
+<li>def fisher_yates(a, rand_int):</li>
+<li>    for i in range(len(a) - 1, 0, -1):</li>
+<li>        j = rand_int(0, i)         # fairly draw from 0 to i</li>
+<li>        a[i], a[j] = a[j], a[i]    # position i is now settled</li>
+<li>    return a</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why is it fair?</h3>
+<p>There are two ways to see it, and both are worth knowing.</p>
+<p><strong>The counting view.</strong> The whole process makes <var>n</var> − 1 draws: the first has <var>n</var> possible results, the second <var>n</var> − 1, and so on, down to 2 for the last one. So there are <var>n</var> × (<var>n</var> − 1) × … × 2 = <var>n</var>! ways to draw, each with probability 1/<var>n</var>!. Next, notice that different draws always produce different orders (compare them starting from the last position: at the first step where the draws differ, that position gets a different card, and it never changes after that). The <var>n</var>! ways to draw map onto <var>n</var>! different orderings, exactly one to one, so each ordering has probability 1/<var>n</var>!.</p>
+<p><strong>The one-position-at-a-time view.</strong> For the last position, every card has a 1/<var>n</var> chance of being drawn and swapped there. For the second-to-last position, a given card ends up there if it is "not taken by the first draw" (probability (<var>n</var> − 1)/<var>n</var>) and "picked by the second draw" (probability 1/(<var>n</var> − 1)), and the product is again 1/<var>n</var>. Continuing this way, every card is equally likely to land in every position. Pay special attention to "<var>j</var> may equal <var>i</var>": a card is allowed to stay where it is. Without that option, the card that started in position <var>i</var> would never get a chance to stay, and the shuffle would be unfair.</p>
+<p>Fisher–Yates needs only Θ(<var>n</var>) time and no extra space, which makes it the standard method in practice. Python's <code>random.shuffle</code> uses it. Another approach gives each element a random "priority" (say, a real number between 0 and 1) and then sorts by priority. As long as the range is large enough that ties almost never happen, it's fair too, but sorting takes Θ(<var>n</var> log <var>n</var>), so it's slower.</p>
+
+<h3>Why the naive shuffle is unfair</h3>
+<p>Many people's first shuffle swaps "every position with <strong>any</strong> position": <var>i</var> runs from 0 to <var>n</var> − 1, and each time <var>j</var> is drawn from 0 to <var>n</var> − 1. It looks even "more random," but it's actually unfair.</p>
+<p>Once again, count: this version makes <var>n</var> draws with <var>n</var> choices each, for <var>n</var><sup><var>n</var></sup> equally likely ways to draw, which have to be shared among <var>n</var>! orderings. For <var>n</var> = 3, 27 ways to draw are shared among 6 orderings, and 27 ÷ 6 is not a whole number, so they can't all get the same share: in fact, three orderings get 5 draws each and the other three get 4 each. The gap is small, but it's a real bias. If you were writing an online poker game or a prize-draw program, someone could exploit it. The chart below compares the two methods side by side, and you can press "Shuffle 30000 times each" to see it for yourself.</p>
+<figure class="viz" data-viz="ch05-shuffle-bias">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Once the chart loads, this space explains how the two shuffles differ.</p>
+  <noscript><p>This interactive chart needs JavaScript, but the text above explains everything just as completely.</p></noscript>
+</figure>
+
+<h2>The birthday problem</h2>
+<p>How many people need to be in a room for there to be a better-than-even chance that "two people share a birthday"? Many people's gut says more than a hundred, since a year has 365 days. The real answer is only <strong>23 people</strong>.</p>
+<p>It's easier to compute the opposite first: the probability that "everyone's birthday is different." The first person can have any day; the second has to avoid 1 day, with probability 364/365; the third has to avoid 2 days, with probability 363/365, and so on. Assuming each person's birthday falls independently and evenly on one of the 365 days (ignoring February 29 for now), the probability that <var>k</var> people all differ is</p>
+<div class="formula">P(all different) = (364/365) × (363/365) × … × ((365 − <var>k</var> + 1)/365)</div>
+<p>When <var>k</var> = 23, this product is about 0.493, so the probability that at least two share a birthday is about 50.7%.</p>
+<p>Why are so few people enough? The key is that we're not comparing "people," we're comparing "pairs of people." Look at it with indicator random variables: put a little light on every pair, turning on when they share a birthday. Each pair lights up with probability 1/365, and <var>k</var> people form <var>k</var>(<var>k</var> − 1)/2 pairs, so on average <var>k</var>(<var>k</var> − 1)/730 pairs share a birthday. 23 people form 253 pairs, about 0.69 collisions on average; 28 people form 378 pairs, already more than 1 on average. Double the number of people and the number of pairs roughly quadruples, which is why the probability climbs so fast.</p>
+<figure class="viz" data-viz="ch05-birthday">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Once the chart loads, drag the number of people and watch how the probability changes.</p>
+  <noscript><p>This interactive chart needs JavaScript, but the text above explains everything just as completely.</p></noscript>
+</figure>
+<p>The birthday problem is very practical in computer science. When you put data into a <a href="{{link:ch11}}">hash table</a>, the "birthday" is the hash value and the "365 days" is the table size: even with a large table, collisions become almost certain once the amount of data reaches about the square root of the table size. This estimate comes up whenever people design hash tables or gauge the risk of two inputs producing the same cryptographic hash.</p>
+
+<h2>Balls and bins, and collecting coupons</h2>
+<p>Another classic model is <strong>balls and bins</strong>: toss balls one at a time, at random, into <var>b</var> bins, with every ball equally likely to land in every bin, independently of the others. Hashing, load balancing, random sampling: many problems can be drawn this way.</p>
+<p><strong>How many bins stay empty?</strong> Put a little light on each bin that turns on when the bin is empty. A bin is missed by a single toss with probability 1 − 1/<var>b</var>, so it is still empty after <var>n</var> tosses with probability (1 − 1/<var>b</var>)<sup><var>n</var></sup>. The expected number of empty bins is therefore <var>b</var>(1 − 1/<var>b</var>)<sup><var>n</var></sup>. When there are as many balls as bins (<var>n</var> = <var>b</var>), (1 − 1/<var>n</var>)<sup><var>n</var></sup> is about 1/<var>e</var> ≈ 0.368, so about 37% of the bins are empty, even though there are exactly as many balls as bins.</p>
+<p><strong>How many tosses until every bin has at least one ball?</strong> Phrased another way, this is the <strong>coupon collector</strong> problem: a store's capsule toys come in <var>n</var> designs, each purchase gives you a random one, and you want to know how many purchases it takes on average to collect them all. Split the process into stages. When you already have <var>i</var> designs, the next purchase is a new one with probability (<var>n</var> − <var>i</var>)/<var>n</var>, so you wait <var>n</var>/(<var>n</var> − <var>i</var>) purchases on average (something that succeeds with probability <var>p</var> takes 1/<var>p</var> tries on average; <a href="{{link:appC}}">Appendix C</a> explains why). Adding up every stage:</p>
+<div class="formula"><var>n</var>/<var>n</var> + <var>n</var>/(<var>n</var> − 1) + … + <var>n</var>/1 = <var>n</var> · <var>H</var><sub><var>n</var></sub> ≈ <var>n</var> ln <var>n</var></div>
+<p>To collect 10 designs, you need about 29 purchases on average; for 50 designs, about 225. At the start nearly every purchase is new, but the last one or two take a long time, and that's what makes collecting such hard work.</p>
+
+<h2>Streaks of heads</h2>
+<p>If you toss a fair coin <var>n</var> times, about how long is the longest "streak of heads"? The answer is about log<sub>2</sub> <var>n</var>. With 1,000 tosses, the longest streak is usually around 9; with a million tosses, it's still only around 20.</p>
+<p>First, why it can't be too long. A streak of length <var>k</var> starting at a given position appears with probability 1/2<sup><var>k</var></sup>. There are at most <var>n</var> starting points, so the probability that "a streak of length <var>k</var> appears somewhere" is at most <var>n</var>/2<sup><var>k</var></sup> (adding up the probability for each starting point; this inequality is called the union bound, and it holds even when the events overlap). When <var>k</var> = 2 log<sub>2</sub> <var>n</var>, this bound is <var>n</var>/<var>n</var><sup>2</sup> = 1/<var>n</var>, which is tiny.</p>
+<p>Next, why it can't be too short. The expected number of streaks of length <var>k</var> is about <var>n</var>/2<sup><var>k</var></sup>. When <var>k</var> is a bit smaller than log<sub>2</sub> <var>n</var>, this expected value is larger than 1, and because there are many starting points that are mostly unrelated to each other, such a streak is very likely to really appear. So the longest streak of heads lands near log<sub>2</sub> <var>n</var>. The notebook has an experiment showing how closely simulations match log<sub>2</sub> <var>n</var>.</p>
+<p>This result comes with a gentle reminder: when you see a long run of heads (or a run of good luck or bad luck), it doesn't necessarily mean there's a special reason behind it. In a long enough random sequence, coincidences of length log<sub>2</sub> <var>n</var> are bound to show up.</p>
+
+<h2>Apartment hunting with only one move</h2>
+<p>Back to apartment hunting. This time the rule changes: you can move only once. Landlords are in high demand, so any apartment you don't take on the spot gets rented by someone else, and you want to land the single best of all <var>n</var> apartments on your one try. A problem like this, where "items arrive one by one, you must decide on the spot, and you can't take it back," is called an <strong>online</strong> problem.</p>
+<p>A simple and elegant strategy: <strong>look at the first <var>k</var> apartments without renting any of them</strong>, and remember the best score among them. After that, rent the first apartment that beats that score (if none ever does, you're stuck with the last one). How should you choose <var>k</var>? Too small, and you haven't seen enough, so an ordinary apartment can easily fool you. Too large, and the best one has probably already slipped by during the observation period.</p>
+<p>Let's compute the chance of success. The best apartment is in position <var>i</var> with probability 1/<var>n</var>. If it's in the observation period (<var>i</var> ≤ <var>k</var>), you're sure to fail. If it comes after the observation period, you succeed exactly when "the best of the first <var>i</var> − 1 apartments is inside the observation period," because then none of apartments <var>k</var> + 1 through <var>i</var> − 1 can beat the bar set during observation, and you'll wait all the way to apartment <var>i</var>. That happens with probability <var>k</var>/(<var>i</var> − 1). Adding it all up:</p>
+<div class="formula">P(success) = (<var>k</var>/<var>n</var>) · (1/<var>k</var> + 1/(<var>k</var> + 1) + … + 1/(<var>n</var> − 1)) ≈ (<var>k</var>/<var>n</var>) · ln(<var>n</var>/<var>k</var>)</div>
+<p>Let <var>x</var> = <var>k</var>/<var>n</var>; we want to make <var>x</var> ln(1/<var>x</var>) as large as possible. Taking the derivative and setting it to 0 gives ln(1/<var>x</var>) = 1, that is, <var>x</var> = 1/<var>e</var>. Plugging back in, the success rate is also 1/<var>e</var> ≈ 37%. The conclusion is easy to remember: <strong>observe roughly the first 37% of the options, then commit to the first one that beats everything you observed</strong>, and you have about a 37% chance of picking the very best. Whether <var>n</var> is 10 or ten thousand, this probability doesn't drop, which is the surprising part.</p>
+<div class="note">This result is often called the "secretary problem" or the "37% rule." It assumes that you only care about "whether it's the very best one" and that the order is random. Real-life decisions are rarely that simple, but the idea of "observing for a while to set a standard, then deciding firmly" really is worth keeping in mind.</div>
+
+<h2>Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem</th><th>Tools used</th><th>Conclusion</th></tr></thead>
+  <tbody>
+    <tr><td>Moving problem (random order)</td><td>Indicator random variables, linearity of expectation</td><td><var>H</var><sub><var>n</var></sub> ≈ ln <var>n</var> moves on average; <var>n</var> in the worst case</td></tr>
+    <tr><td>Making the input random</td><td>Randomized algorithm (shuffle first)</td><td>For any input, <var>H</var><sub><var>n</var></sub> moves expected</td></tr>
+    <tr><td>Fair shuffling</td><td>Fisher–Yates</td><td>Each ordering 1/<var>n</var>!, Θ(<var>n</var>) time</td></tr>
+    <tr><td>Naive shuffling</td><td>Counting: <var>n</var><sup><var>n</var></sup> ways to draw shared among <var>n</var>! orderings</td><td>Always biased when <var>n</var> ≥ 3</td></tr>
+    <tr><td>Birthday problem</td><td>Complementary event, indicator variables on pairs</td><td>Over 50% with just 23 people; <var>k</var>(<var>k</var> − 1)/730 shared-birthday pairs on average</td></tr>
+    <tr><td>Balls and bins</td><td>Indicator random variables</td><td><var>n</var> balls into <var>n</var> bins leave about <var>n</var>/<var>e</var> bins empty</td></tr>
+    <tr><td>Coupon collector</td><td>Stages + expected waiting time</td><td><var>n</var><var>H</var><sub><var>n</var></sub> ≈ <var>n</var> ln <var>n</var> tries on average</td></tr>
+    <tr><td>Longest streak of heads</td><td>Union bound, expected count</td><td>About log<sub>2</sub> <var>n</var></td></tr>
+    <tr><td>Choosing only once</td><td>Observe the first <var>n</var>/<var>e</var></td><td>About 1/<var>e</var> ≈ 37% chance of picking the best</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Annie wants a new phone. She plans to try out 8 phones in random order and switch whenever one is better than the phone in her hand (she always keeps the first one to start). How many times does she switch on average? What's the probability that she switches exactly once?</summary>
+  <p>This is the moving problem with <var>n</var> = 8. The average count is <var>H</var><sub>8</sub> = 1 + 1/2 + … + 1/8 = 761/280 ≈ 2.72 times.</p>
+  <p>"Switching exactly once" means nothing better ever comes along after the first phone, so the first phone must be the best of all 8. In a random order, the best phone is in the first position with probability 1/8.</p>
+</details>
+<details class="exercise">
+  <summary>Shuffle 1, 2, …, <var>n</var> randomly. On average, how many numbers "stay exactly in their original position"?</summary>
+  <p>Put a little light on each position: <var>X</var><sub><var>i</var></sub> = I{number <var>i</var> is still in position <var>i</var>}. After a random shuffle, position <var>i</var> is equally likely to hold any of the numbers, so it holds <var>i</var> with probability 1/<var>n</var>. Adding up with linearity, the expected value is <var>n</var> × 1/<var>n</var> = 1.</p>
+  <p>Interestingly, the answer is 1 whether <var>n</var> is 3 or one million. These lights are related to each other (for example, if the first <var>n</var> − 1 numbers all stay put, the last one must stay put too), but linearity lets us ignore those relationships completely.</p>
+</details>
+<details class="exercise">
+  <summary>On average, how many inversions (pairs where the earlier number is larger than the later one) does a randomly shuffled array have? What does this mean for the average running time of <a href="{{link:ch02-insertion-sort}}">insertion sort</a>?</summary>
+  <p>There are <var>n</var>(<var>n</var> − 1)/2 pairs of positions (<var>i</var>, <var>j</var>) with <var>i</var> &lt; <var>j</var>. Put a little light on each pair that turns on when "A[<var>i</var>] &gt; A[<var>j</var>]." In a random order, either of two different numbers is equally likely to come first, so each light turns on with probability 1/2, and the expected number of inversions is <var>n</var>(<var>n</var> − 1)/4.</p>
+  <p>Each time insertion sort "shifts one to the right," it removes exactly one inversion, so its average amount of work is also about <var>n</var>(<var>n</var> − 1)/4. The average case is Θ(<var>n</var><sup>2</sup>), just like the worst case; only the constant is halved.</p>
+</details>
+<details class="exercise">
+  <summary>Is the naive shuffle fair when <var>n</var> = 2? Why is it always unfair when <var>n</var> ≥ 3?</summary>
+  <p>When <var>n</var> = 2, there are 2<sup>2</sup> = 4 ways to draw. Starting from [A, B] and working through each: drawing 0 both times gives BA, 0 then 1 gives AB, 1 then 0 gives AB, and 1 both times gives BA. AB and BA each get 2, so it's exactly fair.</p>
+  <p>When <var>n</var> ≥ 3, fairness would require <var>n</var>! to divide <var>n</var><sup><var>n</var></sup>. But <var>n</var> − 1 is a factor of <var>n</var>!, and <var>n</var> − 1 and <var>n</var> are coprime (two consecutive integers share no common factor greater than 1), so <var>n</var> − 1 and <var>n</var><sup><var>n</var></sup> are coprime too. Since <var>n</var> − 1 ≥ 2 can't divide <var>n</var><sup><var>n</var></sup>, <var>n</var>! can't divide it either, so the draws can't be shared out evenly.</p>
+</details>
+<details class="exercise">
+  <summary>If you keep rolling a fair die, how many rolls does it take on average until every face from 1 to 6 has appeared at least once?</summary>
+  <p>This is the coupon collector problem with <var>n</var> = 6. When you've already seen <var>i</var> faces, the next roll shows a new face with probability (6 − <var>i</var>)/6, so you wait 6/(6 − <var>i</var>) rolls on average. The total is 6/6 + 6/5 + 6/4 + 6/3 + 6/2 + 6/1 = 6 · <var>H</var><sub>6</sub> = 14.7 rolls. The last face alone takes 6 rolls on average, nearly half of the total.</p>
+</details>
+<details class="exercise">
+  <summary>A class has 30 students. On average, how many pairs of students share a birthday? About how likely is it that at least one pair does?</summary>
+  <p>30 people form 30 × 29 / 2 = 435 pairs, and each pair shares a birthday with probability 1/365, so on average there are 435/365 ≈ 1.19 pairs.</p>
+  <p>The probability of at least one pair is 1 − (364/365)(363/365)…(336/365), which comes out to about 70.6%. So in a class of 30, having two people with the same birthday is actually the more common situation.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>The tools in this chapter come back again and again throughout the book: the expected time of <a href="{{link:ch07}}">quicksort</a>, collision analysis for <a href="{{link:ch11}}">hash tables</a>, and <a href="{{link:ch09}}">randomly selecting the <var>k</var>-th smallest number</a> all rely on indicator random variables and linearity of expectation. If you'd like to make the basic rules of probability more solid, read <a href="{{link:appC}}">Appendix C: Counting and Probability</a>. The next chapter, <a href="{{link:ch06}}">heapsort</a>, returns to the deterministic world, where you'll meet a tree in which "every parent is at least as large as its children" and see how it helps us sort.</p>

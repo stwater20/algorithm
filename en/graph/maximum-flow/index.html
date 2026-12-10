@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maximum Flow Explained: Residual Networks, Ford–Fulkerson, Edmonds–Karp and the Max-Flow Min-Cut Theorem | Algorithms, Gently</title>
+<meta name="description" content="Learn maximum flow step by step with interactive animations: capacities and flow conservation, residual networks and augmenting paths, the Ford–Fulkerson method, why Edmonds–Karp with BFS runs in O(VE²), the max-flow min-cut theorem, and how bipartite matching becomes a flow problem.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/graph/maximum-flow/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/maximum-flow/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/maximum-flow/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/maximum-flow/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Maximum Flow">
+<meta property="og:description" content="Learn maximum flow step by step with interactive animations: capacities and flow conservation, residual networks and augmenting paths, the Ford–Fulkerson method, why Edmonds–Karp with BFS runs in O(VE²), the max-flow min-cut theorem, and how bipartite matching becomes a flow problem.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/graph/maximum-flow/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/flow.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Maximum Flow",
+   "description": "Learn maximum flow step by step with interactive animations: capacities and flow conservation, residual networks and augmenting paths, the Ford–Fulkerson method, why Edmonds–Karp with BFS runs in O(VE²), the max-flow min-cut theorem, and how bipartite matching becomes a flow problem.",
+   "url": "https://algorithm.sectools.tw/en/graph/maximum-flow/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Maximum flow",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT24M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Maximum flow",
+     "item": "https://algorithm.sectools.tw/en/graph/maximum-flow/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch24" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../graph/maximum-flow/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/maximum-flow/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24" aria-current="page"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VI">Part VI: Graph Algorithms</a></li><li aria-current="page">Maximum flow</li></ol></nav>
+<p class="eyebrow">Chapter 24 · Part VI Graph Algorithms</p>
+<h1>Maximum Flow</h1>
+
+<ul class="chips"><li>About 24 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Chapter 26 in the 3rd edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Picture a web of water pipes, roads, or network cables, where every link has its own capacity limit. What is the most you can send from the starting point to the destination at the same time? That is the maximum flow problem. Its solution hides a surprisingly kind idea: you are allowed to change your mind and take back an earlier decision. And its answer turns out to equal the narrowest place where you could cut the network in two. This chapter walks you through both ideas, slowly.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Suppose there is a reservoir up in the hills and a city down below, with four pumping stations, A, B, C, and D, in between. Pipes run from the reservoir to the stations, between the stations, and from the stations to the city. Each pipe carries water in one direction only, and each has its own width: the widest can carry 11 tons of water per second, and the narrowest only 3.</p>
+<p>Water can split and merge. Water leaving the reservoir can go partly to A and partly to B; two streams that meet at D can split again into two routes. There are only two limits: no pipe may carry more than its capacity, and a pumping station can't store water or create water out of nothing. Whatever flows in has to flow out.</p>
+<p>The people in the city want to know: <strong>at most how many tons of water per second can reach the city?</strong></p>
+<p>Your first thought might be "find the widest route and keep sending water down it". But the flow along a route is held back by its narrowest pipe, and several routes may share the same pipe and compete for its capacity. To take care of every route at once, you need a more systematic approach.</p>
+<p>The loveliest part of this chapter is that the answer always comes with a "proof" attached. In our example, the maximum flow is 17 tons per second. At the same time, you can find a few pipes whose capacities also add up to exactly 17, and every drop of water traveling from the reservoir to the city has to pass through one of them. Since there's no way around them, nothing can beat 17. So you don't just get the answer; you also learn why it can't be any bigger.</p>
+<p>The same model describes plenty of other things: a delivery company's trucks driving from warehouses to stores, where each road allows only so many trips a day; data traveling from one server to another, where each link has its own bandwidth; even assigning students to labs, which seems to have nothing to do with pipes, can be rewritten as a maximum flow problem. That application is the last topic of this chapter.</p>
+
+<h2 id="s2">The rules of a flow network</h2>
+<p>First, let's put what's in the picture into slightly more precise words.</p>
+<aside class="callout def">
+  <p class="callout-title">Definition: flow network and flow</p>
+  <p>A <strong>flow network</strong> is a directed graph in which every edge (<var>u</var>, <var>v</var>) has a <strong>capacity</strong> <var>c</var>(<var>u</var>, <var>v</var>) that is never negative. Two vertices in it are special: the <strong>source</strong> <var>s</var> and the <strong>sink</strong> <var>t</var>.</p>
+  <p>A <strong>flow</strong> assigns a number <var>f</var>(<var>u</var>, <var>v</var>) to every edge, and it has to obey two rules at once:</p>
+  <ul>
+    <li><strong>Capacity limit</strong>: 0 ≤ <var>f</var>(<var>u</var>, <var>v</var>) ≤ <var>c</var>(<var>u</var>, <var>v</var>). A pipe can't carry more water than its capacity, and the amount can't be negative.</li>
+    <li><strong>Flow conservation</strong>: at every vertex other than <var>s</var> and <var>t</var>, the total flowing in equals the total flowing out.</li>
+  </ul>
+  <p>The <strong>value</strong> |<var>f</var>| of a flow is the total leaving <var>s</var>, minus whatever flows back into <var>s</var>. The <strong>maximum flow problem</strong> asks you to find, among all valid flows, one whose value is as large as possible.</p>
+</aside>
+<p>Let's practice on the city water network. The flow the algorithm ends up with is: 8 on s→A, 9 on s→B, 5 on A→D, 3 on A→C, 9 on B→D, 3 on D→C, 6 on C→t, and 11 on D→t. Check pumping station D: flowing in, there is 5 from A→D plus 9 from B→D, 14 in all; flowing out, there is 11 on D→t plus 3 on D→C, also 14. You can check every station this way, and you'll find they all balance. The reservoir sends out 8 + 9 = 17 in total, and the city receives 6 + 11 = 17 in total. The two numbers match, and that's no coincidence: since the vertices in the middle store nothing, all the water that leaves <var>s</var> has to arrive at <var>t</var> in the end.</p>
+<div class="note">It's perfectly fine for two vertices to have pipes in both directions, <var>u</var>→<var>v</var> and <var>v</var>→<var>u</var>. In our code we keep a separate flow value for each pipe, so they never get mixed up. Some textbooks insert an extra vertex in the middle of one of the two pipes to keep them apart; the effect is the same.</div>
+
+<h3>Several sources, several sinks</h3>
+<p>Real problems often have more than one starting point and more than one destination: several warehouses ship goods to several stores. The fix is a gentle one. Add a <strong>super source</strong> of your own, and run a pipe of unlimited capacity (or capacity equal to that warehouse's stock) from it to each warehouse. Then add a <strong>super sink</strong>, and run a pipe of unlimited capacity from each store into it. The original problem becomes a standard maximum flow problem with a single <var>s</var> and a single <var>t</var>.</p>
+<figure class="diagram">
+  <svg viewBox="0 0 600 230" role="img" aria-label="Three sources and two sinks: on the left, an added super source connects to each source with a dashed edge of unlimited capacity; on the right, an added super sink receives a dashed edge of unlimited capacity from each sink">
+    <defs>
+      <marker id="ch24-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="225" y="20" width="160" height="190" rx="16" stroke="var(--line)" stroke-dasharray="6 5"/>
+      <circle cx="45" cy="115" r="22" stroke="var(--c-pivot)"/>
+      <circle cx="165" cy="45" r="19"/>
+      <circle cx="165" cy="115" r="19"/>
+      <circle cx="165" cy="185" r="19"/>
+      <circle cx="445" cy="75" r="19"/>
+      <circle cx="445" cy="155" r="19"/>
+      <circle cx="560" cy="115" r="22" stroke="var(--c-pivot)"/>
+      <g stroke-dasharray="5 4">
+        <line x1="64" y1="104" x2="145" y2="56" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="67" y1="115" x2="144" y2="115" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="64" y1="126" x2="145" y2="174" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="464" y1="84" x2="538" y2="106" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="464" y1="146" x2="538" y2="124" marker-end="url(#ch24-arrow-a)"/>
+      </g>
+      <line x1="184" y1="45" x2="232" y2="55" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="184" y1="115" x2="232" y2="115" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="184" y1="185" x2="232" y2="175" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="378" y1="75" x2="423" y2="75" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="378" y1="155" x2="423" y2="155" marker-end="url(#ch24-arrow-a)"/>
+    </g>
+    <g fill="currentColor" font-size="14" text-anchor="middle" dominant-baseline="central">
+      <text x="45" y="115">s*</text>
+      <text x="165" y="45">s₁</text><text x="165" y="115">s₂</text><text x="165" y="185">s₃</text>
+      <text x="445" y="75">t₁</text><text x="445" y="155">t₂</text>
+      <text x="560" y="115">t*</text>
+      <text x="305" y="115">original network</text>
+      <text x="98" y="70" font-size="13">∞</text><text x="105" y="104" font-size="13">∞</text><text x="98" y="162" font-size="13">∞</text>
+      <text x="504" y="83" font-size="13">∞</text><text x="504" y="148" font-size="13">∞</text>
+      <text x="45" y="155" font-size="12">super source</text>
+      <text x="560" y="155" font-size="12">super sink</text>
+    </g>
+  </svg>
+  <figcaption>Add a super source s* and a super sink t*, and a problem with several starting points and several destinations turns back into a standard maximum flow problem.</figcaption>
+</figure>
+
+<h2 id="s3">Residual networks: room to change your mind</h2>
+<p>The most natural idea is to find a path from <var>s</var> to <var>t</var> on which no pipe is full yet, send as much water along it as you can, then look for the next such path, and keep going until there are none left. Unfortunately, this greedy approach can get stuck.</p>
+<p>Look at the "Example that needs undoing" in the animation: s→A, A→D, and D→t each have capacity 5. If the first path happens to be s → A → D → t, then after sending 5, both s→A and D→t are full. Water from B can now only flow to D, and D's only exit, D→t, is already taken, so the greedy approach stops at 5. But the true maximum flow is 9: A's water should take A→C→t instead, leaving D→t free for the water coming from B.</p>
+<p>The trouble is that "once something is sent, it can't be changed". The fix is to give the algorithm <strong>a chance to change its mind</strong>: water already flowing on A→D can be "sent back" and redirected somewhere else. Note that this doesn't mean the water really flows backward; it's a change of plan. The water we planned to send from A to D goes from A to C instead, and the share D loses is made up exactly by water arriving from B. For D, the amounts flowing in and out stay the same; only where the water comes from has changed.</p>
+<aside class="callout def">
+  <p class="callout-title">Definition: residual network</p>
+  <p>Given a flow <var>f</var>, the <strong>residual network</strong> <var>G</var><sub><var>f</var></sub> describes "how much room is left to adjust". Each original edge (<var>u</var>, <var>v</var>) produces at most two residual edges:</p>
+  <ul>
+    <li>Forward, <var>u</var>→<var>v</var>, with residual capacity <var>c</var>(<var>u</var>, <var>v</var>) − <var>f</var>(<var>u</var>, <var>v</var>): how much more can still be sent.</li>
+    <li>Backward, <var>v</var>→<var>u</var>, with residual capacity <var>f</var>(<var>u</var>, <var>v</var>): the most that can be sent back.</li>
+  </ul>
+  <p>An edge whose residual capacity is 0 is treated as if it weren't there.</p>
+</aside>
+<figure class="diagram">
+  <svg viewBox="0 0 600 170" role="img" aria-label="On the left, a pipe from u to v with capacity 5 that currently carries 3; on the right, the two edges it becomes in the residual network: u to v can carry 2 more, and v to u can send 3 back">
+    <defs>
+      <marker id="ch24-arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="50" cy="85" r="22"/>
+      <circle cx="230" cy="85" r="22"/>
+      <line x1="72" y1="85" x2="206" y2="85" marker-end="url(#ch24-arrow-b)"/>
+      <circle cx="370" cy="85" r="22"/>
+      <circle cx="550" cy="85" r="22"/>
+      <path d="M388,72 Q460,22 530,72" stroke="var(--c-key)" marker-end="url(#ch24-arrow-b)"/>
+      <path d="M532,98 Q460,148 390,98" stroke="var(--c-swap)" marker-end="url(#ch24-arrow-b)"/>
+    </g>
+    <g fill="currentColor" font-size="15" text-anchor="middle" dominant-baseline="central">
+      <text x="50" y="85">u</text><text x="230" y="85">v</text>
+      <text x="370" y="85">u</text><text x="550" y="85">v</text>
+      <text x="140" y="68">3 / 5</text>
+      <text x="140" y="108" font-size="12">original pipe</text>
+      <text x="300" y="85" font-size="22">⇒</text>
+      <text x="460" y="32" font-size="13">can send 2 more</text>
+      <text x="460" y="140" font-size="13">can send 3 back</text>
+    </g>
+  </svg>
+  <figcaption>A pipe with capacity 5 that already carries 3 becomes two edges in the residual network: 2 units of room going forward, and 3 units that can be sent back.</figcaption>
+</figure>
+
+<h2 id="s4">Augmenting paths: sending a bit more</h2>
+<p>Any path from <var>s</var> to <var>t</var> in the residual network is called an <strong>augmenting path</strong>. Every residual edge along it still has some room, and the smallest of those residual capacities, <var>b</var>, is the path's <strong>bottleneck</strong>.</p>
+<p>To "augment" along an augmenting path means:</p>
+<ol>
+  <li>If a segment is a forward residual edge, send <var>b</var> more along the original edge.</li>
+  <li>If a segment is a backward residual edge, subtract <var>b</var> from the flow on the original edge; in other words, send <var>b</var> back.</li>
+</ol>
+<p>Why is the flow still valid after augmenting? The capacity limit is fine, because <var>b</var> is no larger than the residual capacity of any segment: sending more never goes over capacity, and sending back never drops below zero. Flow conservation is fine too: every vertex in the middle of the path "gets <var>b</var> more from the segment before it and passes <var>b</var> more to the segment after it". If one of those segments is a send-back, its effect is "<var>b</var> less flowing in" or "<var>b</var> less flowing out", which exactly cancels the other segment. So every vertex still balances. And since the first segment out of <var>s</var> always makes <var>s</var> send out <var>b</var> more, the value of the flow goes up by <var>b</var>.</p>
+
+<h2 id="s5">Interactive: Edmonds–Karp</h2>
+<p>The animation below runs BFS on the residual network round after round, finds an augmenting path that uses the fewest pipes, and sends water along it. The "flow/capacity" on each pipe updates as you go. The small text under each vertex means, during BFS, "the most that can reach this vertex along the path found so far"; after water has been sent, it shows "how much flows in / how much flows out", so you can check flow conservation yourself.</p>
+<p>Pay special attention to round 5: BFS gets from D to A by traveling <strong>backward</strong> along A→D, sending back 2 tons of water that was sent earlier. When no path can be found anymore, the animation reveals "the vertices <var>s</var> can still reach", along with the few pipes that cut them off from the rest. Try the other two examples too: "Example that needs undoing" shows you a case that gets stuck if you can't send water back, and "Example where careless path choices are slow" is the topic of the next section.</p>
+
+<figure class="viz" data-viz="ch24-edmonds-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <ol class="code py" aria-label="What Edmonds–Karp does in each round (Python)"><li><span class="tok-k">def</span> <span class="tok-f">augment_once</span>(graph, to, cap, s, t):</li><li>    parent = [-<span class="tok-n">1</span>] * <span class="tok-b">len</span>(graph)       <span class="tok-c"># which residual edge we used to reach v</span></li><li>    parent[s] = -<span class="tok-n">2</span></li><li>    queue = deque([s])               <span class="tok-c"># BFS starting from s</span></li><li>    <span class="tok-k">while</span> queue <span class="tok-k">and</span> parent[t] == -<span class="tok-n">1</span>:</li><li>        u = queue.popleft()</li><li>        <span class="tok-k">for</span> e <span class="tok-k">in</span> graph[u]:</li><li>            v = to[e]</li><li>            <span class="tok-k">if</span> cap[e] &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> parent[v] == -<span class="tok-n">1</span>:</li><li>                parent[v] = e</li><li>                queue.append(v)</li><li>    <span class="tok-k">if</span> parent[t] == -<span class="tok-n">1</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-n">0</span>                     <span class="tok-c"># no augmenting path left</span></li><li>    path, v = [], t</li><li>    <span class="tok-k">while</span> v != s:                    <span class="tok-c"># follow parent back to s</span></li><li>        path.append(parent[v])</li><li>        v = to[parent[v] ^ <span class="tok-n">1</span>]</li><li>    b = <span class="tok-b">min</span>(cap[e] <span class="tok-k">for</span> e <span class="tok-k">in</span> path)    <span class="tok-c"># the bottleneck</span></li><li>    <span class="tok-k">for</span> e <span class="tok-k">in</span> path:</li><li>        cap[e] -= b                  <span class="tok-c"># b less room in this direction</span></li><li>        cap[e ^ <span class="tok-n">1</span>] += b              <span class="tok-c"># b more that can be sent back the other way</span></li><li>    <span class="tok-k">return</span> b</li></ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+
+<h3>Walking through the city water network</h3>
+<p>In round 1, BFS starts from <var>s</var> and first discovers A and B, then discovers D and C from A, and then <var>t</var> from D. The augmenting path is s → A → D → t. The residual capacities of its three segments are 8, 7, and 11, so the bottleneck is 7. The total flow becomes 7, and A→D is now full.</p>
+<p>In round 2, A→D is full, so BFS goes from A to C instead and finds s → A → C → t. This time the bottleneck is the 1 left on s→A; the total flow becomes 8, and s→A is full too. Round 3 takes s → B → D → t, where the 4 left on D→t is the bottleneck, and the total becomes 12. In round 4, D→t is full, so the water has to detour along s → B → D → C → t, sending 3, for a total of 15.</p>
+<p>Round 5 is the most interesting one. B→D still has 2 left, but both of D's exits, D→t and D→C, are full. Here BFS notices that A→D carries 7, and some of it can be sent back: from D it travels backward to A, then from A along A→C to C, and finally C→t still has 3 left. The bottleneck of this path, s → B → D → A → C → t, is 2. After sending it, the water on A→D drops from 7 to 5, and A→C rises from 1 to 3. For D, 2 less arrives from A and 2 more arrives from B, so it still balances. The total flow becomes 17.</p>
+<p>In round 6, s→A has long been full, so from <var>s</var> you can only reach B, and B's only exit, B→D, is full too. BFS stops at {<var>s</var>, B} without finding an augmenting path. The algorithm ends, and the answer is 17.</p>
+
+<h2 id="s6">Cuts: the narrowest part of the network</h2>
+<p>The algorithm has stopped, but how can we be sure that 17 really is the largest possible? To see why, look at the network from another angle: if you wanted to make sure no water from the reservoir could reach the city at all, what is the smallest total capacity of pipes you would have to block?</p>
+<aside class="callout def">
+  <p class="callout-title">Definition: cut</p>
+  <p>A <strong>cut</strong> (<var>S</var>, <var>T</var>) of a flow network splits all of its vertices into two groups, with <var>s</var> in <var>S</var> and <var>t</var> in <var>T</var>. The <strong>capacity</strong> <var>c</var>(<var>S</var>, <var>T</var>) of the cut is the total capacity of all the edges pointing "from <var>S</var> to <var>T</var>". Edges pointing from <var>T</var> back to <var>S</var> don't count. A cut with the smallest possible capacity is called a <strong>minimum cut</strong>.</p>
+</aside>
+<p>Why don't the edges pointing back count? Because a cut's capacity is meant to describe "the most water the <var>S</var> side can push over to the <var>T</var> side". A pipe pointing back into <var>S</var> only carries water the other way, so it does nothing to help water cross the border.</p>
+<p>Now comes the key observation of the whole chapter. For any flow <var>f</var> and any cut (<var>S</var>, <var>T</var>):</p>
+<div class="formula">net flow across the cut = (total flow on <var>S</var>→<var>T</var> edges) − (total flow on <var>T</var>→<var>S</var> edges) = |<var>f</var>|</div>
+<p>Here is the intuition. Water starts at <var>s</var> and has to end at <var>t</var>, and <var>s</var> and <var>t</var> sit on opposite sides of the border, so every bit of water must cross it. Some water might cross, come back, and cross again, but "times it crossed over minus times it came back" is always 1. Add up all the water, and the net flow is |<var>f</var>|. (The rigorous proof adds up the flow-conservation equations of every vertex in <var>S</var>; the terms in the middle cancel out in pairs.)</p>
+<p>Since the flow on the <var>S</var>→<var>T</var> edges can't exceed their capacities, and the flow on the <var>T</var>→<var>S</var> edges is never negative, we get a very important inequality:</p>
+<div class="formula">|<var>f</var>| ≤ <var>c</var>(<var>S</var>, <var>T</var>), for every flow <var>f</var> and every cut (<var>S</var>, <var>T</var>)</div>
+<p>In other words, <strong>the capacity of any cut is an upper limit on the maximum flow</strong>. In the city water network, take the cut S = {<var>s</var>, B}: the only pipes pointing from <var>S</var> to <var>T</var> are s→A (8) and B→D (9), so its capacity is 17. We already found a flow of value 17, and now we know nothing can exceed 17, so the answer is settled.</p>
+
+<h3>Try cutting it yourself</h3>
+<p>The animation below lets you split the vertices yourself: click A, B, C, or D (or the buttons underneath) to move it to the <var>S</var> side or the <var>T</var> side. Red pipes cross from <var>S</var> to <var>T</var> and count toward the capacity; faded pipes point from <var>T</var> back to <var>S</var> and don't count. Try to find the cut with the smallest capacity and see whether it equals the maximum flow of 17. Notice, too, that however you cut, the capacity never drops below 17.</p>
+
+<figure class="viz" data-viz="ch24-cut-explorer">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Click a vertex in the middle to move it to the S side or the T side, and watch how the cut's capacity changes.</p>
+  <noscript><p>This interactive figure needs JavaScript to use, but the explanation above covers everything too.</p></noscript>
+</figure>
+
+<h2 id="s7">The max-flow min-cut theorem</h2>
+<p>The inequality above says "every flow ≤ every cut". The max-flow min-cut theorem says that, in the best case, the inequality becomes an equality: <strong>the value of a maximum flow is exactly the capacity of a minimum cut.</strong> Stated more completely, the following three statements are equivalent:</p>
+<ol>
+  <li><var>f</var> is a maximum flow.</li>
+  <li>The residual network <var>G</var><sub><var>f</var></sub> has no augmenting path at all.</li>
+  <li>There is some cut (<var>S</var>, <var>T</var>) with |<var>f</var>| = <var>c</var>(<var>S</var>, <var>T</var>).</li>
+</ol>
+<p>This theorem lets us say with confidence that "no augmenting path can be found" means "this is already a maximum flow". That is exactly why the Ford–Fulkerson family of algorithms gives correct answers.</p>
+<aside class="callout think">
+  <p class="callout-title">Why are the three statements equivalent? (feel free to skip this on a first read)</p>
+  <p><strong>From 1 to 2:</strong> If there were still an augmenting path, augmenting along it would make the flow's value larger, so <var>f</var> wouldn't be maximum. So the residual network of a maximum flow can't contain an augmenting path.</p>
+  <p><strong>From 2 to 3:</strong> This is the most delightful step. Let <var>S</var> be the vertices "reachable from <var>s</var>" in the residual network, and let <var>T</var> be all the others. Since there is no augmenting path, <var>t</var> can't be reached, so <var>t</var> is in <var>T</var>, and this is a valid cut. Now look at any edge that crosses the border. If it points from <var>u</var> ∈ <var>S</var> to <var>v</var> ∈ <var>T</var>, it must be full; otherwise the forward direction would still have residual capacity, and <var>v</var> would be reachable. If it points from <var>v</var> ∈ <var>T</var> back to <var>u</var> ∈ <var>S</var>, it must carry no water; otherwise that water could be sent back in the reverse direction, and <var>v</var> would be reachable as well. So the net flow across the cut is just the total capacity of the <var>S</var>→<var>T</var> edges, which means |<var>f</var>| = <var>c</var>(<var>S</var>, <var>T</var>).</p>
+  <p><strong>From 3 to 1:</strong> No flow can exceed this cut's capacity, and <var>f</var> already reaches that limit, so it has to be a maximum flow. As a bonus, this cut must also be a minimum cut.</p>
+</aside>
+<p>The proof of the second step also hands us a practical recipe: <strong>once the maximum flow is computed, run one more BFS (or DFS); the vertices reachable from <var>s</var> form one side of a minimum cut.</strong> That's exactly what the last step of the animation reveals. You can verify it in the final frame: both pipes leaving {<var>s</var>, B} are full, and the pipes pointing into this group from outside carry no water.</p>
+
+<h2 id="s8">The Ford–Fulkerson method</h2>
+<p>Put the ideas so far together and you get the <strong>Ford–Fulkerson method</strong>: start with zero flow everywhere; as long as the residual network has an augmenting path, augment along it; when none can be found, the current flow is a maximum flow. It's called a "method" rather than an "algorithm" because it doesn't say which augmenting path to pick each time.</p>
+<p>If all capacities are integers, each augmentation raises the flow's value by at least 1, so there are at most |<var>f</var>*| augmentations, where |<var>f</var>*| is the value of a maximum flow. Finding each path with DFS or BFS takes O(<var>E</var>) time, so the total is O(<var>E</var> · |<var>f</var>*|).</p>
+<p>This bound depends on how large the capacities are, and that can be bad news. Look at the "Example where careless path choices are slow" in the animation: the four outer pipes each have capacity 100, and in the middle sits A→B with capacity 1. With very bad luck, the first choice might be s → A → B → t, which can send only 1; the next might be s → B → A → t (sending A→B's 1 back), again only 1, and so on, back and forth. It would take 200 augmentations to finish. Change the capacities to one million and it takes two million, even though the network has only 4 vertices.</p>
+<p>There's an even stranger phenomenon: if capacities can be irrational numbers, some unlucky choices make the flow keep increasing without ever stopping, and it doesn't even get close to the true maximum flow. Fortunately, real-world capacities are almost always integers or rational numbers, and the path-picking rule in the next section avoids these troubles completely.</p>
+<aside class="callout key">
+  <p class="callout-title">Integer flows</p>
+  <p>If all capacities are integers, every bottleneck in Ford–Fulkerson is an integer too, so the maximum flow it finds has a whole-number amount on every edge. This modest-looking property matters a lot: it guarantees that when you "solve a matching problem with maximum flow", the flow on each edge is only 0 or 1, never "half a match".</p>
+</aside>
+
+<h2 id="s9">Edmonds–Karp: picking paths with BFS</h2>
+<p>The <strong>Edmonds–Karp algorithm</strong> adds just one rule to Ford–Fulkerson: always find the augmenting path with BFS, which means picking one that <strong>uses the fewest edges</strong>. In the "Example where careless path choices are slow", the shortest paths are s → A → t and s → B → t, each sending 100. It finishes in two rounds and never even touches the capacity-1 pipe in the middle.</p>
+<p>More importantly, this rule makes the number of augmentations independent of how large the capacities are: at most O(<var>V</var><var>E</var>). Each BFS takes O(<var>E</var>), so the total time is <strong>O(<var>V</var><var>E</var><sup>2</sup>)</strong>.</p>
+<aside class="callout think">
+  <p class="callout-title">Why at most O(VE) augmentations? (feel free to skip this on a first read)</p>
+  <p>Let <var>d</var>(<var>v</var>) be the fewest edges needed to get from <var>s</var> to <var>v</var> in the residual network. The proof rests on two observations.</p>
+  <p><strong>Observation 1: after each augmentation, no vertex's <var>d</var>(<var>v</var>) gets smaller.</strong> BFS picks a shortest path, so each segment of the path goes from layer <var>k</var> to layer <var>k</var> + 1. Augmenting can create new residual edges, but each of them is the reverse of some segment on the path, pointing from layer <var>k</var> + 1 back to layer <var>k</var>. Edges that point backward can't give any vertex a shortcut, so distances can only stay the same or grow.</p>
+  <p><strong>Observation 2: the same edge (<var>u</var>, <var>v</var>) can be the bottleneck, and therefore vanish from the residual network, at most about <var>V</var>/2 times.</strong> The first time it's the bottleneck, <var>d</var>(<var>v</var>) = <var>d</var>(<var>u</var>) + 1. For it to come back, some later augmentation has to use the reverse direction <var>v</var>→<var>u</var>, and at that moment <var>d</var>(<var>u</var>) = <var>d</var>(<var>v</var>) + 1. Combined with Observation 1, which says distances never shrink, <var>u</var>'s distance has grown by at least 2. Distances are at most <var>V</var> − 1, so each edge can be the bottleneck at most O(<var>V</var>) times.</p>
+  <p>Every augmentation has at least one bottleneck edge, and there are at most 2<var>E</var> residual edges, so the number of augmentations is O(<var>V</var><var>E</var>).</p>
+</aside>
+<p>Maximum flow has been studied in great depth, and faster methods came later. For example, Dinic's algorithm handles all of the shortest augmenting paths at once and runs in O(<var>V</var><sup>2</sup><var>E</var>) on general graphs; the push-relabel approach comes at the problem from a completely different angle, letting each vertex temporarily hold a little extra water and push it onward bit by bit. In 2022, researchers even presented an algorithm that runs in almost linear time. Still, Edmonds–Karp is short and easy to write, and it's enough for most contest and interview problems.</p>
+
+<h2 id="s10">Bipartite matching via maximum flow</h2>
+<p>Finally, let's look at an application, which also opens the next chapter. Suppose a group of students is helping out at a school fair with several booths. Each student only knows how to run certain booths, each booth needs exactly one student, and each student can run only one booth. What is the largest number of booths that can be staffed?</p>
+<p>A structure like this, with "two groups of things, where pairs can only form between the groups", is called a <strong>bipartite graph</strong>; a set of pairs that share no endpoints is called a <strong>matching</strong>. Here is how to rewrite it as a flow network:</p>
+<ol>
+  <li>Add a source <var>s</var> and connect it to every student with capacity 1: each student runs at most one booth.</li>
+  <li>For every "this student can run this booth" pair, connect the student to the booth with capacity 1.</li>
+  <li>Connect each booth to the sink <var>t</var> with capacity 1: each booth needs only one person.</li>
+</ol>
+<p>Thanks to integer flows, every edge in the maximum flow carries either 0 or 1. The edges from students to booths that carry 1 are the pairs of a matching, and the capacity limits guarantee that nobody is used twice. Conversely, any matching turns directly into a flow. So <strong>the value of the maximum flow is the size of the maximum matching</strong>. Since the maximum flow can't exceed the number of students, which is less than <var>V</var>, Ford–Fulkerson augments at most <var>V</var> times, for a total time of O(<var>V</var><var>E</var>).</p>
+<p>If you draw the augmenting paths in this flow network, you'll notice they zigzag between students and booths: first along a pair that isn't used yet, then back along a pair already in use, then along another new pair... The next chapter pulls this kind of path out on its own and builds faster, more direct matching algorithms from it.</p>
+
+<h2 id="s11">Complexity at a glance</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Time complexity</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Ford–Fulkerson (integer capacities)</td><td>O(<var>E</var> · |<var>f</var>*|)</td><td>Each augmentation adds at least 1; poorly chosen paths can be slowed down by large capacities</td></tr>
+    <tr><td>Edmonds–Karp</td><td>O(<var>V</var><var>E</var><sup>2</sup>)</td><td>Always picks a shortest augmenting path with BFS; O(<var>V</var><var>E</var>) augmentations</td></tr>
+    <tr><td>Minimum cut after the maximum flow</td><td>O(<var>V</var> + <var>E</var>)</td><td>One BFS from <var>s</var> in the residual network; the vertices it reaches form <var>S</var></td></tr>
+    <tr><td>Maximum bipartite matching (as maximum flow)</td><td>O(<var>V</var><var>E</var>)</td><td>The maximum flow is at most <var>V</var>, so there are at most <var>V</var> augmentations</td></tr>
+    <tr><td>Dinic's algorithm (further reading)</td><td>O(<var>V</var><sup>2</sup><var>E</var>)</td><td>Handles all augmenting paths of the same length at once</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch24-maximum-flow.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">from</span> collections <span class="tok-k">import</span> deque
+
+
+<span class="tok-k">def</span> <span class="tok-f">build_residual</span>(n, edges):
+    <span class="tok-s">&quot;&quot;&quot;Return (graph, to, cap): graph[u] lists the residual edges leaving u, to[e] is where residual edge e ends, cap[e] is how much it can still carry.&quot;&quot;&quot;</span>
+    graph = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    to, cap = [], []
+    <span class="tok-k">for</span> u, v, c <span class="tok-k">in</span> edges:
+        graph[u].append(<span class="tok-b">len</span>(to)); to.append(v); cap.append(c)    <span class="tok-c"># 2k: forward, can carry c at the start</span>
+        graph[v].append(<span class="tok-b">len</span>(to)); to.append(u); cap.append(<span class="tok-n">0</span>)    <span class="tok-c"># 2k + 1: backward, nothing to take back yet</span>
+    <span class="tok-k">return</span> graph, to, cap
+
+
+<span class="tok-k">def</span> <span class="tok-f">augment_once</span>(graph, to, cap, s, t):
+    <span class="tok-s">&quot;&quot;&quot;Use BFS to find a shortest augmenting path and send water along it. Return how much was sent (0 if no path exists). Modifies cap in place.&quot;&quot;&quot;</span>
+    parent = [-<span class="tok-n">1</span>] * <span class="tok-b">len</span>(graph)       <span class="tok-c"># parent[v]: the residual edge used to reach v; -1 means not reached yet</span>
+    parent[s] = -<span class="tok-n">2</span>
+    queue = deque([s])               <span class="tok-c"># BFS starting from s</span>
+    <span class="tok-k">while</span> queue <span class="tok-k">and</span> parent[t] == -<span class="tok-n">1</span>:
+        u = queue.popleft()
+        <span class="tok-k">for</span> e <span class="tok-k">in</span> graph[u]:
+            v = to[e]
+            <span class="tok-k">if</span> cap[e] &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> parent[v] == -<span class="tok-n">1</span>:
+                parent[v] = e
+                queue.append(v)
+    <span class="tok-k">if</span> parent[t] == -<span class="tok-n">1</span>:
+        <span class="tok-k">return</span> <span class="tok-n">0</span>                     <span class="tok-c"># t can&#x27;t be reached in the residual network: no augmenting path left</span>
+    path, v = [], t
+    <span class="tok-k">while</span> v != s:                    <span class="tok-c"># follow parent back to s</span>
+        path.append(parent[v])
+        v = to[parent[v] ^ <span class="tok-n">1</span>]
+    b = <span class="tok-b">min</span>(cap[e] <span class="tok-k">for</span> e <span class="tok-k">in</span> path)    <span class="tok-c"># the bottleneck</span>
+    <span class="tok-k">for</span> e <span class="tok-k">in</span> path:
+        cap[e] -= b                  <span class="tok-c"># b less room in this direction</span>
+        cap[e ^ <span class="tok-n">1</span>] += b              <span class="tok-c"># b more that can be taken back the other way</span>
+    <span class="tok-k">return</span> b
+
+
+<span class="tok-k">def</span> <span class="tok-f">max_flow</span>(n, edges, s, t):
+    <span class="tok-s">&quot;&quot;&quot;Edmonds–Karp: keep finding shortest augmenting paths until there are none.&quot;&quot;&quot;</span>
+    graph, to, cap = build_residual(n, edges)
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        b = augment_once(graph, to, cap, s, t)
+        <span class="tok-k">if</span> b == <span class="tok-n">0</span>:
+            <span class="tok-k">return</span> total
+        total += b
+
+
+<span class="tok-k">def</span> <span class="tok-f">min_cut</span>(n, edges, s, t):
+    <span class="tok-s">&quot;&quot;&quot;Return (max flow value, S): S is the set of vertices reachable from s in the residual network after the maximum flow.&quot;&quot;&quot;</span>
+    graph, to, cap = build_residual(n, edges)
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        b = augment_once(graph, to, cap, s, t)
+        <span class="tok-k">if</span> b == <span class="tok-n">0</span>:
+            <span class="tok-k">break</span>
+        total += b
+    side, stack = {s}, [s]              <span class="tok-c"># in the final residual network, see how far we can get from s</span>
+    <span class="tok-k">while</span> stack:
+        u = stack.pop()
+        <span class="tok-k">for</span> e <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> cap[e] &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> to[e] <span class="tok-k">not</span> <span class="tok-k">in</span> side:
+                side.add(to[e])
+                stack.append(to[e])
+    <span class="tok-k">return</span> total, side</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Maximum Flow</strong><span>ch24-maximum-flow.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch24-maximum-flow.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch24-maximum-flow.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch24-maximum-flow.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch24-maximum-flow.ipynb" download="ch24-maximum-flow.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s12">Quick exercises</h2>
+<details class="exercise">
+  <summary>A network has just three vertices: s→a with capacity 4, a→t with capacity 6, and s→t with capacity 3. Someone suggests sending 4 on s→a, 5 on a→t, and 3 on s→t. Is that a valid flow? If not, how would you fix it? What is the maximum flow?</summary>
+  <p>No. The capacity limits are all fine (4 ≤ 4, 5 ≤ 6, 3 ≤ 3), but 4 flows into vertex a while 5 flows out, which breaks flow conservation: a can't create 1 unit of water on its own. Change a→t to 4 and the flow becomes valid, with a total of 4 + 3 = 7.</p>
+  <p>It's also a maximum flow, because the cut <var>S</var> = {<var>s</var>} has capacity 4 from s→a plus 3 from s→t, which is 7. The flow's value already reaches this cut's limit, so it can't go any higher.</p>
+</details>
+<details class="exercise">
+  <summary>In the city water network (s→A 8, s→B 10, A→D 7, A→C 10, B→D 9, C→t 7, D→t 11, D→C 3), work out the capacity of the cut <var>S</var> = {<var>s</var>, B, D}. Which edges count, and which don't?</summary>
+  <p>The edges pointing from <var>S</var> to <var>T</var> = {A, C, <var>t</var>} are s→A (8), D→t (11), and D→C (3), so the capacity is 8 + 11 + 3 = 22.</p>
+  <p>A→D goes from A, which is in <var>T</var>, to D, which is in <var>S</var>; it "points back", so it doesn't count. Both ends of s→B and of B→D are in <var>S</var>, so they don't count either. 22 is larger than the maximum flow of 17, just as "every cut is an upper limit on the maximum flow" promises.</p>
+</details>
+<details class="exercise">
+  <summary>An edge u→v has capacity 9 and currently carries 9. Another edge v→w has capacity 4 and currently carries 1. Write down the residual edges they produce in the residual network, along with their residual capacities.</summary>
+  <p>u→v is already full, so its forward residual capacity is 9 − 9 = 0, and that residual edge doesn't exist. The backward edge v→u has residual capacity 9, meaning up to 9 can be sent back.</p>
+  <p>v→w still has 4 − 1 = 3 left going forward, so there is a residual edge v→w with capacity 3; the backward edge w→v has residual capacity 1.</p>
+</details>
+<details class="exercise">
+  <summary>Two warehouses, P and Q, ship goods to one store, M. The roads are P→X with capacity 5, Q→X with capacity 4, Q→M with capacity 2, and X→M with capacity 6. Working together, how much can the two warehouses deliver to the store at most? Explain it with the super-source idea.</summary>
+  <p>Add a super source <var>s</var>* connected to both P and Q with unlimited capacity; the store M is the sink. All water reaching M arrives either through X→M or through Q→M, so the cut <var>T</var> = {M} has capacity 6 + 2 = 8, and the maximum flow can't exceed 8.</p>
+  <p>Now actually send some: 2 on Q→M; X receives 5 from P and 1 from Q, 6 in all, and sends all of it to M. Q sends out 3 in total: 1 on Q→X (capacity 4) and 2 on Q→M (capacity 2), both within their limits. Altogether that's 2 + 6 = 8, which reaches the upper limit, so the answer is 8.</p>
+</details>
+<details class="exercise">
+  <summary>If you add 1 to the capacity of every edge in a network, will the minimum cut still be made of the same edges? Explain with an example.</summary>
+  <p>Not necessarily. Once every edge gains 1, a cut's capacity grows by "the number of edges it contains". Cuts with more edges grow more.</p>
+  <p>For example: <var>s</var>→a has capacity 5; a then connects to four vertices b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, b<sub>4</sub>, each with capacity 10; and each b<sub><var>i</var></sub> connects to <var>t</var> with its own capacity-1 edge. Originally, the smallest cut puts b<sub>1</sub> through b<sub>4</sub> all in <var>S</var> and cuts the four edges into <var>t</var>, for a capacity of 4; the cut {<var>s</var>}, which only cuts <var>s</var>→a, has capacity 5.</p>
+  <p>After adding 1 to every edge, the cut through four edges becomes 4 × 2 = 8, while the cut {<var>s</var>} through a single edge becomes 6. The minimum cut switches from "four thin edges" to "one thick edge", and the maximum flow goes from 4 to 6.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/8/820.pdf">UVa 820 - Internet Bandwidth</a><span class="p-algo">Maximum flow (Edmonds–Karp: BFS finds augmenting paths in the residual network)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva820_internet_bandwidth.py">Solution →</a></li>
+</ul>
+
+<h2 id="s13">What's next</h2>
+<p>Maximum flow turned the problem of "sending things" into a search for augmenting paths, and the last section showed that matching is a kind of flow too. The next chapter, <a href="../../../en/graph/bipartite-matching/">Bipartite Matching</a>, focuses entirely on matching: why augmenting paths make a matching bigger, how Hopcroft–Karp finds several paths at once, the "stable" matchings so many people care about, and the assignment problem, where pairs come with costs. If you'd like to review BFS first, head back to <a href="../../../en/graph/elementary/">Elementary Graph Algorithms</a>.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch24"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/graph/all-pairs-shortest-paths/"><small>Previous · Chapter 23</small><span>All-pairs shortest paths</span></a><a class="next" href="../../../en/graph/bipartite-matching/"><small>Next · Chapter 25</small><span>Bipartite matching</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">The rules of a flow network</a></li><li><a href="#s3">Residual networks: room to change your mind</a></li><li><a href="#s4">Augmenting paths: sending a bit more</a></li><li><a href="#s5">Interactive: Edmonds–Karp</a></li><li><a href="#s6">Cuts: the narrowest part of the network</a></li><li><a href="#s7">The max-flow min-cut theorem</a></li><li><a href="#s8">The Ford–Fulkerson method</a></li><li><a href="#s9">Edmonds–Karp: picking paths with BFS</a></li><li><a href="#s10">Bipartite matching via maximum flow</a></li><li><a href="#s11">Complexity at a glance</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s12">Quick exercises</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s13">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

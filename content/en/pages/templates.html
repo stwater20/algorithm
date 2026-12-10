@@ -1,0 +1,63 @@
+<!--
+{
+  "id": "templates",
+  "kind": "page",
+  "slug": "practice/templates/",
+  "title": "Python Templates for Competitive Programming and LeetCode: Fast I/O, Binary Search, BFS, Dijkstra, Union-Find and Dynamic Programming",
+  "h1": "Python Solution Templates",
+  "nav": "Solution templates",
+  "eyebrow": "TEMPLATES",
+  "desc": "Python templates you can copy and use right away: fast input and output for CPE and UVa, sorting, binary search, BFS and topological sort, Dijkstra and Floyd–Warshall, union-find, dynamic programming, number theory and string matching, each with explanations and self-tests.",
+  "card": "Python templates for CPE and LeetCode that you can copy and use right away."
+}
+-->
+<p class="lede">In contests and interviews, the scariest moment usually isn't failing to think of an approach. It's thinking of one and then getting stuck on the details: the boundaries of a binary search, duplicate entries in Dijkstra, input that runs out halfway through reading. This page collects the most common patterns as templates. Each one comes with explanations and self-tests, and you can copy it and use it right away.</p>
+
+<aside class="callout warn"><p class="callout-title">A small reminder before you use them</p><p>Templates are there to save you time, not to replace understanding. Before you use a template for the first time, go back to the matching chapter and make sure you understand why it works; then, when a problem needs a small twist, you'll know what to change. Every file can be run directly: <code>python3 code/templates/en/&lt;file name&gt;.py</code>. If you see "All tests passed ✓", everything is working.</p></aside>
+
+<h2 id="cpe-io">Input and output for CPE</h2>
+<p>UVa problems usually make you read until the end of the file (EOF), and the input can be large. Reading line by line with Python's <code>input()</code> is too slow; reading everything at once and then splitting it is the most reliable approach.</p>
+{{template:cpe_io.py}}
+
+<h2 id="leetcode">Testing LeetCode solutions on your own computer</h2>
+<p>LeetCode provides the node classes for linked lists and binary trees, but when you test on your own computer, you need to create them yourself. These small helpers turn an ordinary list into a linked list or a tree, and back again, so you can compare answers easily.</p>
+{{template:leetcode_helpers.py}}
+
+<h2 id="sorting">Sorting</h2>
+<p>Most of the time, the built-in <code>sorted</code> is all you need. But when a problem asks you to count inversions, or needs a custom comparison rule, these patterns come in handy. Related chapters: <a href="{{link:ch02-merge-sort}}">merge sort</a>, <a href="{{link:ch07}}">quicksort</a>, <a href="{{link:ch08}}">sorting in linear time</a>.</p>
+{{template:sorting.py}}
+
+<h2 id="binary-search">Binary search</h2>
+<p>The idea behind binary search is simple, but its boundaries are very easy to get wrong. Here we always use half-open intervals (closed on the left, open on the right), and we package "binary search on the answer" as one general-purpose function. Related chapter: <a href="{{link:ch02-binary-search}}">binary search</a>.</p>
+{{template:binary_search.py}}
+
+<h2 id="graph">Graph traversal</h2>
+<p>Building a graph, BFS, DFS, topological sort and connected components are the starting point of almost every graph problem. Related chapters: <a href="{{link:ch20-bfs}}">breadth-first search</a>, <a href="{{link:ch20}}">elementary graph algorithms</a>.</p>
+{{template:graph_traversal.py}}
+
+<h2 id="shortest-paths">Shortest paths</h2>
+<p>If every edge has the same weight, use BFS; if the weights are only 0 and 1, use 0-1 BFS; with no negative edges, use Dijkstra; with negative edges, use Bellman–Ford; and if there are only a few vertices and you need every pair, use Floyd–Warshall. Related chapters: <a href="{{link:ch22-dijkstra}}">Dijkstra</a>, <a href="{{link:ch22}}">single-source shortest paths</a>, <a href="{{link:ch23}}">all-pairs shortest paths</a>.</p>
+{{template:shortest_paths.py}}
+
+<h2 id="union-find">Union-find and minimum spanning trees</h2>
+<p>When you need to merge groups while also asking "are these two in the same group?", union-find answers in almost constant time. Related chapters: <a href="{{link:ch19}}">disjoint sets</a>, <a href="{{link:ch21}}">minimum spanning trees</a>.</p>
+{{template:union_find.py}}
+
+<h2 id="dp">Dynamic programming</h2>
+<p>The key to dynamic programming is defining the "state" and the "transition" well. These classic problem types can serve as references when you design a solution for a new problem. Related chapter: <a href="{{link:ch14}}">dynamic programming</a>.</p>
+{{template:dynamic_programming.py}}
+
+<h2 id="number-theory">Number theory</h2>
+<p>Greatest common divisors, modular inverses, fast exponentiation and prime sieves are tools that show up often on the CPE. Related chapter: <a href="{{link:ch31}}">number-theoretic algorithms</a>.</p>
+{{template:number_theory.py}}
+
+<h2 id="strings">Strings</h2>
+<p>Finding a short string inside a long one, detecting periods, and comparing substrings can all be done in linear time with these tools. Related chapter: <a href="{{link:ch32}}">string matching</a>.</p>
+{{template:strings.py}}
+
+<h2 id="data-structures">Handy data structures</h2>
+<p>Heaps, monotonic stacks, monotonic queues, prefix sums and Fenwick trees are common helpers for turning an O(<var>n</var><sup>2</sup>) idea into an O(<var>n</var> log <var>n</var>) one. Related chapters: <a href="{{link:ch06}}">heapsort</a>, <a href="{{link:ch10}}">elementary data structures</a>.</p>
+{{template:data_structures.py}}
+
+<h2>What's next</h2>
+<p>Once these templates feel familiar, head over to <a href="{{root}}practice/">practice problems</a> and try a few. After you've actually written them a few times, these patterns will become your own.</p>

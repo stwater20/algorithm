@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>van Emde Boas Trees Visualized: Clusters, Summaries and O(log log u) Successor Queries | Algorithms, Gently</title>
+<meta name="description" content="Understand van Emde Boas trees with interactive animations: from bit vectors and two-level summaries to the recursive structure, how high, low and index split a number, why keeping the minimum outside means one recursive call per level, O(log log u) successor and insert, and the space trade-offs in practice.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/advanced-ds/van-emde-boas/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="van Emde Boas Trees">
+<meta property="og:description" content="Understand van Emde Boas trees with interactive animations: from bit vectors and two-level summaries to the recursive structure, how high, low and index split a number, why keeping the minimum outside means one recursive call per level, O(log log u) successor and insert, and the space trade-offs in practice.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/advanced-ds/van-emde-boas/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/veb.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "van Emde Boas Trees",
+   "description": "Understand van Emde Boas trees with interactive animations: from bit vectors and two-level summaries to the recursive structure, how high, low and index split a number, why keeping the minimum outside means one recursive call per level, O(log log u) successor and insert, and the space trade-offs in practice.",
+   "url": "https://algorithm.sectools.tw/en/advanced-ds/van-emde-boas/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "van Emde Boas trees",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT18M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "van Emde Boas trees",
+     "item": "https://algorithm.sectools.tw/en/advanced-ds/van-emde-boas/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ext-veb" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../advanced-ds/van-emde-boas/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/advanced-ds/van-emde-boas/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb" aria-current="page"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-V">Part V: Advanced Data Structures</a></li><li aria-current="page">van Emde Boas trees</li></ol></nav>
+<p class="eyebrow">Bonus chapter · Part V Advanced Data Structures</p>
+<h1>van Emde Boas Trees</h1>
+
+<ul class="chips"><li>About 18 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Chapter 20 in the 3rd edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">A balanced binary search tree can insert, delete and find a successor in O(log <var>n</var>) time, and all it needs is keys that can be compared. But what if you know a little more: that every key is an integer from 0 to <var>u</var> − 1? Can you go faster? The van Emde Boas tree (vEB tree for short) gives an amazing answer: every operation takes only O(log log <var>u</var>). When <var>u</var> = 2<sup>32</sup>, log log <var>u</var> is just 5. This page covers material from Chapter 20 of the third edition of CLRS.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine a big parking lot with 256 spaces, where the attendant keeps getting asked: "Starting after space 100, what's the first space with a car in it?" (Say, to find the next car that needs to pay.)</p>
+<p>The clumsiest way is to start at space 101 and walk past the spaces one at a time; with bad luck, you'd cover more than two hundred of them. A smarter attendant divides the lot into 16 zones of 16 spaces each and hangs a light at the entrance of every zone: "is there any car in this zone?" Now you first check the remaining spaces in your own zone, and if there's nothing, you look at the lights of the zones after it, jump to the first zone that's lit, and search from the start of that zone. Each step looks at no more than 16 things, which is much faster than before.</p>
+<p>Smarter still: the entrance of every zone shows not just a light, but also "the spaces of the first and last cars in this zone." Then "is there another car later in my zone?" takes one glance at the "last" on the sign, and after jumping to the next lit zone, the answer is simply the "first" on its sign; you don't even have to walk in. As for "find the next lit zone," that's the same problem again, just shrunk from 256 to 16, so you can handle it recursively the same way.</p>
+<p>That's the whole idea of a vEB tree: <strong>divide into zones, keep a summary, and post the minimum and maximum at the door</strong>, then apply the same trick level after level.</p>
+
+<h2 id="s2">What's the problem?</h2>
+<p>We want to maintain a set <var>S</var> of integers, all drawn from the <strong>universe</strong> {0, 1, …, <var>u</var> − 1}. To keep things simple, assume <var>u</var> is a power of 2. The operations to support are:</p>
+<ul>
+  <li><strong>member(x)</strong>: is <var>x</var> in the set?</li>
+  <li><strong>insert(x)</strong>, <strong>delete(x)</strong>: add or remove a number.</li>
+  <li><strong>minimum</strong>, <strong>maximum</strong>: the smallest and the largest number.</li>
+  <li><strong>successor(x)</strong>: the smallest number in the set that is larger than <var>x</var>. <strong>predecessor(x)</strong> is the largest number that is smaller than <var>x</var>.</li>
+</ul>
+<p>If all you need is member, insert and delete, a <a href="../../../en/data-structures/hash-tables/">hash table</a> does it in expected O(1). The truly hard part is successor and predecessor: a hash table scatters the numbers and has no idea who comes "next." A <a href="../../../en/data-structures/red-black-trees/">red-black tree</a> can do it, but takes O(log <var>n</var>). The goal of a vEB tree is to beat O(log <var>n</var>) for successor too.</p>
+
+<h2 id="s3">Step 1: a bit vector</h2>
+<p>The most direct representation is a bit array of length <var>u</var>, where a 1 in slot <var>x</var> means <var>x</var> is in the set. member, insert and delete each change just one slot, O(1). But successor(<var>x</var>) has to scan slot by slot starting from <var>x</var> + 1, looking at Θ(<var>u</var>) slots in the worst case, and the same goes for minimum and maximum.</p>
+
+<h2 id="s4">Step 2: add a summary layer</h2>
+<p>Just like the zones in the parking lot, cut the <var>u</var> slots into √<var>u</var> <strong>clusters</strong> of √<var>u</var> slots each. Then add a <strong>summary</strong> array of length √<var>u</var>: summary[<var>h</var>] is 1 when cluster <var>h</var> contains at least one 1.</p>
+<p>Where a number <var>x</var> lives can be described with three small functions (below, √<var>u</var> always means the size of each cluster):</p>
+<aside class="callout def"><p class="callout-title">Definition: splitting a number in two</p>
+<p><strong>high(x)</strong> = ⌊<var>x</var> / √<var>u</var>⌋: which cluster <var>x</var> lives in.<br>
+<strong>low(x)</strong> = <var>x</var> mod √<var>u</var>: which slot of that cluster <var>x</var> occupies.<br>
+<strong>index(h, l)</strong> = <var>h</var> · √<var>u</var> + <var>l</var>: going the other way, combine a cluster number and a slot number back into the original number.</p>
+</aside>
+<p>For example, when <var>u</var> = 16, each cluster has 4 slots. 13 = 3 × 4 + 1, so high(13) = 3 and low(13) = 1: 13 lives in slot 1 of cluster 3. If you write <var>x</var> in binary, high and low are exactly "the first half of the bits" and "the second half of the bits": 13 is 1101, the first half 11 is 3, and the second half 01 is 1.</p>
+<p>With a summary, successor(<var>x</var>) takes three steps: first search onward in <var>x</var>'s own cluster; if that finds nothing, search onward in the summary for the first non-empty cluster; finally, find the first 1 in that cluster. Each step looks at no more than √<var>u</var> slots, for O(√<var>u</var>) in total. When <var>u</var> = 2<sup>32</sup>, √<var>u</var> = 65536, far better than 4 billion, but still too slow compared with log <var>n</var>. The first exercise in the notebook asks you to write this two-level version.</p>
+<div class="note">Another common idea is to build a complete binary tree on top of the bit vector, where each internal node stores "is there a 1 anywhere below me" (the OR of its two children). To find a successor, you climb up and then walk back down, taking O(log <var>u</var>). The two-level summary can be seen as that tree squashed down to just two levels, with √<var>u</var> children per node.</div>
+
+<h2 id="s5">Step 3: recurse</h2>
+<p>The bottleneck of the two-level summary is that "searching in the cluster" and "searching in the summary" both scan slot by slot. But think about it: a cluster and the summary are each "a set of integers of size √<var>u</var>" themselves, and what we ask them is exactly the same question: what's the successor of some number? So why not make <strong>every cluster and the summary themselves vEB trees of size √<var>u</var></strong>?</p>
+<p>That way, a structure of size <var>u</var> contains √<var>u</var> clusters of size √<var>u</var>, plus one summary of size √<var>u</var>; each of those is in turn split into <var>u</var><sup>1/4</sup> even smaller clusters, and so on, until the size reaches 2.</p>
+<p>But that alone isn't fast enough. Following the three steps above, a successor query might recurse once into the cluster, recurse again into the summary when that fails, and finally look for the minimum of another cluster (yet another recursive call), so each level has several recursive calls. If each level recursed twice, the running time would be</p>
+<div class="formula"><var>T</var>(<var>u</var>) = 2 <var>T</var>(√<var>u</var>) + O(1)</div>
+<p>Let <var>m</var> = log<sub>2</sub> <var>u</var>, so √<var>u</var> is 2<sup><var>m</var>/2</sup>. Substituting <var>S</var>(<var>m</var>) = <var>T</var>(2<sup><var>m</var></sup>) turns this into <var>S</var>(<var>m</var>) = 2 <var>S</var>(<var>m</var>/2) + O(1), whose solution is O(<var>m</var>) = O(log <var>u</var>). That's no better than building a binary tree. What we need is <strong>only one recursive call per level</strong>:</p>
+<div class="formula"><var>T</var>(<var>u</var>) = <var>T</var>(√<var>u</var>) + O(1)　⟹　<var>S</var>(<var>m</var>) = <var>S</var>(<var>m</var>/2) + O(1) = O(log <var>m</var>) = O(log log <var>u</var>)</div>
+<p>Each square root halves the number of bits, and halving <var>m</var> bits down to 1 takes only log <var>m</var> steps. That's where log log <var>u</var> comes from.</p>
+
+<h2 id="s6">The key trick: keep the minimum and maximum outside</h2>
+<p>How do you get down to one recursive call per level? The answer is the parking lot sign trick: every vEB structure also remembers its own <strong>min</strong> and <strong>max</strong>. And there's one very particular rule:</p>
+<aside class="callout key"><p class="callout-title">Key point: min never goes into a cluster</p>
+<p>The minimum of each vEB structure is recorded only in its own <code>min</code> field and is <strong>not</strong> stored again in the clusters below; every other number (including the maximum) goes into the clusters as usual. A structure of size 2 has no clusters at all, and its two fields <code>min</code> and <code>max</code> are enough to represent any subset of {0, 1}.</p>
+</aside>
+<p>This rule brings two benefits:</p>
+<ul>
+  <li><strong>When looking for a successor, you can tell whether the answer is inside a cluster without stepping into it.</strong> Glance at the cluster's <code>max</code>: if low(<var>x</var>) is smaller than it, the answer must be in this cluster, so recurse only into the cluster. Otherwise the answer must be in a later cluster, so recurse only into the summary to find the next non-empty cluster, then read that cluster's <code>min</code> in one step. Whichever way you go, there's only one recursive call.</li>
+  <li><strong>Inserting into an empty structure takes only O(1).</strong> Since the minimum isn't pushed down, inserting into an empty structure is just setting both <code>min</code> and <code>max</code> to <var>x</var>. So during an insert, if the target cluster is empty, you recurse into the summary to record it, while the cluster itself takes a single step; if the cluster isn't empty, the summary already knows about it, and you recurse only into the cluster. Again, just one recursive call.</li>
+</ul>
+<p>The demo below shows a vEB tree with <var>u</var> = 16 holding {1, 4, 6, 9, 11, 14}. At the top is the bit vector (it's only there for you to compare against; a real vEB tree doesn't have one). In the middle are the overall min and max. In the table below, each row is a cluster, listing its 4 slots, its slot in the summary, and the cluster's own min and max. Notice that the minimum 1 appears only in the min field at the top, and cluster 0 is empty.</p>
+
+<figure class="viz" data-viz="ext-veb-successor">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Enter a number x and press "Find the successor". You can also click cells in the bit vector to add or remove numbers.</p>
+  <ol class="code py" aria-label="Python code for finding a successor in a vEB tree"><li><span class="tok-k">def</span> <span class="tok-f">veb_successor</span>(V, x):</li><li>    <span class="tok-k">if</span> V.u == <span class="tok-n">2</span>:                       <span class="tok-c"># the smallest structure</span></li><li>        <span class="tok-k">return</span> <span class="tok-n">1</span> <span class="tok-k">if</span> x == <span class="tok-n">0</span> <span class="tok-k">and</span> V.<span class="tok-b">max</span> == <span class="tok-n">1</span> <span class="tok-k">else</span> <span class="tok-k">None</span></li><li>    <span class="tok-k">if</span> V.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x &lt; V.<span class="tok-b">min</span>:</li><li>        <span class="tok-k">return</span> V.<span class="tok-b">min</span>                   <span class="tok-c"># smaller than the minimum</span></li><li>    h, l = V.high(x), V.low(x)</li><li>    max_low = V.cluster[h].<span class="tok-b">max</span></li><li>    <span class="tok-k">if</span> max_low <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> l &lt; max_low:</li><li>        <span class="tok-k">return</span> V.index(h, veb_successor(V.cluster[h], l))</li><li>    nxt = veb_successor(V.summary, h)  <span class="tok-c"># next non-empty cluster</span></li><li>    <span class="tok-k">if</span> nxt <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span></li><li>    <span class="tok-k">return</span> V.index(nxt, V.cluster[nxt].<span class="tok-b">min</span>)</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to work, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Let's walk through two examples:</p>
+<ul>
+  <li><strong>successor(4)</strong>: 4 is not smaller than min 1. high(4) = 1 and low(4) = 0. Cluster 1 holds the low values 0 and 2 (standing for 4 and 6), and its max is 2, which is larger than 0, so the answer is in cluster 1. Recursing finds the low value 2, and combining gives 1 × 4 + 2 = 6.</li>
+  <li><strong>successor(6)</strong>: high(6) = 1 and low(6) = 2. Cluster 1's max is 2, and nothing is larger than 2, so the answer is in a later cluster. Looking for the successor of 1 in the summary gives 2; cluster 2's min is 1, and combining gives 2 × 4 + 1 = 9. This time we recursed only into the summary and read just one field of cluster 2.</li>
+</ul>
+<p>Lines 2 and 3 are where the recursion stops: a structure of size 2 has only two possible numbers, 0 and 1. The only one that can be larger than <var>x</var> is 1, and that requires <var>x</var> = 0 with 1 in the set (that is, max is 1).</p>
+
+<h2 id="s7">Insertion</h2>
+<p>The rules for inserting <var>x</var> echo the "min stays outside" rule:</p>
+<ol>
+  <li>If the structure is empty: set both <code>min</code> and <code>max</code> to <var>x</var>, and you're done.</li>
+  <li>If <var>x</var> is smaller than the current min: <var>x</var> takes the min spot, and the <strong>old min</strong> is what goes down instead. That way, min is always the one "not stored in a cluster."</li>
+  <li>Split the number going down into high and low. If the target cluster is empty, first recurse into the summary to record it, then set the cluster's min and max directly; otherwise, recurse into the cluster.</li>
+  <li>Finally, if it's larger than max, update max.</li>
+</ol>
+
+<figure class="viz" data-viz="ext-veb-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Enter a number and press "Insert", or click a 0 in the bit vector. Check whether every level recurses only once.</p>
+  <ol class="code py" aria-label="Python code for inserting into a vEB tree"><li><span class="tok-k">def</span> <span class="tok-f">veb_insert</span>(V, x):</li><li>    <span class="tok-k">if</span> V.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        V.<span class="tok-b">min</span> = V.<span class="tok-b">max</span> = x                <span class="tok-c"># empty: done in one step</span></li><li>        <span class="tok-k">return</span></li><li>    <span class="tok-k">if</span> x &lt; V.<span class="tok-b">min</span>:</li><li>        V.<span class="tok-b">min</span>, x = x, V.<span class="tok-b">min</span>              <span class="tok-c"># the new min stays outside</span></li><li>    <span class="tok-k">if</span> V.u &gt; <span class="tok-n">2</span>:</li><li>        h, l = V.high(x), V.low(x)</li><li>        <span class="tok-k">if</span> V.cluster[h].<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span>:     <span class="tok-c"># the cluster is empty</span></li><li>            veb_insert(V.summary, h)     <span class="tok-c"># record it in the summary</span></li><li>            V.cluster[h].<span class="tok-b">min</span> = V.cluster[h].<span class="tok-b">max</span> = l</li><li>        <span class="tok-k">else</span>:</li><li>            veb_insert(V.cluster[h], l)  <span class="tok-c"># put it in the cluster</span></li><li>    <span class="tok-k">if</span> x &gt; V.<span class="tok-b">max</span>:</li><li>        V.<span class="tok-b">max</span> = x</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to work, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>The demo starts with the set {3, 9, 10}. Give it a try: when you insert 13, cluster 3 is empty, so the insert recurses into the summary to record it, and cluster 3's min and max are set to 1 in one step. When you insert 11, cluster 2 already holds 9 and 10, so it only recurses into cluster 2. When you press "Insert a new minimum" and insert 1, 1 takes the min spot, and only the displaced 3 goes down into cluster 0.</p>
+
+<h2 id="s8">Deletion and the other operations</h2>
+<p>With the min and max fields, minimum and maximum are both O(1). member(<var>x</var>) first checks whether <var>x</var> is min or max, and if not, recurses into cluster high(<var>x</var>), once per level, for O(log log <var>u</var>). predecessor mirrors successor, with one small trap: because min isn't in any cluster, when the summary has no "earlier non-empty cluster," you still need to check whether min is smaller than <var>x</var>, because it might be the answer.</p>
+<p>Deletion is a little more involved, and the notebook has the complete code. The situations to watch for are:</p>
+<ul>
+  <li>Only one number is left in the structure: just clear min and max.</li>
+  <li>The number to delete is min: take the smallest number from the first non-empty cluster, promote it to be the new min, and delete that number instead.</li>
+  <li>The cluster becomes empty after the deletion: you also have to delete it from the summary. That looks like two recursive calls, but a cluster becoming empty means it held just one number, so that deletion only cost O(1), and there's still only one recursive call that really goes deep.</li>
+  <li>The number deleted is max: you need to work out the new max. The summary's max tells you the last non-empty cluster, and you can read that cluster's max.</li>
+</ul>
+<p>So insert, delete, member, successor and predecessor are all O(log log <var>u</var>). One fun application is sorting: insert <var>n</var> distinct integers between 0 and <var>u</var> − 1 into a vEB tree, then start from minimum and keep following successors. That sorts them in O(<var>n</var> log log <var>u</var>) time, beating the <a href="../../../en/sorting/linear-time-sorting/">Ω(<var>n</var> log <var>n</var>) lower bound for comparison sorting</a> (because we used the extra information that the keys are integers).</p>
+
+<h2 id="s9">The cost: space, and what people do in practice</h2>
+<p>The biggest drawback of a vEB tree is space. However many numbers the set holds, it has to prepare all the clusters for the entire universe, which takes Θ(<var>u</var>) space. With <var>u</var> = 2<sup>32</sup>, giving each number a single field already takes tens of gigabytes, even if the set holds only 10 numbers. On top of that, just creating an empty vEB tree takes Θ(<var>u</var>) time.</p>
+<p>In practice, there are a few improvements:</p>
+<ul>
+  <li><strong>Allocate space only for non-empty clusters</strong>: store the clusters in a hash table and create them only when needed. Each insert adds at most O(log log <var>u</var>) small structures, so the space drops to O(<var>n</var> log log <var>u</var>), at the cost of the time bounds becoming expected values.</li>
+  <li><strong>x-fast tries and y-fast tries</strong>: structures from a different line of work that also achieve O(log log <var>u</var>) successor queries, in O(<var>n</var>) space.</li>
+  <li><strong>64-way bitmap trees</strong>: make each node a 64-bit integer and use the CPU's "find the lowest set bit" instruction to locate the next 1 in one step. Each level narrows the range by a factor of 64, so <var>u</var> = 2<sup>24</sup> needs only 4 levels. Operating system schedulers, memory allocators and timer wheels often use tricks of this kind.</li>
+</ul>
+<p>Here's a Python version of that lowest-level trick, so you can get a feel for what "one word, one step" means:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">word_successor.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">lowest_bit</span>(w):
+    <span class="tok-k">return</span> (w &amp; -w).bit_length() - <span class="tok-n">1</span>      <span class="tok-c"># position of the lowest 1 bit</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">successor_in_word</span>(word, l):
+    <span class="tok-s">&quot;&quot;&quot;In a 64-bit word, find the smallest 1 bit above position l; return None if there isn&#x27;t one.&quot;&quot;&quot;</span>
+    rest = word &gt;&gt; (l + <span class="tok-n">1</span>) &lt;&lt; (l + <span class="tok-n">1</span>)    <span class="tok-c"># clear bit l and every bit below it</span>
+    <span class="tok-k">return</span> lowest_bit(rest) <span class="tok-k">if</span> rest <span class="tok-k">else</span> <span class="tok-k">None</span>
+
+
+word = <span class="tok-n">0</span>
+<span class="tok-k">for</span> x <span class="tok-k">in</span> (<span class="tok-n">3</span>, <span class="tok-n">17</span>, <span class="tok-n">40</span>):
+    word |= <span class="tok-n">1</span> &lt;&lt; x
+<span class="tok-b">print</span>(successor_in_word(word, <span class="tok-n">3</span>), successor_in_word(word, <span class="tok-n">17</span>), successor_in_word(word, <span class="tok-n">40</span>))   <span class="tok-c"># 17 40 None</span></code></pre></figure>
+<p>vEB trees themselves aren't often used directly in practice, but the idea of "take a square root each time, and recurse only once per level" is very important, and you'll meet it again in integer data structures and in cache-oblivious data layouts.</p>
+
+<h2 id="s10">Complexity summary</h2>
+<p>In the table below, <var>u</var> is the size of the universe and <var>n</var> is the number of numbers in the set.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Structure</th><th>member</th><th>insert / delete</th><th>successor / predecessor</th><th>min / max</th><th>Space</th></tr></thead>
+  <tbody>
+    <tr><td>Bit vector</td><td>O(1)</td><td>O(1)</td><td>O(<var>u</var>)</td><td>O(<var>u</var>)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>Two-level summary</td><td>O(1)</td><td>O(1) / O(√<var>u</var>)</td><td>O(√<var>u</var>)</td><td>O(√<var>u</var>)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>Balanced binary search tree</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>vEB tree</td><td>O(log log <var>u</var>)</td><td>O(log log <var>u</var>)</td><td>O(log log <var>u</var>)</td><td>O(1)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>vEB tree with clusters in a hash table</td><td colspan="3">Expected O(log log <var>u</var>)</td><td>O(1)</td><td>O(<var>n</var> log log <var>u</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>Deletion in the two-level summary is O(√<var>u</var>) because, after clearing a 1, you have to scan the whole cluster to know whether its summary slot should become 0.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ext-van-emde-boas.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">TwoLevel</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, u):
+        self.u = u
+        self.upper, self.lower = split_sizes(u)
+        self.bits = [<span class="tok-k">False</span>] * u
+        self.summary = [<span class="tok-k">False</span>] * self.upper
+
+    <span class="tok-k">def</span> <span class="tok-f">insert</span>(self, x):
+        self.bits[x] = <span class="tok-k">True</span>
+        self.summary[x // self.lower] = <span class="tok-k">True</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">delete</span>(self, x):
+        self.bits[x] = <span class="tok-k">False</span>
+        h = x // self.lower
+        start = h * self.lower
+        self.summary[h] = <span class="tok-b">any</span>(self.bits[start:start + self.lower])
+
+    <span class="tok-k">def</span> <span class="tok-f">successor</span>(self, x):
+        <span class="tok-s">&quot;&quot;&quot;Return the smallest element larger than x, or None if there isn&#x27;t one.&quot;&quot;&quot;</span>
+        h, l = <span class="tok-b">divmod</span>(x, self.lower)
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(l + <span class="tok-n">1</span>, self.lower):              <span class="tok-c"># 1. search onward in x&#x27;s own cluster</span>
+            <span class="tok-k">if</span> self.bits[h * self.lower + j]:
+                <span class="tok-k">return</span> h * self.lower + j
+        <span class="tok-k">for</span> g <span class="tok-k">in</span> <span class="tok-b">range</span>(h + <span class="tok-n">1</span>, self.upper):              <span class="tok-c"># 2. the next non-empty cluster</span>
+            <span class="tok-k">if</span> self.summary[g]:
+                <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(self.lower):             <span class="tok-c"># 3. the first 1 in that cluster</span>
+                    <span class="tok-k">if</span> self.bits[g * self.lower + j]:
+                        <span class="tok-k">return</span> g * self.lower + j
+        <span class="tok-k">return</span> <span class="tok-k">None</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">veb_insert</span>(V, x):
+    <span class="tok-s">&quot;&quot;&quot;Insert x into the vEB tree V (x isn&#x27;t in V yet).&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> V.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span>:                       <span class="tok-c"># empty: done in one step</span>
+        V.<span class="tok-b">min</span> = V.<span class="tok-b">max</span> = x
+        <span class="tok-k">return</span>
+    <span class="tok-k">if</span> x &lt; V.<span class="tok-b">min</span>:                           <span class="tok-c"># the new minimum stays outside; the old one goes down</span>
+        V.<span class="tok-b">min</span>, x = x, V.<span class="tok-b">min</span>
+    <span class="tok-k">if</span> V.u &gt; <span class="tok-n">2</span>:
+        h, l = V.high(x), V.low(x)
+        <span class="tok-k">if</span> V.cluster[h].<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span>:
+            veb_insert(V.summary, h)        <span class="tok-c"># the only recursion: record that cluster h has something</span>
+            V.cluster[h].<span class="tok-b">min</span> = V.cluster[h].<span class="tok-b">max</span> = l
+        <span class="tok-k">else</span>:
+            veb_insert(V.cluster[h], l)     <span class="tok-c"># the only recursion: put it in cluster h</span>
+    <span class="tok-k">if</span> x &gt; V.<span class="tok-b">max</span>:
+        V.<span class="tok-b">max</span> = x
+
+
+<span class="tok-k">def</span> <span class="tok-f">veb_successor</span>(V, x):
+    <span class="tok-s">&quot;&quot;&quot;Return the smallest element of V larger than x, or None if there isn&#x27;t one.&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> V.u == <span class="tok-n">2</span>:
+        <span class="tok-k">return</span> <span class="tok-n">1</span> <span class="tok-k">if</span> x == <span class="tok-n">0</span> <span class="tok-k">and</span> V.<span class="tok-b">max</span> == <span class="tok-n">1</span> <span class="tok-k">else</span> <span class="tok-k">None</span>
+    <span class="tok-k">if</span> V.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x &lt; V.<span class="tok-b">min</span>:
+        <span class="tok-k">return</span> V.<span class="tok-b">min</span>
+    h, l = V.high(x), V.low(x)
+    max_low = V.cluster[h].<span class="tok-b">max</span>
+    <span class="tok-k">if</span> max_low <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> l &lt; max_low:         <span class="tok-c"># the answer is in x&#x27;s own cluster</span>
+        <span class="tok-k">return</span> V.index(h, veb_successor(V.cluster[h], l))
+    nxt = veb_successor(V.summary, h)               <span class="tok-c"># the next non-empty cluster</span>
+    <span class="tok-k">if</span> nxt <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>
+    <span class="tok-k">return</span> V.index(nxt, V.cluster[nxt].<span class="tok-b">min</span>)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>van Emde Boas Trees</strong><span>ext-van-emde-boas.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ext-van-emde-boas.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ext-van-emde-boas.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ext-van-emde-boas.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ext-van-emde-boas.ipynb" download="ext-van-emde-boas.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s11">Practice questions</h2>
+<details class="exercise">
+  <summary>When <var>u</var> = 16, what are high(13) and low(13)? When <var>u</var> = 256 (16 clusters of 16 slots each), what are high(200) and low(200)?</summary>
+  <p>When <var>u</var> = 16, each cluster has 4 slots: 13 = 3 × 4 + 1, so high(13) = 3, low(13) = 1, and index(3, 1) = 13.</p>
+  <p>When <var>u</var> = 256, each cluster has 16 slots: 200 = 12 × 16 + 8, so high(200) = 12 and low(200) = 8. Binary makes it even quicker: 200 is 1100 1000, the first four bits 1100 are 12, and the last four bits 1000 are 8.</p>
+</details>
+<details class="exercise">
+  <summary>In a vEB tree with <var>u</var> = 2<sup>16</sup>, how many levels does the recursion pass through on its way from the top down to a structure of size 2? What about <var>u</var> = 2<sup>64</sup>?</summary>
+  <p>Each level of recursion takes the square root of the universe size, halving the number of bits: 2<sup>16</sup> → 2<sup>8</sup> → 2<sup>4</sup> → 2<sup>2</sup> → 2<sup>1</sup>. That's 4 square roots (exactly log<sub>2</sub> 16 = log log <var>u</var>), so counting the top level, it passes through 5 levels.</p>
+  <p>When <var>u</var> = 2<sup>64</sup>, the number of bits goes 64 → 32 → 16 → 8 → 4 → 2 → 1, which is 6 square roots and 7 levels in all. The universe grew from about sixty-five thousand to about 18 quintillion, yet the number of levels went up by only two.</p>
+</details>
+<details class="exercise">
+  <summary>Let <var>u</var> = 16 and the set be {2, 3, 7, 14}. Write down the top level's min and max, the low values stored in each cluster, and the contents of the summary. Then trace successor(7).</summary>
+  <p>min = 2 (recorded only on the outside, not in a cluster) and max = 14. The other numbers go down: 3 → slot 3 of cluster 0; 7 → slot 3 of cluster 1; 14 → slot 2 of cluster 3. So cluster 0 = {3}, cluster 1 = {3}, cluster 2 is empty, cluster 3 = {2}, and summary = {0, 1, 3}.</p>
+  <p>successor(7): 7 is not smaller than min 2. high(7) = 1 and low(7) = 3. Cluster 1's max is 3, and nothing is larger than 3, so we look further on. Looking for the successor of 1 in the summary skips the empty cluster 2 and gives 3. Cluster 3's min is 2, so the answer is 3 × 4 + 2 = 14.</p>
+</details>
+<details class="exercise">
+  <summary>If you changed the rule so that min is also stored in a cluster (just as an extra copy), would insertion get slower? Why?</summary>
+  <p>Yes. Inserting into an empty cluster used to mean just setting min and max, done in O(1). If min had to go into the cluster too, you'd really have to recurse into that cluster, whose own clusters are empty as well, so it would recurse again, and so on. Meanwhile the summary would also need a recursive call to record the cluster.</p>
+  <p>So each level could have two recursive calls, <var>T</var>(<var>u</var>) = 2 <var>T</var>(√<var>u</var>) + O(1), which solves to O(log <var>u</var>), and the vEB tree's advantage would be gone. "min doesn't go down" is exactly what lets an empty cluster be filled in one step.</p>
+</details>
+<details class="exercise">
+  <summary>With the set {1, 4, 6, 9, 11, 14} (the same as in the demo), trace predecessor(4). If you write it as a straight mirror image of successor, where does it go wrong?</summary>
+  <p>high(4) = 1 and low(4) = 0. Cluster 1's min is 0, and nothing is smaller than 0, so we look in the earlier clusters. Looking for the predecessor of 1 in the summary: cluster 0 is empty, so the summary has nothing smaller than 1, and it returns "none."</p>
+  <p>Stopping there and answering "no predecessor" would be wrong! The correct answer is 1. It's the overall min, recorded only on the outside and in no cluster, so of course the summary can't see it. That's why, when predecessor finds nothing in the summary, it needs one more check: if min exists and is smaller than <var>x</var>, the answer is min.</p>
+</details>
+<details class="exercise">
+  <summary>About how much space would a vEB tree need to handle 32-bit integers (<var>u</var> = 2<sup>32</sup>)? If the set held only a million numbers, what would you do?</summary>
+  <p>A vEB tree takes Θ(<var>u</var>) space, about 4.3 billion positions. Every structure has to store at least min, max and references to its clusters, so even at just 8 bytes per position, that's tens of gigabytes, more than an ordinary computer can hold.</p>
+  <p>With only a million numbers, you could switch to a hash table that stores only the non-empty clusters, for roughly 10<sup>6</sup> × log log 2<sup>32</sup> = 5 × 10<sup>6</sup> small structures, which is perfectly acceptable. Or just use a balanced binary search tree: log<sub>2</sub> 10<sup>6</sup> ≈ 20 is more than vEB's 5 levels, but the constants are small and it's simple to implement, so in practice it's often just as fast.</p>
+</details>
+
+
+
+<h2 id="s12">What's next</h2>
+<p>That wraps up the advanced data structures of Part V. Looking back, each structure was built for one particular need: B-trees for disks, disjoint sets for "are these in the same group?", Fibonacci heaps for lots of decrease_key operations, and vEB trees for using the extra information that "the keys are small integers" to take the logarithm of a logarithm. The notebook's challenge uses a vEB tree to build a seat reservation system, the same idea as LeetCode problem 1845.</p>
+<p>Next up is Part VI and <a href="../../../en/graph/elementary/">elementary graph algorithms</a>. We'll start working in a world made of vertices and edges, where the queues, heaps and disjoint sets you've learned so far become your main problem-solving tools.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ext-veb"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/advanced-ds/fibonacci-heaps/"><small>Previous · Bonus chapter</small><span>Fibonacci heaps</span></a><a class="next" href="../../../en/graph/elementary/"><small>Next · Chapter 20</small><span>Elementary graph algorithms</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">What&#x27;s the problem?</a></li><li><a href="#s3">Step 1: a bit vector</a></li><li><a href="#s4">Step 2: add a summary layer</a></li><li><a href="#s5">Step 3: recurse</a></li><li><a href="#s6">The key trick: keep the minimum and maximum outside</a></li><li><a href="#s7">Insertion</a></li><li><a href="#s8">Deletion and the other operations</a></li><li><a href="#s9">The cost: space, and what people do in practice</a></li><li><a href="#s10">Complexity summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s11">Practice questions</a></li><li><a href="#s12">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

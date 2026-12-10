@@ -24,6 +24,7 @@
 # %%
 import itertools
 import math
+import random
 from fractions import Fraction
 
 items = ["蘋果", "香蕉", "芭樂", "芒果"]

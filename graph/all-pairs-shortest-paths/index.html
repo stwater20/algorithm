@@ -6,12 +6,16 @@
 <title>全點對最短路徑視覺化教學：Floyd–Warshall、遞移閉包與 Johnson 演算法｜演算法，慢慢來</title>
 <meta name="description" content="一次算出每一對點之間的最短距離：用互動圖解看懂「多走一條邊」的矩陣式動態規劃、三層迴圈的 Floyd–Warshall（以及為什麼 k 一定要在最外層）、用 next 矩陣還原路徑、遞移閉包，還有靠重新秤重讓 Dijkstra 也能處理負邊的 Johnson 演算法。">
 <link rel="canonical" href="https://algorithm.sectools.tw/graph/all-pairs-shortest-paths/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/all-pairs-shortest-paths/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/all-pairs-shortest-paths/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/all-pairs-shortest-paths/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="全點對最短路徑（All-Pairs Shortest Paths）">
 <meta property="og:description" content="一次算出每一對點之間的最短距離：用互動圖解看懂「多走一條邊」的矩陣式動態規劃、三層迴圈的 Floyd–Warshall（以及為什麼 k 一定要在最外層）、用 next 矩陣還原路徑、遞移閉包，還有靠重新秤重讓 Dijkstra 也能處理負邊的 Johnson 演算法。">
 <meta property="og:url" content="https://algorithm.sectools.tw/graph/all-pairs-shortest-paths/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
 <meta property="article:modified_time" content="2026-12-09">
 <meta name="theme-color" content="#fcf3e8">
@@ -95,7 +99,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../graph/all-pairs-shortest-paths/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/graph/all-pairs-shortest-paths/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -229,7 +233,7 @@
 <nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VI">第六部　圖論演算法</a></li><li aria-current="page">全點對最短路徑</li></ol></nav>
 <p class="eyebrow">第 23 章 · 第六部 圖論演算法</p>
 <h1>全點對最短路徑（All-Pairs Shortest Paths）</h1>
-<p class="en">All-Pairs Shortest Paths</p>
+<p class="en" lang="en">All-Pairs Shortest Paths</p>
 <ul class="chips"><li>約 17 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>第三版第 25 章</li><li>更新於 2026-12-09</li></ul>
 </header>
 <article class="prose">

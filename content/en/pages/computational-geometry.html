@@ -1,0 +1,264 @@
+<!--
+{
+  "id": "ext-geo",
+  "kind": "chapter",
+  "chapter": "ext-geo",
+  "slug": "topics/computational-geometry/",
+  "title": "Computational Geometry Visualized: Cross Products, Segment Intersection, Sweep Lines, Convex Hulls (Andrew's Monotone Chain) and Closest Pair",
+  "h1": "Computational Geometry",
+  "nav": "Computational geometry",
+  "desc": "Drag-and-drop visuals showing how the cross product tells left turns from right turns, how to test whether two segments intersect (collinear cases included), the sweep-line idea, Andrew's monotone chain for convex hulls with a stack, and divide-and-conquer closest pair, plus UVa and LeetCode solutions.",
+  "card": "Points and segments in the plane: cross products, segment intersection, convex hulls and the closest pair.",
+  "notebooks": ["ext-computational-geometry"]
+}
+-->
+<p class="lede">A map app has to decide whether your location is inside a certain district, a game has to decide whether a bullet hit a wall, and a drawing program has to find the smallest outline that wraps around a cluster of points. The stars of all these problems are points and segments in the plane, and the algorithms that handle them are called <strong>computational geometry</strong>. This chapter starts from one small tool, the "cross product," uses it to tell which way a path turns and whether segments intersect, and then goes all the way to convex hulls and the closest pair of points. Almost the whole chapter needs nothing but addition, subtraction and multiplication: no division and no trigonometry.</p>
+<div class="note">This is a bonus chapter. The 3rd edition of CLRS had a whole chapter on computational geometry, and the 4th edition dropped it. These techniques are still very common in programming contests and in practice, though, so we've gathered them here.</div>
+
+<h2>Start with a picture</h2>
+<p>Imagine you're driving toward a fork in the road. You drove from point A to point B, and next you're heading for point C. Without looking at a single number, you know whether you need to turn "left," turn "right," or "keep going straight." That instinct every driver has is the most basic question in computational geometry: <strong>walking from p to q and then on to r, do you turn left or right?</strong></p>
+<p>Nearly every algorithm in this chapter eventually comes down to this question. Deciding whether two segments cross means asking "left or right?" four times; wrapping a rubber band around a set of points means walking around the outside, and the moment you notice you "turned right," you know the point you just passed doesn't belong on the outline. So let's sharpen this tool first.</p>
+
+<h2>The cross product: left turn or right turn?</h2>
+<p>A point in the plane is written with coordinates (<var>x</var>, <var>y</var>). The arrow from point <var>p</var> to point <var>q</var> is called a <strong>vector</strong>, written <var>q</var> − <var>p</var>, and its two components are (<var>q<sub>x</sub></var> − <var>p<sub>x</sub></var>, <var>q<sub>y</sub></var> − <var>p<sub>y</sub></var>). The <strong>cross product</strong> of two vectors <var>u</var> = (<var>u<sub>x</sub></var>, <var>u<sub>y</sub></var>) and <var>v</var> = (<var>v<sub>x</sub></var>, <var>v<sub>y</sub></var>) is defined as</p>
+<div class="formula"><var>u</var> × <var>v</var> = <var>u<sub>x</sub></var> · <var>v<sub>y</sub></var> − <var>u<sub>y</sub></var> · <var>v<sub>x</sub></var></div>
+<p>The version we use most is the one "starting from <var>p</var>": cross(<var>p</var>, <var>q</var>, <var>r</var>) = (<var>q</var> − <var>p</var>) × (<var>r</var> − <var>p</var>). Its sign answers the driving question exactly:</p>
+<ul>
+  <li><strong>Greater than 0</strong>: looking from <var>p</var> toward <var>q</var>, <var>r</var> is on the <strong>left</strong>, so <var>p</var> → <var>q</var> → <var>r</var> goes counterclockwise and turns left.</li>
+  <li><strong>Less than 0</strong>: <var>r</var> is on the <strong>right</strong>, so the path goes clockwise and turns right.</li>
+  <li><strong>Equal to 0</strong>: the three points are <strong>collinear</strong>, and <var>r</var> lies on the line <var>pq</var> (maybe inside the segment, maybe out on its extension).</li>
+</ul>
+<h3>Why does the sign give the direction?</h3>
+<p>The absolute value of the cross product is the area of the parallelogram spanned by the two vectors, which is twice the area of triangle <var>pqr</var>. As for the sign, think of it this way. Try the most standard case first: <var>u</var> = (1, 0) points due east and <var>v</var> = (0, 1) points due north. Turning from east to north is counterclockwise, and the cross product is 1 × 1 − 0 × 0 = 1, which is positive. If you swap <var>v</var> for (0, −1), pointing due south, the cross product becomes −1, which is negative. For the general case, rotate the whole picture so that <var>u</var> points due east; rotation changes neither the area nor "counterclockwise versus clockwise," so the conclusion is the same.</p>
+<p>Let's work an example: <var>p</var> = (2, 2), <var>q</var> = (8, 3), <var>r</var> = (5, 7). Then <var>q</var> − <var>p</var> = (6, 1) and <var>r</var> − <var>p</var> = (3, 5), so the cross product = 6 × 5 − 1 × 3 = 27. It's positive, so this is a left turn, and triangle <var>pqr</var> has area 27 ÷ 2 = 13.5.</p>
+<pre data-title="cross.py"><code class="language-python">def cross(o, a, b):
+    """(a − o) × (b − o): positive is a left turn, negative a right turn, 0 collinear."""
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+
+def orientation(p, q, r):
+    c = cross(p, q, r)
+    return (c &gt; 0) - (c &lt; 0)     # 1: left turn, -1: right turn, 0: collinear
+
+
+print(cross((2, 2), (8, 3), (5, 7)))         # 27, a left turn
+print(orientation((1, 1), (5, 3), (11, 6)))  # 0, the three points are collinear
+</code></pre>
+
+<h3>Interactive visualization: drag three points</h3>
+<p>Drag the three points <var>p</var>, <var>q</var> and <var>r</var> with your mouse (or finger). The dashed line passes through <var>p</var> and <var>q</var>, and the faint green area is its "left side." The triangle's color tells you the sign of the cross product: green for a left turn, red for a right turn, yellow for collinear. The explanation below works out every term of the cross product as you go.</p>
+
+<figure class="viz" data-viz="ext-geo-orientation">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Drag the three points on the grid paper and watch how the sign of the cross product changes.</p>
+  <noscript><p>This interactive visualization needs JavaScript to work, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<aside class="callout key"><p class="callout-title">Why not use angles?</p><p>You could also decide left or right by using <code>atan2</code> to get the angle of each direction and subtracting, but that brings in floating-point error: when three points are almost collinear, the angle difference might be 0.0000001, or rounding might turn it into −0.0000001, and the answer flips. The cross product uses only multiplication and subtraction, so when the coordinates are integers, the result is a <strong>perfectly exact</strong> integer. This is the most important habit in computational geometry: <strong>if you can use integers, don't use floating point; if you can use a cross product, don't compute angles, slopes or quotients.</strong> The one thing to watch for is overflow: with coordinates up to 10<sup>9</sup>, products reach 10<sup>18</sup>, so in C++ you need <code>long long</code>.</p></aside>
+
+<h3>Polygon area, while we're at it</h3>
+<p>Since the cross product is twice a triangle's area, you can use it to find the area of any polygon. List the polygon's vertices in order (clockwise or counterclockwise), and for every edge (<var>x<sub>i</sub></var>, <var>y<sub>i</sub></var>) → (<var>x<sub>i+1</sub></var>, <var>y<sub>i+1</sub></var>) compute <var>x<sub>i</sub></var> · <var>y<sub>i+1</sub></var> − <var>x<sub>i+1</sub></var> · <var>y<sub>i</sub></var>. Add them all up, divide by 2, and take the absolute value to get the area. This is called the <strong>shoelace formula</strong>, because the criss-cross multiplication looks like lacing up a shoe. If you skip the absolute value, the sign also tells you whether the vertices are listed counterclockwise (positive) or clockwise (negative).</p>
+<pre data-title="polygon_area.py"><code class="language-python">def polygon_area2(poly):
+    """Return twice the polygon's area (positive when counterclockwise), using integers throughout."""
+    total = 0
+    for i in range(len(poly)):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % len(poly)]   # the last vertex wraps around to the first
+        total += x1 * y2 - x2 * y1
+    return total
+
+
+print(polygon_area2([(0, 0), (4, 0), (4, 3), (0, 3)]) / 2)   # 12.0
+</code></pre>
+
+<h2>Do two segments intersect?</h2>
+<p>You're given segment <var>ab</var> and segment <var>cd</var>. Do they touch? Touching at an endpoint counts. The intuitive approach is to solve a system of equations for the intersection point, but that needs division, plus separate handling for parallel segments, and it's easy to get wrong. Thinking in cross products is much cleaner.</p>
+<h3>Crossing each other</h3>
+<p>If two segments cross "in the middle," then <var>c</var> and <var>d</var> must lie on opposite sides of the line <var>ab</var>, and <var>a</var> and <var>b</var> must lie on opposite sides of the line <var>cd</var>. Conversely, when both conditions hold, the segments must cross. So all you need is four cross products:</p>
+<ul>
+  <li>side_a = cross(<var>c</var>, <var>d</var>, <var>a</var>) and side_b = cross(<var>c</var>, <var>d</var>, <var>b</var>): which side of the line <var>cd</var> <var>a</var> and <var>b</var> are on;</li>
+  <li>side_c = cross(<var>a</var>, <var>b</var>, <var>c</var>) and side_d = cross(<var>a</var>, <var>b</var>, <var>d</var>): which side of the line <var>ab</var> <var>c</var> and <var>d</var> are on.</li>
+</ul>
+<p>If side_a and side_b have opposite signs, and side_c and side_d also have opposite signs, the two segments <strong>cross each other</strong> and definitely intersect. Having just one pair with opposite signs isn't enough: for example, if <var>cd</var> is very short, the line <var>ab</var> may split its endpoints, yet the whole of <var>cd</var> may sit off to the side of the extension of segment <var>ab</var>, never touching it.</p>
+<h3>The awkward special cases</h3>
+<p>If some cross product is exactly 0, an endpoint is <strong>collinear</strong> with the other segment. It might land right on that segment (say, in a T shape, or when two segments on the same line partly overlap), or it might be out on the extension and not touch. So you need one more check: does this endpoint's position fall within the range spanned by the other segment's two endpoints? Since we already know the three points are collinear, it's enough to check that both <var>x</var> and <var>y</var> lie between the two endpoints' values.</p>
+<aside class="callout warn"><p class="callout-title">Common mistakes</p><p>The most common mistake is forgetting the "collinear but apart" case. Take the segments (0, 0)–(2, 2) and (3, 3)–(5, 5): all four cross products are 0, and a program that only checks "are the signs opposite?" or "is any of them 0?" will wrongly report an intersection. Another common mistake is testing for opposite signs with side_a × side_b &lt; 0 when the coordinates are large enough for the product to overflow; in C++ you can compare the signs separately instead.</p></aside>
+<p>The complete test, written in Python, is in "Try it in Python" below (<code>segments_intersect</code>).</p>
+
+<h3>Interactive visualization: drag two segments</h3>
+<p>Drag the four endpoints <var>A</var>, <var>B</var>, <var>C</var> and <var>D</var>, and the explanation lists the four cross products and the reasoning behind the verdict. When the segments don't intersect, they're drawn dashed. Be sure to try the buttons below the picture, especially "T shape," "Collinear and overlapping," "Collinear but apart" and "The extension touches, the segment doesn't": they match each of the special cases above.</p>
+
+<figure class="viz" data-viz="ext-geo-segments">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Drag the endpoints of the two segments and see how the four cross products decide whether they intersect.</p>
+  <noscript><p>This interactive visualization needs JavaScript to work, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h2>Sweep lines: many segments</h2>
+<p>With <var>n</var> segments, if you want to know whether "any two of them intersect," the most direct way is to check every pair, <var>n</var>(<var>n</var> − 1)/2 pairs in all, or O(<var>n</var><sup>2</sup>). When <var>n</var> is a hundred thousand, that's five billion pairs to check, which is far too slow.</p>
+<p>A beautiful idea called the <strong>sweep line</strong> helps. Imagine a vertical line sliding slowly from the far left across the whole plane to the right. At any moment, the segments that cross this line can be put in order by "where they meet the sweep line, from bottom to top." The key observation: <strong>if two segments intersect, then at some moment before they meet, they must be next to each other in this order.</strong> So instead of checking every pair, we only need to check pairs that are "ever neighbors."</p>
+<p>The sweep line doesn't really move continuously; it only stops at segment endpoints, and these positions are called <strong>events</strong>. Sort the 2<var>n</var> endpoints by <var>x</var> and process them in order:</p>
+<ul>
+  <li>At a segment's <strong>left endpoint</strong>: insert it into the current order, and check whether it intersects its new neighbor above or its new neighbor below.</li>
+  <li>At a segment's <strong>right endpoint</strong>: delete it from the order. The two segments that used to sandwich it are now neighbors, so check whether they intersect.</li>
+</ul>
+<p>As soon as any check finds an intersection, you can stop and report it. The "current order" needs to support insert, delete and finding the neighbors above and below; with a balanced binary search tree such as a <a href="{{link:ch13}}">red-black tree</a>, each operation is O(log <var>n</var>). Sorting is O(<var>n</var> log <var>n</var>), plus 2<var>n</var> events at O(log <var>n</var>) each, for O(<var>n</var> log <var>n</var>) in total.</p>
+<p>A few things need care when you implement it: when several endpoints share the same <var>x</var> coordinate, handle left endpoints before right endpoints, or you'll miss intersections where segments just touch at an endpoint; vertical segments also need a special convention. That's also why, in contests where <var>n</var> isn't large, people usually prefer to just check every pair. The sweep-line idea itself is very widely useful: finding the area of a union of rectangles or finding the closest pair can both be done with a sweep line too.</p>
+
+<h2>Convex hulls</h2>
+<p>Hammer a bunch of nails into a board, stretch a rubber band wide enough to surround all of them, and let go. Once the band snaps tight, the nails it presses against form a polygon called the <strong>convex hull</strong> of those points. More precisely, the convex hull is the smallest convex polygon containing all the points; "convex" means that the segment joining any two points of the polygon stays inside the polygon, with no dents.</p>
+<p>The convex hull is a star problem in computational geometry: finding the two points farthest apart in a set (both are always on the hull), collision detection and shape recognition often start by computing a convex hull. If you walk once around the hull counterclockwise, <strong>every corner is a left turn</strong>. That property is the heart of the algorithm.</p>
+<h3>Andrew's monotone chain</h3>
+<p>There are several classic convex hull algorithms. Here we'll introduce the one that's easiest to get right, <strong>Andrew's monotone chain</strong>. It splits the hull into an upper half and a lower half:</p>
+<ol>
+  <li>Sort the points by <var>x</var> from smallest to largest (breaking ties by <var>y</var>). The leftmost and rightmost points are always on the hull.</li>
+  <li><strong>Lower hull</strong>: sweep through the points from left to right, using a stack to remember "the points currently believed to be on the bottom edge." For each new point <var>p</var>, check whether the top two points of the stack and <var>p</var> make a left turn. If not (a right turn or collinear), the point on top of the stack can't be on the hull, so pop it and keep checking until there's a left turn or only one point is left in the stack. Finally, push <var>p</var> onto the stack.</li>
+  <li><strong>Upper hull</strong>: go from right to left and apply exactly the same rule again.</li>
+  <li>Join the two parts. Both parts start and end with the leftmost and rightmost points, so drop one copy of each, and you have the hull in counterclockwise order.</li>
+</ol>
+<p>Why is "pop whenever it isn't a left turn" correct? Suppose the top two points on the stack are <var>a</var> and <var>b</var>, and the new point <var>p</var> makes <var>a</var> → <var>b</var> → <var>p</var> a right turn. Then <var>b</var> lies above segment <var>ap</var> (or on it), enclosed by <var>a</var>, <var>p</var> and the points further down. A rubber band pulled straight from <var>a</var> to <var>p</var> would be tighter, so <var>b</var> can't be a vertex of the lower hull.</p>
+<h3>Interactive visualization: building a hull with a stack</h3>
+<p>The visualization builds the lower hull and then the upper hull, step by step, with the stack's contents shown below the picture. The two yellow segments are the turn being checked, and red points are the ones being popped. You can click the grid paper to add or remove points, or try "Many points in a line" to see how collinear points are handled. The code beside it is written the same way as <code>convex_hull</code> in the notebook, and <code>cross</code> is the cross product defined earlier.</p>
+
+<figure class="viz" data-viz="ext-geo-hull">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for Andrew's monotone chain convex hull">
+<li>def convex_hull(points):</li>
+<li>    pts = sorted(set(points))         # sort by x, then by y on ties</li>
+<li>    if len(pts) &lt;= 2:</li>
+<li>        return pts</li>
+<li>    def half(seq):                    # walk along one side, keep the hull</li>
+<li>        st = []                       # the stack</li>
+<li>        for p in seq:</li>
+<li>            while len(st) &gt; 1 and cross(st[-2], st[-1], p) &lt;= 0:</li>
+<li>                st.pop()              # not a left turn: pop</li>
+<li>            st.append(p)</li>
+<li>        return st</li>
+<li>    lower = half(pts)                 # left to right: lower hull</li>
+<li>    upper = half(pts[::-1])           # right to left: upper hull</li>
+<li>    return lower[:-1] + upper[:-1]    # ends repeat, drop one copy each</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h3>How long does it take?</h3>
+<p>Sorting takes O(<var>n</var> log <var>n</var>). After that, even though there's a <code>while</code> loop inside the <code>for</code> loop, in each pass every point is <strong>pushed at most once and popped at most once</strong>, so the two passes together do O(<var>n</var>) work. The total time is set by the sort: O(<var>n</var> log <var>n</var>).</p>
+<p>Can it be faster? In general, no. If there were a convex hull algorithm faster than O(<var>n</var> log <var>n</var>), you could use it to sort: turn each number <var>x</var> into the point (<var>x</var>, <var>x</var><sup>2</sup>) on a parabola. All of those points are on the hull, and the hull's order is the sorted order. But comparison-based sorting can't beat O(<var>n</var> log <var>n</var>).</p>
+<h3>Other convex hull algorithms</h3>
+<ul>
+  <li><strong>Graham scan</strong>: first find the lowest point to use as an anchor, sort the other points by "angle as seen from the anchor," then go around once with the same stack rule as above. Comparing angles can also be done with cross products, without ever computing an actual angle. It runs in the same time as Andrew's monotone chain; the difference is how the points are sorted. Andrew's version only needs a sort by coordinates, which makes it less likely to go wrong with collinear points.</li>
+  <li><strong>Jarvis march</strong>, also called <strong>gift wrapping</strong>: start from the leftmost point, and at each step search all the points for the "rightmost direction," wrapping around one corner at a time like wrapping a present. Each step looks at all <var>n</var> points, and the hull has <var>h</var> vertices, so the time is O(<var>n</var><var>h</var>). When the hull has very few vertices, it's actually faster than O(<var>n</var> log <var>n</var>).</li>
+</ul>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>The code pops when the cross product is ≤ 0, so collinear points lying on the hull's edges get thrown away. If a problem asks you to "count the points on the edges too" (LeetCode 587, for example), how would you change it? The answer is in the exercises below.</p></aside>
+
+<h2>The closest pair of points</h2>
+<p>Given <var>n</var> points in the plane, find the two closest together. An air traffic control system looking for the two planes nearest each other faces exactly this problem. Brute force checks all <var>n</var>(<var>n</var> − 1)/2 pairs, which is O(<var>n</var><sup>2</sup>). <a href="{{link:ch04}}">Divide and conquer</a> gets it down to O(<var>n</var> log <var>n</var>), and its key step is very illuminating.</p>
+<h3>Divide and conquer</h3>
+<ol>
+  <li>Sort the points by <var>x</var>. When there are at most 3 points, just compare every pair.</li>
+  <li>Split down the middle with a vertical line <var>x</var> = ℓ into a left half and a right half, recursively find the closest distance in each, and call the smaller of the two δ.</li>
+  <li>The closest pair might also be "one on the left, one on the right." For such a pair to be closer than δ, both points must be less than δ away horizontally from the dividing line. So you only need to consider the points in a <strong>strip</strong> extending δ to each side of the dividing line.</li>
+  <li>Sort the points in the strip by <var>y</var>. For each point, only look ahead at points whose <var>y</var> differs by less than δ; once the difference in <var>y</var> exceeds δ, every later point is only farther, so you can stop.</li>
+</ol>
+<h3>Why only a few comparisons in the strip?</h3>
+<p>This is the most delightful part of the whole algorithm, so let's take it slowly. The strip might contain lots of points, but for a given point <var>a</var>, every point <var>b</var> it needs to be compared with lies inside a rectangle "2δ wide and δ tall" (δ to each side, and δ upward). Cut this rectangle into 8 small squares with side δ/2, 4 on each side.</p>
+<p>Each small square can hold at most one point. A small square lies entirely on one side of the dividing line, and any two points inside it are at most a diagonal, δ/√2, apart, which is less than δ; but points on the same side are at least δ apart from each other (δ is the closest distance on that side), a contradiction. So the rectangle holds at most 8 points, and leaving out <var>a</var> itself, <var>a</var> needs to be compared with at most 7 later points. Checking the strip is therefore O(<var>n</var>).</p>
+<p>If every level sorts its strip by <var>y</var> all over again, the time is <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + O(<var>n</var> log <var>n</var>) = O(<var>n</var> log<sup>2</sup> <var>n</var>). The visualization and the code below use this easier-to-follow version. For a true O(<var>n</var> log <var>n</var>), have the recursion also return "the points sorted by <var>y</var>" and merge the two halves the way <a href="{{link:ch02-merge-sort}}">merge sort</a> does; the challenge in the notebook is written exactly that way.</p>
+<p>Always compare distances using their <strong>squares</strong>: comparing √<var>A</var> &lt; √<var>B</var> is the same as comparing <var>A</var> &lt; <var>B</var>, so there's no square root to take and everything stays an exact integer. Here are the two little helpers the code beside the visualization needs, plus the public function:</p>
+<pre data-title="closest_pair.py"><code class="language-python">def d2(a, b):
+    """The squared distance between two points."""
+    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+
+
+def brute_force(px):
+    """When there are only a few points, compare every pair."""
+    return min(d2(px[i], px[j]) for i in range(len(px)) for j in range(i + 1, len(px)))
+
+
+def closest_pair_sq(points):
+    """At least two points. Returns the squared distance of the closest pair. closest is the code beside the visualization."""
+    return closest(sorted(points))      # sort by x first
+</code></pre>
+
+<h3>Interactive visualization: divide and conquer with a strip</h3>
+<p>Gray points aren't part of the stretch currently being handled. The vertical line is the dividing line, the pale yellow area is the strip of width δ, and the points in the strip are listed below the picture in order of <var>y</var>. Among the default 10 points, the closest distance in the left half is √13 and in the right half √10, but the true closest pair, (7, 7) and (9, 6), is only √5 apart and sits right across the top-level dividing line. Watch how the algorithm finds them in the strip.</p>
+
+<figure class="viz" data-viz="ext-geo-closest">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for divide-and-conquer closest pair">
+<li>def closest(px):                      # px sorted by x; returns a squared distance</li>
+<li>    if len(px) &lt;= 3:</li>
+<li>        return brute_force(px)        # only a few points: compare every pair</li>
+<li>    mid = len(px) // 2</li>
+<li>    line_x = px[mid][0]               # split down the middle</li>
+<li>    best = min(closest(px[:mid]), closest(px[mid:]))</li>
+<li>    near = [p for p in px if (p[0] - line_x) ** 2 &lt; best]</li>
+<li>    near.sort(key=lambda p: p[1])     # the points in the strip, sorted by y</li>
+<li>    for i, a in enumerate(near):</li>
+<li>        for b in near[i + 1:]:</li>
+<li>            if (b[1] - a[1]) ** 2 &gt;= best:</li>
+<li>                break                 # y differs too much: skip the rest</li>
+<li>            if d2(a, b) &lt; best:</li>
+<li>                best = d2(a, b)       # closer: update δ²</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h2>Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem</th><th>Method</th><th>Time</th><th>Key point</th></tr></thead>
+  <tbody>
+    <tr><td>Left turn or right turn</td><td>Cross product</td><td>O(1)</td><td>Only multiplication and subtraction; perfectly exact with integer coordinates</td></tr>
+    <tr><td>Polygon area</td><td>Shoelace formula</td><td>O(<var>n</var>)</td><td>The sign gives the order of the vertices</td></tr>
+    <tr><td>Do two segments intersect?</td><td>Four cross products + collinear check</td><td>O(1)</td><td>Don't forget "collinear but apart"</td></tr>
+    <tr><td>Do any two of <var>n</var> segments intersect?</td><td>Sweep line + balanced tree</td><td>O(<var>n</var> log <var>n</var>)</td><td>Only check segments that are ever neighbors</td></tr>
+    <tr><td>Convex hull</td><td>Andrew's monotone chain, Graham scan</td><td>O(<var>n</var> log <var>n</var>)</td><td>Each point is pushed and popped at most once</td></tr>
+    <tr><td>Convex hull</td><td>Jarvis march</td><td>O(<var>n</var><var>h</var>)</td><td><var>h</var> is the number of hull vertices</td></tr>
+    <tr><td>Closest pair</td><td>Divide and conquer</td><td>O(<var>n</var> log <var>n</var>)</td><td>Each point in the strip is compared with at most 7 others</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Exercises</h2>
+<details class="exercise">
+  <summary>Let <var>p</var> = (1, 1) and <var>q</var> = (5, 2). For each of <var>r</var> = (3, 6), (9, 3) and (6, 0), decide which side of the directed line <var>p</var> → <var>q</var> it is on.</summary>
+  <p><var>q</var> − <var>p</var> = (4, 1).</p>
+  <p><var>r</var> = (3, 6): <var>r</var> − <var>p</var> = (2, 5), and the cross product = 4 × 5 − 1 × 2 = 18 &gt; 0, so it's on the left (a left turn).</p>
+  <p><var>r</var> = (9, 3): <var>r</var> − <var>p</var> = (8, 2), and the cross product = 4 × 2 − 1 × 8 = 0, so the three points are collinear. In fact (8, 2) is exactly twice (4, 1), and <var>r</var> lies on the extension of <var>pq</var>.</p>
+  <p><var>r</var> = (6, 0): <var>r</var> − <var>p</var> = (5, −1), and the cross product = 4 × (−1) − 1 × 5 = −9 &lt; 0, so it's on the right (a right turn).</p>
+</details>
+<details class="exercise">
+  <summary>Do the segments (0, 0)–(4, 4) and (1, 3)–(3, 1) intersect? What about (0, 0)–(2, 2) and (3, 3)–(5, 5)?</summary>
+  <p>First pair: let <var>a</var> = (0, 0), <var>b</var> = (4, 4), <var>c</var> = (1, 3), <var>d</var> = (3, 1). Then <var>d</var> − <var>c</var> = (2, −2). side_a = (2, −2) × (<var>a</var> − <var>c</var>) = (2, −2) × (−1, −3) = 2 × (−3) − (−2) × (−1) = −8; side_b = (2, −2) × (3, 1) = 2 × 1 − (−2) × 3 = 8, one negative and one positive. side_c = (4, 4) × (1, 3) = 12 − 4 = 8; side_d = (4, 4) × (3, 1) = 4 − 12 = −8, again one positive and one negative. The segments cross each other, so they intersect (at (2, 2)).</p>
+  <p>Second pair: all four points lie on the line <var>y</var> = <var>x</var>, so all four cross products are 0. Next, check the ranges: neither (3, 3) nor (5, 5) has an <var>x</var> between 0 and 2, and neither (0, 0) nor (2, 2) has an <var>x</var> between 3 and 5. No endpoint lies on the other segment, so they <strong>don't intersect</strong>. This is the "collinear but apart" case.</p>
+</details>
+<details class="exercise">
+  <summary>Use the shoelace formula to find the area of the quadrilateral (1, 0) → (4, 1) → (3, 4) → (0, 2), and decide whether its vertices are listed clockwise or counterclockwise.</summary>
+  <p>For each edge compute <var>x<sub>i</sub></var> · <var>y<sub>i+1</sub></var> − <var>x<sub>i+1</sub></var> · <var>y<sub>i</sub></var>: (1, 0) → (4, 1) gives 1 × 1 − 4 × 0 = 1; (4, 1) → (3, 4) gives 4 × 4 − 3 × 1 = 13; (3, 4) → (0, 2) gives 3 × 2 − 0 × 4 = 6; (0, 2) → (1, 0) gives 0 × 0 − 1 × 2 = −2.</p>
+  <p>The sum is 1 + 13 + 6 − 2 = 18, so the area is 18 ÷ 2 = 9. The sum is positive, so the vertices are listed counterclockwise.</p>
+</details>
+<details class="exercise">
+  <summary>Use Andrew's monotone chain to find the convex hull of (0, 0), (1, 3), (2, 2), (3, 5), (4, 1), (6, 3), writing down every pop.</summary>
+  <p>The points are already sorted by <var>x</var>. Lower hull (left to right): push (0, 0) and (1, 3). Look at (2, 2): cross((0, 0), (1, 3), (2, 2)) = 1 × 2 − 3 × 2 = −4, a right turn, so pop (1, 3) and push (2, 2). Push (3, 5) (the cross product = 2 × 3 − 2 × 1 = 4, a left turn). Look at (4, 1): cross((2, 2), (3, 5), (4, 1)) = −7, so pop (3, 5); cross((0, 0), (2, 2), (4, 1)) = −6, so pop (2, 2) too; push (4, 1). Look at (6, 3): cross((0, 0), (4, 1), (6, 3)) = 4 × 3 − 1 × 6 = 6, a left turn, so push it. The lower hull is (0, 0) → (4, 1) → (6, 3).</p>
+  <p>Upper hull (right to left): push (6, 3) and (4, 1). Look at (3, 5): cross((6, 3), (4, 1), (3, 5)) = −10, so pop (4, 1) and push (3, 5). Push (2, 2). Look at (1, 3): cross((3, 5), (2, 2), (1, 3)) = −4, so pop (2, 2) and push (1, 3). Look at (0, 0): a left turn, so push it. The upper hull is (6, 3) → (3, 5) → (1, 3) → (0, 0).</p>
+  <p>Join them and drop the repeated ends, and the hull in counterclockwise order is (0, 0) → (4, 1) → (6, 3) → (3, 5) → (1, 3), with the point (2, 2) inside.</p>
+</details>
+<details class="exercise">
+  <summary>If collinear points on the hull's edges must be kept too (as LeetCode 587 requires), how should the code change?</summary>
+  <p>Change the pop condition from <code>cross(...) &lt;= 0</code> to <code>cross(...) &lt; 0</code>, so that only a genuine "right turn" pops, and collinear points stay on the stack. That way both the lower and upper hulls keep the points on their edges.</p>
+  <p>Watch out for one case: if all the points lie on one straight line, the lower and upper hulls contain the same points (just in opposite directions), and joining them produces duplicates. So remove the duplicates at the end, for example with a <code>set</code>. For the full approach, see the solution in this chapter's practice problems.</p>
+</details>
+<details class="exercise">
+  <summary>In the strip check for the closest pair, why does "stop once <var>y</var> differs by more than δ" never miss the answer? And why is each point compared at most 7 times?</summary>
+  <p>The points in the strip are sorted by <var>y</var> from smallest to largest. If <var>b</var>'s <var>y</var> coordinate is larger than <var>a</var>'s by δ or more, then <var>a</var> and <var>b</var> are at least δ apart, so they can't be closer; and every point after <var>b</var> has an even larger <var>y</var>, so the same goes for them. That's why you can stop right there. As for the points before <var>a</var>, each of them was already compared with <var>a</var> when it was handled itself.</p>
+  <p>The points that need comparing all lie inside a rectangle centered on the dividing line, 2δ wide and δ tall. Cut it into 8 small squares with side δ/2. Each small square lies entirely on one side of the dividing line, any two points inside it are at most δ/√2 &lt; δ apart, and points on the same side are at least δ apart from each other, so each small square holds at most one point. The rectangle holds at most 8 points, and leaving out <var>a</var> itself, that's at most 7 comparisons.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Every problem we've seen so far has a "fast" algorithm: sorting, shortest paths, string matching and convex hulls all run in time polynomial in <var>n</var>. But there's a big family of problems that look just as plain, such as "is there a route that passes through every city exactly once?", for which nobody has found a polynomial-time solution, and nobody has proven that one doesn't exist. The next chapter, <a href="{{link:ch34}}">NP-completeness</a>, introduces you to this family and to the most famous open question in computer science: does P equal NP? If you'd like to look back, the earlier chapters on <a href="{{link:ch31}}">number-theoretic algorithms</a> and <a href="{{link:ch32}}">string matching</a> also lean heavily on the idea of "use only integers and avoid rounding error."</p>

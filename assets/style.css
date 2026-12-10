@@ -601,8 +601,7 @@ ol.code li.active::before { color: var(--accent-ink); font-weight: 700; }
 .cell.current { background: var(--c-swap); }
 .cell.path { background: var(--c-path); }
 .cell.start, .cell.end { box-shadow: inset 0 0 0 2px var(--accent); cursor: default; }
-.cell.start::after, .cell.end::after { content: "起"; position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(0.5rem, 1.6vw, 0.72rem); font-weight: 700; color: var(--accent-ink); }
-.cell.end::after { content: "終"; }
+.cell.start::after, .cell.end::after { content: attr(data-cap); position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(0.5rem, 1.6vw, 0.72rem); font-weight: 700; color: var(--accent-ink); }
 .cell.path.start::after, .cell.path.end::after { color: #fff; }
 
 /* 點和邊的圖、樹 */
@@ -939,4 +938,38 @@ ol.code li:empty::after { content: " "; }
 .matrix-table th.dim { opacity: 0.4; }
 .viz-stage.viz-sub { margin-top: 0.8rem; }
 .viz-caption { margin: 0.6rem 0 0.25rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+
+/* ------------------------------------------------------------------ */
+/* 多語言：語言切換、日文與英文的字型                                    */
+/* ------------------------------------------------------------------ */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.72);
+}
+.lang-switch a {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 0.45rem;
+  border-radius: 999px; font-size: 0.8rem; font-weight: 650; color: var(--muted); white-space: nowrap;
+}
+.lang-switch a:hover { color: var(--ink); background: #fff; text-decoration: none; }
+.lang-switch a[aria-current] { color: #fff; background: linear-gradient(135deg, #f8913a, #e5660f); box-shadow: 0 3px 10px rgba(229, 102, 15, 0.28); }
+@media (max-width: 720px) { .lang-switch a { min-width: 27px; height: 28px; padding: 0 0.32rem; font-size: 0.75rem; } }
+@media (max-width: 440px) { .brand-mark { display: none; } }
+
+html:lang(ja) {
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+}
+html:lang(ja) var, html:lang(ja) .formula { font-family: "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+html:lang(ja) .prose { line-break: strict; }
+html:lang(en) var, html:lang(en) .formula { font-family: "Times New Roman", Georgia, serif; }
+.lost-langs { margin-top: 0.6rem !important; color: var(--muted); }
 .icon-btn.gh span::before { content: "★"; color: var(--accent); margin-right: 0.28em; }
+/* CSS 裡的文字也要跟著語言換 */
+html:lang(en) details.exercise > summary::before { content: "Try it"; }
+html:lang(en) details.exercise > summary::after { content: "Show answer"; }
+html:lang(en) details.exercise[open] > summary::after { content: "Hide"; }
+html:lang(ja) details.exercise > summary::before { content: "練習"; }
+html:lang(ja) details.exercise > summary::after { content: "答えを見る"; }
+html:lang(ja) details.exercise[open] > summary::after { content: "閉じる"; }
+html:lang(en) figure.viz.viz-error::before { content: "This animation couldn't load right now, but the text below explains everything just the same."; }
+html:lang(ja) figure.viz.viz-error::before { content: "この図解はいま読み込めませんでしたが、下の説明だけでも内容はすべてわかります。"; }

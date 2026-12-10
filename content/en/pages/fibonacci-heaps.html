@@ -1,0 +1,269 @@
+<!--
+{
+  "id": "ext-fib",
+  "kind": "chapter",
+  "chapter": "ext-fib",
+  "slug": "advanced-ds/fibonacci-heaps/",
+  "title": "Fibonacci Heaps Explained Visually: The Lazy Root List, Consolidation and Cascading Cuts",
+  "h1": "Fibonacci Heaps",
+  "nav": "Fibonacci heaps",
+  "desc": "Understand Fibonacci heaps with interactive visualizations: why insert, union and decrease-key take only O(1) amortized time, how extract-min tidies the root list with a degree table, what marks and cascading cuts are for, the potential t(H) + 2m(H), and how the degree bound ties to Fibonacci numbers.",
+  "card": "A heap that puts things off as long as it can: just toss things in, and tidy up all at once only when you really need the minimum.",
+  "notebooks": ["ext-fibonacci-heaps"]
+}
+-->
+<p class="lede">Binary heaps already work well, so why learn another kind of heap? Because some algorithms (like Dijkstra's shortest paths and Prim's minimum spanning tree) "make a value smaller" a huge number of times, and a binary heap spends O(log <var>n</var>) on each one. A Fibonacci heap uses a "put it off as long as possible" strategy to bring insert, union and decrease-key all down to O(1) amortized, and only tidies everything up at once when you take out the minimum. This topic was covered in the 3rd edition of CLRS. The 4th edition dropped it, but the ideas are very much worth learning.</p>
+
+<h2>Let's start with a picture</h2>
+<p>It's the week before finals, and your teachers, TAs and club seniors keep handing you tasks. One kind of student files each task sheet into a folder by due date the moment it arrives; the folder is always neat, but every new sheet means spending time hunting for its place. Another kind of student just tosses each sheet onto the desk without organizing anything, and only when it's really time to decide "what should I do first right now?" do they sort the pile all at once, stacking similar sheets together while they're at it.</p>
+<p>The second student looks sloppy, but think about it: many sheets may get their deadlines changed, or even get canceled, before anyone works on them, so sorting early would be wasted effort. And "sorting all at once" lets you combine things along the way, so after one tidy-up the desk stays clear for a long while.</p>
+<p>A Fibonacci heap is the second student. Normally it doesn't organize anything, and it settles all its accounts only during extract-min. Seen through the lens of <a href="{{link:ch16}}">amortized analysis</a>, this laziness pays off completely.</p>
+
+<h2>What a mergeable heap does</h2>
+<p>A Fibonacci heap is a <strong>mergeable heap</strong> that supports the following operations (we'll describe a min-heap here):</p>
+<ul>
+  <li><strong>insert(H, x)</strong>: add a new element.</li>
+  <li><strong>minimum(H)</strong>: look at which element is the smallest.</li>
+  <li><strong>extract_min(H)</strong>: remove and return the smallest element.</li>
+  <li><strong>union(H1, H2)</strong>: combine two heaps into one.</li>
+  <li><strong>decrease_key(H, x, k)</strong>: change the key of element <var>x</var> to a smaller value <var>k</var>.</li>
+  <li><strong>delete(H, x)</strong>: remove element <var>x</var>. You do it by first decreasing its key to negative infinity and then running extract_min once.</li>
+</ul>
+<p>For the binary heap from the <a href="{{link:ch06}}">heapsort</a> chapter, union has to join the two arrays and rebuild the heap, which takes Θ(<var>n</var>), and most other operations are O(log <var>n</var>). The goal of a Fibonacci heap is to make every operation except extract_min and delete O(1) amortized.</p>
+
+<h2>The structure: a loose collection of trees</h2>
+<p>A Fibonacci heap is a collection of trees. Every tree follows the <strong>min-heap rule</strong>: a parent's key is never bigger than its children's, so each tree's root is the smallest node in that tree. The roots of all the trees are strung together into a <strong>root list</strong>, and a <code>min</code> pointer points to the smallest root in the list, which is the minimum of the whole heap.</p>
+<p>Besides its key, each node also keeps track of:</p>
+<ul>
+  <li><code>parent</code> and <code>children</code>: its parent and its children.</li>
+  <li><code>degree</code>: how many children it has.</li>
+  <li><code>mark</code>: a boolean recording "since becoming someone's child, has this node already lost a child?" It comes into play when we get to decrease_key.</li>
+</ul>
+<p>To keep things readable, we store the root list and the children in Python lists. A real implementation uses <strong>circular doubly linked lists</strong>, so joining two lists or removing a node from the middle of one takes only O(1). All the analysis below assumes linked lists.</p>
+
+<h2>Lazy insert and union</h2>
+<p>Insert does just one thing: make a one-node tree, drop it straight into the root list, and update <code>min</code> if needed. No comparisons, no sifting up, no tidying; it's done in O(1). Union is just as lazy: join the two root lists, take the smaller of the two <code>min</code>s, and don't touch any tree at all.</p>
+<pre data-title="fib_insert.py"><code class="language-python">class FibNode:
+    def __init__(self, key):
+        self.key = key
+        self.parent = None
+        self.children = []
+        self.mark = False
+
+    @property
+    def degree(self):
+        return len(self.children)
+
+
+class FibHeap:
+    def __init__(self):
+        self.roots = []        # the root list
+        self.min = None        # points to the smallest root
+        self.n = 0             # total number of nodes
+
+
+def insert(heap, key):
+    x = FibNode(key)
+    heap.roots.append(x)       # drop it straight into the root list, no tidying
+    heap.n += 1
+    if heap.min is None or key &lt; heap.min.key:
+        heap.min = x
+    return x
+
+
+def union(h1, h2):
+    h = FibHeap()
+    h.roots = h1.roots + h2.roots          # join the two root lists
+    h.n = h1.n + h2.n
+    mins = [m for m in (h1.min, h2.min) if m is not None]
+    h.min = min(mins, key=lambda m: m.key, default=None)
+    return h
+
+
+a, b = FibHeap(), FibHeap()
+for k in (7, 3, 9):
+    insert(a, k)
+for k in (8, 1):
+    insert(b, k)
+h = union(a, b)
+print(len(h.roots), h.min.key)   # 5 1: five one-node trees</code></pre>
+<p>If you keep inserting and never call extract_min, the root list keeps growing into a long row of lone nodes. That's fine, since nobody is looking at it; we'll clean up when someone actually wants the minimum.</p>
+
+<h2>extract-min: settling the accounts all at once</h2>
+<p>Taking out the minimum happens in two stages. The first stage is straightforward:</p>
+<ol>
+  <li>Take the root <var>z</var> that <code>min</code> points to. It's the answer.</li>
+  <li>Move all of <var>z</var>'s children onto the root list, each becoming a tree of its own (and clear their marks while you're at it).</li>
+  <li>Remove <var>z</var> from the root list.</li>
+</ol>
+<p>Now comes the hard part: the root list may hold a whole pile of trees, and we don't know which one is the new minimum. If we only scanned once for the minimum, the next extract_min would have to scan all over again, and the laziness from before would never be paid off. So the second stage <strong>consolidates</strong>: it repeatedly merges two trees with the <strong>same degree</strong> into one (the root with the bigger key goes under the root with the smaller key), until every degree appears on at most one tree in the root list.</p>
+<p>Consolidating uses a table <var>A</var>: <var>A</var>[<var>d</var>] records "the tree, among those seen so far, whose degree is exactly <var>d</var>." We look at the trees in the root list one by one: if <var>A</var>[<var>d</var>] is empty, register the tree there; if there's already a tree of degree <var>d</var>, merge the two into a tree of degree <var>d</var> + 1 and then check <var>A</var>[<var>d</var> + 1], just like a carry in binary addition.</p>
+
+<figure class="viz" data-viz="ext-fib-extract">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Press "Play" to see how, after extract-min takes out the minimum, the remaining nine small trees get consolidated into two. You can also insert a few numbers yourself and try again.</p>
+  <ol class="code" aria-label="Python code for extract-min">
+<li>def extract_min(heap):</li>
+<li>    z = heap.min                 # the smallest root</li>
+<li>    for c in z.children:         # move the children onto the root list</li>
+<li>        c.parent, c.mark = None, False</li>
+<li>        heap.roots.append(c)</li>
+<li>    heap.roots.remove(z)</li>
+<li>    A = {}                       # degree → tree root</li>
+<li>    for w in list(heap.roots):</li>
+<li>        x = w</li>
+<li>        while x.degree in A:</li>
+<li>            y = A.pop(x.degree)  # the other tree with the same degree</li>
+<li>            if y.key &lt; x.key:</li>
+<li>                x, y = y, x      # x is the smaller root</li>
+<li>            link(y, x)           # y goes under x</li>
+<li>        A[x.degree] = x</li>
+<li>    heap.roots = list(A.values())</li>
+<li>    heap.min = min(heap.roots, key=lambda r: r.key, default=None)</li>
+<li>    return z</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the explanation below is complete on its own.</p></noscript>
+</figure>
+
+<p>In the code, <code>link(y, x)</code> makes the root <var>y</var> a child of <var>x</var> and clears <var>y</var>'s mark; <var>x</var>'s degree goes up by 1 as a result, so the <code>while</code> loop has to check the new degree again. The notebook splits everything from line 7 onward into a separate function, <code>consolidate</code>, and also keeps the node count <code>n</code> up to date.</p>
+<p>Let's walk through the visualization's example. After inserting 14, 6, 21, 9, 3, 17, 11, 25, 8, 19 in that order, the root list holds ten one-node trees. extract_min takes out 3, leaving nine, and consolidation begins:</p>
+<ul>
+  <li>14 is registered at <var>A</var>[0]. 6 also has degree 0; comparing it with 14, 6 is smaller, so 14 goes under 6, 6 now has degree 1, and it's registered at <var>A</var>[1].</li>
+  <li>21 is registered at <var>A</var>[0]. Then 9 arrives and first merges with 21 into "9 with 21 below it," degree 1; <var>A</var>[1] already holds 6, so they merge again, 6 is smaller than 9, and the result is a tree of degree 2 registered at <var>A</var>[2].</li>
+  <li>17 and 11 merge into an "11" of degree 1; 25 and 8 merge into an "8" of degree 1, which then meets the 11 at <var>A</var>[1] and becomes an "8" of degree 2, which then meets the 6 at <var>A</var>[2] and becomes one big tree rooted at 6, with degree 3 and 8 nodes in all.</li>
+  <li>Finally, 19 is registered at <var>A</var>[0].</li>
+</ul>
+<p>After consolidating, just two trees are left: 6 (degree 3) and 19 (degree 0), and the new minimum is 6. Notice that the 8-node tree is exactly "two 4-node trees linked together, where each 4-node tree is two 2-node trees linked together," a very tidy structure.</p>
+
+<h2>Why laziness pays: the potential analysis</h2>
+<p>This consolidation did a lot of work, but all of it was "debt" built up by earlier laziness. We keep the books with the potential method, defining a <strong>potential</strong> for the heap:</p>
+<div class="formula">Φ(<var>H</var>) = <var>t</var>(<var>H</var>) + 2 <var>m</var>(<var>H</var>)</div>
+<p>Here <var>t</var>(<var>H</var>) is the number of trees in the root list and <var>m</var>(<var>H</var>) is the number of marked nodes. You can picture it as 1 coin stored on every root and 2 coins stored on every marked node. An operation's <strong>amortized cost</strong> = actual cost + change in potential. As long as the potential starts at 0 and never goes negative, the total amortized cost is an upper bound on the total actual cost.</p>
+<p>Let <var>D</var>(<var>n</var>) be "the maximum degree of any node in a Fibonacci heap with <var>n</var> nodes." We'll prove shortly that <var>D</var>(<var>n</var>) = O(log <var>n</var>).</p>
+<ul>
+  <li><strong>insert</strong>: actual cost O(1); there's one more root, so the potential goes up by 1. Amortized O(1).</li>
+  <li><strong>union</strong>: actual cost O(1); the total number of roots and marks doesn't change, so the potential stays the same. Amortized O(1).</li>
+  <li><strong>extract_min</strong>: at most <var>D</var>(<var>n</var>) children get moved; consolidation looks at no more than <var>t</var>(<var>H</var>) + <var>D</var>(<var>n</var>) roots, and every merge removes one root, so consolidation's actual cost is O(<var>t</var>(<var>H</var>) + <var>D</var>(<var>n</var>)). Afterward there's at most one tree per degree, so at most <var>D</var>(<var>n</var>) + 1 roots remain, and no marks were added. The change in potential is at most (<var>D</var>(<var>n</var>) + 1) − <var>t</var>(<var>H</var>). Adding the two, the <var>t</var>(<var>H</var>) cancels out (as long as each coin is worth enough to pay for tidying one tree), so the amortized cost is O(<var>D</var>(<var>n</var>)) = O(log <var>n</var>).</li>
+</ul>
+<p>Intuitively: every extra tree in the root list came with 1 coin saved back when it was inserted, and every tree handled during consolidation spends the coin it carries. So however long the root list gets, the bill for tidying it has already been paid.</p>
+
+<h2>decrease-key: just cut it off</h2>
+<p>After decreasing node <var>x</var>'s key, if it's still not smaller than its parent, the heap rule isn't broken and there's nothing to do. The tricky case is when the new key is smaller than the parent's. A binary heap would swap its way up, taking O(log <var>n</var>); a Fibonacci heap does something much more decisive: <strong>cut <var>x</var>, together with its whole subtree, right off and drop it into the root list</strong>. One snip, O(1), and the min-heap rule is restored at once.</p>
+<p>But if you keep cutting, the trees can get thinned out: a root with lots of children, each with nothing underneath. As you'll see shortly, the degree bound <var>D</var>(<var>n</var>) = O(log <var>n</var>) relies on "a tree with a large degree must be big," so we can't let the trees get too sparse. That's what <strong>marks</strong> and <strong>cascading cuts</strong> are for:</p>
+<ul>
+  <li>After a node becomes someone's child, the first time it loses a child, mark it to remember "it has already lost one child."</li>
+  <li>If an already-marked node loses another child, cut it off too and put it in the root list (clearing its mark), then run the same check on its former parent, and keep going up until you reach an unmarked node or a root.</li>
+</ul>
+<p>The visualization below starts with a ready-made heap: the root list holds three trees, 5, 2 and 26, and the dark nodes 12 and 18 are already marked. First try decreasing 14 to 11 (it doesn't break the rule, so nothing needs to happen), then try the "Cascading cut demo," which decreases 30 to 1.</p>
+
+<figure class="viz" data-viz="ext-fib-decrease">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Pick a node, enter a smaller new value, and press decrease-key.</p>
+  <ol class="code" aria-label="Python code for decrease-key and cascading cuts">
+<li>def decrease_key(heap, x, k):</li>
+<li>    x.key = k</li>
+<li>    y = x.parent</li>
+<li>    if y is not None and x.key &lt; y.key:  # breaks the heap rule</li>
+<li>        cut(heap, x)                     # cut it off into the root list</li>
+<li>        cascading_cut(heap, y)</li>
+<li>    if x.key &lt; heap.min.key:</li>
+<li>        heap.min = x</li>
+<li>def cascading_cut(heap, y):</li>
+<li>    while y.parent is not None:          # stop when we reach a root</li>
+<li>        if not y.mark:</li>
+<li>            y.mark = True                # first time: mark it</li>
+<li>            return</li>
+<li>        z = y.parent</li>
+<li>        cut(heap, y)                     # second time: cut it off too</li>
+<li>        y = z</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to run, but the explanation below is complete on its own.</p></noscript>
+</figure>
+
+<p>The <code>cut</code> in the code is short: it removes the node from under its parent, clears its mark and puts it in the root list:</p>
+<pre data-title="fib_cut.py"><code class="language-python">def cut(heap, x):
+    y = x.parent
+    y.children.remove(x)       # remove it from under its parent
+    x.parent = None
+    x.mark = False             # it's a root now, so clear the mark
+    heap.roots.append(x)</code></pre>
+<p>Here's what happens in the cascading cut demo: after 30 becomes 1, it's smaller than its parent 18, so it gets cut off. 18 was already marked and has now lost another child, so 18 is cut off too; its parent 12 is also marked, so it's cut as well; 12's parent, 5, is a root, so the cascade stops. In the end the new minimum is 1, and this one decrease_key made 3 cuts in all.</p>
+<p>Keeping the books with the potential: say one decrease_key makes <var>c</var> cuts in total (including the cut of <var>x</var> itself), for an actual cost of O(<var>c</var>). The root list gains <var>c</var> trees; the <var>c</var> − 1 cut nodes other than <var>x</var> were all marked and now have their marks cleared, and at most one more node gets marked at the end. So</p>
+<div class="formula">ΔΦ ≤ <var>c</var> + 2 · (−(<var>c</var> − 1) + 1) = 4 − <var>c</var></div>
+<p>The actual cost O(<var>c</var>) plus 4 − <var>c</var> leaves only a constant: decrease_key costs O(1) amortized. This also shows why a mark is worth 2 coins: each time a marked node is cut, becoming a root takes 1 coin to store, clearing its mark releases 2 coins, and the 1 coin left over pays exactly for that cut.</p>
+
+<h2>Why "Fibonacci": the degree bound</h2>
+<p>All the analysis so far has been leaning on one claim: <var>D</var>(<var>n</var>) = O(log <var>n</var>). This is the most beautiful part of the structure, and where its name comes from.</p>
+<p>Take a node <var>x</var> and list its children in the order they were linked under <var>x</var>: <var>y</var><sub>1</sub>, <var>y</var><sub>2</sub>, …, <var>y</var><sub><var>k</var></sub>. Think about the moment <var>y</var><sub><var>i</var></sub> was linked: at that point <var>x</var> already had the children <var>y</var><sub>1</sub> through <var>y</var><sub><var>i</var>−1</sub>, so its degree was at least <var>i</var> − 1; and consolidation only merges two trees of the same degree, so <var>y</var><sub><var>i</var></sub>'s degree at that time was also at least <var>i</var> − 1. After that, <var>y</var><sub><var>i</var></sub> can lose at most one child (losing a second would get it cut off by a cascading cut), so</p>
+<aside class="callout key"><p class="callout-title">Key point: the i-th child has degree at least i − 2</p>
+<p>The <var>i</var>-th child of any node (<var>i</var> ≥ 2) has degree at least <var>i</var> − 2. From this it follows that a node of degree <var>k</var> has at least <var>F</var><sub><var>k</var>+2</sub> nodes in its subtree, where <var>F</var> is the Fibonacci sequence (<var>F</var><sub>1</sub> = <var>F</var><sub>2</sub> = 1, <var>F</var><sub><var>i</var></sub> = <var>F</var><sub><var>i</var>−1</sub> + <var>F</var><sub><var>i</var>−2</sub>).</p>
+</aside>
+<p>Let <var>s</var><sub><var>k</var></sub> be "the fewest nodes a subtree rooted at a degree-<var>k</var> node can have." Count them up: 1 for the node itself, at least 1 for the first child, and the <var>i</var>-th child (<var>i</var> ≥ 2) has degree at least <var>i</var> − 2, so its subtree has at least <var>s</var><sub><var>i</var>−2</sub> nodes. So</p>
+<div class="formula"><var>s</var><sub><var>k</var></sub> ≥ 2 + <var>s</var><sub>0</sub> + <var>s</var><sub>1</sub> + … + <var>s</var><sub><var>k</var>−2</sub></div>
+<p>Starting from <var>s</var><sub>0</sub> = 1 and <var>s</var><sub>1</sub> = 2, you get 1, 2, 3, 5, 8, 13, 21, … which is exactly the Fibonacci sequence! Induction shows that <var>s</var><sub><var>k</var></sub> ≥ <var>F</var><sub><var>k</var>+2</sub>, and the Fibonacci numbers grow as fast as powers of the golden ratio φ = (1 + √5) / 2 ≈ 1.618: <var>F</var><sub><var>k</var>+2</sub> ≥ φ<sup><var>k</var></sup>.</p>
+<p>Since a subtree has at most <var>n</var> nodes, φ<sup><var>k</var></sup> ≤ <var>n</var>, which means <var>k</var> ≤ log<sub>φ</sub> <var>n</var> ≈ 1.44 log<sub>2</sub> <var>n</var>. That proves <var>D</var>(<var>n</var>) = O(log <var>n</var>), and it also explains why the table <var>A</var> in the visualization needs only ⌊log<sub>φ</sub> <var>n</var>⌋ + 1 slots.</p>
+<div class="note">If you never call decrease_key at all, every tree in a Fibonacci heap grows by "linking two identical trees together," and a tree of degree <var>k</var> has exactly 2<sup><var>k</var></sup> nodes. Cutting makes the trees thinner, but cascading cuts guarantee they never thin out faster than the Fibonacci sequence.</div>
+
+<h2>And in practice?</h2>
+<p>In theory, a Fibonacci heap improves <a href="{{link:ch22-dijkstra}}">Dijkstra's algorithm</a> from O((<var>V</var> + <var>E</var>) log <var>V</var>) with a binary heap to O(<var>E</var> + <var>V</var> log <var>V</var>), and the same goes for <a href="{{link:ch21}}">Prim's minimum spanning tree algorithm</a>. When the graph is dense (<var>E</var> much larger than <var>V</var>), that's a real improvement.</p>
+<p>In real programs, though, Fibonacci heaps often run slower than binary heaps. There are a few reasons: each node stores several pointers, so they use a lot of memory; the nodes are scattered all over memory, which is unfriendly to the cache; and the constant factors are bigger. Common practical alternatives are:</p>
+<ul>
+  <li><strong>A binary heap with "lazy deletion"</strong>: skip decrease_key and just push the new (distance, vertex) pair again, skipping stale entries when they're popped. Nearly every Dijkstra written with Python's <code>heapq</code> does this.</li>
+  <li><strong>Pairing heaps</strong>: a simpler structure that's fast in practice, with a theoretical decrease_key bound that's just a little worse.</li>
+</ul>
+<p>The experiment at the end of the notebook lets you compare them yourself, and the results may surprise you. Even so, the Fibonacci heap remains the classic example of how powerful amortized analysis can be, and it establishes the theoretical bound for Dijkstra's algorithm, something a binary heap can't do.</p>
+
+<h2>Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Binary heap (worst case)</th><th>Fibonacci heap (amortized)</th><th>How the Fibonacci heap does it</th></tr></thead>
+  <tbody>
+    <tr><td>insert</td><td>Θ(log <var>n</var>)</td><td>Θ(1)</td><td>Drop it straight into the root list</td></tr>
+    <tr><td>minimum</td><td>Θ(1)</td><td>Θ(1)</td><td>Look at the min pointer</td></tr>
+    <tr><td>extract_min</td><td>Θ(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>Move the children onto the root list, then consolidate to one tree per degree</td></tr>
+    <tr><td>union</td><td>Θ(<var>n</var>)</td><td>Θ(1)</td><td>Join the two root lists</td></tr>
+    <tr><td>decrease_key</td><td>Θ(log <var>n</var>)</td><td>Θ(1)</td><td>Cut it off, plus cascading cuts</td></tr>
+    <tr><td>delete</td><td>Θ(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>decrease_key to negative infinity, then extract_min</td></tr>
+    <tr><td>Degree bound</td><td colspan="2"><var>D</var>(<var>n</var>) ≤ ⌊log<sub>φ</sub> <var>n</var>⌋ ≈ 1.44 log<sub>2</sub> <var>n</var></td><td>A subtree of degree <var>k</var> has at least <var>F</var><sub><var>k</var>+2</sub> nodes</td></tr>
+  </tbody>
+</table></div>
+<p>Keep in mind that all of the Fibonacci heap's times are <strong>amortized</strong>: a single extract_min may have to consolidate a very long root list and take Θ(<var>n</var>). If your program needs every single operation to be fast (a real-time system, for example), the binary heap's worst-case guarantee is actually more dependable.</p>
+
+{{python}}
+
+<h2>Practice</h2>
+<details class="exercise">
+  <summary>Insert 7, 3, 9, 1, 5 in that order into an empty Fibonacci heap, then run extract_min once (consolidating the root list in insertion order). What does the final heap look like? What does the potential change from and to?</summary>
+  <p>After the inserts there are five one-node trees, so the potential is 5. extract_min takes out 1, leaving 7, 3, 9, 5 in the root list, and consolidation begins: 7 is registered at <var>A</var>[0]; 3 meets 7, 3 is smaller, so 7 goes under 3, 3's degree becomes 1, and it's registered at <var>A</var>[1]; 9 is registered at <var>A</var>[0]; 5 meets 9 and they merge into "5 with 9 below it," degree 1, which then meets the 3 at <var>A</var>[1]; 3 is smaller, so 5 goes under 3.</p>
+  <p>Just one tree is left: the root is 3, its children are 7 and 5, and 9 sits below 5. The new minimum is 3, and the potential becomes 1 (one tree, no marks).</p>
+</details>
+<details class="exercise">
+  <summary>In the visualization's example heap, the root list holds three trees, 5, 2 and 26, and 12 and 18 are marked. After decreasing 30 to 1, what does the potential change from and to? How many units does this decrease_key cost, amortized?</summary>
+  <p>Before: <var>t</var> = 3 and <var>m</var> = 2, so Φ = 3 + 2 × 2 = 7. After: the root list holds six trees, 5, 2, 26, 1, 18 and 12; 12 and 18 had their marks cleared when they were cut, so <var>m</var> = 0 and Φ = 6.</p>
+  <p>This time there were <var>c</var> = 3 cuts in all, for an actual cost of 3 units, and the potential changed by −1, so the amortized cost is 3 + (−1) = 2 units. Checking against the formula ΔΦ ≤ 4 − <var>c</var> = 1, it does hold (this cascade stopped at a root and created no new mark, so it came in 2 under the bound).</p>
+</details>
+<details class="exercise">
+  <summary>If the potential were changed to Φ = <var>t</var>(<var>H</var>) + <var>m</var>(<var>H</var>) (a mark worth only 1 coin), what would go wrong in the analysis of decrease_key?</summary>
+  <p>Each time a cascading cut removes a marked node, there's one more root (+1) and one fewer mark (−1), so the potential doesn't change at all, and there's no coin to pay for the cut. A decrease_key with <var>c</var> cuts would then cost O(<var>c</var>) amortized, and <var>c</var> can be as large as the height of the tree, so decrease_key would no longer be O(1).</p>
+  <p>When a mark is worth 2 coins, clearing it releases 2 coins: 1 is stored on the new root (to be used later when extract_min consolidates), and the other pays exactly for the cut. That's where the factor of 2 comes from.</p>
+</details>
+<details class="exercise">
+  <summary>In a Fibonacci heap with 100 nodes, what is the largest degree any node can have? Work it out with the Fibonacci sequence, then compare it with log<sub>φ</sub> 100.</summary>
+  <p>A node of degree <var>k</var> has at least <var>F</var><sub><var>k</var>+2</sub> nodes in its subtree. The Fibonacci sequence goes 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, …, where <var>F</var><sub>11</sub> = 89 ≤ 100 and <var>F</var><sub>12</sub> = 144 &gt; 100, so <var>k</var> + 2 ≤ 11 and the degree is at most 9.</p>
+  <p>On the other hand, log<sub>φ</sub> 100 = ln 100 / ln 1.618 ≈ 4.605 / 0.481 ≈ 9.57, which also rounds down to 9, so the two methods agree. The table <var>A</var> used during consolidation needs only 10 slots.</p>
+</details>
+<details class="exercise">
+  <summary>If decrease_key cut only <var>x</var> and skipped cascading cuts entirely, which guarantee would break? Why?</summary>
+  <p>The degree bound <var>D</var>(<var>n</var>) = O(log <var>n</var>) would break. Without cascading cuts, a node could keep all its children while every one of its grandchildren gets cut away: degree <var>k</var>, yet only <var>k</var> + 1 nodes in its subtree. By repeatedly merging and cutting such "skinny trees," degrees can grow far beyond log <var>n</var>.</p>
+  <p>Once the degree bound is lost, the O(<var>D</var>(<var>n</var>)) cost of moving children and consolidating in extract_min is no longer O(log <var>n</var>), and the guarantees of the whole structure collapse with it. Cascading cuts make sure each node loses at most one child, so "a tree with a large degree must be big" keeps holding.</p>
+</details>
+<details class="exercise">
+  <summary>For a dense graph with <var>V</var> = 10<sup>4</sup> vertices and <var>E</var> = 10<sup>7</sup> edges, roughly how many basic operations does Dijkstra's algorithm take with a binary heap, and with a Fibonacci heap?</summary>
+  <p>Dijkstra does <var>V</var> extract_min calls and at most <var>E</var> decrease_key calls. log<sub>2</sub> 10<sup>4</sup> ≈ 14.</p>
+  <p>Binary heap: every operation costs O(log <var>V</var>), so about (10<sup>4</sup> + 10<sup>7</sup>) × 14 ≈ 1.4 × 10<sup>8</sup>. Fibonacci heap: decrease_key is O(1), so about 10<sup>7</sup> + 10<sup>4</sup> × 14 ≈ 1.0 × 10<sup>7</sup>, more than an order of magnitude less. In actual runs, though, the Fibonacci heap's larger constants shrink the gap a lot; the denser the graph, the clearer the Fibonacci heap's advantage.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>The Fibonacci heap teaches us that, as long as you keep careful books, laziness can be a very efficient strategy. You can see the same idea in path compression for disjoint sets and in the doubling of dynamic arrays. The challenge in the notebook has you implement Dijkstra with your own Fibonacci heap, the same idea as LeetCode problem 743.</p>
+<p>The next bonus chapter is <a href="{{link:ext-veb}}">van Emde Boas trees</a>, which takes a different angle: if the keys are all integers from a small range, can we beat O(log <var>n</var>)? After that, you're ready for <a href="{{link:ch20}}">elementary graph algorithms</a> at the start of Part VI, where the extract_min and decrease_key from this page really shine on shortest paths.</p>

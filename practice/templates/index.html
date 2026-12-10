@@ -6,12 +6,16 @@
 <title>Python 解題模板：CPE 快速輸入輸出、二分搜尋、BFS、Dijkstra、並查集、動態規劃｜演算法，慢慢來</title>
 <meta name="description" content="可以直接複製使用的 Python 解題模板：CPE／UVa 的快速輸入輸出、排序、二分搜尋、BFS 與拓撲排序、Dijkstra 與 Floyd–Warshall、並查集、動態規劃、數論與字串比對，每一段都有中文說明與自我測試。">
 <link rel="canonical" href="https://algorithm.sectools.tw/practice/templates/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/practice/templates/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/practice/templates/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/practice/templates/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="Python 解題模板">
 <meta property="og:description" content="可以直接複製使用的 Python 解題模板：CPE／UVa 的快速輸入輸出、排序、二分搜尋、BFS 與拓撲排序、Dijkstra 與 Floyd–Warshall、並查集、動態規劃、數論與字串比對，每一段都有中文說明與自我測試。">
 <meta property="og:url" content="https://algorithm.sectools.tw/practice/templates/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#fcf3e8">
 <meta name="color-scheme" content="light">
@@ -89,7 +93,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../practice/templates/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/practice/templates/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -1071,7 +1075,7 @@ DIRS = ((<span class="tok-n">1</span>, <span class="tok-n">0</span>), (-<span cl
 
 
 <span class="tok-k">def</span> <span class="tok-f">connected_components</span>(graph: List[List[<span class="tok-b">int</span>]]) -&gt; Tuple[<span class="tok-b">int</span>, List[<span class="tok-b">int</span>]]:
-    <span class="tok-s">&quot;&quot;&quot;無向圖：回傳 (元件數量, comp)，comp[v] 是 v 所在元件的編號。1 開始編號的圖要扣掉點 0。&quot;&quot;&quot;</span>
+    <span class="tok-s">&quot;&quot;&quot;無向圖：回傳 (元件數量, comp)，comp[v] 是 v 所在元件的編號。如果點從 1 開始編號，沒用到的點 0 會自己算成一個元件，元件數量要減 1。&quot;&quot;&quot;</span>
     comp = [-<span class="tok-n">1</span>] * <span class="tok-b">len</span>(graph)
     count = <span class="tok-n">0</span>
     <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(graph)):
@@ -2199,7 +2203,7 @@ MOD = <span class="tok-n">10</span> ** <span class="tok-n">9</span> + <span clas
     out = []
     <span class="tok-k">for</span> i, x <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(nums):
         <span class="tok-k">while</span> dq <span class="tok-k">and</span> nums[dq[-<span class="tok-n">1</span>]] &lt;= x:
-            dq.pop()            <span class="tok-c"># 比 x 小又比 x 早離開視窗，它再也不可能是最大值了</span>
+            dq.pop()            <span class="tok-c"># 不比 x 大又比 x 早離開視窗，它再也不可能是最大值了</span>
         dq.append(i)
         <span class="tok-k">if</span> dq[<span class="tok-n">0</span>] &lt;= i - k:
             dq.popleft()        <span class="tok-c"># 最前面的位置已經滑出視窗</span>

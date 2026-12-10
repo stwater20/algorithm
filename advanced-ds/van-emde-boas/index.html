@@ -6,12 +6,16 @@
 <title>van Emde Boas 樹視覺化教學：叢集、summary 與 O(log log u) 的後繼查詢｜演算法，慢慢來</title>
 <meta name="description" content="用互動圖解看懂 van Emde Boas 樹：從位元向量、兩層摘要到遞迴結構，high、low、index 怎麼拆數字，為什麼把最小值放在外面就能讓每一層只遞迴一次，successor 與 insert 都只要 O(log log u)，以及空間和實務上的取捨。">
 <link rel="canonical" href="https://algorithm.sectools.tw/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/advanced-ds/van-emde-boas/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="van Emde Boas 樹（van Emde Boas Trees）">
 <meta property="og:description" content="用互動圖解看懂 van Emde Boas 樹：從位元向量、兩層摘要到遞迴結構，high、low、index 怎麼拆數字，為什麼把最小值放在外面就能讓每一層只遞迴一次，successor 與 insert 都只要 O(log log u)，以及空間和實務上的取捨。">
 <meta property="og:url" content="https://algorithm.sectools.tw/advanced-ds/van-emde-boas/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
 <meta property="article:modified_time" content="2026-12-09">
 <meta name="theme-color" content="#fcf3e8">
@@ -95,7 +99,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../advanced-ds/van-emde-boas/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/advanced-ds/van-emde-boas/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -229,7 +233,7 @@
 <nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-V">第五部　進階資料結構</a></li><li aria-current="page">van Emde Boas 樹</li></ol></nav>
 <p class="eyebrow">補充章節 · 第五部 進階資料結構</p>
 <h1>van Emde Boas 樹（van Emde Boas Trees）</h1>
-<p class="en">van Emde Boas Trees</p>
+<p class="en" lang="en">van Emde Boas Trees</p>
 <ul class="chips"><li>約 14 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>第三版第 20 章</li><li>更新於 2026-12-09</li></ul>
 </header>
 <article class="prose">

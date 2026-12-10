@@ -6,14 +6,18 @@
 <title>時間複雜度與 Big-O、Ω、Θ：從直覺到精確定義的互動圖解｜演算法，慢慢來</title>
 <meta name="description" content="用生活化的例子建立時間複雜度的直覺，再一步步認識 O、Ω、Θ、o、ω 的精確定義與常數 c、n₀ 的意思，用互動圖解親手找出 n₀，並整理多項式、對數、指數、階乘與迭代對數的成長速度。">
 <link rel="canonical" href="https://algorithm.sectools.tw/basics/big-o/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/basics/big-o/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/basics/big-o/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/basics/big-o/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="刻畫執行時間：從直覺到 O、Ω、Θ">
 <meta property="og:description" content="用生活化的例子建立時間複雜度的直覺，再一步步認識 O、Ω、Θ、o、ω 的精確定義與常數 c、n₀ 的意思，用互動圖解親手找出 n₀，並整理多項式、對數、指數、階乘與迭代對數的成長速度。">
 <meta property="og:url" content="https://algorithm.sectools.tw/basics/big-o/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -31,7 +35,7 @@
    "description": "用生活化的例子建立時間複雜度的直覺，再一步步認識 O、Ω、Θ、o、ω 的精確定義與常數 c、n₀ 的意思，用互動圖解親手找出 n₀，並整理多項式、對數、指數、階乘與迭代對數的成長速度。",
    "url": "https://algorithm.sectools.tw/basics/big-o/",
    "inLanguage": "zh-Hant-TW",
-   "dateModified": "2026-12-09",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://algorithm.sectools.tw/#website"
    },
@@ -95,7 +99,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../basics/big-o/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/basics/big-o/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -229,8 +233,8 @@
 <nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-I">第一部　基礎</a></li><li aria-current="page">時間複雜度</li></ol></nav>
 <p class="eyebrow">第 3 章 · 第一部 基礎</p>
 <h1>刻畫執行時間：從直覺到 O、Ω、Θ</h1>
-<p class="en">Characterizing Running Times</p>
-<ul class="chips"><li>約 17 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+<p class="en" lang="en">Characterizing Running Times</p>
+<ul class="chips"><li>約 17 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-10</li></ul>
 </header>
 <article class="prose">
 <p class="lede">在認識任何一個演算法之前，我們先來聊一件看似簡單的小事：要怎麼說一個方法「比較快」？這個問題的答案，藏著整個演算法世界裡最重要的一個想法。</p>
@@ -478,7 +482,7 @@
 
 
 <h2 id="s17">接下來</h2>
-<p>有了衡量快慢的這把尺，我們就可以開始認識真正的演算法了。下一篇，我們會從最容易想像的<a href="../../sorting/bubble-sort/">泡沫排序</a>開始，一起看看一排亂七八糟的數字，是怎麼一步一步變得整整齊齊的。</p>
+<p>有了衡量快慢的這把尺，我們就可以開始認識真正的演算法了。如果還沒讀過第 2 章的排序，可以從最容易想像的<a href="../../sorting/bubble-sort/">泡沫排序</a>開始，一起看看一排亂七八糟的數字，是怎麼一步一步變得整整齊齊的。</p>
 <p>如果你是照著章節順序閱讀，下一章是<a href="../../basics/divide-and-conquer/">分治法</a>：我們會用這一頁的記號解開 <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + Θ(<var>n</var>) 這類的遞迴式，並且學會可以直接套用的主定理。</p>
 </article>
 <section class="finish-card" aria-label="閱讀完成">

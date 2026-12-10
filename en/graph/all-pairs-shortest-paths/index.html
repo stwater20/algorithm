@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All-Pairs Shortest Paths Explained Visually: Floyd–Warshall, Transitive Closure and Johnson&#x27;s Algorithm | Algorithms, Gently</title>
+<meta name="description" content="Compute the shortest distance between every pair of vertices. Interactive animations walk you through the min-plus matrix DP, the three nested loops of Floyd–Warshall (and why k must be the outer loop), rebuilding paths with a next table, transitive closure, and Johnson&#x27;s reweighting trick for negative edges.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/graph/all-pairs-shortest-paths/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/all-pairs-shortest-paths/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/all-pairs-shortest-paths/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/all-pairs-shortest-paths/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="All-Pairs Shortest Paths">
+<meta property="og:description" content="Compute the shortest distance between every pair of vertices. Interactive animations walk you through the min-plus matrix DP, the three nested loops of Floyd–Warshall (and why k must be the outer loop), rebuilding paths with a next table, transitive closure, and Johnson&#x27;s reweighting trick for negative edges.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/graph/all-pairs-shortest-paths/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/apsp.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "All-Pairs Shortest Paths",
+   "description": "Compute the shortest distance between every pair of vertices. Interactive animations walk you through the min-plus matrix DP, the three nested loops of Floyd–Warshall (and why k must be the outer loop), rebuilding paths with a next table, transitive closure, and Johnson's reweighting trick for negative edges.",
+   "url": "https://algorithm.sectools.tw/en/graph/all-pairs-shortest-paths/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "All-pairs shortest paths",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "All-pairs shortest paths",
+     "item": "https://algorithm.sectools.tw/en/graph/all-pairs-shortest-paths/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch23" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../graph/all-pairs-shortest-paths/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/all-pairs-shortest-paths/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23" aria-current="page"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VI">Part VI: Graph Algorithms</a></li><li aria-current="page">All-pairs shortest paths</li></ol></nav>
+<p class="eyebrow">Chapter 23 · Part VI Graph Algorithms</p>
+<h1>All-Pairs Shortest Paths</h1>
+
+<ul class="chips"><li>About 23 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Chapter 25 in the 3rd edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">In the previous chapter we started from one vertex and found the shortest distance from it to every other place. This chapter is a little greedier: we want the shortest distance between <em>every pair</em> of vertices, filling in an entire distance table at once. You'll meet Floyd–Warshall, an algorithm made of just three nested loops that hides a lovely idea, and you'll see how Johnson's algorithm borrows the two stars of the last chapter to "reweight" every edge so that Dijkstra can be used safely even on graphs with negative edges.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Old paper road atlases often had a triangular "mileage chart" on their last pages: find the row for the city you're leaving from and the column for your destination, and the cell where they cross tells you the distance between them. Filling in a table like that, completely, is exactly what this chapter is about.</p>
+<p>How would you fill it in? Imagine you're a very careful traveler who at first trusts only nonstop routes. If two cities have a direct road between them, you write its length in the table; if not, you write ∞ for now. Next, you allow your first transfer city, say Chicago. For any two cities, if "go to Chicago first, then leave from Chicago" is shorter than what the table says, you update the table. Then you allow a second transfer city, say Denver. Now a trip may pass through Chicago, through Denver, or through both...</p>
+<p>Each time you allow a new transfer city, you go over the whole table once. Once every city has been allowed as a transfer point, every cell in the table holds the true shortest distance. That is the whole idea behind the Floyd–Warshall algorithm. All that's left is to explain it carefully and turn it into code.</p>
+
+<h2 id="s2">The problem and how we store it</h2>
+<p>In this chapter we usually describe a graph with a <strong>matrix</strong>. Number the vertices 0 to <var>n</var> − 1. An <var>n</var> × <var>n</var> matrix <var>W</var> holds the edge lengths: <var>W</var>[<var>i</var>][<var>j</var>] is the length of the edge <var>i</var> → <var>j</var>; if there is no such edge, it's ∞; and the distance from a vertex to itself is 0. Edge lengths may be negative, but for now we assume the graph has no negative cycle (a loop whose total length is below zero). We'll see how to detect one in a moment.</p>
+<p>We want to compute another <var>n</var> × <var>n</var> matrix <var>D</var>, where <var>D</var>[<var>i</var>][<var>j</var>] = δ(<var>i</var>, <var>j</var>), the shortest distance from <var>i</var> to <var>j</var>. Besides the distances, we usually also want to be able to rebuild the paths themselves, so we'll keep one more matrix, which we'll introduce later.</p>
+<p>The most direct idea is to run last chapter's methods once from every vertex:</p>
+<ul>
+  <li>With no negative edges, run Dijkstra <var>n</var> times, for O(<var>V</var>(<var>V</var> + <var>E</var>) log <var>V</var>) in total. On graphs with few edges, that's actually quite good.</li>
+  <li>With negative edges, you're stuck running Bellman–Ford <var>n</var> times, for O(<var>V</var><sup>2</sup><var>E</var>) in total. On a very dense graph, <var>E</var> is close to <var>V</var><sup>2</sup>, so this becomes O(<var>V</var><sup>4</sup>), which is too slow.</li>
+</ul>
+<p>This chapter introduces two better approaches: Floyd–Warshall, which shines on dense graphs, runs in Θ(<var>V</var><sup>3</sup>) and has remarkably short code; and Johnson's algorithm, which is faster on sparse graphs and still handles negative edges, in O(<var>V</var><var>E</var> log <var>V</var>). Before that, let's warm up with an idea that is slower but helps a lot with understanding.</p>
+
+<h2 id="s3">One more edge at a time: a matrix DP</h2>
+<p>The previous chapter showed that any piece of a shortest path is itself a shortest path (optimal substructure), and that without negative cycles a shortest path uses at most <var>n</var> − 1 edges. So we can build the answer in layers by "how many edges we're allowed to use." Let <var>L</var><sup>(m)</sup>[<var>i</var>][<var>j</var>] be the length of the shortest path from <var>i</var> to <var>j</var> that uses <strong>at most <var>m</var> edges</strong>.</p>
+<ul>
+  <li>When <var>m</var> = 1, you can only take one edge directly (or stay put), so <var>L</var><sup>(1)</sup> = <var>W</var>.</li>
+  <li>To get the answer for at most <var>m</var> edges, look at the last step: first reach some vertex <var>k</var> using at most <var>m</var> − 1 edges, then take one edge <var>k</var> → <var>j</var>. Try every possible <var>k</var> and keep the smallest.</li>
+</ul>
+<div class="formula"><var>L</var><sup>(m)</sup>[<var>i</var>][<var>j</var>] = min<sub>k</sub> ( <var>L</var><sup>(m−1)</sup>[<var>i</var>][<var>k</var>] + <var>W</var>[<var>k</var>][<var>j</var>] )</div>
+<p>(When <var>k</var> = <var>j</var>, <var>W</var>[<var>j</var>][<var>j</var>] = 0, which means "don't take an extra step," so the "at most" in "at most <var>m</var> edges" is built right in.)</p>
+<p>Look closely at this formula: it looks almost exactly like matrix multiplication. Matrix multiplication is ∑<sub>k</sub> <var>A</var>[<var>i</var>][<var>k</var>] × <var>B</var>[<var>k</var>][<var>j</var>]; here we've simply replaced "add them all up" with "take the minimum" and "multiply" with "add." This operation is called <strong>min-plus multiplication</strong> (some people call it multiplication over the tropical semiring). So "allow one more edge" means doing one min-plus multiplication of the current matrix with <var>W</var>.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">min_plus.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python">INF = <span class="tok-b">float</span>(<span class="tok-s">&quot;inf&quot;</span>)
+
+
+<span class="tok-k">def</span> <span class="tok-f">min_plus</span>(a, b):
+    <span class="tok-s">&quot;&quot;&quot;Matrix multiplication with &quot;sum&quot; replaced by &quot;min&quot; and &quot;times&quot; replaced by &quot;plus&quot;.&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">return</span> [[<span class="tok-b">min</span>(a[i][k] + b[k][j] <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n)) <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+            <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+
+
+<span class="tok-k">def</span> <span class="tok-f">apsp_by_squaring</span>(w):
+    <span class="tok-s">&quot;&quot;&quot;Repeated squaring: L(1) → L(2) → L(4) → ..., until the edge limit is ≥ n − 1.&quot;&quot;&quot;</span>
+    n, m, L = <span class="tok-b">len</span>(w), <span class="tok-n">1</span>, w
+    <span class="tok-k">while</span> m &lt; n - <span class="tok-n">1</span>:
+        L = min_plus(L, L)     <span class="tok-c"># at most 2m edges = two pieces of at most m edges each</span>
+        m *= <span class="tok-n">2</span>
+    <span class="tok-k">return</span> L</code></pre></figure>
+<p>Each min-plus multiplication takes Θ(<var>n</var><sup>3</sup>). If you dutifully multiply all the way from <var>L</var><sup>(1)</sup> to <var>L</var><sup>(n−1)</sup>, that's Θ(<var>n</var><sup>4</sup>) in total. But we can take a shortcut: a path with at most 2<var>m</var> edges can always be cut into a front half and a back half with at most <var>m</var> edges each, so <var>L</var><sup>(2m)</sup> is <var>L</var><sup>(m)</sup> min-plus-multiplied by itself. Start from <var>L</var><sup>(1)</sup> and keep squaring to get <var>L</var><sup>(2)</sup>, <var>L</var><sup>(4)</sup>, <var>L</var><sup>(8)</sup>, and so on. Once <var>m</var> ≥ <var>n</var> − 1, allowing more edges can't make anything shorter, so ⌈log<sub>2</sub>(<var>n</var> − 1)⌉ squarings are enough, for Θ(<var>n</var><sup>3</sup> log <var>n</var>) in total.</p>
+<p>Using the graph from the Floyd–Warshall animation below, here is how the row for paths leaving E changes as <var>m</var> grows:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>At most this many edges</th><th>E → A</th><th>E → B</th><th>E → C</th><th>E → D</th><th>What happened</th></tr></thead>
+  <tbody>
+    <tr><td><var>m</var> = 1</td><td>∞</td><td>∞</td><td>∞</td><td>3</td><td>E has only one direct road, to D</td></tr>
+    <tr><td><var>m</var> = 2</td><td>∞</td><td>9</td><td>5</td><td>3</td><td>E → D → B and E → D → C</td></tr>
+    <tr><td><var>m</var> = 3</td><td>12</td><td>4</td><td>5</td><td>3</td><td>E → D → C → B uses the negative edge</td></tr>
+    <tr><td><var>m</var> = 4</td><td>7</td><td>4</td><td>5</td><td>3</td><td>E → D → C → B → A needs all 4 edges</td></tr>
+  </tbody>
+</table></div>
+<p>This method isn't the fastest, but it ties "shortest paths" to "matrix multiplication," a viewpoint that turns out to be very useful in theory. Its bottleneck is also easy to see: every layer has to try every <var>k</var> all over again. Floyd–Warshall builds its layers in a different way and gets rid of that log <var>n</var> factor too.</p>
+
+<h2 id="s4">The Floyd–Warshall algorithm</h2>
+<p>Let's go back to the picture of allowing transfer cities one at a time. This time we build layers by <strong>which vertices a path may pass through</strong> along the way. Let <var>d</var><sup>(k)</sup>[<var>i</var>][<var>j</var>] be the length of the shortest path from <var>i</var> to <var>j</var> whose stops in the middle (not counting the two ends) are only among the first <var>k</var> vertices, 0, 1, …, <var>k</var> − 1.</p>
+<ul>
+  <li>When <var>k</var> = 0, no vertex may be used in the middle, so you can only take one edge directly, and <var>d</var><sup>(0)</sup> = <var>W</var>.</li>
+  <li>Going from <var>k</var> to <var>k</var> + 1 allows one more vertex, <var>k</var>. A shortest path that may pass through the first <var>k</var> + 1 vertices comes in only two kinds:
+    <ul>
+      <li>It doesn't pass through <var>k</var> at all. Then its length is <var>d</var><sup>(k)</sup>[<var>i</var>][<var>j</var>].</li>
+      <li>It does pass through <var>k</var>. With no negative cycles, a shortest path never needs to visit the same vertex twice, so it passes through <var>k</var> exactly once, and we can cut it at <var>k</var> into two pieces, "<var>i</var> to <var>k</var>" and "<var>k</var> to <var>j</var>". The middle of each piece uses only the first <var>k</var> vertices, so by optimal substructure, they are <var>d</var><sup>(k)</sup>[<var>i</var>][<var>k</var>] and <var>d</var><sup>(k)</sup>[<var>k</var>][<var>j</var>].</li>
+    </ul>
+  </li>
+</ul>
+<div class="formula"><var>d</var><sup>(k+1)</sup>[<var>i</var>][<var>j</var>] = min( <var>d</var><sup>(k)</sup>[<var>i</var>][<var>j</var>], <var>d</var><sup>(k)</sup>[<var>i</var>][<var>k</var>] + <var>d</var><sup>(k)</sup>[<var>k</var>][<var>j</var>] )</div>
+<p>In each layer, you ask every cell just one question: "Is it shorter to go to <var>k</var> first and then leave from <var>k</var>?" There's no need to try every intermediate vertex again, because the earlier ones are already baked into <var>d</var><sup>(k)</sup>. With <var>n</var> layers, <var>n</var><sup>2</sup> cells per layer and one comparison per cell, that's Θ(<var>n</var><sup>3</sup>) in total.</p>
+<p>In the animation below, the graph is on the left and the distance table is on the right. The highlighted row and column belong to this round's intermediate vertex <var>k</var>. Whenever a cell gets smaller, the new shortest path is highlighted on the graph (the color key explains each marking). You can switch to "Every cell" to watch each comparison, or to "One whole round at a time" for a quick overview. And please do try "Wrong: k innermost" to see what happens.</p>
+
+<figure class="viz" data-viz="ch23-floyd-warshall">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for the Floyd–Warshall algorithm"><li><span class="tok-k">def</span> <span class="tok-f">floyd_warshall</span>(w):</li><li>    n = <span class="tok-b">len</span>(w)</li><li>    d = [row[:] <span class="tok-k">for</span> row <span class="tok-k">in</span> w]      <span class="tok-c"># at first, only single direct edges</span></li><li>    nxt = [[j <span class="tok-k">if</span> d[i][j] &lt; INF <span class="tok-k">else</span> <span class="tok-k">None</span> <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>           <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n):             <span class="tok-c"># k must be the outermost loop</span></li><li>        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):</li><li>            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):</li><li>                <span class="tok-k">if</span> d[i][k] + d[k][j] &lt; d[i][j]:</li><li>                    d[i][j] = d[i][k] + d[k][j]</li><li>                    nxt[i][j] = nxt[i][k]</li><li>    <span class="tok-k">return</span> d, nxt</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Step by step</h3>
+<p>The graph in the animation has five vertices, A to E, and eight directed edges; the edge C → B has length −1. Allow the intermediate vertices in order:</p>
+<ol>
+  <li><strong>Allow A:</strong> only B has a road into A, and from A you can go on to D and E. So B to D becomes 3 + 2 = 5, and B to E becomes 3 + 1 = 4.</li>
+  <li><strong>Allow B:</strong> both C and D have roads into B, and B leads on to A, D and E. So C to A, D and E become 2, 4 and 3, and D to A and E become 9 and 10.</li>
+  <li><strong>Allow C:</strong> D → C costs only 2, and C already knows its way around: D to A drops from 9 to 4, D to B drops from 6 to 1 (using the negative edge), and D to E drops from 10 to 5.</li>
+  <li><strong>Allow D:</strong> both A and E have roads into D, and D can now reach everywhere: A to B drops from 7 to 3 (A → D → C → B), A to C becomes 4, B to C becomes 7, and E to A, B and C become 7, 4 and 5.</li>
+  <li><strong>Allow E:</strong> only A has a direct road into E, and A already has better ways to reach everything E can reach, so no cell gets smaller this round.</li>
+</ol>
+<p>The final distance table is:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>from \ to</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
+  <tbody>
+    <tr><th>A</th><td>0</td><td>3</td><td>4</td><td>2</td><td>1</td></tr>
+    <tr><th>B</th><td>3</td><td>0</td><td>7</td><td>5</td><td>4</td></tr>
+    <tr><th>C</th><td>2</td><td>−1</td><td>0</td><td>4</td><td>3</td></tr>
+    <tr><th>D</th><td>4</td><td>1</td><td>2</td><td>0</td><td>5</td></tr>
+    <tr><th>E</th><td>7</td><td>4</td><td>5</td><td>3</td><td>0</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Why k must be the outer loop</h3>
+<p>This is the trap people fall into most often when learning Floyd–Warshall, so it's worth thinking through slowly. The three loops look symmetric, as if any order would do, but their roles are completely different: <var>k</var> is "the intermediate vertex allowed this round," while <var>i</var> and <var>j</var> only say "which cell we're checking right now."</p>
+<p>The recurrence says that before you compute any cell of layer <var>k</var> + 1, the <em>whole table</em> for layer <var>k</var> must already be done. Putting <var>k</var> in the outermost loop guarantees exactly that: every time a new intermediate vertex is allowed, the whole table gets checked again.</p>
+<p>If you move <var>k</var> to the innermost loop, the algorithm becomes "fix one cell (<var>i</var>, <var>j</var>), try every <var>k</var> in one go, then move on to the next cell and never come back." When a cell is handled, the pieces it needs may not have been computed yet. In the animation's example, the shortest path from A to B is A → D → C → B. When the cell A to B is handled, the cell A to C comes later and is still ∞. Going through D, all you can see is the direct D → B (length 6), and 2 + 6 = 8 is no better than the direct 7. So A to B gets stuck at 7, and by the time A to C is finally computed as 4, nobody checks A to B again.</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>In Floyd–Warshall's three loops, <strong>the outermost loop must be the intermediate vertex <var>k</var></strong>. If you write the loops in the order <code>for i</code>, <code>for j</code>, <code>for k</code>, the program still finishes, still runs in Θ(<var>n</var><sup>3</sup>), and even gets many small examples right, which makes the bug especially hard to spot.</p></aside>
+<p>Here's another detail you can relax about: the code updates the single table <code>d</code> in place instead of making a fresh table for each layer. Couldn't that go wrong? During round <var>k</var>, row <var>k</var> and column <var>k</var> never change, because <code>d[i][k] + d[k][k]</code> is at least <code>d[i][k]</code> (without negative cycles, <code>d[k][k]</code> = 0). And every update only reads from row <var>k</var> and column <var>k</var>, so it always sees the values from the start of the round. Updating in place is perfectly safe, and the space needed is just Θ(<var>n</var><sup>2</sup>).</p>
+
+<h3>What about negative cycles?</h3>
+<p>If the graph has a negative cycle, then after the algorithm finishes, some vertex <var>i</var> on that cycle ends up with a negative <code>d[i][i]</code>: going around the loop and coming back is somehow "closer" than staying put. So all you need to do is check the diagonal. If any cell there is below 0, there is a negative cycle, and the other numbers in the table no longer mean anything.</p>
+
+<h2 id="s5">Rebuilding the paths</h2>
+<p>The distance table tells you "how far," but not "which way." The handiest fix is to keep one more table, <code>nxt</code>: <code>nxt[i][j]</code> is "the first vertex to step to when heading from <var>i</var> toward <var>j</var>."</p>
+<ul>
+  <li>At the start, if there is an edge <var>i</var> → <var>j</var>, the first step is of course <var>j</var>. A vertex's entry for itself is itself, and if there is no way to get there, it's <code>None</code>.</li>
+  <li>When <code>d[i][j]</code> gets smaller by going through <var>k</var>, the new route starts with the piece from <var>i</var> to <var>k</var>, so its first step is the same as the first step from <var>i</var> toward <var>k</var>: <code>nxt[i][j] = nxt[i][k]</code>.</li>
+</ul>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">get_path.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">get_path</span>(nxt, i, j):
+    <span class="tok-s">&quot;&quot;&quot;Rebuild the path from i to j using the nxt table from floyd_warshall; return [] if j can&#x27;t be reached.&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> nxt[i][j] <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> []
+    path = [i]
+    <span class="tok-k">while</span> i != j:
+        i = nxt[i][j]          <span class="tok-c"># move one step closer to j</span>
+        path.append(i)
+    <span class="tok-k">return</span> path</code></pre></figure>
+<p>In the animation's example, for A to B: <code>nxt[A][B]</code> = D, <code>nxt[D][B]</code> = C, and <code>nxt[C][B]</code> = B, so the path is A → D → C → B, with length 2 + 2 + (−1) = 3, which matches the distance table.</p>
+<p>Another equally common choice is a "predecessor matrix": <code>pred[i][j]</code> records the vertex just <em>before</em> <var>j</var> on the shortest path from <var>i</var> to <var>j</var>. When going through <var>k</var> makes a path shorter, you set <code>pred[i][j] = pred[k][j]</code>, and to rebuild the path you walk backward from <var>j</var>. Both work equally well, so pick whichever feels more natural to you.</p>
+
+<h2 id="s6">Transitive closure: who can reach whom</h2>
+<p>Sometimes we don't care how far, only whether we can get there at all. For example, which courses must be taken before a given course (directly or indirectly), or which people a message can reach as it gets forwarded around a network. If we record "<var>i</var> can reach <var>j</var>" as <code>t[i][j] = True</code>, this table is called the <strong>transitive closure</strong> of the graph.</p>
+<p>The method is exactly the same as Floyd–Warshall, except that "take the minimum, add" becomes "or, and": once <var>k</var> is allowed, <var>i</var> can reach <var>j</var> if "it already could," or "<var>i</var> can reach <var>k</var> and <var>k</var> can reach <var>j</var>."</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">transitive_closure.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">transitive_closure</span>(adj):
+    <span class="tok-s">&quot;&quot;&quot;adj[i][j] is True when there is an edge i → j. Returns who can reach whom (every vertex reaches itself).&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(adj)
+    t = [[adj[i][j] <span class="tok-k">or</span> i == j <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n)] <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+            <span class="tok-k">if</span> t[i][k]:                  <span class="tok-c"># only if i can reach k can a path pass through k</span>
+                <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+                    <span class="tok-k">if</span> t[k][j]:
+                        t[i][j] = <span class="tok-k">True</span>
+    <span class="tok-k">return</span> t</code></pre></figure>
+<p>Using only true/false values saves space compared with adding numbers, and it's faster too. You can go one step further: treat each row as a string of bits stored in a single integer, so that "OR row <var>k</var> into row <var>i</var>" takes just one <code>|</code> operation. A computer handles 64 bits at a time, so in practice this is dozens of times faster. In Python, integers can be as long as you like, so the code is a single line: <code>row[i] |= row[k]</code>.</p>
+
+<h2 id="s7">Johnson's algorithm: reweighting</h2>
+<p>Floyd–Warshall always takes Θ(<var>V</var><sup>3</sup>), whether the graph is sparse or dense. If a graph has 10,000 vertices and each vertex has only 5 edges, <var>V</var><sup>3</sup> is a trillion, while running Dijkstra <var>V</var> times takes only about <var>V</var> · <var>E</var> · log <var>V</var> ≈ 7 billion steps, more than a hundred times faster. The catch: Dijkstra can't handle negative edges.</p>
+<p>Johnson's idea is to first pick a number <var>h</var>(<var>v</var>) for every vertex and then change each edge's length to</p>
+<div class="formula"><var>ŵ</var>(<var>u</var>, <var>v</var>) = <var>w</var>(<var>u</var>, <var>v</var>) + <var>h</var>(<var>u</var>) − <var>h</var>(<var>v</var>)</div>
+<p>If <var>h</var> is chosen well, this achieves two things at once: first, the shortest paths stay the same paths; second, every edge becomes non-negative. Then you can run Dijkstra without worry.</p>
+
+<h3>Why the shortest paths don't change</h3>
+<p>Take a path <var>v</var><sub>0</sub> → <var>v</var><sub>1</sub> → … → <var>v</var><sub>k</sub> and look at its total length after reweighting. When you add up the <var>ŵ</var> of each edge, every vertex in the middle shows up twice: once as the start of an edge (+<var>h</var>) and once as the end of the previous edge (−<var>h</var>), and the two cancel out. A sum like this, where everything cancels except the two ends, is called a <strong>telescoping sum</strong>:</p>
+<div class="formula"><var>ŵ</var>(path) = <var>w</var>(path) + <var>h</var>(<var>v</var><sub>0</sub>) − <var>h</var>(<var>v</var><sub>k</sub>)</div>
+<p>So <em>every</em> path from <var>a</var> to <var>b</var> gets exactly the same number, <var>h</var>(<var>a</var>) − <var>h</var>(<var>b</var>), added to it. When everyone gets the same number added, the shortest one stays the shortest. After computing the reweighted shortest distance <var>d̂</var>(<var>a</var>, <var>b</var>), subtract that number back out to get the original answer: δ(<var>a</var>, <var>b</var>) = <var>d̂</var>(<var>a</var>, <var>b</var>) − <var>h</var>(<var>a</var>) + <var>h</var>(<var>b</var>). Also, a cycle starts and ends at the same vertex, so its length doesn't change at all: a negative cycle is still negative after reweighting and can't be hidden.</p>
+
+<h3>Why every edge becomes non-negative</h3>
+<p>This part depends on how <var>h</var> is chosen. Johnson's approach: add a new vertex <var>q</var>, connect <var>q</var> to every vertex with an edge of length 0, run Bellman–Ford from <var>q</var>, and set <var>h</var>(<var>v</var>) = δ(<var>q</var>, <var>v</var>). (Since <var>q</var> has only outgoing edges, it creates no new paths and no new cycles in the original graph. If Bellman–Ford reports a negative cycle, just stop and report it.)</p>
+<p>The triangle inequality from the previous chapter tells us that for every edge (<var>u</var>, <var>v</var>), <var>h</var>(<var>v</var>) ≤ <var>h</var>(<var>u</var>) + <var>w</var>(<var>u</var>, <var>v</var>). "Walk from <var>q</var> to <var>u</var>, then take this edge" is one possible route to <var>v</var>, and the shortest distance can't be longer than that. Move the terms around and you get <var>w</var>(<var>u</var>, <var>v</var>) + <var>h</var>(<var>u</var>) − <var>h</var>(<var>v</var>) ≥ 0, which is exactly <var>ŵ</var>(<var>u</var>, <var>v</var>) ≥ 0.</p>
+<p>The animation below first shows Johnson's whole process, and then lets you play "weigh master" yourself: choose "Set h yourself" and type in any numbers you like. You'll find that the gaps between the paths connecting the same pair always stay the same (the shortest path never changes), but some edges may turn negative. Only the <var>h</var> computed from <var>q</var> guarantees that every edge is ≥ 0.</p>
+
+<figure class="viz" data-viz="ch23-johnson">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for Johnson's algorithm"><li><span class="tok-k">def</span> <span class="tok-f">johnson</span>(n, edges):</li><li>    q = n                          <span class="tok-c"># the new vertex q</span></li><li>    extra = [(q, v, <span class="tok-n">0</span>) <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>    h = bellman_ford(n + <span class="tok-n">1</span>, edges + extra, q)</li><li>    <span class="tok-k">if</span> h <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>                <span class="tok-c"># there is a negative cycle</span></li><li>    new_edges = [(u, v, w + h[u] - h[v])</li><li>                 <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges]   <span class="tok-c"># every one is ≥ 0</span></li><li>    dist = []</li><li>    <span class="tok-k">for</span> a <span class="tok-k">in</span> <span class="tok-b">range</span>(n):</li><li>        dh = dijkstra(n, new_edges, a)</li><li>        dist.append([dh[b] - h[a] + h[b] <span class="tok-k">for</span> b <span class="tok-k">in</span> <span class="tok-b">range</span>(n)])</li><li>    <span class="tok-k">return</span> dist</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Step by step</h3>
+<p>The graph in the animation has five vertices, A to E, and six edges; B → C is −3 and D → E is −2.</p>
+<ol>
+  <li><strong>Add q and run Bellman–Ford:</strong> for A, B and D, going straight from <var>q</var> is shortest, so <var>h</var> = 0. C can be reached by <var>q</var> → B → C, so <var>h</var>(C) = −3; E can be reached by <var>q</var> → D → E, so <var>h</var>(E) = −2.</li>
+  <li><strong>Reweight:</strong> B → C becomes −3 + 0 − (−3) = 0, D → E becomes −2 + 0 − (−2) = 0, A → C becomes 1 + 0 − (−3) = 4, C → D becomes 4 + (−3) − 0 = 1, and A → B and B → D stay at 2 and 3. All six edges are ≥ 0. A few edges come out at exactly 0; those are the ones lying right on the shortest paths from <var>q</var>.</li>
+  <li><strong>The gaps between paths stay the same:</strong> there are three paths from A to E, originally of length 1, 3 and 3 (A → B → C → D → E is the shortest). After reweighting they become 3, 5 and 5. Each one grew by exactly <var>h</var>(A) − <var>h</var>(E) = 2, and the shortest is still the same path.</li>
+  <li><strong>Run Dijkstra from every vertex, then convert back:</strong> for example, <var>d̂</var>(A, E) = 3, which converts back to the original distance 3 − 0 + (−2) = 1.</li>
+</ol>
+
+<h3>Running time</h3>
+<p>One run of Bellman–Ford is O(<var>V</var><var>E</var>), reweighting is O(<var>E</var>), and then come <var>V</var> runs of Dijkstra with a binary heap, each O((<var>V</var> + <var>E</var>) log <var>V</var>). The total is O(<var>V</var><var>E</var> log <var>V</var>) (assuming every vertex touches at least one edge). With a <a href="../../../en/advanced-ds/fibonacci-heaps/">Fibonacci heap</a> instead, it drops to O(<var>V</var><sup>2</sup> log <var>V</var> + <var>V</var><var>E</var>). On sparse graphs this is much faster than Floyd–Warshall's Θ(<var>V</var><sup>3</sup>). On very dense graphs the two are about the same, and Floyd–Warshall, being simpler to write and having a small constant factor, is usually the better choice.</p>
+
+<h2 id="s8">Which method should you pick?</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Running time</th><th>Negative edges allowed?</th><th>Good for</th></tr></thead>
+  <tbody>
+    <tr><td>Dijkstra from every vertex</td><td>O(<var>V</var>(<var>V</var> + <var>E</var>) log <var>V</var>)</td><td>No</td><td>Sparse graphs with no negative edge lengths</td></tr>
+    <tr><td>Bellman–Ford from every vertex</td><td>O(<var>V</var><sup>2</sup><var>E</var>)</td><td>Yes</td><td>Almost never the best choice</td></tr>
+    <tr><td>"One more edge" matrix DP</td><td>Θ(<var>V</var><sup>4</sup>)</td><td>Yes</td><td>Understanding how shortest paths relate to matrix multiplication</td></tr>
+    <tr><td>Repeated squaring</td><td>Θ(<var>V</var><sup>3</sup> log <var>V</var>)</td><td>Yes</td><td>Same as above, a bit faster</td></tr>
+    <tr><td>Floyd–Warshall</td><td>Θ(<var>V</var><sup>3</sup>)</td><td>Yes (detects negative cycles)</td><td>Dense graphs, up to a few hundred vertices, when you want code that's easy to write</td></tr>
+    <tr><td>Johnson</td><td>O(<var>V</var><var>E</var> log <var>V</var>)</td><td>Yes (detects negative cycles)</td><td>Sparse graphs that have negative edges</td></tr>
+    <tr><td>Transitive closure (true/false version of Floyd–Warshall)</td><td>Θ(<var>V</var><sup>3</sup>), dozens of times faster with bits</td><td>Not applicable</td><td>When you only want to know who can reach whom</td></tr>
+  </tbody>
+</table></div>
+<p>As for space, the matrix methods all need Θ(<var>V</var><sup>2</sup>) for the distance table (plus one more <code>nxt</code> table if you want to rebuild paths). Johnson's output is itself <var>V</var><sup>2</sup> numbers, but along the way it needs only O(<var>V</var> + <var>E</var>) extra space.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch23-all-pairs-shortest-paths.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">floyd_warshall</span>(w):
+    <span class="tok-s">&quot;&quot;&quot;w is an adjacency matrix (INF for no edge, 0 on the diagonal). Returns (shortest-distance table d, first-step table nxt).&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(w)
+    d = [row[:] <span class="tok-k">for</span> row <span class="tok-k">in</span> w]          <span class="tok-c"># at first, only single direct edges</span>
+    nxt = [[j <span class="tok-k">if</span> d[i][j] &lt; INF <span class="tok-k">else</span> <span class="tok-k">None</span> <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+           <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n):                 <span class="tok-c"># k must be the outermost loop</span>
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+                <span class="tok-k">if</span> d[i][k] + d[k][j] &lt; d[i][j]:
+                    d[i][j] = d[i][k] + d[k][j]
+                    nxt[i][j] = nxt[i][k]   <span class="tok-c"># the new route starts with the piece from i to k</span>
+    <span class="tok-k">return</span> d, nxt
+
+
+<span class="tok-k">def</span> <span class="tok-f">get_path</span>(nxt, i, j):
+    <span class="tok-s">&quot;&quot;&quot;Rebuild the path from i to j using the nxt table from floyd_warshall; return [] if j can&#x27;t be reached.&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> nxt[i][j] <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> []
+    path = [i]
+    <span class="tok-k">while</span> i != j:
+        i = nxt[i][j]                  <span class="tok-c"># move one step closer to j</span>
+        path.append(i)
+    <span class="tok-k">return</span> path
+
+
+<span class="tok-k">def</span> <span class="tok-f">transitive_closure</span>(adj):
+    <span class="tok-s">&quot;&quot;&quot;adj[i][j] is True when there is an edge i → j. Returns who can reach whom (every vertex reaches itself).&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(adj)
+    t = [[adj[i][j] <span class="tok-k">or</span> i == j <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n)] <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+            <span class="tok-k">if</span> t[i][k]:                <span class="tok-c"># only if i can reach k can a path pass through k</span>
+                <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+                    <span class="tok-k">if</span> t[k][j]:
+                        t[i][j] = <span class="tok-k">True</span>
+    <span class="tok-k">return</span> t
+
+
+<span class="tok-k">def</span> <span class="tok-f">johnson</span>(n, edges):
+    <span class="tok-s">&quot;&quot;&quot;edges is a list of (u, v, w); w may be negative. Returns the shortest-distance table for every pair, or None if there is a negative cycle.&quot;&quot;&quot;</span>
+    q = n                              <span class="tok-c"># the new vertex q</span>
+    extra = [(q, v, <span class="tok-n">0</span>) <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    h = bellman_ford(n + <span class="tok-n">1</span>, edges + extra, q)
+    <span class="tok-k">if</span> h <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>                    <span class="tok-c"># there is a negative cycle</span>
+    new_edges = [(u, v, w + h[u] - h[v])
+                 <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges]           <span class="tok-c"># every one is ≥ 0</span>
+    dist = []
+    <span class="tok-k">for</span> a <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        dh = dijkstra(n, new_edges, a)
+        dist.append([dh[b] - h[a] + h[b] <span class="tok-k">for</span> b <span class="tok-k">in</span> <span class="tok-b">range</span>(n)])
+    <span class="tok-k">return</span> dist</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>All-Pairs Shortest Paths</strong><span>ch23-all-pairs-shortest-paths.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch23-all-pairs-shortest-paths.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch23-all-pairs-shortest-paths.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch23-all-pairs-shortest-paths.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch23-all-pairs-shortest-paths.ipynb" download="ch23-all-pairs-shortest-paths.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s9">Practice questions</h2>
+<details class="exercise">
+  <summary>Three vertices X, Y and Z have four edges: X → Y (4), X → Z (5), Y → Z (−2) and Z → X (1). Allow X, Y and Z as intermediate vertices in that order, and work through Floyd–Warshall by hand.</summary>
+  <p>The starting distance table (rows are starting points, columns are destinations): row X is 0, 4, 5; row Y is ∞, 0, −2; row Z is 1, ∞, 0.</p>
+  <p>Allow X: only Z leads into X, so Z to Y becomes d[Z][X] + d[X][Y] = 1 + 4 = 5 (it was ∞). Allow Y: X to Z becomes 4 + (−2) = 2, better than the direct 5; Z to Z would be 5 + (−2) = 3, which is not less than 0. Allow Z: Y to X becomes −2 + 1 = −1 (it was ∞); X to X would be 2 + 1 = 3, which is not less than 0.</p>
+  <p>The final table: row X is 0, 4, 2; row Y is −1, 0, −2; row Z is 1, 5, 0. The diagonal is all 0, so there is no negative cycle. For example, the shortest path from Y to X is Y → Z → X, with length −2 + 1 = −1.</p>
+</details>
+<details class="exercise">
+  <summary>Why is checking the diagonal for negative numbers, after running Floyd–Warshall, enough to tell whether the graph has a negative cycle?</summary>
+  <p>Suppose there is a negative cycle. Take the vertex <var>k</var> with the largest number on that cycle, and any vertex <var>i</var> on the cycle. By the time <var>k</var> is allowed, every other vertex on the cycle has already been allowed, so the two pieces "<var>i</var> along the cycle to <var>k</var>" and "<var>k</var> along the cycle back to <var>i</var>" are already accounted for in d[<var>i</var>][<var>k</var>] and d[<var>k</var>][<var>i</var>] (those values can only be shorter, never longer). Together, the two pieces are at most the length of the cycle, which is negative, so d[<var>i</var>][<var>i</var>] gets updated to a negative number.</p>
+  <p>The other way around, if there is no negative cycle, no route from <var>i</var> back to <var>i</var> can be negative, and every number in the table is the length of some real route, so d[<var>i</var>][<var>i</var>] stays 0 the whole time. So a negative number on the diagonal means exactly that there is a negative cycle.</p>
+</details>
+<details class="exercise">
+  <summary>When you compute all-pairs shortest paths by repeated squaring with <var>n</var> = 100, how many min-plus multiplications do you need? And why doesn't doing a few extra ones cause any harm?</summary>
+  <p>A shortest path has at most <var>n</var> − 1 = 99 edges. Repeated squaring produces <var>L</var><sup>(1)</sup>, <var>L</var><sup>(2)</sup>, <var>L</var><sup>(4)</sup>, …, <var>L</var><sup>(64)</sup>, <var>L</var><sup>(128)</sup>. To get the edge limit to at least 99, you need ⌈log<sub>2</sub> 99⌉ = 7 squarings.</p>
+  <p>Doing extra ones is fine, because without negative cycles, the shortest paths with "at most 128 edges" are the same as those with "at most 99 edges": any extra edges can only form loops that aren't negative, so they can't make anything shorter. That means <var>L</var><sup>(m)</sup> stops changing once <var>m</var> ≥ <var>n</var> − 1.</p>
+</details>
+<details class="exercise">
+  <summary>Someone suggests: "To make every edge non-negative, why not just add the same large enough number to every edge? Why go to all that trouble?" Give an example showing why this doesn't work.</summary>
+  <p>If you add <var>c</var> to every edge, a path with <var>m</var> edges grows by <var>m</var> · <var>c</var>. Paths with different numbers of edges grow by different amounts, so which path is shortest can change, and the change favors paths with fewer edges.</p>
+  <p>For example, say A → C goes direct with length 1, while the detour A → B (−1), B → C (1) has length 0, so the detour is originally shorter. After adding 2 to every edge, the direct route becomes 3 and the detour becomes 1 + 3 = 4, so now the direct route looks shorter and the answer is wrong. Johnson's <var>ŵ</var> works because it adds the same number, <var>h</var>(<var>a</var>) − <var>h</var>(<var>b</var>), to every path between the same pair, no matter how many edges the path has.</p>
+</details>
+<details class="exercise">
+  <summary>In some graph's <code>nxt</code> table, <code>nxt[P][S]</code> = Q, <code>nxt[Q][S]</code> = R and <code>nxt[R][S]</code> = S. What is the path from P to S? And if you also know that <code>nxt[P][R]</code> = Q, what is the path from P to R?</summary>
+  <p>Start at P and head for S: the first step is Q; from Q toward S the first step is R; from R toward S the first step is S itself. So the path is P → Q → R → S.</p>
+  <p>P to R: the first step is Q. For the step from Q toward R, we can reason from what we already know: the shortest path from Q to S is Q → R → S, and its front part Q → R is also a shortest path (optimal substructure), so P to R is P → Q → R. In a real program, you'd simply look up <code>nxt[Q][R]</code> to confirm.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/101/10171.pdf">UVa 10171 - Meeting Prof. Miguel...</a><span class="p-algo">Floyd–Warshall all-pairs shortest paths (run once on each of the two graphs)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10171_meeting_prof_miguel.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/">1334. Find the City With the Smallest Number of Neighbors at a Threshold Distance</a><span class="p-algo">Floyd–Warshall all-pairs shortest paths</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1334_find_the_city_with_the_smallest_number_of_neighbors_at_a_threshold_distance.py">Solution →</a></li>
+</ul>
+
+<h2 id="s10">What's next</h2>
+<p>This wraps up the story of shortest paths: from the single-source Bellman–Ford, DAG method and Dijkstra to the every-pair Floyd–Warshall and Johnson, they are all built on the same simple move, "relaxation." The next chapter, <a href="../../../en/graph/maximum-flow/">Maximum Flow</a>, looks at graphs from a different angle: an edge is no longer a "length" but a pipe with a limit on how much can flow through it. The question becomes: how much water can the whole network carry from the source to the destination? You'll find another beautiful idea there, much like this chapter's: keep improving until no further improvement is possible. If you'd like a refresher, head back to <a href="../../../en/graph/shortest-paths/">Single-Source Shortest Paths</a> and replay the Bellman–Ford animation; it's the first step of Johnson's algorithm.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch23"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/graph/dijkstra/"><small>Previous · Section</small><span>Dijkstra&#x27;s algorithm</span></a><a class="next" href="../../../en/graph/maximum-flow/"><small>Next · Chapter 24</small><span>Maximum flow</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">The problem and how we store it</a></li><li><a href="#s3">One more edge at a time: a matrix DP</a></li><li><a href="#s4">The Floyd–Warshall algorithm</a></li><li><a href="#s5">Rebuilding the paths</a></li><li><a href="#s6">Transitive closure: who can reach whom</a></li><li><a href="#s7">Johnson&#x27;s algorithm: reweighting</a></li><li><a href="#s8">Which method should you pick?</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s9">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s10">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

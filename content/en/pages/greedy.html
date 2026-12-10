@@ -1,0 +1,220 @@
+<!--
+{
+  "id": "ch15",
+  "kind": "chapter",
+  "chapter": "ch15",
+  "slug": "techniques/greedy/",
+  "title": "Greedy Algorithms Explained Visually: Activity Selection, Huffman Coding and the Exchange Argument",
+  "h1": "Greedy Algorithms",
+  "nav": "Greedy algorithms",
+  "desc": "Understand greedy algorithms with interactive visualizations: why activity selection picks the earliest finish, how an exchange argument proves greedy is safe, when greedy fails (coins 1, 3, 4 and 0/1 knapsack), and how a priority queue builds a Huffman code. Plus offline caching.",
+  "card": "Take the best-looking choice at every step, and be able to prove it never costs you anything.",
+  "notebooks": ["ch15-greedy"]
+}
+-->
+<p class="lede">Dynamic programming, from the previous chapter, tries every possible choice and then picks the best. But some problems are simpler than that: at every step there's one choice that "looks best," and you can just take it and never look back. This approach is called a greedy algorithm. It's short to write and fast to run. The only hard part is being sure it's actually correct.</p>
+
+<h2>Let's start with a picture</h2>
+<p>Imagine you're working at a convenience store in a country whose coins are worth 1, 5, 10 and 50. A customer buys something for 32 and hands you a 100 bill, so you owe 68 in change. Most people would naturally do this: take a 50, leaving 18; take a 10, leaving 8; take a 5, leaving 3; and finally take three 1s. Each time, you grab "the largest coin that doesn't exceed what's left." That's 6 coins, and it really is the fewest possible.</p>
+<p>That's a greedy algorithm: <strong>at every step, make the choice that looks best right now, and never change it afterward.</strong> Unlike dynamic programming, it doesn't compute the answers to all the subproblems first. It decides as it goes, which makes it very efficient.</p>
+<p>Now picture another country whose only coins are worth 1, 3 and 4. To make 6 in change, the greedy approach takes a 4 first, leaving 2, then two 1s, for 3 coins. But two 3s would only take 2 coins! The very same method stops working once the coins change.</p>
+<p>So the most important lesson in this chapter isn't "how to be greedy" but "when it's safe to be greedy." We'll first look at a classic problem where greedy is completely correct and learn how to prove it. Then we'll see where greedy trips up. Finally, we'll meet a beautiful application: Huffman coding.</p>
+
+<h2>The activity-selection problem</h2>
+<p>A school has one popular classroom, and many clubs want to borrow it for their events. Each event has a fixed start time and finish time, and only one event can use the room at a time (the moment one event finishes, the next can begin). As the person in charge of the room, you want to <strong>fit in as many events as possible</strong>. Which events should you pick?</p>
+<p>This is called the <strong>activity-selection problem</strong>. Think of each activity as an interval [start, finish) on a timeline; we want to choose as many intervals as possible such that no two overlap.</p>
+<p>There are lots of greedy ideas, such as "pick the one that starts earliest," "pick the shortest one," or "pick the one with the fewest conflicts." They all sound reasonable, but the correct one is different: <strong>pick the one that finishes earliest</strong>. Here's the intuition: the earlier an activity finishes, the sooner the room is free again, and the more time is left for everything after it. Putting the earliest-finishing activity in first has the smallest effect on the future.</p>
+
+<h3>Interactive visualization</h3>
+<p>Each row is one activity, with a bar drawn from its start time to its finish time, and the numbers underneath form the timeline. A purple dashed line marks "the latest finish time among the activities chosen so far." Yellow is the activity being considered, green means it was chosen, and red means it conflicts with something already chosen.</p>
+<p>After you've played "Earliest finish," switch the "Greedy rule" to one of the other two, or press the buttons that make them fail, and see with your own eyes how a reasonable-looking rule goes wrong.</p>
+
+<figure class="viz" data-viz="ch15-activity">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for activity selection">
+<li>def select_activities(intervals):</li>
+<li>    order = sorted(intervals, key=lambda a: a[1])  # by finish time</li>
+<li>    chosen = []</li>
+<li>    last_finish = 0               # latest finish among chosen ones</li>
+<li>    for start, finish in order:</li>
+<li>        if start &gt;= last_finish:  # no clash with anything chosen</li>
+<li>            chosen.append((start, finish))</li>
+<li>            last_finish = finish</li>
+<li>        else:</li>
+<li>            continue              # overlaps, so skip this activity</li>
+<li>    return chosen</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<h3>Step by step</h3>
+<p>The default example has ten activities, A through J. Sorted by finish time, the order is A (0 to 2), D (3 to 4), B (1 to 5), E (4 to 6), C (2 to 7), G (6 to 9), H (8 to 10), F (5 to 11), J (10 to 13), I (9 to 14).</p>
+<p>At first nothing is chosen. A finishes earliest, so we pick it, and the latest finish time becomes 2. Next, D starts at 3, which is not before 2, so we pick it, and the finish time becomes 4. B starts at 1, before 4, so it clashes with D and we skip it. E starts exactly at 4, the very moment the room frees up, so we pick it. C is skipped; G starts at 6, so we pick it; H starts at 8, before G's 9, so we skip it; F is skipped; J starts at 10, so we pick it; I is skipped. In the end we've chosen five activities: A, D, E, G and J.</p>
+<p>Notice that the whole process needs just one number, <code>last_finish</code>. Because the activities are sorted by finish time, the one we chose most recently is always the one that finishes latest among those chosen. As long as a new activity doesn't start before that, it can't clash with anything already chosen.</p>
+<p>Switching to another rule in the visualization is like replacing the <code>key</code> used for sorting on line 2 of the code: "Earliest start" is <code>key=lambda a: a[0]</code>, and "Shortest first" is <code>key=lambda a: a[1] - a[0]</code>. However, "Shortest first" doesn't consider activities in time order, so looking at <code>last_finish</code> isn't enough; it has to compare against every chosen activity one by one to check for overlap. That's why the visualization doesn't draw the purple dashed line for this rule.</p>
+
+<h3>Why "earliest finish" never loses</h3>
+<p>This part is a proof. Feel free to skip it on a first read and come back after finishing the chapter. The method we'll use is called an <strong>exchange argument</strong>. It's the most common tool for proving greedy algorithms correct, and it's worth taking your time with.</p>
+<p>Let <var>a</var> be the activity that finishes earliest of all. We want to show: <strong>there is always some largest possible schedule that includes <var>a</var>.</strong></p>
+<p>Take any largest schedule and call it <var>O</var>. Arrange the activities in <var>O</var> in time order, and call the first one <var>b</var>. If <var>b</var> is <var>a</var>, there's nothing to prove. If not, remove <var>b</var> from <var>O</var> and put <var>a</var> in its place. Could that clash with the other activities in <var>O</var>? No: all the other activities in <var>O</var> start after <var>b</var> finishes, and since <var>a</var> finishes earliest of all, it finishes no later than <var>b</var>, so it can't run into them either. After the swap, the schedule has just as many activities as before, so it's also a largest schedule, and it includes <var>a</var>.</p>
+<p>Once <var>a</var> is chosen, what's left is the question: "Among the activities that start after <var>a</var> finishes, how many can we pick at most?" That's another activity-selection problem of the same kind, only smaller, and the same argument works again. Repeating this step after step shows that always picking the earliest finish ends with the largest possible number of activities.</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>The pattern of an exchange argument is: take any best solution and show that one of its choices can be "swapped for the greedy choice" without making it worse. That guarantees the greedy choice is at least as good as a best solution. Huffman coding and offline caching in the next sections, and <a href="{{link:ch21}}">minimum spanning trees</a> later on, are all proved with this move.</p></aside>
+
+<h3>Why the other rules fail</h3>
+<p>Showing that a greedy rule is wrong is much easier: you only need one counterexample.</p>
+<ul>
+  <li><strong>Earliest start first:</strong> if a very long activity starts earliest (say 0 to 10), it hogs the whole stretch of time. In the visualization's counterexample, this rule picks only 2 activities while the correct answer is 5.</li>
+  <li><strong>Shortest first:</strong> a very short activity might sit right on the boundary between two others. For example, with the three activities [0, 5), [4, 7) and [6, 11), the shortest is the middle one, [4, 7). Pick it, and both neighbors clash with it; skip it, and the two neighbors can both take place.</li>
+  <li><strong>Fewest conflicts first:</strong> counterexamples for this rule are harder to find, but they do exist; they just take more activities to build. The more clever a rule looks, the more it needs a proof. Intuition alone isn't enough.</li>
+</ul>
+
+<h3>How much time it takes</h3>
+<p>Sorting takes O(<var>n</var> log <var>n</var>), and one scan takes only O(<var>n</var>), so the total is O(<var>n</var> log <var>n</var>). If the activities are already sorted by finish time, it takes just Θ(<var>n</var>).</p>
+<p>This problem can actually be solved with dynamic programming too: a subproblem is "how many activities can fit between two given activities," and each cell has to try every activity in between, which takes Θ(<var>n</var><sup>3</sup>) time. Knowing the greedy choice is correct tells us we don't need to try anything; just pick the earliest finish, and a big table shrinks into a single scan. That's what makes greedy algorithms so appealing.</p>
+
+<h2>Ingredients of a greedy strategy</h2>
+<p>From the activity-selection example, we can pull out two properties a problem needs before a greedy method can solve it.</p>
+<ul>
+  <li><strong>Greedy-choice property:</strong> some best solution starts with the greedy choice. In other words, we can make the choice first, without knowing the answers to subproblems beforehand. Dynamic programming is the opposite: it needs every subproblem's answer before it can decide what to choose.</li>
+  <li><strong>Optimal substructure:</strong> after making the greedy choice, a best solution to the remaining subproblem, plus that choice, is a best solution to the original problem. This is the same property dynamic programming needed in the previous chapter.</li>
+</ul>
+<p>So designing a greedy algorithm usually takes these three steps:</p>
+<ol class="steps">
+  <li>Recast the problem so that after you make one choice, only one subproblem is left to solve.</li>
+  <li>Prove that some best solution always includes the greedy choice (usually with an exchange argument).</li>
+  <li>Prove that the greedy choice plus a best solution to the subproblem is a best solution overall.</li>
+</ol>
+
+<h3>Where greedy trips: 0/1 knapsack</h3>
+<p>A knapsack holds at most weight 6, and there are three items: (weight 2, value 5), (weight 3, value 7), (weight 4, value 9). If items can be cut so you take just part of one, it's called the <strong>fractional knapsack problem</strong>, and the rule "always take the item with the highest value per unit of weight first" is correct. The three ratios are 2.5, 2.33 and 2.25. Take all of the first and second items (weight 5, value 12), then use the remaining capacity of 1 for a quarter of the third item (value 2.25), for a total of 14.25. That's the best possible answer.</p>
+<p>But if each item must be taken whole or not at all, it's the <strong>0/1 knapsack problem</strong>. The same greedy rule takes the first and second items, then the leftover capacity of 1 can't hold anything, and you end up with only 12. The best choice is the first item plus the third, which fills the knapsack exactly to 6 for a value of 14. The difference is that when items must be taken whole, the item with the best ratio may leave behind some "wasted space," and you can't know how much without looking at all the combinations. So 0/1 knapsack needs <a href="{{link:ch14}}">dynamic programming</a>, while fractional knapsack is fine with greedy.</p>
+
+<h3>Where greedy trips: coins 1, 3, 4</h3>
+<p>Back to making change from the beginning. With coins of 1, 5, 10 and 50 (Taiwan's coins, for example, and US coins of 1, 5, 10 and 25 cents work the same way), greedy change-making always uses the fewest coins. With coins of 1, 3 and 4, though, it goes wrong for 6. Coin values like these, where greedy is always optimal, form a <strong>canonical coin system</strong>. Most countries design their coins this way, so cashiers can hand out the fewest coins without solving a dynamic program.</p>
+<p>What about coins of 1, 7 and 10? To make 14, greedy takes 10 + 1 + 1 + 1 + 1, which is 5 coins, but 7 + 7 needs only 2. In the notebook, you'll write a small program that automatically finds the smallest amount where greedy change-making goes wrong.</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>"This greedy method worked on every example I tried" doesn't mean it's correct. Greedy methods often behave nicely on small examples and then fail on one particular combination. Before you write a greedy solution, try to find a counterexample first; if you can't, then try to convince yourself with an exchange argument. When solving problems, if time allows, you can also write a brute-force solution and compare the two on small random inputs.</p></aside>
+
+<h2>Huffman coding</h2>
+<p>Text inside a computer ultimately has to become 0s and 1s. Suppose a piece of text uses only 6 different characters. The most direct approach gives every character 3 bits (3 bits allow 8 combinations, which is enough). This is called a <strong>fixed-length code</strong>.</p>
+<p>But different characters show up different numbers of times. If frequent characters get shorter codes and rare characters get longer ones, the whole text can become shorter. This is called a <strong>variable-length code</strong>, and it's the idea behind many compression formats.</p>
+
+<h3>Prefix codes: decoding without confusion</h3>
+<p>Variable-length codes have one problem: when decoding, how do you know where one character's code ends? Suppose a is coded as 0, b as 01 and c as 1. When you receive "01," is it b, or a followed by c? There's no way to tell.</p>
+<p>The fix is to use a <strong>prefix code</strong>: no character's code is the beginning (prefix) of another character's code. For example, 0, 10, 110, 111 form a prefix code. When you receive a string of bits, read from the start, and as soon as what you've read matches some character's code, you can safely cut it off, because it can't be the start of a longer code. For example, 110010111 can only be read one way: 110, 0, 10, 111.</p>
+<p>A prefix code can be drawn as a binary tree: start at the root, write a 0 for each step left and a 1 for each step right, and put every character on a leaf. The path from the root to a leaf is that character's code. Since all characters sit on leaves, no character's path passes through another character, so it's automatically a prefix code. The total length of the text is the sum of "how often each character appears × its depth." Our goal is to find the tree that makes this sum as small as possible.</p>
+
+<h3>Building a Huffman tree</h3>
+<p>The method Huffman came up with is surprisingly simple:</p>
+<ol>
+  <li>Start by making each character its own one-node tree, whose "count" is how often that character appears. Put them all into a <a href="{{link:ch06}}">priority queue</a>.</li>
+  <li>Take out the two trees with the smallest counts and hang them under a new node (label the left edge 0 and the right edge 1). The new tree's count is the sum of the two. Put it back into the queue.</li>
+  <li>Repeat step 2 until only one tree is left in the queue.</li>
+</ol>
+<p>Try typing a sentence into the visualization below. The top shows the forest being merged step by step, and the table underneath shows each character's code. Every merge adds one more bit to the front of the codes of the characters being merged, so the codes "grow from the back toward the front."</p>
+
+<figure class="viz" data-viz="ch15-huffman">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for Huffman coding">
+<li>import heapq</li>
+<li></li>
+<li>def huffman_code(freq):</li>
+<li>    if len(freq) == 1:                     # only one kind of character</li>
+<li>        return {ch: "0" for ch in freq}</li>
+<li>    heap = [(cnt, k, ch)                   # each character is a tiny tree</li>
+<li>            for k, (ch, cnt) in enumerate(freq.items())]</li>
+<li>    heapq.heapify(heap)</li>
+<li>    order = len(heap)</li>
+<li>    while len(heap) &gt; 1:</li>
+<li>        c1, _, x = heapq.heappop(heap)     # the two smallest counts</li>
+<li>        c2, _, y = heapq.heappop(heap)</li>
+<li>        z = (x, y)                         # new node: left 0, right 1</li>
+<li>        heapq.heappush(heap, (c1 + c2, order, z))</li>
+<li>        order += 1</li>
+<li>    codes = {}</li>
+<li>    def walk(node, path):                  # walk from the root to every leaf</li>
+<li>        if isinstance(node, tuple):</li>
+<li>            walk(node[0], path + "0")</li>
+<li>            walk(node[1], path + "1")</li>
+<li>        else:</li>
+<li>            codes[node] = path</li>
+<li>    walk(heap[0][2], "")</li>
+<li>    return codes</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Take the default sentence, she sells sea shells. It has 20 characters, with counts s 6, e 4, l 4, space 3, h 2 and a 1. The merges go like this: a and h make 3; the space and that 3 make 6; e and l make 8; s and the 6 make 12; and finally 8 and 12 make 20. The resulting codes are e = 00, l = 01, s = 10, space = 110, a = 1110 and h = 1111, and the whole sentence takes 49 bits. A fixed-length code would need 3 × 20 = 60 bits, so we saved almost a fifth.</p>
+<p>Here's a handy little observation: each time two trees with a combined count of <var>w</var> are merged, every character inside gets one more bit, so the total length grows by <var>w</var>. That means the total number of bits equals "the sum of the counts created by all the merges": 3 + 6 + 8 + 12 + 20 = 49. This comes up often in problem solving. For example, "each time you combine two piles into one, it costs the total of the two piles; what's the least you can spend?" The answer is exactly the sum from Huffman merging.</p>
+
+<h3>Why it's the best</h3>
+<p>You can skip this part for now as well. The full proof has some details, so we'll just cover the two key intuitions. Both are exchange arguments.</p>
+<p><strong>First, the two rarest characters can be the deepest pair of siblings in the tree.</strong> In any best tree, the deepest level must contain a pair of sibling leaves (if some deepest leaf had no sibling, you could move it up a level, shortening its code, which contradicts "best"). Swap the two rarest characters with that deepest pair of siblings: rarer characters move deeper and more frequent ones move shallower, so the total length can only shrink or stay the same. So there's always a best tree where the two rarest characters are the deepest siblings.</p>
+<p><strong>Second, merging them into one "new character" makes the problem smaller.</strong> Treat those two characters <var>x</var> and <var>y</var> as a single new character that appears <var>f</var>(<var>x</var>) + <var>f</var>(<var>y</var>) times. Any tree in which they are siblings has a total length exactly <var>f</var>(<var>x</var>) + <var>f</var>(<var>y</var>) more than the tree you get after merging them into the new character. That gap is fixed, so a best tree for the smaller problem, once expanded back, is a best tree for the bigger problem. That's exactly what each step of Huffman's algorithm does.</p>
+
+<h3>How much time it takes</h3>
+<p>With <var>n</var> different characters, there are <var>n</var> − 1 merges, and each one takes two items out of the priority queue and puts one back in. With a binary heap as the priority queue, each operation is O(log <var>n</var>), for a total of O(<var>n</var> log <var>n</var>). If the characters are already sorted by count, there's also a clever trick using two ordinary queues that gets it down to O(<var>n</var>).</p>
+<p>Huffman coding is still widely used today: common formats such as ZIP compression, PNG images, JPEG photos and MP3 audio all use it as one step in their compression pipeline.</p>
+
+<h2>Offline caching</h2>
+<p>The last example is short but fun. A computer has a small but very fast piece of memory called a <strong>cache</strong>, which can hold only <var>k</var> items. A program asks for a long sequence of items, one after another. If the item it wants is already in the cache, that's a "hit," and it's fast; if not, it's a <strong>cache miss</strong>, and the item has to be brought in from somewhere slower. When the cache is full, an old item has to leave before a new one can come in. Which item should leave so that the number of misses is as small as possible?</p>
+<p>If we <strong>know the whole sequence of requests in advance</strong> (this is called the "offline" case), the answer is a greedy rule: <strong>evict the item whose next use is furthest in the future</strong>. This strategy is called <strong>furthest-in-future</strong>. The intuition: the item that will be needed last would sit in the cache uselessly for the longest time, so letting it go first is the best deal.</p>
+<p>For example, suppose the cache holds 3 items and the requests come in the order A, B, C, D, A, C, B, D, A, B:</p>
+<ul>
+  <li>The first three, A, B and C, are always misses, and the cache becomes {A, B, C}.</li>
+  <li>D arrives and the cache is full. A is next needed at request 5, C at request 6 and B at request 7. B is furthest away, so B leaves, and the cache becomes {A, C, D}.</li>
+  <li>A and C are both hits. B arrives: a miss. D is next needed at request 8 and A at request 9, while C is never used again, so C leaves, and the cache becomes {A, B, D}.</li>
+  <li>The remaining D, A and B are all hits.</li>
+</ul>
+<p>That's only 5 misses in total, and 3 of them happen at the start no matter what. The proof that it's the best is again an exchange argument: any way of choosing which item leaves can be changed step by step to agree with furthest-in-future without increasing the number of misses.</p>
+<p>Sadly, a real computer doesn't know what future requests will be. That's called the "online" case. A common rule there is "evict the item that hasn't been used for the longest time" (LRU), and on the same example LRU has 8 misses. How to make good decisions without knowing the future, while still guaranteeing you're never too much worse than the best possible, is the topic of the <a href="{{link:ch27}}">online algorithms</a> chapter.</p>
+
+<h2>Summing up</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem</th><th>Greedy choice</th><th>Time</th><th>Is greedy correct?</th></tr></thead>
+  <tbody>
+    <tr><td>Activity selection</td><td>Activity that finishes earliest</td><td>O(<var>n</var> log <var>n</var>)</td><td>Yes (exchange argument)</td></tr>
+    <tr><td>Fractional knapsack</td><td>Item with the highest value-to-weight ratio</td><td>O(<var>n</var> log <var>n</var>)</td><td>Yes</td></tr>
+    <tr><td>0/1 knapsack</td><td>Item with the highest value-to-weight ratio</td><td>—</td><td>No, use dynamic programming</td></tr>
+    <tr><td>Change (coins 1, 5, 10, 50)</td><td>Largest coin</td><td>O(number of coin types)</td><td>Yes (canonical coin system)</td></tr>
+    <tr><td>Change (coins 1, 3, 4)</td><td>Largest coin</td><td>—</td><td>No, use dynamic programming</td></tr>
+    <tr><td>Huffman coding</td><td>Merge the two trees with the smallest counts</td><td>O(<var>n</var> log <var>n</var>)</td><td>Yes (exchange argument)</td></tr>
+    <tr><td>Offline caching</td><td>Evict the item used furthest in the future</td><td>Depends on the implementation</td><td>Yes (exchange argument)</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice</h2>
+<details class="exercise">
+  <summary>There are seven activities: [1, 3), [2, 5), [4, 6), [6, 8), [5, 9), [8, 10), [7, 11). Which ones does the "earliest finish" rule choose?</summary>
+  <p>First sort by finish time: [1, 3), [2, 5), [4, 6), [6, 8), [5, 9), [8, 10), [7, 11). That happens to be the original order.</p>
+  <p>Pick [1, 3), so last = 3. [2, 5) starts at 2, before 3, so skip it. [4, 6) starts at 4, so pick it, and last = 6. [6, 8) starts right at 6, so pick it, and last = 8. Skip [5, 9). [8, 10) starts at 8, so pick it, and last = 10. Skip [7, 11). The chosen activities are [1, 3), [4, 6), [6, 8) and [8, 10), four in total.</p>
+</details>
+<details class="exercise">
+  <summary>The coins are worth 1, 7 and 10. To make 15, how many coins does greedy use? What's the fewest possible?</summary>
+  <p>Greedy takes a 10 first, leaving 5, and then five 1s, for 6 coins. The fewest is 7 + 7 + 1, which is just 3 coins.</p>
+  <p>With these coins, greedy already goes wrong at 14 (10 + 1 + 1 + 1 + 1 is 5 coins, while 7 + 7 is only 2). This shows that 1, 7, 10 is not a canonical coin system, so finding the fewest coins needs dynamic programming.</p>
+</details>
+<details class="exercise">
+  <summary>In the word abracadabra, a appears 5 times, b and r twice each, and c and d once each. Build a Huffman tree and work out how many bits are needed in total.</summary>
+  <p>First merge the two smallest, c (1) and d (1), to get 2. Now the smallest are b (2), r (2) and that new tree of 2; pick any two to merge, say b and r, to get 4. Then merge the cd tree (2) with the br tree (4) to get 6. Finally merge a (5) with 6 to get 11.</p>
+  <p>a is on level 1, so its code has length 1; b, r, c and d are all on level 3, so their codes have length 3. The total is 5 · 1 + (2 + 2 + 1 + 1) · 3 = 5 + 18 = 23 bits. Check it with "the sum of the merges": 2 + 4 + 6 + 11 = 23, the same. A fixed-length code would need 3 · 11 = 33 bits. When trees with equal counts tie during merging, different choices give different trees and codes, but the total is always 23.</p>
+</details>
+<details class="exercise">
+  <summary>Of the codes {0, 10, 110, 111} and {0, 01, 11}, which is a prefix code? Use the prefix code to decode 1001110.</summary>
+  <p>{0, 01, 11} is not a prefix code, because 0 is the beginning of 01. {0, 10, 110, 111} is a prefix code: no code is the beginning of another, and you can draw it as a binary tree with every code on a leaf.</p>
+  <p>Say 0, 10, 110 and 111 stand for a, b, c and d. Read 1001110 from the start: first 10, which is b; then 0, which is a; then 111, which is d; and finally 0, which is a. So it's b a d a, and there's no other way to read it.</p>
+</details>
+<details class="exercise">
+  <summary>A knapsack holds at most weight 10, and the items are (weight 6, value 30), (weight 3, value 14), (weight 4, value 16). If you may take part of an item, what's the most value you can carry? What if each item must be taken whole?</summary>
+  <p>The value-to-weight ratios are 5, 4.67 and 4. For the fractional knapsack, take the first item (weight 6, value 30), then the second (weight 3, value 14), and fill the remaining capacity of 1 with a quarter of the third item (value 4), for a total of 48.</p>
+  <p>When items must be taken whole: the first plus the second weighs 9 with value 44; the first plus the third weighs 10 with value 46; the second plus the third weighs 7 with value 30; all three together weigh 13 and don't fit. So the most is 46, and the greedy choice by best ratio (the first plus the second) gets only 44, which isn't the best.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Greedy algorithms will keep showing up in later chapters: Kruskal's and Prim's algorithms for <a href="{{link:ch21}}">minimum spanning trees</a> pick the cheapest available edge at every step, and <a href="{{link:ch22-dijkstra}}">Dijkstra's shortest-path algorithm</a> settles the closest remaining point at every step. Their correctness rests on the exchange arguments you learned in this chapter.</p>
+<p>The next chapter, <a href="{{link:ch16}}">amortized analysis</a>, takes a different angle: instead of designing new algorithms, you'll learn how to estimate the total time of a whole sequence of operations more accurately. Some operations are occasionally expensive but usually cheap, so how much do they really cost on average? You'll find that the answer is often more optimistic than you'd expect.</p>

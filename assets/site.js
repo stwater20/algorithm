@@ -8,6 +8,41 @@
 
   const body = document.body;
   const root = body.dataset.root || '/';
+  // 三種語言：繁體中文（zh）、英文（en）、日文（ja），由 <html lang> 決定
+  const LANG = (document.documentElement.lang || 'zh').slice(0, 2);
+  const TEXT = {
+    zh: {
+      start: '從這裡開始', next: (t) => `接著閱讀：${t}`, again: '全部讀完了，再複習一次',
+      restored: '已還原 ✓', badFile: '這個檔案好像不太對，再試一次？', confirmReset: '再按一次，確定清除',
+      copied: '已複製 ✓', copyFail: '請手動選取複製', copy: '複製',
+      searchAria: '搜尋全站', searchPlaceholder: '搜尋章節、演算法或資料結構……', searchInput: '搜尋關鍵字',
+      hintMove: '↑ ↓ 選擇', hintOpen: 'Enter 開啟', hintTry: '試試看：排序、最短路徑、DP、hash',
+      empty: '輸入你想找的主題，例如「堆積」、「動態規劃」或「Dijkstra」。',
+      none: (q) => `找不到「${q}」。換個說法試試看，或是到首頁的完整目錄慢慢逛。`,
+      toTop: '回到頁面頂端',
+    },
+    en: {
+      start: 'Start here', next: (t) => `Continue: ${t}`, again: 'All done. Review from the start',
+      restored: 'Restored ✓', badFile: 'That file does not look right. Try another?', confirmReset: 'Press again to clear',
+      copied: 'Copied ✓', copyFail: 'Please select and copy by hand', copy: 'Copy',
+      searchAria: 'Search the site', searchPlaceholder: 'Search chapters, algorithms or data structures…', searchInput: 'Search terms',
+      hintMove: '↑ ↓ to move', hintOpen: 'Enter to open', hintTry: 'Try: sorting, shortest path, DP, hash',
+      empty: 'Type a topic you are looking for, such as “heap”, “dynamic programming” or “Dijkstra”.',
+      none: (q) => `Nothing found for “${q}”. Try other words, or browse the full contents on the home page.`,
+      toTop: 'Back to top',
+    },
+    ja: {
+      start: 'ここから始める', next: (t) => `続きを読む：${t}`, again: '全部読み終えました。もう一度復習する',
+      restored: '復元しました ✓', badFile: 'このファイルは読み込めないようです。もう一度試してみてください', confirmReset: 'もう一度押すと消去します',
+      copied: 'コピーしました ✓', copyFail: '手動で選択してコピーしてください', copy: 'コピー',
+      searchAria: 'サイト内検索', searchPlaceholder: '章、アルゴリズム、データ構造を検索…', searchInput: '検索キーワード',
+      hintMove: '↑ ↓ で選択', hintOpen: 'Enter で開く', hintTry: '例：ソート、最短路、DP、hash',
+      empty: '探したいテーマを入力してください。たとえば「ヒープ」「動的計画法」「Dijkstra」など。',
+      none: (q) => `「${q}」は見つかりませんでした。言い方を変えるか、ホームの目次からゆっくり探してみてください。`,
+      toTop: 'ページの先頭へ',
+    },
+  };
+  const T = TEXT[LANG] || TEXT.zh;
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,9 +80,9 @@
       const next = $('[data-path-next]', card);
       if (next) {
         const nextLink = $$('ol a[data-page-id]', card).find((a) => !read.has(a.dataset.pageId));
-        if (done === 0) next.textContent = '從這裡開始';
-        else if (nextLink) { next.textContent = `接著閱讀：${nextLink.textContent}`; next.href = nextLink.href; }
-        else { next.textContent = '全部讀完了，再複習一次'; next.href = $('ol a', card).href; }
+        if (done === 0) next.textContent = T.start;
+        else if (nextLink) { next.textContent = T.next(nextLink.textContent); next.href = nextLink.href; }
+        else { next.textContent = T.again; next.href = $('ol a', card).href; }
       }
     });
   }
@@ -81,8 +116,8 @@
         (data.read || []).forEach((id) => typeof id === 'string' && read.add(id));
         save(read);
         paintRead();
-        b.textContent = '已還原 ✓';
-      }).catch(() => { b.textContent = '這個檔案好像不太對，再試一次？'; });
+        b.textContent = T.restored;
+      }).catch(() => { b.textContent = T.badFile; });
     });
     input.click();
   }));
@@ -92,7 +127,7 @@
     b.addEventListener('click', () => {
       if (!armed) {
         armed = true;
-        b.textContent = '再按一次，確定清除';
+        b.textContent = T.confirmReset;
         setTimeout(() => { armed = false; b.textContent = label; }, 3500);
         return;
       }
@@ -182,16 +217,16 @@
       try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
       ta.remove();
     }
-    b.textContent = ok ? '已複製 ✓' : '請手動選取複製';
+    b.textContent = ok ? T.copied : T.copyFail;
     b.classList.toggle('copied', ok);
-    setTimeout(() => { b.textContent = '複製'; b.classList.remove('copied'); }, 1800);
+    setTimeout(() => { b.textContent = T.copy; b.classList.remove('copied'); }, 1800);
   }));
 
   /* ---------------- 搜尋 ---------------- */
   let index = null;
   let overlay = null;
   let lastFocus = null;
-  const loadIndex = () => index || (index = fetch(`${root}assets/search-index.json`).then((r) => r.json()).catch(() => []));
+  const loadIndex = () => index || (index = fetch(`${root}assets/search-index${LANG === 'zh' ? '' : '.' + LANG}.json`).then((r) => r.json()).catch(() => []));
   const norm = (s) => String(s || '').toLowerCase();
 
   function highlight(text, terms) {
@@ -232,11 +267,11 @@
     lastFocus = document.activeElement;
     overlay = document.createElement('div');
     overlay.className = 'search-overlay';
-    overlay.innerHTML = `<div class="search-panel" role="dialog" aria-modal="true" aria-label="搜尋全站">
+    overlay.innerHTML = `<div class="search-panel" role="dialog" aria-modal="true" aria-label="${T.searchAria}">
       <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
-      <input type="search" placeholder="搜尋章節、演算法或資料結構……" autocomplete="off" spellcheck="false" aria-label="搜尋關鍵字"><kbd data-close>Esc</kbd></label>
+      <input type="search" placeholder="${T.searchPlaceholder}" autocomplete="off" spellcheck="false" aria-label="${T.searchInput}"><kbd data-close>Esc</kbd></label>
       <ul class="search-results" role="listbox"></ul>
-      <div class="search-hint"><span>↑ ↓ 選擇</span><span>Enter 開啟</span><span>試試看：排序、最短路徑、DP、hash</span></div></div>`;
+      <div class="search-hint"><span>${T.hintMove}</span><span>${T.hintOpen}</span><span>${T.hintTry}</span></div></div>`;
     document.body.append(overlay);
     const input = $('input', overlay);
     const list = $('.search-results', overlay);
@@ -246,11 +281,11 @@
       const q = input.value.trim();
       const terms = norm(q).split(/\s+/).filter(Boolean);
       if (!q) {
-        list.innerHTML = '<li class="search-empty">輸入你想找的主題，例如「堆積」、「動態規劃」或「Dijkstra」。</li>';
+        list.innerHTML = `<li class="search-empty">${T.empty}</li>`;
         return;
       }
       if (!results.length) {
-        list.innerHTML = `<li class="search-empty">找不到「${escapeHtml(q)}」。換個說法試試看，或是到首頁的完整目錄慢慢逛。</li>`;
+        list.innerHTML = `<li class="search-empty">${T.none(escapeHtml(q))}</li>`;
         return;
       }
       list.innerHTML = results.map((it, k) => `<li><a href="${root}${it.u}" class="${k === active ? 'active' : ''}" role="option">
@@ -300,7 +335,7 @@
   const top = document.createElement('button');
   top.type = 'button';
   top.className = 'to-top';
-  top.setAttribute('aria-label', '回到頁面頂端');
+  top.setAttribute('aria-label', T.toTop);
   top.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   top.addEventListener('click', () => window.scrollTo({ top: 0 }));
   document.body.append(top);

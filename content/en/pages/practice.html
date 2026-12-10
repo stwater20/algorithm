@@ -1,0 +1,64 @@
+<!--
+{
+  "id": "practice",
+  "kind": "page",
+  "slug": "practice/",
+  "title": "Algorithm Practice: CPE (UVa) and LeetCode Solutions in Python, Plus a Jupyter Notebook for Every Chapter",
+  "h1": "Practice Problems",
+  "nav": "Practice",
+  "eyebrow": "PRACTICE",
+  "desc": "CPE (UVa) and LeetCode problems organized by CLRS chapter, each with an original, runnable Python solution, plus exercise and solution editions of a Jupyter notebook for every chapter and step-by-step instructions for running them on your own computer.",
+  "card": "CPE and LeetCode solutions, plus a Python notebook for every chapter."
+}
+-->
+<p class="lede">There's a short stretch of road between understanding an algorithm and being able to write it. This page gathers everything on the site you can get your hands on: a Jupyter notebook for every chapter, CPE (UVa) solutions and LeetCode solutions. Just pick whatever you like to start with; there's no need to do it all.</p>
+
+<aside class="callout key"><p class="callout-title">A suggested order</p><p>Read the chapter on the site first → open the notebook's "exercise edition" and fill in the blanks until every cell shows a green ✓ → then try one or two CPE or LeetCode problems. Open a solution only when you're truly stuck; thinking it over on your own for fifteen minutes first will teach you much more.</p></aside>
+
+<h2 id="setup">Running the notebooks on your own computer</h2>
+<p>A notebook (<code>.ipynb</code>) is a file that keeps explanations, code and results together. Every chapter comes in two editions: the <strong>exercise edition</strong> leaves the key code blank, with tests next to it that check your work automatically; the <strong>solution edition</strong> is a complete reference version. Both use only the Python standard library, so there's nothing else to install (a few plotting cells use matplotlib, but if it isn't installed, they quietly skip themselves).</p>
+
+<h3>Option 1: Google Colab in your browser (nothing to install)</h3>
+<p>Press "Colab" in the notebook list below, and that notebook opens in Google Colab. After signing in to a Google account, choose "Runtime → Run all" from the menu at the top, and you're ready to practice. To keep changes you make in Colab, remember to save them with "File → Save a copy in Drive".</p>
+
+<h3>Option 2: Jupyter on your own computer</h3>
+<ol>
+  <li>Install Python 3.8 or later (download it from python.org, or install Anaconda; either works).</li>
+  <li>Open a terminal (on Windows, "Command Prompt" or PowerShell) and install JupyterLab:</li>
+</ol>
+<pre data-title="Terminal"><code class="language-bash">python3 -m pip install jupyterlab</code></pre>
+<ol start="3">
+  <li>Download the site's code. If you use git, you can clone the whole project; if not, that's fine: on the GitHub page, press "Code → Download ZIP" and unzip it.</li>
+</ol>
+<pre data-title="Terminal"><code class="language-bash">git clone https://github.com/stwater20/algorithm.git
+cd algorithm
+python3 -m jupyter lab code/notebooks/en</code></pre>
+<ol start="4">
+  <li>JupyterLab opens in your browser automatically. Open any notebook, choose "Run → Run All Cells" from the menu at the top, and start writing at the first ✏️.</li>
+</ol>
+<p>If you prefer VS Code, install the official "Jupyter" extension, and you can open and run <code>.ipynb</code> files directly.</p>
+
+<h2 id="notebooks">All the Python notebooks</h2>
+<p>In the file names, <code>ch06</code> means Chapter 6, <code>ch02a</code> and <code>ch02b</code> are sections within Chapter 2, <code>ext</code> marks the extra chapters from the third edition, and <code>app</code> means an appendix.</p>
+{{notebooks}}
+
+<h2 id="cpe">CPE (UVa) solutions</h2>
+<p>CPE, the Collegiate Programming Examination, is a programming proficiency exam for university students in Taiwan, and most of its problems come from the UVa Online Judge. Each solution here is a complete program: it reads data from standard input and prints the answer to standard output, and the top of each file describes the problem and the idea behind the solution in our own words (in Traditional Chinese). Every problem also comes with test data we wrote ourselves, which you can use to test on your own computer like this:</p>
+<pre data-title="Terminal"><code class="language-bash">cd code/problems/cpe
+python3 uva10810_ultra_quicksort.py &lt; tests/uva10810_ultra_quicksort/1.in</code></pre>
+<p>For each problem's full statement, input and output format, and official samples, please visit the UVa or CPE official website.</p>
+{{problems:cpe}}
+
+<h2 id="leetcode">LeetCode solutions</h2>
+<p>Each LeetCode solution contains a <code>class Solution</code> and a short test meant only for your own computer. When you submit to LeetCode, copy just the <code>class Solution</code> part; when you run the file on your own computer, seeing "全部測試通過 ✓" ("all tests passed") means the solution is correct.</p>
+<pre data-title="Terminal"><code class="language-bash">python3 code/problems/leetcode/0743_network_delay_time.py</code></pre>
+{{problems:leetcode}}
+
+<h2>Tips for solving problems</h2>
+<ul>
+  <li><strong>Think it through before you type.</strong> Work a small example by hand on paper, and make sure you know "what each step does" before you start typing. This habit saves an enormous amount of debugging time.</li>
+  <li><strong>Estimate the complexity first.</strong> Check how much data there is: a hundred thousand items usually call for O(<var>n</var> log <var>n</var>) or better, while a few thousand might be fine with O(<var>n</var><sup>2</sup>).</li>
+  <li><strong>Watch the edge cases.</strong> Empty input, a single element, everything the same size, answers that don't fit in a 32-bit integer: many bugs hide in places like these.</li>
+  <li><strong>Getting it wrong is good, too.</strong> Every Wrong Answer is telling you something you hadn't thought of yet. Write it down, and you won't make that mistake again.</li>
+</ul>
+<p>For code skeletons you can use directly, take a look at the <a href="{{root}}practice/templates/">solution templates</a>.</p>

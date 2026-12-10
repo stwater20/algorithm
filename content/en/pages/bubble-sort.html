@@ -1,0 +1,91 @@
+<!--
+{
+  "id": "ch02-bubble-sort",
+  "kind": "section",
+  "chapter": "ch02",
+  "order": 3,
+  "notebooks": [
+    "ch02c-bubble-sort"
+  ],
+  "slug": "sorting/bubble-sort/",
+  "title": "Bubble Sort Visualization: How It Works, Python Code and Time Complexity",
+  "h1": "Bubble Sort",
+  "nav": "Bubble sort",
+  "desc": "Follow bubble sort step by step in an interactive animation: how neighboring elements are compared and swapped, why the largest number floats to the end, the early-exit trick, its O(n²) time complexity, and why it is a stable sort.",
+  "card": "Look at just two neighboring numbers at a time, and let the bigger ones float slowly to the end."
+}
+-->
+<p class="lede">Bubble sort is probably the easiest sorting method to picture. It is not especially clever, and not especially fast, but every move it makes is very intuitive, which makes it a great first stop on our tour of sorting.</p>
+
+<h2>Let's start with a picture</h2>
+<p>Imagine a gym class where the teacher wants the students to line up by height. The teacher does not look at everyone at once. Instead, starting from the left end of the line, they look at just two neighboring students at a time: if the one on the left is taller than the one on the right, they ask the two to trade places; if the order is already right, they move on to the next pair to the right.</p>
+<p>After one walk from left to right, something interesting happens: the tallest student in the class is sure to have been "traded" all the way to the right end of the line. Wherever they started, as soon as the teacher reaches them, they are taller than the person on their right, so they keep moving right. It is just like a bubble in water slowly rising to the surface, which is where the name "bubble sort" comes from.</p>
+<p>Then the teacher walks the line again from the left, and this time the second-tallest student ends up in the second-to-last spot. Repeating this, every walk puts one more student into their final position, until the whole line is in order.</p>
+
+<h2>Interactive visualization</h2>
+<p>The bars below stand for the numbers to sort: the taller the bar, the bigger the number. Yellow marks the two numbers being compared, red marks the spots where a swap just happened, and green marks numbers that are settled and will not move again. You can press "Next" to go slowly, or try the "Almost sorted" and "Completely reversed" cases and compare how many steps each one takes.</p>
+
+<figure class="viz" data-viz="bubble-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for bubble sort">
+<li>def bubble_sort(a):</li>
+<li>    n = len(a)</li>
+<li>    for i in range(n - 1):</li>
+<li>        swapped = False</li>
+<li>        for j in range(n - 1 - i):</li>
+<li>            if a[j] &gt; a[j + 1]:</li>
+<li>                a[j], a[j + 1] = a[j + 1], a[j]</li>
+<li>                swapped = True</li>
+<li>        if not swapped:</li>
+<li>            break  # not a single swap: it was already sorted</li>
+<li>    return a</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h2>Step by step</h2>
+<p>Bubble sort is made of two nested loops. The outer loop decides "which pass we are on," and the inner loop compares each pair of neighboring numbers, from left to right, within that pass.</p>
+<p>At the end of each pass, the largest of the numbers not yet in place reaches its final position. So the first pass has to compare all the way to the end, the second pass can stop one comparison sooner, and the third one sooner still. That is why the inner loop ends at <code>n − 2 − i</code>: the part that is already sorted does not need to be disturbed again.</p>
+<p>We also use a small variable, <code>swapped</code>, to remember whether any swap happened during this pass. If a whole pass goes by without a single swap, every pair of neighbors is already in the right order, which means the whole array was already sorted. At that point we can stop early instead of finishing the remaining passes. Thanks to this small improvement, bubble sort needs only one pass when the data starts out sorted.</p>
+
+<h2>How long does it take?</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Case</th><th>Time complexity</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Best case</td><td>O(<var>n</var>)</td><td>The data is already sorted: one pass finds no swaps, and that's it</td></tr>
+    <tr><td>Average case</td><td>O(<var>n</var><sup>2</sup>)</td><td>About <var>n</var><sup>2</sup> / 4 swaps on average</td></tr>
+    <tr><td>Worst case</td><td>O(<var>n</var><sup>2</sup>)</td><td>The data is completely reversed, so every pair needs a swap</td></tr>
+    <tr><td>Extra space</td><td>O(1)</td><td>Swaps happen inside the original array, so no extra space is needed</td></tr>
+  </tbody>
+</table></div>
+<p>In the worst case, the first pass makes <var>n</var> − 1 comparisons, the second pass <var>n</var> − 2, and so on, down to 1 comparison in the last pass. Altogether that is (<var>n</var> − 1) + (<var>n</var> − 2) + … + 1 = <var>n</var>(<var>n</var> − 1) / 2, which is O(<var>n</var><sup>2</sup>). If this notation is still new to you, take a look at the <a href="{{link:ch03}}">time complexity</a> chapter.</p>
+
+<h2>About "stability"</h2>
+<p>If two numbers are equal, bubble sort does not swap them, because it only swaps when the left one is "bigger than" the right one. This means equal items keep their original order after sorting. This property is called being <strong>stable</strong>.</p>
+<p>Stability becomes important when what we sort is not just numbers but records that carry other information. For example, suppose you have a grade list that is already sorted by name. If you then sort it by score with a stable method, students with the same score still stay in name order instead of getting shuffled.</p>
+
+<h2>When is it used?</h2>
+<p>To be honest, real programs rarely use bubble sort directly, because there are many faster methods to choose from. But it is still valuable: the idea is simple enough to write out in a few minutes, it is great practice for loops and swaps, and it is a good starting point for understanding the kind of thinking where you "get closer to the answer one pass at a time."</p>
+<p>Learning it is like the training wheels you put on when learning to ride a bike. Someday you will take them off, but they kept you company on the very first stretch of the road.</p>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Run bubble sort on [5, 1, 4, 2, 8]. What does the array look like after the first pass?</summary>
+  <p>It becomes [1, 4, 2, 5, 8]. Here is how: 5 and 1 swap, giving [1, 5, 4, 2, 8]; 5 and 4 swap, giving [1, 4, 5, 2, 8]; 5 and 2 swap, giving [1, 4, 2, 5, 8]; finally 5 and 8 are already in order, so no swap. The largest number, 8, was already at the right end, and 5 has moved quite a way to the right.</p>
+</details>
+<details class="exercise">
+  <summary>If you change the condition from <code>a[j] &gt; a[j + 1]</code> to <code>a[j] &gt;= a[j + 1]</code>, is the result still correct? What changes?</summary>
+  <p>The result is still sorted from smallest to largest, but equal numbers get swapped too, so the sort is no longer stable. And when the data contains many equal numbers, it also makes a lot of unnecessary swaps.</p>
+</details>
+<details class="exercise">
+  <summary>On an array of length <var>n</var> that is already sorted from smallest to largest, how many comparisons does bubble sort with <code>swapped</code> make?</summary>
+  <p>Only <var>n</var> − 1 comparisons. The first pass compares from start to end, finds that not a single swap happened, and stops right there.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Bubble sort can put only one number in place per pass, which feels like hard work. <a href="{{link:ch02-insertion-sort}}">Insertion sort</a> looks at the problem from a different angle: instead of letting the big numbers slowly float up, it takes the numbers one at a time and slides each one into the spot where it belongs, just like arranging the cards in your hand.</p>

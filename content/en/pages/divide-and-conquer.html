@@ -1,0 +1,267 @@
+<!--
+{
+  "id": "ch04",
+  "kind": "chapter",
+  "chapter": "ch04",
+  "slug": "basics/divide-and-conquer/",
+  "title": "Divide and Conquer Explained Visually: Maximum Subarray, Strassen's Matrix Multiplication and the Master Theorem",
+  "h1": "Divide-and-Conquer",
+  "nav": "Divide-and-conquer",
+  "desc": "Learn divide-and-conquer with interactive animations: split a big problem into smaller ones, solve each, and combine the answers. Build intuition step by step, from the maximum subarray and Kadane's algorithm to Strassen's matrix multiplication and solving recurrences with recursion trees and the master theorem.",
+  "card": "Split into smaller problems, solve each one, piece the answer back together, and learn to estimate how long it all takes.",
+  "notebooks": ["ch04-divide-and-conquer"]
+}
+-->
+<p class="lede">Plenty of problems that look huge suddenly become manageable once you cut them into a few smaller problems of the same shape. This idea is called divide-and-conquer: first "divide," then "conquer," and finally "combine." This chapter walks you through a few examples so the way of thinking feels familiar, and it teaches you something just as important: how to work out how much time such an algorithm really takes.</p>
+
+<h2>Start with a picture</h2>
+<p>Imagine it's the end of the semester, and a school wants the average score of all 1,200 course surveys collected from students. One person could go through them from the first sheet to the last, but that would be exhausting and easy to get wrong. A smarter plan: the main office splits the surveys among the grade levels, each grade splits its share among its classes, and a student helper in each class only has to tally that class's thirty-odd sheets. When they're done, each class hands its subtotal to its grade, each grade hands its subtotal to the office, and the office combines the numbers from the grades to get the answer for the whole school.</p>
+<p>This process has three moves. The first is <strong>divide</strong>: cut the big stack of surveys into several smaller stacks. Each small stack poses exactly the same "problem" as the original, just at a smaller scale. The second is <strong>conquer</strong>: solve each small stack on its own; if a stack is still too big, divide it again the same way, until it is small enough to count directly. The third is <strong>combine</strong>: assemble the answers for the small stacks into the answer for the big one.</p>
+<p>You have actually seen these three moves already in <a href="{{link:ch02-merge-sort}}">merge sort</a>: cut the array in half (divide), sort each half (conquer), then merge the two sorted halves (combine). What this chapter does is turn that idea into a tool you can carry around. When you meet a new problem, ask yourself: "Can I cut this into smaller problems of the same kind? And once I have their answers, how do I put them together?"</p>
+
+<h2>The three steps</h2>
+<p>To put it more precisely, when divide-and-conquer handles a problem of size <var>n</var>, it does three things:</p>
+<ol>
+  <li><strong>Divide:</strong> split the problem into <var>a</var> subproblems, each about 1/<var>b</var> the size of the original.</li>
+  <li><strong>Conquer:</strong> solve each subproblem recursively. Once a subproblem is small enough (say, only one number is left), compute its answer directly. This is called the <strong>base case</strong>.</li>
+  <li><strong>Combine:</strong> put the subproblems' answers together into the answer for the original problem.</li>
+</ol>
+<p>If dividing and combining together take <var>f</var>(<var>n</var>) time, then the running time T(<var>n</var>) of the whole algorithm satisfies an equation that "describes itself in terms of itself." This is called a <strong>recurrence</strong>:</p>
+<div class="formula">T(<var>n</var>) = <var>a</var> · T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>)</div>
+<p>For example, merge sort splits into 2 parts of half the size each, and merging takes time proportional to <var>n</var>, so T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>). Binary search keeps only one half each time and needs just one comparison, so T(<var>n</var>) = T(<var>n</var>/2) + Θ(1). The second half of this chapter teaches you three ways to "solve" a recurrence and get a Θ answer.</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>In divide-and-conquer, the subproblems <strong>don't overlap</strong>: the left half and the right half are two separate jobs. If the subproblems you create keep showing up again and again (for example, when computing Fibonacci numbers, the same small problem gets computed many times), you are better off with <a href="{{link:ch14}}">dynamic programming</a>, which writes down answers it has already found so it can reuse them.</p></aside>
+
+<h2>Warm-up: maximum subarray</h2>
+<p>Let's start with a concrete problem. A bubble tea shop records its profit or loss over several days in a row: a profit is a positive number and a loss is a negative number, for example</p>
+<div class="formula">2, −4, 3, −1, 2, −3, 4, −6</div>
+<p>The owner wants to know: "Which run of consecutive days made the most money in total?" She wants to find out what went right during that stretch. In algorithm terms, given an array with both positive and negative numbers, find the <strong>contiguous subarray with the largest sum</strong>. This is called the <strong>maximum subarray</strong> problem. If every number were positive, the answer would of course be the whole array. The trouble is the negative numbers: they cut a good stretch into pieces and leave us unsure whether to "put up with a few negatives in exchange for more positives later."</p>
+<p>The most direct approach is to add up every possible stretch. There are <var>n</var> choices for the start and <var>n</var> for the end, about <var>n</var><sup>2</sup>/2 stretches in total. Re-adding each stretch from scratch costs Θ(<var>n</var><sup>3</sup>); fixing the start and extending the end while keeping a running sum brings it down to Θ(<var>n</var><sup>2</sup>). Can we go faster?</p>
+
+<h3>Thinking with divide-and-conquer</h3>
+<p>Cut the array down the middle into a left half and a right half. The stretch with the largest sum can only be in one of three places:</p>
+<ul>
+  <li><strong>Entirely in the left half.</strong> Then it is simply "the maximum subarray of the left half," and recursion will find it.</li>
+  <li><strong>Entirely in the right half.</strong> Recursion handles that too.</li>
+  <li><strong>Across the middle.</strong> Then it must contain both A[mid], just left of the dividing line, and A[mid + 1], just right of it.</li>
+</ul>
+<p>The first two are the original problem at half the size, and divide-and-conquer takes care of them automatically. The only case that needs real thought is the third, and it is actually much easier than the original problem. A stretch across the middle is always "some piece of the left half that ends at A[mid]" joined to "some piece of the right half that starts at A[mid + 1]." The two sides can be <strong>chosen separately</strong>, and you just take the best on each side. To find the piece ending at A[mid] with the largest sum, start at A[mid], add one cell at a time going left, and remember the largest running total you see. Do the same on the right, adding cells from A[mid + 1] going right. Together the two sides look at exactly as many cells as the stretch is long, so this takes only linear time.</p>
+<p>Once all three candidates are in hand, the one with the largest sum is the answer for this stretch. That is the combine step.</p>
+
+<h3>Interactive animation: maximum subarray by divide-and-conquer</h3>
+<p>The tree at the top shows the structure of the recursion. Each node is a subproblem labeled with the range it is responsible for (for example, <code>0–7</code> means A[0..7]); once its answer is known, the best sum for that range is written under the node. Below it is the array itself: grayed-out cells are outside the range being worked on, blue marks the candidate stretch across the middle, the small numbers under the cells show the running totals as we add outward from the middle, and green marks the answer finally chosen for the range. You can switch to a new set of numbers, try the "All negative" case, or type your own numbers into the box.</p>
+<figure class="viz" data-viz="ch04-max-subarray">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the divide-and-conquer maximum subarray">
+<li>def max_subarray_dc(a, lo, hi):</li>
+<li>    if lo == hi:                  # only one number left</li>
+<li>        return a[lo]</li>
+<li>    mid = (lo + hi) // 2</li>
+<li>    left = max_subarray_dc(a, lo, mid)        # left half</li>
+<li>    right = max_subarray_dc(a, mid + 1, hi)   # right half</li>
+<li>    cross = max_crossing(a, lo, mid, hi)      # across the middle</li>
+<li>    return max(left, right, cross)</li>
+<li>def max_crossing(a, lo, mid, hi):</li>
+<li>    total, best_left = 0, float("-inf")</li>
+<li>    for i in range(mid, lo - 1, -1):   # from the middle going left</li>
+<li>        total += a[i]</li>
+<li>        best_left = max(best_left, total)</li>
+<li>    total, best_right = 0, float("-inf")</li>
+<li>    for j in range(mid + 1, hi + 1):   # from the middle going right</li>
+<li>        total += a[j]</li>
+<li>        best_right = max(best_right, total)</li>
+<li>    return best_left + best_right</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Walking through it once</h3>
+<p>Let's walk through the top level with the bubble tea shop's data, A = [2, −4, 3, −1, 2, −3, 4, −6]. The middle position is 3, so the left half is A[0..3] = [2, −4, 3, −1] and the right half is A[4..7] = [2, −3, 4, −6].</p>
+<p>Recursion tells us that the best stretch in the left half is [3], with sum 3, and the best stretch in the right half is [4], with sum 4. Next we look for the candidate across the middle. Adding leftward from A[3] = −1 gives −1, 2, −2, 0 in turn; the largest is 2 (starting at A[2]). Adding rightward from A[4] = 2 gives 2, −1, 3, −3; the largest is 3 (ending at A[6]). So the best stretch across the middle is A[2..6] = [3, −1, 2, −3, 4], with sum 2 + 3 = 5. Among the three candidates 3, 4 and 5, the largest is 5, so the answer is A[2..6].</p>
+<p>Notice that this answer has two negative numbers, −1 and −3, tucked inside it. You can't find it by looking only at the left half or only at the right half; it only shows up when you "cross the middle." That is exactly why the third candidate exists.</p>
+
+<h3>Why is it correct?</h3>
+<p>We can use induction on the length of the array. When the length is 1, the only contiguous stretch is that one number, and the algorithm returns it directly, which is correct. For longer arrays, assume the recursion returns the correct answer for every shorter array. The truly best stretch must sit in one of the three places. If it lies entirely in the left half, its sum equals the left half's maximum (the induction hypothesis guarantees left is correct); the same goes for the right half. If it crosses the middle, it splits into "a piece ending at A[mid]" plus "a piece starting at A[mid + 1]." Neither piece can beat best_left or best_right, respectively, so its sum is at most cross, and cross is itself the sum of a stretch that really exists. All three cases are covered, so taking the maximum always gives the right answer.</p>
+
+<h3>How much time does it take?</h3>
+<p>We split into two subproblems of half the size, and the across-the-middle calculation scans the whole range once, so</p>
+<div class="formula">T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>)</div>
+<p>This is exactly the same recurrence as merge sort's, and the answer is Θ(<var>n</var> log <var>n</var>). Intuitively, the recursion tree has about log<sub>2</sub> <var>n</var> levels, and on each level the across-the-middle work of all the subproblems together looks at every number exactly once, so each level costs Θ(<var>n</var>). Compared with the Θ(<var>n</var><sup>2</sup>) brute force, when <var>n</var> is one million this is roughly fifty thousand times faster.</p>
+
+<h3>Another road in linear time: Kadane's algorithm</h3>
+<p>Divide-and-conquer is a wonderful thinking tool, but it is not always the fastest method. The maximum subarray can actually be solved in a single pass. This method is usually called Kadane's algorithm.</p>
+<p>The trick is to ask a different question: for each position <var>i</var>, what is the largest sum of a stretch that <strong>must end at A[<var>i</var>]</strong>? Call it cur. A stretch ending at A[<var>i</var>] comes in only two kinds: A[<var>i</var>] by itself, or "some stretch ending at A[<var>i</var> − 1]" with A[<var>i</var>] attached. The best version of the second kind attaches A[<var>i</var>] to the previous cell's cur. So</p>
+<div class="formula">cur<sub><var>i</var></sub> = max(A[<var>i</var>], cur<sub><var>i</var>−1</sub> + A[<var>i</var>])</div>
+<p>In plain words: if the running cur from before is negative, carrying it only drags you down, so start over from yourself; otherwise keep going. Remember the largest cur you see along the way, and that is the answer. Each number is looked at once, so the time is Θ(<var>n</var>), and the only extra space is two variables.</p>
+<figure class="viz" data-viz="ch04-kadane">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for Kadane's algorithm">
+<li>def kadane(a):</li>
+<li>    cur = best = a[0]</li>
+<li>    for x in a[1:]:</li>
+<li>        cur = max(x, cur + x)    # keep going, or start over</li>
+<li>        best = max(best, cur)</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+<p>So why is divide-and-conquer still worth learning? Because for many problems, the pattern "cut it up, solve each part, then handle whatever crosses the boundary" has no shortcut like Kadane's: finding the closest pair of points in the plane, counting inversions, and multiplying huge integers, for example. Kadane's "best answer ending at this cell," on the other hand, is the typical way of thinking in <a href="{{link:ch14}}">dynamic programming</a>, which you will meet again later. Being able to solve the same problem from two completely different angles is a great lesson in itself.</p>
+
+<h2>Matrix multiplication and Strassen's trick</h2>
+<p>Next comes an example where divide-and-conquer truly shines. When you multiply two <var>n</var> × <var>n</var> matrices A and B, each entry C[<var>i</var>][<var>j</var>] of the answer C is row <var>i</var> of A and column <var>j</var> of B "multiplied pairwise and then added up." C has <var>n</var><sup>2</sup> entries, and each needs <var>n</var> multiplications, so computing straight from the definition takes Θ(<var>n</var><sup>3</sup>). Matrix multiplication is everywhere in image processing, machine learning and physics simulations, so whether we can beat <var>n</var><sup>3</sup> is a very practical question.</p>
+
+<h3>Just cutting into four blocks: no faster</h3>
+<p>Cut each matrix into four <var>n</var>/2 × <var>n</var>/2 blocks (assume <var>n</var> is a power of 2):</p>
+<div class="formula">A = [ A<sub>11</sub> A<sub>12</sub> ; A<sub>21</sub> A<sub>22</sub> ], B = [ B<sub>11</sub> B<sub>12</sub> ; B<sub>21</sub> B<sub>22</sub> ]</div>
+<p>The rule for matrix multiplication also works on blocks, for example C<sub>11</sub> = A<sub>11</sub>B<sub>11</sub> + A<sub>12</sub>B<sub>21</sub>. Each of the four C blocks needs two smaller matrix multiplications, for 8 recursive multiplications in total, plus Θ(<var>n</var><sup>2</sup>) worth of additions. The recurrence is</p>
+<div class="formula">T(<var>n</var>) = 8T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</div>
+<p>Once you learn the master theorem in a moment, you'll see that its answer is still Θ(<var>n</var><sup>3</sup>). That makes intuitive sense too: we are only doing the same number of multiplications in a different order. (By the way, "cutting into blocks" doesn't require copying any data. You just remember which row and column each block starts at, which takes Θ(1) time.)</p>
+
+<h3>A little trick first: a complex product with three multiplications</h3>
+<p>Strassen's idea looks mysterious at first, so let's build some intuition with a small example. Multiply two complex numbers:</p>
+<div class="formula">(<var>a</var> + <var>b</var>i)(<var>c</var> + <var>d</var>i) = (<var>ac</var> − <var>bd</var>) + (<var>ad</var> + <var>bc</var>)i</div>
+<p>Computed directly, that takes four multiplications: <var>ac</var>, <var>bd</var>, <var>ad</var> and <var>bc</var>. But three are enough. First compute <var>k</var><sub>1</sub> = <var>c</var>(<var>a</var> + <var>b</var>), <var>k</var><sub>2</sub> = <var>a</var>(<var>d</var> − <var>c</var>) and <var>k</var><sub>3</sub> = <var>b</var>(<var>c</var> + <var>d</var>). Then the real part is <var>k</var><sub>1</sub> − <var>k</var><sub>3</sub> and the imaginary part is <var>k</var><sub>1</sub> + <var>k</var><sub>2</sub>. Try expanding the expressions to check: the extra terms cancel each other out exactly.</p>
+<p>We traded one multiplication for a few additions and subtractions. For two ordinary numbers that is not much of a bargain, because multiplying and adding are about equally fast. But if <var>a</var>, <var>b</var>, <var>c</var> and <var>d</var> are themselves <strong>large matrices</strong>, the picture changes completely: one "multiplication" is an entire recursive call, which costs far more than the Θ(<var>n</var><sup>2</sup>) additions. One fewer multiplication means one fewer whole subproblem.</p>
+
+<h3>Strassen: seven is enough</h3>
+<p>In 1969, Volker Strassen found a clever combination that builds C from only 7 smaller matrix multiplications. Here is one common way to write it (no need to memorize it; the point is that it can be done):</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>First compute 7 products</th><th>Then build the answer with additions and subtractions</th></tr></thead>
+  <tbody>
+    <tr><td>M<sub>1</sub> = (A<sub>11</sub> + A<sub>22</sub>)(B<sub>11</sub> + B<sub>22</sub>)</td><td>C<sub>11</sub> = M<sub>1</sub> + M<sub>4</sub> − M<sub>5</sub> + M<sub>7</sub></td></tr>
+    <tr><td>M<sub>2</sub> = (A<sub>21</sub> + A<sub>22</sub>) B<sub>11</sub></td><td>C<sub>12</sub> = M<sub>3</sub> + M<sub>5</sub></td></tr>
+    <tr><td>M<sub>3</sub> = A<sub>11</sub> (B<sub>12</sub> − B<sub>22</sub>)</td><td>C<sub>21</sub> = M<sub>2</sub> + M<sub>4</sub></td></tr>
+    <tr><td>M<sub>4</sub> = A<sub>22</sub> (B<sub>21</sub> − B<sub>11</sub>)</td><td>C<sub>22</sub> = M<sub>1</sub> − M<sub>2</sub> + M<sub>3</sub> + M<sub>6</sub></td></tr>
+    <tr><td>M<sub>5</sub> = (A<sub>11</sub> + A<sub>12</sub>) B<sub>22</sub></td><td></td></tr>
+    <tr><td>M<sub>6</sub> = (A<sub>21</sub> − A<sub>11</sub>)(B<sub>11</sub> + B<sub>12</sub>)</td><td></td></tr>
+    <tr><td>M<sub>7</sub> = (A<sub>12</sub> − A<sub>22</sub>)(B<sub>21</sub> + B<sub>22</sub>)</td><td></td></tr>
+  </tbody>
+</table></div>
+<p>Let's verify just one entry: C<sub>12</sub> = M<sub>3</sub> + M<sub>5</sub> = A<sub>11</sub>B<sub>12</sub> − A<sub>11</sub>B<sub>22</sub> + A<sub>11</sub>B<sub>22</sub> + A<sub>12</sub>B<sub>22</sub> = A<sub>11</sub>B<sub>12</sub> + A<sub>12</sub>B<sub>22</sub>, which is exactly what we want. You can expand and check the other three the same way (it's a little tedious; the notebook checks them for you with code). Keep in mind that matrix multiplication is not commutative, so when you expand, never swap the left-to-right order inside a term.</p>
+<p>With this, the recurrence becomes</p>
+<div class="formula">T(<var>n</var>) = 7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>) = Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>) ≈ Θ(<var>n</var><sup>2.81</sup>)</div>
+<p>Going from 8 to 7 is enough to drop the exponent from 3 to 2.81. When <var>n</var> = 1000, <var>n</var><sup>3</sup> and <var>n</var><sup>2.81</sup> differ by about a factor of 3.8, and the bigger <var>n</var> gets, the bigger the gap. This result was a real shock at the time, because people had assumed <var>n</var><sup>3</sup> could not be beaten. Later researchers kept improving on it along similar lines, and the best known theoretical upper bound today is about <var>n</var><sup>2.37</sup>.</p>
+<div class="note">In practice, the extra additions and subtractions in Strassen's algorithm carry sizable constants, and the numerical error is larger too, so it is usually used only for very large matrices, switching back to ordinary multiplication for small blocks. "Asymptotically faster" and "faster on your computer" are two different things, and the notebook has a small experiment that lets you see this for yourself.</div>
+<p>The same trick works for multiplying large integers. Cut each of two <var>n</var>-digit numbers into a front half and a back half. That would normally take 4 multiplications of half-length numbers, but a trick like the complex-number one needs only 3, giving T(<var>n</var>) = 3T(<var>n</var>/2) + Θ(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>) ≈ Θ(<var>n</var><sup>1.58</sup>). This is Karatsuba multiplication.</p>
+
+<h2>Solving recurrences: three tools</h2>
+<p>Once you've written a divide-and-conquer algorithm, you're holding a recurrence such as T(<var>n</var>) = 7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>). It's like a riddle: "I describe myself using a smaller version of myself. So how big am I, really?" This section introduces three ways to solve it, each good at different things:</p>
+<ul>
+  <li><strong>Recursion trees</strong>: draw the recursion as a tree and add it up level by level. Best for "guessing" the answer and building intuition.</li>
+  <li><strong>The master theorem</strong>: a ready-made formula you can apply directly to recurrences shaped like T(<var>n</var>) = <var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>). The fastest.</li>
+  <li><strong>The substitution method</strong>: guess an answer first, then prove it by induction. The most rigorous, and it works for any shape, but you need a good guess to start with.</li>
+</ul>
+<p>Before we begin, let's set aside one small worry. Real recurrences often look like T(⌊<var>n</var>/2⌋) + T(⌈<var>n</var>/2⌉), because <var>n</var> isn't always even. In nearly every case you'll meet with algorithms, dropping the floor and ceiling signs and simply writing <var>n</var>/2 does not change the Θ answer. This can be proved rigorously, so from here on we'll leave them out without worry and keep the formulas clean. We also always assume T(<var>n</var>) = Θ(1) when <var>n</var> is small enough, so we often don't write out the base case.</p>
+
+<h3>Recursion trees: add it up level by level</h3>
+<p>A recursion tree is the most visual method. The root stands for the original problem and does <var>f</var>(<var>n</var>) work of its own (dividing and combining). It has <var>a</var> children, each standing for a subproblem of size <var>n</var>/<var>b</var> and doing <var>f</var>(<var>n</var>/<var>b</var>) work; the children have children of their own, and so on, down to leaves of size 1. The total work of the whole algorithm is the work of every node in the tree added together.</p>
+<p>The handiest order for adding is "one level at a time." Level <var>i</var> has <var>a</var><sup><var>i</var></sup> nodes, each of size <var>n</var>/<var>b</var><sup><var>i</var></sup>, so the total work on that level is <var>a</var><sup><var>i</var></sup> · <var>f</var>(<var>n</var>/<var>b</var><sup><var>i</var></sup>). The tree has about log<sub><var>b</var></sub> <var>n</var> levels, and the bottom level has <var>a</var><sup>log<sub><var>b</var></sub> <var>n</var></sup> = <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup> leaves in all (you can check this equality by taking the logarithm of both sides).</p>
+<p>Take Karatsuba's T(<var>n</var>) = 3T(<var>n</var>/2) + <var>n</var> as an example. Level 0 is <var>n</var>. Level 1 has 3 nodes of size <var>n</var>/2, for a total of (3/2)<var>n</var>. Level 2 totals (3/2)<sup>2</sup><var>n</var>, and so on: each level down, the work grows by a factor of 1.5. This is a growing geometric series, so the sum is dominated by its last term, the level of leaves: <var>n</var><sup>log<sub>2</sub> 3</sup> leaves, each Θ(1). So T(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>).</p>
+<p>Recursion trees can also handle uneven splits. Take T(<var>n</var>) = T(<var>n</var>/4) + T(3<var>n</var>/4) + <var>n</var>: on each level the subproblem sizes still add up to <var>n</var>, so each level (as long as no branch has bottomed out yet) does <var>n</var> work. The shortest path shrinks to 1/4 each time and bottoms out after about log<sub>4</sub> <var>n</var> levels; the longest path shrinks only to 3/4 each time and takes about log<sub>4/3</sub> <var>n</var> levels. So the total work lies between <var>n</var> log<sub>4</sub> <var>n</var> and <var>n</var> log<sub>4/3</sub> <var>n</var>, and both of those are Θ(<var>n</var> log <var>n</var>).</p>
+
+<h3>Interactive animation: recursion tree explorer</h3>
+<p>Pick values for <var>a</var>, <var>b</var> and <var>f</var>(<var>n</var>), then press "Next" to draw the tree one level at a time. The circles on the left are subproblems (the number is the size; when there are too many, only some are drawn), and the bar on the right is the total work for that level. The last step tells you which level is heaviest, what the total is, and which case of the master theorem this is. Try the preset buttons, and especially compare "Plain matrix multiplication" with "Strassen": a difference of just one in <var>a</var> changes the number of leaves by several times.</p>
+<figure class="viz" data-viz="ch04-recursion-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one level at a time.</p>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>The master theorem: which is heavier, the root or the leaves?</h3>
+<p>After playing with the explorer, you may have noticed a pattern: each level down, the total work on a level gets multiplied by roughly the same factor. Take <var>f</var>(<var>n</var>) = <var>n</var><sup><var>d</var></sup> as an example. Level <var>i</var> is <var>a</var><sup><var>i</var></sup> (<var>n</var>/<var>b</var><sup><var>i</var></sup>)<sup><var>d</var></sup> = <var>n</var><sup><var>d</var></sup> · (<var>a</var>/<var>b</var><sup><var>d</var></sup>)<sup><var>i</var></sup>, so the factor is <var>r</var> = <var>a</var>/<var>b</var><sup><var>d</var></sup>. The total over the whole tree is a geometric series, and a geometric series has only three possible fates:</p>
+<ul>
+  <li><var>r</var> &gt; 1: the levels get heavier as you go down, and the sum is dominated by the last term (the leaves).</li>
+  <li><var>r</var> = 1: every level weighs the same, so the sum is "one level × the number of levels," which adds an extra factor of log <var>n</var>.</li>
+  <li><var>r</var> &lt; 1: the levels get lighter as you go down, and the sum is dominated by the first term (the root).</li>
+</ul>
+<p>The master theorem is this observation written in general form. It compares two quantities: the root's work <var>f</var>(<var>n</var>), and the total number of leaves, <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup>.</p>
+<aside class="callout def"><p class="callout-title">The master theorem</p><p>Suppose <var>a</var> ≥ 1 and <var>b</var> &gt; 1 are constants, <var>f</var>(<var>n</var>) is a nonnegative function, and T(<var>n</var>) = <var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>). Let <var>c</var> = log<sub><var>b</var></sub> <var>a</var>.</p><p><strong>Case 1 (the leaves dominate):</strong> if <var>f</var>(<var>n</var>) is smaller than <var>n</var><sup><var>c</var></sup> "by a polynomial amount," meaning there is some ε &gt; 0 with <var>f</var>(<var>n</var>) = O(<var>n</var><sup><var>c</var> − ε</sup>), then T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup>).</p><p><strong>Case 2 (equally heavy):</strong> if <var>f</var>(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log<sup><var>k</var></sup> <var>n</var>) for some <var>k</var> ≥ 0, then T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log<sup><var>k</var>+1</sup> <var>n</var>). The most common version is <var>k</var> = 0: T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log <var>n</var>).</p><p><strong>Case 3 (the root dominates):</strong> if <var>f</var>(<var>n</var>) = Ω(<var>n</var><sup><var>c</var> + ε</sup>) (larger by a polynomial amount), and it also satisfies the "regularity condition," meaning there is a constant <var>q</var> &lt; 1 such that <var>a</var> · <var>f</var>(<var>n</var>/<var>b</var>) ≤ <var>q</var> · <var>f</var>(<var>n</var>) for all large enough <var>n</var>, then T(<var>n</var>) = Θ(<var>f</var>(<var>n</var>)).</p></aside>
+<p>The regularity condition sounds abstract, but all it says is that "the next level's total really is smaller than this level's by a fixed proportion," in other words, the recursion tree really does get lighter as you go down. For common functions like <var>n</var><sup><var>d</var></sup> and <var>n</var><sup><var>d</var></sup> log <var>n</var>, the condition holds automatically whenever you're in the range of case 3, so in practice you usually don't need to worry about it.</p>
+<p>Let's practice with this chapter's examples:</p>
+<ul>
+  <li>Merge sort and maximum subarray: <var>a</var> = 2, <var>b</var> = 2, <var>c</var> = 1, and <var>f</var>(<var>n</var>) = Θ(<var>n</var>) matches <var>n</var><sup>1</sup> exactly. Case 2, Θ(<var>n</var> log <var>n</var>).</li>
+  <li>Binary search: <var>a</var> = 1, <var>b</var> = 2, <var>c</var> = 0, and <var>f</var>(<var>n</var>) = Θ(1) = Θ(<var>n</var><sup>0</sup>). Case 2, Θ(log <var>n</var>).</li>
+  <li>Plain divide-and-conquer matrix multiplication: <var>a</var> = 8, <var>b</var> = 2, <var>c</var> = 3, and <var>f</var>(<var>n</var>) = Θ(<var>n</var><sup>2</sup>) is smaller than <var>n</var><sup>3</sup>. Case 1, Θ(<var>n</var><sup>3</sup>).</li>
+  <li>Strassen: <var>a</var> = 7, <var>b</var> = 2, <var>c</var> = log<sub>2</sub> 7 ≈ 2.81, and <var>f</var>(<var>n</var>) = Θ(<var>n</var><sup>2</sup>) is smaller. Case 1, Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>).</li>
+  <li>T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var><sup>2</sup>: <var>c</var> = 1, <var>f</var>(<var>n</var>) = <var>n</var><sup>2</sup> is larger, and 2(<var>n</var>/2)<sup>2</sup> = <var>n</var><sup>2</sup>/2 ≤ (1/2)<var>n</var><sup>2</sup>, so the regularity condition holds. Case 3, Θ(<var>n</var><sup>2</sup>).</li>
+</ul>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>There are "gaps" between the three cases of the master theorem. Take T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var>/log <var>n</var>: <var>f</var>(<var>n</var>) is smaller than <var>n</var>, but only by a log factor, not by a polynomial amount, so it isn't case 1. It also isn't of the form <var>n</var> log<sup><var>k</var></sup> <var>n</var> with <var>k</var> ≥ 0, so it isn't case 2. Here the master theorem can't help, and you need to go back to a recursion tree or the substitution method (the answer is Θ(<var>n</var> log log <var>n</var>)). Before applying the theorem, make sure the shape really fits.</p></aside>
+
+<h3>The substitution method: guess first, then prove</h3>
+<div class="note">This part uses mathematical induction and is a bit abstract. On a first read, feel free to skip it and come back when you need a rigorous proof.</div>
+<p>The substitution method has two steps: first guess the form of the answer, then prove it by induction, working out what the constants need to be along the way. The guess can come from a recursion tree, from the master theorem, or from similarity to a recurrence you already know.</p>
+<p>For example, consider T(<var>n</var>) = 3T(⌊<var>n</var>/3⌋) + <var>n</var> with T(1) = T(2) = 1. It looks a lot like merge sort, so we guess T(<var>n</var>) ≤ <var>k</var> · <var>n</var> log<sub>3</sub> <var>n</var>, where <var>k</var> is a constant we haven't chosen yet, and we only require this for <var>n</var> ≥ 3 (since log<sub>3</sub> 1 = 0, the bound would be 0 at <var>n</var> = 1, which can't hold; this is a very common little nuisance).</p>
+<p><strong>Inductive step:</strong> assume the bound holds for every number smaller than <var>n</var> that is at least 3. When <var>n</var> ≥ 9, we have ⌊<var>n</var>/3⌋ ≥ 3, so the assumption applies:</p>
+<div class="formula">T(<var>n</var>) ≤ 3 · <var>k</var>⌊<var>n</var>/3⌋ log<sub>3</sub>⌊<var>n</var>/3⌋ + <var>n</var> ≤ <var>k</var><var>n</var>(log<sub>3</sub> <var>n</var> − 1) + <var>n</var> = <var>k</var><var>n</var> log<sub>3</sub> <var>n</var> − (<var>k</var> − 1)<var>n</var></div>
+<p>As long as <var>k</var> ≥ 1, that last term "subtracts something nonnegative," so T(<var>n</var>) ≤ <var>k</var><var>n</var> log<sub>3</sub> <var>n</var>, and the induction goes through.</p>
+<p><strong>Base cases:</strong> for the six numbers <var>n</var> = 3 through 8, the recursion runs straight into T(1) or T(2), so we can't use the induction hypothesis. But there are only finitely many of them. We compute their values directly (for example, T(3) = 6 and T(8) = 3T(2) + 8 = 11) and pick <var>k</var> large enough that all six satisfy the inequality (<var>k</var> = 2 is plenty). Putting the two parts together proves T(<var>n</var>) = O(<var>n</var> log <var>n</var>).</p>
+<p>The substitution method has a common trap. Suppose you want to show that T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var> is O(<var>n</var><sup>2</sup>). If you guess T(<var>n</var>) ≤ <var>k</var><var>n</var><sup>2</sup> directly and plug it in, you get T(<var>n</var>) ≤ 4<var>k</var>(<var>n</var>/2)<sup>2</sup> + <var>n</var> = <var>k</var><var>n</var><sup>2</sup> + <var>n</var>. That is <strong>not</strong> ≤ <var>k</var><var>n</var><sup>2</sup>; it's off by <var>n</var>. Whatever you do, don't write "<var>k</var><var>n</var><sup>2</sup> + <var>n</var> = O(<var>n</var><sup>2</sup>), so we're done": induction has to prove <strong>exactly the same inequality</strong>, and the constant <var>k</var> isn't allowed to quietly grow at each step. The fix, surprisingly, is to guess a "stronger" answer: T(<var>n</var>) ≤ <var>k</var><var>n</var><sup>2</sup> − <var>d</var><var>n</var>. Plugging in gives 4(<var>k</var>(<var>n</var>/2)<sup>2</sup> − <var>d</var><var>n</var>/2) + <var>n</var> = <var>k</var><var>n</var><sup>2</sup> − 2<var>d</var><var>n</var> + <var>n</var>, which is ≤ <var>k</var><var>n</var><sup>2</sup> − <var>d</var><var>n</var> as long as <var>d</var> ≥ 1. Subtracting one extra lower-order term makes the induction hypothesis stronger, and the proof goes through more smoothly. This is a very handy little technique in the substitution method.</p>
+
+<h3>The more general case: Akra–Bazzi</h3>
+<p>The master theorem needs every subproblem to be the same size. If the sizes differ, as in T(<var>n</var>) = T(<var>n</var>/4) + T(3<var>n</var>/4) + <var>n</var>, you can use the more general Akra–Bazzi method. First you find a number <var>p</var> such that "each subproblem's coefficient × its shrink ratio to the power <var>p</var>" adds up to exactly 1. For this example, (1/4)<sup><var>p</var></sup> + (3/4)<sup><var>p</var></sup> = 1 gives <var>p</var> = 1. The answer is then <var>n</var><sup><var>p</var></sup> times "1 plus the integral of <var>f</var>(<var>u</var>)/<var>u</var><sup><var>p</var>+1</sup> from 1 to <var>n</var>," which here is <var>n</var> · (1 + ln <var>n</var>) = Θ(<var>n</var> log <var>n</var>), matching what the recursion tree told us. You can think of <var>p</var> as saying "the effective number of leaves is <var>n</var><sup><var>p</var></sup>"; it plays the same role as log<sub><var>b</var></sub> <var>a</var> in the master theorem. The method is powerful but the calculations are fiddly, so knowing it exists and where to look it up when you need it is plenty.</p>
+
+<h2>Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem and method</th><th>Recurrence</th><th>Time complexity</th><th>Master theorem</th></tr></thead>
+  <tbody>
+    <tr><td>Binary search</td><td>T(<var>n</var>/2) + Θ(1)</td><td>Θ(log <var>n</var>)</td><td>Case 2</td></tr>
+    <tr><td>Fast exponentiation (<var>x</var><sup><var>n</var></sup>)</td><td>T(<var>n</var>/2) + Θ(1)</td><td>Θ(log <var>n</var>)</td><td>Case 2</td></tr>
+    <tr><td>Merge sort</td><td>2T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>Case 2</td></tr>
+    <tr><td>Maximum subarray (divide-and-conquer)</td><td>2T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>Case 2</td></tr>
+    <tr><td>Maximum subarray (Kadane)</td><td>No recursion needed</td><td>Θ(<var>n</var>)</td><td>—</td></tr>
+    <tr><td>Karatsuba integer multiplication</td><td>3T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>) ≈ Θ(<var>n</var><sup>1.58</sup>)</td><td>Case 1</td></tr>
+    <tr><td>Matrix multiplication (by definition or plain divide-and-conquer)</td><td>8T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Case 1</td></tr>
+    <tr><td>Strassen matrix multiplication</td><td>7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>) ≈ Θ(<var>n</var><sup>2.81</sup>)</td><td>Case 1</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method for solving recurrences</th><th>Good at</th><th>Watch out for</th></tr></thead>
+  <tbody>
+    <tr><td>Recursion tree</td><td>Building intuition, guessing the answer, handling uneven splits</td><td>When adding up, count the bottom level (the leaves) carefully</td></tr>
+    <tr><td>Master theorem</td><td>Applying directly to <var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>); the fastest</td><td>There are gaps between the three cases; case 3 needs the regularity condition</td></tr>
+    <tr><td>Substitution method</td><td>The most rigorous; can prove any shape</td><td>You have to guess right first; constants can't quietly grow during the induction</td></tr>
+    <tr><td>Akra–Bazzi</td><td>Works even when subproblems have different sizes</td><td>The calculations are fiddly, and you need to solve for <var>p</var></td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Use the master theorem to solve these three recurrences: T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var>, T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var><sup>2</sup> and T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var><sup>3</sup>.</summary>
+  <p>All three have <var>a</var> = 4 and <var>b</var> = 2, so the total number of leaves is <var>n</var><sup>log<sub>2</sub> 4</sup> = <var>n</var><sup>2</sup>, and each level down, the work is multiplied by 4/2<sup><var>d</var></sup>.</p>
+  <p>In the first one, <var>f</var>(<var>n</var>) = <var>n</var> and the factor is 4/2 = 2 &gt; 1, so the levels get heavier going down. <var>n</var> is smaller than <var>n</var><sup>2</sup> by a polynomial amount (ε = 1), which is case 1: T(<var>n</var>) = Θ(<var>n</var><sup>2</sup>).</p>
+  <p>In the second one, <var>f</var>(<var>n</var>) = <var>n</var><sup>2</sup> and the factor is 4/4 = 1, so every level weighs the same. That is case 2: T(<var>n</var>) = Θ(<var>n</var><sup>2</sup> log <var>n</var>).</p>
+  <p>In the third one, <var>f</var>(<var>n</var>) = <var>n</var><sup>3</sup> and the factor is 4/8 = 1/2 &lt; 1, so the levels get lighter going down. Check the regularity condition: 4 · (<var>n</var>/2)<sup>3</sup> = <var>n</var><sup>3</sup>/2 ≤ (1/2) · <var>n</var><sup>3</sup>, which holds with <var>q</var> = 1/2. So it is case 3: T(<var>n</var>) = Θ(<var>n</var><sup>3</sup>). Looking at the three together, you can see <var>f</var>(<var>n</var>) going from "outweighed by the leaves" to "tied with the leaves" to "outweighing the leaves."</p>
+</details>
+<details class="exercise">
+  <summary>Find the maximum subarray of [−1, 3, −2, 4, −6, 1] twice: once with divide-and-conquer and once with Kadane's algorithm.</summary>
+  <p><strong>Divide-and-conquer (top level):</strong> the middle position is 2, so the left half is [−1, 3, −2] and the right half is [4, −6, 1]. The best stretch in the left half is [3], with sum 3; the best in the right half is [4], with sum 4. Across the middle: adding leftward from A[2] = −2 gives −2, 1, 0, and the largest is 1 (starting at A[1]); adding rightward from A[3] = 4 gives 4, −2, −1, and the largest is 4 (ending at A[3]). The best stretch across the middle is A[1..3] = [3, −2, 4], with sum 5. Of the three, 5 is the largest.</p>
+  <p><strong>Kadane:</strong> cur goes −1, 3 (the −1 before it is negative, so start over), 1, 5, −1, 1, and best goes −1, 3, 3, 5, 5, 5. The answer is 5 again. The two methods look at the problem from completely different angles yet agree, which makes a nice cross-check.</p>
+</details>
+<details class="exercise">
+  <summary>Draw the recursion tree for T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var><sup>2</sup>, work out the cost of each level, and explain why the answer is Θ(<var>n</var><sup>2</sup>).</summary>
+  <p>Level 0 is just the root, with work <var>n</var><sup>2</sup>. Level 1 has 2 nodes of size <var>n</var>/2, each costing (<var>n</var>/2)<sup>2</sup> = <var>n</var><sup>2</sup>/4, for a total of <var>n</var><sup>2</sup>/2. Level 2 has 4 nodes of size <var>n</var>/4, totaling 4 · <var>n</var><sup>2</sup>/16 = <var>n</var><sup>2</sup>/4. Each level down, the work is cut in half.</p>
+  <p>The total is <var>n</var><sup>2</sup>(1 + 1/2 + 1/4 + …). The geometric series in the parentheses never exceeds 2 no matter how many terms you add (see <a href="{{link:appA}}">Appendix A: Summations</a>), and the bottom level has only <var>n</var> leaves at Θ(1) each, far less than <var>n</var><sup>2</sup>. So the total lies between <var>n</var><sup>2</sup> and 2<var>n</var><sup>2</sup> + O(<var>n</var>), and T(<var>n</var>) = Θ(<var>n</var><sup>2</sup>). The root alone carries more than half of all the work, and that's what "the root dominates" means.</p>
+</details>
+<details class="exercise">
+  <summary>Use the substitution method to prove that T(<var>n</var>) = 3T(<var>n</var>/3) + 1 is O(<var>n</var>). What happens if you guess T(<var>n</var>) ≤ <var>k</var><var>n</var> directly, and how do you fix it?</summary>
+  <p>If you guess T(<var>n</var>) ≤ <var>k</var><var>n</var> directly and plug it in, you get T(<var>n</var>) ≤ 3 · <var>k</var>(<var>n</var>/3) + 1 = <var>k</var><var>n</var> + 1, which is 1 more than the target <var>k</var><var>n</var>, so the induction fails. That doesn't mean the answer is wrong; the guess is just "too weak" to hold the induction up.</p>
+  <p>The fix is to subtract one more constant: guess T(<var>n</var>) ≤ <var>k</var><var>n</var> − <var>d</var>. Plugging in gives 3(<var>k</var><var>n</var>/3 − <var>d</var>) + 1 = <var>k</var><var>n</var> − 3<var>d</var> + 1. For this to be ≤ <var>k</var><var>n</var> − <var>d</var>, we need −3<var>d</var> + 1 ≤ −<var>d</var>, that is, <var>d</var> ≥ 1/2. Take <var>d</var> = 1, then choose <var>k</var> large enough for the base case to hold (for example, T(1) = 1 ≤ <var>k</var> − 1, so take <var>k</var> = 2). That proves T(<var>n</var>) ≤ 2<var>n</var> − 1 = O(<var>n</var>).</p>
+</details>
+<details class="exercise">
+  <summary>Suppose someone found a way to compute the product of 2 × 2 block matrices with only 6 multiplications. What would the time complexity of matrix multiplication become?</summary>
+  <p>The recurrence would become T(<var>n</var>) = 6T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>). The number of leaves is <var>n</var><sup>log<sub>2</sub> 6</sup> ≈ <var>n</var><sup>2.585</sup>, larger than <var>n</var><sup>2</sup> by a polynomial amount, so this is case 1 of the master theorem: T(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 6</sup>) ≈ Θ(<var>n</var><sup>2.585</sup>).</p>
+  <p>Sadly, this can't happen: mathematicians have proved that within this framework ("cut into 2 × 2 blocks and build the answer from linear combinations of products"), 7 is the minimum. The faster algorithms that came later all cut into more blocks or use more elaborate algebraic structures.</p>
+</details>
+<details class="exercise">
+  <summary>T(<var>n</var>) = T(<var>n</var>/2) + T(<var>n</var>/3) + <var>n</var> has subproblems of different sizes, so the master theorem doesn't apply directly. Use the recursion tree idea to estimate its order of growth.</summary>
+  <p>The root does <var>n</var> work. Level 1 has two subproblems of sizes <var>n</var>/2 and <var>n</var>/3, with total work (1/2 + 1/3)<var>n</var> = (5/6)<var>n</var>. The four subproblems on level 2 add up to (5/6)<sup>2</sup><var>n</var>, and so on: each level down, the work is at most 5/6 of the level above (some branches end early, which only makes it smaller).</p>
+  <p>So the total is at most <var>n</var>(1 + 5/6 + (5/6)<sup>2</sup> + …) = 6<var>n</var>, and it is at least the root's <var>n</var>, so T(<var>n</var>) = Θ(<var>n</var>). This agrees with Akra–Bazzi: the solution <var>p</var> of (1/2)<sup><var>p</var></sup> + (1/3)<sup><var>p</var></sup> = 1 is less than 1, so the root's <var>f</var>(<var>n</var>) = <var>n</var> dominates everything.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>The algorithms in this chapter do the same thing no matter what the input looks like. The next chapter, <a href="{{link:ch05}}">probabilistic analysis and randomized algorithms</a>, takes a different angle: if the input is random, how much time does an algorithm take "on average"? And going one step further, if we let the algorithm roll its own dice, can we keep bad luck from finding us? That chapter uses some basic probability. If you'd like to warm up first, take a look at <a href="{{link:appC}}">Appendix C: Counting and Probability</a>; the geometric series and summation tricks used in this chapter are collected in <a href="{{link:appA}}">Appendix A: Summations</a>.</p>

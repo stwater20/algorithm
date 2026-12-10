@@ -22,9 +22,11 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import notebook_builder  # noqa: E402
+from i18n import NOTEBOOK, lang_of_path  # noqa: E402
 
 SRC = ROOT / "content" / "notebooks"
-BAD_SOLUTION = ("✗", "⚠️", "還沒有完成", "還差一點點")
+SRCS = {"zh": SRC, "en": ROOT / "content" / "en" / "notebooks", "ja": ROOT / "content" / "ja" / "notebooks"}
+BAD_SOLUTION = NOTEBOOK["zh"]["bad"]
 TIMEOUT = 180
 
 
@@ -56,14 +58,18 @@ def run(path: pathlib.Path, edition: str) -> tuple[bool, str]:
         last = [ln for ln in out.splitlines() if ln.startswith("cell ")][-1:] or ["?"]
         return False, f"在 {last[0]} 發生錯誤：\n{tail}"
     if edition == "solution":
-        bad = [ln for ln in out.splitlines() if any(b in ln for b in BAD_SOLUTION)]
+        bad = [ln for ln in out.splitlines() if any(b in ln for b in NOTEBOOK[lang_of_path(path)]["bad"])]
         if bad:
             return False, "解答版的輸出出現了失敗訊息：\n" + "\n".join(bad[:8])
     return True, out
 
 
 def main(argv: list[str]) -> int:
-    paths = [p for p in notebook_builder.sources(SRC) if not argv or any(a in p.stem for a in argv)]
+    # --lang=en 只檢查英文版；預設檢查所有語言。其他參數是檔名的一部分（例如 ch06）。
+    langs = [a[7:] for a in argv if a.startswith("--lang=")] or list(SRCS)
+    names = [a for a in argv if not a.startswith("--")]
+    paths = [p for lang in langs if SRCS[lang].is_dir() for p in notebook_builder.sources(SRCS[lang])
+             if not names or any(a in p.stem for a in names)]
     if not paths:
         print("沒有符合的筆記本")
         return 1
@@ -72,11 +78,13 @@ def main(argv: list[str]) -> int:
         for edition in ("solution", "exercise"):
             ok, info = run(path, edition)
             mark = "ok  " if ok else "FAIL"
-            print(f"{mark} {path.stem}（{'解答版' if edition == 'solution' else '練習版'}）")
+            lang = lang_of_path(path)
+            tag = "" if lang == "zh" else f"[{lang}] "
+            print(f"{mark} {tag}{path.stem}（{'解答版' if edition == 'solution' else '練習版'}）")
             if not ok:
                 failed += 1
                 print("     " + info.replace("\n", "\n     "))
-            elif edition == "exercise" and "還沒有完成" not in info:
+            elif edition == "exercise" and NOTEBOOK[lang]["todo"] not in info:
                 print("     （提醒）練習版裡沒有任何 check() 提示「還沒有完成」，確定有留練習給讀者嗎？")
     print(f"{len(paths)} 本筆記本，{failed} 個版本失敗")
     return 1 if failed else 0

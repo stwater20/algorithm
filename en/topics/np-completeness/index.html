@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NP-Completeness Explained Visually: P vs NP, Certificates, Reductions and NP-Complete Problems | Algorithms, Gently</title>
+<meta name="description" content="A gentle, interactive guide to P vs NP: polynomial time, decision problems, certificates and verifiers, polynomial-time reductions, NP-hard vs NP-complete, the Cook–Levin theorem, the chain from SAT and 3-SAT to clique, vertex cover, subset sum and TSP, and what to do when you hit an NP-complete problem.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/topics/np-completeness/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/np-completeness/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/np-completeness/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/np-completeness/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="NP-Completeness">
+<meta property="og:description" content="A gentle, interactive guide to P vs NP: polynomial time, decision problems, certificates and verifiers, polynomial-time reductions, NP-hard vs NP-complete, the Cook–Levin theorem, the chain from SAT and 3-SAT to clique, vertex cover, subset sum and TSP, and what to do when you hit an NP-complete problem.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/topics/np-completeness/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/np.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "NP-Completeness",
+   "description": "A gentle, interactive guide to P vs NP: polynomial time, decision problems, certificates and verifiers, polynomial-time reductions, NP-hard vs NP-complete, the Cook–Levin theorem, the chain from SAT and 3-SAT to clique, vertex cover, subset sum and TSP, and what to do when you hit an NP-complete problem.",
+   "url": "https://algorithm.sectools.tw/en/topics/np-completeness/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "NP-completeness",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT30M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "NP-completeness",
+     "item": "https://algorithm.sectools.tw/en/topics/np-completeness/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch34" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../topics/np-completeness/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/np-completeness/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34" aria-current="page"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VII">Part VII: Selected Topics</a></li><li aria-current="page">NP-completeness</li></ol></nav>
+<p class="eyebrow">Chapter 34 · Part VII Selected Topics</p>
+<h1>NP-Completeness</h1>
+
+<ul class="chips"><li>About 30 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">By now you have seen plenty of elegant, fast algorithms: sorting, shortest paths, maximum flow, dynamic programming, and more. Their running times are all "polynomials" such as <var>n</var>, <var>n</var> log <var>n</var> or <var>n</var><sup>3</sup>. Yet there is a large group of perfectly ordinary-looking problems for which, after decades of effort, nobody has found a fast algorithm, and nobody has proved that a fast algorithm can't exist. This chapter introduces them: how to recognize them, why they are all "equally hard," and what you can do when you actually run into one.</p>
+
+<h2 id="s1">Let's start with a picture</h2>
+<p>Imagine it is the start of the semester and the department office asks you to help build next term's timetable: forty courses, twelve teachers, eight classrooms. Every teacher has time slots when they can't teach, and some courses can't share a time slot because the same students take both. You sit at the computer all evening, building a schedule, tearing it down, building it again, and two courses still clash.</p>
+<p>The next morning, an older student shows you a timetable they put together. You spend just ten minutes going through it course by course: every teacher's slots are fine, each classroom holds only one course at a time, and courses that share students never overlap. You can quickly be sure: "This timetable works."</p>
+<p>Hidden in this little story is the most important gap in this chapter: <strong>checking an answer is often much easier than finding one.</strong> Checking only means going down a list item by item. Finding may mean feeling your way through an astronomical number of possibilities.</p>
+<p>Computer scientists gather the problems whose answers are easy to check into a big family called NP, and the problems whose answers are easy to find into a family called P. The most famous question in this chapter is: <strong>are these two families really the same size?</strong> In other words, whenever an answer is easy to check, is there always some clever way to find it quickly? This is the "P versus NP problem." It is still unsolved today, and it is one of the seven Millennium Prize Problems, each carrying a one-million-dollar reward from the Clay Mathematics Institute.</p>
+<p>Don't worry, this chapter won't ask you to solve it. Our goal is more practical: learning to recognize problems that "very likely have no fast solution." That way you won't spend three months chasing a perfect algorithm that probably doesn't exist, and you can put your energy where it really helps.</p>
+
+<h2 id="s2">What counts as efficient</h2>
+<p>Before we can compare "easy" and "hard," we need to agree on what "fast" means. This chapter uses a simple, sturdy standard: if an algorithm runs in O(<var>n</var><sup><var>k</var></sup>) time on inputs of size <var>n</var>, where <var>k</var> is some fixed constant, we call it a <strong>polynomial-time</strong> algorithm and treat it as "efficient."</p>
+<p>You might be thinking: <var>n</var><sup>100</sup> is a polynomial too, and it isn't fast at all. That is a fair point. There are three main reasons for drawing the line at polynomials:</p>
+<ul>
+  <li><strong>Compared with exponential growth, the gap is enormous.</strong> When <var>n</var> = 60, <var>n</var><sup>3</sup> is about two hundred thousand, done in the blink of an eye. But 2<sup><var>n</var></sup> is more than 10<sup>18</sup>; even at a hundred million steps per second, that takes hundreds of years. You can go back to the <a href="../../../en/basics/big-o/">chapter on asymptotic notation</a> and feel the difference again with its growth-rate visualization.</li>
+  <li><strong>The polynomials that show up in practice usually have small exponents.</strong> Once someone finds a polynomial algorithm for a problem, others can often push the exponent down further. Algorithms like <var>n</var><sup>100</sup> almost never appear in real use.</li>
+  <li><strong>Polynomials "combined" are still polynomials.</strong> If a polynomial-time program calls a polynomial-time subroutine a polynomial number of times, the total is still polynomial. This lets us snap algorithms together like building blocks without worry, and the "reductions" we'll meet soon depend on it.</li>
+</ul>
+
+<h3>How do we measure input size?</h3>
+<p>"Input size <var>n</var>" sounds obvious, but there is a small trap here that is worth looking at slowly. Data inside a computer is stored in bits, so strictly speaking, the input size is "how many bits it takes to write the input down."</p>
+<p>Here is an example. The most direct way to test whether an integer <var>N</var> is prime is to try dividing it by 2, 3, 4, and so on, all the way up to √<var>N</var>. That looks like only O(√<var>N</var>) steps, which sounds fast. But writing down <var>N</var> takes only about <var>b</var> = log<sub>2</sub> <var>N</var> bits, and √<var>N</var> = 2<sup><var>b</var>/2</sup>. In other words, measured against the true input size <var>b</var>, trial division takes <strong>exponential</strong> time: a 60-digit number fits in roughly 200 bits, yet trial division would need about 10<sup>30</sup> divisions.</p>
+<p>The same thing happens with "subset sum," which we'll meet shortly. It has an O(<var>n</var> · <var>t</var>) dynamic-programming algorithm, where <var>t</var> is the target number. The value of <var>t</var> can be astronomically large, but writing it down takes only log <var>t</var> bits, so O(<var>n</var> · <var>t</var>) is not actually a polynomial in the input size. An algorithm like this, polynomial in the numbers' values but exponential in the number of bits they take, is said to run in <strong>pseudo-polynomial time</strong>.</p>
+<aside class="callout def"><p class="callout-title">Reasonable encodings</p><p>We assume every input is written down in a "reasonable" way: numbers in binary (or decimal), graphs as adjacency lists or adjacency matrices. The lengths of different reasonable encodings differ by at most a polynomial factor, so the answer to "is this polynomial time?" never changes. The one thing to avoid is unary, such as writing 1000 as a thousand 1s. That pads the input and can make a hard problem look deceptively easy.</p></aside>
+
+<h2 id="s3">Decision and optimization problems</h2>
+<p>Most problems we meet day to day are <strong>optimization problems</strong>: How long is the shortest path? What is the fewest number of people who need to be on duty? What is the most value we can pack in?</p>
+<p>The theory in this chapter, though, is built on something simpler: <strong>decision problems</strong>, whose answer is just "yes" or "no." There is a standard way to turn an optimization problem into a decision problem: add a threshold <var>k</var>.</p>
+<ul>
+  <li>Optimization: what is the smallest number of vertices that touch every edge of this graph?</li>
+  <li>Decision: can every edge of this graph be touched using <strong>at most <var>k</var> vertices</strong>?</li>
+</ul>
+<p>Why is it enough to study decision problems? Because the two versions are tied together in difficulty. On one hand, if you can solve the optimization problem, you can certainly solve the decision problem: work out the minimum and compare it with <var>k</var>. So the decision problem is <strong>no harder</strong>. On the other hand, if the decision problem has a fast algorithm, you can binary-search over different values of <var>k</var>, calling it about log(range of possible answers) times, and find the optimum. That number of calls is still polynomial in the number of input bits. So once we show the decision version is hard, the optimization version must be hard too.</p>
+<p>In theory, a decision problem can be viewed as a set: the collection of all inputs (written as strings) whose answer is "yes." Some books call this a "language." The term can feel a bit abstract at first; just remember that a decision problem is a machine that can only light up green or red.</p>
+
+<h2 id="s4">P: problems we can solve quickly</h2>
+<aside class="callout def"><p class="callout-title">Definition: the complexity class P</p><p><strong>P</strong> is the set of all decision problems that some polynomial-time algorithm can answer.</p></aside>
+<p>You already know many members of P: "Is there a path between these two vertices?" (use <a href="../../../en/graph/bfs/">breadth-first search</a>), "Is there a path from A to B of length at most <var>k</var>?" (use <a href="../../../en/graph/dijkstra/">Dijkstra</a>), "Does this list contain a repeated name?" (sort it and compare neighbors), "Can everyone in this bipartite graph get a job?" (use <a href="../../../en/graph/bipartite-matching/">bipartite matching</a>).</p>
+<p>What they have in common: no matter what the input looks like, the algorithm gives the correct "yes" or "no" in polynomial time.</p>
+
+<h2 id="s5">NP: problems we can check quickly</h2>
+<p>Back to the timetable story. The schedule the older student handed you is a <strong>certificate</strong>: a piece of evidence that the answer is "yes." Checking it item by item doesn't take long, and you can confirm it is genuine.</p>
+<aside class="callout def"><p class="callout-title">Definition: the complexity class NP</p><p>A decision problem belongs to <strong>NP</strong> when there is a polynomial-time <strong>verifier</strong> <var>A</var>(<var>x</var>, <var>y</var>) with this property: the answer for input <var>x</var> is "yes" exactly when some certificate <var>y</var>, whose length is at most a polynomial in the length of <var>x</var>, makes <var>A</var>(<var>x</var>, <var>y</var>) say "yes."</p></aside>
+<p>This definition works in two directions, and both matter:</p>
+<ul>
+  <li><strong>When the answer is "yes," there is always a short piece of evidence</strong> that makes the verifier nod.</li>
+  <li><strong>When the answer is "no," nothing you hand the verifier can fool it</strong>: it always says "no."</li>
+</ul>
+<p>Take vertex cover as an example. The input is a graph and a number <var>k</var>, and the question is whether at most <var>k</var> vertices can cover every edge. The certificate is that set of vertices <var>S</var>. The verifier only needs to do two things: count whether <var>S</var> has more than <var>k</var> vertices, then go through every edge and see whether at least one of its endpoints is in <var>S</var>. That takes time roughly proportional to the number of edges.</p>
+
+<h3>Interactive: be the verifier</h3>
+<p>In the graph below, the purple vertices are the current set <var>S</var>. To start, the computer has already used brute force to find a best answer for you; press "Play" to watch the verifier check it edge by edge. Then try it yourself: click a vertex in the graph (or one of the letter buttons below it) to add it to or remove it from <var>S</var>, change the threshold <var>k</var>, play again, and see at which step the verifier catches a problem.</p>
+<p>You can also switch the problem to clique or independent set. For all three problems the certificate is a set of vertices; only the condition being checked differs. That is why the Python beside the animation handles all three cases in one function: when <code>mode</code> is <code>'cover'</code> it runs the top half, and for clique or independent set it runs the bottom half. In the code, <code>edges</code> is a set where each edge is a pair <code>(u, v)</code> with <code>u &lt; v</code>. Finally, press "Let the computer brute-force the best answer" and watch the numbers in the message: finding the answer means trying all 2<sup><var>n</var></sup> subsets, while checking it means looking at just a handful of edges. That is the gap between P and NP in miniature.</p>
+
+<figure class="viz" data-viz="ch34-verify">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code that checks a certificate"><li><span class="tok-k">from</span> itertools <span class="tok-k">import</span> combinations</li><li><span class="tok-k">def</span> <span class="tok-f">verify</span>(edges, k, s, mode):       <span class="tok-c"># s is the certificate someone hands us</span></li><li>    <span class="tok-k">if</span> mode == <span class="tok-s">&#x27;cover&#x27;</span>:                <span class="tok-c"># vertex cover</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(s) &gt; k:</li><li>            <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>        <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:</li><li>            <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> s <span class="tok-k">and</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> s:</li><li>                <span class="tok-k">return</span> <span class="tok-k">False</span>           <span class="tok-c"># this edge is not covered</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(s) &lt; k:                     <span class="tok-c"># clique, independent set</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> combinations(<span class="tok-b">sorted</span>(s), <span class="tok-n">2</span>):</li><li>        linked = (u, v) <span class="tok-k">in</span> edges</li><li>        <span class="tok-k">if</span> linked != (mode == <span class="tok-s">&#x27;clique&#x27;</span>):</li><li>            <span class="tok-k">return</span> <span class="tok-k">False</span>               <span class="tok-c"># this pair breaks the rule</span></li><li>    <span class="tok-k">return</span> <span class="tok-k">True</span></li></ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<h3>A few important observations</h3>
+<p><strong>P is always contained in NP.</strong> If a problem can already be solved in polynomial time, the verifier can simply ignore the certificate and work out the answer itself. So P ⊆ NP. What remains open is the other direction: is every problem in NP also in P?</p>
+<aside class="callout warn"><p class="callout-title">A common misunderstanding</p><p>NP stands for "Nondeterministic Polynomial time," <strong>not</strong> "Non-Polynomial." Roughly, it means: if we had a magical machine that always "guessed right" whenever it faced a choice, it could solve the problem in polynomial time, and "the sequence of right guesses" is exactly what we have been calling a certificate. So NP contains plenty of easy problems (all of P is inside it). Seeing "NP" does not automatically mean "hard."</p></aside>
+<p><strong>"Yes" and "no" are not symmetric.</strong> To prove a graph has a Hamiltonian cycle (a cycle that visits every vertex exactly once and returns to the start), you just list the cycle's vertices in order, and the verifier walks along it once. But to prove a graph has <strong>no</strong> Hamiltonian cycle, there doesn't seem to be any similarly short piece of evidence. Problems with "short evidence when the answer is no" form another class called co-NP. Whether NP and co-NP are the same is another open question.</p>
+<p><strong>Certificates must be short.</strong> The definition requires the certificate's length to be polynomial in the input's length. If certificates could be arbitrarily long, say, an entire search tree attached, "easy to check" would lose its meaning.</p>
+
+<h2 id="s6">Reductions: hand a new problem to an old one</h2>
+<p>Suppose a friend of yours is great at sudoku, and you have a puzzle that looks completely different. If you can find a fixed set of translation rules that rewrites your puzzle as a sudoku, with the guarantee that "the original puzzle has a solution" exactly when "this sudoku has a solution," then you don't have to think at all. You just hand the translated sudoku to your friend.</p>
+<p>This idea is called a <strong>reduction</strong>. More precisely:</p>
+<aside class="callout def"><p class="callout-title">Definition: polynomial-time reduction</p><p>A polynomial-time reduction from problem <var>B</var> to problem <var>A</var> is a transformation <var>f</var>, computable in polynomial time, such that for every input <var>x</var> of <var>B</var>: "the answer to <var>x</var> in <var>B</var> is yes" holds exactly when "the answer to <var>f</var>(<var>x</var>) in <var>A</var> is yes." We write this as <var>B</var> ≤<sub>P</sub> <var>A</var> and read it as "<var>B</var> reduces to <var>A</var>."</p></aside>
+<p>The "≤" in the notation is very fitting: it says "<var>B</var> is no harder than <var>A</var>." If <var>A</var> has a fast algorithm, we can spend polynomial time translating <var>x</var> into <var>f</var>(<var>x</var>) and then hand it to <var>A</var>'s algorithm, so <var>B</var> gets a fast algorithm too. This is exactly where "polynomials combined are still polynomials" comes in.</p>
+<p>Reductions have another handy property: they can be chained. If <var>C</var> ≤<sub>P</sub> <var>B</var> and <var>B</var> ≤<sub>P</sub> <var>A</var>, then translating <var>C</var> into <var>B</var> and then <var>B</var> into <var>A</var> gives <var>C</var> ≤<sub>P</sub> <var>A</var>. The "chain of reductions" later in this chapter is built link by link this way.</p>
+
+<h3>A warm-up reduction: independent set, clique and vertex cover</h3>
+<p>Let's start with a very short but eye-opening example. In a graph <var>G</var>, a set of vertices with no edge between any two of them is called an independent set. Think about this: if <var>S</var> is an independent set, what can you say about the remaining vertices <var>V</var> − <var>S</var>?</p>
+<p>The two endpoints of any edge can't both be in <var>S</var> (otherwise <var>S</var> wouldn't be independent), so every edge has at least one endpoint in <var>V</var> − <var>S</var>. In other words, <var>V</var> − <var>S</var> is a vertex cover! The reasoning also works in reverse. So:</p>
+<div class="formula"><var>G</var> has an independent set of size ≥ <var>k</var> ⇔ <var>G</var> has a vertex cover of size ≤ <var>n</var> − <var>k</var></div>
+<p>Going one step further, swap "edge" and "no edge" in <var>G</var> to get its complement graph <var>Ḡ</var>. A group of vertices that are all connected in <var>G</var> (a clique) becomes a group with no connections at all in <var>Ḡ</var> (an independent set). Just like that, two simple translations tie the three problems together. You can switch between the three problems in the animation above and check this relationship yourself: on the same graph, the size of the largest independent set plus the size of the smallest vertex cover always equals the total number of vertices.</p>
+<aside class="callout warn"><p class="callout-title">The direction is easy to get backward</p><p>To show a new problem <var>X</var> is hard, you reduce a problem <var>Y</var> that is <strong>already known to be hard</strong> <strong>to</strong> <var>X</var>; that is, you prove <var>Y</var> ≤<sub>P</sub> <var>X</var>. It means "if <var>X</var> were easy, then <var>Y</var> would be easy too, but we believe <var>Y</var> isn't." Reducing <var>X</var> to <var>Y</var> instead only shows that <var>X</var> is no harder than <var>Y</var>, which does nothing to show <var>X</var> is hard. Almost everyone gets this backward at least once when they're learning. That's okay; just come back and reread this box.</p></aside>
+
+<h2 id="s7">NP-hard and NP-complete</h2>
+<p>With reductions in hand, we can finally introduce the stars of this chapter.</p>
+<aside class="callout def"><p class="callout-title">Definition: NP-hard, NP-complete</p><p>If <strong>every</strong> problem in NP can be reduced to a problem <var>X</var> in polynomial time, we say <var>X</var> is <strong>NP-hard</strong>. If <var>X</var> is NP-hard and also belongs to NP itself, we say <var>X</var> is <strong>NP-complete</strong>.</p></aside>
+<p>You can think of NP-complete problems as "the hardest group" within NP: every NP problem can be translated into any one of them. That leads to a striking conclusion:</p>
+<aside class="callout key"><p class="callout-title">Key idea: they stand or fall together</p><p>If <strong>any single</strong> NP-complete problem has a polynomial-time algorithm, then every problem in NP has one, which means P = NP. And if any NP problem is ever proved to have no polynomial algorithm, then none of the NP-complete problems has one either.</p></aside>
+<p>Thousands of NP-complete problems are known today, spanning scheduling, circuit design, bioinformatics, cryptography, and games (such as certain generalized versions of Minesweeper and Tetris). So many clever people in so many fields have worked for so long, and nobody has found a polynomial algorithm for even one of them. That is why most researchers believe P ≠ NP, and it is also why "proving a problem is NP-complete" is so valuable in practice: it is like telling your boss, "It's not that I haven't tried hard enough. Nobody in the world knows how to do this yet."</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 520 250" width="100%" style="max-width: 520px" role="img" aria-label="How the classes relate if P is not equal to NP: P sits inside NP, NP-complete is where NP and NP-hard overlap, and NP-hard extends outside NP">
+    <ellipse cx="395" cy="125" rx="118" ry="112" style="fill: var(--c-swap); fill-opacity: 0.1; stroke: var(--c-swap); stroke-width: 2; stroke-dasharray: 7 5"></ellipse>
+    <ellipse cx="215" cy="125" rx="200" ry="104" style="fill: var(--c-key); fill-opacity: 0.08; stroke: var(--c-key); stroke-width: 2"></ellipse>
+    <ellipse cx="140" cy="130" rx="92" ry="62" style="fill: var(--c-sorted); fill-opacity: 0.18; stroke: var(--c-sorted); stroke-width: 2"></ellipse>
+    <text x="140" y="124" text-anchor="middle" style="fill: currentColor; font-size: 22px; font-weight: 700">P</text>
+    <text x="140" y="150" text-anchor="middle" style="fill: currentColor; font-size: 12px">sorting, shortest paths…</text>
+    <text x="235" y="48" text-anchor="middle" style="fill: currentColor; font-size: 20px; font-weight: 700">NP</text>
+    <text x="343" y="122" text-anchor="middle" style="fill: currentColor; font-size: 15px; font-weight: 700">NP-complete</text>
+    <text x="343" y="142" text-anchor="middle" style="fill: currentColor; font-size: 11px">SAT, clique, TSP…</text>
+    <text x="462" y="58" text-anchor="middle" style="fill: currentColor; font-size: 14px; font-weight: 700">NP-hard</text>
+    <text x="462" y="200" text-anchor="middle" style="fill: currentColor; font-size: 11px">halting problem…</text>
+  </svg>
+  <figcaption>The picture most people believe in (assuming P ≠ NP). If someone ever proves P = NP, the P, NP and NP-complete regions all collapse into one.</figcaption>
+</figure>
+
+<p>To prove a new problem <var>X</var> is NP-complete, the standard recipe has just three steps:</p>
+<ol>
+  <li><strong>Show <var>X</var> ∈ NP.</strong> Say clearly what the certificate is and how a verifier checks it in polynomial time.</li>
+  <li><strong>Pick a problem <var>Y</var> already known to be NP-complete.</strong> A good choice makes the reduction much easier; usually you pick the one whose structure looks most similar.</li>
+  <li><strong>Design a reduction <var>Y</var> ≤<sub>P</sub> <var>X</var> and prove both directions.</strong> When <var>Y</var> says "yes," <var>f</var>(<var>y</var>) says "yes" too, and when <var>f</var>(<var>y</var>) says "yes," <var>Y</var> said "yes" to begin with. Finally, don't forget to check that the transformation itself runs in polynomial time.</li>
+</ol>
+<p>Where do the "known NP-complete problems" in step two come from? Once we have one, reductions let us grow the list outward, one problem at a time. The question is how to get the very first one.</p>
+
+<h2 id="s8">The first NP-complete problem</h2>
+<p>The first NP-complete problem has no predecessor to reduce from, so it has to be tackled straight from the definition: show that <strong>every</strong> problem in NP reduces to it. In 1971, Stephen Cook proved that Boolean formula satisfiability (SAT for short) does exactly that; at around the same time, Leonid Levin in the Soviet Union reached the same result independently. This is the <strong>Cook–Levin theorem</strong>:</p>
+<aside class="callout key"><p class="callout-title">The Cook–Levin theorem</p><p>SAT (given a Boolean formula, is there a true/false setting of its variables that makes the whole formula true?) is NP-complete.</p></aside>
+<p>The full proof is fairly long, so here is the intuition using the circuit version. This part is more abstract, so let's take it slowly; on a first reading, feel free to skip these two paragraphs and go straight to the next section.</p>
+<p>Picture the verifier <var>A</var>(<var>x</var>, <var>y</var>) for some NP problem. When it runs on a computer, each step just takes the contents of memory and computes the next contents through fixed logic gates (AND, OR, NOT). Since it runs for only polynomially many steps and uses only polynomially much memory, we can "unroll" the entire run into one huge Boolean circuit whose size is still polynomial. Some of the circuit's inputs are fixed to <var>x</var>, the rest are the unknown certificate <var>y</var>, and the output is the verifier's final "yes" or "no."</p>
+<p>So "the answer for <var>x</var> is yes" ⇔ "some <var>y</var> makes the verifier say yes" ⇔ "some input makes this circuit output 1." That last one is the <strong>circuit satisfiability (CIRCUIT-SAT)</strong> problem. Unrolling the circuit takes polynomial time, so every NP problem reduces to CIRCUIT-SAT, and CIRCUIT-SAT clearly belongs to NP (the certificate is the input itself; plug it in and evaluate once). That makes CIRCUIT-SAT our first cornerstone.</p>
+
+<h2 id="s9">A chain of reductions</h2>
+<p>With the first NP-complete problem in hand, the rest falls like dominoes. Each arrow below is a polynomial-time reduction, so every problem to the right of an arrow is NP-complete too (all of them are easy to verify, so they are in NP):</p>
+<div class="formula">CIRCUIT-SAT → SAT → 3-CNF-SAT → clique → vertex cover → subset sum</div>
+<div class="formula">(vertex cover →) Hamiltonian cycle → traveling salesperson (TSP)</div>
+<p>Let's walk through them one at a time, intuitively. At each step you can ask yourself the same question: "After the translation, why do the two 'has a solution' answers line up exactly?"</p>
+
+<h3>Circuit → Boolean formula (SAT)</h3>
+<p>The most naive approach is to expand the circuit directly into one big formula: the output gate is the AND of two sub-circuits, each sub-circuit expands further, and so on. But a single wire in a circuit may feed many gates, so expanding means copying that sub-circuit many times, and the formula could blow up exponentially.</p>
+<p>The clever approach is to <strong>give every wire its own new variable name</strong>. For example, if an AND gate takes wires <var>a</var> and <var>b</var> and outputs wire <var>c</var>, we write a small condition "<var>c</var> ↔ (<var>a</var> ∧ <var>b</var>)." Joining all the gates' small conditions with AND, and adding "the output wire is true," gives a formula whose length is proportional to the circuit's size. The circuit has an input that makes it output 1 exactly when this formula can be satisfied: just fill each variable with the actual value on its wire.</p>
+
+<h3>SAT → 3-CNF-SAT</h3>
+<p>3-CNF is a very tidy formula format: the whole formula is an AND of several <strong>clauses</strong>, each clause is an OR of exactly 3 <strong>literals</strong>, and a literal is a variable or its negation, such as (<var>x</var><sub>1</sub> ∨ ¬<var>x</var><sub>2</sub> ∨ <var>x</var><sub>3</sub>). The tidier the format, the easier it is to design the next reduction.</p>
+<p>Turning an arbitrary formula into 3-CNF also relies on "giving intermediate results new names": each small operation becomes a few clauses of at most 3 literals. Here is one especially handy trick. If you meet a clause that is too long, such as (<var>a</var> ∨ <var>b</var> ∨ <var>c</var> ∨ <var>d</var>), you can add a new variable <var>z</var> and split it into</p>
+<div class="formula">(<var>a</var> ∨ <var>b</var> ∨ <var>z</var>) ∧ (¬<var>z</var> ∨ <var>c</var> ∨ <var>d</var>)</div>
+<p>If the original clause holds, at least one of <var>a</var>, <var>b</var>, <var>c</var>, <var>d</var> is true. If the true one is in the first half, set <var>z</var> to false, and the second clause holds thanks to ¬<var>z</var>; if it is in the second half, set <var>z</var> to true, and the first clause holds thanks to <var>z</var>. Conversely, if both new clauses hold, then whether <var>z</var> is true or false, one of the clauses can't rely on <var>z</var> and must rely on an original literal, so the original clause holds too. As for clauses that are too short, just repeat a literal until there are 3 (if all three literals must be different, you can add a few helper variables to fill the gaps instead).</p>
+
+<h3>3-CNF-SAT → clique</h3>
+<p>This is the most visual step in the whole chain: we're going to turn a logic formula into a graph. Suppose the formula has <var>k</var> clauses. Here's the construction:</p>
+<ul>
+  <li>Every literal in every clause becomes a vertex; the vertices from the same clause form a group.</li>
+  <li>Two vertices from <strong>different groups</strong> are joined by an edge, unless they contradict each other (like <var>x</var> and ¬<var>x</var>). Vertices in the same group are never joined.</li>
+  <li>Ask: does this graph have a clique of size <var>k</var>?</li>
+</ul>
+<p>Why is this translation correct? If the formula can be satisfied, pick one true literal from each clause. These <var>k</var> vertices come from different groups, and literals that are true at the same time can't contradict each other, so every pair is joined: they form a clique of size <var>k</var>. Conversely, if there is a clique of size <var>k</var>, then since vertices in the same group are never joined, the <var>k</var> vertices must come one from each group. No two of them contradict each other, so we can make all of them true at once; then every clause has a true literal, and the formula holds.</p>
+<p>The animation below turns a formula into a graph step by step. You can type your own formula into the box: separate clauses with commas and literals with spaces, and put <code>-</code> in front to mean "not," for example <code>x1 -x2 x3, -x1 x2 x3</code>. Also try the "unsatisfiable formula" and see whether the graph really has no clique big enough. The Python beside it represents literals as integers: <code>3</code> stands for <var>x</var><sub>3</sub> and <code>-3</code> for ¬<var>x</var><sub>3</sub>, so checking for a contradiction is just <code>x == -y</code>.</p>
+
+<figure class="viz" data-viz="ch34-sat-clique">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code that reduces a 3-CNF formula to the clique problem"><li><span class="tok-k">def</span> <span class="tok-f">sat_to_clique</span>(clauses):           <span class="tok-c"># literals: 3 is x3, -3 is ¬x3</span></li><li>    nodes = []                          <span class="tok-c"># (group number, literal)</span></li><li>    <span class="tok-k">for</span> i, clause <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(clauses):</li><li>        <span class="tok-k">for</span> lit <span class="tok-k">in</span> clause:</li><li>            nodes.append((i, lit))      <span class="tok-c"># one vertex per literal</span></li><li>    edges = <span class="tok-b">set</span>()</li><li>    <span class="tok-k">for</span> a <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(nodes)):</li><li>        <span class="tok-k">for</span> b <span class="tok-k">in</span> <span class="tok-b">range</span>(a + <span class="tok-n">1</span>, <span class="tok-b">len</span>(nodes)):</li><li>            (i, x), (j, y) = nodes[a], nodes[b]</li><li>            <span class="tok-k">if</span> i != j <span class="tok-k">and</span> x != -y:      <span class="tok-c"># different groups, no contradiction</span></li><li>                edges.add((a, b))</li><li>    <span class="tok-k">return</span> nodes, edges, <span class="tok-b">len</span>(clauses)   <span class="tok-c"># ask: is there a k-clique?</span></li></ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Please notice one thing in particular: the "brute-force search for a clique" in the second half of the animation is not part of the reduction. The reduction is only responsible for the <strong>translation</strong>, and the translation must be fast (here it just looks at each pair of literals once, roughly the square of the formula's length). Finding a clique is still hard; the animation does it only so you can confirm with your own eyes that both sides give the same answer.</p>
+
+<h3>Clique → vertex cover</h3>
+<p>We already saw this step in the warm-up: replace the graph <var>G</var> with its complement <var>Ḡ</var>. A clique in <var>G</var> is an independent set in <var>Ḡ</var>, and "the vertices left over" from an independent set are exactly a vertex cover. So</p>
+<div class="formula"><var>G</var> has a clique of size <var>k</var> ⇔ <var>Ḡ</var> has a vertex cover of size <var>n</var> − <var>k</var></div>
+<p>Building the complement takes only O(<var>n</var><sup>2</sup>) time. And with that, vertex cover joins the ranks of NP-complete problems.</p>
+
+<h3>Vertex cover → subset sum</h3>
+<p>Subset sum asks: given a list of positive integers and a target <var>t</var>, can you pick some of them that add up to exactly <var>t</var>? It looks like it has nothing to do with graphs, but we can hide a graph inside numbers by letting "each digit stand for an edge."</p>
+<p>Suppose the graph has <var>m</var> edges. We write numbers in base 4. The rightmost <var>m</var> digits each correspond to one edge, and one extra digit on the far left counts "how many vertices were chosen":</p>
+<ul>
+  <li>Each <strong>vertex</strong> <var>v</var> gets a number: its leading digit is 1, it has a 1 in the position of every edge that touches <var>v</var>, and 0 everywhere else.</li>
+  <li>Each <strong>edge</strong> <var>e</var> also gets a "filler" number: a 1 in <var>e</var>'s position and nothing else.</li>
+  <li>The target <var>t</var>: the leading digit is <var>k</var>, and every edge position is 2.</li>
+</ul>
+<p>The digit for any edge receives at most 2 from its two endpoints plus 1 from its filler number, never more than 3 in total, so adding in base 4 never carries, and each digit can be looked at on its own. For edge <var>e</var>'s digit to reach exactly 2, the filler can contribute at most 1, so <strong>at least one endpoint of <var>e</var> must be chosen</strong>, which is exactly "<var>e</var> is covered." The leading digit requires exactly <var>k</var> vertices to be chosen. Putting the two sides together: "the graph has a vertex cover of size <var>k</var> ⇔ these numbers can add up to <var>t</var>." (If a cover has fewer than <var>k</var> vertices, you can toss in a few more to reach <var>k</var>; it is still a cover.)</p>
+<p>Here is the smallest example: a path A–B–C with two edges, e<sub>1</sub> = A–B and e<sub>2</sub> = B–C, and <var>k</var> = 1. The three base-4 digits are "vertex count, e<sub>2</sub>, e<sub>1</sub>": A is 101<sub>4</sub> = 17, B is 111<sub>4</sub> = 21, C is 110<sub>4</sub> = 20, the two filler numbers are 1 and 4, and the target is 122<sub>4</sub> = 26. Choose B plus both fillers: 21 + 1 + 4 = 26, which matches "vertex B alone covers both edges."</p>
+
+<h3>Hamiltonian cycle → traveling salesperson</h3>
+<p>The Hamiltonian cycle problem asks: does the graph have a cycle that visits every vertex exactly once and returns to its start? It is NP-complete too; the standard proof starts from vertex cover and assembles a graph out of cleverly designed little pieces called gadgets. That construction is rather intricate, so we won't go through it here.</p>
+<p>The reduction from Hamiltonian cycle to the traveling-salesperson problem (TSP), however, is very simple. The decision version of TSP is: given the travel cost between every two cities, is there a route that visits every city, returns home, and costs at most <var>k</var> in total? Given a graph <var>G</var>, set the cost between two vertices to 0 if <var>G</var> has an edge between them, and 1 if it doesn't, then ask whether there is a tour costing at most 0. A total cost of 0 means every step uses an edge of <var>G</var>, which is exactly a Hamiltonian cycle.</p>
+
+<h2 id="s10">What to do with an NP-complete problem</h2>
+<p>Proving a problem is NP-complete isn't the end of the story. It means it's time to switch toolkits. Here are some common ways forward:</p>
+<ol>
+  <li><strong>Your input is actually small.</strong> Exponential-time algorithms are perfectly fine when <var>n</var> is small. With bitmask <a href="../../../en/techniques/dynamic-programming/">dynamic programming</a>, TSP can be solved exactly in O(<var>n</var><sup>2</sup> 2<sup><var>n</var></sup>) time, which takes a blink of an eye for <var>n</var> around 20; backtracking with good pruning can often handle inputs much larger than the theoretical bound suggests.</li>
+  <li><strong>Your input has special structure.</strong> NP-completeness is about "general inputs in the worst case." Many special cases are easy: vertex cover on a tree can be solved with simple dynamic programming; on a bipartite graph, the smallest vertex cover equals the size of the largest matching; and 2-SAT, where every clause has 2 literals, has a linear-time algorithm.</li>
+  <li><strong>The numbers aren't actually big.</strong> Subset sum and the knapsack problem have O(<var>n</var> · <var>t</var>) pseudo-polynomial algorithms, which are very practical as long as the target <var>t</var> isn't too large.</li>
+  <li><strong>Some parameter is small.</strong> If the vertex cover you're looking for has only <var>k</var> vertices, you can branch like this: take any edge that isn't covered yet; at least one of its two endpoints must be chosen, so try both cases. The branching is at most <var>k</var> deep, for a total of about O(2<sup><var>k</var></sup> · <var>m</var>) time. With <var>k</var> = 20, that runs fine even on a graph with millions of edges.</li>
+  <li><strong>You don't need the best, just good enough.</strong> This is the topic of the next chapter, <a href="../../../en/topics/approximation/">approximation algorithms</a>: find, in polynomial time, an answer guaranteed to be "no more than a few times worse than the best."</li>
+  <li><strong>Hand it to specialized tools.</strong> Modern SAT solvers and integer-programming solvers can often handle problems with millions of variables in practice. The worst case is still exponential, but real-world inputs are usually not that nasty. Heuristics like local search and simulated annealing are also common engineering choices.</li>
+</ol>
+<aside class="callout think"><p class="callout-title">Think about it: first make sure it really is hard</p><p>Many problems look very much like NP-complete problems and yet turn out to be easy. The two columns in the table below differ only slightly, but their difficulty is worlds apart. Next time you meet a new problem, first ask which column it resembles more.</p></aside>
+<div class="table-wrap"><table>
+  <thead><tr><th>Easy (in P)</th><th>Looks very similar, but NP-complete</th></tr></thead>
+  <tbody>
+    <tr><td>Shortest simple path (with no negative cycles)</td><td>Longest simple path</td></tr>
+    <tr><td>Euler circuit: every <strong>edge</strong> exactly once</td><td>Hamiltonian cycle: every <strong>vertex</strong> exactly once</td></tr>
+    <tr><td>2-SAT: 2 literals per clause</td><td>3-SAT: 3 literals per clause</td></tr>
+    <tr><td>Minimum cut</td><td>Maximum cut</td></tr>
+    <tr><td>Minimum vertex cover in a bipartite graph</td><td>Minimum vertex cover in a general graph</td></tr>
+    <tr><td>Minimum spanning tree (connect every vertex)</td><td>Steiner tree (connect only the chosen vertices)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s11">Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Term</th><th>In one sentence</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr><td>P</td><td>Decision problems that can be <strong>solved</strong> in polynomial time</td><td>Connectivity, shortest path ≤ <var>k</var>, bipartite matching</td></tr>
+    <tr><td>NP</td><td>When the answer is "yes," a short certificate can be <strong>verified</strong> in polynomial time</td><td>All of P, vertex cover, SAT, TSP (decision version)</td></tr>
+    <tr><td>Reduction <var>B</var> ≤<sub>P</sub> <var>A</var></td><td>Instances of <var>B</var> can be translated into instances of <var>A</var> in polynomial time, with the same answer</td><td>Clique ≤<sub>P</sub> vertex cover (take the complement)</td></tr>
+    <tr><td>NP-hard</td><td>Every problem in NP reduces to it</td><td>TSP (optimization version), the halting problem</td></tr>
+    <tr><td>NP-complete</td><td>NP-hard, and in NP itself</td><td>SAT, 3-SAT, clique, vertex cover, subset sum, Hamiltonian cycle</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem (decision version)</th><th>Certificate</th><th>Time to verify</th><th>Reduced from (in this chapter)</th></tr></thead>
+  <tbody>
+    <tr><td>CIRCUIT-SAT</td><td>An input to the circuit</td><td>O(circuit size)</td><td>Every problem in NP (Cook–Levin)</td></tr>
+    <tr><td>SAT</td><td>A true/false value for each variable</td><td>O(formula length)</td><td>CIRCUIT-SAT</td></tr>
+    <tr><td>3-CNF-SAT</td><td>A true/false value for each variable</td><td>O(number of clauses)</td><td>SAT</td></tr>
+    <tr><td>Clique</td><td><var>k</var> vertices</td><td>O(<var>k</var><sup>2</sup>)</td><td>3-CNF-SAT</td></tr>
+    <tr><td>Vertex cover</td><td>At most <var>k</var> vertices</td><td>O(<var>n</var> + <var>m</var>)</td><td>Clique</td></tr>
+    <tr><td>Subset sum</td><td>The chosen numbers</td><td>O(total number of digits)</td><td>Vertex cover</td></tr>
+    <tr><td>TSP</td><td>The order in which to visit the cities</td><td>O(<var>n</var>)</td><td>Hamiltonian cycle</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch34-np-completeness.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">verify_vertex_cover</span>(n, edges, k, cover):
+    <span class="tok-s">&quot;&quot;&quot;Is cover a certificate for &quot;at most k vertices that cover every edge&quot;?&quot;&quot;&quot;</span>
+    chosen = <span class="tok-b">set</span>(cover)
+    <span class="tok-k">if</span> <span class="tok-b">any</span>(<span class="tok-k">not</span> <span class="tok-n">0</span> &lt;= v &lt; n <span class="tok-k">for</span> v <span class="tok-k">in</span> chosen):
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(chosen) &gt; k:                          <span class="tok-c"># a set that is too big doesn&#x27;t count</span>
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> chosen <span class="tok-k">and</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> chosen:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>                         <span class="tok-c"># this edge is not covered</span>
+    <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">verify_3sat</span>(clauses, values):
+    <span class="tok-s">&quot;&quot;&quot;Does this true/false assignment make every clause of the formula hold?&quot;&quot;&quot;</span>
+    <span class="tok-k">for</span> clause <span class="tok-k">in</span> clauses:
+        ok = <span class="tok-k">False</span>
+        <span class="tok-k">for</span> lit <span class="tok-k">in</span> clause:
+            var = <span class="tok-b">abs</span>(lit)
+            <span class="tok-k">if</span> var <span class="tok-k">not</span> <span class="tok-k">in</span> values:
+                <span class="tok-k">return</span> <span class="tok-k">False</span>                     <span class="tok-c"># a variable is missing: the certificate is incomplete</span>
+            <span class="tok-k">if</span> values[var] == (lit &gt; <span class="tok-n">0</span>):         <span class="tok-c"># this literal is true</span>
+                ok = <span class="tok-k">True</span>
+        <span class="tok-k">if</span> <span class="tok-k">not</span> ok:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>                         <span class="tok-c"># every literal in this clause is false</span>
+    <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">brute_force_sat</span>(clauses, n):
+    <span class="tok-s">&quot;&quot;&quot;Try all 2ⁿ settings and return values that satisfy the formula, or None if none do.&quot;&quot;&quot;</span>
+    <span class="tok-k">for</span> bits <span class="tok-k">in</span> itertools.product([<span class="tok-k">False</span>, <span class="tok-k">True</span>], repeat=n):
+        values = {v: bits[v - <span class="tok-n">1</span>] <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>)}
+        <span class="tok-k">if</span> <span class="tok-b">all</span>(<span class="tok-b">any</span>(values[<span class="tok-b">abs</span>(x)] == (x &gt; <span class="tok-n">0</span>) <span class="tok-k">for</span> x <span class="tok-k">in</span> c) <span class="tok-k">for</span> c <span class="tok-k">in</span> clauses):
+            <span class="tok-k">return</span> values
+    <span class="tok-k">return</span> <span class="tok-k">None</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">sat_to_clique</span>(clauses):
+    <span class="tok-s">&quot;&quot;&quot;Translate a 3-CNF formula into a &quot;find a k-clique&quot; question.&quot;&quot;&quot;</span>
+    nodes = []                                   <span class="tok-c"># (group number, literal)</span>
+    <span class="tok-k">for</span> i, clause <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(clauses):
+        <span class="tok-k">for</span> lit <span class="tok-k">in</span> clause:
+            nodes.append((i, lit))               <span class="tok-c"># one vertex per literal</span>
+    edges = <span class="tok-b">set</span>()
+    <span class="tok-k">for</span> a <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(nodes)):
+        <span class="tok-k">for</span> b <span class="tok-k">in</span> <span class="tok-b">range</span>(a + <span class="tok-n">1</span>, <span class="tok-b">len</span>(nodes)):
+            (i, x), (j, y) = nodes[a], nodes[b]
+            <span class="tok-k">if</span> i != j <span class="tok-k">and</span> x != -y:               <span class="tok-c"># different groups, no contradiction</span>
+                edges.add((a, b))
+    <span class="tok-k">return</span> nodes, edges, <span class="tok-b">len</span>(clauses)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>NP-Completeness</strong><span>ch34-np-completeness.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch34-np-completeness.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch34-np-completeness.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch34-np-completeness.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch34-np-completeness.ipynb" download="ch34-np-completeness.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s12">Practice questions</h2>
+<details class="exercise">
+  <summary>Is the problem "given a graph <var>G</var> and a number <var>k</var>, does <var>G</var> have an independent set of at least <var>k</var> vertices?" in NP? Describe the certificate and how to verify it.</summary>
+  <p>Yes. The certificate is the set of vertices <var>S</var> itself. The verifier first confirms that <var>S</var> has at least <var>k</var> vertices and that they all belong to the graph; then it goes through every pair of vertices in <var>S</var> and checks whether there is an edge between them. With an adjacency matrix, each pair takes O(1), for O(<var>k</var><sup>2</sup>) ≤ O(<var>n</var><sup>2</sup>) in total, which is polynomial time. When the answer is "yes," a real independent set is a certificate that passes the check; when the answer is "no," any set with enough vertices must contain some adjacent pair, so the verifier can't be fooled.</p>
+</details>
+<details class="exercise">
+  <summary>Subset sum has an O(<var>n</var> · <var>t</var>) dynamic-programming algorithm. Amy says, "So subset sum is in P, and I've just proved P = NP!" Where did her reasoning go wrong?</summary>
+  <p>The problem is "input size." The target <var>t</var> can be written down with only about log<sub>2</sub> <var>t</var> bits, so <var>t</var> itself can be exponential in the input length. For example, if <var>t</var> = 2<sup>60</sup>, writing it takes just 61 bits, but the dynamic-programming table needs 2<sup>60</sup> cells. O(<var>n</var> · <var>t</var>) is pseudo-polynomial time, not polynomial time, so this algorithm doesn't prove P = NP. Still, it is very practical when <var>t</var> is small, which is why it's worth learning.</p>
+</details>
+<details class="exercise">
+  <summary>Suppose you have a black box that answers, in polynomial time, "does graph <var>G</var> have a vertex cover of at most <var>k</var> vertices?" How can you use it to find an actual <strong>smallest</strong> vertex cover (not just its size) in polynomial time?</summary>
+  <p>First, find the smallest size <var>k</var>*: ask with <var>k</var> = 0, 1, 2, … in turn, at most <var>n</var> + 1 questions (binary search works too). Then decide the vertices one at a time: take a vertex <var>v</var>, remove it and its edges from the graph, and ask the black box "does the remaining graph have a cover of at most <var>k</var>* − 1 vertices?" If yes, put <var>v</var> into the answer, decrease <var>k</var>* by 1, and continue on the remaining graph; if no, the smallest cover doesn't need <var>v</var>, so leave <var>v</var> in the graph and try the next vertex. Each vertex is asked about once, for O(<var>n</var>) calls in total. This technique of "building the answer bit by bit from the decision version" is called self-reduction, and it works for many NP-complete problems.</p>
+</details>
+<details class="exercise">
+  <summary>Max wants to prove that "longest simple path" (does the graph have a path with at least <var>k</var> edges that never repeats a vertex?) is NP-hard. He knows that "Hamiltonian path" (is there a path visiting every vertex exactly once?) is NP-complete. Which direction should the reduction go, and how exactly?</summary>
+  <p>He should reduce the problem already known to be hard, Hamiltonian path, to the one he wants to show is hard, longest simple path: "Hamiltonian path ≤<sub>P</sub> longest simple path." The construction is very short: given a graph <var>G</var> with <var>n</var> vertices, simply ask "does <var>G</var> have a simple path with at least <var>n</var> − 1 edges?" A simple path with <var>n</var> − 1 edges passes through <var>n</var> distinct vertices, that is, every vertex exactly once, which is exactly a Hamiltonian path; and the reverse holds too. The transformation just writes down one extra number, so it is polynomial time. If he went in the other direction, he would only show that longest path is "no harder" than Hamiltonian path, which proves nothing about it being hard.</p>
+</details>
+<details class="exercise">
+  <summary>Rewrite the 5-literal clause (<var>a</var> ∨ <var>b</var> ∨ <var>c</var> ∨ <var>d</var> ∨ <var>e</var>) as several clauses with exactly 3 literals each, and explain why satisfiability doesn't change.</summary>
+  <p>Add two new variables <var>z</var><sub>1</sub> and <var>z</var><sub>2</sub>, and write (<var>a</var> ∨ <var>b</var> ∨ <var>z</var><sub>1</sub>) ∧ (¬<var>z</var><sub>1</sub> ∨ <var>c</var> ∨ <var>z</var><sub>2</sub>) ∧ (¬<var>z</var><sub>2</sub> ∨ <var>d</var> ∨ <var>e</var>). If the original clause holds, suppose a true literal sits in the <var>j</var>-th new clause. Set every <var>z</var> before it to true and every <var>z</var> after it to false: the earlier clauses hold thanks to their <var>z</var>, the later clauses hold thanks to their ¬<var>z</var>, and the <var>j</var>-th clause holds thanks to the true literal. Conversely, if <var>a</var> through <var>e</var> are all false, the first clause forces <var>z</var><sub>1</sub> to be true, the second clause then forces <var>z</var><sub>2</sub> to be true, and the last clause is left with only ¬<var>z</var><sub>2</sub>, <var>d</var> and <var>e</var>, all false, so it can't hold. Therefore the two have exactly the same satisfiability.</p>
+</details>
+<details class="exercise">
+  <summary>Apply the "vertex cover → subset sum" construction to a triangle A, B, C (edges e<sub>1</sub> = A–B, e<sub>2</sub> = B–C, e<sub>3</sub> = A–C) with <var>k</var> = 2. Write out all the numbers and the target, and find the subset that corresponds to {A, B}.</summary>
+  <p>The four base-4 digits are, in order, "vertex count, e<sub>3</sub>, e<sub>2</sub>, e<sub>1</sub>," with place values 64, 16, 4 and 1. A touches e<sub>1</sub> and e<sub>3</sub>, so it is 64 + 16 + 1 = 81; B touches e<sub>1</sub> and e<sub>2</sub>, so it is 64 + 4 + 1 = 69; C touches e<sub>2</sub> and e<sub>3</sub>, so it is 64 + 16 + 4 = 84. The filler numbers are 1, 4 and 16. The target is 2 × 64 + 2 × 16 + 2 × 4 + 2 × 1 = 170. Choose A and B: 81 + 69 = 150. At this point the e<sub>1</sub> digit is 2 (both endpoints chosen), while the e<sub>2</sub> and e<sub>3</sub> digits are 1 each, so add the fillers 4 and 16 to get 150 + 4 + 16 = 170, hitting the target exactly.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/partition-to-k-equal-sum-subsets/">698. Partition to K Equal Sum Subsets</a><span class="p-algo">Bitmask dynamic programming (bitmask DP); an NP-complete problem in the subset-sum family</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0698_partition_to_k_equal_sum_subsets.py">Solution →</a></li>
+</ul>
+
+<h2 id="s13">What's next</h2>
+<p>Once we know a problem is NP-complete, we usually don't give up. Instead, we step back and ask: "If we don't insist on the best answer, can we quickly find one that is guaranteed not to be too bad?" The next chapter, <a href="../../../en/topics/approximation/">approximation algorithms</a>, brings back vertex cover, the traveling-salesperson problem, set cover and subset sum from this chapter one by one, and shows how to get an answer with a quality guarantee in polynomial time.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch34"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/topics/machine-learning/"><small>Previous · Chapter 33</small><span>Machine learning</span></a><a class="next" href="../../../en/topics/approximation/"><small>Next · Chapter 35</small><span>Approximation</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Let&#x27;s start with a picture</a></li><li><a href="#s2">What counts as efficient</a></li><li><a href="#s3">Decision and optimization problems</a></li><li><a href="#s4">P: problems we can solve quickly</a></li><li><a href="#s5">NP: problems we can check quickly</a></li><li><a href="#s6">Reductions: hand a new problem to an old one</a></li><li><a href="#s7">NP-hard and NP-complete</a></li><li><a href="#s8">The first NP-complete problem</a></li><li><a href="#s9">A chain of reductions</a></li><li><a href="#s10">What to do with an NP-complete problem</a></li><li><a href="#s11">Summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s12">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s13">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

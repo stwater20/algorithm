@@ -1,0 +1,203 @@
+<!--
+{
+  "id": "ch01",
+  "kind": "chapter",
+  "chapter": "ch01",
+  "notebooks": [
+    "ch01-role-of-algorithms"
+  ],
+  "slug": "basics/role-of-algorithms/",
+  "title": "What Is an Algorithm? The Role of Algorithms in Computing: Instances, Correctness and Efficiency",
+  "h1": "The Role of Algorithms in Computing",
+  "nav": "Role of algorithms",
+  "desc": "What is an algorithm? Start from a bubble tea shop's recipe card to meet algorithms, computational problems, instances and correctness, see the problems hiding behind maps and online payments, and use interactive visualizations to see why a better algorithm often beats a faster computer.",
+  "card": "What algorithms are, what they can do, and why they matter as much as hardware."
+}
+-->
+<p class="lede">This is the very first chapter of the site. Before we study any particular algorithm, we would like to sit down with you and answer three questions: What exactly is an algorithm? What kinds of problems can it solve? And now that computers keep getting faster, why is it still worth your time to learn about algorithms? By the end of this chapter, you may find that you have been using algorithms every day all along.</p>
+
+<h2>Let's start with a drink</h2>
+<p>Imagine you have a part-time job at a bubble tea shop. A customer walks in and says, "A large black milk tea, half sugar, light ice, please." You do not have to figure out how to make it from scratch each time, because the shop has a clear, written recipe card: take a large cup, add half of the usual two pumps of syrup, add ice up to a certain line, pour in the tea and the milk, seal the cup, and shake. Follow the steps, and a correct drink is ready.</p>
+<p>That recipe card has a few important qualities. First, it works for <strong>every order</strong>: large or medium, full sugar or no sugar, there is a step for each case. Second, every step is <strong>spelled out clearly</strong>, so a new coworker who follows it will make exactly the same drink. Third, it <strong>always finishes</strong>: no order will leave you shaking a cup forever. Fourth, what you hand over has to <strong>match what the customer ordered</strong>: if they asked for half sugar and you gave them full sugar, it is wrong, no matter how smooth your moves were.</p>
+<p>Now swap "order" for "a list of numbers," "drink" for "the result of a computation," and "recipe card" for "a sequence of steps a computer can carry out," and you have the shape of an algorithm. Almost everything in the rest of this chapter has a reflection somewhere in that little tea shop.</p>
+
+<h2>What is an algorithm?</h2>
+<p>In one sentence: <strong>an algorithm is a well-defined sequence of computational steps that takes some values as input and, after a finite number of steps, produces some values as output.</strong> We can also look at it from another angle: an algorithm is a tool for solving a particular <strong>computational problem</strong>.</p>
+<p>A computational problem describes what relationship the input and the output should have, but it does not care how you get there. The tea shop's menu only says what "black milk tea, half sugar, light ice" should be like; it does not say whether you add the ice or the sugar first. An algorithm, on the other hand, is a concrete method that tells you, step by step, how to produce an output that has that relationship.</p>
+
+<aside class="callout def"><p class="callout-title">Definitions</p><p><strong>Computational problem</strong>: a clear statement of what the input is and what conditions the output must satisfy.<br><strong>Instance</strong>: one specific input, such as "this particular order" or "this particular list of numbers."<br><strong>Algorithm</strong>: a clear, finite sequence of steps that turns any instance into an output.<br><strong>Correct algorithm</strong>: one that stops on <em>every</em> instance, and whose output at that point meets the problem's requirements.</p></aside>
+
+<h3>Sorting as an example</h3>
+<p>Sorting is probably the computational problem people use as an example most often, because it is both simple and everywhere. We can describe it like this:</p>
+<ul>
+  <li><strong>Input</strong>: a list of <var>n</var> numbers <var>a</var><sub>0</sub>, <var>a</var><sub>1</sub>, …, <var>a</var><sub><var>n</var>−1</sub>.</li>
+  <li><strong>Output</strong>: a rearrangement <var>b</var><sub>0</sub>, <var>b</var><sub>1</sub>, …, <var>b</var><sub><var>n</var>−1</sub> of those same numbers such that <var>b</var><sub>0</sub> ≤ <var>b</var><sub>1</sub> ≤ … ≤ <var>b</var><sub><var>n</var>−1</sub>.</li>
+</ul>
+<p>Notice that the output has <strong>two</strong> conditions: it must go from smallest to largest, and it must consist of "exactly the original numbers." The first condition alone is not enough; otherwise a lazy program could always print [1, 2, 3] and be "in order" forever. If the input is [5, 2, 9, 1, 7], that is one instance of the sorting problem, and the correct output is [1, 2, 5, 7, 9].</p>
+<p>Sorting matters because so many programs use it as a step along the way: once things are in order, the rest of the work gets much easier. That is also why people have invented so many different sorting algorithms. Which one is best depends on the situation. How many items are there? Are they already almost sorted? How wide is the range of values? Does the data live in memory, or on a slower disk? Part II of this site (Chapters 6 to 9) will introduce them one by one.</p>
+
+<h3>"Correct" is a very strict requirement</h3>
+<p>If an algorithm stops on every input instance and always gives the right output, we say it is <strong>correct</strong>, or that it <strong>solves</strong> the problem. An incorrect algorithm, on the other hand, might never stop on some instances, or it might stop and give a wrong answer.</p>
+<p>The easiest part to overlook is the word "every." A method that gets ten test cases right does not have to get the eleventh one right; but finding a single input where it goes wrong is enough to show that it is not correct. So testing can help us find mistakes, but it cannot prove that something is correct. To prove an algorithm correct, we need some tools for reasoning, and the next chapter introduces one of the most useful: the loop invariant.</p>
+<p>That said, an incorrect algorithm is not always useless. Some methods occasionally make mistakes, but if we can keep the chance of a mistake extremely small, they can still be very valuable in practice. Chapter 31 shows an example: the usual way to test whether a huge number is prime is exactly this kind of method, where the chance of being wrong is small enough to ignore. Still, in most chapters of this site, we care about algorithms that are always correct.</p>
+
+<h3>How to describe an algorithm</h3>
+<p>You can describe an algorithm in plain English, or you can write it directly as a program. Either is fine; the one requirement is <strong>precision</strong>: every step must be clear enough that nobody could read it two ways. This site gives you both. First we build intuition with analogies and words, then we walk through each step with short Python programs you can run right away; and each chapter's Jupyter notebook lets you write and test the code yourself. We try to make the code read almost like a description, so even if you are still new to Python, you can follow along with the comment on each line.</p>
+
+<h2>Try it: feed in an instance</h2>
+<p>The little tool below lets you experience the whole flow of "instance → algorithm → output → check" for yourself. The top row is the instance you feed in, and the bottom row is the algorithm's output. We have prepared two methods:</p>
+<ul>
+  <li><strong>Method 1: pick the smallest each time.</strong> Find the smallest number in the input and add it to the end of the output; then find the smallest of what is left, and so on, until the input is empty.</li>
+  <li><strong>Method 2: just one pass.</strong> Look through the list once from left to right, swap any two neighbors that are out of order, and call it a day after that single pass.</li>
+</ul>
+<p>When either method finishes, the visualization checks the output against the two conditions of the sorting problem: green means a condition is met, red means it is broken. You can type your own numbers into the "Instance" box (separated by commas or spaces), or press the buttons to try an instance that makes method 2 fail.</p>
+
+<figure class="viz" data-viz="ch01-sorter">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the two sorting methods">
+<li>def sort_by_selecting(a):</li>
+<li>    out = []  # an empty output row</li>
+<li>    while a:  # numbers are still left in the input</li>
+<li>        m = min(a)  # pick the smallest</li>
+<li>        a.remove(m)  # take it out of the input</li>
+<li>        out.append(m)  # add it to the end of the output</li>
+<li>    return out</li>
+<li>def sort_one_pass(a):</li>
+<li>    out = list(a)  # copy the input to the output first</li>
+<li>    for i in range(len(out) - 1):</li>
+<li>        if out[i] &gt; out[i + 1]:</li>
+<li>            out[i], out[i + 1] = out[i + 1], out[i]</li>
+<li>    return out</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<p>After a few tries, you will probably notice that method 2 sometimes gets the right answer. For example, [1, 2, 5, 4] needs just one swap to be sorted. But on an instance like [3, 2, 1], one pass only produces [2, 1, 3]. The reason is that within a single pass, each number can move at most one position to the left, while 1 needs to move two positions. As long as even one such instance exists, method 2 is <strong>not</strong> a correct algorithm, however well it does on the others.</p>
+<p>Method 1 is different. Each time, it picks the smallest of the numbers not yet handled, so no number in the output is bigger than any number after it; and it only "moves" numbers from the input to the output, without adding or losing any. Both facts hold for every instance, so method 1 is correct. It is not fast, and Chapter 2 shows better ways, but being correct always comes first.</p>
+
+<h2>What problems can algorithms solve?</h2>
+<p>Sorting is only the beginning. Behind the phone apps and websites you use every day, many algorithms are quietly at work. Here are a few examples you probably know well, along with the chapters of this site that cover them:</p>
+<ul>
+  <li><strong>Map navigation.</strong> What is the fastest way from Taipei Main Station to a certain restaurant? Treat intersections as points and roads as edges, and this becomes the "shortest path" problem. Chapters 20 to 23 go all the way from <a href="{{link:ch20}}">breadth-first search</a> to <a href="{{link:ch22}}">Dijkstra's algorithm</a>.</li>
+  <li><strong>Checking lottery numbers, looking up a word in a dictionary.</strong> When you search a large collection that is "already sorted," you do not need to flip through it from start to finish. <a href="{{link:ch02-binary-search}}">Binary search</a> rules out half of the possibilities with every look.</li>
+  <li><strong>Online shopping and mobile payments.</strong> When your credit card details travel across the internet, they are protected by encryption built on large prime numbers. Its security rests on one fact: multiplying two large primes is easy, but splitting the product back into them is extremely hard. Chapter 31 introduces the number-theory algorithms behind this.</li>
+  <li><strong>Making the most of a small budget.</strong> You have only 1,000 NT dollars to spend at a night market (an evening street market full of food stalls), and you want the combination of snacks that gives you the most total "happiness" without going over budget. Problems like "pick the best combination under a limit" can often be solved with dynamic programming from Chapter 14.</li>
+  <li><strong>Comparing two documents.</strong> A teacher wants to know how similar two reports are, an engineer wants to know which lines of code changed, and a biologist wants to compare two stretches of DNA. All of these relate to the "longest common subsequence" or to the string matching of Chapter 32.</li>
+  <li><strong>Laying network cable.</strong> Connecting every building in a neighborhood with as little fiber as possible is the minimum spanning tree problem of Chapter 21.</li>
+  <li><strong>Assigning food delivery orders.</strong> Pairing waiting orders with nearby couriers so that everyone waits as little as possible relates to the bipartite matching of Chapter 25. And because orders arrive one at a time with no way to see the future, it also touches on the online algorithms of Chapter 27.</li>
+</ul>
+<p>These problems look wildly different, yet they often share two features. First, the number of possible answers is astonishingly large, and most of them are not the best; trying them one by one could take until the end of time. A good algorithm finds the best (or a good enough) answer without trying them all. Second, they all have very practical uses: solve them faster, and more people get a smoother experience.</p>
+<p>Of course, some problems do not have such an obvious set of "candidate answers." Breaking a sound into its different frequencies, for example, does not involve trying things one by one, but it still needs a clever algorithm (the fast Fourier transform of Chapter 30).</p>
+
+<h2>Data structures: a good home for data</h2>
+<p>Picture two libraries. The first one piles all its books on the floor at random. The second one shelves them neatly by call number and keeps a card catalog. If you needed to find a book, which library would you go to? The two libraries hold exactly the same books; the only difference is how they are arranged.</p>
+<p>A <strong>data structure</strong> is a way of arranging data inside a computer: how we store and organize it so that we can look things up and make changes conveniently later. Algorithms and data structures always go together, because the same algorithm paired with different data structures can differ enormously in speed.</p>
+<p>No single data structure is best in every situation; each one has things it is good at and things it is not. For example:</p>
+<ul>
+  <li>At a clinic, patients are called in the order they arrived, which fits a <strong>queue</strong>. An emergency room decides the order by how serious each case is, which calls for a <strong>priority queue</strong>, usually built with the heap from Chapter 6.</li>
+  <li>At a gym, a locker number lets you walk straight to your locker. The idea of "use a key to find the spot directly" is the <strong>hash table</strong> of Chapter 11.</li>
+  <li>If you want data to stay sorted at all times while still inserting and deleting quickly, you can use the <strong>binary search trees</strong> and red-black trees of Chapters 12 and 13.</li>
+</ul>
+<p>Learning data structures means learning these trade-offs: which operations are fast, which are slow, and how much extra memory it all costs.</p>
+
+<h2>Learn the techniques, not just the answers</h2>
+<p>This site introduces a lot of ready-made algorithms, and you can treat them as tools in a toolbox and use them directly. But one day you will run into a problem whose answer is not in any book. When that happens, what really helps are the <strong>techniques</strong> for designing and analyzing algorithms:</p>
+<ul>
+  <li><strong>Divide and conquer</strong> (Chapters 2 and 4): split a big problem into smaller problems of the same shape, solve each one, then combine the results.</li>
+  <li><strong>Dynamic programming</strong> (Chapter 14): write down the answers to subproblems so you never compute the same thing twice.</li>
+  <li><strong>Greedy strategies</strong> (Chapter 15): at every step, make the choice that looks best right now, and prove that doing so never costs you.</li>
+  <li><strong>Amortized analysis</strong> (Chapter 16): instead of looking at a single operation, look at the average cost over a whole sequence of operations.</li>
+</ul>
+<p>So as you read each chapter, besides remembering "how this algorithm works," try asking yourself: "Why is it designed this way? Which observation does its correctness rest on?" The answers to those questions will take you much further.</p>
+
+<h2>Some problems have no known fast solution</h2>
+<p>Most algorithms on this site are very efficient. There is, however, a family of problems for which nobody has found an efficient solution to this day. They are called <strong>NP-complete</strong> problems. Here are two everyday examples:</p>
+<ul>
+  <li><strong>Scheduling final exams.</strong> Students take different courses, and no student can have two exams in the same time slot. What is the smallest number of time slots you need?</li>
+  <li><strong>Planning a trip around the island.</strong> You want to ride a scooter around Taiwan, visit each of 20 towns once, and end up back home. In what order should you visit them so that the total distance is as short as possible?</li>
+</ul>
+<p>There are three interesting things about NP-complete problems. First, nobody has proved that they "definitely have no" efficient solution; it is just that nobody has found one so far. Second, they are tightly linked: if an efficient solution is ever found for any one of them, then every NP-complete problem has one. Third, they often look remarkably similar to easy problems. Take drawing a figure without lifting your pen: deciding whether you can travel along every <em>line</em> of a graph exactly once has a quick method, but change it to visiting every <em>point</em> exactly once, and it becomes an NP-complete problem.</p>
+<p>Why is this worth knowing? Because if you can recognize that the problem in front of you is NP-complete, you can stop spending ages looking for a perfect solution and instead look for an approximate solution that is "good enough." Chapters 34 and 35 cover NP-completeness and approximation algorithms in detail.</p>
+
+<h2>Parallel and online algorithms</h2>
+<p>Over the past few decades, the way computers get faster has changed. It is no longer easy to keep raising the clock speed of a single processor; instead, chips now hold several cores. To really put those cores to work, you need the <strong>parallel algorithms</strong> of Chapter 26, which let several cores share the job at the same time.</p>
+<p>Another situation is when data arrives one piece at a time and we have to make a decision on the spot. An elevator does not know which floor the next passenger will call from, and a delivery platform does not know which orders will come in five minutes from now. The <strong>online algorithms</strong> of Chapter 27 study how to make good decisions when you cannot see the future.</p>
+
+<h2>Algorithms are a technology too</h2>
+<p>Let's try a thought experiment. Suppose that one day computers became so fast that every computation finished in an instant, and memory became so plentiful that you could never run out. Would you still need to learn algorithms? Yes, you would, at least to make sure your method <strong>stops</strong> and that <strong>the answer is right</strong>. As long as a method is correct, in that dream world it would not matter which one you used.</p>
+<p>Sadly, real computers are not infinitely fast, and memory is not infinitely large. Time and space are limited resources that we have to use wisely. So besides correctness, we also care about <strong>efficiency</strong>. And differences in efficiency are often much larger than differences in hardware.</p>
+
+<h3>A race between a gaming PC and an old laptop</h3>
+<p>Let's set up a race. Contestant one is a brand-new gaming PC that can perform 30 billion basic steps per second. Contestant two is a ten-year-old laptop that can manage only 50 million steps per second, 600 times slower than the PC.</p>
+<p>The task: sort <var>n</var> items. The gaming PC gets a method that needs <var>n</var><sup>2</sup> steps. The old laptop gets an <var>n</var> log <var>n</var> method, but one that is not written very carefully and takes 60<var>n</var> log<sub>2</sub> <var>n</var> steps; we have deliberately given it a bad constant.</p>
+<p>Now let them sort the records of Taiwan's roughly 23 million people by national ID number, which means <var>n</var> = 2.3 × 10<sup>7</sup>:</p>
+<div class="formula">Gaming PC: (2.3 × 10<sup>7</sup>)<sup>2</sup> ÷ (3 × 10<sup>10</sup>) ≈ 17,600 seconds, about 4.9 hours</div>
+<div class="formula">Old laptop: 60 × 2.3 × 10<sup>7</sup> × log<sub>2</sub>(2.3 × 10<sup>7</sup>) ÷ (5 × 10<sup>7</sup>) ≈ 60 × 2.3 × 10<sup>7</sup> × 24.5 ÷ (5 × 10<sup>7</sup>) ≈ 675 seconds, about 11 minutes</div>
+<p>The old laptop, 600 times slower, ends up about 26 times faster. That is not because it has some secret weapon; it is because the gap between <var>n</var><sup>2</sup> and <var>n</var> log <var>n</var> keeps widening as <var>n</var> grows. When <var>n</var> becomes 10 times larger, <var>n</var><sup>2</sup> becomes 100 times larger, while <var>n</var> log <var>n</var> becomes only a little more than 10 times larger.</p>
+
+<figure class="viz" data-viz="ch01-race">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Drag the "Input size" slider and see which computer finishes first.</p>
+  <figcaption>The speeds and step counts here are numbers we chose to make the point; real computers differ because of caches, programming languages and coding style. What matters is the shape of the growth.</figcaption>
+  <noscript><p>This interactive tool needs JavaScript, but the calculation above and the explanation below cover the same ideas.</p></noscript>
+</figure>
+
+<p>As you drag the slider, watch for three things. First, when there is very little data (say, one class of 35 students), the gaming PC really is faster, and you can see the hardware advantage clearly. Second, the two break even at around <var>n</var> ≈ 700,000; after that, the old laptop takes the lead and pulls further ahead. Third, try upgrading the PC to be 1,000 times faster: the break-even point moves back to about 1.1 billion, but the PC still gets overtaken in the end. <strong>Faster hardware can only push the crossover point further out; it cannot change the shape of the growth.</strong></p>
+
+<h3>Algorithms matter as much as any other technology</h3>
+<p>You might be thinking, "I build websites or phone apps; I probably won't need any of this." Not so. Even if your program is not "doing algorithms" itself, it stands on the shoulders of many algorithms: chip design uses algorithms, and so do operating-system scheduling, routing packets across the network, database indexes, image and video compression, and compilers that turn your code into machine instructions. Machine learning, so popular in recent years, is itself a large collection of algorithms (Chapter 33).</p>
+<p>What's more, as computers grow more powerful, people use them for bigger and bigger problems. And the bigger the problem, the more the differences between algorithms show. Solid knowledge of algorithms is an important step from "able to write programs" to "able to write programs well."</p>
+
+<h2>Chapter summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Term</th><th>Meaning</th><th>Example from this chapter</th></tr></thead>
+  <tbody>
+    <tr><td>Computational problem</td><td>A clear statement of what the input is and what the output must satisfy</td><td>Sorting: the output is the same numbers, from smallest to largest</td></tr>
+    <tr><td>Instance</td><td>One specific input</td><td>[5, 2, 9, 1, 7]; one order for "half sugar, light ice"</td></tr>
+    <tr><td>Algorithm</td><td>Clear, finite steps that always stop</td><td>"Pick the smallest each time"; the tea shop's recipe card</td></tr>
+    <tr><td>Correct</td><td>Stops on <strong>every</strong> instance and gives a correct output</td><td>Method 1 is correct; method 2 fails on [3, 2, 1]</td></tr>
+    <tr><td>Data structure</td><td>A way to store and organize data, each with its own trade-offs</td><td>Queues, priority queues, hash tables, search trees</td></tr>
+    <tr><td>NP-complete</td><td>A large family of problems with no known efficient solution</td><td>Scheduling final exams, planning a round-the-island trip</td></tr>
+    <tr><td>Efficiency</td><td>How much time and space it takes; the shape of growth matters more than hardware speed</td><td>The old laptop's <var>n</var> log <var>n</var> method beats the gaming PC's <var>n</var><sup>2</sup> method</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Find an example of "sorting" in everyday life. Describe its input and output, and give one specific instance.</summary>
+  <p>For example, "rank a class's exam results by total score, from highest to lowest." The input is <var>n</var> students, each with a name and a total score; the output is the same <var>n</var> students rearranged into a list in which nobody has a lower total than anyone after them. One instance is "the 35 scores from this term's midterm in one particular class."</p>
+  <p>If you think about it a little more, you may notice the specification leaves something unclear: if two students have the same score, who goes first? That is exactly the kind of detail you often need to add when writing a specification, for example "when scores tie, order by student number from smallest to largest." Stating the problem clearly is the first step in designing an algorithm.</p>
+</details>
+<details class="exercise">
+  <summary>Which of these three descriptions count as an algorithm? (a) "Put these numbers in order." (b) "Repeatedly take the smallest of the remaining numbers and add it to the end of a new row, until no numbers are left." (c) "Keep swapping the first number with the last number."</summary>
+  <p>(a) Does not count. It only says <em>what</em> to achieve, not <em>how</em> to do it, so it is more a description of the problem than an algorithm.</p>
+  <p>(b) Counts. Every step is clear, and each round leaves one fewer number, so it must stop after a finite number of steps. It is exactly method 1 from the visualization.</p>
+  <p>(c) Does not count. The steps are clear, but it never stops (and even if it did, the result would not necessarily be sorted). An algorithm must finish after a finite number of steps.</p>
+</details>
+<details class="exercise">
+  <summary>Why can't method 2 from the visualization (just one pass) sort [3, 2, 1]? Can you describe a situation where it is "guaranteed" to fail?</summary>
+  <p>Let's go step by step: compare 3 and 2, swap, and get [2, 3, 1]; compare 3 and 1, swap, and get [2, 1, 3]. After one pass it stops, and 2 and 1 are still in the wrong order.</p>
+  <p>The key observation: within one pass, a number moves one position left only when its left neighbor is bigger and that bigger number "hops over" it; it cannot move left two positions in a row. So whenever some number's final sorted position is two or more places to the left of where it starts, method 2 is guaranteed to fail. In [3, 2, 1], the 1 needs to go from position 2 to position 0, which is exactly this situation.</p>
+</details>
+<details class="exercise">
+  <summary>If computers became 100 times faster, how much more data could methods that take <var>n</var>, <var>n</var><sup>2</sup> and 2<sup><var>n</var></sup> steps each handle in the same amount of time?</summary>
+  <p>Say that within the original time limit, the three methods could handle <var>N</var><sub>1</sub>, <var>N</var><sub>2</sub> and <var>N</var><sub>3</sub> items. A computer that is 100 times faster can do 100 times as many steps in the same time.</p>
+  <p>The <var>n</var>-step method: we need <var>n</var> = 100<var>N</var><sub>1</sub>, so the amount of data grows <strong>100 times</strong>.</p>
+  <p>The <var>n</var><sup>2</sup>-step method: we need <var>n</var><sup>2</sup> = 100<var>N</var><sub>2</sub><sup>2</sup>, so <var>n</var> = 10<var>N</var><sub>2</sub>, and the amount of data grows only <strong>10 times</strong>.</p>
+  <p>The 2<sup><var>n</var></sup>-step method: we need 2<sup><var>n</var></sup> = 100 × 2<sup><var>N</var><sub>3</sub></sup>, so <var>n</var> = <var>N</var><sub>3</sub> + log<sub>2</sub> 100 ≈ <var>N</var><sub>3</sub> + 6.6, which means only <strong>about 6 more items</strong>.</p>
+  <p>Buying a computer that is 100 times faster helps less and less the faster a method grows. That is why, rather than waiting for faster hardware, it pays to look for an algorithm that grows more slowly.</p>
+</details>
+<details class="exercise">
+  <summary>A clinic has two ways of calling patients: regular visits are seen in the order patients checked in, while the emergency room sees the most serious case first, based on triage. Which data structure suits each one?</summary>
+  <p>Regular visits are "first come, first served," which is a perfect fit for a <strong>queue</strong>: new arrivals join the back, and the next patient is called from the front. Both operations take a fixed amount of time.</p>
+  <p>The emergency room is "most urgent first," and new patients can arrive at any moment, so it suits a <strong>priority queue</strong>, which lets you quickly take out whoever is most urgent right now. Scanning everyone from the start each time to find the most urgent patient gets slow when there are many people; with the heap from Chapter 6, adding and removing both take only O(log <var>n</var>) time.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>In this chapter we started from a cup of tea and met algorithms, instances and correctness, and we saw how a good algorithm can let an old laptop beat a new computer. The next chapter, <a href="{{link:ch02}}">Getting Started</a>, picks up the real tools: using a "loop invariant" to prove an algorithm is correct, using the RAM model to count its steps line by line, and meeting the powerful design idea of "divide and conquer" for the first time.</p>
+<p>If you would like to get your hands dirty first, open this chapter's Jupyter notebook. You will write a small tool that checks whether a sorting output is correct, and work out the crossover point of this computer race yourself.</p>

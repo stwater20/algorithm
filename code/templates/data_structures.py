@@ -77,7 +77,7 @@ def sliding_window_max(nums: List[int], k: int) -> List[int]:
     out = []
     for i, x in enumerate(nums):
         while dq and nums[dq[-1]] <= x:
-            dq.pop()            # 比 x 小又比 x 早離開視窗，它再也不可能是最大值了
+            dq.pop()            # 不比 x 大又比 x 早離開視窗，它再也不可能是最大值了
         dq.append(i)
         if dq[0] <= i - k:
             dq.popleft()        # 最前面的位置已經滑出視窗

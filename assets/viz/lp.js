@@ -34,14 +34,14 @@
   /* 1. 可行區域探索                                                     */
   /* ------------------------------------------------------------------ */
   const BASE_CONS = [
-    { a: [1, 1], b: 8, name: '烤箱', text: 'x + y ≤ 8' },
-    { a: [2, 1], b: 14, name: '麵粉', text: '2x + y ≤ 14' },
-    { a: [1, 3], b: 18, name: '雞蛋', text: 'x + 3y ≤ 18' },
+    { a: [1, 1], b: 8, name: V.L('烤箱', 'Oven', 'オーブン'), text: 'x + y ≤ 8' },
+    { a: [2, 1], b: 14, name: V.L('麵粉', 'Flour', '小麦粉'), text: '2x + y ≤ 14' },
+    { a: [1, 3], b: 18, name: V.L('雞蛋', 'Eggs', '卵'), text: 'x + 3y ≤ 18' },
   ];
-  const ORDER_CON = { a: [0, 1], b: 4, name: '訂單', text: 'y ≤ 4' };
+  const ORDER_CON = { a: [0, 1], b: 4, name: V.L('訂單', 'Orders', '注文'), text: 'y ≤ 4' };
   const AXES = [
-    { a: [-1, 0], b: 0, name: '非負', text: 'x ≥ 0' },
-    { a: [0, -1], b: 0, name: '非負', text: 'y ≥ 0' },
+    { a: [-1, 0], b: 0, name: V.L('非負', 'Nonnegative', '非負'), text: 'x ≥ 0' },
+    { a: [0, -1], b: 0, name: V.L('非負', 'Nonnegative', '非負'), text: 'y ≥ 0' },
   ];
   // 拖曳時，方向靠近這些「漂亮的整數方向」就自動吸附，方便看到平手的情況
   const NICE = [[2, 3], [1, 0], [1, 1], [2, 1], [1, 3], [0, 1], [-1, 0], [0, -1], [-1, -1], [1, -1]];
@@ -120,25 +120,43 @@
       path.push(at);
     }
     const obj = objText(c);
-    const head = `目標是讓 ${obj} 越大越好${nice ? '' : '（係數四捨五入到小數點後兩位）'}。`;
+    const head = V.L(`目標是讓 ${obj} 越大越好${nice ? '' : '（係數四捨五入到小數點後兩位）'}。`,
+      `The goal is to make ${obj} as large as possible${nice ? '' : ' (coefficients rounded to two decimal places)'}. `,
+      `目標は ${obj} をできるだけ大きくすることです${nice ? '' : '（係数は小数第 2 位に丸めています）'}。`);
     let msg;
     if (best.length > 1) {
       const [p, q] = best.map((k) => pts[k]);
       const shared = p.tight.find((k) => q.tight.includes(k));
-      const edge = shared != null ? `「${all[shared].name}：${all[shared].text}」` : '某一條';
-      msg = `${head}這個方向剛好和${edge}那條邊垂直，所以黃色的等值線推到最後，會整條貼在這條邊上：` +
-        `從 ${pt(p)} 到 ${pt(q)} 的每一個點，值都是 ${fmt(top)}。最佳解有無限多個，但兩個端點都是頂點，所以「只檢查頂點」依然找得到最佳值。`;
+      const edge = shared != null
+        ? V.L(`「${all[shared].name}：${all[shared].text}」`, `the "${all[shared].name}: ${all[shared].text}"`, `「${all[shared].name}：${all[shared].text}」の`)
+        : V.L('某一條', 'one', 'ある');
+      msg = V.L(`${head}這個方向剛好和${edge}那條邊垂直，所以黃色的等值線推到最後，會整條貼在這條邊上：` +
+        `從 ${pt(p)} 到 ${pt(q)} 的每一個點，值都是 ${fmt(top)}。最佳解有無限多個，但兩個端點都是頂點，所以「只檢查頂點」依然找得到最佳值。`,
+      `${head}This direction is exactly perpendicular to ${edge} edge, so when the yellow level line is pushed as far as it will go, it ends up lying along that whole edge: ` +
+        `every point from ${pt(p)} to ${pt(q)} has the value ${fmt(top)}. There are infinitely many optimal solutions, but both endpoints are vertices, so "only check the vertices" still finds the best value.`,
+      `${head}この方向は${edge}辺とちょうど垂直なので、黄色の等値線を押し進めると、最後はこの辺全体にぴったり重なります。` +
+        `${pt(p)} から ${pt(q)} までのどの点も値は ${fmt(top)} です。最適解は無限にありますが、両端はどちらも頂点なので、「頂点だけを調べる」方法でも最適値は見つかります。`);
     } else {
       const b = pts[best[0]];
-      msg = `${head}黃色的等值線和藍色箭頭垂直，把它往箭頭的方向推，最後一刻還碰得到可行區域的地方是頂點 ${pt(b)}，` +
-        `那裡的值是 ${fmt(top)}，比其他頂點都大。`;
+      msg = V.L(`${head}黃色的等值線和藍色箭頭垂直，把它往箭頭的方向推，最後一刻還碰得到可行區域的地方是頂點 ${pt(b)}，` +
+        `那裡的值是 ${fmt(top)}，比其他頂點都大。`,
+      `${head}The yellow level line is perpendicular to the blue arrow. Push it in the direction of the arrow, and the last place it still touches the feasible region is the vertex ${pt(b)}, ` +
+        `where the value is ${fmt(top)}, larger than at any other vertex.`,
+      `${head}黄色の等値線は青い矢印と垂直です。矢印の方向へ押していくと、最後まで実行可能領域に触れているのは頂点 ${pt(b)} で、` +
+        `そこでの値は ${fmt(top)}、ほかのどの頂点よりも大きくなります。`);
       msg += path.length > 1
-        ? `如果從原點出發、每次走到值比較大的相鄰頂點，會經過 ${path.map((k) => pt(pts[k])).join(' → ')}，這正是單形法在做的事。`
-        : '原點本身就是最好的頂點：這個方向上，什麼都不生產反而最好。';
+        ? V.L(`如果從原點出發、每次走到值比較大的相鄰頂點，會經過 ${path.map((k) => pt(pts[k])).join(' → ')}，這正是單形法在做的事。`,
+          ` If you start at the origin and keep stepping to a neighboring vertex with a larger value, you pass through ${path.map((k) => pt(pts[k])).join(' → ')}. That is exactly what the simplex method does.`,
+          `原点から出発して、値が大きくなる隣の頂点へ移っていくと、${path.map((k) => pt(pts[k])).join(' → ')} を通ります。これがまさにシンプレックス法のしていることです。`)
+        : V.L('原點本身就是最好的頂點：這個方向上，什麼都不生產反而最好。',
+          ' The origin itself is the best vertex: in this direction, producing nothing at all is the best choice.',
+          '原点そのものが最良の頂点です。この方向では、何も作らないのがいちばん良いのです。');
     }
     const unused = cons.filter((con, k) => !pts.some((p) => p.tight.includes(k)));
     if (unused.length) {
-      msg += `另外，${unused.map((u) => `「${u.name}：${u.text}」`).join('、')}現在完全碰不到可行區域的邊界，這條限制變成多餘的了。`;
+      msg += V.L(`另外，${unused.map((u) => `「${u.name}：${u.text}」`).join('、')}現在完全碰不到可行區域的邊界，這條限制變成多餘的了。`,
+        ` Also, ${unused.map((u) => `"${u.name}: ${u.text}"`).join(', ')} no longer touches the boundary of the feasible region at all, so that constraint has become redundant.`,
+        `また、${unused.map((u) => `「${u.name}：${u.text}」`).join('、')}はもう実行可能領域の境界にまったく触れていないので、この制約は余分になりました。`);
     }
     return { cons, pts, values, best, path, c, nice, obj, top, msg };
   }
@@ -147,12 +165,18 @@
     const stage = fig.querySelector('.viz-stage');
     stage.classList.add('graph');
     stage.setAttribute('aria-hidden', 'true');
-    V.legend(fig, [['sorted', '可行區域'], ['compare', '等值線（同一條線上的值都一樣）'], ['pivot', '最佳的頂點'], ['path', '從原點沿著邊往上爬'], ['key', '目標方向（可以拖曳）']]);
+    V.legend(fig, [
+      ['sorted', V.L('可行區域', 'Feasible region', '実行可能領域')],
+      ['compare', V.L('等值線（同一條線上的值都一樣）', 'Level lines (the value is the same all along each line)', '等値線（同じ線の上では値が等しい）')],
+      ['pivot', V.L('最佳的頂點', 'Best vertex', '最良の頂点')],
+      ['path', V.L('從原點沿著邊往上爬', 'Climbing along the edges from the origin', '原点から辺に沿って登る道')],
+      ['key', V.L('目標方向（可以拖曳）', 'Objective direction (draggable)', '目的の方向（ドラッグできます）')],
+    ]);
 
     const W = 540, H = 420, OX = 52, OY = 382, U = 42;
     const X = (x) => OX + U * x, Y = (y) => OY - U * y;
     const BOX = { x0: 0, x1: 9.2, y0: 0, y1: 8.4 };
-    const svg = V.svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '麵包店問題的可行區域與目標方向' });
+    const svg = V.svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': V.L('麵包店問題的可行區域與目標方向', 'Feasible region and objective direction for the bakery problem', 'ベーカリーの問題の実行可能領域と目的の方向') });
     svg.setAttribute('style', 'display:block;width:100%;height:auto;max-width:600px;margin:0 auto');
     const S = (tag, attrs, style, parent) => {
       const e = V.svg(tag, attrs, parent);
@@ -171,8 +195,8 @@
       S('text', { x: X(k), y: Y(0) + 18, 'text-anchor': 'middle' }, `fill:${MUTED};font-size:12px`, gridG).textContent = k;
       S('text', { x: X(0) - 10, y: Y(k) + 4, 'text-anchor': 'end' }, `fill:${MUTED};font-size:12px`, gridG).textContent = k;
     }
-    S('text', { x: X(9.4) + 4, y: Y(0) + 4 }, `fill:${INK};font-size:13px;font-weight:600`, gridG).textContent = 'x 餅乾';
-    S('text', { x: X(0) + 6, y: Y(8.6) + 4 }, `fill:${INK};font-size:13px;font-weight:600`, gridG).textContent = 'y 蛋糕';
+    S('text', { x: X(9.4) + 4, y: Y(0) + 4 }, `fill:${INK};font-size:13px;font-weight:600`, gridG).textContent = V.L('x 餅乾', 'x cookies', 'x クッキー');
+    S('text', { x: X(0) + 6, y: Y(8.6) + 4 }, `fill:${INK};font-size:13px;font-weight:600`, gridG).textContent = V.L('y 蛋糕', 'y cakes', 'y ケーキ');
 
     const regionG = S('g', {}, null, svg);
     const dial = { x: 484, y: 72, r: 44 };
@@ -182,7 +206,7 @@
     const dialLine = S('line', { x1: dial.x, y1: dial.y }, 'stroke:var(--c-key, #0a84ff);stroke-width:3;stroke-linecap:round', dialG);
     const dialHead = S('polygon', {}, 'fill:var(--c-key, #0a84ff)', dialG);
     const dialKnob = S('circle', { r: 9 }, 'fill:var(--c-key, #0a84ff);stroke:var(--surface, #fff);stroke-width:2', dialG);
-    S('text', { x: dial.x, y: dial.y + dial.r + 18, 'text-anchor': 'middle' }, `fill:${MUTED};font-size:12px`, svg).textContent = '拖曳箭頭';
+    S('text', { x: dial.x, y: dial.y + dial.r + 18, 'text-anchor': 'middle' }, `fill:${MUTED};font-size:12px`, svg).textContent = V.L('拖曳箭頭', 'Drag the arrow', '矢印をドラッグ');
 
     const cellsDiv = V.el('div');
     stage.replaceChildren(svg, cellsDiv);
@@ -265,7 +289,7 @@
       dialKnob.setAttribute('cy', ky);
       // 下方的頂點列表
       const states = {}, marks = {};
-      st.best.forEach((k) => { states[k] = 'pivot'; marks[k] = '最佳'; });
+      st.best.forEach((k) => { states[k] = 'pivot'; marks[k] = V.L('最佳', 'best', '最良'); });
       drawCells({ cells: st.values.map(fmt), indexLabels: st.pts.map(pt), states, marks });
       out.textContent = st.obj;
       slider.value = String(Math.round(deg) % 360);
@@ -280,9 +304,9 @@
     slider.min = '0';
     slider.max = '359';
     slider.step = '1';
-    slider.setAttribute('aria-label', '目標方向的角度');
+    slider.setAttribute('aria-label', V.L('目標方向的角度', 'Angle of the objective direction', '目的の方向の角度'));
     const out = V.el('output');
-    const sliderField = V.field('目標方向', slider);
+    const sliderField = V.field(V.L('目標方向', 'Objective direction', '目的の方向'), slider);
     sliderField.append(out);
     slider.addEventListener('input', () => { deg = +slider.value; draw(); });
     const box = V.el('input');
@@ -291,10 +315,10 @@
     const preset = (label, c) => V.button(label, () => { deg = angleOf(c); draw(); });
     extra.append(
       sliderField,
-      preset('原本的利潤 2x + 3y', [2, 3]),
-      preset('只在乎餅乾 x', [1, 0]),
-      preset('平手的情況 x + y', [1, 1]),
-      V.field('加上「蛋糕最多 4 批」', box),
+      preset(V.L('原本的利潤 2x + 3y', 'Original profit 2x + 3y', 'もとの利益 2x + 3y'), [2, 3]),
+      preset(V.L('只在乎餅乾 x', 'Cookies only: x', 'クッキーだけ x'), [1, 0]),
+      preset(V.L('平手的情況 x + y', 'A tie: x + y', '同点の場合 x + y'), [1, 1]),
+      V.field(V.L('加上「蛋糕最多 4 批」', 'Add "at most 4 batches of cake"', '「ケーキは最大 4 回分」を追加'), box),
     );
     controls.append(extra);
     msgEl.after(controls);
@@ -340,22 +364,31 @@
   /* ------------------------------------------------------------------ */
   const PROBLEMS = {
     bakery: {
-      c: [2, 3], A: [[1, 1], [2, 1], [1, 3]], b: [8, 14, 18], vars: ['x', 'y'], rows: ['烤箱', '麵粉', '雞蛋'],
-      intro: '這是麵包店的問題：最大化利潤 z = 2x + 3y，限制是 x + y ≤ 8（烤箱）、2x + y ≤ 14（麵粉）、x + 3y ≤ 18（雞蛋）。',
+      c: [2, 3], A: [[1, 1], [2, 1], [1, 3]], b: [8, 14, 18], vars: ['x', 'y'],
+      rows: [V.L('烤箱', 'oven', 'オーブン'), V.L('麵粉', 'flour', '小麦粉'), V.L('雞蛋', 'eggs', '卵')],
+      intro: V.L('這是麵包店的問題：最大化利潤 z = 2x + 3y，限制是 x + y ≤ 8（烤箱）、2x + y ≤ 14（麵粉）、x + 3y ≤ 18（雞蛋）。',
+        'This is the bakery problem: maximize the profit z = 2x + 3y subject to x + y ≤ 8 (oven), 2x + y ≤ 14 (flour) and x + 3y ≤ 18 (eggs). ',
+        'ベーカリーの問題です。利益 z = 2x + 3y を最大にします。制約は x + y ≤ 8（オーブン）、2x + y ≤ 14（小麦粉）、x + 3y ≤ 18（卵）です。'),
     },
     three: {
       c: [5, 4, 6], A: [[3, 1, 3], [0, 1, 1], [0, 2, 0]], b: [18, 8, 9], vars: ['x1', 'x2', 'x3'],
-      intro: '三種商品的問題：最大化 z = 5x1 + 4x2 + 6x3，限制是 3x1 + x2 + 3x3 ≤ 18、x2 + x3 ≤ 8、2x2 ≤ 9。這一題會出現分數，正好看看精確計算的樣子。',
+      intro: V.L('三種商品的問題：最大化 z = 5x1 + 4x2 + 6x3，限制是 3x1 + x2 + 3x3 ≤ 18、x2 + x3 ≤ 8、2x2 ≤ 9。這一題會出現分數，正好看看精確計算的樣子。',
+        'A problem with three products: maximize z = 5x1 + 4x2 + 6x3 subject to 3x1 + x2 + 3x3 ≤ 18, x2 + x3 ≤ 8 and 2x2 ≤ 9. Fractions show up in this one, which is a nice chance to see exact arithmetic at work. ',
+        '三種類の商品の問題です。z = 5x1 + 4x2 + 6x3 を最大にし、制約は 3x1 + x2 + 3x3 ≤ 18、x2 + x3 ≤ 8、2x2 ≤ 9 です。この問題では分数が出てくるので、正確な計算の様子がよくわかります。'),
     },
     cycle: {
       c: ['3/4', -20, '1/2', -6],
       A: [['1/4', -8, -1, 9], ['1/2', -12, '-1/2', 3], [0, 0, 1, 0]],
       b: [0, 0, 1], vars: ['x1', 'x2', 'x3', 'x4'],
-      intro: '這組數字改寫自 Beale 在 1955 年提出的經典例子，是特別設計來示範「繞圈圈」的：右邊的 b 有兩個 0，很多次換基底都會原地踏步。先用「係數最負」的規則播放，再換成 Bland 規則比較看看。',
+      intro: V.L('這組數字改寫自 Beale 在 1955 年提出的經典例子，是特別設計來示範「繞圈圈」的：右邊的 b 有兩個 0，很多次換基底都會原地踏步。先用「係數最負」的規則播放，再換成 Bland 規則比較看看。',
+        'These numbers are adapted from a classic example that Beale published in 1955, designed on purpose to show the simplex method going in circles: two of the right-hand values b are 0, so many pivots leave you standing in place. Play it first with the "most negative coefficient" rule, then switch to Bland\'s rule and compare. ',
+        'この数値は Beale が 1955 年に発表した有名な例を書き直したもので、「堂々巡り」を見せるためにわざと作られています。右辺の b に 0 が二つあるので、何度基底を入れ替えてもその場で足踏みしてしまいます。まず「係数がいちばん負」のルールで再生し、次に Bland のルールに切り替えて比べてみましょう。'),
     },
     unbounded: {
       c: [1, 1], A: [[1, -1], [-1, 1]], b: [2, 3], vars: ['x', 'y'],
-      intro: '最大化 z = x + y，限制是 x − y ≤ 2、−x + y ≤ 3。這兩條限制只管 x 和 y 差多少，卻沒有管它們加起來有多大，看看單形法會怎麼發現這件事。',
+      intro: V.L('最大化 z = x + y，限制是 x − y ≤ 2、−x + y ≤ 3。這兩條限制只管 x 和 y 差多少，卻沒有管它們加起來有多大，看看單形法會怎麼發現這件事。',
+        'Maximize z = x + y subject to x − y ≤ 2 and −x + y ≤ 3. These two constraints only limit how far apart x and y can be, not how large their sum gets. Watch how the simplex method discovers this. ',
+        'z = x + y を最大にします。制約は x − y ≤ 2、−x + y ≤ 3 です。この二つの制約は x と y の差しか縛っておらず、和がどれだけ大きくなるかは縛っていません。シンプレックス法がこれにどう気づくか見てみましょう。'),
     },
   };
 
@@ -365,7 +398,7 @@
     let T = prob.A.map((row, i) => row.map(parse).concat(prob.A.map((_, k) => Q(i === k ? 1 : 0)), [parse(prob.b[i])]));
     T.push(prob.c.map((v) => qsub(ZERO, parse(v))).concat(prob.A.map(() => ZERO), [ZERO]));
     const basis = V.span(n, W - 1);
-    const colLabels = names.concat(['b', '比值']);
+    const colLabels = names.concat(['b', V.L('比值', 'ratio', '比')]);
     const F = [];
     const snap = (o) => {
       const grid = T.map((row, i) => row.map(qstr).concat([i < m && o.ratios ? o.ratios[i] : null]));
@@ -380,21 +413,29 @@
         const i = basis.indexOf(j);
         return `${nm} = ${i >= 0 ? qstr(T[i][W]) : '0'}`;
       });
-      return val.join('、');
+      return val.join(V.L('、', ', ', '、'));
     };
     const colCells = (e, cls, upto = m) => {
       const s = {};
       for (let i = 0; i <= upto; i++) s[`${i},${e}`] = cls;
       return s;
     };
-    const ruleName = rule === 'bland' ? 'Bland 規則' : '「係數最負」的規則';
+    const ruleName = rule === 'bland'
+      ? V.L('Bland 規則', 'Bland\'s rule', 'Bland のルール')
+      : V.L('「係數最負」的規則', 'the "most negative coefficient" rule', '「係数がいちばん負」のルール');
     // 列的稱呼：鬆弛變數在基底時，順便說出它代表哪一種資源，例如「s3（雞蛋）」
-    const rowName = (i) => names[basis[i]] + (prob.rows && basis[i] >= n ? `（${prob.rows[basis[i] - n]}）` : ' ');
+    const rowName = (i) => names[basis[i]] + (prob.rows && basis[i] >= n
+      ? V.L(`（${prob.rows[basis[i] - n]}）`, ` (${prob.rows[basis[i] - n]})`, `（${prob.rows[basis[i] - n]}）`)
+      : V.L(' ', '', ' '));
 
     snap({
       line: 1,
-      msg: `${prob.intro}每一條限制都加上一個鬆弛變數（s1、s2…，代表那一條限制還剩多少空間），它們組成第一個基底。` +
+      msg: V.L(`${prob.intro}每一條限制都加上一個鬆弛變數（s1、s2…，代表那一條限制還剩多少空間），它們組成第一個基底。` +
         `z 列放的是目標係數的相反數。一開始所有決策變數都是 0，利潤 z = 0。`,
+      `${prob.intro}Each constraint gets a slack variable (s1, s2, …, telling how much room that constraint has left), and together they form the first basis. ` +
+        `The z row holds the objective coefficients with their signs flipped. At the start every decision variable is 0, so the profit is z = 0.`,
+      `${prob.intro}制約ごとにスラック変数（s1、s2…。その制約にあとどれだけ余裕があるかを表します）を加え、それらが最初の基底になります。` +
+        `z 行には目的関数の係数の符号を反転したものが入ります。最初はすべての決定変数が 0 なので、利益は z = 0 です。`),
     });
 
     const seen = new Map([[basis.slice().sort((p, q) => p - q).join(','), 0]]);
@@ -403,13 +444,18 @@
       const z = T[m];
       const negCols = V.span(0, W - 1).filter((j) => z[j].n < 0);
       if (!negCols.length) {
-        const duals = V.span(0, m - 1).map((i) => `${names[n + i]} 底下的 ${qstr(z[n + i])}`).join('、');
+        const duals = V.span(0, m - 1).map((i) => V.L(`${names[n + i]} 底下的 ${qstr(z[n + i])}`, `${qstr(z[n + i])} under ${names[n + i]}`, `${names[n + i]} の下の ${qstr(z[n + i])}`))
+          .join(V.L('、', ', ', '、'));
         const st = {};
         for (let j = 0; j <= W; j++) st[`${m},${j}`] = 'sorted';
         snap({
           line: 17, states: st, rowStates: { [m]: 'done' },
-          msg: `z 列已經沒有負的數字了：不管讓哪一個非基底變數增加，利潤都不會再變大，所以這就是最佳解。${solution()}，最大的 z = ${qstr(z[W])}` +
+          msg: V.L(`z 列已經沒有負的數字了：不管讓哪一個非基底變數增加，利潤都不會再變大，所以這就是最佳解。${solution()}，最大的 z = ${qstr(z[W])}` +
             `（總共換了 ${pivots} 次基底）。順帶一提，z 列在鬆弛變數底下的數字（${duals}）就是每條限制的「對偶價格」，後面講對偶時會再見到它們。`,
+          `The z row has no negative numbers left: increasing any nonbasic variable would not raise the profit any further, so this is the optimal solution. ${solution()}, and the maximum is z = ${qstr(z[W])}` +
+            ` (after ${pivots} pivot${pivots === 1 ? '' : 's'} in all). By the way, the numbers in the z row under the slack variables (${duals}) are the "dual prices" of the constraints; you will meet them again in the section on duality.`,
+          `z 行にはもう負の数がありません。どの非基底変数を増やしても利益はこれ以上大きくならないので、これが最適解です。${solution()}、最大値は z = ${qstr(z[W])} です` +
+            `（基底の入れ替えは全部で ${pivots} 回）。ちなみに、z 行のスラック変数の下にある数（${duals}）は各制約の「双対価格」で、あとの双対の節でまた登場します。`),
         });
         return F;
       }
@@ -417,13 +463,20 @@
       let e;
       if (rule === 'bland') e = negCols[0];
       else e = negCols.reduce((u, v) => (qcmp(z[v], z[u]) < 0 ? v : u));
-      const listed = negCols.map((j) => `${names[j]} 欄的 ${qstr(z[j])}`).join('、');
+      const listed = negCols.map((j) => V.L(`${names[j]} 欄的 ${qstr(z[j])}`, `${qstr(z[j])} in the ${names[j]} column`, `${names[j]} 列の ${qstr(z[j])}`))
+        .join(V.L('、', ', ', '、'));
       const why = rule === 'bland'
-        ? `照 Bland 規則，在這些欄位裡挑編號最小（最左邊）的 ${names[e]}`
-        : `照「係數最負」的規則，挑看起來最划算的 ${names[e]}（每增加 1，z 就多 ${qstr(qsub(ZERO, z[e]))}）`;
+        ? V.L(`照 Bland 規則，在這些欄位裡挑編號最小（最左邊）的 ${names[e]}`,
+          `Following Bland's rule, we pick the one with the smallest index (the leftmost), ${names[e]}`,
+          `Bland のルールに従い、これらの列の中から番号がいちばん小さい（いちばん左の）${names[e]} を選び`)
+        : V.L(`照「係數最負」的規則，挑看起來最划算的 ${names[e]}（每增加 1，z 就多 ${qstr(qsub(ZERO, z[e]))}）`,
+          `Following the "most negative coefficient" rule, we pick the one that looks most profitable, ${names[e]} (each unit of increase adds ${qstr(qsub(ZERO, z[e]))} to z)`,
+          `「係数がいちばん負」のルールに従い、いちばん得に見える ${names[e]} を選び（1 増えるごとに z が ${qstr(qsub(ZERO, z[e]))} 増えます）`);
       snap({
         line: 5, states: Object.assign(colCells(e, 'compare'), { [`${m},${e}`]: 'key' }), colStates: { [e]: 'compare' },
-        msg: `z 列裡還有負的數字：${listed}。負的數字代表「這個變數增加的話，利潤還會變大」。${why}，讓它進入基底。`,
+        msg: V.L(`z 列裡還有負的數字：${listed}。負的數字代表「這個變數增加的話，利潤還會變大」。${why}，讓它進入基底。`,
+          `The z row still has negative numbers: ${listed}. A negative number means "if this variable increases, the profit can still grow." ${why}, and let it enter the basis.`,
+          `z 行にはまだ負の数があります：${listed}。負の数は「この変数を増やせば、利益はまだ大きくなる」という意味です。${why}、基底に入れます。`),
       });
       // 2. 比值測試
       const ratios = [], ratioText = [], ok = [];
@@ -433,38 +486,61 @@
           const r = qdiv(T[i][W], a);
           ratios.push(qstr(r));
           ok.push(i);
-          ratioText.push(`${rowName(i)}那一列 ${qstr(T[i][W])} ÷ ${qstr(a)} = ${qstr(r)}`);
+          ratioText.push(V.L(`${rowName(i)}那一列 ${qstr(T[i][W])} ÷ ${qstr(a)} = ${qstr(r)}`,
+            `the ${rowName(i)} row gives ${qstr(T[i][W])} ÷ ${qstr(a)} = ${qstr(r)}`,
+            `${rowName(i)}の行は ${qstr(T[i][W])} ÷ ${qstr(a)} = ${qstr(r)}`));
         } else {
           ratios.push('—');
-          ratioText.push(`${rowName(i)}那一列的係數是 ${qstr(a)}，${names[e]} 變大不會讓它變緊，不用算`);
+          ratioText.push(V.L(`${rowName(i)}那一列的係數是 ${qstr(a)}，${names[e]} 變大不會讓它變緊，不用算`,
+            `the ${rowName(i)} row has coefficient ${qstr(a)}, so a larger ${names[e]} won't tighten it and we skip it`,
+            `${rowName(i)}の行は係数が ${qstr(a)} で、${names[e]} が増えても厳しくならないので計算しません`));
         }
       }
       if (!ok.length) {
         snap({
           line: 8, ratios, states: colCells(e, 'bad', m - 1), colStates: { [e]: 'compare' },
-          msg: `${names[e]} 這一欄沒有任何正的數字（${ratioText.join('；')}）。也就是說，${names[e]} 不管增加多少，都不會碰到任何一條限制，` +
+          msg: V.L(`${names[e]} 這一欄沒有任何正的數字（${ratioText.join('；')}）。也就是說，${names[e]} 不管增加多少，都不會碰到任何一條限制，` +
             `利潤可以無限制地變大。這個線性規劃是「無界的（unbounded）」，沒有最佳解，單形法在這裡停下來回報。`,
+          `The ${names[e]} column has no positive numbers at all (${ratioText.join('; ')}). In other words, no matter how much ${names[e]} grows, it never runs into any constraint, ` +
+            `so the profit can grow without limit. This linear program is unbounded: it has no optimal solution, and the simplex method stops here to report that.`,
+          `${names[e]} の列には正の数が一つもありません（${ratioText.join('、')}）。つまり ${names[e]} をどれだけ増やしても、どの制約にもぶつからず、` +
+            `利益はいくらでも大きくなります。この線形計画は「非有界（unbounded）」で最適解がなく、シンプレックス法はここで止まってそれを知らせます。`),
         });
         return F;
       }
       const rst = colCells(e, 'compare', m - 1);
       ok.forEach((i) => { rst[`${i},${W + 1}`] = 'compare'; });
-      snap({ line: 9, ratios, states: rst, colStates: { [e]: 'compare' }, msg: `${names[e]} 最多能增加多少，要看每一條限制還剩多少空間：${ratioText.join('；')}。` });
+      snap({ line: 9, ratios, states: rst, colStates: { [e]: 'compare' }, msg: V.L(
+        `${names[e]} 最多能增加多少，要看每一條限制還剩多少空間：${ratioText.join('；')}。`,
+        `How far can ${names[e]} increase? That depends on how much room each constraint has left: ${ratioText.join('; ')}.`,
+        `${names[e]} をどこまで増やせるかは、各制約にあとどれだけ余裕があるかで決まります：${ratioText.join('、')}。`) });
       // 3. 離開變數
       const theta = ok.reduce((best, i) => { const r = qdiv(T[i][W], T[i][e]); return qcmp(r, best) < 0 ? r : best; }, qdiv(T[ok[0]][W], T[ok[0]][e]));
       const ties = ok.filter((i) => qcmp(qdiv(T[i][W], T[i][e]), theta) === 0);
       const r = ties.reduce((u, v) => (basis[v] < basis[u] ? v : u));
       const leaving = names[basis[r]], leavingRow = rowName(r), a = T[r][e];
-      const tieNote = ties.length > 1 ? `（有 ${ties.length} 列的比值一樣小，挑基底變數編號最小的 ${leaving}，這也是 Bland 規則的一部分）` : '';
-      const degNote = theta.n === 0 ? '比值是 0，代表這一次換基底之後，頂點其實不會移動，利潤也不會增加。這種原地踏步的情況叫做「退化（degenerate）」。' : '';
+      const tieNote = ties.length > 1
+        ? V.L(`（有 ${ties.length} 列的比值一樣小，挑基底變數編號最小的 ${leaving}，這也是 Bland 規則的一部分）`,
+          ` (${ties.length} rows tie for the smallest ratio, so we pick the one whose basic variable has the smallest index, ${leaving}; this is also part of Bland's rule)`,
+          `（${ties.length} 行の比が同じように最小なので、基底変数の番号がいちばん小さい ${leaving} を選びます。これも Bland のルールの一部です）`)
+        : '';
+      const degNote = theta.n === 0
+        ? V.L('比值是 0，代表這一次換基底之後，頂點其實不會移動，利潤也不會增加。這種原地踏步的情況叫做「退化（degenerate）」。',
+          ' The ratio is 0, which means that after this pivot the vertex will not actually move and the profit will not increase. A pivot that just marks time in place like this is called degenerate.',
+          '比が 0 なので、この入れ替えの後も頂点は実際には動かず、利益も増えません。このような足踏みを「退化（degenerate）」といいます。')
+        : '';
       const lst = colCells(e, 'compare', m - 1);
       ok.forEach((i) => { lst[`${i},${W + 1}`] = 'compare'; });
       lst[`${r},${W + 1}`] = 'good';
       lst[`${r},${e}`] = 'pivot';
       snap({
         line: 10, ratios, states: lst, rowStates: { [r]: 'key' }, colStates: { [e]: 'compare' },
-        msg: `最小的比值是 ${qstr(theta)}，出現在 ${leavingRow}那一列${tieNote}。也就是說，${names[e]} 最多只能增加到 ${qstr(theta)}，再多就會違反這條限制。` +
+        msg: V.L(`最小的比值是 ${qstr(theta)}，出現在 ${leavingRow}那一列${tieNote}。也就是說，${names[e]} 最多只能增加到 ${qstr(theta)}，再多就會違反這條限制。` +
           `所以 ${leaving} 離開基底，紫色的 ${qstr(a)} 就是這一次的主元（pivot）。${degNote}`,
+        `The smallest ratio is ${qstr(theta)}, in the ${leavingRow} row${tieNote}. In other words, ${names[e]} can increase to at most ${qstr(theta)}; any more would break that constraint. ` +
+          `So ${leaving} leaves the basis, and the purple ${qstr(a)} is the pivot for this step.${degNote}`,
+        `最小の比は ${qstr(theta)} で、${leavingRow}の行に出てきます${tieNote}。つまり ${names[e]} は最大でも ${qstr(theta)} までしか増やせず、それ以上はこの制約を破ってしまいます。` +
+          `そこで ${leaving} が基底から出ていき、紫の ${qstr(a)} が今回のピボット（pivot）になります。${degNote}`),
       });
       // 4. 主元列除以主元
       const before = T.map((row) => row.slice());
@@ -475,8 +551,12 @@
       snap({
         line: 11, states: dst, rowStates: { [r]: 'key' }, colStates: { [e]: 'compare' },
         msg: qcmp(a, ONE) === 0
-          ? `主元剛好是 1，${leavingRow}那一列除以 1 之後不會改變，可以直接進到下一步。`
-          : `把 ${leavingRow}那一列整列除以主元 ${qstr(a)}，主元的位置就變成 1 了。`,
+          ? V.L(`主元剛好是 1，${leavingRow}那一列除以 1 之後不會改變，可以直接進到下一步。`,
+            `The pivot is exactly 1, so dividing the ${leavingRow} row by 1 leaves it unchanged, and we can go straight on to the next step.`,
+            `ピボットはちょうど 1 なので、${leavingRow}の行を 1 で割っても変わりません。そのまま次のステップへ進めます。`)
+          : V.L(`把 ${leavingRow}那一列整列除以主元 ${qstr(a)}，主元的位置就變成 1 了。`,
+            `Divide the whole ${leavingRow} row by the pivot ${qstr(a)}, and the pivot's position becomes 1.`,
+            `${leavingRow}の行全体をピボット ${qstr(a)} で割ると、ピボットの位置が 1 になります。`),
       });
       // 5. 消去其他列
       const ops = [];
@@ -484,49 +564,69 @@
       for (let i = 0; i <= m; i++) {
         if (i === r || T[i][e].n === 0) continue;
         const k = T[i][e];
-        const label = i === m ? 'z 列' : `${rowName(i)}那一列`;
-        ops.push(k.n > 0 ? `${label}減去 ${qstr(k)} 倍` : `${label}加上 ${qstr(qsub(ZERO, k))} 倍`);
+        const label = i === m ? V.L('z 列', 'the z row', 'z 行') : V.L(`${rowName(i)}那一列`, `the ${rowName(i)} row`, `${rowName(i)}の行`);
+        ops.push(k.n > 0
+          ? V.L(`${label}減去 ${qstr(k)} 倍`, `subtract ${qstr(k)} times it from ${label}`, `${label}から ${qstr(k)} 倍を引く`)
+          : V.L(`${label}加上 ${qstr(qsub(ZERO, k))} 倍`, `add ${qstr(qsub(ZERO, k))} times it to ${label}`, `${label}に ${qstr(qsub(ZERO, k))} 倍を足す`));
         T[i] = T[i].map((v, j) => qsub(v, qmul(k, T[r][j])));
         for (let j = 0; j <= W; j++) if (qcmp(T[i][j], before[i][j]) !== 0) est[`${i},${j}`] = 'changed';
       }
       est[`${r},${e}`] = 'pivot';
       snap({
         line: 15, states: est, rowStates: { [r]: 'key' }, colStates: { [e]: 'compare' },
-        msg: `接著用這一列，把 ${names[e]} 欄其他位置的數字都消成 0：${ops.length ? ops.join('、') : '其他列在這一欄本來就是 0，不用動'}。` +
+        msg: V.L(`接著用這一列，把 ${names[e]} 欄其他位置的數字都消成 0：${ops.length ? ops.join('、') : '其他列在這一欄本來就是 0，不用動'}。` +
           '這些列運算不會改變方程式的解，只是換了一種寫法。',
+        `Next, use this row to clear every other entry in the ${names[e]} column to 0: ${ops.length ? ops.join('; ') : 'the other rows already have 0 in this column, so nothing needs to change'}. ` +
+          'These row operations don\'t change the solutions of the equations; they just write them in a different form.',
+        `次にこの行を使って、${names[e]} 列のほかの位置の数をすべて 0 に消します：${ops.length ? ops.join('、') : 'ほかの行はこの列がもともと 0 なので、何もしなくてよい'}。` +
+          'これらの行基本変形は方程式の解を変えず、書き方を変えているだけです。'),
       });
       // 6. 換基底
       const prevZ = before[m][W];
       basis[r] = e;
       pivots++;
-      const better = qcmp(T[m][W], prevZ) > 0 ? `，比剛才的 ${qstr(prevZ)} 更好` : `，和剛才一樣（這一步是退化的，只換了基底的寫法）`;
+      const better = qcmp(T[m][W], prevZ) > 0
+        ? V.L(`，比剛才的 ${qstr(prevZ)} 更好`, `, better than the ${qstr(prevZ)} we had before`, ` で、さっきの ${qstr(prevZ)} より良くなりました`)
+        : V.L(`，和剛才一樣（這一步是退化的，只換了基底的寫法）`, `, the same as before (this step was degenerate: only the way the basis is written changed)`, ` で、さっきと同じです（このステップは退化していて、基底の書き方が変わっただけです）`);
       snap({
         line: 16, states: { [`${r},${e}`]: 'pivot' }, rowStates: { [r]: 'key' },
-        msg: `${names[e]} 取代 ${leaving} 成為基底變數。現在的基底解是 ${solution()}，利潤 z = ${qstr(T[m][W])}${better}。`,
+        msg: V.L(`${names[e]} 取代 ${leaving} 成為基底變數。現在的基底解是 ${solution()}，利潤 z = ${qstr(T[m][W])}${better}。`,
+          `${names[e]} replaces ${leaving} as a basic variable. The basic solution is now ${solution()}, with profit z = ${qstr(T[m][W])}${better}.`,
+          `${names[e]} が ${leaving} に代わって基底変数になります。いまの基底解は ${solution()}、利益は z = ${qstr(T[m][W])}${better}。`),
       });
       const key = basis.slice().sort((p, q) => p - q).join(',');
       if (seen.has(key)) {
         const when = seen.get(key);
-        const set = basis.map((k) => names[k]).sort().join('、');
+        const set = basis.map((k) => names[k]).sort().join(V.L('、', ', ', '、'));
         snap({
           line: 3,
-          msg: `咦？基底又變回 {${set}}，和${when === 0 ? '一開始' : `第 ${when} 次換基底之後`}一模一樣，表格也完全相同。` +
+          msg: V.L(`咦？基底又變回 {${set}}，和${when === 0 ? '一開始' : `第 ${when} 次換基底之後`}一模一樣，表格也完全相同。` +
             `如果繼續照${ruleName}走，就會在這 ${pivots - when} 個基底之間永遠繞圈圈，這就是「循環（cycling）」。把上面的規則換成「Bland 規則」，再播放一次看看。`,
+          `Huh? The basis is back to {${set}}, exactly the same as ${when === 0 ? 'at the very start' : `after pivot number ${when}`}, and the tableau is identical too. ` +
+            `If we keep following ${ruleName}, we will go around these ${pivots - when} bases forever. This is called cycling. Switch the rule above to "Bland's rule" and play it again.`,
+          `あれ？基底が {${set}} に戻り、${when === 0 ? '最初' : `${when} 回目の基底の入れ替えの後`}とまったく同じになりました。表も完全に同じです。` +
+            `このまま${ruleName}で進むと、この ${pivots - when} 個の基底の間を永遠にぐるぐる回り続けます。これが「巡回（cycling）」です。上のルールを「Bland のルール」に切り替えて、もう一度再生してみましょう。`),
         });
         return F;
       }
       seen.set(key, pivots);
     }
-    snap({ line: 3, msg: '換基底的次數已經超過這個圖解準備的上限，先停在這裡。' });
+    snap({ line: 3, msg: V.L('換基底的次數已經超過這個圖解準備的上限，先停在這裡。',
+      'We have pivoted more times than this animation is prepared for, so we stop here.',
+      '基底の入れ替え回数がこの図解で用意した上限を超えたので、ここでいったん止めます。') });
     return F;
   }
 
   function setupSimplex(fig) {
-    const player = V.mount(fig, (stage) => V.matrix(stage, { corner: '基底' }),
-      [['compare', '進入變數的那一欄、可以比較的比值'], ['pivot', '主元'], ['good', '最小的比值'], ['changed', '剛剛更新的數字']]);
+    const player = V.mount(fig, (stage) => V.matrix(stage, { corner: V.L('基底', 'Basis', '基底') }), [
+      ['compare', V.L('進入變數的那一欄、可以比較的比值', 'Entering column and the ratios being compared', '入る変数の列と、比べる比')],
+      ['pivot', V.L('主元', 'Pivot', 'ピボット')],
+      ['good', V.L('最小的比值', 'Smallest ratio', '最小の比')],
+      ['changed', V.L('剛剛更新的數字', 'Number just updated', '更新したばかりの数')],
+    ]);
     let current = 'bakery';
     const rule = V.el('select');
-    [['dantzig', '係數最負'], ['bland', 'Bland 規則（編號最小）']].forEach(([v, t]) => {
+    [['dantzig', V.L('係數最負', 'Most negative coefficient', '係数がいちばん負')], ['bland', V.L('Bland 規則（編號最小）', 'Bland\'s rule (smallest index)', 'Bland のルール（番号が最小）')]].forEach(([v, t]) => {
       const o = V.el('option', null, t);
       o.value = v;
       rule.append(o);
@@ -535,11 +635,11 @@
     rule.addEventListener('change', run);
     const pick = (label, key) => V.button(label, () => { current = key; run(); });
     player.extra.append(
-      V.field('選進入變數的規則', rule),
-      pick('麵包店', 'bakery'),
-      pick('三種商品（有分數）', 'three'),
-      pick('會繞圈圈的例子', 'cycle'),
-      pick('沒有上限的例子', 'unbounded'),
+      V.field(V.L('選進入變數的規則', 'Rule for the entering variable', '入る変数を選ぶルール'), rule),
+      pick(V.L('麵包店', 'Bakery', 'ベーカリー'), 'bakery'),
+      pick(V.L('三種商品（有分數）', 'Three products (fractions)', '三種類の商品（分数あり）'), 'three'),
+      pick(V.L('會繞圈圈的例子', 'An example that cycles', '巡回する例'), 'cycle'),
+      pick(V.L('沒有上限的例子', 'An unbounded example', '上限のない例'), 'unbounded'),
     );
     run();
   }
@@ -555,9 +655,9 @@
     const expect = (cond, what) => { if (!cond) throw new Error('單形表的結果不對：' + what); };
     expect(lastMsg(out[0]).includes('z = 21'), '麵包店');
     expect(lastMsg(out[2]).includes('z = 44') && lastMsg(out[3]).includes('z = 44'), '三種商品');
-    expect(lastMsg(out[4]).includes('繞圈圈'), 'Beale 應該繞圈圈');
+    expect(lastMsg(out[4]).includes(V.L('繞圈圈', 'cycling', '巡回')), 'Beale 應該繞圈圈');
     expect(lastMsg(out[5]).includes('z = 5/4'), 'Beale 用 Bland 規則');
-    expect(lastMsg(out[6]).includes('無界'), '無界');
+    expect(lastMsg(out[6]).includes(V.L('無界', 'unbounded', '非有界')), '無界');
     return out;
   }
 

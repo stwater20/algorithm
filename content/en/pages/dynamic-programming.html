@@ -1,0 +1,351 @@
+<!--
+{
+  "id": "ch14",
+  "kind": "chapter",
+  "chapter": "ch14",
+  "slug": "techniques/dynamic-programming/",
+  "title": "Dynamic Programming Explained Visually: Memoization, Rod Cutting, Longest Common Subsequence and Matrix-Chain Multiplication",
+  "h1": "Dynamic Programming",
+  "nav": "Dynamic programming",
+  "desc": "Learn dynamic programming with interactive visualizations: why plain recursion repeats work, how memoization and bottom-up tables fix it, and how to rebuild the best answer. Covers rod cutting, matrix-chain multiplication, LCS, optimal BSTs, knapsack, coin change, LIS and edit distance.",
+  "card": "Solve each subproblem only once: write the answer down, then build the best solution cell by cell.",
+  "notebooks": ["ch14-dynamic-programming"]
+}
+-->
+<p class="lede">Some problems hide their answer among an enormous number of possible combinations, and trying them one at a time would take forever. Dynamic programming rests on a modest idea: break the big problem into smaller ones, work out each small problem carefully just once, write the answer down, and reuse it whenever it comes up again. In this chapter we will go through several examples together, until the idea becomes a way of thinking you can pull out whenever you need it.</p>
+
+<h2>Let's start with a picture</h2>
+<p>Imagine you are helping a child with math homework. The first question asks: "You can climb one or two steps at a time. How many different ways are there to climb 5 steps?" You sketch on paper for a long while and finally count 8 ways. The next question asks about 6 steps, and the one after that about 7. If you start every question from scratch, you will be worn out in no time.</p>
+<p>But then you notice something. Your very last move onto step 6 is either a single step up from step 5 or a double step up from step 4. So the number of ways to reach step 6 is exactly the number of ways to reach step 5 plus the number of ways to reach step 4. If you write each answer on a sticky note and put it on the wall, the next question becomes quick: step 6 has 8 + 5 = 13 ways, step 7 has 13 + 8 = 21 ways, and you are done in seconds.</p>
+<p>That is the whole spirit of dynamic programming: <strong>the answer to a big problem can be assembled from the answers to smaller problems, and the same small problem is needed again and again, so you work it out once and keep it.</strong> In a program, that wall of sticky notes is simply an array or a table.</p>
+<div class="note">The name "dynamic programming" sounds a little mysterious. Here "programming" does not mean writing code. It is an older sense of the word meaning "planning decisions in a table," just like in "linear programming." So there is no need to be intimidated by the name. At heart, it is "filling in a table in an organized way."</div>
+
+<h2>Four steps of dynamic programming</h2>
+<p>Dynamic programming is not one particular algorithm. It is a way of designing algorithms. When you face a problem that asks for the most, the least, or the best of something, you can usually think it through in the four steps below. They may feel a bit abstract on a first read, and that is fine. Every example on this page applies them one by one, so coming back here after the examples will feel much friendlier.</p>
+<ol class="steps">
+  <li><strong>Picture what a best answer looks like.</strong> Ask yourself: what is the "last move" or the "first move" of a best answer? Once that choice is made, is what remains a smaller problem of the same kind?</li>
+  <li><strong>Write the best value as a recursive formula.</strong> Express "the best value for the big problem" as the best among all choices of "the best value for the smaller problem, plus the cost of this choice." That formula is called a <strong>recurrence</strong>, and it is the heart of the whole method.</li>
+  <li><strong>Compute the value of every subproblem.</strong> You can go top-down (recursion plus a memo) or bottom-up (fill a table in order). What matters is that each subproblem is computed only once.</li>
+  <li><strong>Rebuild the best answer itself.</strong> Often you want to know not only "how much can I earn at most" but also "how do I do it." If you also record "which option I picked" while filling the table, you can follow those records back at the end.</li>
+</ol>
+<aside class="callout def"><p class="callout-title">Definition</p><p>A <strong>subproblem</strong> is a problem shaped just like the original one, only smaller. The few numbers that describe a subproblem (such as "length j" or "the first i characters and the first j characters") are often called the <strong>state</strong>. The most important part of designing a dynamic program is choosing the right state: small enough that you can list every one of them, yet rich enough that the original problem can be built from them.</p></aside>
+
+<h2>The rod-cutting problem</h2>
+<p>Let's begin with a problem that is easy to picture. You have a steel rod of length <var>n</var>. You may cut it into several pieces and sell them (cutting is free), and pieces of different lengths sell for different prices. Here is the price table we will use throughout this page:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Length <var>i</var></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+  <tbody><tr><td>Price <var>p</var>[<var>i</var>]</td><td>2</td><td>5</td><td>9</td><td>10</td><td>14</td><td>17</td><td>19</td><td>22</td></tr></tbody>
+</table></div>
+<p>The question: what is the most money you can get for a rod of length <var>n</var>?</p>
+<p>Let's look at a small case first. A rod of length 4 can be sold whole (10), cut into 1 + 3 (2 + 9 = 11), 2 + 2 (5 + 5 = 10), 1 + 1 + 2 (2 + 2 + 5 = 9), and so on. If you list every way to cut it, the best is 1 + 3, which earns 11. For a rod of length <var>n</var>, you can choose to cut or not cut between every pair of neighboring units, so there are 2<sup><var>n</var> − 1</sup> ways to cut it. A rod of length 30 already has more than five hundred million. Trying them one by one is hopeless, so we need something smarter.</p>
+
+<h3>Finding the recurrence</h3>
+<p>Let's apply the first step: where does a best way of cutting make its "first cut"? We don't know, but we do know that the first piece has some length <var>i</var> between 1 and <var>n</var> (with <var>i</var> = <var>n</var> meaning "don't cut at all"). After that first piece comes off, what is left has length <var>n</var> − <var>i</var>, and that is the same problem again, just shorter.</p>
+<p>What's more, the leftover part must be sold in <em>its own</em> best way. If the leftover had a better way to be sold, we could swap that in and earn more for the whole rod, which would mean the original plan wasn't the best after all. Let <var>r</var>(<var>n</var>) be the most money a rod of length <var>n</var> can bring in. Then:</p>
+<div class="formula"><var>r</var>(0) = 0　　<var>r</var>(<var>n</var>) = max<sub>1 ≤ <var>i</var> ≤ <var>n</var></sub> ( <var>p</var>[<var>i</var>] + <var>r</var>(<var>n</var> − <var>i</var>) )</div>
+<p>In plain words: try every possible first cut, score each one as "the price of the first piece" plus "the best answer for what is left," and take the largest. This one formula is the entire rod-cutting problem. Everything after this is just about how to compute it.</p>
+
+<h3>Plain recursion: a tree that keeps growing</h3>
+<p>The most natural approach is to turn the recurrence directly into a recursive function. To get <var>r</var>(4), call <var>r</var>(3), <var>r</var>(2), <var>r</var>(1) and <var>r</var>(0). To get <var>r</var>(3), call <var>r</var>(2), <var>r</var>(1) and <var>r</var>(0) all over again, and so on. The program is correct, but very slow. The visualization below draws every call as a node in a tree, and a table counts how many times each subproblem gets called. It starts with the Fibonacci numbers (their tree has a more regular shape, so the repetition is easy to spot), and you can switch to rod cutting in the "Problem" menu. The code next to it has Fibonacci in the top half and rod cutting in the bottom half. The two have exactly the same structure: check the memo, handle the smallest case, combine smaller answers, write the result down, return it.</p>
+<p>First play it once with "Plain recursion" and keep an eye on the "Times called" row in the table: the same subproblem is computed many times. Then switch the "Method" to "With a memo" and play it again. Compare the size of the two trees.</p>
+
+<figure class="viz" data-viz="ch14-call-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for plain recursion and memoization">
+<li>def fib(n, memo=None):</li>
+<li>    if memo is not None and n in memo:  # only the memo version looks it up</li>
+<li>        return memo[n]</li>
+<li>    if n &lt;= 1:                          # the smallest cases</li>
+<li>        best = n</li>
+<li>    else:</li>
+<li>        best = fib(n - 1, memo) + fib(n - 2, memo)</li>
+<li>    if memo is not None:                # only the memo version writes it down</li>
+<li>        memo[n] = best</li>
+<li>    return best</li>
+<li></li>
+<li>def rod(n, p, memo=None):               # p[i]: price of a piece of length i</li>
+<li>    if memo is not None and n in memo:</li>
+<li>        return memo[n]</li>
+<li>    if n == 0:                          # length 0 earns nothing</li>
+<li>        best = 0</li>
+<li>    else:                               # try every first cut of length i</li>
+<li>        best = max(p[i] + rod(n - i, p, memo)</li>
+<li>                   for i in range(1, n + 1))</li>
+<li>    if memo is not None:</li>
+<li>        memo[n] = best</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Plain recursion makes 2<sup><var>n</var></sup> calls in total to compute <var>r</var>(<var>n</var>). The reason is that <var>r</var>(<var>n</var>) calls <var>r</var>(<var>n</var> − 1), <var>r</var>(<var>n</var> − 2), all the way down to <var>r</var>(0), and <var>r</var>(<var>n</var> − 1) itself calls everything from <var>r</var>(<var>n</var> − 2) downward all over again. So every extra unit of length doubles the work. Length 20 needs over a million calls, and length 30 needs over a billion. Yet if you look closely, there are only <var>n</var> + 1 different subproblems, <var>r</var>(0) through <var>r</var>(<var>n</var>). Almost all of that work is recomputing things that were already computed.</p>
+
+<h3>Top-down: add a memo</h3>
+<p>The first fix barely changes the program. Keep a dictionary <code>memo</code> that starts out empty. Before computing <var>r</var>(<var>k</var>), check <code>k in memo</code>. If it's there, return <code>memo[k]</code> right away. If not, compute it for real, then store it in <code>memo[k]</code>. In the code next to the visualization, passing <code>memo</code> as <code>None</code> gives plain recursion, and passing an empty dictionary <code>{}</code> turns it into the memo version without changing a single other line. This trick is called <strong>memoization</strong>, and this style is also called <strong>top-down</strong>, because it starts from the original big problem and only computes what it actually needs.</p>
+<p>In the visualization, once the memo is added, most branches of the tree become teal "look it up" nodes that don't grow any further. Each subproblem <var>r</var>(<var>k</var>) is truly expanded only once, and expanding it tries <var>k</var> first cuts, so the total work is 1 + 2 + … + <var>n</var>, which is Θ(<var>n</var><sup>2</sup>). Going from 2<sup><var>n</var></sup> to <var>n</var><sup>2</sup> means that for a rod of length 30, a billion calls shrink to a few hundred.</p>
+
+<h3>Bottom-up: fill the table in order</h3>
+<p>The second approach looks at it from the other direction. Since <var>r</var>(<var>j</var>) only needs the shorter values <var>r</var>(0) through <var>r</var>(<var>j</var> − 1), why not start from the shortest and work our way up to the longest? By the time we reach <var>r</var>(<var>j</var>), everything it needs is guaranteed to be in the table already. No recursion needed at all; two loops do the job. This style is called <strong>bottom-up</strong>.</p>
+<p>The visualization below shows exactly that. The first row is the price table, the second row is <var>r</var>[<var>j</var>], filled in one cell at a time, and the third row <var>s</var>[<var>j</var>] records "how long the first cut should be to reach the best total." At each step, the two yellow cells are the two numbers being used: "the price of the first piece" and "the best answer for what's left." You can also edit the price table yourself and watch how the answer changes.</p>
+
+<figure class="viz" data-viz="ch14-rod-cutting">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for bottom-up rod cutting">
+<li>def cut_rod(prices, n):</li>
+<li>    r = [0] * (n + 1)              # r[j]: most money for length j</li>
+<li>    s = [0] * (n + 1)              # s[j]: length of the best first cut</li>
+<li>    for j in range(1, n + 1):      # from short to long</li>
+<li>        best = -1</li>
+<li>        for i in range(1, j + 1):  # first cut takes off length i</li>
+<li>            if prices[i] + r[j - i] &gt; best:</li>
+<li>                best = prices[i] + r[j - i]</li>
+<li>                s[j] = i</li>
+<li>        r[j] = best</li>
+<li>    pieces, k = [], n              # follow the "first cuts" back</li>
+<li>    while k &gt; 0:</li>
+<li>        pieces.append(s[k])</li>
+<li>        k -= s[k]</li>
+<li>    return r[n], pieces</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Running it on our price table gives:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Length <var>j</var></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+  <tbody>
+    <tr><td>Best revenue <var>r</var>[<var>j</var>]</td><td>0</td><td>2</td><td>5</td><td>9</td><td>11</td><td>14</td><td>18</td><td>20</td><td>23</td></tr>
+    <tr><td>First cut <var>s</var>[<var>j</var>]</td><td>—</td><td>1</td><td>2</td><td>3</td><td>1</td><td>2</td><td>3</td><td>1</td><td>2</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Not just the answer, but the cuts too</h3>
+<p>The second row of the table tells us "the most we can earn," and the third row holds the clues for rebuilding the cuts. Take length 8: <var>s</var>[8] = 2, so the first cut takes off a piece of length 2. That leaves length 6, and <var>s</var>[6] = 3, so we cut off 3. That leaves length 3, and <var>s</var>[3] = 3, so we sell that piece whole. The best way to cut is 2 + 3 + 3, earning 5 + 9 + 9 = 23.</p>
+<p>This is the fourth step: while filling the table, also jot down the "choice," then follow the choices back at the end. Notice that we only stored the first cut, not the whole plan, because the leftover part has its own first cut stored in the table too, and following them one after another links everything together. This little trick comes up in almost every dynamic programming problem.</p>
+
+<h3>The subproblem graph</h3>
+<p>If you draw each subproblem as a dot and draw an arrow from <var>a</var> to <var>b</var> whenever "<var>r</var>(<var>a</var>) needs <var>r</var>(<var>b</var>)," you get the problem's <strong>subproblem graph</strong>. Here is the one for length 4:</p>
+<figure class="diagram">
+  <svg viewBox="0 8 520 142" role="img" aria-label="Subproblem graph for cutting a rod of length 4: five dots r(4), r(3), r(2), r(1), r(0), each with an arrow to every smaller dot">
+    <g fill="none" stroke="var(--muted)" stroke-width="1.6">
+      <path d="M80,118 L138,118"/><path d="M66,99 Q160,20 254,97"/><path d="M66,99 Q210,-14 354,97"/><path d="M66,99 Q260,-48 454,97"/>
+      <path d="M180,118 L238,118"/><path d="M166,99 Q260,20 354,97"/><path d="M166,99 Q310,-14 454,97"/>
+      <path d="M280,118 L338,118"/><path d="M266,99 Q360,20 454,97"/>
+      <path d="M380,118 L438,118"/>
+    </g>
+    <g fill="var(--muted)">
+      <polygon points="138.0,118.0 130.0,122.4 130.0,113.6"/><polygon points="254.0,97.0 245.0,95.3 250.6,88.5"/><polygon points="354.0,97.0 345.0,95.6 350.4,88.6"/><polygon points="454.0,97.0 445.0,95.7 450.2,88.7"/>
+      <polygon points="238.0,118.0 230.0,122.4 230.0,113.6"/><polygon points="354.0,97.0 345.0,95.3 350.6,88.5"/><polygon points="454.0,97.0 445.0,95.6 450.4,88.6"/>
+      <polygon points="338.0,118.0 330.0,122.4 330.0,113.6"/><polygon points="454.0,97.0 445.0,95.3 450.6,88.5"/>
+      <polygon points="438.0,118.0 430.0,122.4 430.0,113.6"/>
+    </g>
+    <g stroke="var(--ink)" stroke-width="1.8" fill="var(--surface)">
+      <circle cx="60" cy="118" r="20"/><circle cx="160" cy="118" r="20"/><circle cx="260" cy="118" r="20"/><circle cx="360" cy="118" r="20"/><circle cx="460" cy="118" r="20"/>
+    </g>
+    <g fill="var(--ink)" font-size="13" text-anchor="middle" dominant-baseline="central">
+      <text x="60" y="118">r(4)</text><text x="160" y="118">r(3)</text><text x="260" y="118">r(2)</text><text x="360" y="118">r(1)</text><text x="460" y="118">r(0)</text>
+    </g>
+  </svg>
+  <figcaption>Each dot is a subproblem, and an arrow means "to compute this one, you first need that one." The bottom-up approach starts from r(0) on the far right and works leftward, computing every dot along the way.</figcaption>
+</figure>
+<p>The subproblem graph is handy in two ways. First, the bottom-up order is simply "compute the dots an arrow points to first," which is a topological sort of this graph with the arrows reversed (you'll meet that term again in <a href="{{link:ch20}}">elementary graph algorithms</a>). Second, it helps you estimate the running time: each dot is computed once and each arrow is looked at once, so the total time is roughly proportional to "number of dots plus number of arrows." Rod cutting has <var>n</var> + 1 dots and about <var>n</var><sup>2</sup> / 2 arrows, so it is Θ(<var>n</var><sup>2</sup>).</p>
+
+<h3>Which style should you pick?</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>Top-down (memo)</th><th>Bottom-up (table)</th></tr></thead>
+  <tbody>
+    <tr><td>How it's written</td><td>A recursive function plus an array or dictionary of answers</td><td>Loops that fill the table in a fixed order</td></tr>
+    <tr><td>Which subproblems get computed</td><td>Only the ones actually needed</td><td>Every cell in the table</td></tr>
+    <tr><td>Order of computation</td><td>You don't have to plan it; recursion handles it</td><td>You plan it so the cells you need are always ready</td></tr>
+    <tr><td>Extra overhead</td><td>The cost of recursive calls; very deep recursion can hit the limit</td><td>Almost none; constants are usually smaller</td></tr>
+    <tr><td>Saving memory</td><td>Harder</td><td>Often you can keep just the last few rows</td></tr>
+  </tbody>
+</table></div>
+<p>Both styles usually have the same time complexity. When you're solving a problem whose state is complicated and the fill order isn't obvious, start with the top-down version. If you need speed, or the recursion gets too deep (Python allows only about a thousand levels by default), rewrite it bottom-up.</p>
+
+<h2>Matrix-chain multiplication</h2>
+<p>The second example sounds more mathematical, but we'll take it slowly. If matrix multiplication is a bit hazy for you, that's okay. You only need one fact: multiplying a <var>p</var> × <var>q</var> matrix by a <var>q</var> × <var>r</var> matrix gives a <var>p</var> × <var>r</var> matrix and takes <var>p</var> · <var>q</var> · <var>r</var> multiplications of numbers.</p>
+<p>Matrix multiplication is associative, so A × B × C can be done as (A × B) first and then times C, or as (B × C) first and then A times that. The result is exactly the same. The amount of effort, though, can be very different. Suppose A is 2 × 20, B is 20 × 3, and C is 3 × 15:</p>
+<ul>
+  <li>(A × B) × C: first 2 · 20 · 3 = 120 multiplications to get a 2 × 3 matrix, then 2 · 3 · 15 = 90 more, for <strong>210</strong> in total.</li>
+  <li>A × (B × C): first 20 · 3 · 15 = 900 multiplications to get a 20 × 15 matrix, then 2 · 20 · 15 = 600 more, for <strong>1500</strong> in total.</li>
+</ul>
+<p>Just moving the parentheses changes the work by more than a factor of seven. The <strong>matrix-chain multiplication problem</strong> is: given the sizes of a sequence of matrices, find a way to place the parentheses that makes the total number of multiplications as small as possible. Note that we aren't actually multiplying the matrices; we're only deciding the order in which to multiply them.</p>
+<p>The number of ways to parenthesize grows quickly: 4 matrices have 5 ways, 6 have 42, and 10 have 4862. It grows roughly exponentially, so once again we turn to dynamic programming.</p>
+
+<h3>Finding the subproblems</h3>
+<p>Number the matrices A<sub>1</sub>, A<sub>2</sub>, …, A<sub><var>n</var></sub>, where matrix <var>i</var> has size <var>d</var><sub><var>i</var>−1</sub> × <var>d</var><sub><var>i</var></sub> (neighboring sizes have to match up). Think about the very last multiplication. However the parentheses are placed, the last step always multiplies "the product of A<sub><var>i</var></sub> through A<sub><var>k</var></sub>" by "the product of A<sub><var>k</var>+1</sub> through A<sub><var>j</var></sub>." We just don't know where the split point <var>k</var> is.</p>
+<p>So a subproblem is "the fewest multiplications needed to multiply the consecutive run A<sub><var>i</var></sub> through A<sub><var>j</var></sub>," written <var>m</var>[<var>i</var>][<var>j</var>]. A single matrix needs no multiplication, so <var>m</var>[<var>i</var>][<var>i</var>] = 0. Otherwise, try every split point:</p>
+<div class="formula"><var>m</var>[<var>i</var>][<var>j</var>] = min<sub><var>i</var> ≤ <var>k</var> &lt; <var>j</var></sub> ( <var>m</var>[<var>i</var>][<var>k</var>] + <var>m</var>[<var>k</var>+1][<var>j</var>] + <var>d</var><sub><var>i</var>−1</sub> · <var>d</var><sub><var>k</var></sub> · <var>d</var><sub><var>j</var></sub> )</div>
+<p>The three terms are: the fewest multiplications for the left part on its own, the fewest for the right part on its own, and the multiplications needed to combine the two results at the end (the left result is <var>d</var><sub><var>i</var>−1</sub> × <var>d</var><sub><var>k</var></sub> and the right one is <var>d</var><sub><var>k</var></sub> × <var>d</var><sub><var>j</var></sub>).</p>
+
+<h3>Fill order: shortest runs first</h3>
+<p>This time the table is two-dimensional, so the fill order needs a little thought. Everything <var>m</var>[<var>i</var>][<var>j</var>] depends on is a shorter run, so we fill by run length: first length 1 (all zeros), then length 2, then length 3, and only at the end the whole chain. Take four matrices of sizes 5 × 4, 4 × 6, 6 × 2 and 2 × 7 (that is, <var>d</var> = 5, 4, 6, 2, 7):</p>
+<ul>
+  <li>Length 2: <var>m</var>[1][2] = 5 · 4 · 6 = 120, <var>m</var>[2][3] = 4 · 6 · 2 = 48, <var>m</var>[3][4] = 6 · 2 · 7 = 84.</li>
+  <li>Length 3: <var>m</var>[1][3] can split after A<sub>1</sub> (0 + 48 + 5 · 4 · 2 = 88) or after A<sub>2</sub> (120 + 0 + 5 · 6 · 2 = 180), so we take 88. In the same way, <var>m</var>[2][4] = min(0 + 84 + 4 · 6 · 7, 48 + 0 + 4 · 2 · 7) = min(252, 104) = 104.</li>
+  <li>Length 4: <var>m</var>[1][4] has three split points to choose from: 0 + 104 + 140 = 244, 120 + 84 + 210 = 414, 88 + 0 + 70 = 158. We take <strong>158</strong>, splitting after A<sub>3</sub>.</li>
+</ul>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>m</var>[<var>i</var>][<var>j</var>]</th><th><var>j</var> = 1</th><th><var>j</var> = 2</th><th><var>j</var> = 3</th><th><var>j</var> = 4</th></tr></thead>
+  <tbody>
+    <tr><td><var>i</var> = 1</td><td>0</td><td>120</td><td>88</td><td>158</td></tr>
+    <tr><td><var>i</var> = 2</td><td></td><td>0</td><td>48</td><td>104</td></tr>
+    <tr><td><var>i</var> = 3</td><td></td><td></td><td>0</td><td>84</td></tr>
+    <tr><td><var>i</var> = 4</td><td></td><td></td><td></td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p>Rebuilding the answer works just like rod cutting: remember the best split point for every cell. The whole chain splits after A<sub>3</sub>, and the left part A<sub>1</sub>A<sub>2</sub>A<sub>3</sub> splits after A<sub>1</sub>, so the best order is ((A<sub>1</sub>(A<sub>2</sub>A<sub>3</sub>))A<sub>4</sub>), needing only 158 multiplications. The worst, ((A<sub>1</sub>A<sub>2</sub>)(A<sub>3</sub>A<sub>4</sub>)), needs 414.</p>
+<p>The table has about <var>n</var><sup>2</sup> / 2 cells and each cell tries up to <var>n</var> split points, so the time is Θ(<var>n</var><sup>3</sup>) and the space is Θ(<var>n</var><sup>2</sup>). Compared with the exponential time of trying every parenthesization, that's a world of difference. This pattern of "pick a split point inside an interval" is often called <strong>interval DP</strong> in competitive programming, and the optimal binary search tree later on has exactly the same shape.</p>
+
+<h2>Longest common subsequence</h2>
+<p>If you pick some characters out of a string without changing their order, the new string you get is a <strong>subsequence</strong>. For example, ONE is a subsequence of STONE (take the 3rd, 4th and 5th characters), and so is SNE. But ENO is not, because the order has changed. Notice that a subsequence does not have to be contiguous; that is the biggest difference from a substring.</p>
+<p>The <strong>longest common subsequence (LCS)</strong> problem asks: among all strings that are a subsequence of both <var>x</var> and <var>y</var>, which is the longest? For example, the LCS of STONE and LONGEST is ONE, with length 3. This problem is very practical. Tools that show where two files differ (such as <code>diff</code> and version control systems) and tools that measure how similar two DNA strands are both rely on closely related ideas.</p>
+<p>Brute force would list every subsequence of <var>x</var> and check whether it is also a subsequence of <var>y</var>. A string of length <var>m</var> has 2<sup><var>m</var></sup> subsequences, so length 50 already gives about a quadrillion. That's completely out of reach.</p>
+
+<h3>Look at the last character</h3>
+<p>The key observation here is a little abstract, so let's take it slowly. Call the first <var>i</var> characters of <var>x</var> the "prefix" <var>x</var><sub><var>i</var></sub>, and let <var>c</var>[<var>i</var>][<var>j</var>] be the length of the LCS of <var>x</var><sub><var>i</var></sub> and <var>y</var><sub><var>j</var></sub>. Now look only at the last character of each prefix:</p>
+<ul>
+  <li><strong>If the two last characters are the same</strong> (say both are E): pair them up and put them at the very end of the common subsequence. Everything before it is the LCS of the two prefixes with that character removed from each. So <var>c</var>[<var>i</var>][<var>j</var>] = <var>c</var>[<var>i</var> − 1][<var>j</var> − 1] + 1.</li>
+  <li><strong>If the two last characters are different</strong>: they can't both be the last character of a common subsequence, so at least one of them goes unused. Either drop the last character of <var>x</var> (giving <var>c</var>[<var>i</var> − 1][<var>j</var>]) or drop the last character of <var>y</var> (giving <var>c</var>[<var>i</var>][<var>j</var> − 1]), and take whichever is larger.</li>
+  <li><strong>If one side is empty</strong>: there are no shared characters at all, so <var>c</var>[<var>i</var>][0] = <var>c</var>[0][<var>j</var>] = 0.</li>
+</ul>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>When the last characters match, could pairing them right away ever cost us something? No. Suppose some longest common subsequence doesn't use this pair. Then its last character sits earlier on both sides. Replace that last character with this pair: the length stays the same and it is still a common subsequence. So there is always a best answer that uses the pair, and we can pair them without worry. This kind of argument, "tweak a best answer to show that a certain choice loses nothing," shows up again and again with greedy algorithms in the next chapter.</p></aside>
+
+<h3>Interactive: filling the table and tracing back</h3>
+<p><var>x</var> runs down the left side and <var>y</var> across the top, and ∅ means no characters taken yet. Each number has a small arrow in front of it that records where that cell's answer came from: ↖ means the two characters were paired, ↑ means the character of <var>x</var> was dropped, and ← means the character of <var>y</var> was dropped. Once the table is full, start at the bottom-right corner and follow the arrows back toward the top-left. Every time you meet ↖, keep that character. Reverse what you collected and you have the answer. You can type your own two strings into the boxes, and even Chinese characters work.</p>
+
+<figure class="viz" data-viz="ch14-lcs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the longest common subsequence">
+<li>def lcs(x, y):</li>
+<li>    m, n = len(x), len(y)</li>
+<li>    c = [[0] * (n + 1) for _ in range(m + 1)]  # borders are all 0</li>
+<li>    for i in range(1, m + 1):</li>
+<li>        for j in range(1, n + 1):</li>
+<li>            if x[i - 1] == y[j - 1]:</li>
+<li>                c[i][j] = c[i - 1][j - 1] + 1  # ↖ pair them up</li>
+<li>            else:                              # ↑ or ←</li>
+<li>                c[i][j] = max(c[i - 1][j], c[i][j - 1])</li>
+<li>    picked, i, j = [], m, n</li>
+<li>    while i &gt; 0 and j &gt; 0:          # walk back from the bottom-right</li>
+<li>        if x[i - 1] == y[j - 1]:    # ↖: keep this character</li>
+<li>            picked.append(x[i - 1])</li>
+<li>            i, j = i - 1, j - 1</li>
+<li>        elif c[i - 1][j] &gt;= c[i][j - 1]:  # ↑</li>
+<li>            i -= 1</li>
+<li>        else:                       # ←</li>
+<li>            j -= 1</li>
+<li>    return "".join(reversed(picked))</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>The code says <code>x[i - 1]</code> because arrays are numbered from 0, while row <var>i</var> of the table means "the first <var>i</var> characters," whose last character is exactly <code>x[i - 1]</code>. This off-by-one is easy to get wrong, so it's worth a second look when you write it yourself.</p>
+<p>The table has (<var>m</var> + 1) × (<var>n</var> + 1) cells and each takes constant time, so filling it is Θ(<var>mn</var>). Tracing back moves at least one cell up or left at every step, so it takes at most <var>m</var> + <var>n</var> steps. If you only need the length and not the subsequence itself, you can keep just two rows, cutting the space from Θ(<var>mn</var>) to Θ(min(<var>m</var>, <var>n</var>)). That matters a lot when comparing two very long strings.</p>
+<p>One more thing worth knowing: there is often more than one LCS. For example, GARDEN and DANGER have an LCS of length 2, and AE, AN, AR, DE, DN, GE and GR are all valid answers. When tracing back, if the cell above and the cell to the left are equally large, either direction is fine. Different paths find different answers, and they are all correct.</p>
+
+<h2>Optimal binary search trees</h2>
+<p>You can read this section lightly; the method is almost the same as matrix-chain multiplication. Suppose you want to put some sorted keys into a <a href="{{link:ch12}}">binary search tree</a>, and you know in advance how many times each key will be looked up. The cost of looking up a key is its depth in the tree (how many comparisons it takes starting from the root). How should you arrange the tree so that the total lookup cost is as small as possible?</p>
+<p>The intuitive idea is "put the most popular key at the root," but sadly that isn't always right. Suppose there are three keys A &lt; B &lt; C, looked up 40, 25 and 35 times:</p>
+<ul>
+  <li>Put the most popular key A at the root. Then B and C have to go on the right, and the best you can do is C on level 2 and B on level 3, for a cost of 40 · 1 + 35 · 2 + 25 · 3 = 185.</li>
+  <li>Put B, the least popular key, at the root, with A and C as its left and right children. The cost is 25 · 1 + 40 · 2 + 35 · 2 = 175, which is actually better.</li>
+</ul>
+<p>The reason is that the shape of the tree matters too: B sits in the middle, so putting it at the root keeps both sides just one level deep. When a choice that looks best locally turns out not to be best overall, that's a signal you need dynamic programming.</p>
+<p>A subproblem is "the cost of the best search tree built from keys <var>i</var> through <var>j</var>," written <var>e</var>[<var>i</var>][<var>j</var>]. Try every key <var>r</var> as the root: the left subtree is the best tree for <var>i</var> through <var>r</var> − 1, and the right subtree is the best tree for <var>r</var> + 1 through <var>j</var>. Hanging the whole thing under <var>r</var> pushes every key in it one level deeper, so we also add <var>w</var>(<var>i</var>, <var>j</var>), the total number of lookups for every key in this range:</p>
+<div class="formula"><var>e</var>[<var>i</var>][<var>j</var>] = min<sub><var>i</var> ≤ <var>r</var> ≤ <var>j</var></sub> ( <var>e</var>[<var>i</var>][<var>r</var> − 1] + <var>e</var>[<var>r</var> + 1][<var>j</var>] ) + <var>w</var>(<var>i</var>, <var>j</var>)</div>
+<p>An empty range costs 0. As before, fill the table by range length from short to long, and the time is Θ(<var>n</var><sup>3</sup>). The full version also counts lookups for keys that aren't in the tree. The idea is exactly the same; there are just a few more terms. If you're curious, there's also a clever speed-up that brings the time down to Θ(<var>n</var><sup>2</sup>), but that's more advanced material.</p>
+
+<h2>When does dynamic programming apply?</h2>
+<p>After all these examples, let's sum up: what does a problem need for dynamic programming to be a good fit? There are two main ingredients.</p>
+
+<h3>Ingredient one: optimal substructure</h3>
+<p><strong>Optimal substructure</strong> means that the pieces of a best solution are themselves best solutions to their subproblems. In rod cutting, once the first piece of a best plan is removed, what's left is cut in the best way for that length. In matrix chains, the parts on either side of the last multiplication in the best parenthesization are each parenthesized in the best way too.</p>
+<p>The proof almost always uses the same move, sometimes called "cut and paste": suppose some subproblem inside a best solution isn't solved in the best way. Cut that part out and paste in a better solution for the subproblem. The whole thing gets better, which contradicts the assumption that we started with a best solution. So every subproblem's part must already be the best.</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>Not every problem has optimal substructure. Finding the <em>shortest</em> path in a graph does: if the shortest path from a to c passes through b, then the part from a to b must also be a shortest path. But finding the <em>longest simple path</em> (one that never visits the same point twice) does not: the longest simple path from a to c might pass through b, and yet its a-to-b part need not be the longest simple path from a to b. The trouble is that the two halves interfere with each other: any point used by the first half can't be used by the second. Subproblems must be <strong>independent</strong> of one another for "cut and paste" to work safely.</p></aside>
+
+<h3>Ingredient two: overlapping subproblems</h3>
+<p><strong>Overlapping subproblems</strong> means that the same subproblem shows up again and again during the recursion. These are exactly the nodes being recomputed in the first visualization. If subproblems never repeat, writing down answers doesn't help, and what you're really using is <a href="{{link:ch04}}">divide and conquer</a>. For example, <a href="{{link:ch02-merge-sort}}">merge sort</a> splits an array into two halves that hold completely different data, so they never overlap and no memo is needed.</p>
+<p>In other words, divide and conquer and dynamic programming both "break the problem into smaller ones and combine the results." The difference is whether the smaller problems repeat. If they do, you write the answers down, and that is dynamic programming.</p>
+
+<h3>Tips for designing your own</h3>
+<ul>
+  <li><strong>Write the recurrence first, then think about how to compute it.</strong> Once the recurrence is right, the rest is technique. When you get stuck, go back and ask yourself, "What are the choices for the last move?"</li>
+  <li><strong>The number of subproblems sets the size of the table, and the number of choices per subproblem sets the work per cell.</strong> Multiply them, and you have a rough time complexity.</li>
+  <li><strong>Fill in a small table by hand first.</strong> Many bugs (boundaries, off-by-one) show themselves after just three or four cells.</li>
+</ul>
+
+<h2>Common problem patterns</h2>
+<p>Dynamic programming is one of the most frequent topics in programming contests and coding interviews. Below are four classic patterns, each a small twist on the ideas in this chapter. The notebook has exercises for some of them, and you'll find full solutions at the bottom of this page.</p>
+
+<h3>0/1 knapsack</h3>
+<p>You have a knapsack that holds at most weight <var>W</var> and <var>n</var> items, each with a weight and a value. You may take each item at most once. What's the largest total value you can carry? The state is "only the first <var>i</var> items, with capacity <var>w</var>," and the last item has just two choices, take it or leave it:</p>
+<div class="formula">best[<var>i</var>][<var>w</var>] = max( best[<var>i</var> − 1][<var>w</var>],　best[<var>i</var> − 1][<var>w</var> − weight<sub><var>i</var></sub>] + value<sub><var>i</var></sub> )</div>
+<p>The time is Θ(<var>nW</var>). In practice people often use a one-dimensional array, and then the capacity must be updated <strong>from large to small</strong> so the same item can't be taken twice. In the next chapter you'll see that if items can be split and you can take part of one, a greedy method is enough. But when each item must be taken whole or not at all, you need dynamic programming.</p>
+
+<h3>Coin change</h3>
+<p>Given a few coin denominations, what is the fewest number of coins that adds up to a given amount? The state is the amount <var>a</var>, and the last coin can be any of the denominations: need[<var>a</var>] = min(need[<var>a</var> − <var>c</var>] + 1). Another common version asks "how many ways are there to make the amount," and here you need to be careful: if you only want to count combinations (order doesn't matter), the outer loop should go over denominations and the inner loop over amounts. Otherwise 1 + 5 and 5 + 1 get counted as two different ways.</p>
+
+<h3>Longest increasing subsequence</h3>
+<p>From a list of numbers, pick some (without changing their order) so that they strictly increase. How many can you pick at most? The state is "ending at the <var>i</var>-th number," and the answer for it is 1 plus the best among all earlier numbers that are smaller. That gives Θ(<var>n</var><sup>2</sup>). If you instead track "the smallest possible ending value for each length" and combine it with <a href="{{link:ch02-binary-search}}">binary search</a>, you can speed it up to Θ(<var>n</var> log <var>n</var>).</p>
+
+<h3>Edit distance</h3>
+<p>To turn one string into another, each step may insert, delete or replace one character. What's the fewest number of steps? It looks a lot like LCS: look at the last characters of the two prefixes. If they match, it costs nothing; if not, pick the cheapest of delete, insert and replace, and add 1. When a spell checker asks "Did you mean …?", this is often what's working behind the scenes.</p>
+
+<h2>Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem</th><th>Subproblems (states)</th><th>Choices per cell</th><th>Time</th><th>Space</th></tr></thead>
+  <tbody>
+    <tr><td>Rod cutting</td><td><var>n</var> + 1 lengths</td><td>Length of the first cut (≤ <var>n</var> options)</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var>)</td></tr>
+    <tr><td>Matrix-chain multiplication</td><td>About <var>n</var><sup>2</sup> / 2 intervals</td><td>Split point (≤ <var>n</var> options)</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>Longest common subsequence</td><td>(<var>m</var> + 1)(<var>n</var> + 1) prefix pairs</td><td>Pair up or drop one (a constant number)</td><td>Θ(<var>mn</var>)</td><td>Θ(<var>mn</var>), or Θ(min(<var>m</var>, <var>n</var>)) for the length only</td></tr>
+    <tr><td>Optimal binary search tree</td><td>About <var>n</var><sup>2</sup> / 2 intervals</td><td>Which key is the root (≤ <var>n</var> options)</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>0/1 knapsack</td><td><var>n</var> × <var>W</var></td><td>Take it or leave it (2 options)</td><td>Θ(<var>nW</var>)</td><td>Θ(<var>W</var>) (one-dimensional version)</td></tr>
+    <tr><td>Fewest coins</td><td>Amounts 0 to <var>A</var></td><td>Value of the last coin (<var>k</var> options)</td><td>Θ(<var>kA</var>)</td><td>Θ(<var>A</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>For knapsack and coin change in the table, the time depends on the size of the numbers <var>W</var> and <var>A</var>, not just on how many inputs there are. When <var>W</var> is huge (say a billion), the table simply can't be filled. That's a limitation worth remembering.</p>
+
+{{python}}
+
+<h2>Practice</h2>
+<details class="exercise">
+  <summary>Rods of length 1, 2, 3 and 4 sell for 2, 6, 7 and 10. Use the bottom-up method to find r[1] through r[4], and give the best way to cut a rod of length 4.</summary>
+  <p>Start from the short ones. <var>r</var>[1] can only be sold whole, so it is 2. <var>r</var>[2] = max(<var>p</var>[1] + <var>r</var>[1], <var>p</var>[2] + <var>r</var>[0]) = max(2 + 2, 6 + 0) = 6. <var>r</var>[3] = max(2 + <var>r</var>[2], 6 + <var>r</var>[1], 7 + <var>r</var>[0]) = max(8, 8, 7) = 8.</p>
+  <p><var>r</var>[4] = max(2 + <var>r</var>[3], 6 + <var>r</var>[2], 7 + <var>r</var>[1], 10 + <var>r</var>[0]) = max(10, 12, 9, 10) = 12. The maximum comes from "first cut takes off 2," and the remaining length 2 is also best sold whole, so the best plan is 2 + 2, earning 12. Selling the whole rod only gets 10, so cutting it actually pays more.</p>
+</details>
+<details class="exercise">
+  <summary>When climbing stairs, each move can go up 1, 2 or 3 steps. How many ways are there to climb 6 steps? Write the recurrence first, then compute it.</summary>
+  <p>The last move is 1, 2 or 3 steps, so <var>T</var>(<var>n</var>) = <var>T</var>(<var>n</var> − 1) + <var>T</var>(<var>n</var> − 2) + <var>T</var>(<var>n</var> − 3). The starting values are <var>T</var>(0) = 1 (standing still counts as one way of "already being there"), <var>T</var>(1) = 1 and <var>T</var>(2) = 2.</p>
+  <p>Then compute in order: <var>T</var>(3) = 2 + 1 + 1 = 4, <var>T</var>(4) = 4 + 2 + 1 = 7, <var>T</var>(5) = 7 + 4 + 2 = 13, <var>T</var>(6) = 13 + 7 + 4 = 24. So there are 24 ways. You only need to remember the three most recent numbers, so the space is constant.</p>
+</details>
+<details class="exercise">
+  <summary>What is the longest common subsequence of SUNDAY and MONDAY, and how long is it?</summary>
+  <p>Start from the last character: both are Y, so pair them. Moving forward, both have A, both have D and both have N, and each of those pairs up too. Before that, SU and MO have no characters in common. So the LCS is NDAY, with length 4.</p>
+  <p>If you fill out the table, you'll see four ↖ cells in a row along the diagonal ending at the bottom-right corner, with the numbers climbing from 1 to 4, while the rows for S and U at the top are all 0.</p>
+</details>
+<details class="exercise">
+  <summary>Three matrices have sizes 10 × 2, 2 × 8 and 8 × 5, in that order. Which way of placing the parentheses is better, and how many multiplications does each need?</summary>
+  <p>(A<sub>1</sub>A<sub>2</sub>)A<sub>3</sub>: first 10 · 2 · 8 = 160 to get a 10 × 8 matrix, then 10 · 8 · 5 = 400, for 560 in total.</p>
+  <p>A<sub>1</sub>(A<sub>2</sub>A<sub>3</sub>): first 2 · 8 · 5 = 80 to get a 2 × 5 matrix, then 10 · 2 · 5 = 100, for 180 in total. So computing A<sub>2</sub>A<sub>3</sub> first is better, at roughly a third of the work. Intuitively, getting rid of the big 8 in the middle first makes every later matrix small.</p>
+</details>
+<details class="exercise">
+  <summary>A knapsack holds at most weight 6, and there are three items: (weight 2, value 5), (weight 3, value 7), (weight 4, value 9), each taken at most once. What's the most value you can carry? And what do you get if you always grab the item with the highest value per unit of weight first?</summary>
+  <p>The combinations that fit are: any single item (5, 7 or 9), the first plus the second (weight 5, value 12), and the first plus the third (weight 6, value 14). The second plus the third weighs 7 and doesn't fit. So the most is 14.</p>
+  <p>The value-to-weight ratios are 2.5, 2.33 and 2.25. The greedy approach takes the first item, then the second, for weight 5 and value 12, and the leftover capacity of 1 can't hold the third item, so it ends with only 12. This shows that 0/1 knapsack can't be solved with a simple greedy rule; you need dynamic programming to try the "take it or leave it" combinations.</p>
+</details>
+<details class="exercise">
+  <summary>When you compute the Fibonacci number F(n) (n ≥ 1) with a memo, why are there exactly 2n − 1 calls in total?</summary>
+  <p>Each F(<var>k</var>) (for <var>k</var> from 0 to <var>n</var>) is truly expanded only on its first call. Expanding F(<var>k</var>) (with <var>k</var> ≥ 2) makes two calls: F(<var>k</var> − 1) and F(<var>k</var> − 2).</p>
+  <p>Starting from F(<var>n</var>), F(<var>n</var> − 1) is called first and fully computed, so by the time F(<var>n</var> − 2) is called it's already in the memo and is just one lookup. In other words, the expanded calls are F(<var>n</var>), F(<var>n</var> − 1), …, F(2), which is <var>n</var> − 1 of them, each making 2 calls, for 2(<var>n</var> − 1) calls. Add the 1 original call to F(<var>n</var>), and the total is 2<var>n</var> − 1. In the interactive visualization, F(5) with a memo makes 9 calls, exactly 2 · 5 − 1.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Dynamic programming is powerful, but it has to try every possible choice. Some problems are luckier: at each step there is one choice that "looks best," and you can prove that picking it never hurts. Then you don't need to fill a whole table. The next chapter, <a href="{{link:ch15}}">greedy algorithms</a>, is about exactly that situation, and about how to tell whether a greedy idea can really be trusted.</p>
+<p>Later, in the graph chapters, you'll keep running into dynamic programming: the Bellman-Ford algorithm in <a href="{{link:ch22}}">single-source shortest paths</a> and the Floyd-Warshall algorithm in <a href="{{link:ch23}}">all-pairs shortest paths</a> both boil down to filling in shortest distances on a table, one cell at a time.</p>

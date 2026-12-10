@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heapsort Explained Visually: Max-Heaps, Building a Heap and Priority Queues | Algorithms, Gently</title>
+<meta name="description" content="See binary heaps come alive with animations that keep the tree and the array in sync: the max-heap rule, sift-down, why building a heap bottom-up takes only O(n), heapsort&#x27;s O(n log n) guarantee, and priority queues with Python&#x27;s heapq.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/sorting/heapsort/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/sorting/heapsort/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/sorting/heapsort/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/sorting/heapsort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Heapsort">
+<meta property="og:description" content="See binary heaps come alive with animations that keep the tree and the array in sync: the max-heap rule, sift-down, why building a heap bottom-up takes only O(n), heapsort&#x27;s O(n log n) guarantee, and priority queues with Python&#x27;s heapq.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/sorting/heapsort/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/heap.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Heapsort",
+   "description": "See binary heaps come alive with animations that keep the tree and the array in sync: the max-heap rule, sift-down, why building a heap bottom-up takes only O(n), heapsort's O(n log n) guarantee, and priority queues with Python's heapq.",
+   "url": "https://algorithm.sectools.tw/en/sorting/heapsort/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Heapsort",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Heapsort",
+     "item": "https://algorithm.sectools.tw/en/sorting/heapsort/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch06" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../sorting/heapsort/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/sorting/heapsort/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06" aria-current="page"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-II">Part II: Sorting and Order Statistics</a></li><li aria-current="page">Heapsort</li></ol></nav>
+<p class="eyebrow">Chapter 6 · Part II Sorting and Order Statistics</p>
+<h1>Heapsort</h1>
+
+<ul class="chips"><li>About 23 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Sometimes you don't need everything in order. You only want to know, at any moment, "what is the most important thing right now?" A heap is a data structure built for exactly that. It keeps only a very loose kind of order, yet it lets you add something new or take out the largest item in O(log <var>n</var>) time. Repeat that trick <var>n</var> times and you get a sorting method that is guaranteed to run in O(<var>n</var> log <var>n</var>) and needs no extra space: heapsort.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Picture a company's org chart. At the top is the CEO. Below the CEO are two vice presidents, each VP has two managers, below them are team leads, and so on. This company has one unusual rule: <strong>every boss has been with the company at least as long as each of their direct reports</strong>.</p>
+<p>The rule only talks about a boss and the people directly under them, so it is actually quite relaxed. Which of the two VPs has more seniority? We don't know, and we don't need to. Is a team lead in department A more senior than a manager in department B? Again, there is no rule about it. Yet one thing is completely certain: <strong>the most senior person in the whole company must be the CEO</strong>. Start from anyone and walk upward through their bosses: seniority can only grow (or stay the same), and the walk always ends at the CEO.</p>
+<p>Now another question: when the CEO retires, who takes over? We don't have to compare everyone in the company. We just look at the two VPs and promote the more senior one. Their empty seat is filled by the more senior of the two managers below them, and so on down the chart. Each level needs only one comparison, and very quickly the whole company follows the rule again.</p>
+<p>That is the whole spirit of a heap: <strong>keeping just this local "nobody above is smaller than anyone below" order is enough to find the largest item at any moment, and repairs are very fast</strong>. Next, we'll squeeze this company into an ordinary array and then use it to sort and to manage priorities.</p>
+
+<h2 id="s2">What a heap looks like</h2>
+<h3>A very tidy tree</h3>
+<p>A binary heap is, conceptually, a <strong>complete binary tree</strong>: every node has at most two children, and the tree is filled level by level, from left to right. Every level except the bottom one is full, and the bottom level is filled from the far left with no gaps in between.</p>
+<p>Because the shape is so regular, we don't need pointers to connect the nodes at all. Number the nodes level by level, left to right, put them in an array in that order, and the positions of parents and children can be computed directly. With array indices starting at 0 (just like Python):</p>
+<div class="formula">left child of position <var>k</var> = 2<var>k</var> + 1&emsp;&emsp;right child = 2<var>k</var> + 2&emsp;&emsp;parent = ⌊(<var>k</var> − 1) / 2⌋</div>
+<p>For example, position 0 is the root, and its children are at positions 1 and 2. The children of position 1 are at 3 and 4, and those of position 2 are at 5 and 6. Going the other way, the parent of position 5 is ⌊(5 − 1) / 2⌋ = 2. You can check this in the animation below: the small number under each circle is its position in the array.</p>
+<div class="note">Some books and programs number the array from 1. Then the formulas become "left child 2<var>k</var>, right child 2<var>k</var> + 1, parent ⌊<var>k</var> / 2⌋", which look a little neater. The idea is exactly the same; everything is just shifted by one. This site always counts from 0, the same as a Python list.</div>
+
+<h3>The max-heap rule</h3>
+<aside class="callout def"><p class="callout-title">Definition: max-heap</p><p>An array <code>a[0..n−1]</code> is a max-heap if, for every position <var>k</var> other than the root, <code>a[parent(k)] ≥ a[k]</code>. In other words, no node is smaller than its children. Flip "≥" to "≤" and you get a min-heap.</p></aside>
+<p>This rule has a few direct consequences that are worth thinking through slowly:</p>
+<ul>
+  <li><strong>The largest value is always at position 0.</strong> As you walk from any node up to the root, the numbers can only grow or stay the same, so nothing can be larger than the root.</li>
+  <li><strong>Along any path going down from the root, the numbers go from large to small (or stay equal).</strong> It's just like any "boss → report" chain in the org chart.</li>
+  <li><strong>A heap is not a sorted array.</strong> There is no rule between siblings or between different branches. For example, [9, 4, 7, 3, 1, 2] is a max-heap, yet 4 comes before 7.</li>
+  <li><strong>The tree is short.</strong> Level 0 has 1 node, level 1 has 2, level 2 has 4, and level <var>d</var> has at most 2<sup><var>d</var></sup>. A complete binary tree with <var>n</var> nodes has height ⌊log<sub>2</sub> <var>n</var>⌋. A heap holding a million numbers is only 19 levels tall.</li>
+</ul>
+<p>That last point is the key to why heaps are fast. Every operation you'll see shortly is "walk once along a single path from top to bottom (or bottom to top)", so its cost is proportional to the height, which is O(log <var>n</var>).</p>
+
+<h2 id="s3">Sift-down: the basic repair</h2>
+<p>Imagine a node whose left subtree and right subtree are each already a valid max-heap, and the only possible problem is that the node itself might be too small. It's like a newly appointed CEO who doesn't have enough seniority for that seat. How do we fix it?</p>
+<p>Exactly as in the "CEO retires" story: look at its two children and pick <strong>the larger one</strong>. If the node is not smaller than that child, everything here is fine and we can stop. If it is smaller, swap it with that child and repeat the same check at the new position. This move is called <strong>sift-down</strong> (some people call it heapify).</p>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>Why must we swap with the <em>larger</em> child? Suppose the children are 8 and 5. If we moved 5 up to be the parent, it would be smaller than the other child, 8, and the rule would break right away. Whoever moves up has to be a fit parent for both children, so it can only be the larger one.</p></aside>
+<p>Each level down costs just two comparisons (first compare the two children, then compare with the larger child), and at most we walk to the bottom level, so sift-down takes O(height) = O(log <var>n</var>). If we start lower in the tree, the path is even shorter: starting from a node of height <var>h</var>, we swap at most <var>h</var> times. This small observation will turn out to matter a lot in a moment.</p>
+<p>Why is the result guaranteed to be a valid heap? With each swap, the child that moves up is larger than the old parent and not smaller than its sibling, so the upper level is now correct. The only place that could still be wrong is between the number that moved down and its new children, and that is exactly what the next step checks. The problem gets pushed down one level at a time until it disappears or reaches a leaf.</p>
+
+<h2 id="s4">Animation: build a heap and heapsort</h2>
+<p>The top half shows the array viewed as a tree, and the bottom half is the actual array holding the numbers. The two change together. Orange is the number being sifted down, yellow marks the children being compared, red marks the two positions just swapped, and green means two different things: in the tree it means "the rule holds here, we can stop", and in the array it marks numbers that are already sorted and have left the heap.</p>
+<p>Try switching to "Build the heap only" first and step through it a few times with "Next". Then try the "small to large" data, which is the hardest case for building a heap, and count how many swaps it takes. Finally switch back to "Full heapsort" and watch the largest numbers being moved, one by one, to the back of the array.</p>
+
+<figure class="viz" data-viz="ch06-heap">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for heapsort"><li><span class="tok-k">def</span> <span class="tok-f">heap_sort</span>(a):</li><li>    n = <span class="tok-b">len</span>(a)</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span> - <span class="tok-n">1</span>, -<span class="tok-n">1</span>, -<span class="tok-n">1</span>):  <span class="tok-c"># build the heap bottom-up</span></li><li>        sift_down(a, i, n)</li><li>    <span class="tok-k">for</span> end <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):</li><li>        a[<span class="tok-n">0</span>], a[end] = a[end], a[<span class="tok-n">0</span>]  <span class="tok-c"># move the largest to the end</span></li><li>        sift_down(a, <span class="tok-n">0</span>, end)  <span class="tok-c"># heap shrinks by one; repair the root</span></li><li><span class="tok-k">def</span> <span class="tok-f">sift_down</span>(a, i, n):  <span class="tok-c"># only looks at a[0:n]</span></li><li>    <span class="tok-k">while</span> <span class="tok-n">2</span> * i + <span class="tok-n">1</span> &lt; n:  <span class="tok-c"># i still has a child</span></li><li>        c = <span class="tok-n">2</span> * i + <span class="tok-n">1</span>  <span class="tok-c"># start with the left child</span></li><li>        <span class="tok-k">if</span> c + <span class="tok-n">1</span> &lt; n <span class="tok-k">and</span> a[c + <span class="tok-n">1</span>] &gt; a[c]:</li><li>            c += <span class="tok-n">1</span>  <span class="tok-c"># the right child is larger</span></li><li>        <span class="tok-k">if</span> a[c] &lt;= a[i]:</li><li>            <span class="tok-k">return</span>  <span class="tok-c"># the max-heap rule already holds</span></li><li>        a[i], a[c] = a[c], a[i]</li><li>        i = c</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h2 id="s5">Building a heap bottom-up</h2>
+<h3>How it works</h3>
+<p>Given a completely jumbled array, how do we turn it into a max-heap? The key is to notice one thing first: <strong>leaves need no work</strong>. A node with no children is, all by itself, a valid (tiny) heap. In a complete binary tree with <var>n</var> nodes, positions ⌊<var>n</var>/2⌋ through <var>n</var> − 1 are all leaves, which is roughly half of them.</p>
+<p>So we start at the last position that has a child, ⌊<var>n</var>/2⌋ − 1, and work <strong>backward</strong>, sifting down each position once. When we reach position <var>i</var>, both of its children have larger positions and have already been handled, which is exactly the condition sift-down needs: "both subtrees are already heaps, and only this node might be too small." By the time we finish position 0, the whole array is a max-heap.</p>
+<p>The order matters. If we went the other way and sifted down starting from the root, the subtrees under the root would still be a mess, the condition wouldn't hold, and the result wouldn't be guaranteed to be correct. Going bottom-up is like laying a foundation before building a house: each piece of work stands on ground that is already in order.</p>
+
+<h3>Why only O(<var>n</var>)?</h3>
+<p>This part often surprises people, so let's take it slowly. Intuitively, we sift down about <var>n</var>/2 positions, each costing at most O(log <var>n</var>), so the total should be O(<var>n</var> log <var>n</var>). That estimate is not wrong, just too pessimistic. The real answer is O(<var>n</var>).</p>
+<p>The secret is that <strong>most nodes live near the bottom, and sifting down from near the bottom is a short trip</strong>. Let's count with a tree of 15 nodes, exactly 4 full levels:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Height of the node</th><th>How many such nodes</th><th>Max swaps for each</th><th>Subtotal</th></tr></thead>
+  <tbody>
+    <tr><td>0 (leaves)</td><td>8</td><td>0</td><td>0</td></tr>
+    <tr><td>1</td><td>4</td><td>1</td><td>4</td></tr>
+    <tr><td>2</td><td>2</td><td>2</td><td>4</td></tr>
+    <tr><td>3 (root)</td><td>1</td><td>3</td><td>3</td></tr>
+    <tr><td colspan="3">Total, at most</td><td>11 swaps, fewer than <var>n</var> = 15</td></tr>
+  </tbody>
+</table></div>
+<p>Only one node (the root) might travel 3 levels, while 8 nodes don't move at all. The few nodes with a lot of work are balanced out by the many nodes with very little. Scale the same table up to 1023 nodes (10 levels) and the total is 0 × 512 + 1 × 256 + 2 × 128 + 3 × 64 + … + 9 × 1 = 1013, still less than <var>n</var>.</p>
+<p>For a general <var>n</var>: there are about <var>n</var> / 2<sup><var>h</var>+1</sup> nodes of height <var>h</var>, and each swaps at most <var>h</var> times, so the total work is about</p>
+<div class="formula"><var>n</var> · (1/4 + 2/8 + 3/16 + 4/32 + …) = <var>n</var> · ∑ <var>h</var> / 2<sup><var>h</var>+1</sup> ≤ <var>n</var></div>
+<p>The series in the parentheses adds up to exactly 1. (On a first read you can simply trust this. If you'd like to check it, add up the first few terms: 0.25, 0.5, 0.6875, 0.8125, … They creep closer and closer to 1 but never pass it.) So building a heap bottom-up is O(<var>n</var>), the same order as simply looking at every number once.</p>
+<aside class="callout warn"><p class="callout-title">A common misunderstanding</p><p>If you instead build the heap by calling Insert on an empty heap once per number, the worst case really is O(<var>n</var> log <var>n</var>). For instance, if the data arrives in increasing order, every new number has to float all the way up to the root, and most numbers live deep in the tree. Both methods produce a heap, but the bottom-up method makes sure that only a few nodes have to travel far, and that's why it is fast.</p></aside>
+
+<h2 id="s6">Heapsort</h2>
+<h3>The idea</h3>
+<p>Once you have a max-heap, sorting comes naturally. The largest number sits at position 0, and in the sorted array it belongs in the very last slot. So swap it with the last slot! After the swap, the last slot is final, so we "retire" it from the heap and shrink the heap by one. The number that just landed at the root is usually small, so we sift the root down once, the heap is restored, and the second-largest number rises to the root. Swap that one with the heap's last slot, and so on. Repeat <var>n</var> − 1 times and the array is sorted.</p>
+<p>Throughout the process the array is split into two parts: in front, a max-heap that keeps shrinking; at the back, a growing, already-sorted run of "the largest few numbers". Both parts share the same array, so heapsort is <strong>in place</strong> and needs only O(1) extra space.</p>
+
+<h3>A small example, step by step</h3>
+<p>Let's try [4, 1, 7, 3, 9, 2]. Here <var>n</var> = 6, and the last position with a child is ⌊6/2⌋ − 1 = 2.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Step</th><th>Array (right of | is the sorted part)</th><th>What happened</th></tr></thead>
+  <tbody>
+    <tr><td>Build, i = 2</td><td>[4, 1, 7, 3, 9, 2]</td><td>7 has only one child, 2. 7 is not smaller, so nothing moves.</td></tr>
+    <tr><td>Build, i = 1</td><td>[4, 9, 7, 3, 1, 2]</td><td>1's children are 3 and 9; the larger is 9. 1 is smaller than 9, so they swap.</td></tr>
+    <tr><td>Build, i = 0</td><td>[9, 4, 7, 3, 1, 2]</td><td>4's children are 9 and 7, so 4 swaps with 9. Now 4 is at position 1 with children 3 and 1, and no more swaps are needed.</td></tr>
+    <tr><td>Take out 9</td><td>[7, 4, 2, 3, 1 | 9]</td><td>9 swaps with 2; 2 sifts down and swaps with its larger child, 7.</td></tr>
+    <tr><td>Take out 7</td><td>[4, 3, 2, 1 | 7, 9]</td><td>7 swaps with 1; 1 swaps first with 4, then with 3.</td></tr>
+    <tr><td>Take out 4</td><td>[3, 1, 2 | 4, 7, 9]</td><td>4 swaps with 1; 1 swaps with its larger child, 3.</td></tr>
+    <tr><td>Take out 3</td><td>[2, 1 | 3, 4, 7, 9]</td><td>3 swaps with 2; 2 is not smaller than its child 1, so it stays.</td></tr>
+    <tr><td>Take out 2</td><td>[1 | 2, 3, 4, 7, 9]</td><td>2 swaps with 1. Only one number is left, so we're done.</td></tr>
+  </tbody>
+</table></div>
+<p>The result is [1, 2, 3, 4, 7, 9]. Try similar data in the animation, and pay special attention to how the tree shrinks by one slot after each swap.</p>
+
+<h3>Why is the result always sorted?</h3>
+<p>We'll explain it with a statement that is "true at the start of every round". (This kind of statement is called a loop invariant; we used one in the <a href="../../../en/sorting/insertion-sort/">insertion sort</a> article too.)</p>
+<aside class="callout key"><p class="callout-title">Invariant</p><p>At the start of each round of the sorting loop, <code>a[0..end]</code> is a max-heap holding the end + 1 smallest numbers so far, and <code>a[end+1..n−1]</code> holds the largest numbers, already sorted from small to large.</p></aside>
+<p>At the start, end = <var>n</var> − 1: the back part is empty and the front is the freshly built heap, so the statement holds. In each round, the root is the largest number in the heap and is no larger than anything in the back part, so placing it at position end keeps the back part sorted while making it one longer. After the heap shrinks by one, only the root might be too small, and one sift-down repairs it, so the statement still holds at the start of the next round. When the loop ends, end = 0, the back part is everything except position 0, and position 0 holds the remaining smallest value. The whole array is sorted.</p>
+
+<h3>Time and space</h3>
+<p>Building the heap is O(<var>n</var>), followed by <var>n</var> − 1 rounds of "swap + sift down" at O(log <var>n</var>) each, so the total is O(<var>n</var> log <var>n</var>). And that's a <strong>worst-case</strong> guarantee: unlike quicksort, it can never degrade to O(<var>n</var><sup>2</sup>). At the same time it sorts in place like quicksort, unlike merge sort, which needs O(<var>n</var>) extra space.</p>
+<p>If it's that good, why don't people use it directly more often? There are two practical reasons. First, sift-down jumps around the array in big strides (position <var>k</var> to 2<var>k</var> + 1), which isn't friendly to the computer's cache, so in practice it usually runs a bit slower than <a href="../../../en/sorting/quick-sort/">quicksort</a>. Second, it is <strong>not stable</strong>: equal numbers may end up in a different relative order. So it often plays the role of a safety net. For example, some languages' built-in sort normally uses quicksort, but switches to heapsort as soon as the recursion gets too deep, guaranteeing it never falls into O(<var>n</var><sup>2</sup>).</p>
+
+<h2 id="s7">Priority queues</h2>
+<h3>Waiting in line, but not first come, first served</h3>
+<p>In a hospital emergency room, patients aren't seen in the order they arrive but according to how serious their condition is. When an operating system schedules programs, it also lets higher-priority work run first. A data structure where "you always take out the item with the highest priority" is called a <strong>priority queue</strong>. It needs to support a few operations:</p>
+<ul>
+  <li><code>Insert(x)</code>: add a new item (written as <code>heap_push</code> in the code below).</li>
+  <li><code>Max()</code>: peek at the item with the highest priority (without removing it).</li>
+  <li><code>ExtractMax()</code>: remove the item with the highest priority (<code>heap_pop_max</code> in the code).</li>
+  <li><code>IncreaseKey(k, v)</code>: raise an item's priority to <var>v</var> (say, a patient's condition suddenly gets worse; <code>increase_key</code> in the code).</li>
+</ul>
+<p>A max-heap is tailor-made for this: <code>Max</code> just looks at position 0, which is O(1), and the other three operations each walk along a single path, which is O(log <var>n</var>).</p>
+
+<h3>Floating up: Insert and IncreaseKey</h3>
+<p>When a new number arrives, we keep the tree's shape complete by first putting it at the end of the array, which is the leftmost empty spot on the bottom level. The shape is fine now, but the number might be larger than its parent. The fix is the mirror image of sift-down: as long as it's larger than its parent, swap the two, so it <strong>floats up (sift-up)</strong> until its parent is not smaller or it reaches the root.</p>
+<p><code>IncreaseKey</code> works the same way. When a number gets larger, its relationship with its children can't break (they were already no larger than its old value). The only possible trouble is between it and its parent, so floating it up is all we need.</p>
+
+<h3>Sinking down: ExtractMax</h3>
+<p>After we take out the root, position 0 is empty. We move the last number in the array to position 0 and shorten the array by one, so the shape is complete again. Then we sift position 0 down once, exactly what each round of heapsort does.</p>
+<p>The playground below lets you try it yourself: type a number from 1 to 99 in the "Number" box and insert it, or extract the maximum. You can also pick a slot in the "Position" box and raise it to the value in the "Number" box. Each operation plays automatically; if you want to look more slowly, press "Back" or drag the progress bar to go back.</p>
+
+<figure class="viz" data-viz="ch06-priority-queue">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Try inserting a number or extracting the maximum, and watch how the heap tidies itself up again.</p>
+  <ol class="code py" aria-label="Python code for priority queue operations"><li><span class="tok-k">def</span> <span class="tok-f">heap_push</span>(h, x):</li><li>    h.append(x)  <span class="tok-c"># put it at the very end first</span></li><li>    float_up(h, <span class="tok-b">len</span>(h) - <span class="tok-n">1</span>)</li><li><span class="tok-k">def</span> <span class="tok-f">float_up</span>(h, k):</li><li>    <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> h[(k - <span class="tok-n">1</span>) // <span class="tok-n">2</span>] &lt; h[k]:</li><li>        p = (k - <span class="tok-n">1</span>) // <span class="tok-n">2</span>  <span class="tok-c"># position of the parent</span></li><li>        h[k], h[p] = h[p], h[k]  <span class="tok-c"># larger than the parent: swap upward</span></li><li>        k = p</li><li><span class="tok-k">def</span> <span class="tok-f">heap_pop_max</span>(h):</li><li>    <span class="tok-k">if</span> <span class="tok-k">not</span> h:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span></li><li>    top = h[<span class="tok-n">0</span>]  <span class="tok-c"># the largest is always at the root</span></li><li>    last = h.pop()</li><li>    <span class="tok-k">if</span> h:</li><li>        h[<span class="tok-n">0</span>] = last  <span class="tok-c"># move the last item to the root</span></li><li>        sift_down(h, <span class="tok-n">0</span>, <span class="tok-b">len</span>(h))</li><li>    <span class="tok-k">return</span> top</li><li><span class="tok-k">def</span> <span class="tok-f">increase_key</span>(h, k, v):  <span class="tok-c"># requires v &gt;= h[k]</span></li><li>    h[k] = v</li><li>    float_up(h, k)</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to work, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Compared with other approaches</h3>
+<p>You could of course build a priority queue on an ordinary array, but some operation would always end up slow. The heap's strength is that it makes every operation "reasonably fast", so no single one drags the whole thing down:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Built on</th><th>Insert</th><th>ExtractMax</th><th>Max</th></tr></thead>
+  <tbody>
+    <tr><td>Unsorted array</td><td>O(1)</td><td>O(<var>n</var>), must search everything</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>Sorted array</td><td>O(<var>n</var>), must shift items to make room</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Binary heap</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(1)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s8">Where heaps come in handy</h2>
+<ul>
+  <li><strong>Job scheduling.</strong> Print jobs, programs waiting to run in an operating system, requests lining up on a server: whenever there's a notion of "priority", there's often a heap behind it.</li>
+  <li><strong>Shortest paths.</strong> <a href="../../../en/graph/shortest-paths/">Dijkstra's algorithm</a> must find, in every round, the place with the smallest distance that isn't settled yet. Using a min-heap for that brings the time down to O((<var>V</var> + <var>E</var>) log <var>V</var>). Prim's algorithm for minimum spanning trees in Chapter 21 works the same way.</li>
+  <li><strong>Top k.</strong> To find the <var>k</var> largest items in a long stream of data, keep a <strong>min</strong>-heap of size <var>k</var>. The heap always holds "the top <var>k</var> seen so far", and its root is the smallest of them, which is the cutoff. If a new item beats the cutoff, kick the cutoff out and let the new item in. That's O(<var>n</var> log <var>k</var>) in total and only O(<var>k</var>) memory, so it works even when the data is too big to fit in memory.</li>
+  <li><strong>Merging several sorted lists.</strong> Put the first number of each list into a min-heap. Each time, take out the smallest and refill with the next number from the same list. For <var>k</var> lists with <var>N</var> numbers in total, that's only O(<var>N</var> log <var>k</var>).</li>
+  <li><strong>Tracking the median at all times.</strong> Keep the "smaller half" in a max-heap and the "larger half" in a min-heap; the two roots sandwich the median.</li>
+  <li><strong>Simulation.</strong> To process a series of events in time order (for example, simulating a line at a bank counter), put the events into a min-heap keyed by when they happen and always take out the earliest one.</li>
+</ul>
+
+<h2 id="s9">Python's heapq</h2>
+<p>Python's built-in <code>heapq</code> module treats an ordinary list as a heap, using exactly the array layout from this chapter. One thing to watch out for: <strong><code>heapq</code> is a min-heap</strong>, so <code>h[0]</code> is always the smallest value. If you want a max-heap, the most common trick is to negate the numbers (multiply by −1) before pushing them, and negate them back when you pop.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">heapq_demo.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> heapq
+<span class="tok-k">import</span> itertools
+
+h = []
+<span class="tok-k">for</span> x <span class="tok-k">in</span> [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>]:
+    heapq.heappush(h, x)          <span class="tok-c"># push: O(log n)</span>
+<span class="tok-b">print</span>(h[<span class="tok-n">0</span>])                       <span class="tok-c"># 1: the smallest is always at h[0]</span>
+<span class="tok-b">print</span>(heapq.heappop(h))           <span class="tok-c"># 1: pop the smallest; h is still a heap</span>
+
+data = [<span class="tok-n">7</span>, <span class="tok-n">2</span>, <span class="tok-n">9</span>, <span class="tok-n">4</span>]
+heapq.heapify(data)               <span class="tok-c"># build a heap bottom-up: O(n), changes data in place</span>
+
+<span class="tok-c"># Want a &quot;max-heap&quot;? Push negated values and negate them back when you pop</span>
+max_h = []
+<span class="tok-k">for</span> x <span class="tok-k">in</span> [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>]:
+    heapq.heappush(max_h, -x)
+<span class="tok-b">print</span>(-heapq.heappop(max_h))      <span class="tok-c"># 8</span>
+
+<span class="tok-c"># Top k: the built-in nlargest uses a heap of size k</span>
+<span class="tok-b">print</span>(heapq.nlargest(<span class="tok-n">3</span>, [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>]))   <span class="tok-c"># [9, 8, 5]</span>
+
+<span class="tok-c"># For equal priorities, add an increasing counter to keep arrival order (and avoid comparing the data itself)</span>
+order = itertools.count()
+tasks = []
+heapq.heappush(tasks, (<span class="tok-n">2</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;write report&quot;</span>))
+heapq.heappush(tasks, (<span class="tok-n">1</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;answer email&quot;</span>))
+heapq.heappush(tasks, (<span class="tok-n">2</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;team meeting&quot;</span>))
+<span class="tok-k">while</span> tasks:
+    priority, _, name = heapq.heappop(tasks)
+    <span class="tok-b">print</span>(priority, name)         <span class="tok-c"># 1 answer email → 2 write report → 2 team meeting</span></code></pre></figure>
+<p><code>heapq</code> doesn't offer <code>IncreaseKey</code>, because it has no idea which slot each item currently occupies. In practice people use a small trick called <strong>lazy deletion</strong>: when a priority changes, don't hunt for the old entry; just push a new one. Later, when you pop an entry and find it's outdated, simply skip it. Almost every implementation of Dijkstra's algorithm does it this way.</p>
+
+<h2 id="s10">Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Peek at the max (Max)</td><td>O(1)</td><td>It's right at position 0</td></tr>
+    <tr><td>Sift down (SiftDown)</td><td>O(log <var>n</var>)</td><td>At most the height of the tree, two comparisons per level</td></tr>
+    <tr><td>Insert, IncreaseKey</td><td>O(log <var>n</var>)</td><td>Float up, at most to the root</td></tr>
+    <tr><td>ExtractMax</td><td>O(log <var>n</var>)</td><td>Move the last item to the root, then sift down</td></tr>
+    <tr><td>Build a heap bottom-up</td><td>O(<var>n</var>)</td><td>Most nodes live near the bottom, so their paths are short</td></tr>
+    <tr><td>Heapsort</td><td>O(<var>n</var> log <var>n</var>)</td><td>Same in the best, average and worst case; in place with O(1) extra space; not stable</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch06-heapsort.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">sift_down</span>(a, i, n):
+    <span class="tok-s">&quot;&quot;&quot;Sift a[i] down to its proper place within a[0..n-1] (modifies a directly); return the number of swaps.&quot;&quot;&quot;</span>
+    swaps = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-n">2</span> * i + <span class="tok-n">1</span> &lt; n:                    <span class="tok-c"># i still has a child</span>
+        c = <span class="tok-n">2</span> * i + <span class="tok-n">1</span>                       <span class="tok-c"># assume the left child is larger</span>
+        <span class="tok-k">if</span> c + <span class="tok-n">1</span> &lt; n <span class="tok-k">and</span> a[c + <span class="tok-n">1</span>] &gt; a[c]:
+            c += <span class="tok-n">1</span>                          <span class="tok-c"># the right child is larger</span>
+        <span class="tok-k">if</span> a[c] &lt;= a[i]:
+            <span class="tok-k">break</span>                           <span class="tok-c"># the max-heap rule already holds</span>
+        a[i], a[c] = a[c], a[i]
+        i = c
+        swaps += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> swaps
+
+
+<span class="tok-k">def</span> <span class="tok-f">build_max_heap</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;Rearrange a into a max-heap in place, and return a.&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span> - <span class="tok-n">1</span>, -<span class="tok-n">1</span>, -<span class="tok-n">1</span>):     <span class="tok-c"># bottom-up</span>
+        sift_down(a, i, n)
+    <span class="tok-k">return</span> a
+
+
+<span class="tok-k">def</span> <span class="tok-f">heap_sort</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;Sort a from small to large with heapsort (in place), and return a.&quot;&quot;&quot;</span>
+    build_max_heap(a)
+    <span class="tok-k">for</span> end <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(a) - <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):
+        a[<span class="tok-n">0</span>], a[end] = a[end], a[<span class="tok-n">0</span>]         <span class="tok-c"># move the largest to the heap&#x27;s last slot</span>
+        sift_down(a, <span class="tok-n">0</span>, end)                <span class="tok-c"># heap shrinks by one; repair the root</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Heapsort</strong><span>ch06-heapsort.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch06-heapsort.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch06-heapsort.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch06-heapsort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch06-heapsort.ipynb" download="ch06-heapsort.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s11">Practice questions</h2>
+<details class="exercise">
+  <summary>Is the array [9, 7, 8, 3, 6, 10, 4] a max-heap? If not, what's wrong, and how would you fix it?</summary>
+  <p>Check each parent against its children. The 9 at position 0 has children 7 and 8: fine. The 7 at position 1 has children 3 and 6 at positions 3 and 4: fine. The 8 at position 2 has children 10 and 4 at positions 5 and 6. Here's the problem: 10 is larger than its parent 8.</p>
+  <p>Only the 10 is "too big", so we just let it float up. First swap it with its parent 8 to get [9, 7, 10, 3, 6, 8, 4]. Now 10 is at position 2, and its parent is the 9 at position 0. 10 is still larger, so swap once more to get [10, 7, 9, 3, 6, 8, 4]. With 10 at the root, every parent-child pair follows the rule.</p>
+</details>
+<details class="exercise">
+  <summary>Build a heap bottom-up from [2, 9, 4, 7, 1, 8]. What is the result, and how many swaps does it take?</summary>
+  <p><var>n</var> = 6, so we start at position ⌊6/2⌋ − 1 = 2 and work backward.</p>
+  <p>The 4 at position 2: its only child is the 8 at position 5. 4 is smaller, so they swap, giving [2, 9, 8, 7, 1, 4]. The 9 at position 1: its children are 7 and 1, and 9 is not smaller than either, so nothing moves. The 2 at position 0: its children are 9 and 8, so it swaps with the larger, 9, giving [9, 2, 8, 7, 1, 4]. Now 2 is at position 1 with children 7 and 1, so it swaps with 7, giving [9, 7, 8, 2, 1, 4]. Now 2 is at position 3 and has no children left.</p>
+  <p>The result is [9, 7, 8, 2, 1, 4], after 3 swaps in total. Double-check it: 9 ≥ 7, 8; 7 ≥ 2, 1; 8 ≥ 4. Everything holds.</p>
+</details>
+<details class="exercise">
+  <summary>In a max-heap of <var>n</var> distinct numbers, where can the smallest number be? What about the second largest?</summary>
+  <p>The smallest number can't have any children, because a child would have to be smaller than it (the numbers are all different), and it's already the smallest. So it must be a leaf, somewhere in positions ⌊<var>n</var>/2⌋ through <var>n</var> − 1. This also shows that finding the minimum in a max-heap still means looking at about half of the numbers, even in the best approach.</p>
+  <p>As for the second-largest number, its parent must be larger than it, and the only larger number is the maximum. So its parent is the root, which means it must be at position 1 or position 2 (as long as <var>n</var> ≥ 2).</p>
+</details>
+<details class="exercise">
+  <summary>Is heapsort stable? Explain with a small example.</summary>
+  <p>No. Two equal numbers are enough to see it. Say the array is [5<sub>a</sub>, 5<sub>b</sub>], where the subscripts only record their original order. While building the heap, the 5<sub>a</sub> at position 0 is not smaller than its child 5<sub>b</sub>, so nothing moves. Then sorting swaps the root 5<sub>a</sub> with the last slot 5<sub>b</sub>, giving [5<sub>b</sub>, 5<sub>a</sub>]. The one that used to come first, a, now comes second, so heapsort is not stable.</p>
+  <p>If you need stability, you can make the original position part of the comparison, for example by comparing (value, original position) pairs. The price is storing an extra piece of data for each item.</p>
+</details>
+<details class="exercise">
+  <summary>A million scores keep pouring in, and you only want to know "the current top 10" at all times. Why use a <strong>min</strong>-heap of size 10 instead of a max-heap?</summary>
+  <p>At every moment we need to decide, "Is this new score good enough to break into the top 10?" The bar to clear is the <strong>lowest</strong> score among the current top 10. If those 10 scores are kept in a min-heap, the bar sits at the root, and a glance costs O(1). If the new score is higher, replace the root with it and sift down, which is O(log 10). If it isn't, just skip it.</p>
+  <p>With a max-heap, the root would be first place, which doesn't help with the bar at all; the lowest score would be hidden in some leaf, and you'd have to search for it every time. Overall the min-heap approach is O(<var>n</var> log <var>k</var>) with <var>k</var> = 10 here, which is barely more than the time to read the data once, and it only needs to remember 10 numbers.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/top-k-frequent-elements/">347. Top K Frequent Elements</a><span class="p-algo">Counting with a hash table + a min-heap of size k (the top k)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0347_top_k_frequent_elements.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/">703. Kth Largest Element in a Stream</a><span class="p-algo">A min-heap of size k (always holding the current top k)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0703_kth_largest_element_in_a_stream.py">Solution →</a></li>
+</ul>
+
+<h2 id="s12">What's next</h2>
+<p>Heapsort sorts by "picking out the largest", with a guaranteed O(<var>n</var> log <var>n</var>). The next chapter's <a href="../../../en/sorting/quick-sort/">quicksort</a> takes a completely different road: first "split into two groups", then handle each group on its own. Its worst case is worse, yet in practice it's often faster, and we'll see how randomness makes it dependable. Later, in <a href="../../../en/sorting/order-statistics/">Medians and Order Statistics</a>, you'll meet the "top k" problem again and learn a method that needs no heap and takes only O(<var>n</var>) on average. And if you're curious about even faster priority queues, <a href="../../../en/advanced-ds/fibonacci-heaps/">Fibonacci heaps</a> bring IncreaseKey down to amortized O(1), which makes Dijkstra's algorithm run faster.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch06"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/basics/probabilistic-analysis/"><small>Previous · Chapter 5</small><span>Probability and randomization</span></a><a class="next" href="../../../en/sorting/quick-sort/"><small>Next · Chapter 7</small><span>Quicksort</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">What a heap looks like</a></li><li><a href="#s3">Sift-down: the basic repair</a></li><li><a href="#s4">Animation: build a heap and heapsort</a></li><li><a href="#s5">Building a heap bottom-up</a></li><li><a href="#s6">Heapsort</a></li><li><a href="#s7">Priority queues</a></li><li><a href="#s8">Where heaps come in handy</a></li><li><a href="#s9">Python&#x27;s heapq</a></li><li><a href="#s10">Complexity summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s11">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s12">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

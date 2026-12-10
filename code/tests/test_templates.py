@@ -5,7 +5,9 @@ import unittest
 
 from _helpers import CODE, run_python, tail
 
-TEMPLATES = sorted(p for p in (CODE / "templates").glob("*.py") if not p.name.startswith("_"))
+# 中文版在 code/templates/，英文與日文版在 code/templates/en/、code/templates/ja/
+TEMPLATES = sorted(p for d in ("", "en", "ja") for p in (CODE / "templates" / d).glob("*.py") if not p.name.startswith("_"))
+PASSED = ("全部測試通過", "All tests passed", "すべてのテストに合格")
 
 
 class TemplateTests(unittest.TestCase):
@@ -14,10 +16,10 @@ class TemplateTests(unittest.TestCase):
 
     def test_each_template_passes_its_self_test(self):
         for path in TEMPLATES:
-            with self.subTest(template=path.name):
+            with self.subTest(template=path.relative_to(CODE / "templates").as_posix()):
                 proc = run_python([path], cwd=path.parent)
                 self.assertEqual(proc.returncode, 0, f"{path.name} 執行失敗：\n{tail(proc.stderr)}")
-                self.assertIn("全部測試通過", proc.stdout, f"{path.name} 沒有印出「全部測試通過」")
+                self.assertTrue(any(m in proc.stdout for m in PASSED), f"{path.name} 沒有印出「全部測試通過」")
 
 
 if __name__ == "__main__":

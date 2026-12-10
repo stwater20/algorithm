@@ -1,0 +1,244 @@
+<!--
+{
+  "id": "ch21",
+  "kind": "chapter",
+  "chapter": "ch21",
+  "notebooks": [
+    "ch21-minimum-spanning-trees"
+  ],
+  "slug": "graph/minimum-spanning-trees/",
+  "title": "Minimum Spanning Trees Explained Visually: The Cut Property, Kruskal's and Prim's Algorithms",
+  "h1": "Minimum Spanning Trees",
+  "nav": "Minimum spanning trees",
+  "desc": "Learn minimum spanning trees with interactive animations: why the cheapest way to connect everything is a tree, how the cut property and safe edges make greedy choices correct, and how Kruskal's algorithm (sorting plus union-find) and Prim's algorithm (a priority queue) work, why they are right, and how fast they run.",
+  "card": "Connect every place for the lowest total cost by always picking an edge that is both cheap and safe."
+}
+-->
+<p class="lede">You want to connect a handful of towns with fiber-optic cable and spend as little money as possible. Which routes should you lay? This is the minimum spanning tree problem. Its answer is reassuringly simple: at every step, pick the route that looks cheapest right now and doesn't waste money, and you end up with the best possible network. In this chapter you'll see why such a greedy approach never makes a single wrong choice.</p>
+
+<h2>Start with a picture</h2>
+<p>Imagine you work for a county government and you're in charge of building its internet network. The county has eight towns. Engineers have already surveyed which pairs of towns could be joined by fiber, and how much each stretch would cost (some run through the mountains and are expensive; others follow a flat highway and are cheap). Your job is to choose some of these routes so that <strong>any two towns can reach each other through the fiber</strong> (relaying through other towns is fine), while keeping <strong>the total cost as low as possible</strong>.</p>
+<p>First, think about this: could the cheapest plan ever contain a loop? Suppose towns A, B and C are all connected to each other, so the three routes form a triangle. Remove the most expensive of the three. A, B and C can still reach each other (any signal that used the removed route can go around through the other two), and you've saved some money. So <strong>the cheapest plan never contains a cycle</strong>.</p>
+<p>In graph theory, a graph that connects all of its vertices and has no cycle is called a <strong>tree</strong>. So what you're looking for is a tree that connects every town and has the smallest total cost. That is the star of this chapter: the <strong>minimum spanning tree (MST)</strong>.</p>
+
+<h2>Stating the problem precisely</h2>
+<aside class="callout def"><p class="callout-title">Definition</p><p>Take a connected, undirected graph <var>G</var> = (<var>V</var>, <var>E</var>) in which every edge (<var>u</var>, <var>v</var>) has a weight <var>w</var>(<var>u</var>, <var>v</var>). A <strong>spanning tree</strong> of <var>G</var> is a tree made of edges chosen from <var>E</var> that reaches every vertex in <var>V</var> and contains no cycle. Its weight is the sum of the weights of its edges. A spanning tree with the smallest possible weight is a <strong>minimum spanning tree</strong>.</p></aside>
+<p>A few small facts are worth remembering now, because we'll lean on them again and again. First, a tree with <var>V</var> vertices always has exactly <var>V</var> − 1 edges: with one fewer it falls apart into two pieces, and with one more it contains a cycle. Second, between any two vertices of a tree there is exactly one path. Third, adding any new edge to a tree creates exactly one cycle, and removing any edge from that cycle turns it back into a tree. This third fact is the main tool for every proof in this chapter. We'll call it "swapping an edge."</p>
+<p>A graph can have more than one minimum spanning tree. When several edges share the same weight, there may be several different trees that are all equally cheap. Later you'll see that when all the edge weights are different, there is only one answer.</p>
+
+<h2>One safe edge at a time</h2>
+<p>The two most famous minimum spanning tree algorithms, Kruskal's and Prim's, look very different on the surface, but deep down they share the same idea. Let's make that shared idea clear first; after that, the two algorithms are just two ways of carrying it out.</p>
+<p>Imagine you're holding a basket, which we'll call <var>X</var>. It holds the routes you've already decided to lay. At first the basket is empty. We add one route at a time, and we stick to one rule:</p>
+<aside class="callout key"><p class="callout-title">The basket's promise</p><p>At every moment, all the routes in basket <var>X</var> fit inside <strong>some</strong> minimum spanning tree.</p></aside>
+<p>When the basket is empty, the promise holds right away, since an empty basket fits inside any minimum spanning tree. If every route we add keeps the promise, then once the basket holds <var>V</var> − 1 routes, it is a spanning tree in its own right, and it sits inside some minimum spanning tree. The two have the same number of edges, so the basket <strong>is</strong> a minimum spanning tree.</p>
+<p>An edge that you can add while keeping the promise is called a <strong>safe edge</strong> for <var>X</var>. Written in Python, the whole method is only a few lines. For now we hand the key step, "find a safe edge," to a helper function <code>find_safe_edge</code> that someone else provides:</p>
+<pre data-title="generic_mst.py"><code class="language-python">def generic_mst(n, edges, find_safe_edge):
+    basket = []                            # basket X: routes we've decided to lay
+    while len(basket) &lt; n - 1:
+        u, v, w = find_safe_edge(basket)   # find an edge that is safe for the basket
+        basket.append((u, v, w))
+    return basket                          # exactly n − 1 edges: a minimum spanning tree</code></pre>
+<p>This might sound like an empty promise: "if you choose correctly every time, you'll end up correct." The real question is: <strong>how do you recognize a safe edge?</strong> The cut property in the next section answers exactly that.</p>
+
+<h2>The cut property</h2>
+<p>Let's start with three new words. Split all the vertices into two groups: call one group <var>S</var>, and the rest <var>V</var> − <var>S</var>. Such a split is a <strong>cut</strong>. Picture drawing a line across the map with a knife so that the towns fall on two sides. An edge whose two ends land on different sides <strong>crosses</strong> the cut. If no edge in basket <var>X</var> crosses the cut, we say the cut <strong>respects</strong> <var>X</var>: the knife doesn't sever any route you've already committed to. Finally, among all the edges that cross the cut, the one with the smallest weight (there may be a tie) is called a <strong>light edge</strong> for that cut.</p>
+<aside class="callout key"><p class="callout-title">The cut property</p><p>Suppose basket <var>X</var> fits inside some minimum spanning tree. Take any cut that respects <var>X</var>. Then every light edge of that cut is safe for <var>X</var>.</p></aside>
+<p>In everyday words: <strong>make any cut you like, as long as it doesn't sever a route you've already chosen; then the cheapest route across that cut is a safe pick.</strong> Here's the intuition. The towns on the two sides of the knife must end up joined by some route that crosses it, or the network would be split in half. Since you have to cross anyway, crossing with the cheapest route can't possibly hurt you.</p>
+<p>The animation below lets you check this with your own hands. Click a town (or one of the letter buttons below the message) to put it on the <var>S</var> side, and you've made a cut. The crossing routes light up, and the lightest one gets its own highlight. Pressing "Put the light edge in the basket" runs one pass of the <code>generic_mst</code> loop. Try adding routes one by one until the basket holds 7, and see what the total cost turns out to be. Also try cutting through a route that's already in the basket on purpose, and see what happens.</p>
+
+<figure class="viz" data-viz="ch21-cut">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Click a town to put it on the S side of the cut.</p>
+  <noscript><p>This interactive animation needs JavaScript to work, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>No matter how you cut or in what order you add routes, as long as each cut respects the basket and you add its light edge, the total cost always comes out to 34. That's the power of the cut property: it doesn't care how you choose your cuts; it only asks you to take the lightest edge.</p>
+
+<h3>Why is the cut property true?</h3>
+<p>This is the most important proof in the chapter, and it uses the "swapping an edge" trick. On a first read you can skip it and come back after you've seen both algorithms.</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 260" role="img" aria-label="The exchange argument for the cut property: in the minimum spanning tree T, the path from u to v is u, a, x, y, b, v, and the edge from x to y crosses the cut. Adding the light edge from u to v creates a cycle; removing the edge from x to y still leaves a spanning tree, and its total length does not grow.">
+<rect x="16" y="16" width="262" height="228" rx="22" style="fill:var(--c-key, #0a84ff);fill-opacity:0.07;stroke:var(--c-key, #0a84ff);stroke-width:1.5"/>
+<rect x="322" y="16" width="262" height="228" rx="22" style="fill:none;stroke:var(--muted, #7d6e63);stroke-width:1.5;stroke-dasharray:6 5"/>
+<text x="147.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-key, #0a84ff)" font-weight="600">One side of the cut: S</text>
+<text x="453.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)" font-weight="600">The other side: V − S</text>
+<line x1="120" y1="90" x2="70" y2="190" style="stroke:currentColor;stroke-width:3"/>
+<line x1="70" y1="190" x2="210" y2="190" style="stroke:currentColor;stroke-width:3"/>
+<line x1="210" y1="190" x2="400" y2="200" style="stroke:var(--c-bad, #ff453a);stroke-width:4"/>
+<line x1="400" y1="200" x2="530" y2="200" style="stroke:currentColor;stroke-width:3"/>
+<line x1="530" y1="200" x2="480" y2="90" style="stroke:currentColor;stroke-width:3"/>
+<line x1="120" y1="90" x2="480" y2="90" style="stroke:var(--c-good, #30c35a);stroke-width:4;stroke-dasharray:9 6"/>
+<circle cx="120" cy="90" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="120.0" y="90.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">u</text>
+<circle cx="70" cy="190" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="70.0" y="190.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a</text>
+<circle cx="210" cy="190" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="210.0" y="190.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">x</text>
+<circle cx="480" cy="90" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="480.0" y="90.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">v</text>
+<circle cx="400" cy="200" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="400.0" y="200.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">y</text>
+<circle cx="530" cy="200" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="530.0" y="200.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">b</text>
+<text x="300.0" y="76.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-good, #30c35a)" font-weight="600">Light edge (u, v)</text>
+<text x="305.0" y="216.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-bad, #ff453a)" font-weight="600">(x, y): a tree edge that also crosses the cut</text>
+</svg>
+<figcaption>Suppose the minimum spanning tree T doesn't use the light edge (u, v). The path from u to v inside T must cross the cut somewhere, say at (x, y). Swap (x, y) for (u, v): you still have a spanning tree, and it costs no more.</figcaption>
+</figure>
+<p>Let <var>T</var> be a minimum spanning tree that contains <var>X</var>, and let (<var>u</var>, <var>v</var>) be a light edge crossing the cut (<var>S</var>, <var>V</var> − <var>S</var>), where the cut respects <var>X</var>. If <var>T</var> already contains (<var>u</var>, <var>v</var>), there's nothing to prove. Otherwise, since <var>T</var> is a tree, it has a path from <var>u</var> to <var>v</var>. Because <var>u</var> and <var>v</var> are on opposite sides of the cut, that path must cross the cut at least once. Call one of the crossing edges on the path (<var>x</var>, <var>y</var>).</p>
+<p>Since the cut respects <var>X</var>, (<var>x</var>, <var>y</var>) is not in the basket. Now remove (<var>x</var>, <var>y</var>) from <var>T</var> and add (<var>u</var>, <var>v</var>); call the result <var>T</var>′. Removing (<var>x</var>, <var>y</var>) breaks <var>T</var> into two pieces, with <var>u</var> in one and <var>v</var> in the other, and adding (<var>u</var>, <var>v</var>) joins the two pieces again. So <var>T</var>′ is still a spanning tree (it has <var>V</var> − 1 edges and is connected). Because (<var>u</var>, <var>v</var>) is a light edge, <var>w</var>(<var>u</var>, <var>v</var>) ≤ <var>w</var>(<var>x</var>, <var>y</var>), so the total weight of <var>T</var>′ is at most that of <var>T</var>. <var>T</var> was already as small as possible, so <var>T</var>′ is also a minimum spanning tree, and it contains <var>X</var> (we didn't remove anything from the basket) as well as (<var>u</var>, <var>v</var>). The promise still holds, so (<var>u</var>, <var>v</var>) is safe.</p>
+<div class="note">The cut property has a "mirror image" friend called the <strong>cycle property</strong>: if an edge is the single heaviest edge on some cycle, it can't be in any minimum spanning tree. The reason is again an edge swap. If some minimum spanning tree used that edge, you could remove it and put in another, lighter edge from the same cycle that rejoins the two pieces, and you'd get a cheaper tree, which is impossible. This is the idea behind Kruskal's algorithm skipping "edges that would form a cycle."</div>
+
+<h2>Kruskal's algorithm</h2>
+<p>Kruskal's idea is very direct: <strong>sort all the routes from cheapest to most expensive and look at them one at a time, starting with the cheapest. If the two ends of a route aren't connected yet, lay it. If they're already connected, laying it would only create a cycle, so skip it.</strong></p>
+<p>You can picture a bunch of separate little islands. At first, each town is an island by itself. Every route you lay merges two islands into one. If both ends of a route are already on the same island, that route is redundant. Once all the towns have merged into one big island, the network is done.</p>
+<p>Answering "are these two towns on the same island?" and "merge these two islands" quickly is exactly what the <a href="{{link:ch19}}">disjoint-set</a> data structure (also called union-find) is best at: <code>sets.find(u)</code> returns the representative of the set that <var>u</var> belongs to, and <code>sets.union(u, v)</code> merges two sets. In the animation below, the small label next to each town is the result of <code>find</code>, and towns in the same set share a color. The Python code beside it is exactly the same as the <code>kruskal</code> function in the notebook.</p>
+
+<figure class="viz" data-viz="ch21-kruskal">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for Kruskal's algorithm">
+<li>def kruskal(n, edges):</li>
+<li>    sets = DisjointSet(n)               # every vertex starts in its own set</li>
+<li>    chosen, total = [], 0</li>
+<li>    for u, v, w in sorted(edges, key=lambda e: e[2]):</li>
+<li>        if sets.find(u) != sets.find(v):  # the ends are in different sets</li>
+<li>            chosen.append((u, v, w))</li>
+<li>            total += w</li>
+<li>            sets.union(u, v)            # merge the two sets into one</li>
+<li>            if len(chosen) == n - 1:</li>
+<li>                break                   # everything is connected</li>
+<li>        else:</li>
+<li>            continue                    # would form a cycle: skip it</li>
+<li>    if len(chosen) &lt; n - 1:</li>
+<li>        return None                     # the graph is not connected</li>
+<li>    return total, chosen</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Walking through the example</h3>
+<p>The default map has 8 towns and 13 routes. After sorting, the cheapest is F–G (1). Its ends are in different sets, so lay it. Next, D–G (2), B–F (3), A–B (4) and C–D (5) each join two different sets as well, so all of them get laid. At this point A, B, C, D, F and G are all in the same set.</p>
+<p>The next route, C–F (6), is different: C and F can already reach each other along C–D–G–F, so laying it would only make a cycle. Skip it. A–E (7) brings E in, so lay it. B–C (8), A–F (9), C–G (10) and E–F (11) all have ends that are already connected, so they're all skipped. D–H (12) brings in the last town, H. Now there are 7 routes and all 8 towns are connected, so the remaining G–H (13) doesn't even need a look. The total cost is 1 + 2 + 3 + 4 + 5 + 7 + 12 = 34.</p>
+
+<h3>Why is it correct?</h3>
+<p>Every route Kruskal lays is a light edge for some cut. Suppose it's about to lay (<var>u</var>, <var>v</var>), and the island <var>u</var> is on right now is <var>C</var>. Look at the cut that separates "island <var>C</var>" from "everywhere else":</p>
+<ul>
+  <li>It respects the basket: every route in the basket lies inside some island, so no route in the basket leads out of <var>C</var>.</li>
+  <li>(<var>u</var>, <var>v</var>) crosses it: <var>v</var> is on a different island.</li>
+  <li>(<var>u</var>, <var>v</var>) is the lightest crossing edge: every cheaper route has already been looked at. If such a route had its ends on different islands back then, it was laid and went into the basket. If its ends were on the same island, they are still on the same island now (islands only merge; they never split). Either way, it doesn't cross this cut.</li>
+</ul>
+<p>So, by the cut property, every route Kruskal lays is safe. And every skipped route had ends that were already connected, so laying it would only have formed a cycle. It could never be part of the tree the basket eventually becomes.</p>
+
+<h3>How long does it take?</h3>
+<p>Sorting <var>E</var> edges takes O(<var>E</var> log <var>E</var>). After that, the loop does at most 2<var>E</var> <code>find</code> operations and <var>V</var> − 1 <code>union</code> operations. If the disjoint-set structure uses "union by size (or rank)" together with "path compression," all of these operations together take nearly linear time, much faster than the sort. So the total is <strong>O(<var>E</var> log <var>E</var>)</strong>. And since <var>E</var> ≤ <var>V</var><sup>2</sup>, we have log <var>E</var> ≤ 2 log <var>V</var>, so it's often written as <strong>O(<var>E</var> log <var>V</var>)</strong>. If the edges come already sorted, or the weights are small integers that counting sort can handle, Kruskal gets even faster.</p>
+
+<h2>Prim's algorithm</h2>
+<p>Prim takes a different road. Instead of letting many little islands grow at the same time, it <strong>starts from a single town and lets one tree slowly grow</strong>. At each step it looks at all the routes between "towns already in the tree" and "towns not yet connected," picks the cheapest one, and pulls one new town into the tree. It's like a drop of ink on paper, spreading outward ring by ring, always toward the direction of least resistance first.</p>
+<p>To find "the cheapest one" quickly, Prim keeps a number <var>key</var>[<var>v</var>] for every town <var>v</var> that isn't connected yet: the least it would cost, right now, to connect <var>v</var> to the tree with a single route. All the unconnected towns wait in a <strong>priority queue</strong> ordered by <var>key</var>. Each time, Prim takes out the town with the smallest <var>key</var>, adds it to the tree, and then uses it to update its neighbors' keys: if connecting a neighbor through this new member is cheaper, its <var>key</var> goes down. This "found a cheaper connection, so update it" move is a lot like relaxation in <a href="{{link:ch22-dijkstra}}">Dijkstra's algorithm</a>. The difference is that Prim compares "the cost of one edge," while Dijkstra compares "the total distance from the start."</p>
+<p>The Python beside the animation is the most direct version, <code>prim_array</code>: in each round it scans every town that isn't connected yet and picks the one with the smallest <var>key</var> (the cells below the map line them up by <var>key</var> from smallest to largest, just like a priority queue). Here <code>adj[u]</code> is a list of (neighbor, cost) pairs, and <code>INF</code> stands for infinity. The notebook also has a version that uses <code>heapq</code>; we'll explain the difference between the two when we talk about running time.</p>
+
+<figure class="viz" data-viz="ch21-prim">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for Prim's algorithm">
+<li>def prim_array(n, adj, root=0):</li>
+<li>    key = [INF] * n                 # cheapest way to attach to the tree</li>
+<li>    parent = [None] * n</li>
+<li>    in_tree = [False] * n</li>
+<li>    key[root], total = 0, 0</li>
+<li>    for _ in range(n):</li>
+<li>        rest = [x for x in range(n) if not in_tree[x]]</li>
+<li>        u = min(rest, key=lambda x: key[x])  # smallest key</li>
+<li>        if key[u] == INF:</li>
+<li>            return None             # the graph is not connected</li>
+<li>        in_tree[u] = True           # attach u to the tree</li>
+<li>        total += key[u]</li>
+<li>        for v, w in adj[u]:</li>
+<li>            if not in_tree[v] and w &lt; key[v]:</li>
+<li>                key[v] = w          # a cheaper connection</li>
+<li>                parent[v] = u</li>
+<li>    return total, parent</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Walking through the example</h3>
+<p>Start from A: A joins the tree, and the keys of its neighbors B, E and F become 4, 7 and 9. The smallest in the queue is B (4), so B joins along with A–B. B lowers F's key from 9 to 3 and gives C a key of 8. Next, F (3) comes out; F gives G a key of 1 and lowers C to 6. G (1) comes out; D becomes 2 and H becomes 13. D (2) comes out; C drops again to 5 and H drops to 12. After that, C (5), E (7) and H (12) come out in that order. The towns join in the order A, B, F, G, D, C, E, H, and the total cost is 4 + 3 + 1 + 2 + 5 + 7 + 12 = 34. It's the same tree Kruskal chose; only the order in which it grew is different. Try another starting town: the total cost will still be 34.</p>
+
+<h3>Why is it correct?</h3>
+<p>At any moment, look at the cut between "towns already in the tree" and "towns not yet connected." All the routes in the basket are inside the tree, so this cut respects the basket. For every unconnected town <var>v</var>, <var>key</var>[<var>v</var>] is exactly the cost of the cheapest route from the tree to <var>v</var>. Taking out the town with the smallest <var>key</var> is the same as picking the cheapest of all the routes crossing this cut, which is a light edge. By the cut property, it's safe.</p>
+
+<h3>How long does it take?</h3>
+<p>The running time depends on how the priority queue is built:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Priority queue</th><th>Prim's running time</th><th>Best suited for</th></tr></thead>
+  <tbody>
+    <tr><td>A plain array, scanned in full to find the minimum each time</td><td>O(<var>V</var><sup>2</sup>)</td><td>Dense graphs, such as "an edge between every pair of vertices"</td></tr>
+    <tr><td>Binary heap</td><td>O(<var>E</var> log <var>V</var>)</td><td>Ordinary sparse graphs; the most common choice</td></tr>
+    <tr><td><a href="{{link:ext-fib}}">Fibonacci heap</a></td><td>O(<var>E</var> + <var>V</var> log <var>V</var>)</td><td>Fastest in theory; larger constant factors in practice</td></tr>
+  </tbody>
+</table></div>
+<p>With a binary heap, you extract the minimum <var>V</var> times and lower a <var>key</var> at most <var>E</var> times, each costing O(log <var>V</var>), for a total of O((<var>V</var> + <var>E</var>) log <var>V</var>). Since the graph is connected, <var>E</var> ≥ <var>V</var> − 1, so this is O(<var>E</var> log <var>V</var>). Python's <code>heapq</code> has no "decrease key" operation. The usual workaround is to push the new (cost, vertex) pair onto the heap again, and when you pop an entry whose vertex is already in the tree, treat it as an outdated record and skip it. The heap holds at most O(<var>E</var>) entries, so the time is still O(<var>E</var> log <var>V</var>). That's how the notebook does it.</p>
+<p>On the other hand, if the graph is very dense, for example points in the plane where every pair can be connected (<var>E</var> is about <var>V</var><sup>2</sup> / 2), the simplest array version is actually the best: O(<var>V</var><sup>2</sup>) is already as fast as "looking at every edge once," and you skip the overhead of the heap.</p>
+
+<h2>When is the answer unique?</h2>
+<p>Press "Lots of equal costs" in the animations, and sometimes you'll notice that Kruskal and Prim don't pick exactly the same routes, yet the total cost is always the same. That's because routes with equal costs can stand in for each other. So when is there only one answer?</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>If every edge has a different weight, there is exactly one minimum spanning tree.</p></aside>
+<p>You can skip this proof on a first read. Suppose there were two different minimum spanning trees, <var>T</var><sub>1</sub> and <var>T</var><sub>2</sub>. Among the edges that appear in only one of them, pick the one with the smallest weight and call it <var>e</var>; say <var>e</var> is in <var>T</var><sub>1</sub> but not in <var>T</var><sub>2</sub>. Adding <var>e</var> to <var>T</var><sub>2</sub> creates a cycle, and that cycle must contain some edge <var>f</var> that isn't in <var>T</var><sub>1</sub> (otherwise <var>T</var><sub>1</sub> would contain the whole cycle). Since <var>f</var> appears only in <var>T</var><sub>2</sub>, <var>w</var>(<var>f</var>) ≥ <var>w</var>(<var>e</var>), and because all weights are different, <var>w</var>(<var>f</var>) &gt; <var>w</var>(<var>e</var>). Then swapping <var>f</var> out of <var>T</var><sub>2</sub> and putting <var>e</var> in gives a spanning tree cheaper than <var>T</var><sub>2</sub>, which contradicts "<var>T</var><sub>2</sub> is a minimum."</p>
+<p>When some weights repeat, there may be several minimum spanning trees. But they share an interesting feature: if you list each tree's edge weights from smallest to largest, you get exactly the same sequence every time. In other words, different minimum spanning trees only differ by trading "equally expensive routes" for one another.</p>
+
+<h2>Choosing between the two</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>Kruskal</th><th>Prim</th></tr></thead>
+  <tbody>
+    <tr><td>Intuition</td><td>Many little islands, merged one route at a time from cheap to expensive</td><td>One tree growing outward from a starting point</td></tr>
+    <tr><td>Tools needed</td><td>Sorting + disjoint sets</td><td>A priority queue (heap)</td></tr>
+    <tr><td>Time</td><td>O(<var>E</var> log <var>V</var>)</td><td>O(<var>E</var> log <var>V</var>); array version O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>Best suited for</td><td>Sparse graphs; problems that hand you a "list of edges"</td><td>Dense graphs (with the array version); problems that give an adjacency list or adjacency matrix</td></tr>
+    <tr><td>When the graph isn't connected</td><td>Naturally gives a minimum spanning tree for each piece (a minimum spanning forest)</td><td>Only grows the piece that contains the starting vertex</td></tr>
+    <tr><td>Common extensions</td><td>Clustering, looking only at edges with weight ≤ some value, offline processing</td><td>Complete graphs (points in the plane, every pair connected)</td></tr>
+  </tbody>
+</table></div>
+<p>When solving problems, if the input is a list of (u, v, w) edges, Kruskal is usually the most natural to write. If the input is a set of points in the plane where any two can be connected, you have a dense complete graph, and the O(<var>V</var><sup>2</sup>) version of Prim is the best deal; you don't even need to build the list of edges.</p>
+
+<h2>Where else is it used?</h2>
+<ul>
+  <li><strong>Planning all kinds of networks.</strong> Fiber, power lines, water pipes, roads: whenever the problem is "connect every location with the shortest total length," a minimum spanning tree is the first tool to reach for.</li>
+  <li><strong>Clustering.</strong> Want to split a pile of data points into <var>k</var> groups so that different groups are as far apart as possible? Run Kruskal, but stop when <var>k</var> sets remain. That's the same as removing the <var>k</var> − 1 most expensive edges from the minimum spanning tree. Among all ways to split the points into <var>k</var> groups, the groups you get this way have the largest possible distance between their closest members.</li>
+  <li><strong>Paths whose worst stretch is as small as possible.</strong> Sometimes you don't care about a path's total length but about "the worst stretch along the way." For example, you might want a route whose noisiest segment is as quiet as possible. The path between two points in the minimum spanning tree is the answer.</li>
+  <li><strong>The backbone of approximation algorithms.</strong> The classic traveling salesperson problem is very hard to solve exactly, but walking around a minimum spanning tree and taking shortcuts gives a route guaranteed to be at most twice as long as the best one. You'll meet this in the chapter on <a href="{{link:ch35}}">approximation algorithms</a>.</li>
+  <li><strong>Generating mazes.</strong> Treat the cells of a grid as vertices and the walls between neighboring cells as edges. Give each wall a random weight, run Kruskal, and knock down the walls it chooses. You get a maze with exactly one path between any two cells.</li>
+</ul>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Five vertices P, Q, R, S, T have these edges and weights: P–Q 2, Q–R 3, P–R 4, R–S 5, Q–S 6, S–T 7, R–T 8. Find the minimum spanning tree with Kruskal, and with Prim starting from T.</summary>
+  <p>Kruskal: go through the edges by weight. P–Q (2) joins different sets, so take it; Q–R (3), take it; P–R (4): P and R are already connected through Q, so skip it; R–S (5), take it; Q–S (6): Q and S are already connected through R, so skip it; S–T (7), take it. Now there are 4 edges and all 5 vertices are connected, so R–T (8) doesn't need a look. The total weight is 2 + 3 + 5 + 7 = 17.</p>
+  <p>Prim starting from T: T's neighbors S and R get keys 7 and 8. Take out S (7); S lowers R to 5 and gives Q a key of 6. Take out R (5); R lowers Q to 3 and gives P a key of 4. Take out Q (3); Q lowers P to 2. Finally take out P (2). The vertices join in the order T, S, R, Q, P, the chosen edges are S–T, R–S, Q–R, P–Q, and the total weight is 7 + 5 + 3 + 2 = 17, the same as Kruskal's result.</p>
+</details>
+<details class="exercise">
+  <summary>"A minimum spanning tree never uses the most expensive edge in the whole graph." Is that true?</summary>
+  <p>No. If the most expensive edge is the only connection some vertex has to the rest of the graph, every spanning tree must use it, and the minimum spanning tree is no exception. Think of a town that can only be reached through one very expensive undersea cable. The correct statement is the cycle property: the most expensive edge is guaranteed to be left out only if it lies on some cycle and is the single most expensive edge on that cycle. On the default map, the most expensive route, G–H (13), lies on the cycle D–G–H, so it isn't chosen. But if you removed the D–H route, G–H would become H's only connection, and it would have to be chosen.</p>
+</details>
+<details class="exercise">
+  <summary>Is the path between two points in a minimum spanning tree always the shortest path between them?</summary>
+  <p>Not necessarily. Take a triangle: A–B with weight 2, B–C with weight 2, and A–C with weight 3. The minimum spanning tree is {A–B, B–C}, with total weight 4, cheaper than any spanning tree that includes A–C (total weight 5). But to get from A to C, the path in the tree costs 2 + 2 = 4, while going straight along A–C costs only 3. A minimum spanning tree cares about "the total cost of connecting everything," not "the distance between two particular points." To find shortest paths, use the methods in the next chapter.</p>
+</details>
+<details class="exercise">
+  <summary>If you add the same number c to the weight of every edge, does the minimum spanning tree change? What about shortest paths?</summary>
+  <p>The minimum spanning tree doesn't change. Every spanning tree has exactly V − 1 edges, so every tree's total weight goes up by exactly (V − 1)c, and the tree that was smallest before is still the smallest afterward. (You can also see it from the algorithms: the order of Kruskal's sort doesn't change at all, and neither does any comparison Prim makes.)</p>
+  <p>Shortest paths are a different story. Different paths use different numbers of edges, and a path with more edges gets c added more times. A path that "takes a detour, but every stretch is short" might lose, after the change, to one that "goes straight there but is longer."</p>
+</details>
+<details class="exercise">
+  <summary>Use the minimum spanning tree of the default map to split the 8 towns into 3 groups so that the closest distance between different groups is as large as possible. How should you split them, and what is that distance?</summary>
+  <p>The 7 edges of the minimum spanning tree have weights 1, 2, 3, 4, 5, 7 and 12. Remove the two most expensive ones, D–H (12) and A–E (7), and the tree breaks into three pieces: {H}, {E} and {A, B, C, D, F, G}. This is the same as stopping Kruskal when 3 sets remain.</p>
+  <p>The edges between different groups are now A–E (7), E–F (11), D–H (12) and G–H (13), so the closest distance is 7. Any other way of splitting into 3 groups has a closest distance between groups of at most 7, because such a split must cut some edge of the minimum spanning tree whose weight is at most 7.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>A minimum spanning tree cares about "the total cost of connecting every place." The next chapter, <a href="{{link:ch22}}">single-source shortest paths</a>, asks a different question: starting from one place, what is the shortest distance to every other place? The two problems look alike, but their answers are often different trees; it helps to read it alongside the third practice question above. If the "merging islands" idea behind Kruskal still feels unfamiliar, you can go back to <a href="{{link:ch19}}">disjoint sets</a>; to brush up on the basics of exploring a graph, return to <a href="{{link:ch20}}">elementary graph algorithms</a>.</p>

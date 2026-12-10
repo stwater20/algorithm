@@ -1,0 +1,295 @@
+<!--
+{
+  "id": "ch10",
+  "kind": "chapter",
+  "chapter": "ch10",
+  "slug": "data-structures/elementary/",
+  "title": "Elementary Data Structures Explained Visually: Arrays, Stacks, Queues, Linked Lists and Trees",
+  "h1": "Elementary Data Structures",
+  "nav": "Elementary data structures",
+  "desc": "Interactive animations of the most basic data structures: how arrays and matrices sit in memory, last-in first-out stacks, queues built on a circular array, doubly linked lists with a sentinel, and rooted trees stored as left-child, right-sibling, with Python code and practice.",
+  "card": "Stacks, queues, linked lists and trees: the groundwork for every data structure.",
+  "notebooks": ["ch10-elementary-data-structures"]
+}
+-->
+<p class="lede">So far we've spent our time "arranging" and "picking out" numbers, and the container was almost always an array. From this chapter on, the spotlight moves to the containers themselves: how should data be stored so that later you can find it, add to it and remove from it quickly? The stacks, queues, linked lists and rooted trees in this chapter are groundwork that nearly every program relies on. None of them is complicated, but each hides one small, clever idea worth remembering, and the fancier data structures later on are all assembled from these parts.</p>
+
+<h2>Start with a picture</h2>
+<p>Imagine you're helping tidy the kitchen of a small restaurant. Clean plates are stacked one on top of another, and when you need one you take it from the top. Order tickets from the dining room are clipped to a rail one by one, and the cook starts with the oldest. The ingredients in the fridge are labeled and tracked on a single list, and when one runs out, it gets crossed off. Three kinds of things, three ways of arranging them, and each arrangement exists to make "the thing you do most often" fast.</p>
+<p>Data structures do exactly the same job. The data in a program is often a collection that keeps changing: things get added, things get taken away, and sometimes you need to ask "is this thing in here?" A collection that changes like this is called a <strong>dynamic set</strong>. Each element usually has a <strong>key</strong> that identifies it, and it may carry other data along with it. The operations we care about fall roughly into two groups:</p>
+<ul>
+  <li><strong>Queries</strong>: search for a key, find the smallest or largest, or find the element that comes right after (the successor) or right before (the predecessor) a given one.</li>
+  <li><strong>Modifications</strong>: insert a new element, or delete one.</li>
+</ul>
+<p>No single data structure makes every operation fastest. Choosing one really means first figuring out "which operations will I do most?" and then picking the arrangement that makes those cheapest. You can look at every data structure in this chapter from that angle: what did it make fast, and what did it give up in return?</p>
+
+<h2>Arrays in memory</h2>
+<p>Let's start with the most familiar one, the <strong>array</strong>. You can picture a computer's memory as a long row of numbered little boxes, each with its own address. An array asks memory for one whole <strong>contiguous</strong> stretch of boxes and puts the elements in one after another. If the array starts at address <var>a</var> and each element takes <var>b</var> bytes, then element <var>i</var> (counting from 0) lives at:</p>
+<div class="formula">address = <var>a</var> + <var>i</var> × <var>b</var></div>
+<p>One multiplication and one addition, and it makes no difference whether <var>i</var> is 3 or three million. That's the array's greatest talent: <strong>reaching any element by its index takes O(1)</strong>. The price is that every element must be the same size and you have to decide up front how many boxes you need. And if you want to insert an element in the middle, every element after it has to shift back one box.</p>
+<p>What about a two-dimensional matrix? Memory has only one dimension, so a matrix must first be "flattened" into a single row. There are two common ways to flatten it. <strong>Row-major</strong> order goes row by row: all of row 0 first, then row 1, and so on. That's the default in C and in Python's NumPy. <strong>Column-major</strong> order goes column by column, and it's what Fortran, MATLAB and R use. For a <var>rows</var> × <var>cols</var> matrix, the element in row <var>r</var>, column <var>c</var> sits at this position in the row:</p>
+<div class="formula">Row-major: <var>r</var> × <var>cols</var> + <var>c</var>&emsp;&emsp;&emsp;Column-major: <var>c</var> × <var>rows</var> + <var>r</var></div>
+<p>Switch between the two layouts in the animation below and see what the same matrix looks like once it's flattened. Notice that in row-major order, the elements of one row sit snugly next to each other in memory; in column-major order, the neighbors are the elements of one column instead.</p>
+
+<figure class="viz" data-viz="ch10-matrix-layout">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the row-major and column-major position formulas">
+<li>def row_major_index(r, c, rows, cols):</li>
+<li>    return r * cols + c             # row by row</li>
+<li>def col_major_index(r, c, rows, cols):</li>
+<li>    return c * rows + r             # column by column</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Both layouts store exactly the same data; the difference is "which elements are neighbors." That affects speed. When the CPU reads from memory, it brings a small nearby chunk into its cache along with it, so walking through memory in order is much faster than jumping around. For a matrix stored row-major, visiting it row by row is faster than visiting it column by column, sometimes several times faster, even though both ways have exactly the same time complexity.</p>
+<div class="note">A Python <code>list</code> is also one contiguous stretch of boxes, but the boxes don't hold the elements themselves. They hold "references" that point to the elements. That's why one list can hold integers, strings and another list all at once, while every box is still the same size.</div>
+
+<h2>Stacks: last in, first out</h2>
+<p>A <strong>stack</strong> is like that pile of plates in the kitchen: freshly washed plates go on top, and when you need one you take it from the top too. The last one put in is the first one taken out, a rule called <strong>last-in, first-out (LIFO)</strong>. A stack has just two main operations: <code>push</code>, which puts an element on top, and <code>pop</code>, which takes the top element off.</p>
+<p>Building a stack on an array feels very natural. Keep an array <code>data</code>, plus an integer <code>top</code> that remembers "which box holds the top element." When the stack is empty, <code>top</code> is −1. A <code>push</code> adds one to <code>top</code> and writes the element into that box; a <code>pop</code> hands over the element in box <code>top</code> and subtracts one from <code>top</code>. Each operation touches only one integer and one box of the array, so both are O(1).</p>
+<p>There are two situations to watch for. Pushing onto a stack that's already full is called <strong>overflow</strong>; popping from an empty stack is called <strong>underflow</strong>. Underflow deserves special attention: the elements you took out are actually still sitting in the array, and if the program doesn't check <code>top</code> first, it will hand out these "ghosts" as if they were real data. That kind of bug is hard to track down.</p>
+
+<figure class="viz" data-viz="ch10-stack">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for a stack built on an array">
+<li>def push(self, x):</li>
+<li>    if self.top == len(self.data) - 1:</li>
+<li>        raise OverflowError("stack is full")</li>
+<li>    self.top += 1</li>
+<li>    self.data[self.top] = x</li>
+<li>def pop(self):</li>
+<li>    if self.top == -1:</li>
+<li>        raise IndexError("stack is empty")</li>
+<li>    self.top -= 1</li>
+<li>    return self.data[self.top + 1]</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Press "Pop" a few times and then "Push", and you'll see the faded old number simply get overwritten. A stack never needs to "clean out" a box: as long as <code>top</code> says a box isn't part of the stack, it isn't part of the stack.</p>
+<p>In Python, the built-in <code>list</code> already makes a handy stack. Both <code>append</code> and <code>pop()</code> work at the end, take O(1) on average, and when the list fills up it switches to a bigger array on its own, so it never overflows:</p>
+<pre data-title="list_as_stack.py"><code class="language-python">stack = []
+stack.append(3)        # push 3
+stack.append(8)        # push 8
+print(stack[-1])       # peek at the top: 8
+print(stack.pop())     # take out 8
+print(stack.pop())     # take out 3
+print(len(stack) == 0) # empty now: True</code></pre>
+<p>Stacks are everywhere inside a computer. When one function calls another, "where to pick up again after returning" goes onto the call stack, and the function called last returns first. An editor's "undo" feature pushes each change onto a stack in order and undoes starting from the newest. Checking whether brackets match and turning recursion into a loop both rely on stacks too. Whenever a problem has the flavor of "whatever started last has to finish first," think of a stack.</p>
+<p>Let's use brackets as an example. To check whether <code>{[()]}(</code> is balanced, read from left to right: push every opening bracket, and for every closing bracket, pop one off and see whether it's the same kind. Reading <code>{</code>, <code>[</code> and <code>(</code> pushes them in order, so from bottom to top the stack holds <code>{ [ (</code>. Next comes <code>)</code>; the pop gives <code>(</code>, a match. Then <code>]</code> matches <code>[</code> and <code>}</code> matches <code>{</code>, and the stack is empty again. Finally we read <code>(</code>, push it, and the string ends with one opening bracket still unclosed in the stack, so the string isn't balanced. Why must a closing bracket match "the one on top"? Because the bracket opened last has to be closed first. An interleaved string like <code>([)]</code> gets caught on the spot: when <code>)</code> arrives, the pop gives <code>[</code>.</p>
+
+<h2>Queues: first in, first out</h2>
+<p>A <strong>queue</strong> is like the line at a bubble tea shop: newcomers join the back of the line, and the counter serves people from the front. Whoever arrived first leaves first, a rule called <strong>first-in, first-out (FIFO)</strong>. Its two operations are <code>enqueue</code>, which joins the back, and <code>dequeue</code>, which leaves from the front.</p>
+<p>The most obvious approach uses an array with elements starting at box 0. A <code>dequeue</code> takes box 0 and then shifts every remaining element forward one box. That's correct, but every <code>dequeue</code> moves O(<var>n</var>) elements, which gets slow once the line is long. Try a different idea: if moving people is tiring, don't move them. Move "the counter" instead. We use <code>head</code> to remember which box holds the front of the line, and <code>tail</code> to remember the empty spot where the next person will stand. An <code>enqueue</code> puts the element at <code>tail</code> and moves <code>tail</code> back one box; a <code>dequeue</code> takes from <code>head</code> and moves <code>head</code> back one box.</p>
+<p>The new trouble is that <code>head</code> and <code>tail</code> keep marching toward the back, so they soon reach the end of the array while a big empty stretch opens up at the front. The fix is to join the two ends of the array into a ring: after the last box, the next one is box 0. This is called a <strong>circular array</strong>, and in code it only takes a remainder, <code>(i + 1) % len(data)</code>. We also keep <code>size</code>, the number of elements right now, so checking for empty or full needs only one number: <code>size == 0</code> means empty and <code>size == len(data)</code> means full.</p>
+
+<figure class="viz" data-viz="ch10-queue">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for a queue built on a circular array">
+<li>def enqueue(self, x):</li>
+<li>    if self.size == len(self.data):</li>
+<li>        raise OverflowError("queue is full")</li>
+<li>    self.data[self.tail] = x</li>
+<li>    self.tail = (self.tail + 1) % len(self.data)</li>
+<li>    self.size += 1</li>
+<li>def dequeue(self):</li>
+<li>    if self.size == 0:</li>
+<li>        raise IndexError("queue is empty")</li>
+<li>    x = self.data[self.head]</li>
+<li>    self.head = (self.head + 1) % len(self.data)</li>
+<li>    self.size -= 1</li>
+<li>    return x</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Try "Demo: go around until overflow" and watch for the moment <code>tail</code> jumps from the last box back to box 0. The ring on top and the row of boxes underneath are the same array, just drawn two ways. On the ring, <code>head</code> and <code>tail</code> are simply two pointers that keep moving clockwise: <code>tail</code> seats people at the front of the motion, and <code>head</code> sends them off behind it. Neither operation moves any other element, so both are O(1).</p>
+<p>Out in the real world, a circular array has a common name: a <strong>ring buffer</strong>. Your keyboard first drops the keys you press into a small ring buffer, and a program takes them out one by one when it has time. When music plays, the decoder keeps writing sound data at the front while the sound card keeps reading it out behind. What these situations share: a fixed capacity, putting in and taking out at the same time, and absolutely no pausing to move data around.</p>
+<aside class="callout think"><p class="callout-title">Think about it: why keep a separate size?</p>
+<p>With only <code>head</code> and <code>tail</code>, the two are equal when the queue is empty. But when the queue is completely full, <code>tail</code> has gone all the way around and caught up with <code>head</code>, so they're equal then too. Those two numbers alone can't tell empty from full. Keeping <code>size</code> as well is the most direct fix; another common approach deliberately leaves one box unused forever, so that "full" becomes "one more step and <code>tail</code> would bump into <code>head</code>."</p>
+</aside>
+<p>A Python <code>list</code> isn't a good queue: <code>pop(0)</code> has to shift every remaining element forward, which is exactly the O(<var>n</var>) we just worked to avoid. The right tool is <code>collections.deque</code> from the standard library. It can add and remove at both ends in O(1), and it's called a <strong>double-ended queue</strong>:</p>
+<pre data-title="deque_queue.py"><code class="language-python">from collections import deque
+
+line = deque()
+line.append("Mia")         # join the back of the line
+line.append("Leo")
+line.appendleft("manager") # a deque can also add at the front
+print(line.popleft())      # manager
+print(line.popleft())      # Mia
+print(list(line))          # ['Leo']</code></pre>
+<p>One of the most important uses of a queue is <a href="{{link:ch20}}">breadth-first search</a>, which you'll meet later: vertices discovered first are handled first, so the search spreads outward one layer at a time. Operating system schedulers, print jobs and network packet buffers are queues too.</p>
+
+<h2>Linked lists</h2>
+<p>The elements of an array are strung together by "sitting next to each other"; a <strong>linked list</strong> strings them together with pointers instead. Each element is a separate <strong>node</strong>, and besides its key, a node remembers "who comes next." That way the nodes can be scattered anywhere in memory, and inserting or deleting a node in the middle only means changing a few pointers, with no other elements moved.</p>
+<p>A list that only remembers the next node is a <strong>singly linked list</strong>; one where every node remembers both the next node, <code>next</code>, and the previous one, <code>prev</code>, is a <strong>doubly linked list</strong>. The benefit of going both ways: when you're holding a node, you can unhook it from the list directly, because it knows who's on either side.</p>
+<p>The easiest place to make mistakes with linked lists is the special cases at the ends: inserting at the very front means updating the "head," deleting the last node means updating the "tail," and an empty list is a case all its own. There's a lovely trick that makes all of these special cases disappear: add a dummy node that holds no data, called a <strong>sentinel</strong>, and let it play both "the node before the head" and "the node after the tail." The list becomes a loop: the sentinel's <code>next</code> is the first node and its <code>prev</code> is the last node. When the list is empty, the sentinel's <code>next</code> and <code>prev</code> both point to itself.</p>
+<aside class="callout key"><p class="callout-title">Key idea: a sentinel gives every node neighbors</p>
+<p>With a sentinel, every real node always has a node on each side (possibly the sentinel itself), so "insert after <var>p</var>" and "remove <var>x</var>" each need only one version of the code. No checking for <code>None</code>, and no special handling for the head, the tail or an empty list. The sentinel costs one extra node of space, and in return you get shorter code that's harder to get wrong.</p>
+</aside>
+<p>The animation below draws the list in a row. The arcs above are <code>next</code>, the arcs below are <code>prev</code>, and the S on the far left is the sentinel. Try inserting at the front, inserting at the back, searching and deleting, and watch which pointer each step changes.</p>
+
+<figure class="viz" data-viz="ch10-linked-list">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for a doubly linked list with a sentinel">
+<li>def insert_after(self, p, key):</li>
+<li>    x = Node(key)</li>
+<li>    x.next = p.next                 # first the new node meets its neighbors</li>
+<li>    x.prev = p</li>
+<li>    p.next.prev = x                 # then the neighbors point to it</li>
+<li>    p.next = x</li>
+<li>    return x</li>
+<li>def search(self, key):</li>
+<li>    x = self.nil.next</li>
+<li>    while x is not self.nil and x.key != key:</li>
+<li>        x = x.next</li>
+<li>    return x                        # the sentinel means "not found"</li>
+<li>def delete(self, x):</li>
+<li>    x.prev.next = x.next</li>
+<li>    x.next.prev = x.prev</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>The order of the four pointer changes during an insert matters. The first two steps change only the new node's own pointers, so the original list isn't touched at all; only the last two steps make the neighbors point to the new node. If you did it the other way around and ran <code>p.next = x</code> first, you'd lose track of whatever used to come after <code>p</code>, because the only pointer that remembered it has just been overwritten. "Connect the new before you disconnect the old" is a good habit whenever you change pointers.</p>
+<p>Deleting is inserting in reverse: make the node before <var>x</var> point straight to the node after <var>x</var>, then make the node after <var>x</var> point back to the node before it, and <var>x</var> has been "bypassed." In the animation on this page, "Delete" first finds the node with <code>search</code> and then hands it to <code>delete</code>.</p>
+<p>So where's the cost? A linked list has no indexes. To find a key, or to get "element number <var>i</var>," you can only start at the front and walk along <code>next</code> one node at a time, which is O(<var>n</var>) in the worst case. That's why linked lists suit situations where "you're already holding a node and want to change things right around it," such as the list in each slot of the hash table in the next chapter, or the nodes lined up by last use in an LRU cache.</p>
+<p>When you choose between an array and a linked list in practice, two things matter besides time complexity. The first is space: besides its key, every node stores two extra pointers, which on a 64-bit computer is 16 more bytes. If the key itself is just a small integer, the pointers are bigger than the data. The second is the cache: array elements stand side by side in memory, the CPU moves a small chunk into its cache at once, and the next several elements don't need another trip to memory. Linked list nodes are scattered all over, and every step may need a trip to memory. So for "insert in the middle," even though an array has to shift O(<var>n</var>) elements, with modest amounts of data it often still runs faster in practice than walking to the middle of a linked list and inserting there. Linked lists really shine when you already have the node in hand: no walking, just do the work.</p>
+
+<h2>Simulating pointers with arrays</h2>
+<p>If your language has no pointers, or you want to keep all the nodes packed tightly together, you can simulate them with arrays. The idea is to replace "a node" with "an array index": keep two arrays, <code>key</code> and <code>nxt</code>. Node <var>i</var>'s key goes in <code>key[i]</code>, the index of the node after it goes in <code>nxt[i]</code>, and −1 means "there is no next node."</p>
+<p>How do you keep track of the boxes that aren't in use yet? String them into a list too, called the <strong>free list</strong>. To get a new node, take a box from the front of the free list; when you're done with it, put it back at the front of the free list. Look closely and you'll see the free list is really a stack, so both operations are O(1):</p>
+<pre data-title="free_list.py"><code class="language-python">key = [None] * 6
+nxt = [1, 2, 3, 4, 5, -1]     # at first, every box is on the free list
+free = 0                       # the first box of the free list
+
+def allocate():
+    global free
+    if free == -1:
+        raise MemoryError("no free boxes left")
+    i = free
+    free = nxt[i]              # take a box from the front of the free list
+    return i
+
+def release(i):
+    global free
+    nxt[i] = free              # put it back at the front of the free list
+    free = i
+
+head = -1                      # a real list: 3 → 7
+for k in (7, 3):
+    i = allocate()
+    key[i], nxt[i] = k, head   # insert at the front
+    head = i
+print(key[head], key[nxt[head]])   # 3 7</code></pre>
+<p>You'll see this style a lot in competitive programming and embedded systems: all the nodes live in one array, there's no need to ask the system for memory again and again, and it's friendlier to the cache.</p>
+
+<h2>Representing rooted trees</h2>
+<p>In a linked list, each node has just one "next." If you let a node have several "nexts," you get a tree. A <strong>rooted tree</strong> has one special node serving as the root, and every other node has exactly one parent.</p>
+<p>If each node has at most two children, which makes it a <strong>binary tree</strong>, the representation is straightforward: each node keeps three pointers, <code>parent</code>, <code>left</code> and <code>right</code>. But what if there's no limit on the number of children? Think of a company org chart or the folders in a file system: a node might have one child, or a hundred. Give every node a fixed-size array of children, and if it's too small things won't fit, while if it's too big you waste space.</p>
+<p>Let's look at the binary tree case first. In Python, a node can be a tiny class whose three pointers all start as <code>None</code>:</p>
+<pre data-title="binary_node.py"><code class="language-python">class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.parent = None     # the parent; the root's parent is None
+        self.left = None       # left child
+        self.right = None      # right child
+
+root = TreeNode(5)
+root.left = TreeNode(3)
+root.left.parent = root
+print(root.left.parent.key)    # 5: you can walk from a child back to its parent</code></pre>
+<p><code>parent</code> isn't strictly needed: <code>left</code> and <code>right</code> alone let you walk from the root to any node. The benefit of storing it is that when you're holding a node, you can walk straight up without searching again from the root. When <a href="{{link:ch12}}">binary search trees</a> look for "the next larger key" later on, they'll use exactly this ability to walk upward.</p>
+<p>There's a very clever answer called the <strong>left-child, right-sibling representation</strong>. Each node still has only two pointers, but their meaning changes: <code>left</code> points to its <strong>first child</strong>, and <code>right</code> points to its <strong>next sibling</strong>. To list all the children of a node, take <code>left</code> once and then keep following <code>right</code>, as if walking a linked list. However many children there are, each node uses only two pointers, so <var>n</var> nodes take O(<var>n</var>) space in total.</p>
+
+<figure class="viz" data-viz="ch10-lcrs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code that converts a rooted tree to the left-child, right-sibling representation">
+<li>def to_lcrs(children, root):</li>
+<li>    left, right = {}, {}</li>
+<li>    stack = [root]</li>
+<li>    right[root] = None              # the root has no siblings</li>
+<li>    while stack:</li>
+<li>        u = stack.pop()</li>
+<li>        kids = children.get(u, [])</li>
+<li>        left[u] = kids[0] if kids else None</li>
+<li>        for i, c in enumerate(kids):</li>
+<li>            right[c] = kids[i + 1] if i + 1 &lt; len(kids) else None</li>
+<li>            stack.append(c)</li>
+<li>    return left, right</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>The top half is the original tree and the bottom half is the binary tree after conversion. During the conversion, we use a stack to remember "nodes whose children haven't been handled yet." Each time, we take out a node, set its <code>left</code>, then string its children together one by one with <code>right</code> and push them onto the stack. You'll see the original edges from a parent to its second and third children gradually fade, because sibling-to-sibling <code>right</code> links have replaced them. Try a few random trees and notice that, in the bottom half, the node down and to the left of any node is always its first child.</p>
+<p>Trees have other representations too, each suited to its own situations. A <a href="{{link:ch06}}">heap</a> stores an entire complete binary tree in one array and works out parent and child relationships from the indexes. The <a href="{{link:ch19}}">disjoint sets</a> you'll meet later record only each node's parent, because all they ever need is to "walk up to the root." Which one to choose brings us right back to the question from the start of this chapter: which operations do you do most?</p>
+
+<h2>Complexity summary</h2>
+<p>Here are this chapter's data structures side by side (<var>n</var> is the current number of elements):</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Array (by index)</th><th>Stack</th><th>Queue (circular array)</th><th>Doubly linked list (with sentinel)</th></tr></thead>
+  <tbody>
+    <tr><td>Access element <var>i</var></td><td>O(1)</td><td>Top only, O(1)</td><td>Front only, O(1)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>Search for a key</td><td>O(<var>n</var>)</td><td>Not supported</td><td>Not supported</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>Insert</td><td>At the end O(1), in the middle O(<var>n</var>)</td><td><code>push</code> O(1)</td><td><code>enqueue</code> O(1)</td><td>After a known node O(1)</td></tr>
+    <tr><td>Delete</td><td>At the end O(1), in the middle O(<var>n</var>)</td><td><code>pop</code> O(1)</td><td><code>dequeue</code> O(1)</td><td>A known node O(1)</td></tr>
+    <tr><td>Extra space</td><td>None</td><td>One integer</td><td>Three integers</td><td>Two pointers per node, plus one sentinel</td></tr>
+  </tbody>
+</table></div>
+<p>"Not supported" in the table isn't a weakness; it's by design. Stacks and queues deliberately offer only two operations, and in return each operation is O(1) and the structure can't be misused. The left-child, right-sibling representation lets a tree of any shape use only O(<var>n</var>) space; finding a node's <var>k</var>-th child means walking O(<var>k</var>) steps along the siblings.</p>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>An array stack with capacity 4 starts out empty. Do push 3, push 8, pop, push 5, push 1, pop, pop, push 9 in that order. What does each of the three pops take out? What are <code>data</code> and <code>top</code> at the end?</summary>
+  <p>Push 3 goes into box 0 and push 8 into box 1, so now <code>top</code> = 1. The first pop takes out 8 and <code>top</code> becomes 0. Push 5 writes into box 1 (overwriting the leftover 8), push 1 writes into box 2, and <code>top</code> = 2. The second pop takes out 1, the third pop takes out 5, and <code>top</code> is back to 0. Finally, push 9 writes into box 1.</p>
+  <p>The three pops take out 8, 1 and 5, in that order. At the end, <code>data</code> = [3, 9, 1, None] and <code>top</code> = 1, so from bottom to top the stack is 3, 9. The 1 in box 2 is just a leftover old value and isn't part of the stack, because it's above <code>top</code>.</p>
+</details>
+<details class="exercise">
+  <summary>A circular queue with capacity 5 (using the code on this page, so dequeue doesn't clear old values) starts out empty. Enqueue 1, 2, 3, 4, dequeue three times, then enqueue 5, 6, 7. What are <code>head</code>, <code>tail</code>, <code>size</code> and <code>data</code> at the end? Which numbers are in the queue, from front to back?</summary>
+  <p>After 1 through 4 go in, they sit in boxes 0 through 3, with <code>tail</code> = 4 and <code>size</code> = 4. The three dequeues take out 1, 2 and 3 in order, <code>head</code> moves to 3, and <code>size</code> = 1. Enqueue 5 goes into box 4 and <code>tail</code> = (4 + 1) % 5 = 0, wrapping around to the start; enqueue 6 goes into box 0 and enqueue 7 into box 1, so <code>tail</code> = 2 and <code>size</code> = 4.</p>
+  <p>At the end, <code>head</code> = 3, <code>tail</code> = 2, <code>size</code> = 4 and <code>data</code> = [6, 7, 3, 4, 5], where the 3 in box 2 is a leftover from an element that already left. Starting at <code>head</code> and going around for 4 boxes gives boxes 3, 4, 0 and 1, so the queue from front to back is 4, 5, 6, 7.</p>
+</details>
+<details class="exercise">
+  <summary>A 3 × 4 matrix is stored in memory starting at address 1000, and each element takes 8 bytes. At what address is element <var>M</var>[2][1] (counting from 0)? What if the matrix is stored column-major instead?</summary>
+  <p>Row-major: the position is <var>r</var> × <var>cols</var> + <var>c</var> = 2 × 4 + 1 = 9, so the address is 1000 + 9 × 8 = 1072. Before it come all of row 0 and row 1 (8 elements), plus the 1 element ahead of it in row 2, exactly 9, which agrees with the formula.</p>
+  <p>Column-major: the position is <var>c</var> × <var>rows</var> + <var>r</var> = 1 × 3 + 2 = 5, so the address is 1000 + 5 × 8 = 1040. Before it come all of column 0 (3 elements), plus the 2 elements ahead of it in column 1.</p>
+</details>
+<details class="exercise">
+  <summary>Write <code>reverse(self)</code>, which reverses an entire doubly linked list with a sentinel in O(<var>n</var>) time and O(1) extra space, without creating any new nodes.</summary>
+  <p>The key observation: after reversing, each node's old <code>next</code> becomes its <code>prev</code> and its old <code>prev</code> becomes its <code>next</code>, and that's true for the sentinel too (the old first node becomes the last one, so the sentinel's <code>prev</code> must point to it). So all you have to do is swap the two pointers of every node, sentinel included:</p>
+  <pre data-title="reverse_list.py"><code class="language-python">def reverse(self):
+    x = self.nil
+    while True:
+        x.next, x.prev = x.prev, x.next   # swap the two pointers
+        x = x.prev                         # after the swap, the old next is in prev
+        if x is self.nil:
+            break</code></pre>
+  <p>Each node is visited once and only one variable, <code>x</code>, is used, so it's O(<var>n</var>) time and O(1) space. Notice that after the swap you move along <code>prev</code>, because the old <code>next</code> has been moved into <code>prev</code>. For an empty list, both of the sentinel's pointers point to itself, they still do after the swap, and the loop runs once and stops, which is also correct.</p>
+</details>
+<details class="exercise">
+  <summary>In the left-child, right-sibling representation, you have only two dictionaries, <code>left</code> and <code>right</code>. How do you work out how many children node <var>u</var> has? How do you work out how many leaves the whole tree has?</summary>
+  <p>The children of <var>u</var> are exactly the nodes you pass when you start at <code>left[u]</code> and keep following <code>right</code>, so just count the length of this "sibling chain." The time is proportional to the number of children:</p>
+  <pre data-title="lcrs_count.py"><code class="language-python">def count_children(u, left, right):
+    count, c = 0, left[u]
+    while c is not None:
+        count += 1
+        c = right[c]
+    return count
+
+def count_leaves(left):
+    return sum(1 for u in left if left[u] is None)</code></pre>
+  <p>A leaf is a node with no children, which means <code>left[u]</code> is <code>None</code>, so just count how many <code>left</code> entries are empty, O(<var>n</var>). Notice that whether <code>right</code> is empty has nothing to do with being a leaf: an empty <code>right[u]</code> only means <var>u</var> is its parent's last child.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>With every data structure in this chapter, looking up a key means checking elements one at a time. The <a href="{{link:ch11}}">hash tables</a> of the next chapter combine the array's talent for "O(1) access by index" with the linked list's flexibility to "insert and delete at any time," so that search, insert and delete all take only O(1) on average. The chapter after that, on <a href="{{link:ch12}}">binary search trees</a>, turns this chapter's binary tree representation into a structure that keeps itself in order. From here on you'll see stacks, queues and linked lists show up again and again inside bigger algorithms. They're like building blocks: once you know them well, you can build just about anything.</p>

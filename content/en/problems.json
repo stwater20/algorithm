@@ -1,0 +1,263 @@
+{
+  "code/problems/cpe/uva10034_freckles.py": {
+    "algo": "Minimum spanning tree (O(V²) Prim's algorithm on a dense graph)"
+  },
+  "code/problems/cpe/uva10041_vitos_family.py": {
+    "algo": "Quickselect (borrowing quicksort's \"pick a pivot, split into two sides\" idea to find the median)"
+  },
+  "code/problems/cpe/uva10080_gopher_ii.py": {
+    "algo": "Maximum bipartite matching (augmenting paths)"
+  },
+  "code/problems/cpe/uva10107_what_is_the_median.py": {
+    "algo": "The insertion sort idea (bisect.insort puts each new number into a list that always stays sorted)"
+  },
+  "code/problems/cpe/uva10171_meeting_prof_miguel.py": {
+    "algo": "Floyd–Warshall all-pairs shortest paths (run once on each of the two graphs)"
+  },
+  "code/problems/cpe/uva10235_simply_emirp.py": {
+    "algo": "Sieve of Eratosthenes (build the prime table once, then each query is O(1))"
+  },
+  "code/problems/cpe/uva10327_flip_sort.py": {
+    "algo": "Bubble sort (the number of adjacent swaps, which is the number of inversions)"
+  },
+  "code/problems/cpe/uva10405_longest_common_subsequence.py": {
+    "algo": "Dynamic programming (longest common subsequence, keeping only two rows of the table)"
+  },
+  "code/problems/cpe/uva10474_where_is_the_marble.py": {
+    "algo": "Sort first, then binary search for \"the first position greater than or equal to x\" (lower_bound)"
+  },
+  "code/problems/cpe/uva10583_ubiquitous_religions.py": {
+    "algo": "Disjoint sets (Union-Find with union by rank + path compression)"
+  },
+  "code/problems/cpe/uva10608_friends.py": {
+    "algo": "Disjoint sets (Union-Find with union by size + path compression), also tracking how many people are in each group"
+  },
+  "code/problems/cpe/uva10810_ultra_quicksort.py": {
+    "algo": "Merge sort (counting inversions while merging), written as a bottom-up loop"
+  },
+  "code/problems/cpe/uva10986_sending_email.py": {
+    "algo": "Dijkstra's shortest-path algorithm (heapq as the priority queue)"
+  },
+  "code/problems/cpe/uva11462_age_sort.py": {
+    "algo": "Counting sort (the values fall in a small range, so just count how often each value appears)"
+  },
+  "code/problems/cpe/uva299_train_swapping.py": {
+    "algo": "Bubble sort (counting adjacent swaps)"
+  },
+  "code/problems/cpe/uva374_big_mod.py": {
+    "algo": "Modular exponentiation by repeated squaring"
+  },
+  "code/problems/cpe/uva439_knight_moves.py": {
+    "algo": "Breadth-first search (BFS) to find the fewest moves on an 8 × 8 board"
+  },
+  "code/problems/cpe/uva455_periodic_strings.py": {
+    "algo": "KMP prefix function π (the longest prefix that is also a suffix gives the smallest period)"
+  },
+  "code/problems/cpe/uva514_rails.py": {
+    "algo": "Stack simulation"
+  },
+  "code/problems/cpe/uva532_dungeon_master.py": {
+    "algo": "Breadth-first search (BFS) in three dimensions"
+  },
+  "code/problems/cpe/uva558_wormholes.py": {
+    "algo": "Bellman–Ford negative-cycle detection"
+  },
+  "code/problems/cpe/uva572_oil_deposits.py": {
+    "algo": "Graph search (DFS with an explicit stack), connected components"
+  },
+  "code/problems/cpe/uva674_coin_change.py": {
+    "algo": "Dynamic programming (counting combinations: add the coin denominations one at a time, so different orders of the same coins are not counted twice)"
+  },
+  "code/problems/cpe/uva820_internet_bandwidth.py": {
+    "algo": "Maximum flow (Edmonds–Karp: BFS finds augmenting paths in the residual network)"
+  },
+  "code/problems/leetcode/0001_two_sum.py": {
+    "algo": "Hash table (Python dict)"
+  },
+  "code/problems/leetcode/0020_valid_parentheses.py": {
+    "algo": "Stack"
+  },
+  "code/problems/leetcode/0028_find_the_index_of_the_first_occurrence_in_a_string.py": {
+    "algo": "KMP string matching (prefix function π)"
+  },
+  "code/problems/leetcode/0033_search_in_rotated_sorted_array.py": {
+    "algo": "Binary search"
+  },
+  "code/problems/leetcode/0034_find_first_and_last_position_of_element_in_sorted_array.py": {
+    "algo": "Binary search (lower_bound / upper_bound)"
+  },
+  "code/problems/leetcode/0035_search_insert_position.py": {
+    "algo": "Binary search"
+  },
+  "code/problems/leetcode/0043_multiply_strings.py": {
+    "algo": "Grade-school long multiplication (treat the digits as coefficients, multiply the polynomials, then carry); for very long inputs, the FFT can be used instead"
+  },
+  "code/problems/leetcode/0048_rotate_image.py": {
+    "algo": "Matrix transpose + reversing each row (in place, O(1) extra space)"
+  },
+  "code/problems/leetcode/0050_powx_n.py": {
+    "algo": "Divide and conquer (fast exponentiation by repeated squaring)"
+  },
+  "code/problems/leetcode/0053_maximum_subarray.py": {
+    "algo": "Kadane's algorithm (plus an O(n log n) divide-and-conquer version for comparison)"
+  },
+  "code/problems/leetcode/0069_sqrtx.py": {
+    "algo": "Binary search (binary search on the answer)"
+  },
+  "code/problems/leetcode/0072_edit_distance.py": {
+    "algo": "Dynamic programming (2D table, keeping only two rows to save space)"
+  },
+  "code/problems/leetcode/0075_sort_colors.py": {
+    "algo": "Three-way partitioning from quicksort"
+  },
+  "code/problems/leetcode/0088_merge_sorted_array.py": {
+    "algo": "The merge step of merge sort (filling from the back)"
+  },
+  "code/problems/leetcode/0098_validate_binary_search_tree.py": {
+    "algo": "Inorder traversal of a binary search tree (iterative version with a stack)"
+  },
+  "code/problems/leetcode/0102_binary_tree_level_order_traversal.py": {
+    "algo": "Breadth-first search (BFS, one whole level at a time)"
+  },
+  "code/problems/leetcode/0127_word_ladder.py": {
+    "algo": "Breadth-first search (BFS)"
+  },
+  "code/problems/leetcode/0146_lru_cache.py": {
+    "algo": "Hash table + doubly linked list with a sentinel"
+  },
+  "code/problems/leetcode/0147_insertion_sort_list.py": {
+    "algo": "Insertion sort"
+  },
+  "code/problems/leetcode/0148_sort_list.py": {
+    "algo": "Merge sort (bottom-up, non-recursive version)"
+  },
+  "code/problems/leetcode/0164_maximum_gap.py": {
+    "algo": "The bucket sort idea + the pigeonhole principle (keeping only each bucket's minimum and maximum)"
+  },
+  "code/problems/leetcode/0200_number_of_islands.py": {
+    "algo": "Breadth-first search (BFS)"
+  },
+  "code/problems/leetcode/0204_count_primes.py": {
+    "algo": "Sieve of Eratosthenes"
+  },
+  "code/problems/leetcode/0207_course_schedule.py": {
+    "algo": "Topological sort (Kahn's algorithm: in-degrees + a queue), cycle detection in a directed graph"
+  },
+  "code/problems/leetcode/0210_course_schedule_ii.py": {
+    "algo": "Topological sort (DFS, ordered by decreasing finish time)"
+  },
+  "code/problems/leetcode/0214_shortest_palindrome.py": {
+    "algo": "KMP prefix function π (finding the longest palindromic prefix)"
+  },
+  "code/problems/leetcode/0215_kth_largest_element_in_an_array.py": {
+    "algo": "Quickselect (random pivot + three-way partitioning)"
+  },
+  "code/problems/leetcode/0230_kth_smallest_element_in_a_bst.py": {
+    "algo": "Inorder traversal of a binary search tree (stopping at the k-th node)"
+  },
+  "code/problems/leetcode/0232_implement_queue_using_stacks.py": {
+    "algo": "A queue built from two stacks (amortized analysis)"
+  },
+  "code/problems/leetcode/0278_first_bad_version.py": {
+    "algo": "Binary search (finding the boundary)"
+  },
+  "code/problems/leetcode/0300_longest_increasing_subsequence.py": {
+    "algo": "The dynamic programming idea, sped up with binary search (\"how small can the last element be for each length?\")"
+  },
+  "code/problems/leetcode/0322_coin_change.py": {
+    "algo": "Dynamic programming (filling the table bottom-up: the fewest coins needed to make each amount)"
+  },
+  "code/problems/leetcode/0347_top_k_frequent_elements.py": {
+    "algo": "Counting with a hash table + a min-heap of size k (the top k)"
+  },
+  "code/problems/leetcode/0382_linked_list_random_node.py": {
+    "algo": "Reservoir sampling"
+  },
+  "code/problems/leetcode/0384_shuffle_an_array.py": {
+    "algo": "Fisher–Yates shuffle"
+  },
+  "code/problems/leetcode/0435_non_overlapping_intervals.py": {
+    "algo": "Greedy algorithm (activity selection: sort by end time and always keep the interval that ends first)"
+  },
+  "code/problems/leetcode/0450_delete_node_in_a_bst.py": {
+    "algo": "Deletion from a binary search tree (three cases + letting the successor take over)"
+  },
+  "code/problems/leetcode/0455_assign_cookies.py": {
+    "algo": "Greedy algorithm (sort, then two pointers: each cookie goes to the child with the smallest appetite it can satisfy)"
+  },
+  "code/problems/leetcode/0493_reverse_pairs.py": {
+    "algo": "Merge sort (counting along the way, just before each merge)"
+  },
+  "code/problems/leetcode/0547_number_of_provinces.py": {
+    "algo": "Disjoint sets (Union-Find with union by rank + path compression)"
+  },
+  "code/problems/leetcode/0587_erect_the_fence.py": {
+    "algo": "Convex hull (Andrew's monotone chain), keeping collinear points on the edges"
+  },
+  "code/problems/leetcode/0684_redundant_connection.py": {
+    "algo": "Disjoint sets (Union-Find) to detect \"would adding this edge create a cycle?\""
+  },
+  "code/problems/leetcode/0698_partition_to_k_equal_sum_subsets.py": {
+    "algo": "Bitmask dynamic programming (bitmask DP); an NP-complete problem in the subset-sum family"
+  },
+  "code/problems/leetcode/0701_insert_into_a_binary_search_tree.py": {
+    "algo": "Insertion into a binary search tree (search down until you reach an empty spot)"
+  },
+  "code/problems/leetcode/0703_kth_largest_element_in_a_stream.py": {
+    "algo": "A min-heap of size k (always holding the current top k)"
+  },
+  "code/problems/leetcode/0704_binary_search.py": {
+    "algo": "Binary search"
+  },
+  "code/problems/leetcode/0705_design_hashset.py": {
+    "algo": "Hash table (chaining), doubling the table when the load factor gets too high"
+  },
+  "code/problems/leetcode/0721_accounts_merge.py": {
+    "algo": "Disjoint sets (Union-Find) with each email as an element; emails in the same account are merged together"
+  },
+  "code/problems/leetcode/0729_my_calendar_i.py": {
+    "algo": "Overlap search in an interval tree (each search-tree node also stores the latest end time in its subtree)"
+  },
+  "code/problems/leetcode/0743_network_delay_time.py": {
+    "algo": "Dijkstra's shortest-path algorithm"
+  },
+  "code/problems/leetcode/0787_cheapest_flights_within_k_stops.py": {
+    "algo": "Bellman–Ford (with a limited number of rounds)"
+  },
+  "code/problems/leetcode/0797_all_paths_from_source_to_target.py": {
+    "algo": "Depth-first search (DFS) + backtracking, directed acyclic graph"
+  },
+  "code/problems/leetcode/0875_koko_eating_bananas.py": {
+    "algo": "Binary search (binary search on the answer)"
+  },
+  "code/problems/leetcode/0912_sort_an_array.py": {
+    "algo": "Merge sort"
+  },
+  "code/problems/leetcode/0943_find_the_shortest_superstring.py": {
+    "algo": "Bitmask dynamic programming (similar to Held–Karp for the traveling salesman problem); greedy merging is a common approximation algorithm"
+  },
+  "code/problems/leetcode/0973_k_closest_points_to_origin.py": {
+    "algo": "Quickselect (keyed on the squared distance; partition only, no full sort)"
+  },
+  "code/problems/leetcode/0994_rotting_oranges.py": {
+    "algo": "Multi-source breadth-first search (multi-source BFS)"
+  },
+  "code/problems/leetcode/1091_shortest_path_in_binary_matrix.py": {
+    "algo": "Breadth-first search (BFS, 8 directions)"
+  },
+  "code/problems/leetcode/1114_print_in_order.py": {
+    "algo": "The fork-join parallel model, ordering in a computation DAG (synchronized with threading.Event)"
+  },
+  "code/problems/leetcode/1334_find_the_city_with_the_smallest_number_of_neighbors_at_a_threshold_distance.py": {
+    "algo": "Floyd–Warshall all-pairs shortest paths"
+  },
+  "code/problems/leetcode/1514_path_with_maximum_probability.py": {
+    "algo": "Dijkstra's shortest-path algorithm (adapted to find the path with the highest success probability)"
+  },
+  "code/problems/leetcode/1584_min_cost_to_connect_all_points.py": {
+    "algo": "Minimum spanning tree (O(V²) Prim's algorithm on a dense graph)"
+  },
+  "code/problems/leetcode/1631_path_with_minimum_effort.py": {
+    "algo": "Dijkstra's shortest-path algorithm (a path's cost becomes \"the largest height difference along the way\")"
+  }
+}

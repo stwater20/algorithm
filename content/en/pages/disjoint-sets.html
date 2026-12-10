@@ -1,0 +1,236 @@
+<!--
+{
+  "id": "ch19",
+  "kind": "chapter",
+  "chapter": "ch19",
+  "slug": "advanced-ds/disjoint-sets/",
+  "title": "Disjoint Sets (Union-Find) Explained Visually: Find, Union, Union by Rank and Path Compression",
+  "h1": "Disjoint Sets (Union-Find)",
+  "nav": "Disjoint sets",
+  "desc": "Understand disjoint sets (union-find) with interactive visualizations: the find and union operations, linked lists with smaller-into-larger merging, the forest version, why union by rank and path compression make each operation nearly constant time, and how to count components, detect cycles and power Kruskal.",
+  "card": "Who belongs to the same group? A forest plus two small tricks answers it in nearly constant time.",
+  "notebooks": ["ch19-disjoint-sets"]
+}
+-->
+<p class="lede">Some problems don't care about order or about who comes first. They care about just one thing: "Are these two things in the same group?" And the groups keep changing, since any two groups might merge into one at any moment. Disjoint sets, often called union-find, is the data structure built to answer exactly this. The code fits in a dozen or so lines, yet it runs in nearly constant time, which makes it one of the most popular data structures in programming contests and interviews.</p>
+
+<h2>Let's start with a picture</h2>
+<p>Imagine the first day of school. The 40 students in a class don't know each other yet, so each person is a little circle of one. Over the next few weeks, friendships form: whenever A and B become friends, A's whole circle and B's whole circle blend into one bigger circle (a friend of a friend counts as part of the gang).</p>
+<p>The homeroom teacher wants to answer two kinds of questions at any time:</p>
+<ul>
+  <li>"Are Alex and Sam in the same circle right now?"</li>
+  <li>"Alex and Sam became friends today, so merge their circles."</li>
+</ul>
+<p>One clever approach: each circle picks a <strong>representative</strong>, like a group leader. To tell whether two people are in the same circle, just ask each of them "Who's your group leader?" If it's the same person, they're in the same circle. When two circles merge, one of the leaders "steps down" and starts treating the other leader as the boss.</p>
+<p>That is the whole spirit of disjoint sets. Only one question remains: as the circles grow, how do we make "find out who your leader is" fast?</p>
+
+<h2>The three operations</h2>
+<p>A disjoint-set structure manages a collection of elements (usually just numbered 0, 1, 2, …, <var>n</var> − 1) split into several sets that <strong>don't overlap</strong>, so each element belongs to exactly one of them. In each set, one element is chosen as its <strong>representative</strong>.</p>
+<aside class="callout def"><p class="callout-title">Definition: operations on disjoint sets</p>
+<p><strong>make_set(x)</strong>: create a new set containing only <var>x</var>; <var>x</var> is its own representative.<br>
+<strong>find(x)</strong>: return the representative of the set that contains <var>x</var>.<br>
+<strong>union(a, b)</strong>: merge the set containing <var>a</var> and the set containing <var>b</var> into one (the two original sets disappear).</p>
+</aside>
+<p>To check whether <var>a</var> and <var>b</var> are in the same group, just test whether <code>find(a) == find(b)</code>. Notice that who the representative is doesn't matter. What matters is that <strong>everyone in the same set gets the same representative when they ask</strong>, and that the representative doesn't change for no reason when no union happens.</p>
+<p>In the analysis, we usually describe a sequence of operations with two numbers: <var>n</var> is the number of make_set calls (that is, the total number of elements), and <var>m</var> is the total number of operations (including those <var>n</var> make_set calls). Since every union leaves one fewer set, at most <var>n</var> − 1 unions can actually merge anything.</p>
+
+<h2>Where it comes in handy</h2>
+<p>Whenever a problem can be phrased as "a bunch of things get connected bit by bit through some relationship, and we want to know who is connected to whom," disjoint sets can help:</p>
+<ul>
+  <li><strong>Connected components</strong>: the edges of a graph arrive one at a time, and you want to know at any moment how many pieces there are and whether two vertices are connected. If the graph is given all at once and never changes, one pass of <a href="{{link:ch20}}">breadth-first or depth-first search</a> also works; but if edges keep arriving, redoing the traversal every time is a waste.</li>
+  <li><strong>Kruskal's minimum spanning tree</strong>: consider the edges from lightest to heaviest; if an edge's two ends are already connected, the edge would close a cycle, so throw it away. The <a href="{{link:ch21}}">minimum spanning trees</a> chapter covers this properly, and the job of checking "are they already connected?" goes to disjoint sets.</li>
+  <li><strong>Cycle detection</strong>: while adding edges to an undirected graph, if an edge's two ends are already in the same group, a cycle has appeared.</li>
+  <li><strong>Image processing</strong>: merge neighboring pixels of the same color into one region, to count how many objects are in a photo.</li>
+  <li><strong>Equivalence relations</strong>: a compiler deciding which variables must share a type, or an account system deciding that two email addresses belong to the same person, both boil down to "given some pairs that are equal, which things end up equal?"</li>
+</ul>
+
+<h2>First idea: string them into lists</h2>
+<p>The most direct approach is to store each set as a list of members and have every element remember its representative (for example, the first person on the list). Then find just reads one field, which is O(1). The trouble is union: after joining two lists, every member of one of them has to change "my representative" to the new one.</p>
+<p>With bad luck, if you always attach "the long list" to the end of "the short list," things go wrong. Imagine <var>n</var> separate elements at the start. We merge 1 into 0's group, then 0's group into 2, then that big group into 3, and so on, each time making the big group switch to a new representative. The <var>i</var>-th union has to change <var>i</var> pointers, for 1 + 2 + … + (<var>n</var> − 1) = Θ(<var>n</var><sup>2</sup>) changes in total.</p>
+<p>The fix is wonderfully simple: <strong>always merge the shorter list into the longer one</strong>, and change the representative only for members of the shorter list. This trick is called <strong>weighted union</strong>.</p>
+<pre data-title="list_sets.py"><code class="language-python">class ListSets:
+    """Each group is stored as a list; head[x] records the representative of x's group."""
+    def __init__(self, n):
+        self.members = {x: [x] for x in range(n)}   # representative → members of that group
+        self.head = list(range(n))
+
+    def find(self, x):
+        return self.head[x]                          # just read one field: O(1)
+
+    def union(self, a, b):
+        ra, rb = self.head[a], self.head[b]
+        if ra == rb:
+            return
+        if len(self.members[ra]) &lt; len(self.members[rb]):
+            ra, rb = rb, ra                          # make ra the longer group
+        for y in self.members[rb]:
+            self.head[y] = ra                        # change only the shorter group
+        self.members[ra] += self.members.pop(rb)
+
+
+s = ListSets(6)
+s.union(0, 1)
+s.union(2, 3)
+s.union(1, 3)
+print(s.find(0) == s.find(2), s.find(4) == s.find(5))   # True False</code></pre>
+<p>Just flipping the direction makes a world of difference. Let's count from a different angle: instead of asking "how many pointers does each union change," ask "over its whole lifetime, how many times can the representative of <strong>one particular element</strong> change?"</p>
+<p>When an element's representative changes, its group was the shorter one, and the merged set is at least twice the size of that group. Starting from size 1, the size at least doubles every time the representative changes, and a set can never be bigger than <var>n</var>, so one element's representative changes at most log<sub>2</sub> <var>n</var> times. Across all <var>n</var> elements, the unions change at most <var>n</var> log<sub>2</sub> <var>n</var> pointers in total, so a whole sequence of <var>m</var> operations takes O(<var>m</var> + <var>n</var> log <var>n</var>) time.</p>
+<p>This is a lovely piece of <a href="{{link:ch16}}">amortized analysis</a>: a single union can still be slow (merging two sets of <var>n</var>/2 elements each changes <var>n</var>/2 pointers), but averaged out, each operation costs only O(log <var>n</var>). Still, we can do even better.</p>
+
+<h2>Switch to a forest: each group is a tree</h2>
+<p>The trouble with lists is that, when merging, "every member has to know who the representative is." If we relax that a little and only ask each element to remember <strong>someone closer to the representative</strong>, merging can become very cheap.</p>
+<p>Here's how it works: each group is a tree, and the root is the representative. Each element stores a single field, <code>parent</code>, pointing to its parent in the tree; the root's parent is itself. The whole structure needs just one array of length <var>n</var>.</p>
+<ul>
+  <li><strong>find(x)</strong>: start at <var>x</var> and follow parent upward until you reach the node whose parent is itself. That node is the representative.</li>
+  <li><strong>union(a, b)</strong>: first find the roots of both sides, then set one root's parent to the other root. Changing one field is all it takes!</li>
+</ul>
+<p>Union becomes very cheap, but the cost shifts to find: the taller the tree, the longer the climb. If you link carelessly, a tree can turn into one long chain, and a single find takes <var>n</var> − 1 steps. The visualization below has a "Long chain" button so you can see this worst case with your own eyes.</p>
+<p>To keep the trees short and bushy, we add two tricks. The forest is at the top of the visualization and the parent array is below it, and each trick can be switched on or off with a checkbox. Try a few unions with both tricks off first, then turn them on and compare how tall the trees get.</p>
+
+<figure class="viz" data-viz="ch19-dsu-forest">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Enter two numbers and press "Merge," or enter one number and press "Find representative," and watch how the forest changes.</p>
+  <ol class="code" aria-label="Python code for a disjoint-set forest">
+<li>class DisjointSet:</li>
+<li>    def find(self, x):</li>
+<li>        root = x</li>
+<li>        while self.parent[root] != root:  # not the root yet</li>
+<li>            root = self.parent[root]      # climb up one level</li>
+<li>        while self.parent[x] != root:     # path compression</li>
+<li>            self.parent[x], x = root, self.parent[x]</li>
+<li>        return root</li>
+<li>    def union(self, a, b):</li>
+<li>        ra, rb = self.find(a), self.find(b)</li>
+<li>        if ra == rb:</li>
+<li>            return False                  # already in the same group</li>
+<li>        if self.rank[ra] &lt; self.rank[rb]:</li>
+<li>            ra, rb = rb, ra               # ra has the larger rank</li>
+<li>        self.parent[rb] = ra              # hang the smaller under the larger</li>
+<li>        if self.rank[ra] == self.rank[rb]:</li>
+<li>            self.rank[ra] += 1            # equally tall: one more level</li>
+<li>        return True</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to run, but the explanation below is complete on its own.</p></noscript>
+</figure>
+
+<p>The code beside it includes both tricks. With "Union by rank" off, the visualization skips the two lines that compare ranks and simply hangs <var>b</var>'s root under <var>a</var>'s root; with "Path compression" off, it skips the second loop in find. Line 7 uses Python's simultaneous assignment: the right side, <code>root, self.parent[x]</code>, is evaluated first, so it means "first make <var>x</var> point straight at the root, then move <var>x</var> up to its old parent."</p>
+
+<h2>Trick one: union by rank</h2>
+<p>When merging two trees, which one should hang under which? Intuition says: <strong>hang the shorter one under the taller one</strong>. That way the taller tree keeps its height; only when the two are equally tall does the merged tree gain a level.</p>
+<p>In practice, we keep a number at each root called its <strong>rank</strong>. Every node starts with rank 0. When merging, the root with the smaller rank goes under the one with the larger rank; if the ranks are equal, pick either one as the new root and add 1 to its rank. Without path compression, the rank is exactly the height of the tree. Once we add path compression in a moment, trees can get squashed shorter, but we don't bother updating the ranks, so a rank becomes "an upper bound on the height." That's why it's called rank and not height.</p>
+<aside class="callout key"><p class="callout-title">Key point: a tree of rank r has at least 2<sup>r</sup> nodes</p>
+<p>With union by rank alone, any tree of rank <var>r</var> has at least 2<sup><var>r</var></sup> nodes. So the rank never exceeds log<sub>2</sub> <var>n</var>, the height never exceeds log<sub>2</sub> <var>n</var>, and each find takes at most O(log <var>n</var>) steps.</p>
+</aside>
+<p>The proof is by induction. At the start, every tree has 1 node and rank 0, and 1 ≥ 2<sup>0</sup>, so it holds. A root's rank grows in only one situation: two trees that both have rank <var>r</var> merge, and the new root's rank becomes <var>r</var> + 1. By the induction hypothesis, each tree has at least 2<sup><var>r</var></sup> nodes, so together they have at least 2<sup><var>r</var>+1</sup>, and the property still holds. When the ranks differ, the larger tree just gains some nodes and keeps its rank, so the property obviously still holds.</p>
+<p>Some people prefer <strong>union by size</strong> instead: record how many nodes each tree has and hang the smaller one under the larger. The same "doubling" argument as for the list version shows that the height still never exceeds log<sub>2</sub> <var>n</var>. The two versions work about equally well, and the size can also answer "how many people are in this group," so it's common in contests too.</p>
+
+<h2>Trick two: path compression</h2>
+<p>The second trick is even more interesting. During find(<var>x</var>), we worked hard to climb from <var>x</var> to the root, and every node along the way is in the same group as <var>x</var>, with that same root as its representative. Since we've already walked the path, why not <strong>make every node on it point straight at the root</strong> while we're at it? The next find on any of them takes a single step.</p>
+<p>This is <strong>path compression</strong>. The find in the code beside the visualization makes two passes: the first climbs up to find the root, and the second walks again from <var>x</var>, setting the parent of every node along the way to the root. Path compression only changes parents, never which group anything is in, so it has no effect on correctness.</p>
+<p>There's also a one-pass variant called <strong>path halving</strong>: at every step up, make the current node point to its grandparent instead, then jump there. It needs no second loop, so it's even shorter to write, and the analysis shows it's just as efficient as full path compression:</p>
+<pre data-title="path_halving.py"><code class="language-python">def find_halving(parent, x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]    # skip a level and point to the grandparent
+        x = parent[x]
+    return x
+
+
+parent = [0, 0, 1, 2, 3, 4]              # a chain: 5 → 4 → 3 → 2 → 1 → 0
+print(find_halving(parent, 5), parent)   # 0 [0, 0, 1, 1, 3, 3]</code></pre>
+<p>Look at the output: starting from 5, it reaches the root in just three steps, and 5 and 3 along the way now point to their grandparents, so the chain's height drops from 5 to 3. After a few more finds, it gets squashed flat very quickly.</p>
+
+<h2>Using both together: nearly constant time</h2>
+<p>With union by rank alone, each operation is O(log <var>n</var>). With path compression alone, you can also prove an amortized bound of roughly O(log <var>n</var>). The magic is that when both tricks are used together, <var>m</var> operations take O(<var>m</var> α(<var>n</var>)) time in total, where α is a function that grows unimaginably slowly.</p>
+<p>α(<var>n</var>) is the inverse of what's known as the Ackermann function. We don't need the exact definition; we just want a feel for how slowly it grows. First, define a series of ever more powerful functions:</p>
+<ul>
+  <li><var>A</var><sub>0</sub>(<var>j</var>) = <var>j</var> + 1: add one.</li>
+  <li><var>A</var><sub>1</sub>(<var>j</var>): apply <var>A</var><sub>0</sub> <var>j</var> + 1 times in a row. The result is 2<var>j</var> + 1, roughly "times two."</li>
+  <li><var>A</var><sub>2</sub>(<var>j</var>): apply <var>A</var><sub>1</sub> <var>j</var> + 1 times in a row, which gets roughly as big as "2 to the power <var>j</var>."</li>
+  <li><var>A</var><sub>3</sub>(<var>j</var>): apply <var>A</var><sub>2</sub> <var>j</var> + 1 times in a row, which gives a towering stack of powers of 2.</li>
+</ul>
+<p>Plug in <var>j</var> = 1: <var>A</var><sub>1</sub>(1) = 3, <var>A</var><sub>2</sub>(1) = 7, <var>A</var><sub>3</sub>(1) = 2047, and <var>A</var><sub>4</sub>(1) is bigger than 2<sup>2048</sup>, far beyond the number of atoms in the observable universe (about 10<sup>80</sup>). α(<var>n</var>) means "the smallest <var>k</var> such that <var>A</var><sub><var>k</var></sub>(1) ≥ <var>n</var>." So as long as <var>n</var> is at most 2047, α(<var>n</var>) ≤ 3; and as long as <var>n</var> is a number this universe can hold, α(<var>n</var>) ≤ 4.</p>
+<p>In other words, in any real program, you can treat α(<var>n</var>) as the constant 4. The proof of this bound is quite long and uses a clever potential function, so on a first read it's fine to just remember the result. A version that's easier to prove is O(<var>m</var> log* <var>n</var>), where log* <var>n</var> is "how many times you have to take log<sub>2</sub> of <var>n</var> before it drops to 1 or below." For example, log*(2<sup>65536</sup>) = 5, which is also small enough to ignore.</p>
+<div class="note">Keep in mind that O(<var>m</var> α(<var>n</var>)) is the <strong>total time</strong>, an amortized result. A single find can still take O(log <var>n</var>) steps, but the path it walks gets flattened, so the operations after it speed up.</div>
+<p>Intuitively, the two tricks cover for each other: union by rank keeps the trees from getting tall in the first place, and path compression flattens every path that gets walked. In the visualization above, try pressing "Long chain" to build a long chain, then check "Path compression" and run one find on the bottom node. Watch the whole chain instantly turn into a flat little bush.</p>
+
+<h2>Example: counting connected components</h2>
+<p>Let's look at a complete application. You're given an undirected graph with <var>n</var> vertices and a list of edges, and asked how many connected components it has. With disjoint sets the idea is simple: at the start each vertex is its own group, so there are <var>n</var> groups; for each edge, merge the groups its two ends belong to. If the two ends were already in the same group, the edge changes nothing; otherwise the number of groups drops by 1. However many groups are left at the end is the number of connected components.</p>
+
+<figure class="viz" data-viz="ch19-dsu-components">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Press "Play" and watch the connected components dwindle as the edges are added one by one.</p>
+  <ol class="code" aria-label="Python code for counting connected components">
+<li>def count_components(n, edges):</li>
+<li>    ds = DisjointSet(n)   # each vertex is its own group</li>
+<li>    count = n</li>
+<li>    for u, v in edges:</li>
+<li>        ru, rv = ds.find(u), ds.find(v)</li>
+<li>        if ru == rv:</li>
+<li>            continue      # already connected</li>
+<li>        ds.union(ru, rv)  # join two pieces into one</li>
+<li>        count -= 1</li>
+<li>    return count</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the explanation below is complete on its own.</p></noscript>
+</figure>
+
+<p>The default example in the visualization has 8 vertices (0 to 7) and adds 7 edges in this order: (0, 1), (4, 5), (1, 2), (6, 7), (0, 2), (5, 7), (4, 6). Let's trace it step by step:</p>
+<ol>
+  <li>At the start there are 8 groups.</li>
+  <li>(0, 1): 0 and 1 were in different groups, so merge them, leaving 7 groups. (4, 5) works the same way, leaving 6.</li>
+  <li>(1, 2): 1's group is {0, 1} and 2 is on its own, so merge them, leaving 5 groups. (6, 7) merges, leaving 4.</li>
+  <li>(0, 2): 0 and 2 are both already in {0, 1, 2}, so find returns the same representative, and this edge is redundant. In the graph, it forms a triangle-shaped cycle with (0, 1) and (1, 2).</li>
+  <li>(5, 7): {4, 5} and {6, 7} merge, leaving 3 groups.</li>
+  <li>(4, 6): 4 and 6 are already in the same group, another redundant edge.</li>
+</ol>
+<p>The answer is 3 connected components: {0, 1, 2}, {3} and {4, 5, 6, 7}. Notice that vertex 3 never has an edge at all, so it's a piece by itself. The edges used for merging form exactly one spanning tree for each piece, and every skipped edge is one that would create a cycle. This is the heart of Kruskal's algorithm: consider each edge from lightest to heaviest, skip the ones that would create a cycle, and what's left is a minimum spanning tree.</p>
+<p>The version in the notebook is even shorter: since <code>union</code> returns "did this call actually merge anything," the main loop just needs <code>if ds.union(u, v): count -= 1</code>. The whole algorithm runs in O(<var>n</var> + <var>E</var> α(<var>n</var>)) time, where <var>E</var> is the number of edges. That's about the time it takes just to read the input.</p>
+
+<h2>Complexity summary</h2>
+<p>In the table below, <var>n</var> is the number of elements and <var>m</var> is the total number of operations. The "per call" columns are worst cases, and the "total time" column is an upper bound for a whole sequence of <var>m</var> operations.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Approach</th><th>find (per call)</th><th>union (per call)</th><th>Total time for <var>m</var> operations</th></tr></thead>
+  <tbody>
+    <tr><td>Lists, merging any which way</td><td>O(1)</td><td>O(<var>n</var>)</td><td>O(<var>m</var> + <var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>Lists, smaller into larger</td><td>O(1)</td><td>O(<var>n</var>), amortized O(log <var>n</var>)</td><td>O(<var>m</var> + <var>n</var> log <var>n</var>)</td></tr>
+    <tr><td>Forest, no tricks</td><td>O(<var>n</var>)</td><td>O(<var>n</var>) (includes two finds)</td><td>O(<var>m</var><var>n</var>)</td></tr>
+    <tr><td>Forest, union by rank only</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(<var>m</var> log <var>n</var>)</td></tr>
+    <tr><td>Forest, union by rank + path compression</td><td>O(log <var>n</var>), amortized O(α(<var>n</var>))</td><td>Same as find</td><td>O(<var>m</var> α(<var>n</var>)), linear in practice</td></tr>
+    <tr><td>Space</td><td colspan="3">O(<var>n</var>): one parent array, plus one rank (or size) array</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice</h2>
+<details class="exercise">
+  <summary>The parent array is [0, 0, 1, 2, 3], which is the chain 4 → 3 → 2 → 1 → 0. After one find on 4 with path compression, what does the parent array become? If you then run find on 4 again, how many steps does it take?</summary>
+  <p>The first pass climbs up from 4: 4 → 3 → 2 → 1 → 0, taking 4 steps, and the root is 0. The second pass makes 4, 3 and 2 along the way point straight at 0 (1 already points to 0), so the parent array becomes [0, 0, 0, 0, 0].</p>
+  <p>Running find on 4 again, 4's parent is 0, so it takes just 1 step. That's the power of path compression: the one expensive find paves a shortcut for every find after it.</p>
+</details>
+<details class="exercise">
+  <summary>Using union by rank alone with 1000 elements, what is the largest rank a tree can have? Why?</summary>
+  <p>We proved earlier that a tree of rank <var>r</var> has at least 2<sup><var>r</var></sup> nodes. A tree has at most 1000 nodes, so 2<sup><var>r</var></sup> ≤ 1000. Since 2<sup>9</sup> = 512 ≤ 1000 &lt; 1024 = 2<sup>10</sup>, the rank is at most 9.</p>
+  <p>This bound can actually be reached: first build a rank-9 tree out of 512 nodes by "pairing up trees of equal rank" (like a knockout tournament: 256 matches, then 128, …, then 1), and no matter how the remaining 488 nodes are merged, the rank won't go above 9. Since the rank is an upper bound on the height, any find climbs at most 9 steps.</p>
+</details>
+<details class="exercise">
+  <summary>Using the list version with "smaller into larger" on 1024 elements, at most how many times can one element's representative change during the whole process? What about all elements combined?</summary>
+  <p>Every time an element's representative changes, the size of its set at least doubles. Doubling from 1 without exceeding 1024 can happen at most log<sub>2</sub> 1024 = 10 times, so one element's representative changes at most 10 times.</p>
+  <p>Across all elements, a rough upper bound is 1024 × 10 = 10240. This bound can actually be cut in half: each merge changes the smaller group, which is at most half of the merged set, and a careful count shows the total never exceeds (<var>n</var> / 2) log<sub>2</sub> <var>n</var> = 5120. Pairing elements up and merging all the way into one big group (like a knockout tournament) hits it exactly: in every round, half the elements change, so 10 rounds make 512 × 10 = 5120 changes.</p>
+</details>
+<details class="exercise">
+  <summary>Edges (0, 1), (1, 2), (2, 3), (3, 1), (3, 4) are added to an undirected graph in that order. Using disjoint sets, which edge is the first to create a cycle, and which vertices form that cycle?</summary>
+  <p>The first three edges each merge two different groups: {0, 1}, then {0, 1, 2}, then {0, 1, 2, 3}. When the fourth edge (3, 1) arrives, find(3) and find(1) return the same representative, meaning 3 and 1 were already connected through the path 1 – 2 – 3, so adding (3, 1) closes the cycle 1 – 2 – 3 – 1.</p>
+  <p>So the 4th edge is the first to create a cycle. The 5th edge, (3, 4), merges two different groups again and doesn't create a cycle. LeetCode problem 684 is a direct application of this idea.</p>
+</details>
+<details class="exercise">
+  <summary>A classmate cut a corner when writing union: instead of calling find first, they just wrote <code>parent[b] = a</code>. Give an example showing how this goes wrong.</summary>
+  <p>The problem is that <var>b</var> isn't necessarily a root. Suppose we first run union(0, 1) and union(0, 2), getting a tree rooted at 0 with 1 and 2 hanging below it, so {0, 1, 2} is one group and 3 is on its own.</p>
+  <p>Now run the buggy union(3, 1): it directly sets parent[1] to 3. As a result, 1 gets "yanked" out of its tree and attached under 3, while 0 and 2 stay where they were. find(1) becomes 3 but find(2) is still 0, so 1 and 2, which were in the same group, have been split apart, and 0 and 3 haven't been joined either. The correct way always finds both roots first and then hangs one <strong>root</strong> under the other root, so the whole tree moves together and nobody gets left behind.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Disjoint sets are a great example of "ask the question differently and it gets easy": we stop keeping a complete roster for each group, have each person remember just one boss, and use two small tricks to keep the chain of bosses short. This "lazy but smart" spirit will show up again and again in later chapters.</p>
+<p>The next chapter moves into graph algorithms. <a href="{{link:ch20}}">Elementary graph algorithms</a> introduces ways to represent graphs along with breadth-first and depth-first search, which is another way to find connected components; and further on, in <a href="{{link:ch21}}">minimum spanning trees</a>, you'll meet today's old friends find and union again. If you're curious about the two other advanced data structures from the 3rd edition of CLRS, you can also take a detour to <a href="{{link:ext-fib}}">Fibonacci heaps</a> and <a href="{{link:ext-veb}}">van Emde Boas trees</a>.</p>

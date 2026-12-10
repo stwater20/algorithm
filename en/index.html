@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algorithms, Gently | A Friendly Guide to All of CLRS Introduction to Algorithms: Interactive Visualizations, Python Notebooks and Solution Templates</title>
+<meta name="description" content="Work through all of CLRS Introduction to Algorithms one chapter at a time, in plain, friendly English with interactive visualizations: sorting, data structures, dynamic programming, graphs, number theory and NP-completeness, each with a Python notebook and CPE and LeetCode solutions.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Algorithms, Gently | A Friendly Guide to All of CLRS Introduction to Algorithms: Interactive Visualizations, Python Notebooks and Solution Templates">
+<meta property="og:description" content="Work through all of CLRS Introduction to Algorithms one chapter at a time, in plain, friendly English with interactive visualizations: sorting, data structures, dynamic programming, graphs, number theory and NP-completeness, each with a Python notebook and CPE and LeetCode solutions.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+<script src="../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebSite",
+ "@id": "https://algorithm.sectools.tw/en/#website",
+ "name": "Algorithms, Gently",
+ "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+ "url": "https://algorithm.sectools.tw/en/",
+ "inLanguage": "en",
+ "publisher": {
+  "@type": "Organization",
+  "name": "SecTools.tw",
+  "url": "https://sectools.tw/"
+ }
+}
+</script>
+</head>
+<body data-root="../" data-page="home" class="kind-home">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    
+    <a class="brand" href="../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../en/#contents">Contents</a>
+      <a href="../en/practice/">Practice</a>
+      <a href="../en/practice/templates/">Templates</a>
+      <a href="../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../en/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<main id="main" class="home">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <span class="hero-pill"><b>Free</b>A guide to all 35 chapters and the appendices of CLRS, 4th edition</span>
+    <h1 id="hero-title">Understand Algorithms, <br><span class="grad">One Chapter at a Time.</span></h1>
+    <p class="lede">Algorithms aren't just for geniuses. They are ways of getting things done well, like organizing a bookshelf, looking up a word in a dictionary, or finding your way around a new city. This site keeps you company as you watch, click and go at your own pace, turning that thick Introduction to Algorithms, page by page, into intuition of your own.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="../en/basics/role-of-algorithms/">Start with Chapter 1</a>
+      <a class="button" href="#contents">Browse all chapters</a>
+    </div>
+    <p class="hero-meta">Interactive visualizations · Python notebooks (exercises + solutions) · CPE and LeetCode solutions · No sign-up, no ads</p>
+  </div>
+  <div class="hero-visual">
+    <figure class="viz" data-viz="merge-sort">
+      <div class="viz-stage"></div>
+      <p class="viz-msg" aria-live="polite">Press "Play" to watch merge sort take a jumbled row of numbers apart and then put it back together in order.</p>
+    </figure>
+  </div>
+</section>
+
+<dl class="stats"><div><dt>Chapters and appendices</dt><dd>42</dd></div><div><dt>Interactive visualizations</dt><dd>125</dd></div><div><dt>Python notebooks</dt><dd>48</dd></div><div><dt>Solved problems (CPE / LeetCode)</dt><dd>87</dd></div></dl>
+
+<section aria-labelledby="quick-title">
+  <div class="section-head"><div><span class="kicker">START HERE</span><h2 id="quick-title">Where would you like to start?</h2></div><p>Everyone comes here for a different reason. Just pick the door closest to yours; you can wander through the rest later.</p></div>
+  <div class="quick">
+    <a class="quick-card" href="../en/basics/role-of-algorithms/"><span class="quick-icon" aria-hidden="true">✦</span><strong>New to algorithms</strong><span>Start with "what is an algorithm?", build a feel for fast and slow, and then take it one step at a time.</span></a>
+    <a class="quick-card" href="../en/practice/#cpe"><span class="quick-icon" aria-hidden="true">✓</span><strong>Preparing for the CPE exam</strong><span>UVa problems from Taiwan's Collegiate Programming Examination, grouped by chapter, each with a runnable Python solution (comments in Chinese).</span></a>
+    <a class="quick-card" href="../en/practice/templates/"><span class="quick-icon" aria-hidden="true">⌘</span><strong>LeetCode and interview prep</strong><span>Binary search, BFS, Dijkstra, union-find, dynamic programming and more: Python templates you can copy and use right away.</span></a>
+    <a class="quick-card" href="../en/practice/#notebooks"><span class="quick-icon" aria-hidden="true">▶</span><strong>Code along on your own computer</strong><span>Every chapter has a Jupyter notebook: the exercise edition leaves blanks for you to fill in and checks your answers, and the solution edition has everything for comparison.</span></a>
+  </div>
+</section>
+
+<section aria-labelledby="paths-title">
+  <div class="section-head"><div><span class="kicker">LEARNING PATHS</span><h2 id="paths-title">Three learning paths</h2></div><p>You don't have to read in the book's order. These three paths were picked and arranged for different goals. When you finish a page, press "Mark as read" and your progress updates automatically.</p></div>
+  <div class="paths">
+<article class="path-card" data-path="ch01 ch02-insertion-sort ch02-merge-sort ch03 ch02-binary-search ch07 ch10 ch12 ch20-bfs"><p class="path-eyebrow">Learning path</p><h3>New to algorithms</h3><p>Not sure where to begin? That is fine. Build a feel for “fast” and “slow” first, then meet the classic sorting, searching and data structures.</p><div class="progress"><div class="progress-head"><span>Progress</span><b data-path-count>0 / 9</b></div><div class="meter"><i></i></div></div><ol><li><a href="../en/basics/role-of-algorithms/" data-page-id="ch01">Role of algorithms</a></li><li><a href="../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li><li><a href="../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li><li><a href="../en/basics/big-o/" data-page-id="ch03">Time complexity</a></li><li><a href="../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li><li><a href="../en/sorting/quick-sort/" data-page-id="ch07">Quicksort</a></li><li><a href="../en/data-structures/elementary/" data-page-id="ch10">Elementary data structures</a></li><li><a href="../en/data-structures/binary-search-trees/" data-page-id="ch12">Binary search trees</a></li><li><a href="../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li></ol><a class="button primary" data-path-next href="../en/basics/role-of-algorithms/">Start here</a></article>
+<article class="path-card" data-path="ch02-bubble-sort ch02-merge-sort ch02-binary-search ch08 ch14 ch15 ch20-bfs ch22-dijkstra ch21 ch19 ch31 ch32"><p class="path-eyebrow">Learning path</p><h3>Preparing for programming contests</h3><p>The problem types that come up most in contests such as Taiwan&#x27;s CPE: sorting and inversions, binary search, graph traversal and shortest paths, dynamic programming and number theory, each with UVa solutions.</p><div class="progress"><div class="progress-head"><span>Progress</span><b data-path-count>0 / 12</b></div><div class="meter"><i></i></div></div><ol><li><a href="../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li><li><a href="../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li><li><a href="../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li><li><a href="../en/sorting/linear-time-sorting/" data-page-id="ch08">Linear-time sorting</a></li><li><a href="../en/techniques/dynamic-programming/" data-page-id="ch14">Dynamic programming</a></li><li><a href="../en/techniques/greedy/" data-page-id="ch15">Greedy algorithms</a></li><li><a href="../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li><li><a href="../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li><li><a href="../en/graph/minimum-spanning-trees/" data-page-id="ch21">Minimum spanning trees</a></li><li><a href="../en/advanced-ds/disjoint-sets/" data-page-id="ch19">Disjoint sets</a></li><li><a href="../en/topics/number-theory/" data-page-id="ch31">Number theory</a></li><li><a href="../en/topics/string-matching/" data-page-id="ch32">String matching</a></li></ol><a class="button primary" data-path-next href="../en/sorting/bubble-sort/">Start here</a></article>
+<article class="path-card" data-path="ch02-binary-search ch06 ch07 ch11 ch10 ch12 ch20 ch22 ch14 ch15 ch19 ch32"><p class="path-eyebrow">Learning path</p><h3>LeetCode and interviews</h3><p>The topics interviewers love, with Python templates you can reuse: binary search, heaps, hashing, trees, graphs, dynamic programming and greedy algorithms.</p><div class="progress"><div class="progress-head"><span>Progress</span><b data-path-count>0 / 12</b></div><div class="meter"><i></i></div></div><ol><li><a href="../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li><li><a href="../en/sorting/heapsort/" data-page-id="ch06">Heapsort</a></li><li><a href="../en/sorting/quick-sort/" data-page-id="ch07">Quicksort</a></li><li><a href="../en/data-structures/hash-tables/" data-page-id="ch11">Hash tables</a></li><li><a href="../en/data-structures/elementary/" data-page-id="ch10">Elementary data structures</a></li><li><a href="../en/data-structures/binary-search-trees/" data-page-id="ch12">Binary search trees</a></li><li><a href="../en/graph/elementary/" data-page-id="ch20">Elementary graph algorithms</a></li><li><a href="../en/graph/shortest-paths/" data-page-id="ch22">Single-source shortest paths</a></li><li><a href="../en/techniques/dynamic-programming/" data-page-id="ch14">Dynamic programming</a></li><li><a href="../en/techniques/greedy/" data-page-id="ch15">Greedy algorithms</a></li><li><a href="../en/advanced-ds/disjoint-sets/" data-page-id="ch19">Disjoint sets</a></li><li><a href="../en/topics/string-matching/" data-page-id="ch32">String matching</a></li></ol><a class="button primary" data-path-next href="../en/searching/binary-search/">Start here</a></article>
+</div>
+</section>
+
+<section id="contents" aria-labelledby="contents-title">
+  <div class="section-head"><div><span class="kicker">TABLE OF CONTENTS</span><h2 id="contents-title">All chapters</h2></div><p>Chapter numbers follow the fourth edition of <cite>Introduction to Algorithms</cite>. Fibonacci heaps, van Emde Boas trees and computational geometry, which appear only in the third edition, are placed in their matching parts and marked "3rd ed." This site is an independently written guide with entirely original content, and it has no connection with the book's authors or publisher (<a href="../en/about/">more about this</a>).</p></div>
+  <div class="contents">
+<section class="part-block" id="part-I"><header><p class="part-no">Part I</p><h3>Foundations</h3><p class="part-desc">What an algorithm is, how to measure speed, and the two everyday tools of divide-and-conquer and randomization.</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span class="t">The Role of Algorithms in Computing</span><span class="d">What algorithms are, what they can do, and why they matter as much as hardware.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span class="t">Getting Started</span><span class="d">Loop invariants, running time analysis and divide and conquer: your first toolkit for analyzing algorithms.</span></a><span class="secs"><a href="../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a><a href="../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a><a href="../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a><a href="../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></span></li>
+<li class="chapter-card"><a class="main-link" href="../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span class="t">Characterizing Running Times</span><span class="d">From the intuition of counting steps to precise definitions of O, Ω and Θ, and how common functions grow.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span class="t">Divide-and-Conquer</span><span class="d">Split into smaller problems, solve each one, piece the answer back together, and learn to estimate how long it all takes.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span class="t">Probabilistic Analysis and Randomized Algorithms</span><span class="d">When the input is random, or the algorithm rolls its own dice, how much effort does it take on average?</span></a></li>
+</ol></section>
+<section class="part-block" id="part-II"><header><p class="part-no">Part II</p><h3>Sorting and Order Statistics</h3><p class="part-desc">Many ways to put data in order, and how to find the k-th smallest item without sorting everything.</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span class="t">Heapsort</span><span class="d">Treat an array as a tree, and the largest value always waits at the root.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span class="t">Quicksort</span><span class="d">Pick a pivot: smaller values stand on its left, everything else on its right.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span class="t">Sorting in Linear Time</span><span class="d">Comparison sorts have a speed limit; skip the comparisons and you can go faster.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span class="t">Medians and Order Statistics</span><span class="d">If you only need the k-th smallest, you don&#x27;t have to sort everything.</span></a></li>
+</ol></section>
+<section class="part-block" id="part-III"><header><p class="part-no">Part III</p><h3>Data Structures</h3><p class="part-desc">Stacks, queues, linked lists, hash tables and balanced search trees: a place for every piece of data.</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span class="t">Elementary Data Structures</span><span class="d">Stacks, queues, linked lists and trees: the groundwork for every data structure.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span class="t">Hash Tables</span><span class="d">Turn each key into an array position, so search, insert and delete take about one step on average.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span class="t">Binary Search Trees</span><span class="d">Smaller keys go left, larger keys go right. Keep asking, and you&#x27;ll find it.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span class="t">Red-Black Trees</span><span class="d">Paint the nodes red and black, and a few rules keep the tree from ever growing lopsided.</span></a></li>
+</ol></section>
+<section class="part-block" id="part-IV"><header><p class="part-no">Part IV</p><h3>Advanced Design and Analysis Techniques</h3><p class="part-desc">Dynamic programming, greedy choices and amortized analysis: three essential ways to think about algorithm design.</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span class="t">Dynamic Programming</span><span class="d">Solve each subproblem only once: write the answer down, then build the best solution cell by cell.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span class="t">Greedy Algorithms</span><span class="d">Take the best-looking choice at every step, and be able to prove it never costs you anything.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span class="t">Amortized Analysis</span><span class="d">Sometimes expensive, usually cheap: spread the total cost of a sequence of operations out, and each one costs only constant time.</span></a></li>
+</ol></section>
+<section class="part-block" id="part-V"><header><p class="part-no">Part V</p><h3>Advanced Data Structures</h3><p class="part-desc">Structures built for special needs: augmented trees, B-trees, disjoint sets and faster heaps.</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span class="t">Augmenting Data Structures</span><span class="d">Store one extra number in every node, and a search tree can answer many more kinds of questions.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span class="t">B-Trees</span><span class="d">A wide, short search tree: every disk read rules out a huge chunk of the data.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span class="t">Data Structures for Disjoint Sets</span><span class="d">Who belongs to the same group? A forest plus two small tricks answers it in nearly constant time.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span class="t">Fibonacci Heaps<span class="tag">3rd ed.</span></span><span class="d">A heap that puts things off as long as it can: just toss things in, and tidy up all at once only when you really need the minimum.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span class="t">van Emde Boas Trees<span class="tag">3rd ed.</span></span><span class="d">When every key is a small integer, can you beat O(log n)? Keep taking the square root of the universe.</span></a></li>
+</ol></section>
+<section class="part-block" id="part-VI"><header><p class="part-no">Part VI</p><h3>Graph Algorithms</h3><p class="part-desc">Traversal, minimum spanning trees, shortest paths, maximum flow and matching: finding answers among vertices and edges.</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span class="t">Elementary Graph Algorithms</span><span class="d">Turn relationships into vertices and edges, walk them all with DFS, put them in order, and find the groups that can reach each other.</span></a><span class="secs"><a href="../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></span></li>
+<li class="chapter-card"><a class="main-link" href="../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span class="t">Minimum Spanning Trees</span><span class="d">Connect every place for the lowest total cost by always picking an edge that is both cheap and safe.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span class="t">Single-Source Shortest Paths</span><span class="d">How far is every place from one starting point? Relaxation is the heartbeat of every method.</span></a><span class="secs"><a href="../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></span></li>
+<li class="chapter-card"><a class="main-link" href="../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span class="t">All-Pairs Shortest Paths</span><span class="d">How far is it between every pair of vertices? Floyd–Warshall&#x27;s three loops and Johnson&#x27;s reweighting.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span class="t">Maximum Flow</span><span class="d">Pipes come in different widths. How much water can you send from the source to the city at once?</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span class="t">Matchings in Bipartite Graphs</span><span class="d">Shift schedules, lab placements, delivery dispatch: three ways to pair up two groups.</span></a></li>
+</ol></section>
+<section class="part-block" id="part-VII"><header><p class="part-no">Part VII</p><h3>Selected Topics</h3><p class="part-desc">Parallel and online algorithms, matrices, linear programming, the FFT, number theory, strings, machine learning and complexity.</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span class="t">Parallel Algorithms</span><span class="d">Several processors working together: what can run at the same time, and how fast can it possibly go?</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span class="t">Online Algorithms</span><span class="d">You have to decide now without seeing the future. The competitive ratio tells you how much you could lose.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span class="t">Matrix Operations</span><span class="d">Solving linear systems as four steady moves: swap rows, eliminate, substitute forward, substitute back.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span class="t">Linear Programming</span><span class="d">Among a pile of linear constraints, find the vertex that makes your goal as good as it gets.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span class="t">Polynomials and the FFT</span><span class="d">Describe a polynomial from a new angle, and multiplication drops from O(n²) to O(n log n).</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span class="t">Number-Theoretic Algorithms</span><span class="d">GCDs, congruences, fast powers and RSA: the algorithms hiding inside the integers.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span class="t">String Matching</span><span class="d">Finding a short pattern in a long text: from the naive method and rolling hashes to KMP.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span class="t">Machine-Learning Algorithms</span><span class="d">Grouping data, learning from experts, walking downhill: let the data speak for itself.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span class="t">NP-Completeness</span><span class="d">Checking an answer is quick, finding one is hard: meet a whole family of problems that are all equally tough.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span class="t">Approximation Algorithms</span><span class="d">When you can&#x27;t find the best answer, find one you can prove is never too far off.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span class="t">Computational Geometry<span class="tag">3rd ed.</span></span><span class="d">Points and segments in the plane: cross products, segment intersection, convex hulls and the closest pair.</span></a></li>
+</ol></section>
+<section class="part-block" id="part-A"><header><p class="part-no">Appendix</p><h3>Mathematical Background</h3><p class="part-desc">The math you will meet along the way: summations, sets and graphs, counting and probability, and matrices.</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../en/math/summations/" data-page-id="appA"><span class="no">A</span><span class="t">Summations</span><span class="d">How often a loop runs, how much work each level of recursion does: in the end, it all comes down to adding up a list of numbers.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/math/sets/" data-page-id="appB"><span class="no">B</span><span class="t">Sets, Etc.</span><span class="d">The mathematical language algorithm books use most: sets, relations, graphs and trees.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span class="t">Counting and Probability</span><span class="d">First count how many possibilities there are, then work out how often each one happens.</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span class="t">Matrices</span><span class="d">A matrix is a table, and also a machine that reshapes vectors.</span></a></li>
+</ol></section>
+</div>
+</section>
+
+<section class="record glass" aria-labelledby="record-title">
+  <div>
+    <span class="kicker">MY PROGRESS</span>
+    <h2 id="record-title">My reading record</h2>
+    <p>When you finish a page, press "Mark as read" at the end and it's recorded here. The record lives only in your own browser and is never uploaded anywhere; before switching computers, you can back it up as a small file.</p>
+    <div class="progress"><div class="progress-head"><span>Pages read</span><b data-read-count data-total="48">0</b></div><div class="meter"><i></i></div></div>
+    <div class="badges" aria-label="Milestones">
+      <span class="badge" data-badge="1">First step</span>
+      <span class="badge" data-badge="5">5 pages read</span>
+      <span class="badge" data-badge="15">15 pages read</span>
+      <span class="badge" data-badge="30">30 pages read</span>
+      <span class="badge" data-badge="48">Whole book read</span>
+    </div>
+  </div>
+  <div class="record-actions">
+    <button class="button" type="button" data-export>Back up my record</button>
+    <button class="button" type="button" data-import>Restore from a backup</button>
+    <button class="button ghost" type="button" data-reset>Clear my record</button>
+  </div>
+</section>
+
+<section class="tips glass" aria-labelledby="tips-title">
+  <span class="kicker">HOW TO USE</span>
+  <h2 id="tips-title">How to get the most out of it</h2>
+  <ol>
+    <li><strong>Read the story first, then watch the animation.</strong> The everyday picture at the start of each chapter is the key to the whole algorithm. Once you have that picture in mind, the animation becomes much easier to follow.</li>
+    <li><strong>Press "Next" more and "Play" less.</strong> Before each press, guess what will happen next. It's fine to guess wrong; that's exactly when you learn the most.</li>
+    <li><strong>Give the algorithm a hard time.</strong> Hand it data that's already sorted, block the path, search for a number that isn't there. Watching how it reacts to special cases is the best way to understand its personality.</li>
+    <li><strong>Finally, write it yourself once.</strong> Open the exercise edition of the chapter's Jupyter notebook, write the few key lines, and run the tests until you see a green ✓. Then the knowledge is truly yours.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="sisters-title">
+  <div class="section-head"><div><span class="kicker">SECTOOLS.TW</span><h2 id="sisters-title">More resources</h2></div><p>Once you've learned algorithms, you might start evaluating machine learning models, organizing research data, or putting your programming skills to work in information security. These sister sites are free too; they are written in Traditional Chinese.</p></div>
+  <ul class="sisters">
+    <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools (in Chinese)</span><span class="d">A free research toolbox for graduate students and researchers: a confusion matrix calculator, dataset splitting and data leakage checks, LaTeX table and BibTeX generators, and Overleaf tutorials.</span><span class="u">research.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw (in Chinese)</span><span class="d">An information security site in Traditional Chinese: tutorials on open-source security tools, security news, research paper roundups, and a few lighthearted web tools.</span><span class="u">sectools.tw</span></a></li>
+    <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI Hands-On Handbook (in Chinese)</span><span class="d">From installing with Docker and the STIX data model to automating threat intelligence analysis with Python and the GraphQL API.</span><span class="u">octi-zh.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP Hands-On Handbook (in Chinese)</span><span class="d">Deploying the MISP threat intelligence sharing platform, modeling events, and automating with its REST API from Python.</span><span class="u">misp-zh.sectools.tw</span></a></li>
+  </ul>
+</section>
+
+<section class="closing" aria-label="Keep exploring">
+  <p class="closing-eyebrow">KEEP YOUR CURIOSITY ALIVE</p>
+  <p class="closing-title">Going slowly is actually faster.</p>
+  <p>Getting stuck is a completely normal part of learning. If something is still fuzzy after two or three reads, take a break and come back the next day; it often clicks all of a sudden. This site will still be here, waiting for you to come back.</p>
+  <a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

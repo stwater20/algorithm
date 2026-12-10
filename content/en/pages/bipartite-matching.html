@@ -1,0 +1,324 @@
+<!--
+{
+  "id": "ch25",
+  "kind": "chapter",
+  "chapter": "ch25",
+  "slug": "graph/bipartite-matching/",
+  "title": "Bipartite Matching Explained: Augmenting Paths, Hopcroft–Karp, Gale–Shapley Stable Matching and the Hungarian Algorithm",
+  "h1": "Matchings in Bipartite Graphs",
+  "nav": "Bipartite matching",
+  "desc": "Learn bipartite matching step by step with interactive animations: why alternating and augmenting paths make a matching bigger, Hopcroft–Karp in O(E√V), König's theorem, Gale–Shapley stable matching and why the proposing side wins, and the Hungarian algorithm for the assignment problem.",
+  "card": "Shift schedules, lab placements, delivery dispatch: three ways to pair up two groups.",
+  "notebooks": ["ch25-bipartite-matching"]
+}
+-->
+<p class="lede">Two groups need to be paired up one to one: students and booths, students and labs, couriers and orders. Sometimes you want as many pairs as possible, sometimes you want nobody to be tempted to "run off" with someone else, and sometimes you want the total cost to be as low as possible. This chapter puts these three matching problems side by side, and you'll find they share one good friend: walking along an alternating path and gently letting everyone shift over by one.</p>
+
+<h2>Start with a picture</h2>
+<p>The school fair is coming up. Your class has five students, A, B, C, D and E, and there are five booths, numbered 1 to 5. Each student only knows how to run certain booths: A can run booths 1 and 2, for example, while C can only run booth 2. Each booth needs exactly one student, and each student can run only one booth. You're the one making the schedule, and you'd like as many booths as possible to have someone running them.</p>
+<p>You might start with A and put A on booth 1. Next comes B, who can run booths 1 and 3. For a moment you panic because booth 1 is already taken, but then you notice B can simply take booth 3. Then comes C, who can only run booth 2, and booth 2 is still free. Great.</p>
+<p>If you go in a different order, though, things don't go so smoothly. Suppose A got booth 2 first. Now C, who can only run booth 2, is stuck. What would you do? A very natural idea is to ask A: "Could you move to booth 1? Then C can take booth 2." If booth 1 is taken too, you go ask that person to move somewhere else, and so on. As long as this chain of "could you scoot over?" ends with someone moving to an empty booth, everyone gets a spot.</p>
+<p>That chain of favors is the star of this chapter: the <strong>augmenting path</strong>. It's the same idea as the augmenting paths in maximum flow from the last chapter, but in matching problems it takes on a more direct and more elegant shape.</p>
+<p>This chapter covers three kinds of matching problems. The first only cares about <strong>making as many pairs as possible</strong> (scheduling). The second cares about everyone's <strong>ranked preferences</strong> and wants a stable result where nobody wants to secretly swap partners (placing students into labs). The third cares about <strong>cost</strong> and wants the total to be as small as possible (dispatching deliveries).</p>
+
+<h2>The basic words</h2>
+<aside class="callout def">
+  <p class="callout-title">Definition: bipartite graphs and matchings</p>
+  <p><strong>Bipartite graph</strong>: the vertices can be split into a left group <var>L</var> and a right group <var>R</var> so that every edge joins one vertex on the left to one vertex on the right. No edge stays inside one group.</p>
+  <p><strong>Matching</strong>: a set of edges in which no two edges share an endpoint. A vertex touched by an edge of the matching is <strong>matched</strong>; every other vertex is <strong>free</strong>.</p>
+  <p><strong>Maximum matching</strong>: a matching with as many edges as possible. If every vertex is matched, it's called a <strong>perfect matching</strong>.</p>
+</aside>
+<p>There's an easy mix-up here that's worth pausing on. A matching you "can't add one more edge to directly" is called a <strong>maximal matching</strong>, and it isn't necessarily a <strong>maximum matching</strong>. In the story above, once A is running booth 2, C can't be added directly, so that's a maximal matching. But if A moves to booth 1, you gain one more pair. Maximal means "stuck for now"; maximum means "truly can't get any bigger." Greedily matching people one by one only guarantees a maximal matching.</p>
+
+<h2>Alternating and augmenting paths</h2>
+<p>Suppose you have a matching <var>M</var>. A path whose edges take turns between "not in <var>M</var>" and "in <var>M</var>" is called an <strong>alternating path</strong>. If an alternating path starts and ends at free vertices, it's called an <strong>augmenting path</strong>.</p>
+<p>Since both ends of an augmenting path are free, its first and last edges can't be in <var>M</var>. And because the two kinds of edges alternate, there is exactly one more edge outside <var>M</var> than inside it. Take the path C → 2 → A → 1 → B → 3, for example: the edges not in <var>M</var> are C–2, A–1 and B–3 (three of them), and the edges in <var>M</var> are A–2 and B–1 (two of them).</p>
+<p>Now <strong>flip every edge</strong> on that path: the ones outside <var>M</var> go in, and the ones inside <var>M</var> come out. In math, this is written <var>M</var> ⊕ <var>P</var> (the symmetric difference). After flipping:</p>
+<ul>
+  <li>There is one more pair, because one more edge went in than came out.</li>
+  <li>The result is still a valid matching. Each vertex in the middle of the path was touched by one edge of <var>M</var> before, and after the flip it's touched by a different edge, still just one. The two free ends each gain one edge.</li>
+  <li>People who already had a partner simply switch partners; nobody gets left behind. That's exactly the "everyone scoots over a little" from the story.</li>
+</ul>
+<aside class="callout key">
+  <p class="callout-title">Berge's theorem</p>
+  <p>A matching <var>M</var> is as large as it can possibly be exactly when the graph contains no augmenting path for <var>M</var>.</p>
+</aside>
+<p>You've already seen one direction: if there's an augmenting path, you can add a pair, so a maximum matching can't have one. The other direction takes a bit more imagination, so feel free to skip it on a first read. Suppose <var>M</var> isn't maximum, and there's a bigger matching <var>M</var>*. Lay the two matchings on top of each other and look at <var>M</var> ⊕ <var>M</var>* (the edges that belong to only one of them). Each vertex touches at most two such edges, one from <var>M</var> and one from <var>M</var>*, so they link up into separate paths and cycles, and along each one the source of the edges keeps alternating. A cycle has an even number of edges, so it has the same number of each kind. Since <var>M</var>* has more edges overall, some path must have one more <var>M</var>* edge than <var>M</var> edges. Neither end of that path is touched by <var>M</var>, so it is exactly an augmenting path for <var>M</var>.</p>
+<p>So the way to find a maximum matching is clear: keep finding augmenting paths and flipping them until there are none left. It's exactly the Ford–Fulkerson method from the last chapter, just without the costume of flows and capacities.</p>
+
+<h2>Interactive: one path at a time</h2>
+<p>The most direct approach is to let the students on the left take turns looking for an augmenting path. Starting from student <var>u</var>, look at each booth <var>v</var> that <var>u</var> can run. If <var>v</var> is still free, you've found one. If <var>v</var> is already being run by <var>w</var>, follow the matched edge and ask whether <var>w</var> can switch to another booth. That's a recursive call. The animation below draws every "let me ask": yellow marks the edge being tried, red marks a matched edge that's about to be split, and thick green lines are the current matching.</p>
+<p>Try "Someone is left out": the last step shows purple vertices, which form a tiny proof of why the matching can't get any bigger. "One long augmenting path" shows you a whole chain of people making room for each other.</p>
+
+<figure class="viz" data-viz="ch25-augmenting">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <ol class="code" aria-label="Finding a maximum matching with augmenting paths (Python)">
+<li>def max_matching(n_left, n_right, adj):</li>
+<li>    match_right = [-1] * n_right   # who is running booth v right now</li>
+<li>    def try_augment(u, seen):</li>
+<li>        for v in adj[u]:</li>
+<li>            if seen[v]:</li>
+<li>                continue</li>
+<li>            seen[v] = True         # v has been asked about this round</li>
+<li>            w = match_right[v]</li>
+<li>            if w == -1 or try_augment(w, seen):</li>
+<li>                match_right[v] = u # flip along the way: u takes over v</li>
+<li>                return True</li>
+<li>        return False               # no booth could be freed up</li>
+<li>    size = 0</li>
+<li>    for u in range(n_left):</li>
+<li>        if try_augment(u, [False] * n_right):</li>
+<li>            size += 1</li>
+<li>    match_left = [-1] * n_left</li>
+<li>    for v, u in enumerate(match_right):</li>
+<li>        if u != -1:</li>
+<li>            match_left[u] = v</li>
+<li>    return size, match_left</li>
+  </ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+
+<h3>Walking through the school fair schedule</h3>
+<p>A gets booth 1 first. B wants booth 1, so B asks A whether A can switch. A moves to booth 2 and B gets booth 1: that's the augmenting path B → 1 → A → 2. C can only run booth 2, so C asks A; A would like to go back to booth 1, so A asks B; B moves to booth 3. This path, C → 2 → A → 1 → B → 3, has five edges, and after flipping it, all three students have a booth.</p>
+<p>D starts by asking about booth 3, which sets off a chain of questions: B wants to go to 1, A wants to go to 2, but C has nowhere else to go, so the whole path is a dead end. After backing out, D looks at booth 4 instead, which is free, and takes it. Finally, E can only run booth 4. After a round of asking, D moves to booth 5, and all five students have a booth.</p>
+
+<h3>Why skip booths you've already asked about?</h3>
+<p>Within one search, if a booth has already been asked about and there was no way out through it, passing through it a second time won't find a way out either, because the matching doesn't change during that search. So each search looks at every edge at most once, which takes O(<var>E</var>). There are <var>V</var> vertices on the left and each gets one search, so the total time is <strong>O(<var>V</var><var>E</var>)</strong>, the same as solving matching with Ford–Fulkerson in the last chapter.</p>
+<p>Also, if a student finds no augmenting path on their turn, you never need to go back and retry them later. It can be proved that if there's no augmenting path from that student now, flipping other people's augmenting paths later won't create a new one for them.</p>
+
+<h3>The purple vertices: König's theorem</h3>
+<p>When the algorithm stops, how do you convince someone that "it really can't get any bigger"? The last chapter used a minimum cut as the proof. This chapter has a matching tool for the job: a <strong>vertex cover</strong>, which is a set of vertices such that every edge has at least one end in the set.</p>
+<p>Each pair in a matching uses one edge, and that edge touches at least one vertex of the cover. Different pairs don't share vertices, so they touch different cover vertices. That means "size of a matching ≤ size of a vertex cover" holds for every matching and every vertex cover. <strong>König's theorem</strong> says that in a bipartite graph, the size of a maximum matching is exactly the size of a minimum vertex cover. The purple vertices in the animation's last step are a minimum vertex cover built straight from the algorithm's result: start from the unmatched students and walk "along unmatched edges to booths, along matched edges back to students." The students you can't reach, plus the booths you can reach, form the cover. It's the same idea as the last chapter's "the vertices reachable from <var>s</var> form a minimum cut," just wearing different clothes.</p>
+
+<h2>Hopcroft–Karp: several paths at once</h2>
+<p>The one-at-a-time method gets just one augmenting path out of each BFS or DFS. The idea of the Hopcroft–Karp algorithm is: if you're going to search the whole graph anyway, why not find several paths at once? It splits the work into <strong>phases</strong>, and each phase does two things:</p>
+<ol>
+  <li><strong>BFS into layers.</strong> Start from all the free left vertices at once (layer 0), and move outward one layer at a time, "along unmatched edges to the right, along matched edges back to the left," until you hit a free right vertex. This measures how long the current shortest augmenting path is.</li>
+  <li><strong>DFS for paths.</strong> From each free left vertex, only ever step to "exactly the next layer," and collect shortest augmenting paths that <strong>share no vertices with each other</strong>, as many as you can. Then flip them all. Because they share no vertices, flipping them together causes no interference.</li>
+</ol>
+<p>Here's the first step in Python. A dictionary <code>dist</code> records the layer of each left vertex, and <code>dist[-1]</code> records the layer where a free right vertex is first reached (<code>match_right[v] == -1</code> means <var>v</var> is free, so −1 conveniently works as an imaginary "finish line" vertex).</p>
+<pre data-title="bfs_layers.py"><code class="language-python">def bfs_layers(n_left, adj, match_left, match_right):
+    # every unmatched left vertex starts together on layer 0
+    queue = [u for u in range(n_left) if match_left[u] == -1]
+    dist = {u: 0 for u in queue}
+    for u in queue:                # newly found vertices join the end
+        for v in adj[u]:
+            w = match_right[v]     # who is running v; -1 means v is free
+            if w not in dist:
+                dist[w] = dist[u] + 1
+                if w != -1:
+                    queue.append(w)
+    return dist if -1 in dist else None   # no free booth can be reached
+
+
+# A tiny example: student 0 can run booth 0; student 1 can run booths 0 and 1. The pair 0–0 is already matched.
+print(bfs_layers(2, [[0], [0, 1]], [0, -1], [0, -1]))   # {1: 0, 0: 1, -1: 1}
+</code></pre>
+<p>Then comes the second step. In each phase, the main program builds the layers first, then runs a DFS from every unmatched student. The DFS only follows edges where <code>dist</code> goes up by exactly 1, so every path it finds is a shortest augmenting path. As soon as it finds one, it flips it and sets <code>dist</code> to <code>None</code> for the vertices it used, so no other path in the same phase can pass through them. The effect is the same as "find them all, then flip them together."</p>
+<p>In the animation below, the small label above each vertex is its BFS layer. The picture counts both students and booths (students sit on layers 0, 2, 4, …, booths on layers 1, 3, …), while <code>dist</code> in the code only numbers the students, so it's half of the layer shown in the picture. In the school fair schedule, the first phase finds four one-edge paths in one go; in the second phase only E is still unmatched, and the BFS goes out three layers before it reaches the free booth 5. "One long augmenting path" reaches layer 9 in its second phase.</p>
+
+<figure class="viz" data-viz="ch25-hopcroft-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <ol class="code" aria-label="The Hopcroft–Karp algorithm (Python)">
+<li>def hopcroft_karp(n_left, n_right, adj):</li>
+<li>    match_left = [-1] * n_left</li>
+<li>    match_right = [-1] * n_right</li>
+<li>    def dfs(u, dist):              # walk down the layers to find a path</li>
+<li>        for v in adj[u]:</li>
+<li>            w = match_right[v]     # -1 means the booth is free</li>
+<li>            if dist.get(w) != dist[u] + 1:</li>
+<li>                continue           # not an edge to the next layer</li>
+<li>            if w == -1 or dfs(w, dist):</li>
+<li>                match_left[u], match_right[v] = v, u</li>
+<li>                dist[u] = None     # used; not lent out again this phase</li>
+<li>                return True</li>
+<li>        dist[u] = None             # dead end; not tried again this phase</li>
+<li>        return False</li>
+<li>    size = 0</li>
+<li>    while True:</li>
+<li>        dist = bfs_layers(n_left, adj, match_left, match_right)</li>
+<li>        if dist is None:</li>
+<li>            return size            # no free booth reachable: done</li>
+<li>        for u in range(n_left):</li>
+<li>            if match_left[u] == -1 and dfs(u, dist):</li>
+<li>                size += 1</li>
+  </ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+
+<h3>Why only O(√V) phases?</h3>
+<p>Each phase takes O(<var>E</var>) time (one BFS, and the DFS walks each edge at most once), so the key is the number of phases. This part is a bit abstract, so let's take it slowly; on a first read, it's fine to just remember the conclusion.</p>
+<p><strong>Observation 1: after each phase, the shortest augmenting path gets strictly longer.</strong> When a phase ends, every path of that length that could fit in without clashing has already been used, so any augmenting path that's left must be longer.</p>
+<p><strong>Observation 2: after √<var>V</var> phases, at most √<var>V</var> more pairs are still missing.</strong> By then, the shortest augmenting path has more than √<var>V</var> edges. Say a maximum matching is <var>M</var>* and the current one is <var>M</var>. Lay them on top of each other and you get |<var>M</var>*| − |<var>M</var>| augmenting paths that share no vertices (the same paths as in the proof of Berge's theorem). Each one has more than √<var>V</var> vertices, but all together they can't have more than <var>V</var> vertices, so |<var>M</var>*| − |<var>M</var>| is less than √<var>V</var>. Each phase adds at least one pair, so at most √<var>V</var> more phases finish the job.</p>
+<p>Put the two together and there are O(√<var>V</var>) phases in total, for a total time of <strong>O(<var>E</var>√<var>V</var>)</strong>. On real data, the number of phases is usually far smaller than this bound; the notebook has a small experiment so you can see it for yourself.</p>
+
+<h2>Stable matching: honoring preferences</h2>
+<p>Now a different situation. A graduate program has four new students, Ann, Ben, Cleo and Dev, and four labs, W, X, Y and Z. Each lab takes one student. Every student has a ranked list of labs, and every lab has its own ranking of the four students. Making four pairs is easy here. The real question is: what kind of pairing will everyone accept as fair?</p>
+<p>Imagine a pairing where Ann is placed in Lab Y, but Ann would actually rather be in Lab X, and Lab X would also rather have Ann than the student it got. These two are a perfect fit for each other and could easily make a side deal that breaks the whole arrangement. A pair like that is called a <strong>blocking pair</strong>.</p>
+<aside class="callout def">
+  <p class="callout-title">Definition: stable matching</p>
+  <p>A one-to-one perfect pairing is a <strong>stable matching</strong> if you can't find any student <var>p</var> and lab <var>r</var> such that "<var>p</var> likes <var>r</var> better than <var>p</var>'s own lab" and "<var>r</var> likes <var>p</var> better than <var>r</var>'s own student." The problem is often called the stable marriage problem; we use students and labs here, but it's exactly the same idea.</p>
+</aside>
+<p>Does a stable matching always exist? Yes, and a wonderfully elegant algorithm finds one: the <strong>Gale–Shapley algorithm</strong>, also called the "deferred acceptance" algorithm.</p>
+<ol>
+  <li>Every student without a lab applies to the highest-ranked lab on their list that they haven't applied to yet.</li>
+  <li>A lab with no student yet says yes <strong>tentatively</strong>. If it has already tentatively said yes to someone, it compares the two, keeps the one it likes better, and politely turns the other down.</li>
+  <li>A student who's turned down later moves on to the next lab on their list. When every student has a lab, it's over.</li>
+</ol>
+<p>"Tentatively" is the soul of this algorithm. A lab never commits for good right away, so it can still switch when a better candidate shows up later; but it only ever trades up, never down to someone it likes less.</p>
+
+<figure class="viz" data-viz="ch25-gale-shapley">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <ol class="code" aria-label="The Gale–Shapley algorithm (Python)">
+<li>def gale_shapley(proposer_prefs, receiver_prefs):</li>
+<li>    n = len(proposer_prefs)</li>
+<li>    rank = [[0] * n for _ in range(n)]</li>
+<li>    for r, prefs in enumerate(receiver_prefs):</li>
+<li>        for k, p in enumerate(prefs):</li>
+<li>            rank[r][p] = k         # smaller rank means more preferred</li>
+<li>    next_choice = [0] * n          # which choice p will try next</li>
+<li>    holder = [-1] * n              # whom r has tentatively accepted</li>
+<li>    free = list(range(n))          # proposers with no match yet</li>
+<li>    while free:</li>
+<li>        p = min(free)              # the smallest number goes first</li>
+<li>        free.remove(p)</li>
+<li>        r = proposer_prefs[p][next_choice[p]]</li>
+<li>        next_choice[p] += 1</li>
+<li>        q = holder[r]</li>
+<li>        if q == -1:</li>
+<li>            holder[r] = p          # no one yet: tentatively accept</li>
+<li>        elif rank[r][p] &lt; rank[r][q]:</li>
+<li>            holder[r] = p          # prefers p: switch to p</li>
+<li>            free.append(q)         # q is turned down and free again</li>
+<li>        else:</li>
+<li>            free.append(p)         # prefers q: turn p down</li>
+<li>    return [holder.index(p) for p in range(n)]</li>
+  </ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+
+<h3>Walking through it once</h3>
+<p>With the default preferences, the first choices of Ann, Ben and Cleo are Labs X, Y and Z. All three labs are still empty, so they each say a tentative yes. Dev's first choice is also Lab X, but Lab X likes Ann better and turns Dev down. Dev moves on to his second choice, Lab Y, and Lab Y likes Dev better than Ben, so it switches to Dev. Ben, now turned down, tries his second choice, Lab X, and Lab X likes Ben better than Ann, so it switches again. Ann moves on to her second choice, Lab Z, which likes Ann better than Cleo. Cleo then gets turned down by Lab Y as well, and finally settles at her third choice, Lab W. That's 9 applications in all, and the result is Ann–Z, Ben–X, Cleo–W, Dev–Y.</p>
+
+<h3>Why it always ends, and always ends stable</h3>
+<p><strong>It ends:</strong> each student applies to each lab at most once, so there are at most <var>n</var><sup>2</sup> applications.</p>
+<p><strong>Everyone gets a match:</strong> once a lab has received an application, it always has a student from then on (it may swap, but it never goes empty). If some student were turned down by every lab, every lab would have received an application and would have a student. But there are as many students as labs, so that student can't be left without a place. That's a contradiction.</p>
+<p><strong>It's stable:</strong> suppose that at the end, Cleo would rather be in Lab Y than in her own Lab W. Since Cleo applies in order of preference, she must have applied to Lab Y earlier and been turned down by it (right then or later). A lab only ever trades up, so Lab Y's final student is someone Lab Y likes more than Cleo. So "Lab Y would also rather have Cleo" can't be true, and this pair can't break the arrangement. Every pair can be checked the same way, so the result is stable.</p>
+<aside class="callout key">
+  <p class="callout-title">The side that proposes comes out ahead</p>
+  <p>There can be more than one stable matching. With the default preferences, there are actually four different ones. When the students propose in Gale–Shapley, <strong>every student</strong> gets the lab they like best among all stable matchings, and at the same time every lab gets the student it likes least among all stable matchings. Try switching the animation to "Labs invite": the result becomes Ann–Y, Ben–W, Cleo–X, Dev–Z, and every student does worse than before. Whoever proposes tilts the result in their own favor.</p>
+</aside>
+<p>This algorithm isn't just a textbook example. The program that places new doctors into residency positions in the US has used a variant of it for decades, and school admissions in many places use a similar "deferred acceptance" design. The 2012 Nobel Prize in Economics went to Lloyd Shapley and Alvin Roth for their major contributions to the theory of stable matching and to designing real-world systems around it.</p>
+<aside class="callout think">
+  <p class="callout-title">Think about it: should you tell the truth?</p>
+  <p>When the students propose, it can be proved that listing your true preferences is always the best strategy for a student: lying about your preferences can never get you a better result. But the side receiving the applications (the labs) can sometimes get a better student by misreporting its preferences. That's one of the reasons many placement systems let the side that is "larger and more in need of protection" be the one that applies.</p>
+</aside>
+
+<h2>The assignment problem and the Hungarian algorithm</h2>
+<p>The last kind of matching cares about cost. Four couriers, A, B, C and D, each need to deliver one order. The table below shows how many minutes each courier needs for each order, and we want the total time to be as small as possible. This is the <strong>assignment problem</strong>, which is another name for "a perfect matching with weights in a bipartite graph."</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Minutes</th><th>Order 1</th><th>Order 2</th><th>Order 3</th><th>Order 4</th></tr></thead>
+  <tbody>
+    <tr><th>A</th><td>10</td><td>18</td><td>17</td><td>6</td></tr>
+    <tr><th>B</th><td>15</td><td>17</td><td>6</td><td>15</td></tr>
+    <tr><th>C</th><td>7</td><td>12</td><td>18</td><td>20</td></tr>
+    <tr><th>D</th><td>13</td><td>12</td><td>6</td><td>8</td></tr>
+  </tbody>
+</table></div>
+<p>If everyone just picks their fastest order, A picks 4, B picks 3, C picks 1, and D also wants 3, which clashes with B. Trying every possible assignment works for 4 people, since there are only 4! = 24 of them; but with 20 people there are more than 2 × 10<sup>18</sup>, and no computer, however fast, could try them all.</p>
+
+<h3>The key insight: shifting a whole row or column doesn't change the answer</h3>
+<p>Whichever order A ends up delivering, A delivers exactly one. So if you subtract 6 from every number in A's row, the total time of every possible assignment drops by exactly 6, and which assignments are better or worse doesn't change at all. By the same reasoning, every order is delivered by exactly one person, so subtracting the same number from a whole column doesn't change the best assignment either.</p>
+<p>The Hungarian algorithm uses exactly this. It keeps adding and subtracting across whole rows and columns so that more and more 0s appear in the table, while keeping every number non-negative. Once you can choose <var>n</var> cells sitting on 0s, no two in the same row or column, that assignment costs 0 in the adjusted table. No assignment can cost less than 0, so it's the best one.</p>
+<ol>
+  <li>Subtract each row's minimum from that row: A 6, B 6, C 7, D 6.</li>
+  <li>Subtract each column's minimum from that column. At this point only the Order 2 column has no 0; its minimum is 5, so subtract 5 from the whole column.</li>
+  <li>Cover all the 0s with as few lines (whole rows or whole columns) as possible. Here you need 3: row A, row C and the Order 3 column. Three is fewer than four, which means you can't yet pick four 0s in different rows and columns (B's and D's 0s are both squeezed into Order 3).</li>
+  <li>Find the smallest number among the uncovered cells: it's 1. Subtract 1 from every uncovered cell and add 1 to every cell covered by two lines. This is really the same as "subtract 1 from rows B and D, and add 1 to the Order 3 column," so it's still just whole-row and whole-column arithmetic. As a result, the cell where D meets Order 2 becomes a new 0.</li>
+  <li>Cover again, and now you need 4 lines. Pick A–4, B–3, C–1, D–2 on the 0s, then go back to the original table: the total time is 6 + 6 + 7 + 12 = 31 minutes.</li>
+</ol>
+<p>Why does "the fewest lines" tell you whether you "can pick <var>n</var> zeros"? Treat each row and each column as a vertex of a bipartite graph, and each 0 as an edge. Choosing 0s in different rows and columns is a matching, and covering all the 0s with lines is a vertex cover. By König's theorem, the fewest lines needed is exactly the most 0s you can choose. The matching algorithm from earlier comes in handy once again.</p>
+
+<figure class="viz" data-viz="ch25-hungarian">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <ol class="code" aria-label="The Hungarian algorithm (table version, Python)">
+<li>def min_cost_assignment(cost):</li>
+<li>    n = len(cost)</li>
+<li>    a = [row[:] for row in cost]</li>
+<li>    for row in a:</li>
+<li>        m = min(row)               # this row's minimum</li>
+<li>        row[:] = [x - m for x in row]</li>
+<li>    for c in range(n):</li>
+<li>        m = min(a[r][c] for r in range(n))  # this column's minimum</li>
+<li>        for r in range(n):</li>
+<li>            a[r][c] -= m</li>
+<li>    while True:</li>
+<li>        match_row, rows, cols = cover_zeros(a)  # the fewest lines</li>
+<li>        if sum(rows) + sum(cols) == n:</li>
+<li>            return sum(cost[r][match_row[r]] for r in range(n))</li>
+<li>        open_r = [r for r in range(n) if not rows[r]]</li>
+<li>        open_c = [c for c in range(n) if not cols[c]]</li>
+<li>        m = min(a[r][c] for r in open_r for c in open_c)</li>
+<li>        for r in range(n):         # adjust</li>
+<li>            for c in range(n):</li>
+<li>                if not rows[r] and not cols[c]:</li>
+<li>                    a[r][c] -= m   # not covered: subtract m</li>
+<li>                elif rows[r] and cols[c]:</li>
+<li>                    a[r][c] += m   # covered twice: add m</li>
+  </ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation above covers everything too.</p></noscript>
+</figure>
+
+<h3>Another angle: price tags</h3>
+<p>Textbooks often describe the same algorithm in a different way. Give each courier <var>x</var> and each order <var>y</var> a "price tag," ℓ(<var>x</var>) and ℓ(<var>y</var>), with the rule that ℓ(<var>x</var>) + ℓ(<var>y</var>) ≤ cost(<var>x</var>, <var>y</var>) for every pair. Then the total cost of any assignment is at least the sum of all the tags. The pairs where equality holds exactly form what's called the <strong>equality subgraph</strong>. If you can find a perfect matching inside the equality subgraph, its total cost equals the sum of the tags, so it must be the best.</p>
+<p>In the table version, "subtract 6 from a whole row" is really just setting A's tag to 6, and the numbers left in the table are cost − ℓ(<var>x</var>) − ℓ(<var>y</var>), so the 0s are exactly the edges of the equality subgraph. The algorithm alternates between two things: growing the matching inside the equality subgraph with augmenting paths, and, when no path can be found, adjusting the tags so that the equality subgraph sprouts new edges. Implemented carefully, the total time is <strong>O(<var>n</var><sup>3</sup>)</strong>.</p>
+
+<h2>Complexity at a glance</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem and method</th><th>Time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Maximum matching: one augmenting path at a time</td><td>O(<var>V</var><var>E</var>)</td><td>The shortest to write; the most common choice in contests and interviews</td></tr>
+    <tr><td>Maximum matching: turn it into maximum flow</td><td>O(<var>V</var><var>E</var>)</td><td>The method from the last chapter, with every capacity equal to 1</td></tr>
+    <tr><td>Maximum matching: Hopcroft–Karp</td><td>O(<var>E</var>√<var>V</var>)</td><td>Each phase flips several shortest augmenting paths at once</td></tr>
+    <tr><td>Stable matching: Gale–Shapley</td><td>O(<var>n</var><sup>2</sup>)</td><td>Each pair is proposed at most once; the proposing side gets its best stable matching</td></tr>
+    <tr><td>Assignment problem: Hungarian algorithm</td><td>O(<var>n</var><sup>3</sup>)</td><td>Shift whole rows and columns to create more 0s until you can pick <var>n</var> of them</td></tr>
+    <tr><td>Assignment problem: brute force</td><td>O(<var>n</var> · <var>n</var>!)</td><td>Only for very small <var>n</var>, but handy for checking answers</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Quick exercises</h2>
+<details class="exercise">
+  <summary>The left side has x and y; the right side has 1 and 2. The edges are x–1, x–2 and y–1. Is the matching {x–1} maximal? Is it maximum? If not, find an augmenting path.</summary>
+  <p>{x–1} is maximal: y's only neighbor, 1, is already used, and 2's only neighbor, x, is already matched, so you can't add another edge directly.</p>
+  <p>But it isn't maximum. Both y and 2 are free, and the path y → 1 → x → 2 goes "unmatched, matched, unmatched" with free vertices at both ends, so it's an augmenting path. Flipping it gives {y–1, x–2}, two pairs, and that's the maximum matching.</p>
+</details>
+<details class="exercise">
+  <summary>The matching is M = {A–2, B–1}, and the augmenting path is P = C → 2 → A → 1 → B → 3. Write down M ⊕ P and check that it's a valid matching.</summary>
+  <p>The edges of P are C–2, A–2, A–1, B–1 and B–3. M ⊕ P is "the edges in exactly one of them": A–2 and B–1 are in both, so they come out; C–2, A–1 and B–3 are only in P, so they go in. The result is {C–2, A–1, B–3}.</p>
+  <p>Each vertex touches at most one edge: A only has A–1, B only has B–3, C only has C–2, and booths 1, 2 and 3 each have just one edge too. So it's a valid matching, with one more pair than before.</p>
+</details>
+<details class="exercise">
+  <summary>There are three students p, q, r and three labs X, Y, Z. The students' choices are p: X, Y, Z; q: X, Z, Y; r: Y, X, Z. The labs' rankings are X: q, p, r; Y: p, r, q; Z: p, q, r. Use Gale–Shapley (students propose) to find the result.</summary>
+  <p>p applies to X, and X tentatively says yes to p. q applies to X; X likes q (1st) better than p (2nd), so it switches to q and turns p down. r applies to Y, and Y tentatively says yes to r. p moves to second choice Y; Y likes p (1st) better than r (2nd), so it switches to p and turns r down. r moves to second choice X; X likes its current q better and turns r down. r moves to third choice Z, and Z tentatively says yes to r.</p>
+  <p>The result is p–Y, q–X, r–Z, after 6 applications in all. Let's check: r would rather be in Y or X, but Y likes p better than r and X likes q better than r, so neither would run off with r; p would rather be in X, but X likes q better than p. There's no blocking pair.</p>
+</details>
+<details class="exercise">
+  <summary>With the same preferences as the previous exercise, is the matching {p–X, q–Z, r–Y} stable?</summary>
+  <p>No. Look at q and X: q's first choice is X, which is better than q's current Z; and X's favorite is q, which is better than X's current p. q and X both prefer each other, so they form a blocking pair.</p>
+</details>
+<details class="exercise">
+  <summary>Use the Hungarian algorithm on this 3 × 3 cost table (rows are people, columns are jobs): [[9, 2, 7], [6, 4, 3], [5, 8, 1]].</summary>
+  <p>Row reduction: the three row minimums are 2, 3 and 1, giving [[7, 0, 5], [3, 1, 0], [4, 7, 0]]. Column reduction: the three column minimums are 3, 0 and 0, so subtract 3 from the first column, giving [[4, 0, 5], [0, 1, 0], [1, 7, 0]].</p>
+  <p>The 0s are at (1, 2), (2, 1), (2, 3) and (3, 3) (counting rows and columns from 1). You can pick row 1 column 2, row 2 column 1 and row 3 column 3: three 0s in different rows and columns, so no adjustment is needed. Back in the original table: 2 + 6 + 1 = 9, and that's the smallest total cost.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>This wraps up the graph part of the book. From traversal and shortest paths to maximum flow and matching, we've always been moving forward across a graph one vertex at a time. The next chapter, <a href="{{link:ch26}}">Parallel Algorithms</a>, takes a completely different view: if several processors can work at the same time, how should you design an algorithm, and how do you measure whether it's "parallel enough"? If you'd like to revisit how matching and flow are related, head back to the previous chapter, <a href="{{link:ch24}}">Maximum Flow</a>.</p>

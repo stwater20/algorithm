@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merge Sort Visualization: Divide and Conquer and O(n log n) | Algorithms, Gently</title>
+<meta name="description" content="Start from the divide-and-conquer idea of &quot;split it up, then put it back together,&quot; watch the recursion and merging of merge sort in an interactive animation, and see why it runs in O(n log n) time no matter what the input looks like.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/sorting/merge-sort/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/sorting/merge-sort/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/sorting/merge-sort/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/sorting/merge-sort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Merge Sort">
+<meta property="og:description" content="Start from the divide-and-conquer idea of &quot;split it up, then put it back together,&quot; watch the recursion and merging of merge sort in an interactive animation, and see why it runs in O(n log n) time no matter what the input looks like.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/sorting/merge-sort/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Merge Sort",
+   "description": "Start from the divide-and-conquer idea of \"split it up, then put it back together,\" watch the recursion and merging of merge sort in an interactive animation, and see why it runs in O(n log n) time no matter what the input looks like.",
+   "url": "https://algorithm.sectools.tw/en/sorting/merge-sort/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Merge sort",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT6M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Chapter 2: Getting Started",
+     "item": "https://algorithm.sectools.tw/en/basics/getting-started/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Merge sort",
+     "item": "https://algorithm.sectools.tw/en/sorting/merge-sort/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch02-merge-sort" class="kind-section">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../sorting/merge-sort/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/sorting/merge-sort/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort" aria-current="page">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-I">Part I: Foundations</a></li><li><a href="../../../en/basics/getting-started/">Chapter 2: Getting Started</a></li><li aria-current="page">Merge sort</li></ol></nav>
+<p class="eyebrow">A section of Chapter 2: Getting Started</p>
+<h1>Merge Sort</h1>
+
+<ul class="chips"><li>About 6 min</li><li>1 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Merge sort is the first "divide and conquer" algorithm we meet. Its idea sounds almost lazy: a big pile is hard to sort, so split it into two smaller piles, sort each one, and then put them back together. Amazingly, that very idea is what makes it so efficient.</p>
+
+<h2 id="s1">Let's start with a picture</h2>
+<p>Imagine a teacher holding a tall stack of exam papers that need to be sorted by student number. Doing it alone is exhausting, so the teacher splits the stack in half and hands each half to a class helper to sort. The two helpers still find their piles too big, so each of them splits their pile in half and hands it on to more classmates. This keeps going until everyone is holding a single paper. And with just one paper, of course, there is nothing to sort.</p>
+<p>Now it is time to merge. Two classmates, each holding a small pile that is already sorted, sit down facing each other. Each time, they only need to look at the "top" paper of the two piles, take the one with the smaller student number, and put it on a new pile, repeating until both piles are used up. Since both piles were already sorted, the top paper of each is always the smallest one in that pile, so a single comparison decides which paper comes next.</p>
+<p>Merging back up like this, level by level, the teacher finally ends up with one whole stack of sorted papers.</p>
+
+<h2 id="s2">Interactive visualization</h2>
+<p>In the visualization, the faded gray part is what is not being worked on right now, so you can focus on the stretch being split or merged. Yellow marks the two numbers being compared, red is a number that was just placed, and green is a stretch that has just been merged and is now sorted.</p>
+
+<figure class="viz" data-viz="merge-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for merge sort"><li><span class="tok-k">def</span> <span class="tok-f">merge_sort</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span>  <span class="tok-c"># only one number left: already sorted</span></li><li>    mid = (lo + hi) // <span class="tok-n">2</span></li><li>    merge_sort(a, lo, mid)  <span class="tok-c"># sort the left half</span></li><li>    merge_sort(a, mid + <span class="tok-n">1</span>, hi)  <span class="tok-c"># sort the right half</span></li><li>    a[lo:hi + <span class="tok-n">1</span>] = merge(a[lo:mid + <span class="tok-n">1</span>], a[mid + <span class="tok-n">1</span>:hi + <span class="tok-n">1</span>])</li><li></li><li><span class="tok-k">def</span> <span class="tok-f">merge</span>(left, right):</li><li>    result, i, j = [], <span class="tok-n">0</span>, <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(left) <span class="tok-k">and</span> j &lt; <span class="tok-b">len</span>(right):</li><li>        <span class="tok-k">if</span> left[i] &lt;= right[j]:  <span class="tok-c"># on a tie, take from the left first</span></li><li>            result.append(left[i])</li><li>            i += <span class="tok-n">1</span></li><li>        <span class="tok-k">else</span>:</li><li>            result.append(right[j])</li><li>            j += <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> result + left[i:] + right[j:]</li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<div class="note">A typical merge sort sets aside a temporary array, writes the merged result into it in order, and then copies it back. In the visualization, so that you can see every number move, we show it a different way instead: the smaller number is inserted at the front and the others shift back. Both approaches give exactly the same result.</div>
+
+<h2 id="s3">Step by step</h2>
+<p>Merge sort is easiest to understand in two parts: <strong>splitting</strong> and <strong>merging</strong>.</p>
+<p>The splitting part is simple. Every time <code>merge_sort</code> receives a range, it cuts it down the middle and hands the left half and the right half back to itself. Writing a function that "calls itself" like this is called <strong>recursion</strong>. To keep it from cutting forever, we need a stopping condition: when the range holds only one number, return right away, since a single number is already sorted.</p>
+<p>The real work all happens during merging. The two halves that <code>merge</code> receives are already sorted, so it just needs two fingers, one pointing at the start of each half. Each time, it compares the two numbers under the fingers, puts the smaller one into the result, and moves that finger one step forward. Once one half runs out, the remaining numbers of the other half are attached to the end as they are. Since every number is looked at only once, merging two halves of total length <var>k</var> takes only about <var>k</var> steps.</p>
+<p>One more small detail: when the numbers on the left and right are equal, we choose to take the left one first. This seemingly casual choice is what makes merge sort a <strong>stable</strong> sorting method: equal numbers keep their original order.</p>
+
+<h2 id="s4">Why is it O(<var>n</var> log <var>n</var>)?</h2>
+<p>We can picture the whole process as an upside-down tree. The top level is the complete array, the next level is the two halves, the level after that is four quarters, and so on. Each level down, every piece is half as long, so cutting <var>n</var> numbers down to pieces of one takes about log<sub>2</sub> <var>n</var> levels.</p>
+<p>And within each level, all the merges together handle each of the <var>n</var> numbers exactly once, which is about <var>n</var> steps. Multiplying the number of levels by the work per level gives <var>n</var> × log <var>n</var>. For example, when sorting a million numbers, log<sub>2</sub> <var>n</var> is only about 20, so merge sort needs roughly one fifty-thousandth as many steps as an O(<var>n</var><sup>2</sup>) method.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Case</th><th>Time complexity</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Best case</td><td>O(<var>n</var> log <var>n</var>)</td><td>Whatever the data looks like, it is fully split and merged back</td></tr>
+    <tr><td>Average case</td><td>O(<var>n</var> log <var>n</var>)</td><td>Same as above</td></tr>
+    <tr><td>Worst case</td><td>O(<var>n</var> log <var>n</var>)</td><td>Same as above, and this is what makes it so reassuring</td></tr>
+    <tr><td>Extra space</td><td>O(<var>n</var>)</td><td>Merging needs a temporary array</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s5">When is it used?</h2>
+<p>Merge sort's biggest strength is being "stable and predictable": however tricky the data, it guarantees O(<var>n</var> log <var>n</var>), and it is a stable sort. Many programming languages sort objects with a hybrid method built on merge sort, with insertion sort handling the small pieces.</p>
+<p>The idea of merge sort is also especially handy when data is too big to fit in memory and has to live on disk: first split the data into many chunks that do fit in memory, sort each one and write it back to disk, then read the beginning of every chunk and gradually merge them all together. This approach is called external sorting.</p>
+<p>Its drawback is that merging needs O(<var>n</var>) extra space. When memory is precious, that may be a reason to consider other methods.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch02b-merge-sort.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">merge</span>(left, right):
+    <span class="tok-s">&quot;&quot;&quot;left and right are both sorted from small to large. Merge them into a new sorted list and return it.&quot;&quot;&quot;</span>
+    result = []
+    i = j = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(left) <span class="tok-k">and</span> j &lt; <span class="tok-b">len</span>(right):
+        <span class="tok-k">if</span> left[i] &lt;= right[j]:       <span class="tok-c"># on a tie, take from the left first so the sort stays stable</span>
+            result.append(left[i])
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">else</span>:
+            result.append(right[j])
+            j += <span class="tok-n">1</span>
+    result.extend(left[i:])           <span class="tok-c"># one side is used up, so attach the rest of the other side</span>
+    result.extend(right[j:])
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">merge_sort</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;Return a new list sorted from small to large (a itself is not changed).&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt;= <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> <span class="tok-b">list</span>(a)
+    mid = <span class="tok-b">len</span>(a) // <span class="tok-n">2</span>
+    <span class="tok-k">return</span> merge(merge_sort(a[:mid]), merge_sort(a[mid:]))</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Merge Sort</strong><span>ch02b-merge-sort.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch02b-merge-sort.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch02b-merge-sort.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch02b-merge-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch02b-merge-sort.ipynb" download="ch02b-merge-sort.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s6">Practice questions</h2>
+<details class="exercise">
+  <summary>How many comparisons does it take to merge [2, 5, 8] and [1, 6, 7, 9]?</summary>
+  <p>It takes 6. In order: 2 vs. 1 (take 1), 2 vs. 6 (take 2), 5 vs. 6 (take 5), 8 vs. 6 (take 6), 8 vs. 7 (take 7), 8 vs. 9 (take 8). At this point the left side is used up, so the remaining 9 on the right goes straight to the end with no more comparisons. In general, merging two pieces of lengths <var>a</var> and <var>b</var> takes at most <var>a</var> + <var>b</var> − 1 comparisons.</p>
+</details>
+<details class="exercise">
+  <summary>What happens if, when two numbers are equal during merging, we take the right one first instead?</summary>
+  <p>The result is still sorted correctly, but equal numbers may swap their order, so merge sort is no longer stable.</p>
+</details>
+<details class="exercise">
+  <summary>When sorting 8 numbers, how many levels of the recursion tree do merging?</summary>
+  <p>3 levels. The 8 numbers are first merged into 4 groups of two, then into 2 groups of four, and finally into 1 group of eight: exactly log<sub>2</sub> 8 = 3.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/108/10810.pdf">UVa 10810 - Ultra-QuickSort</a><span class="p-algo">Merge sort (counting inversions while merging), written as a bottom-up loop</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10810_ultra_quicksort.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/merge-sorted-array/">88. Merge Sorted Array</a><span class="p-algo">The merge step of merge sort (filling from the back)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0088_merge_sorted_array.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-list/">148. Sort List</a><span class="p-algo">Merge sort (bottom-up, non-recursive version)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0148_sort_list.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/reverse-pairs/">493. Reverse Pairs</a><span class="p-algo">Merge sort (counting along the way, just before each merge)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0493_reverse_pairs.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-an-array/">912. Sort an Array</a><span class="p-algo">Merge sort</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0912_sort_an_array.py">Solution →</a></li>
+</ul>
+
+<h2 id="s7">What's next</h2>
+<p>Merge sort puts its effort into the "combine" step. <a href="../../../en/sorting/quick-sort/">Quick sort</a>, which you will meet in Chapter 7, does the opposite and puts its effort into the "split" step: as long as the split is done well, nothing at all needs to happen when the pieces come back together. It is also one of the most widely used sorting methods in practice.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch02-merge-sort"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/sorting/insertion-sort/"><small>Previous · Section</small><span>Insertion sort</span></a><a class="next" href="../../../en/sorting/bubble-sort/"><small>Next · Section</small><span>Bubble sort</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Let&#x27;s start with a picture</a></li><li><a href="#s2">Interactive visualization</a></li><li><a href="#s3">Step by step</a></li><li><a href="#s4">Why is it O(n log n)?</a></li><li><a href="#s5">When is it used?</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s6">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s7">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

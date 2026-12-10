@@ -6,14 +6,18 @@
 <title>線上演算法 Online Algorithms 視覺化教學：競爭比、租車或買車、Move-to-Front 與 LRU 快取｜演算法，慢慢來</title>
 <meta name="description" content="看不到未來的時候，怎麼做決定才不會輸太多？用互動圖解認識線上演算法與競爭比：租 YouBike 還是買腳踏車的打平策略、搜尋串列的 Move-to-Front，以及 LRU、FIFO 與最佳離線快取策略。">
 <link rel="canonical" href="https://algorithm.sectools.tw/topics/online-algorithms/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/online-algorithms/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/online-algorithms/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/online-algorithms/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="線上演算法（Online Algorithms）">
 <meta property="og:description" content="看不到未來的時候，怎麼做決定才不會輸太多？用互動圖解認識線上演算法與競爭比：租 YouBike 還是買腳踏車的打平策略、搜尋串列的 Move-to-Front，以及 LRU、FIFO 與最佳離線快取策略。">
 <meta property="og:url" content="https://algorithm.sectools.tw/topics/online-algorithms/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -31,7 +35,7 @@
    "description": "看不到未來的時候，怎麼做決定才不會輸太多？用互動圖解認識線上演算法與競爭比：租 YouBike 還是買腳踏車的打平策略、搜尋串列的 Move-to-Front，以及 LRU、FIFO 與最佳離線快取策略。",
    "url": "https://algorithm.sectools.tw/topics/online-algorithms/",
    "inLanguage": "zh-Hant-TW",
-   "dateModified": "2026-12-09",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://algorithm.sectools.tw/#website"
    },
@@ -95,7 +99,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../topics/online-algorithms/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/topics/online-algorithms/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -229,8 +233,8 @@
 <nav class="crumbs" aria-label="目前位置"><ol><li><a href="../../">首頁</a></li><li><a href="../../#part-VII">第七部　精選主題</a></li><li aria-current="page">線上演算法</li></ol></nav>
 <p class="eyebrow">第 27 章 · 第七部 精選主題</p>
 <h1>線上演算法（Online Algorithms）</h1>
-<p class="en">Online Algorithms</p>
-<ul class="chips"><li>約 22 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>第四版新增</li><li>更新於 2026-12-09</li></ul>
+<p class="en" lang="en">Online Algorithms</p>
+<ul class="chips"><li>約 22 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>第四版新增</li><li>更新於 2026-12-10</li></ul>
 </header>
 <article class="prose">
 <p class="lede">有些決定，必須在還看不到全貌的時候就做出來：今天要租車還是乾脆買一台、快取滿了該請哪一筆資料離開、串列裡剛找到的東西要不要往前挪。這一章認識「線上演算法」：資料一筆一筆來、每一筆都得馬上回應的演算法，以及衡量它們的一把尺，叫做競爭比。你會看到，就算完全看不到未來，我們還是能給出「最多只會輸這麼多」的保證。</p>
@@ -318,7 +322,7 @@
 <p>上面一列是 MTF，下面一列是 Transpose，兩條串列一開始一模一樣。你可以自己輸入請求（用 A 到 F 的字母，中間用空白隔開），也可以按「對 Transpose 最不利」看看它是怎麼被困住的。</p>
 
 <h3>Transpose 和次數排序為什麼不可靠</h3>
-<p>對手對付 Transpose 的方法是：輪流找串列最後面的兩個東西。最後一個被找到時，它和倒數第二個交換；接著對手就找剛被換到最後面的那一個，它又換回來。兩個東西永遠在最後兩格互相交換，每一次都要花 <var>n</var> 或 <var>n</var> − 1。先知只要在一開始把這兩個東西都搬到最前面，之後每次只花 1 或 2。先知平均每次只花大約 1.5，請求越多，兩者的比值就越接近 2<var>n</var>/3：串列越長輸得越多，沒有固定的倍數可以保證。</p>
+<p>對手對付 Transpose 的方法是：輪流找串列最後面的兩個東西。最後一個被找到時，它和倒數第二個交換；接著對手就找剛被換到最後面的那一個，它又換回來。兩個東西永遠在最後兩格互相交換，而對手每次找的都是當時排在最後一格的那一個，所以每一次都要花 <var>n</var>。先知只要在一開始把這兩個東西都搬到最前面，之後每次只花 1 或 2。先知平均每次只花大約 1.5，請求越多，兩者的比值就越接近 2<var>n</var>/3：串列越長輸得越多，沒有固定的倍數可以保證。</p>
 <p>依次數排序也有弱點。對手可以先大量地找第一個東西，再大量地找第二個，接著第三個……。排在後面的東西，要被找很多次之後次數才追得上前面的人，在那之前每次都得走到很後面。串列越長，它輸得越多。</p>
 <p>MTF 對這些刁難都不怕：不管對手要什麼，被要的那一個馬上就到最前面，下一次如果又要它，只要花 1。</p>
 

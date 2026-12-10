@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elementary Data Structures Explained Visually: Arrays, Stacks, Queues, Linked Lists and Trees | Algorithms, Gently</title>
+<meta name="description" content="Interactive animations of the most basic data structures: how arrays and matrices sit in memory, last-in first-out stacks, queues built on a circular array, doubly linked lists with a sentinel, and rooted trees stored as left-child, right-sibling, with Python code and practice.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/data-structures/elementary/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/data-structures/elementary/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/data-structures/elementary/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/data-structures/elementary/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Elementary Data Structures">
+<meta property="og:description" content="Interactive animations of the most basic data structures: how arrays and matrices sit in memory, last-in first-out stacks, queues built on a circular array, doubly linked lists with a sentinel, and rooted trees stored as left-child, right-sibling, with Python code and practice.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/data-structures/elementary/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/elementary-ds.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Elementary Data Structures",
+   "description": "Interactive animations of the most basic data structures: how arrays and matrices sit in memory, last-in first-out stacks, queues built on a circular array, doubly linked lists with a sentinel, and rooted trees stored as left-child, right-sibling, with Python code and practice.",
+   "url": "https://algorithm.sectools.tw/en/data-structures/elementary/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Elementary data structures",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT24M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Elementary data structures",
+     "item": "https://algorithm.sectools.tw/en/data-structures/elementary/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch10" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../data-structures/elementary/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/data-structures/elementary/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10" aria-current="page"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-III">Part III: Data Structures</a></li><li aria-current="page">Elementary data structures</li></ol></nav>
+<p class="eyebrow">Chapter 10 · Part III Data Structures</p>
+<h1>Elementary Data Structures</h1>
+
+<ul class="chips"><li>About 24 min</li><li>5 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">So far we've spent our time "arranging" and "picking out" numbers, and the container was almost always an array. From this chapter on, the spotlight moves to the containers themselves: how should data be stored so that later you can find it, add to it and remove from it quickly? The stacks, queues, linked lists and rooted trees in this chapter are groundwork that nearly every program relies on. None of them is complicated, but each hides one small, clever idea worth remembering, and the fancier data structures later on are all assembled from these parts.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine you're helping tidy the kitchen of a small restaurant. Clean plates are stacked one on top of another, and when you need one you take it from the top. Order tickets from the dining room are clipped to a rail one by one, and the cook starts with the oldest. The ingredients in the fridge are labeled and tracked on a single list, and when one runs out, it gets crossed off. Three kinds of things, three ways of arranging them, and each arrangement exists to make "the thing you do most often" fast.</p>
+<p>Data structures do exactly the same job. The data in a program is often a collection that keeps changing: things get added, things get taken away, and sometimes you need to ask "is this thing in here?" A collection that changes like this is called a <strong>dynamic set</strong>. Each element usually has a <strong>key</strong> that identifies it, and it may carry other data along with it. The operations we care about fall roughly into two groups:</p>
+<ul>
+  <li><strong>Queries</strong>: search for a key, find the smallest or largest, or find the element that comes right after (the successor) or right before (the predecessor) a given one.</li>
+  <li><strong>Modifications</strong>: insert a new element, or delete one.</li>
+</ul>
+<p>No single data structure makes every operation fastest. Choosing one really means first figuring out "which operations will I do most?" and then picking the arrangement that makes those cheapest. You can look at every data structure in this chapter from that angle: what did it make fast, and what did it give up in return?</p>
+
+<h2 id="s2">Arrays in memory</h2>
+<p>Let's start with the most familiar one, the <strong>array</strong>. You can picture a computer's memory as a long row of numbered little boxes, each with its own address. An array asks memory for one whole <strong>contiguous</strong> stretch of boxes and puts the elements in one after another. If the array starts at address <var>a</var> and each element takes <var>b</var> bytes, then element <var>i</var> (counting from 0) lives at:</p>
+<div class="formula">address = <var>a</var> + <var>i</var> × <var>b</var></div>
+<p>One multiplication and one addition, and it makes no difference whether <var>i</var> is 3 or three million. That's the array's greatest talent: <strong>reaching any element by its index takes O(1)</strong>. The price is that every element must be the same size and you have to decide up front how many boxes you need. And if you want to insert an element in the middle, every element after it has to shift back one box.</p>
+<p>What about a two-dimensional matrix? Memory has only one dimension, so a matrix must first be "flattened" into a single row. There are two common ways to flatten it. <strong>Row-major</strong> order goes row by row: all of row 0 first, then row 1, and so on. That's the default in C and in Python's NumPy. <strong>Column-major</strong> order goes column by column, and it's what Fortran, MATLAB and R use. For a <var>rows</var> × <var>cols</var> matrix, the element in row <var>r</var>, column <var>c</var> sits at this position in the row:</p>
+<div class="formula">Row-major: <var>r</var> × <var>cols</var> + <var>c</var>&emsp;&emsp;&emsp;Column-major: <var>c</var> × <var>rows</var> + <var>r</var></div>
+<p>Switch between the two layouts in the animation below and see what the same matrix looks like once it's flattened. Notice that in row-major order, the elements of one row sit snugly next to each other in memory; in column-major order, the neighbors are the elements of one column instead.</p>
+
+<figure class="viz" data-viz="ch10-matrix-layout">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for the row-major and column-major position formulas"><li><span class="tok-k">def</span> <span class="tok-f">row_major_index</span>(r, c, rows, cols):</li><li>    <span class="tok-k">return</span> r * cols + c             <span class="tok-c"># row by row</span></li><li><span class="tok-k">def</span> <span class="tok-f">col_major_index</span>(r, c, rows, cols):</li><li>    <span class="tok-k">return</span> c * rows + r             <span class="tok-c"># column by column</span></li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Both layouts store exactly the same data; the difference is "which elements are neighbors." That affects speed. When the CPU reads from memory, it brings a small nearby chunk into its cache along with it, so walking through memory in order is much faster than jumping around. For a matrix stored row-major, visiting it row by row is faster than visiting it column by column, sometimes several times faster, even though both ways have exactly the same time complexity.</p>
+<div class="note">A Python <code>list</code> is also one contiguous stretch of boxes, but the boxes don't hold the elements themselves. They hold "references" that point to the elements. That's why one list can hold integers, strings and another list all at once, while every box is still the same size.</div>
+
+<h2 id="s3">Stacks: last in, first out</h2>
+<p>A <strong>stack</strong> is like that pile of plates in the kitchen: freshly washed plates go on top, and when you need one you take it from the top too. The last one put in is the first one taken out, a rule called <strong>last-in, first-out (LIFO)</strong>. A stack has just two main operations: <code>push</code>, which puts an element on top, and <code>pop</code>, which takes the top element off.</p>
+<p>Building a stack on an array feels very natural. Keep an array <code>data</code>, plus an integer <code>top</code> that remembers "which box holds the top element." When the stack is empty, <code>top</code> is −1. A <code>push</code> adds one to <code>top</code> and writes the element into that box; a <code>pop</code> hands over the element in box <code>top</code> and subtracts one from <code>top</code>. Each operation touches only one integer and one box of the array, so both are O(1).</p>
+<p>There are two situations to watch for. Pushing onto a stack that's already full is called <strong>overflow</strong>; popping from an empty stack is called <strong>underflow</strong>. Underflow deserves special attention: the elements you took out are actually still sitting in the array, and if the program doesn't check <code>top</code> first, it will hand out these "ghosts" as if they were real data. That kind of bug is hard to track down.</p>
+
+<figure class="viz" data-viz="ch10-stack">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for a stack built on an array"><li><span class="tok-k">def</span> <span class="tok-f">push</span>(self, x):</li><li>    <span class="tok-k">if</span> self.top == <span class="tok-b">len</span>(self.data) - <span class="tok-n">1</span>:</li><li>        <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;stack is full&quot;</span>)</li><li>    self.top += <span class="tok-n">1</span></li><li>    self.data[self.top] = x</li><li><span class="tok-k">def</span> <span class="tok-f">pop</span>(self):</li><li>    <span class="tok-k">if</span> self.top == -<span class="tok-n">1</span>:</li><li>        <span class="tok-k">raise</span> <span class="tok-b">IndexError</span>(<span class="tok-s">&quot;stack is empty&quot;</span>)</li><li>    self.top -= <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> self.data[self.top + <span class="tok-n">1</span>]</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Press "Pop" a few times and then "Push", and you'll see the faded old number simply get overwritten. A stack never needs to "clean out" a box: as long as <code>top</code> says a box isn't part of the stack, it isn't part of the stack.</p>
+<p>In Python, the built-in <code>list</code> already makes a handy stack. Both <code>append</code> and <code>pop()</code> work at the end, take O(1) on average, and when the list fills up it switches to a bigger array on its own, so it never overflows:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">list_as_stack.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python">stack = []
+stack.append(<span class="tok-n">3</span>)        <span class="tok-c"># push 3</span>
+stack.append(<span class="tok-n">8</span>)        <span class="tok-c"># push 8</span>
+<span class="tok-b">print</span>(stack[-<span class="tok-n">1</span>])       <span class="tok-c"># peek at the top: 8</span>
+<span class="tok-b">print</span>(stack.pop())     <span class="tok-c"># take out 8</span>
+<span class="tok-b">print</span>(stack.pop())     <span class="tok-c"># take out 3</span>
+<span class="tok-b">print</span>(<span class="tok-b">len</span>(stack) == <span class="tok-n">0</span>) <span class="tok-c"># empty now: True</span></code></pre></figure>
+<p>Stacks are everywhere inside a computer. When one function calls another, "where to pick up again after returning" goes onto the call stack, and the function called last returns first. An editor's "undo" feature pushes each change onto a stack in order and undoes starting from the newest. Checking whether brackets match and turning recursion into a loop both rely on stacks too. Whenever a problem has the flavor of "whatever started last has to finish first," think of a stack.</p>
+<p>Let's use brackets as an example. To check whether <code>{[()]}(</code> is balanced, read from left to right: push every opening bracket, and for every closing bracket, pop one off and see whether it's the same kind. Reading <code>{</code>, <code>[</code> and <code>(</code> pushes them in order, so from bottom to top the stack holds <code>{ [ (</code>. Next comes <code>)</code>; the pop gives <code>(</code>, a match. Then <code>]</code> matches <code>[</code> and <code>}</code> matches <code>{</code>, and the stack is empty again. Finally we read <code>(</code>, push it, and the string ends with one opening bracket still unclosed in the stack, so the string isn't balanced. Why must a closing bracket match "the one on top"? Because the bracket opened last has to be closed first. An interleaved string like <code>([)]</code> gets caught on the spot: when <code>)</code> arrives, the pop gives <code>[</code>.</p>
+
+<h2 id="s4">Queues: first in, first out</h2>
+<p>A <strong>queue</strong> is like the line at a bubble tea shop: newcomers join the back of the line, and the counter serves people from the front. Whoever arrived first leaves first, a rule called <strong>first-in, first-out (FIFO)</strong>. Its two operations are <code>enqueue</code>, which joins the back, and <code>dequeue</code>, which leaves from the front.</p>
+<p>The most obvious approach uses an array with elements starting at box 0. A <code>dequeue</code> takes box 0 and then shifts every remaining element forward one box. That's correct, but every <code>dequeue</code> moves O(<var>n</var>) elements, which gets slow once the line is long. Try a different idea: if moving people is tiring, don't move them. Move "the counter" instead. We use <code>head</code> to remember which box holds the front of the line, and <code>tail</code> to remember the empty spot where the next person will stand. An <code>enqueue</code> puts the element at <code>tail</code> and moves <code>tail</code> back one box; a <code>dequeue</code> takes from <code>head</code> and moves <code>head</code> back one box.</p>
+<p>The new trouble is that <code>head</code> and <code>tail</code> keep marching toward the back, so they soon reach the end of the array while a big empty stretch opens up at the front. The fix is to join the two ends of the array into a ring: after the last box, the next one is box 0. This is called a <strong>circular array</strong>, and in code it only takes a remainder, <code>(i + 1) % len(data)</code>. We also keep <code>size</code>, the number of elements right now, so checking for empty or full needs only one number: <code>size == 0</code> means empty and <code>size == len(data)</code> means full.</p>
+
+<figure class="viz" data-viz="ch10-queue">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for a queue built on a circular array"><li><span class="tok-k">def</span> <span class="tok-f">enqueue</span>(self, x):</li><li>    <span class="tok-k">if</span> self.size == <span class="tok-b">len</span>(self.data):</li><li>        <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;queue is full&quot;</span>)</li><li>    self.data[self.tail] = x</li><li>    self.tail = (self.tail + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(self.data)</li><li>    self.size += <span class="tok-n">1</span></li><li><span class="tok-k">def</span> <span class="tok-f">dequeue</span>(self):</li><li>    <span class="tok-k">if</span> self.size == <span class="tok-n">0</span>:</li><li>        <span class="tok-k">raise</span> <span class="tok-b">IndexError</span>(<span class="tok-s">&quot;queue is empty&quot;</span>)</li><li>    x = self.data[self.head]</li><li>    self.head = (self.head + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(self.data)</li><li>    self.size -= <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> x</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Try "Demo: go around until overflow" and watch for the moment <code>tail</code> jumps from the last box back to box 0. The ring on top and the row of boxes underneath are the same array, just drawn two ways. On the ring, <code>head</code> and <code>tail</code> are simply two pointers that keep moving clockwise: <code>tail</code> seats people at the front of the motion, and <code>head</code> sends them off behind it. Neither operation moves any other element, so both are O(1).</p>
+<p>Out in the real world, a circular array has a common name: a <strong>ring buffer</strong>. Your keyboard first drops the keys you press into a small ring buffer, and a program takes them out one by one when it has time. When music plays, the decoder keeps writing sound data at the front while the sound card keeps reading it out behind. What these situations share: a fixed capacity, putting in and taking out at the same time, and absolutely no pausing to move data around.</p>
+<aside class="callout think"><p class="callout-title">Think about it: why keep a separate size?</p>
+<p>With only <code>head</code> and <code>tail</code>, the two are equal when the queue is empty. But when the queue is completely full, <code>tail</code> has gone all the way around and caught up with <code>head</code>, so they're equal then too. Those two numbers alone can't tell empty from full. Keeping <code>size</code> as well is the most direct fix; another common approach deliberately leaves one box unused forever, so that "full" becomes "one more step and <code>tail</code> would bump into <code>head</code>."</p>
+</aside>
+<p>A Python <code>list</code> isn't a good queue: <code>pop(0)</code> has to shift every remaining element forward, which is exactly the O(<var>n</var>) we just worked to avoid. The right tool is <code>collections.deque</code> from the standard library. It can add and remove at both ends in O(1), and it's called a <strong>double-ended queue</strong>:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">deque_queue.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">from</span> collections <span class="tok-k">import</span> deque
+
+line = deque()
+line.append(<span class="tok-s">&quot;Mia&quot;</span>)         <span class="tok-c"># join the back of the line</span>
+line.append(<span class="tok-s">&quot;Leo&quot;</span>)
+line.appendleft(<span class="tok-s">&quot;manager&quot;</span>) <span class="tok-c"># a deque can also add at the front</span>
+<span class="tok-b">print</span>(line.popleft())      <span class="tok-c"># manager</span>
+<span class="tok-b">print</span>(line.popleft())      <span class="tok-c"># Mia</span>
+<span class="tok-b">print</span>(<span class="tok-b">list</span>(line))          <span class="tok-c"># [&#x27;Leo&#x27;]</span></code></pre></figure>
+<p>One of the most important uses of a queue is <a href="../../../en/graph/elementary/">breadth-first search</a>, which you'll meet later: vertices discovered first are handled first, so the search spreads outward one layer at a time. Operating system schedulers, print jobs and network packet buffers are queues too.</p>
+
+<h2 id="s5">Linked lists</h2>
+<p>The elements of an array are strung together by "sitting next to each other"; a <strong>linked list</strong> strings them together with pointers instead. Each element is a separate <strong>node</strong>, and besides its key, a node remembers "who comes next." That way the nodes can be scattered anywhere in memory, and inserting or deleting a node in the middle only means changing a few pointers, with no other elements moved.</p>
+<p>A list that only remembers the next node is a <strong>singly linked list</strong>; one where every node remembers both the next node, <code>next</code>, and the previous one, <code>prev</code>, is a <strong>doubly linked list</strong>. The benefit of going both ways: when you're holding a node, you can unhook it from the list directly, because it knows who's on either side.</p>
+<p>The easiest place to make mistakes with linked lists is the special cases at the ends: inserting at the very front means updating the "head," deleting the last node means updating the "tail," and an empty list is a case all its own. There's a lovely trick that makes all of these special cases disappear: add a dummy node that holds no data, called a <strong>sentinel</strong>, and let it play both "the node before the head" and "the node after the tail." The list becomes a loop: the sentinel's <code>next</code> is the first node and its <code>prev</code> is the last node. When the list is empty, the sentinel's <code>next</code> and <code>prev</code> both point to itself.</p>
+<aside class="callout key"><p class="callout-title">Key idea: a sentinel gives every node neighbors</p>
+<p>With a sentinel, every real node always has a node on each side (possibly the sentinel itself), so "insert after <var>p</var>" and "remove <var>x</var>" each need only one version of the code. No checking for <code>None</code>, and no special handling for the head, the tail or an empty list. The sentinel costs one extra node of space, and in return you get shorter code that's harder to get wrong.</p>
+</aside>
+<p>The animation below draws the list in a row. The arcs above are <code>next</code>, the arcs below are <code>prev</code>, and the S on the far left is the sentinel. Try inserting at the front, inserting at the back, searching and deleting, and watch which pointer each step changes.</p>
+
+<figure class="viz" data-viz="ch10-linked-list">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for a doubly linked list with a sentinel"><li><span class="tok-k">def</span> <span class="tok-f">insert_after</span>(self, p, key):</li><li>    x = Node(key)</li><li>    x.<span class="tok-b">next</span> = p.<span class="tok-b">next</span>                 <span class="tok-c"># first the new node meets its neighbors</span></li><li>    x.prev = p</li><li>    p.<span class="tok-b">next</span>.prev = x                 <span class="tok-c"># then the neighbors point to it</span></li><li>    p.<span class="tok-b">next</span> = x</li><li>    <span class="tok-k">return</span> x</li><li><span class="tok-k">def</span> <span class="tok-f">search</span>(self, key):</li><li>    x = self.nil.<span class="tok-b">next</span></li><li>    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> self.nil <span class="tok-k">and</span> x.key != key:</li><li>        x = x.<span class="tok-b">next</span></li><li>    <span class="tok-k">return</span> x                        <span class="tok-c"># the sentinel means &quot;not found&quot;</span></li><li><span class="tok-k">def</span> <span class="tok-f">delete</span>(self, x):</li><li>    x.prev.<span class="tok-b">next</span> = x.<span class="tok-b">next</span></li><li>    x.<span class="tok-b">next</span>.prev = x.prev</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>The order of the four pointer changes during an insert matters. The first two steps change only the new node's own pointers, so the original list isn't touched at all; only the last two steps make the neighbors point to the new node. If you did it the other way around and ran <code>p.next = x</code> first, you'd lose track of whatever used to come after <code>p</code>, because the only pointer that remembered it has just been overwritten. "Connect the new before you disconnect the old" is a good habit whenever you change pointers.</p>
+<p>Deleting is inserting in reverse: make the node before <var>x</var> point straight to the node after <var>x</var>, then make the node after <var>x</var> point back to the node before it, and <var>x</var> has been "bypassed." In the animation on this page, "Delete" first finds the node with <code>search</code> and then hands it to <code>delete</code>.</p>
+<p>So where's the cost? A linked list has no indexes. To find a key, or to get "element number <var>i</var>," you can only start at the front and walk along <code>next</code> one node at a time, which is O(<var>n</var>) in the worst case. That's why linked lists suit situations where "you're already holding a node and want to change things right around it," such as the list in each slot of the hash table in the next chapter, or the nodes lined up by last use in an LRU cache.</p>
+<p>When you choose between an array and a linked list in practice, two things matter besides time complexity. The first is space: besides its key, every node stores two extra pointers, which on a 64-bit computer is 16 more bytes. If the key itself is just a small integer, the pointers are bigger than the data. The second is the cache: array elements stand side by side in memory, the CPU moves a small chunk into its cache at once, and the next several elements don't need another trip to memory. Linked list nodes are scattered all over, and every step may need a trip to memory. So for "insert in the middle," even though an array has to shift O(<var>n</var>) elements, with modest amounts of data it often still runs faster in practice than walking to the middle of a linked list and inserting there. Linked lists really shine when you already have the node in hand: no walking, just do the work.</p>
+
+<h2 id="s6">Simulating pointers with arrays</h2>
+<p>If your language has no pointers, or you want to keep all the nodes packed tightly together, you can simulate them with arrays. The idea is to replace "a node" with "an array index": keep two arrays, <code>key</code> and <code>nxt</code>. Node <var>i</var>'s key goes in <code>key[i]</code>, the index of the node after it goes in <code>nxt[i]</code>, and −1 means "there is no next node."</p>
+<p>How do you keep track of the boxes that aren't in use yet? String them into a list too, called the <strong>free list</strong>. To get a new node, take a box from the front of the free list; when you're done with it, put it back at the front of the free list. Look closely and you'll see the free list is really a stack, so both operations are O(1):</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">free_list.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python">key = [<span class="tok-k">None</span>] * <span class="tok-n">6</span>
+nxt = [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, -<span class="tok-n">1</span>]     <span class="tok-c"># at first, every box is on the free list</span>
+free = <span class="tok-n">0</span>                       <span class="tok-c"># the first box of the free list</span>
+
+<span class="tok-k">def</span> <span class="tok-f">allocate</span>():
+    <span class="tok-k">global</span> free
+    <span class="tok-k">if</span> free == -<span class="tok-n">1</span>:
+        <span class="tok-k">raise</span> <span class="tok-b">MemoryError</span>(<span class="tok-s">&quot;no free boxes left&quot;</span>)
+    i = free
+    free = nxt[i]              <span class="tok-c"># take a box from the front of the free list</span>
+    <span class="tok-k">return</span> i
+
+<span class="tok-k">def</span> <span class="tok-f">release</span>(i):
+    <span class="tok-k">global</span> free
+    nxt[i] = free              <span class="tok-c"># put it back at the front of the free list</span>
+    free = i
+
+head = -<span class="tok-n">1</span>                      <span class="tok-c"># a real list: 3 → 7</span>
+<span class="tok-k">for</span> k <span class="tok-k">in</span> (<span class="tok-n">7</span>, <span class="tok-n">3</span>):
+    i = allocate()
+    key[i], nxt[i] = k, head   <span class="tok-c"># insert at the front</span>
+    head = i
+<span class="tok-b">print</span>(key[head], key[nxt[head]])   <span class="tok-c"># 3 7</span></code></pre></figure>
+<p>You'll see this style a lot in competitive programming and embedded systems: all the nodes live in one array, there's no need to ask the system for memory again and again, and it's friendlier to the cache.</p>
+
+<h2 id="s7">Representing rooted trees</h2>
+<p>In a linked list, each node has just one "next." If you let a node have several "nexts," you get a tree. A <strong>rooted tree</strong> has one special node serving as the root, and every other node has exactly one parent.</p>
+<p>If each node has at most two children, which makes it a <strong>binary tree</strong>, the representation is straightforward: each node keeps three pointers, <code>parent</code>, <code>left</code> and <code>right</code>. But what if there's no limit on the number of children? Think of a company org chart or the folders in a file system: a node might have one child, or a hundred. Give every node a fixed-size array of children, and if it's too small things won't fit, while if it's too big you waste space.</p>
+<p>Let's look at the binary tree case first. In Python, a node can be a tiny class whose three pointers all start as <code>None</code>:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">binary_node.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">TreeNode</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, key):
+        self.key = key
+        self.parent = <span class="tok-k">None</span>     <span class="tok-c"># the parent; the root&#x27;s parent is None</span>
+        self.left = <span class="tok-k">None</span>       <span class="tok-c"># left child</span>
+        self.right = <span class="tok-k">None</span>      <span class="tok-c"># right child</span>
+
+root = TreeNode(<span class="tok-n">5</span>)
+root.left = TreeNode(<span class="tok-n">3</span>)
+root.left.parent = root
+<span class="tok-b">print</span>(root.left.parent.key)    <span class="tok-c"># 5: you can walk from a child back to its parent</span></code></pre></figure>
+<p><code>parent</code> isn't strictly needed: <code>left</code> and <code>right</code> alone let you walk from the root to any node. The benefit of storing it is that when you're holding a node, you can walk straight up without searching again from the root. When <a href="../../../en/data-structures/binary-search-trees/">binary search trees</a> look for "the next larger key" later on, they'll use exactly this ability to walk upward.</p>
+<p>There's a very clever answer called the <strong>left-child, right-sibling representation</strong>. Each node still has only two pointers, but their meaning changes: <code>left</code> points to its <strong>first child</strong>, and <code>right</code> points to its <strong>next sibling</strong>. To list all the children of a node, take <code>left</code> once and then keep following <code>right</code>, as if walking a linked list. However many children there are, each node uses only two pointers, so <var>n</var> nodes take O(<var>n</var>) space in total.</p>
+
+<figure class="viz" data-viz="ch10-lcrs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code that converts a rooted tree to the left-child, right-sibling representation"><li><span class="tok-k">def</span> <span class="tok-f">to_lcrs</span>(children, root):</li><li>    left, right = {}, {}</li><li>    stack = [root]</li><li>    right[root] = <span class="tok-k">None</span>              <span class="tok-c"># the root has no siblings</span></li><li>    <span class="tok-k">while</span> stack:</li><li>        u = stack.pop()</li><li>        kids = children.get(u, [])</li><li>        left[u] = kids[<span class="tok-n">0</span>] <span class="tok-k">if</span> kids <span class="tok-k">else</span> <span class="tok-k">None</span></li><li>        <span class="tok-k">for</span> i, c <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(kids):</li><li>            right[c] = kids[i + <span class="tok-n">1</span>] <span class="tok-k">if</span> i + <span class="tok-n">1</span> &lt; <span class="tok-b">len</span>(kids) <span class="tok-k">else</span> <span class="tok-k">None</span></li><li>            stack.append(c)</li><li>    <span class="tok-k">return</span> left, right</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>The top half is the original tree and the bottom half is the binary tree after conversion. During the conversion, we use a stack to remember "nodes whose children haven't been handled yet." Each time, we take out a node, set its <code>left</code>, then string its children together one by one with <code>right</code> and push them onto the stack. You'll see the original edges from a parent to its second and third children gradually fade, because sibling-to-sibling <code>right</code> links have replaced them. Try a few random trees and notice that, in the bottom half, the node down and to the left of any node is always its first child.</p>
+<p>Trees have other representations too, each suited to its own situations. A <a href="../../../en/sorting/heapsort/">heap</a> stores an entire complete binary tree in one array and works out parent and child relationships from the indexes. The <a href="../../../en/advanced-ds/disjoint-sets/">disjoint sets</a> you'll meet later record only each node's parent, because all they ever need is to "walk up to the root." Which one to choose brings us right back to the question from the start of this chapter: which operations do you do most?</p>
+
+<h2 id="s8">Complexity summary</h2>
+<p>Here are this chapter's data structures side by side (<var>n</var> is the current number of elements):</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Array (by index)</th><th>Stack</th><th>Queue (circular array)</th><th>Doubly linked list (with sentinel)</th></tr></thead>
+  <tbody>
+    <tr><td>Access element <var>i</var></td><td>O(1)</td><td>Top only, O(1)</td><td>Front only, O(1)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>Search for a key</td><td>O(<var>n</var>)</td><td>Not supported</td><td>Not supported</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>Insert</td><td>At the end O(1), in the middle O(<var>n</var>)</td><td><code>push</code> O(1)</td><td><code>enqueue</code> O(1)</td><td>After a known node O(1)</td></tr>
+    <tr><td>Delete</td><td>At the end O(1), in the middle O(<var>n</var>)</td><td><code>pop</code> O(1)</td><td><code>dequeue</code> O(1)</td><td>A known node O(1)</td></tr>
+    <tr><td>Extra space</td><td>None</td><td>One integer</td><td>Three integers</td><td>Two pointers per node, plus one sentinel</td></tr>
+  </tbody>
+</table></div>
+<p>"Not supported" in the table isn't a weakness; it's by design. Stacks and queues deliberately offer only two operations, and in return each operation is O(1) and the structure can't be misused. The left-child, right-sibling representation lets a tree of any shape use only O(<var>n</var>) space; finding a node's <var>k</var>-th child means walking O(<var>k</var>) steps along the siblings.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch10-elementary-data-structures.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">CircularQueue</span>:
+    <span class="tok-s">&quot;&quot;&quot;A queue built on a fixed-size circular array.&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, capacity):
+        self.data = [<span class="tok-k">None</span>] * capacity
+        self.head = <span class="tok-n">0</span>                        <span class="tok-c"># which box holds the front element</span>
+        self.tail = <span class="tok-n">0</span>                        <span class="tok-c"># which box the next new element goes in</span>
+        self.size = <span class="tok-n">0</span>                        <span class="tok-c"># how many elements there are right now</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">enqueue</span>(self, x):
+        <span class="tok-s">&quot;&quot;&quot;Put x at the back of the line; raise OverflowError if the queue is full.&quot;&quot;&quot;</span>
+        <span class="tok-k">if</span> self.size == <span class="tok-b">len</span>(self.data):
+            <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;queue is full (overflow)&quot;</span>)
+        self.data[self.tail] = x
+        self.tail = (self.tail + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(self.data)   <span class="tok-c"># at the end, wrap back to 0</span>
+        self.size += <span class="tok-n">1</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">dequeue</span>(self):
+        <span class="tok-s">&quot;&quot;&quot;Remove and return the front element; raise IndexError if the queue is empty.&quot;&quot;&quot;</span>
+        <span class="tok-k">if</span> self.size == <span class="tok-n">0</span>:
+            <span class="tok-k">raise</span> <span class="tok-b">IndexError</span>(<span class="tok-s">&quot;queue is empty (underflow)&quot;</span>)
+        x = self.data[self.head]
+        self.data[self.head] = <span class="tok-k">None</span>          <span class="tok-c"># not required, but lets the old value be reclaimed sooner</span>
+        self.head = (self.head + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(self.data)
+        self.size -= <span class="tok-n">1</span>
+        <span class="tok-k">return</span> x
+
+    <span class="tok-k">def</span> <span class="tok-f">__len__</span>(self):
+        <span class="tok-k">return</span> self.size
+
+
+<span class="tok-k">class</span> <span class="tok-f">Node</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, key):
+        self.key = key
+        self.prev = <span class="tok-k">None</span>
+        self.<span class="tok-b">next</span> = <span class="tok-k">None</span>
+
+
+<span class="tok-k">class</span> <span class="tok-f">DoublyLinkedList</span>:
+    <span class="tok-s">&quot;&quot;&quot;A doubly linked list with a sentinel.&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self):
+        self.nil = Node(<span class="tok-k">None</span>)                <span class="tok-c"># the sentinel: holds no data, always there</span>
+        self.nil.<span class="tok-b">next</span> = self.nil
+        self.nil.prev = self.nil
+
+    <span class="tok-k">def</span> <span class="tok-f">insert_after</span>(self, p, key):
+        <span class="tok-s">&quot;&quot;&quot;Attach a new node right after node p and return the new node.&quot;&quot;&quot;</span>
+        x = Node(key)
+        x.<span class="tok-b">next</span> = p.<span class="tok-b">next</span>                      <span class="tok-c"># first the new node meets its neighbors</span>
+        x.prev = p
+        p.<span class="tok-b">next</span>.prev = x                      <span class="tok-c"># then the neighbors point to the new node</span>
+        p.<span class="tok-b">next</span> = x
+        <span class="tok-k">return</span> x
+
+    <span class="tok-k">def</span> <span class="tok-f">search</span>(self, key):
+        <span class="tok-s">&quot;&quot;&quot;Return the first node with a matching key; if there isn&#x27;t one, return the sentinel self.nil.&quot;&quot;&quot;</span>
+        x = self.nil.<span class="tok-b">next</span>
+        <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> self.nil <span class="tok-k">and</span> x.key != key:
+            x = x.<span class="tok-b">next</span>
+        <span class="tok-k">return</span> x
+
+    <span class="tok-k">def</span> <span class="tok-f">delete</span>(self, x):
+        <span class="tok-s">&quot;&quot;&quot;Remove node x (not the sentinel) from the list.&quot;&quot;&quot;</span>
+        x.prev.<span class="tok-b">next</span> = x.<span class="tok-b">next</span>
+        x.<span class="tok-b">next</span>.prev = x.prev
+
+    <span class="tok-k">def</span> <span class="tok-f">push_front</span>(self, key):
+        <span class="tok-k">return</span> self.insert_after(self.nil, key)
+
+    <span class="tok-k">def</span> <span class="tok-f">push_back</span>(self, key):
+        <span class="tok-k">return</span> self.insert_after(self.nil.prev, key)
+
+    <span class="tok-k">def</span> <span class="tok-f">to_list</span>(self):
+        out, x = [], self.nil.<span class="tok-b">next</span>
+        <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> self.nil:
+            out.append(x.key)
+            x = x.<span class="tok-b">next</span>
+        <span class="tok-k">return</span> out
+
+    <span class="tok-k">def</span> <span class="tok-f">to_list_backward</span>(self):
+        out, x = [], self.nil.prev
+        <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> self.nil:
+            out.append(x.key)
+            x = x.prev
+        <span class="tok-k">return</span> out</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Elementary Data Structures: Arrays, Stacks, Queues and Linked Lists</strong><span>ch10-elementary-data-structures.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch10-elementary-data-structures.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch10-elementary-data-structures.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch10-elementary-data-structures.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch10-elementary-data-structures.ipynb" download="ch10-elementary-data-structures.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s9">Practice questions</h2>
+<details class="exercise">
+  <summary>An array stack with capacity 4 starts out empty. Do push 3, push 8, pop, push 5, push 1, pop, pop, push 9 in that order. What does each of the three pops take out? What are <code>data</code> and <code>top</code> at the end?</summary>
+  <p>Push 3 goes into box 0 and push 8 into box 1, so now <code>top</code> = 1. The first pop takes out 8 and <code>top</code> becomes 0. Push 5 writes into box 1 (overwriting the leftover 8), push 1 writes into box 2, and <code>top</code> = 2. The second pop takes out 1, the third pop takes out 5, and <code>top</code> is back to 0. Finally, push 9 writes into box 1.</p>
+  <p>The three pops take out 8, 1 and 5, in that order. At the end, <code>data</code> = [3, 9, 1, None] and <code>top</code> = 1, so from bottom to top the stack is 3, 9. The 1 in box 2 is just a leftover old value and isn't part of the stack, because it's above <code>top</code>.</p>
+</details>
+<details class="exercise">
+  <summary>A circular queue with capacity 5 (using the code on this page, so dequeue doesn't clear old values) starts out empty. Enqueue 1, 2, 3, 4, dequeue three times, then enqueue 5, 6, 7. What are <code>head</code>, <code>tail</code>, <code>size</code> and <code>data</code> at the end? Which numbers are in the queue, from front to back?</summary>
+  <p>After 1 through 4 go in, they sit in boxes 0 through 3, with <code>tail</code> = 4 and <code>size</code> = 4. The three dequeues take out 1, 2 and 3 in order, <code>head</code> moves to 3, and <code>size</code> = 1. Enqueue 5 goes into box 4 and <code>tail</code> = (4 + 1) % 5 = 0, wrapping around to the start; enqueue 6 goes into box 0 and enqueue 7 into box 1, so <code>tail</code> = 2 and <code>size</code> = 4.</p>
+  <p>At the end, <code>head</code> = 3, <code>tail</code> = 2, <code>size</code> = 4 and <code>data</code> = [6, 7, 3, 4, 5], where the 3 in box 2 is a leftover from an element that already left. Starting at <code>head</code> and going around for 4 boxes gives boxes 3, 4, 0 and 1, so the queue from front to back is 4, 5, 6, 7.</p>
+</details>
+<details class="exercise">
+  <summary>A 3 × 4 matrix is stored in memory starting at address 1000, and each element takes 8 bytes. At what address is element <var>M</var>[2][1] (counting from 0)? What if the matrix is stored column-major instead?</summary>
+  <p>Row-major: the position is <var>r</var> × <var>cols</var> + <var>c</var> = 2 × 4 + 1 = 9, so the address is 1000 + 9 × 8 = 1072. Before it come all of row 0 and row 1 (8 elements), plus the 1 element ahead of it in row 2, exactly 9, which agrees with the formula.</p>
+  <p>Column-major: the position is <var>c</var> × <var>rows</var> + <var>r</var> = 1 × 3 + 2 = 5, so the address is 1000 + 5 × 8 = 1040. Before it come all of column 0 (3 elements), plus the 2 elements ahead of it in column 1.</p>
+</details>
+<details class="exercise">
+  <summary>Write <code>reverse(self)</code>, which reverses an entire doubly linked list with a sentinel in O(<var>n</var>) time and O(1) extra space, without creating any new nodes.</summary>
+  <p>The key observation: after reversing, each node's old <code>next</code> becomes its <code>prev</code> and its old <code>prev</code> becomes its <code>next</code>, and that's true for the sentinel too (the old first node becomes the last one, so the sentinel's <code>prev</code> must point to it). So all you have to do is swap the two pointers of every node, sentinel included:</p>
+  <figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">reverse_list.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">reverse</span>(self):
+    x = self.nil
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        x.<span class="tok-b">next</span>, x.prev = x.prev, x.<span class="tok-b">next</span>   <span class="tok-c"># swap the two pointers</span>
+        x = x.prev                         <span class="tok-c"># after the swap, the old next is in prev</span>
+        <span class="tok-k">if</span> x <span class="tok-k">is</span> self.nil:
+            <span class="tok-k">break</span></code></pre></figure>
+  <p>Each node is visited once and only one variable, <code>x</code>, is used, so it's O(<var>n</var>) time and O(1) space. Notice that after the swap you move along <code>prev</code>, because the old <code>next</code> has been moved into <code>prev</code>. For an empty list, both of the sentinel's pointers point to itself, they still do after the swap, and the loop runs once and stops, which is also correct.</p>
+</details>
+<details class="exercise">
+  <summary>In the left-child, right-sibling representation, you have only two dictionaries, <code>left</code> and <code>right</code>. How do you work out how many children node <var>u</var> has? How do you work out how many leaves the whole tree has?</summary>
+  <p>The children of <var>u</var> are exactly the nodes you pass when you start at <code>left[u]</code> and keep following <code>right</code>, so just count the length of this "sibling chain." The time is proportional to the number of children:</p>
+  <figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">lcrs_count.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">count_children</span>(u, left, right):
+    count, c = <span class="tok-n">0</span>, left[u]
+    <span class="tok-k">while</span> c <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+        count += <span class="tok-n">1</span>
+        c = right[c]
+    <span class="tok-k">return</span> count
+
+<span class="tok-k">def</span> <span class="tok-f">count_leaves</span>(left):
+    <span class="tok-k">return</span> <span class="tok-b">sum</span>(<span class="tok-n">1</span> <span class="tok-k">for</span> u <span class="tok-k">in</span> left <span class="tok-k">if</span> left[u] <span class="tok-k">is</span> <span class="tok-k">None</span>)</code></pre></figure>
+  <p>A leaf is a node with no children, which means <code>left[u]</code> is <code>None</code>, so just count how many <code>left</code> entries are empty, O(<var>n</var>). Notice that whether <code>right</code> is empty has nothing to do with being a leaf: an empty <code>right[u]</code> only means <var>u</var> is its parent's last child.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/514.pdf">UVa 514 - Rails</a><span class="p-algo">Stack simulation</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva514_rails.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/valid-parentheses/">20. Valid Parentheses</a><span class="p-algo">Stack</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0020_valid_parentheses.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/lru-cache/">146. LRU Cache</a><span class="p-algo">Hash table + doubly linked list with a sentinel</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0146_lru_cache.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/implement-queue-using-stacks/">232. Implement Queue using Stacks</a><span class="p-algo">A queue built from two stacks (amortized analysis)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0232_implement_queue_using_stacks.py">Solution →</a></li>
+</ul>
+
+<h2 id="s10">What's next</h2>
+<p>With every data structure in this chapter, looking up a key means checking elements one at a time. The <a href="../../../en/data-structures/hash-tables/">hash tables</a> of the next chapter combine the array's talent for "O(1) access by index" with the linked list's flexibility to "insert and delete at any time," so that search, insert and delete all take only O(1) on average. The chapter after that, on <a href="../../../en/data-structures/binary-search-trees/">binary search trees</a>, turns this chapter's binary tree representation into a structure that keeps itself in order. From here on you'll see stacks, queues and linked lists show up again and again inside bigger algorithms. They're like building blocks: once you know them well, you can build just about anything.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch10"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/sorting/order-statistics/"><small>Previous · Chapter 9</small><span>Medians and order statistics</span></a><a class="next" href="../../../en/data-structures/hash-tables/"><small>Next · Chapter 11</small><span>Hash tables</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">Arrays in memory</a></li><li><a href="#s3">Stacks: last in, first out</a></li><li><a href="#s4">Queues: first in, first out</a></li><li><a href="#s5">Linked lists</a></li><li><a href="#s6">Simulating pointers with arrays</a></li><li><a href="#s7">Representing rooted trees</a></li><li><a href="#s8">Complexity summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s9">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s10">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

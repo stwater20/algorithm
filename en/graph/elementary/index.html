@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elementary Graph Algorithms Explained Visually: Adjacency Lists, DFS, Topological Sort and Strongly Connected Components | Algorithms, Gently</title>
+<meta name="description" content="Learn the two ways to store a graph, adjacency lists and adjacency matrices, with interactive animations. Then follow depth-first search step by step: discovery and finish times, the parenthesis structure, the four kinds of edges, topological sort, and strongly connected components with Kosaraju&#x27;s algorithm.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/graph/elementary/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/elementary/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/elementary/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/elementary/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Elementary Graph Algorithms">
+<meta property="og:description" content="Learn the two ways to store a graph, adjacency lists and adjacency matrices, with interactive animations. Then follow depth-first search step by step: discovery and finish times, the parenthesis structure, the four kinds of edges, topological sort, and strongly connected components with Kosaraju&#x27;s algorithm.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/graph/elementary/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/graph-basic.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Elementary Graph Algorithms",
+   "description": "Learn the two ways to store a graph, adjacency lists and adjacency matrices, with interactive animations. Then follow depth-first search step by step: discovery and finish times, the parenthesis structure, the four kinds of edges, topological sort, and strongly connected components with Kosaraju's algorithm.",
+   "url": "https://algorithm.sectools.tw/en/graph/elementary/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Elementary graph algorithms",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT39M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Elementary graph algorithms",
+     "item": "https://algorithm.sectools.tw/en/graph/elementary/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch20" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../graph/elementary/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/elementary/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20" aria-current="page"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VI">Part VI: Graph Algorithms</a></li><li aria-current="page">Elementary graph algorithms</li></ol></nav>
+<p class="eyebrow">Chapter 20 · Part VI Graph Algorithms</p>
+<h1>Elementary Graph Algorithms</h1>
+
+<ul class="chips"><li>About 39 min</li><li>5 interactive visualizations</li><li>Python notebook</li><li>Chapter 22 in the 3rd edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Subway lines, friendships, course prerequisites, links between web pages: they look like completely different things, yet they can all be drawn as the same kind of picture, a handful of dots plus the lines that connect them. This chapter is about how to store such a "graph" in a computer and how to walk through it systematically. Once you have these basics, minimum spanning trees, shortest paths and maximum flow are all built on top of them, one layer at a time.</p>
+
+<p>This chapter covers a lot, so breadth-first search has its own section, complete with a maze animation where you can draw your own walls. This page focuses on how graphs are represented, on depth-first search, and on the two most important things depth-first search lets you do: topological sorting and finding strongly connected components. You can read the two pages in either order.</p>
+
+<ul class="card-grid sections-grid"><li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs"><span class="t">Breadth-first search</span><span class="d">Spread out ring by ring, like ripples, to find the shortest way through a maze.</span></a></li></ul>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine you've just moved into an old part of town full of narrow lanes. To get your bearings, you take out a blank sheet of paper and draw a small circle for every intersection. Whenever a lane connects two intersections directly, you draw a line between them. Some lanes are one-way, so you add an arrowhead to those lines to remind yourself which way you're allowed to go.</p>
+<p>When you're done, the paper no longer shows houses, shop signs or trees, only circles and lines. Yet it keeps the information you actually care about: where you can get to from where. That's the spirit of a graph: <strong>turn things into dots, turn the relationships between them into lines</strong>, and set every other detail aside for now.</p>
+<p>With this picture in hand, many questions can be restated. "Can I walk from home to the market?" becomes "Is there a path between these two dots?" "In what order should I take my courses?" becomes "How can I line up a graph with arrows so that every arrow points the same way?" "Which intersections can I travel back and forth between?" becomes "Find the groups in the graph that can all reach one another." This chapter answers exactly these questions.</p>
+
+<h2 id="s2">Basic graph vocabulary</h2>
+<p>Before writing any algorithms, let's gather the words we'll use again and again. You don't need to memorize them all on a first read; just come back here whenever you need a reminder.</p>
+<aside class="callout def"><p class="callout-title">Definition</p><p>A <strong>graph</strong> consists of a set of <strong>vertices</strong> and a set of <strong>edges</strong>. We write the set of vertices as <var>V</var> and the set of edges as <var>E</var>. Each edge connects two vertices. If the edges have a direction (you may only go from <var>u</var> to <var>v</var>), the graph is a <strong>directed graph</strong>, and we write the edge as <var>u</var> → <var>v</var>. If every edge can be traveled both ways, it's an <strong>undirected graph</strong>.</p></aside>
+<ul>
+  <li><strong>Adjacent</strong>: two vertices joined directly by an edge. In a directed graph, <var>u</var> → <var>v</var> means <var>v</var> is adjacent to <var>u</var>: <var>v</var> is one of <var>u</var>'s "neighbors."</li>
+  <li><strong>Degree</strong>: in an undirected graph, the number of edges touching a vertex. In a directed graph we count two things separately: the number of edges pointing out is the <strong>out-degree</strong>, and the number pointing in is the <strong>in-degree</strong>.</li>
+  <li><strong>Path</strong>: a sequence of vertices you get by walking along edges one step at a time. If there's a path from <var>u</var> to <var>v</var>, we say <var>v</var> is <strong>reachable</strong> from <var>u</var>.</li>
+  <li><strong>Cycle</strong>: a path with at least one edge that starts and ends at the same vertex. A directed graph with no cycles at all is called a <strong>directed acyclic graph</strong>, or <strong>DAG</strong> for short. We'll use DAGs a lot in the second half of this chapter.</li>
+  <li><strong>Connected</strong>: an undirected graph is connected when there's a path between every pair of vertices. A graph that isn't connected falls apart into several pieces, and each piece is called a <strong>connected component</strong>.</li>
+</ul>
+<p>One last convention: in running times we simply write O(<var>V</var> + <var>E</var>), meaning O(|<var>V</var>| + |<var>E</var>|), "the number of vertices plus the number of edges." A graph with <var>V</var> vertices has at most roughly <var>V</var><sup>2</sup> edges. A graph whose edge count is far below <var>V</var><sup>2</sup> is called <strong>sparse</strong>; a road map is a good example, since each intersection usually meets only three or four roads. A graph whose edge count is close to <var>V</var><sup>2</sup> is called <strong>dense</strong>, like "there is a flight between every pair of cities." Whether a graph is sparse or dense decides how we should store it.</p>
+
+<h2 id="s3">Two ways to store a graph</h2>
+<p>Computers don't understand circles and lines, so we have to turn the graph into a data structure they can work with. There are two common ways to do it.</p>
+<p>The first is the <strong>adjacency list</strong>: give every vertex a list of all its neighbors. It's like the contacts app on each person's phone, which only lists the people that person knows. The second is the <strong>adjacency matrix</strong>: a big <var>V</var> × <var>V</var> table where a 1 in row <var>u</var>, column <var>v</var> means there's an edge from <var>u</var> to <var>v</var>, and a 0 means there isn't. Picture a classroom with a huge sheet of graph paper on the wall recording "who knows whom," with one square for every pair of students.</p>
+<p>The animation below records a graph one edge at a time, then demonstrates two common questions: "Is there an edge between these two vertices?" and "What are this vertex's neighbors?" Use the menus to switch the Representation between Adjacency list and Adjacency matrix, and the Edges between Undirected graph and Directed graph, and compare how the two representations look for the same graph.</p>
+
+<figure class="viz" data-viz="ch20-graph-repr">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>What is each one good at?</h3>
+<p>An adjacency list only writes down edges that exist, so the total space is proportional to <var>V</var> + <var>E</var>: <var>V</var> lists plus the names inside them. In an undirected graph each edge is written once at each end, so there are 2<var>E</var> names; in a directed graph there are exactly <var>E</var>. What an adjacency list does best is "list all the neighbors of a vertex": you just pick up that vertex's list, and the time is proportional to the number of neighbors. That happens to be the operation traversal algorithms like BFS and DFS perform most often.</p>
+<p>An adjacency matrix always takes <var>V</var><sup>2</sup> cells, no matter how many edges there are. What it does best is answer "Is there an edge between <var>u</var> and <var>v</var>?": look at a single cell and you know, in O(1). The downside is that listing a vertex's neighbors means checking all <var>V</var> cells of its row, even if that vertex has just one neighbor.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Adjacency list</th><th>Adjacency matrix</th></tr></thead>
+  <tbody>
+    <tr><td>Space needed</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>Is there an edge between <var>u</var> and <var>v</var>?</td><td>O(number of neighbors of <var>u</var>)</td><td>O(1)</td></tr>
+    <tr><td>List all neighbors of <var>u</var></td><td>O(number of neighbors of <var>u</var>)</td><td>Θ(<var>V</var>)</td></tr>
+    <tr><td>Walk the whole graph (BFS, DFS)</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>Best suited for</td><td>Sparse graphs (most real-world data)</td><td>Dense graphs, very few vertices, or lots of "is there an edge?" checks</td></tr>
+  </tbody>
+</table></div>
+<p>In Python, an adjacency list is usually a <code>dict</code> that maps each vertex to a <code>list</code> of its neighbors. When the vertices are numbered 0 to <var>n</var> − 1, a list of lists works too. An adjacency matrix is a two-dimensional list. Here is the default undirected graph from the animation, written both ways:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">two_ways.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-c"># Adjacency list: each vertex maps to its list of neighbors</span>
+graph = {
+    <span class="tok-s">&#x27;A&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>],
+    <span class="tok-s">&#x27;B&#x27;</span>: [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+    <span class="tok-s">&#x27;C&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>],
+    <span class="tok-s">&#x27;D&#x27;</span>: [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+    <span class="tok-s">&#x27;E&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>],
+    <span class="tok-s">&#x27;F&#x27;</span>: [<span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+}
+
+<span class="tok-c"># Adjacency matrix: matrix[i][j] == 1 means vertex i and vertex j share an edge</span>
+names = [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>]
+index = {name: i <span class="tok-k">for</span> i, name <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(names)}
+matrix = [[<span class="tok-n">0</span>] * <span class="tok-b">len</span>(names) <span class="tok-k">for</span> _ <span class="tok-k">in</span> names]
+<span class="tok-k">for</span> u, neighbors <span class="tok-k">in</span> graph.items():
+    <span class="tok-k">for</span> v <span class="tok-k">in</span> neighbors:
+        matrix[index[u]][index[v]] = <span class="tok-n">1</span></code></pre></figure>
+<p>When the edges also carry numbers (distances, costs, times), the graph is called a <strong>weighted graph</strong>. In an adjacency list you just store "(neighbor, weight)" pairs instead of bare neighbors; in an adjacency matrix you replace each 1 with the weight and fill the cells with no edge with ∞ or <code>None</code>. Minimum spanning trees in the next chapter, and shortest paths after that, both use weighted graphs.</p>
+<div class="note">In programming problems, the vast majority of graphs are sparse, say 100,000 vertices and 300,000 edges. An adjacency matrix would need 10 billion cells, which simply won't fit in memory, so <strong>reach for an adjacency list by default</strong>. Only consider a matrix when the number of vertices is small (a few hundred or so), or when the problem hands you a table to begin with.</div>
+
+<h2 id="s4">A quick look back at BFS</h2>
+<p>There are two basic ways to walk through a graph. The first is <strong>breadth-first search (BFS)</strong>. It has a full introduction and a maze animation in <a href="../../../en/graph/bfs/">the breadth-first search section</a>, so here we'll just collect the three most important points, so you can compare them with depth-first search in a moment.</p>
+<p>First, BFS starts at a source vertex <var>s</var> and spreads outward ring by ring using a <strong>queue</strong>: it finds every vertex one step away, then every vertex two steps away, and so on. When a vertex is discovered for the first time, we note which vertex we came from (its <code>parent</code>). Link all those parents together and you get a tree rooted at <var>s</var>, called the <strong>breadth-first tree</strong>.</p>
+<p>Second, in a graph where every edge has the same length, the path from <var>s</var> to any vertex in the breadth-first tree is a shortest path, and the ring number recorded when that vertex was discovered is its shortest distance from <var>s</var>. The reason is that a queue is first in, first out, so vertices come out in order of distance, from near to far, never going backward.</p>
+<p>Third, each vertex enters and leaves the queue at most once, and each edge is looked at at most once from each end, so BFS runs in <strong>O(<var>V</var> + <var>E</var>)</strong> time. If you haven't read that section yet, it's worth watching the animation first and then coming back. The motto of BFS is "finish everything nearby first." The motto of depth-first search, coming up next, is "go as deep as you can first, and worry about the rest later."</p>
+
+<h2 id="s5">Depth-first search</h2>
+<p>Back to the old town. This time you don't want to explore ring by ring; you want an adventure. You leave your front door, and at every intersection you pick a lane you haven't walked yet and keep going, as far as it takes you. Only when every lane at an intersection has been walked do you retrace your steps to the previous intersection and check whether it still has a lane you haven't tried. So you won't get lost, you carry a ball of yarn and let it out as you go. Whenever you need to back up, you simply wind the yarn back in.</p>
+<p>That's <strong>depth-first search (DFS)</strong>. The ball of yarn is the stack of recursive calls in your program: it remembers "how I got here," so you can always step back to where you were before.</p>
+<h3>Three colors and two times</h3>
+<p>To describe DFS clearly, we color every vertex. <strong>White</strong> means not visited yet. <strong>Gray</strong> means discovered but not fully explored (it's still on the yarn, and we'll come back to it later). <strong>Black</strong> means every one of its edges has been checked, so it's finished.</p>
+<p>We also keep a clock, <code>time</code>, that goes up by 1 every time something happens, and we record two times on each vertex: its <strong>discovery time</strong> <var>u</var>.<var>d</var> (the moment it turns from white to gray) and its <strong>finish time</strong> <var>u</var>.<var>f</var> (the moment it turns from gray to black). There are <var>V</var> vertices, each discovered once and finished once, so the clock runs from 1 to 2<var>V</var>. These two numbers look modest, but they're the key to every algorithm in the second half of this chapter.</p>
+<p>The animation below uses a directed graph with 8 vertices. The small text next to each vertex is "discovery time / finish time," with a question mark while the vertex hasn't finished. The timeline underneath records what happens at each moment: "(A" means A was discovered at that time, and "A)" means A finished at that time. The small letter on each edge is the kind it was classified as (T, B, F or C), which we'll explain in detail shortly. You can also switch the Graph menu to "DAG (no back edges)" or "Undirected graph (only tree and back edges)," or choose a different Start vertex.</p>
+<p>The Python code alongside, <code>dfs_classify</code>, doesn't actually store colors, because the two times are enough: a vertex not yet in <code>d</code> is white, one in <code>d</code> but not yet in <code>f</code> is gray, and one already in <code>f</code> is black. <code>graph</code> is an adjacency list (a dict), and the main loop picks starting vertices in the order of its keys. The code is the directed-graph version. When you switch to an undirected graph, each edge is classified only the first time it's seen, and is skipped when it shows up again from the other end.</p>
+
+<figure class="viz" data-viz="ch20-dfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for depth-first search"><li><span class="tok-k">def</span> <span class="tok-f">dfs_classify</span>(graph):</li><li>    d, f, kind = {}, {}, {}</li><li>    time = <span class="tok-n">0</span></li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):</li><li>        <span class="tok-k">nonlocal</span> time</li><li>        time += <span class="tok-n">1</span></li><li>        d[u] = time                 <span class="tok-c"># discover u: it turns gray</span></li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> d:          <span class="tok-c"># v is white: tree edge</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;tree&#x27;</span></li><li>                visit(v)</li><li>            <span class="tok-k">elif</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> f:        <span class="tok-c"># v is gray: back edge</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;back&#x27;</span></li><li>            <span class="tok-k">elif</span> d[u] &lt; d[v]:     <span class="tok-c"># black, discovered after u</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;forward&#x27;</span></li><li>            <span class="tok-k">else</span>:                   <span class="tok-c"># black, discovered before u</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;cross&#x27;</span></li><li>        time += <span class="tok-n">1</span></li><li>        f[u] = time                 <span class="tok-c"># u finishes: it turns black</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:                 <span class="tok-c"># main loop: pick starting vertices in order</span></li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> d:</li><li>            visit(u)</li><li>    <span class="tok-k">return</span> d, f, kind</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Walking through the example</h3>
+<p>The default example starts at A, and neighbors are always checked in alphabetical order. At time 1 we discover A. A's first neighbor, B, is white, so we leave A for now and go deeper into B (time 2). B's first neighbor, C, is also white, so we go deeper again into C (time 3). C has just one edge, pointing back to A, and A is gray: it's still on the yarn, so this edge leads "back to an ancestor." C has nowhere else to go and finishes at time 4.</p>
+<p>We back up to B, which still has an edge to E. E is discovered at time 5. Its only edge points to C, which has already finished, so after checking it E finishes at time 6, and then B finishes at time 7. Back at A, there's still an edge pointing straight to C, but C finished long ago, so we don't go in again. A's last neighbor, D, is white. Starting at time 8 we go down D → F → G and then all the way back up: G finishes at 11, F at 12, D at 13, and finally A at 14.</p>
+<p>At this point the first tree is complete, but H is still white (no edge points to H, so A can never reach it). The main loop starts again from H and grows a second tree: H is discovered at 15 and finishes at 16. The final times are A 1/14, B 2/7, C 3/4, E 5/6, D 8/13, F 9/12, G 10/11, H 15/16. All the trees together are called the <strong>depth-first forest</strong>.</p>
+<h3>How long does it take?</h3>
+<p>The main loop looks at each vertex once. <code>visit</code> is called only once per vertex (the moment it's called, the vertex turns from white to gray, and it never becomes white again). And the loop inside <code>visit(u)</code> checks each edge of <var>u</var> once. Add it all up: the vertices cost O(<var>V</var>), the edges cost O(<var>E</var>), for a total of <strong>O(<var>V</var> + <var>E</var>)</strong>. Just like BFS, the time is proportional to the size of the graph. This assumes an adjacency list. With an adjacency matrix, listing the neighbors costs Θ(<var>V</var>) each time, so the total becomes O(<var>V</var><sup>2</sup>).</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>Python's default recursion limit is about 1,000 levels. If the graph is one long chain, say 100,000 vertices in a row, a recursive DFS will simply crash. In practice you can raise the limit with <code>sys.setrecursionlimit</code> (keeping an eye on your system's stack size), or rewrite DFS as a loop that manages its own stack. The notebook shows both versions side by side.</p></aside>
+
+<h2 id="s6">The parenthesis structure</h2>
+<p>Write the timeline from before on a single line and you get this:</p>
+<div class="formula">(A (B (C C) (E E) B) (D (F (G G) F) D) A) (H H)</div>
+<p>It looks like a math expression with perfectly matched parentheses: every "(" has a matching ")", and any two pairs are either one completely inside the other or completely separate. Something tangled like "(B (D B) D)" never shows up. Drawing each vertex's time interval [<var>d</var>, <var>f</var>] as a bar and stacking the bars in layers makes this even clearer:</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 196" role="img" aria-label="Each vertex's interval from discovery to finish in the depth-first search example: A runs from 1 to 14 and contains B (2 to 7) and D (8 to 13); B contains C (3 to 4) and E (5 to 6); D contains F (9 to 12), which contains G (10 to 11); H runs from 15 to 16, completely separate from A">
+<rect x="28.0" y="22.0" width="466.0" height="24" rx="12" style="fill:var(--c-key, #0a84ff);fill-opacity:0.16;stroke:var(--c-key, #0a84ff);stroke-width:2"/>
+<text x="40.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(A</text>
+<text x="482.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">A)</text>
+<rect x="62.0" y="56.0" width="194.0" height="24" rx="12" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.16;stroke:var(--c-pivot, #b05de0);stroke-width:2"/>
+<text x="74.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(B</text>
+<text x="244.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">B)</text>
+<rect x="96.0" y="90.0" width="58.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="108.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(C</text>
+<text x="142.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">C)</text>
+<rect x="164.0" y="90.0" width="58.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="176.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(E</text>
+<text x="210.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">E)</text>
+<rect x="266.0" y="56.0" width="194.0" height="24" rx="12" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.16;stroke:var(--c-pivot, #b05de0);stroke-width:2"/>
+<text x="278.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(D</text>
+<text x="448.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">D)</text>
+<rect x="300.0" y="90.0" width="126.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="312.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(F</text>
+<text x="414.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">F)</text>
+<rect x="334.0" y="124.0" width="58.0" height="24" rx="12" style="fill:var(--c-current, #ff9500);fill-opacity:0.16;stroke:var(--c-current, #ff9500);stroke-width:2"/>
+<text x="346.0" y="136.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(G</text>
+<text x="380.0" y="136.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">G)</text>
+<rect x="504.0" y="22.0" width="58.0" height="24" rx="12" style="fill:var(--c-key, #0a84ff);fill-opacity:0.16;stroke:var(--c-key, #0a84ff);stroke-width:2"/>
+<text x="516.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(H</text>
+<text x="550.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">H)</text>
+<line x1="26" y1="164" x2="564" y2="164" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<line x1="40" y1="160" x2="40" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="40.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">1</text>
+<line x1="74" y1="160" x2="74" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="74.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">2</text>
+<line x1="108" y1="160" x2="108" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="108.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">3</text>
+<line x1="142" y1="160" x2="142" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="142.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">4</text>
+<line x1="176" y1="160" x2="176" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="176.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">5</text>
+<line x1="210" y1="160" x2="210" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="210.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">6</text>
+<line x1="244" y1="160" x2="244" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="244.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">7</text>
+<line x1="278" y1="160" x2="278" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="278.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">8</text>
+<line x1="312" y1="160" x2="312" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="312.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">9</text>
+<line x1="346" y1="160" x2="346" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="346.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">10</text>
+<line x1="380" y1="160" x2="380" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="380.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">11</text>
+<line x1="414" y1="160" x2="414" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="414.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">12</text>
+<line x1="448" y1="160" x2="448" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="448.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">13</text>
+<line x1="482" y1="160" x2="482" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="482.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">14</text>
+<line x1="516" y1="160" x2="516" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="516.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">15</text>
+<line x1="550" y1="160" x2="550" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="550.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">16</text>
+</svg>
+<figcaption>Each vertex's time interval, from discovery to finish. A's interval contains B's and D's, and B's in turn contains C's and E's; H is completely separate from A. No two intervals ever "half overlap."</figcaption>
+</figure>
+<aside class="callout key"><p class="callout-title">The parenthesis theorem</p><p>After a DFS, pick any two vertices <var>u</var> and <var>v</var>. Their intervals [<var>u</var>.<var>d</var>, <var>u</var>.<var>f</var>] and [<var>v</var>.<var>d</var>, <var>v</var>.<var>f</var>] can relate in only two ways: they are completely separate, or one completely contains the other. Moreover, "<var>u</var>'s interval contains <var>v</var>'s" happens exactly when <var>v</var> is a descendant of <var>u</var> in the depth-first forest.</p></aside>
+<p>Why is that? Think about the yarn and it falls into place. Suppose <var>u</var> is discovered before <var>v</var>. If <var>v</var> is discovered while <var>u</var> is still gray, then the search must have reached <var>v</var> by following the yarn onward from <var>u</var>, so <var>v</var> is a descendant of <var>u</var>. A stack is last in, first out, so <var>v</var> must finish before <var>u</var> does, and <var>v</var>'s whole interval sits inside <var>u</var>'s. If instead <var>u</var> has already finished when <var>v</var> is discovered, then <var>u</var>.<var>f</var> &lt; <var>v</var>.<var>d</var>, and the two intervals are completely separate. There's no third possibility.</p>
+<p>This gives us a very handy tool: <strong><var>v</var> is a descendant of <var>u</var> if and only if <var>u</var>.<var>d</var> &lt; <var>v</var>.<var>d</var> &lt; <var>v</var>.<var>f</var> &lt; <var>u</var>.<var>f</var></strong>. Just by looking at four numbers, you can tell how two vertices are related in the forest, without climbing the tree at all.</p>
+
+<h2 id="s7">The white-path idea</h2>
+<p>Here's another question worth thinking about: at the moment DFS starts exploring <var>u</var>, which vertices will end up as <var>u</var>'s descendants? The answer is surprisingly clean:</p>
+<aside class="callout key"><p class="callout-title">The white-path theorem</p><p>Freeze the picture at the moment DFS discovers <var>u</var> (time <var>u</var>.<var>d</var>). Every vertex you could reach from <var>u</var> by stepping only on white vertices will end up as a descendant of <var>u</var> in the depth-first forest, and no other vertex will.</p></aside>
+<p>Here's the intuition. When <var>u</var> sets out, if there's an all-white trail leading to <var>v</var>, then DFS is sure to find its way to <var>v</var> before <var>u</var> finishes. It might not take the trail you have in mind; it might arrive by some other route. But whichever way it goes, <var>v</var> gets discovered before <var>u</var>'s yarn is wound back in, so <var>v</var> is a descendant of <var>u</var>. On the other hand, if every route to <var>v</var> is blocked by a vertex that's already gray or black, then <var>v</var> won't necessarily end up hanging below <var>u</var>.</p>
+<p>This part is fairly abstract, so let's take it slowly. On a first read, feel free to skip the proof below.</p>
+<p>The "if" direction: suppose that at time <var>u</var>.<var>d</var> there's a white path <var>u</var> = <var>x</var><sub>0</sub>, <var>x</var><sub>1</sub>, …, <var>x</var><sub><var>k</var></sub> = <var>v</var>, but <var>v</var> does not become a descendant of <var>u</var>. Along this path, let <var>x</var><sub><var>i</var></sub> (<var>i</var> ≥ 1) be the first vertex that doesn't become a descendant of <var>u</var>. The vertex before it, <var>x</var><sub><var>i</var>−1</sub>, is either <var>u</var> itself or a descendant of <var>u</var>, so <var>x</var><sub><var>i</var>−1</sub>.<var>f</var> ≤ <var>u</var>.<var>f</var>. Since <var>x</var><sub><var>i</var></sub> was white at time <var>u</var>.<var>d</var>, it is discovered after <var>u</var>.<var>d</var>. On the other hand, before <var>x</var><sub><var>i</var>−1</sub> finishes, it must check the edge (<var>x</var><sub><var>i</var>−1</sub>, <var>x</var><sub><var>i</var></sub>); if <var>x</var><sub><var>i</var></sub> were still white then, it would be discovered right there. So <var>x</var><sub><var>i</var></sub>.<var>d</var> &lt; <var>x</var><sub><var>i</var>−1</sub>.<var>f</var> ≤ <var>u</var>.<var>f</var>. That gives <var>u</var>.<var>d</var> &lt; <var>x</var><sub><var>i</var></sub>.<var>d</var> &lt; <var>u</var>.<var>f</var>, and by the parenthesis theorem, <var>x</var><sub><var>i</var></sub>'s interval lies inside <var>u</var>'s, so it is a descendant of <var>u</var>. That contradicts our assumption.</p>
+<p>The "only if" direction is more direct: if <var>v</var> is a descendant of <var>u</var>, then every vertex on the tree path from <var>u</var> down to <var>v</var> is a descendant of <var>u</var> and was discovered after <var>u</var>. So at time <var>u</var>.<var>d</var>, all of them were still white.</p>
+
+<h2 id="s8">Four kinds of edges</h2>
+<p>Once DFS is done, every edge of the graph can be sorted into one of four kinds, according to how it relates to the depth-first forest. In the animation, each kind has its own color and a one-letter tag: T, B, F or C.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Kind</th><th>Meaning</th><th>How to tell, at the moment edge (<var>u</var>, <var>v</var>) is checked</th><th>Edges in the default example</th></tr></thead>
+  <tbody>
+    <tr><td>Tree edge (T)</td><td>An edge DFS actually followed downward; together they form the forest</td><td><var>v</var> is white</td><td>A→B, B→C, B→E, A→D, D→F, F→G</td></tr>
+    <tr><td>Back edge (B)</td><td>Points from a descendant back up to an ancestor (including a vertex pointing to itself)</td><td><var>v</var> is gray</td><td>C→A, F→D</td></tr>
+    <tr><td>Forward edge (F)</td><td>Points from an ancestor down to a descendant, but isn't a tree edge</td><td><var>v</var> is black and <var>u</var>.<var>d</var> &lt; <var>v</var>.<var>d</var></td><td>A→C</td></tr>
+    <tr><td>Cross edge (C)</td><td>Every other edge: neither end is an ancestor of the other</td><td><var>v</var> is black and <var>u</var>.<var>d</var> &gt; <var>v</var>.<var>d</var></td><td>E→C, D→C, H→E, H→G</td></tr>
+  </tbody>
+</table></div>
+<p>All of these tests come straight from the parenthesis theorem. If <var>v</var> is gray, it's still on the yarn, so it's an ancestor of <var>u</var>, and the edge is a back edge. If <var>v</var> is black and was discovered after <var>u</var>, then <var>v</var> was discovered and finished while <var>u</var> was being explored, so it's a descendant of <var>u</var>. If <var>v</var> is black and was discovered before <var>u</var>, then <var>v</var> finished before <var>u</var> even appeared; their intervals are completely separate, and neither is an ancestor of the other.</p>
+<h3>Undirected graphs have only two kinds</h3>
+<p>For an undirected graph, things are much simpler: <strong>every edge is either a tree edge or a back edge</strong>. You can switch the animation to an undirected graph and check for yourself. Here's why. Take any edge {<var>u</var>, <var>v</var>} and suppose <var>u</var> is discovered first. Before <var>u</var> finishes, it's sure to see this edge. If <var>v</var> is still white at that point, the edge becomes a tree edge. If <var>v</var> is no longer white, then <var>v</var> must have been discovered while <var>u</var> was being explored, so it's a descendant of <var>u</var>, and this edge gets seen first from <var>v</var>'s end (when <var>v</var> looks at <var>u</var>, <var>u</var> is gray), so it's a back edge. Forward edges and cross edges can't appear.</p>
+<h3>Finding cycles with back edges</h3>
+<aside class="callout key"><p class="callout-title">Key point</p><p>A directed graph has a cycle if and only if a DFS on it produces a back edge.</p></aside>
+<p>If a back edge <var>u</var> → <var>v</var> shows up, then <var>v</var> is an ancestor of <var>u</var>, so there's a tree path in the forest from <var>v</var> down to <var>u</var>. Add the back edge and you've closed a cycle. In the other direction, suppose the graph has a cycle. Let <var>v</var> be the first vertex on the cycle to be discovered, and let <var>u</var> be the vertex on the cycle that points to <var>v</var>. At the moment <var>v</var> is discovered, every other vertex on the cycle is still white, so walking around the cycle from <var>v</var> to <var>u</var> is a white path. By the white-path theorem, <var>u</var> becomes a descendant of <var>v</var>. When <var>u</var> checks the edge <var>u</var> → <var>v</var>, <var>v</var> hasn't finished yet (it's an ancestor of <var>u</var>), so it's gray, and the edge is a back edge.</p>
+<p>That gives us an O(<var>V</var> + <var>E</var>) way to detect cycles: run one DFS, and the moment you meet "an edge pointing to a gray vertex," you know there's a cycle. This comes in handy right away in topological sorting, next.</p>
+
+<h2 id="s9">Topological sort</h2>
+<p>University courses often have prerequisites. You need Intro to Computing before Programming, and Programming before Data Structures; Algorithms has to wait until you've passed Data Structures, Discrete Math and Probability. Draw each course as a vertex, and whenever X is a prerequisite of Y, draw an arrow X → Y. You get a directed graph. Now the question is: <strong>how can you put all the courses in an order so that every course comes after its prerequisites?</strong></p>
+<p>An order like this is called a <strong>topological sort</strong>: line up all the vertices of a directed graph so that for every edge <var>u</var> → <var>v</var>, <var>u</var> comes before <var>v</var>. Picture all the vertices placed along a horizontal line, with every arrow required to point to the right.</p>
+<p>One thing is worth noticing right away: if the graph has a cycle, such as A → B → C → A, there's no way to do it, because A must come before B, B before C, and C before A. Going around the loop contradicts itself. So topological sorting only makes sense for <strong>directed acyclic graphs (DAGs)</strong>. The good news is that the converse holds too: every DAG has at least one topological order, and there are two elegant ways to find one in O(<var>V</var> + <var>E</var>) time.</p>
+
+<h3>Method 1: largest finish time first</h3>
+<p>The first method is so short it's almost surprising: <strong>run DFS on the whole graph, and whenever a vertex finishes, put it at the front of a list.</strong> When you're done, the list is a topological order. In other words, a topological order is simply "the vertices sorted by finish time <var>f</var>, largest first."</p>
+<p>The animation below uses the course example. To fit inside the small circles, the courses are abbreviated: Intro (Intro to Computing), Prog (Programming), DS (Data Structures), Disc (Discrete Math), Algo (Algorithms), Proj (Capstone Project), Calc (Calculus) and Prob (Probability). The Python alongside is <code>topological_sort</code> from the notebook. When a vertex finishes, it's appended to the end of <code>finished</code>, and once everything is done the whole list is reversed. That has exactly the same effect as "put it at the front each time," which is why the boxes below fill up from right to left. The gray color (<code>GRAY</code>) is enough to catch a back edge: as soon as one appears, the function returns <code>False</code>, which travels all the way back to the main loop, and the final answer is <code>None</code>, meaning "there's a cycle." You can also switch the Example menu to "Making bubble tea," or to "Courses, plus one edge that makes a cycle," and watch how DFS discovers that no order exists.</p>
+
+<figure class="viz" data-viz="ch20-topo-dfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for topological sort with DFS"><li><span class="tok-k">def</span> <span class="tok-f">topological_sort</span>(graph):</li><li>    WHITE, GRAY, BLACK = <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span></li><li>    color = {u: WHITE <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}</li><li>    finished = []                   <span class="tok-c"># the order in which vertices finish</span></li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):</li><li>        color[u] = GRAY</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> color[v] == GRAY:    <span class="tok-c"># back edge: there is a cycle</span></li><li>                <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>            <span class="tok-k">if</span> color[v] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(v):</li><li>                <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>        color[u] = BLACK</li><li>        finished.append(u)          <span class="tok-c"># u has finished</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">if</span> color[u] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(u):</li><li>            <span class="tok-k">return</span> <span class="tok-k">None</span>             <span class="tok-c"># a cycle: no order exists</span></li><li>    finished.reverse()              <span class="tok-c"># largest finish time first</span></li><li>    <span class="tok-k">return</span> finished</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Why does this order work? We only need to confirm one thing: for every edge <var>u</var> → <var>v</var>, we have <var>v</var>.<var>f</var> &lt; <var>u</var>.<var>f</var>. That is, <var>v</var> finishes before <var>u</var>, so it lands after <var>u</var> in the list. Think about the moment DFS checks this edge from inside <var>u</var>, and ask what color <var>v</var> could be:</p>
+<ul>
+  <li><var>v</var> is gray: then this is a back edge and the graph has a cycle, which contradicts "the graph is a DAG." So this can't happen.</li>
+  <li><var>v</var> is white: <var>v</var> gets explored right now and becomes a descendant of <var>u</var>. By the parenthesis theorem, it finishes before <var>u</var>.</li>
+  <li><var>v</var> is black: <var>v</var> has already finished while <var>u</var> hasn't, so of course <var>v</var>.<var>f</var> is smaller than <var>u</var>.<var>f</var>.</li>
+</ul>
+<p>All three cases check out, so every arrow points from a vertex that finished later to a vertex that finished earlier. Sort by <var>f</var>, largest first, and every arrow points to the right. The running time is a single DFS, O(<var>V</var> + <var>E</var>). "Putting it at the front" can be done by inserting at the head of a linked list, or by reversing the finishing order once at the end; either way it adds only O(<var>V</var>).</p>
+
+<h3>Method 2: keep removing vertices nobody waits on (Kahn)</h3>
+<p>The second method is closer to how we usually plan a schedule. First find every course with no prerequisites at all, that is, every vertex with <strong>in-degree 0</strong>. Those can be taken right now. After taking a course, remove all the arrows leaving it. Some courses' in-degrees drop to 0 as a result, which means all their prerequisites are satisfied, so they can join the order. Keep repeating until no vertex is left to take. This method is usually called <strong>Kahn's algorithm</strong>, and it uses a queue to hold the vertices that are "ready to be placed at any time." The code alongside uses <code>collections.deque</code> as the queue.</p>
+
+<figure class="viz" data-viz="ch20-topo-kahn">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for Kahn's topological sort"><li><span class="tok-k">def</span> <span class="tok-f">kahn_order</span>(graph):</li><li>    indeg = {u: <span class="tok-n">0</span> <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}</li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            indeg[v] += <span class="tok-n">1</span>           <span class="tok-c"># count the in-degrees</span></li><li>    queue = deque(u <span class="tok-k">for</span> u <span class="tok-k">in</span> graph <span class="tok-k">if</span> indeg[u] == <span class="tok-n">0</span>)</li><li>    order = []</li><li>    <span class="tok-k">while</span> queue:</li><li>        u = queue.popleft()</li><li>        order.append(u)             <span class="tok-c"># place u in the order</span></li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            indeg[v] -= <span class="tok-n">1</span>           <span class="tok-c"># remove u → v</span></li><li>            <span class="tok-k">if</span> indeg[v] == <span class="tok-n">0</span>:</li><li>                queue.append(v)     <span class="tok-c"># v is ready to be placed</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(order) &lt; <span class="tok-b">len</span>(graph):</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>                 <span class="tok-c"># there is a cycle</span></li><li>    <span class="tok-k">return</span> order</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>On the same course graph, the two methods produce different orders. DFS gives "Calc → Prob → Disc → Intro → Prog → DS → Algo → Proj," while Kahn gives "Intro → Disc → Calc → Prog → Prob → DS → Algo → Proj." Both are correct. A graph usually has more than one topological order; any order works as long as every arrow points to the right.</p>
+<p>Why is Kahn's method always able to place every vertex of a DAG? The key fact is: <strong>every (non-empty) DAG has at least one vertex with in-degree 0.</strong> Imagine starting at any vertex and walking backward along "arrows pointing in." If every vertex had an arrow coming in, you could keep walking forever. But there are only finitely many vertices, so sooner or later you'd return to a vertex you've already visited, and that would trace out a cycle, which a DAG doesn't have. So the walk must get stuck at some vertex with in-degree 0. Removing one vertex leaves a graph that is still a DAG, so you can find the next vertex with in-degree 0, and so on until every vertex has been removed.</p>
+<p>Conversely, if the graph has a cycle, every vertex on the cycle has an arrow coming from the previous vertex on the cycle. That arrow can never be removed (because the previous vertex is itself waiting), so the in-degrees on the cycle never drop to 0, and the final order has fewer than <var>V</var> vertices. That makes Kahn's method a handy cycle detector as well.</p>
+<p>As for time, computing the in-degrees looks at every edge once; after that, each vertex enters and leaves the queue once and each edge is removed once. The total is again O(<var>V</var> + <var>E</var>).</p>
+<div class="note">Sometimes a problem asks for the lexicographically smallest topological order: whenever several courses are available, always pick the one with the smallest number. Just replace the queue in Kahn's algorithm with a min-heap (Python's <code>heapq</code>), so that each time you take out the smallest of the vertices currently available. The time becomes O(<var>V</var> log <var>V</var> + <var>E</var>). The DFS method can't do this nearly as directly.</div>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>DFS (largest finish time first)</th><th>Kahn (keep removing in-degree-0 vertices)</th></tr></thead>
+  <tbody>
+    <tr><td>Time</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var> + <var>E</var>)</td></tr>
+    <tr><td>How it detects a cycle</td><td>Meets a back edge pointing to a gray vertex</td><td>Places fewer than <var>V</var> vertices in the end</td></tr>
+    <tr><td>How it's written</td><td>Recursive and very short; watch the recursion depth</td><td>A loop plus a queue; no recursion-depth worries</td></tr>
+    <tr><td>Easy extensions</td><td>You get finish times for free, ready for strongly connected components</td><td>Lexicographically smallest order; layered questions like "how many semesters at minimum?"</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s10">Strongly connected components</h2>
+<p>Back in the old town, suppose some lanes are one-way. You'll notice that certain intersections form a little loop: among them, no matter where you start, you can get to any other one and back again. But once you leave the loop for another district, you may never be able to come back. A group of vertices like this, where everyone can travel back and forth, is a <strong>strongly connected component (SCC)</strong>.</p>
+<aside class="callout def"><p class="callout-title">Definition</p><p>In a directed graph, if <var>u</var> can reach <var>v</var> and <var>v</var> can also reach <var>u</var>, we say <var>u</var> and <var>v</var> are mutually reachable. Using this relationship, we can split all the vertices into groups: within each group every pair is mutually reachable, and no other vertex can be added. Each such group is a strongly connected component. A single vertex can form a component all by itself.</p></aside>
+<p>Mutual reachability has a nice property: if <var>u</var> and <var>v</var> are mutually reachable, and so are <var>v</var> and <var>w</var>, then <var>u</var> and <var>w</var> are mutually reachable too (go from <var>u</var> through <var>v</var> to <var>w</var>, and come back through <var>v</var>). So the groups never overlap, and every vertex belongs to exactly one component.</p>
+<h3>Shrinking each component to a point</h3>
+<p>Once you've found all the strongly connected components, shrink each one into a single big vertex and keep the edges that ran between components. The result is the <strong>component graph</strong>, sometimes called the condensed graph. Here is the component graph of the graph in the animation coming up:</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 140" role="img" aria-label="The three strongly connected components, each shrunk to a single vertex: {A, B, C} points to {D, E}, and {D, E} points to {F, G, H}, forming a chain with no cycle">
+<rect x="30" y="40" width="150" height="56" rx="28" style="fill:var(--c-found, #00bfb3);fill-opacity:0.18;stroke:var(--c-found, #00bfb3);stroke-width:2.5"/>
+<text x="105.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{A, B, C}</text>
+<rect x="225" y="40" width="150" height="56" rx="28" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.18;stroke:var(--c-pivot, #b05de0);stroke-width:2.5"/>
+<text x="300.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{D, E}</text>
+<rect x="420" y="40" width="150" height="56" rx="28" style="fill:var(--c-compare, #ffc21a);fill-opacity:0.18;stroke:var(--c-compare, #ffc21a);stroke-width:2.5"/>
+<text x="495.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{F, G, H}</text>
+<line x1="182.0" y1="68.0" x2="214.0" y2="68.0" style="stroke:currentColor;stroke-width:2"/><polygon points="223.0,68.0 214.0,73.0 214.0,63.0" style="fill:currentColor"/>
+<line x1="377.0" y1="68.0" x2="409.0" y2="68.0" style="stroke:currentColor;stroke-width:2"/><polygon points="418.0,68.0 409.0,73.0 409.0,63.0" style="fill:currentColor"/>
+<text x="202.0" y="26.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">B→D, C→E</text>
+<text x="397.0" y="26.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">D→G, E→F</text>
+<text x="300.0" y="124.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">Inside a component everyone can reach everyone; between components, arrows go only one way</text>
+</svg>
+<figcaption>The 8 vertices in the animation split into 3 strongly connected components. Shrunk down to 3 vertices, the arrows only go from left to right, and there's no cycle.</figcaption>
+</figure>
+<p>The component graph has a very important property: <strong>it is always a DAG</strong>. The reason is short. If the component graph had a cycle, say components <var>C</var><sub>1</sub> → <var>C</var><sub>2</sub> → <var>C</var><sub>1</sub>, then vertices in <var>C</var><sub>1</sub> could reach vertices in <var>C</var><sub>2</sub> and come back again. They'd be mutually reachable and belong to the same component, which contradicts "they're two different components."</p>
+<p>This property turns strongly connected components into a powerful tool. Faced with a messy directed graph full of cycles, you first shrink it into its component graph and get a clean DAG. From there you can topologically sort it or run dynamic programming on the DAG, and many problems that looked hard become manageable.</p>
+
+<h3>Kosaraju's algorithm: two rounds of DFS</h3>
+<p>How do we find all the strongly connected components? There's a method that needs only two DFS passes, usually called <strong>Kosaraju's algorithm</strong>. It has just three steps:</p>
+<ol>
+  <li>Run a complete DFS on the original graph <var>G</var> and record every vertex's finish time <var>f</var>.</li>
+  <li>Reverse every edge of <var>G</var> to get the <strong>transpose graph</strong> <var>G</var><sup>T</sup>.</li>
+  <li>Run DFS again, this time on <var>G</var><sup>T</sup>, but have the main loop pick starting vertices <strong>in order of finish time, largest first</strong>. Each tree this second DFS grows is exactly one strongly connected component.</li>
+</ol>
+<p>Watch the animation first to get a feel for its rhythm. In the first phase, the picture shows the original graph, and the list below lines up the vertices in the order they finish. When the second phase begins, the picture switches to <var>G</var><sup>T</sup>, with every arrow reversed, and the list below is re-sorted by finish time, largest first. Each time a component is found, it gets its own color.</p>
+
+<figure class="viz" data-viz="ch20-scc">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for Kosaraju's strongly connected components algorithm"><li><span class="tok-k">def</span> <span class="tok-f">strongly_connected_components</span>(graph):</li><li>    seen, finished = <span class="tok-b">set</span>(), []</li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):                   <span class="tok-c"># first DFS (on the original graph)</span></li><li>        seen.add(u)</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> seen:</li><li>                visit(v)</li><li>        finished.append(u)          <span class="tok-c"># record the finishing order</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> seen:</li><li>            visit(u)</li><li>    reverse = {u: [] <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}  <span class="tok-c"># the transpose graph</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            reverse[v].append(u)</li><li>    owner = {}</li><li>    <span class="tok-k">def</span> <span class="tok-f">collect</span>(u, members):        <span class="tok-c"># DFS on the transpose graph</span></li><li>        owner[u] = <span class="tok-k">True</span></li><li>        members.append(u)</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> reverse[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> owner:</li><li>                collect(v, members)</li><li>    components = []</li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">reversed</span>(finished):    <span class="tok-c"># largest f first</span></li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> owner:</li><li>            members = []</li><li>            collect(u, members)</li><li>            components.append(<span class="tok-b">sorted</span>(members))</li><li>    <span class="tok-k">return</span> <span class="tok-b">sorted</span>(components)</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why reverse the edges and go largest first?</h3>
+<p>This is the most mind-bending part of the chapter, so let's start with intuition. Reversing the edges does two things. Vertices in the same component could all reach one another before, and they still can afterward, so the components don't change at all. But every arrow in the component graph turns around.</p>
+<p>Suppose that in <var>G</var><sup>T</sup> we could start a DFS inside a component that has "no arrows pointing outward." Then DFS could only wander around inside that component, unable to escape, and it would collect exactly one whole component. After that, we treat it as visited and pick the next component whose outward arrows only lead to components we've already collected, and so on. The only remaining question is how to find such starting points. The answer: the finish times recorded by the first DFS.</p>
+<aside class="callout key"><p class="callout-title">Key observation</p><p>If the original graph <var>G</var> has an edge from component <var>C</var> to component <var>C</var>′, then the largest finish time in <var>C</var> is always bigger than the largest finish time in <var>C</var>′.</p></aside>
+<p>On a first read you can skip this proof. Look at which vertex in <var>C</var> or <var>C</var>′ is discovered first. If it's some vertex <var>z</var> in <var>C</var>, then at the moment <var>z</var> is discovered, all the vertices of <var>C</var> and <var>C</var>′ are white, and <var>z</var> can reach every one of them along a white path (first moving around inside <var>C</var>, then crossing that edge into <var>C</var>′). By the white-path theorem they all become descendants of <var>z</var> and finish before <var>z</var>, so <var>z</var>.<var>f</var> is the largest in both components. If instead the first vertex discovered is some <var>w</var> in <var>C</var>′, then <var>w</var> explores all of <var>C</var>′ before finishing. But <var>w</var> can't reach <var>C</var> (otherwise <var>C</var> and <var>C</var>′ would be mutually reachable and would be one component), so when all of <var>C</var>′ has finished, the vertices of <var>C</var> are still white. They get discovered and finish later, so all their finish times are larger than those in <var>C</var>′. Either way, the claim holds.</p>
+<p>With this observation, the second phase makes sense. Take the vertex <var>x</var> with the largest finish time. In the original graph, no arrow can come into its component <var>C</var> from another component (otherwise that component's largest finish time would be bigger than <var>x</var>.<var>f</var>). In <var>G</var><sup>T</sup>, that means <var>C</var> has no arrows pointing outward, so a DFS starting from <var>x</var> collects only <var>C</var> itself. Next, among the remaining vertices, pick the one with the largest finish time. By the same reasoning, its outward arrows in <var>G</var><sup>T</sup> only lead to components with even larger finish times, which have already been collected, so DFS can't escape this time either. In the animation, these are the specially highlighted edges where the search "leads to another component and doesn't go there," which in the code is the case where <code>if v not in owner</code> is false.</p>
+<p>If you change the order to "smallest first," it goes wrong; one of the practice questions has a counterexample with only two vertices. As for time, each DFS takes O(<var>V</var> + <var>E</var>), and building the transpose graph takes O(<var>V</var> + <var>E</var>) as well, so the whole thing is <strong>O(<var>V</var> + <var>E</var>)</strong>, just as fast as walking the graph once.</p>
+<div class="note">Another popular method is Tarjan's algorithm. It needs only one DFS, and it finds the boundaries of components by tracking, for each vertex, "how far back it can link." Both methods take the same time. Kosaraju's idea is easier to understand, while Tarjan's saves one pass over the graph. If you're curious, it's a nice thing to look into once you're comfortable with this chapter.</div>
+<h3>Where is it useful?</h3>
+<ul>
+  <li><strong>Checking a one-way street plan.</strong> If a city's road network forms a single strongly connected component, you can drive from anywhere to anywhere and back. If there's more than one component, some places are "easy to get into, impossible to get out of."</li>
+  <li><strong>Untangling dependencies.</strong> Software packages, spreadsheet cell formulas and modules that import each other often depend on one another in circles. Shrink each group of mutually dependent items into one component, and what's left is a DAG you can sort topologically.</li>
+  <li><strong>Tight circles in a social network.</strong> In a directed relationship like "who reshares whose posts," a strongly connected component is a group of people among whom messages can circulate.</li>
+  <li><strong>Logic puzzles.</strong> There's a family of problems where each variable must be set to true or false while satisfying a pile of conditions, each involving two variables. You can draw them as a directed graph and decide whether a solution exists by checking whether "true" and "false" for the same variable land in the same strongly connected component.</li>
+</ul>
+
+<h2 id="s11">Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Algorithm</th><th>Adjacency list</th><th>Adjacency matrix</th><th>In one sentence</th></tr></thead>
+  <tbody>
+    <tr><td>Building the representation (space)</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>Use an adjacency list for sparse graphs</td></tr>
+    <tr><td>Breadth-first search (BFS)</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td><td>Spreads out ring by ring; gives shortest distances in unweighted graphs</td></tr>
+    <tr><td>Depth-first search (DFS)</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>Goes as deep as possible first, recording discovery and finish times</td></tr>
+    <tr><td>Does a directed graph have a cycle?</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td><td>A back edge during DFS means a cycle</td></tr>
+    <tr><td>Topological sort (DFS or Kahn)</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>Largest finish time first, or keep removing in-degree-0 vertices</td></tr>
+    <tr><td>Strongly connected components (Kosaraju)</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>DFS, transpose, then DFS again in order of largest finish time</td></tr>
+  </tbody>
+</table></div>
+<p>You may notice that every algorithm in this chapter runs in O(<var>V</var> + <var>E</var>) time. At heart, they all just "walk the graph once (or twice)" and jot down a little information along the way. That's why BFS and DFS are considered the fundamentals of graph algorithms: you'll see traces of them in almost every graph algorithm that follows.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch20-elementary-graph-algorithms.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">dfs_times</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;Return (d, f): each vertex&#x27;s discovery time and finish time (times start at 1).&quot;&quot;&quot;</span>
+    d, f = {}, {}
+    time = <span class="tok-n">0</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        <span class="tok-k">nonlocal</span> time
+        time += <span class="tok-n">1</span>
+        d[u] = time                     <span class="tok-c"># discover u: it turns from white to gray</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> d:              <span class="tok-c"># v is still white: go down along a tree edge</span>
+                visit(v)
+        time += <span class="tok-n">1</span>
+        f[u] = time                     <span class="tok-c"># all of u&#x27;s edges are done: it turns black</span>
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:                     <span class="tok-c"># main loop: the root of each depth-first tree</span>
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> d:
+            visit(u)
+    <span class="tok-k">return</span> d, f
+
+
+<span class="tok-k">def</span> <span class="tok-f">topological_sort</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;Return a topological order (a list) if graph is a DAG, or None if it has a cycle.&quot;&quot;&quot;</span>
+    WHITE, GRAY, BLACK = <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>
+    color = {u: WHITE <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}
+    finished = []
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        color[u] = GRAY
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> color[v] == GRAY:            <span class="tok-c"># back edge: v is still on the current path, so there is a cycle</span>
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+            <span class="tok-k">if</span> color[v] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(v):
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+        color[u] = BLACK
+        finished.append(u)                  <span class="tok-c"># the finishing order</span>
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">if</span> color[u] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(u):
+            <span class="tok-k">return</span> <span class="tok-k">None</span>
+    finished.reverse()                      <span class="tok-c"># largest finish time first</span>
+    <span class="tok-k">return</span> finished
+
+
+<span class="tok-k">def</span> <span class="tok-f">strongly_connected_components</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;Kosaraju: return a list of strongly connected components; each component is a sorted list, and the whole list is sorted.&quot;&quot;&quot;</span>
+    <span class="tok-c"># Step 1: run DFS on the original graph and record the finishing order</span>
+    seen, finished = <span class="tok-b">set</span>(), []
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        seen.add(u)
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> seen:
+                visit(v)
+        finished.append(u)
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> seen:
+            visit(u)
+
+    <span class="tok-c"># Step 2: the transpose graph</span>
+    reverse = {u: [] <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            reverse[v].append(u)
+
+    <span class="tok-c"># Step 3: largest finish time first, collect components on the transpose graph</span>
+    owner = {}
+
+    <span class="tok-k">def</span> <span class="tok-f">collect</span>(u, members):
+        owner[u] = <span class="tok-k">True</span>
+        members.append(u)
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> reverse[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> owner:
+                collect(v, members)
+
+    components = []
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">reversed</span>(finished):
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> owner:
+            members = []
+            collect(u, members)
+            components.append(<span class="tok-b">sorted</span>(members))
+    <span class="tok-k">return</span> <span class="tok-b">sorted</span>(components)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Elementary Graph Algorithms: DFS, Topological Sort and Strongly Connected Components</strong><span>ch20-elementary-graph-algorithms.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch20-elementary-graph-algorithms.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch20-elementary-graph-algorithms.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch20-elementary-graph-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch20-elementary-graph-algorithms.ipynb" download="ch20-elementary-graph-algorithms.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s12">Practice questions</h2>
+<details class="exercise">
+  <summary>A directed graph has five vertices P, Q, R, S, T and the edges P→Q, P→R, P→S, Q→R, R→P, S→R, S→T, T→Q. Run DFS starting from P (checking neighbors in alphabetical order). Write down each vertex's discovery and finish times, and classify every edge.</summary>
+  <p>At time 1 we discover P. P → Q is a tree edge, and Q is discovered at time 2. Q → R is a tree edge, and R is discovered at time 3. R → P points to P, which is gray, so it's a back edge. R finishes at time 4, and Q finishes at time 5.</p>
+  <p>Back at P, look at P → R: R is black, and P.d = 1 &lt; R.d = 3, so R is a descendant of P, and this is a forward edge. P → S is a tree edge, and S is discovered at time 6. S → R: R is black and R.d = 3 &lt; S.d = 6, so it's a cross edge. S → T is a tree edge, and T is discovered at time 7. T → Q: Q is black and Q.d = 2 &lt; T.d = 7, so this is a cross edge too. T finishes at 8, S at 9, and P at 10.</p>
+  <p>The result: P 1/10, Q 2/5, R 3/4, S 6/9, T 7/8. The tree edges are P→Q, Q→R, P→S and S→T; the back edge is R→P; the forward edge is P→R; the cross edges are S→R and T→Q. The timeline is (P (Q (R R) Q) (S (T T) S) P), with every parenthesis neatly matched. Because there's a back edge, this graph has a cycle (P → Q → R → P).</p>
+</details>
+<details class="exercise">
+  <summary>Why does a DFS on an undirected graph never produce a cross edge?</summary>
+  <p>Suppose some edge {u, v} were a cross edge. Then neither u nor v is an ancestor of the other, so their time intervals are completely separate. Say u is discovered first; then u finishes before v is even discovered. But before u finishes, it must check the edge {u, v} (an undirected edge can be seen from both ends). At that moment v is still white, so DFS would follow the edge and explore v, making v a descendant of u, and u couldn't have finished before v was discovered. This contradiction shows that cross edges can't occur. The same idea shows that forward edges can't occur either: such an edge would always be seen first from the descendant's end and be classified as a back edge.</p>
+</details>
+<details class="exercise">
+  <summary>Here is a DAG: C→A, C→B, A→D, B→D, E→B. Use Kahn's method, but each time take the alphabetically smallest of the vertices that are "ready right now." What order do you get? Why is it the lexicographically smallest topological order?</summary>
+  <p>At the start, the vertices with in-degree 0 are C and E, so we take the smaller one, C. After removing C→A and C→B, A's in-degree becomes 0, while B still has the edge E→B and its in-degree is 1. Now A and E are ready, so we take A. Removing A→D leaves D with in-degree 1. Now only E is ready, so we take E, and B's in-degree drops to 0. We take B, and D's in-degree drops to 0. Finally we take D. The order is C, A, E, B, D.</p>
+  <p>Why is it the lexicographically smallest? The first vertex of any topological order must have in-degree 0. Choosing the smallest among all possible first vertices makes the first position as small as it can be. Once the first vertex is fixed, what's left is the same kind of problem, so the second position is also the smallest among the vertices ready at that moment, and so on. Every step makes the smallest choice available, and no choice ever leaves us stuck later (a DAG always has a vertex with in-degree 0), so the result is the lexicographically smallest order.</p>
+</details>
+<details class="exercise">
+  <summary>In the second step of Kosaraju's algorithm, what goes wrong if you pick starting vertices in order of finish time, smallest first? Give the smallest counterexample you can.</summary>
+  <p>Two vertices are enough: a single edge A → B. Neither A nor B can make the "return trip" to the other, so they should be two separate components. The first DFS starts at A: A is discovered at time 1, B is discovered at time 2 and finishes at 3, and A finishes at 4.</p>
+  <p>The transpose graph has only B → A. If we go smallest finish time first, we start from B (f = 3), follow B → A in the transpose graph to reach A, and collect A and B into the same component, which is wrong. The correct way is largest first: start from A (f = 4). In the transpose graph A has no outgoing edges, so it collects only A. Then start from B, which collects only B.</p>
+</details>
+<details class="exercise">
+  <summary>What is the largest number of edges a DAG with n vertices can have?</summary>
+  <p>At most n(n − 1) / 2. Put the DAG in a topological order. Every edge must point from an earlier vertex to a later one, so each pair of vertices can have at most one edge (and its direction is fixed). There are n(n − 1) / 2 pairs. This bound can actually be reached: number the vertices 1 to n and draw i → j for every pair i &lt; j. That gives a graph with n(n − 1) / 2 edges and no cycle.</p>
+</details>
+<details class="exercise">
+  <summary>A road map has 100,000 intersections and 300,000 two-way roads. If you use an adjacency matrix with just 1 byte per cell, how much memory do you need? What about an adjacency list?</summary>
+  <p>The adjacency matrix needs 10<sup>5</sup> × 10<sup>5</sup> = 10<sup>10</sup> cells, about 10 GB, and only 600,000 of those cells are 1 (each two-way road takes two cells); all the rest are 0, which is a huge waste. The adjacency list needs only 100,000 lists plus 2 × 300,000 = 600,000 neighbor names. Even at 8 bytes per name, that's just a few MB. This is why sparse graphs are almost always stored as adjacency lists.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/572.pdf">UVa 572 - Oil Deposits</a><span class="p-algo">Graph search (DFS with an explicit stack), connected components</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva572_oil_deposits.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule/">207. Course Schedule</a><span class="p-algo">Topological sort (Kahn&#x27;s algorithm: in-degrees + a queue), cycle detection in a directed graph</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0207_course_schedule.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule-ii/">210. Course Schedule II</a><span class="p-algo">Topological sort (DFS, ordered by decreasing finish time)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0210_course_schedule_ii.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/all-paths-from-source-to-target/">797. All Paths From Source to Target</a><span class="p-algo">Depth-first search (DFS) + backtracking, directed acyclic graph</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0797_all_paths_from_source_to_target.py">Solution →</a></li>
+</ul>
+
+<h2 id="s13">What's next</h2>
+<p>In this chapter, edges had no lengths. In the next chapter, <a href="../../../en/graph/minimum-spanning-trees/">Minimum Spanning Trees</a>, edges start to carry costs: the goal is to connect every vertex for the smallest total cost. It builds on this chapter's ideas of cycles and connectivity, and it also uses the <a href="../../../en/advanced-ds/disjoint-sets/">disjoint-set</a> data structure. After that, <a href="../../../en/graph/shortest-paths/">Single-Source Shortest Paths</a> extends the idea of BFS to edges with lengths, and this chapter's topological sort will help us compute shortest paths in a DAG in the fastest possible way.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch20"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/advanced-ds/van-emde-boas/"><small>Previous · Bonus chapter</small><span>van Emde Boas trees</span></a><a class="next" href="../../../en/graph/bfs/"><small>Next · Section</small><span>Breadth-first search</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">Basic graph vocabulary</a></li><li><a href="#s3">Two ways to store a graph</a></li><li><a href="#s4">A quick look back at BFS</a></li><li><a href="#s5">Depth-first search</a></li><li><a href="#s6">The parenthesis structure</a></li><li><a href="#s7">The white-path idea</a></li><li><a href="#s8">Four kinds of edges</a></li><li><a href="#s9">Topological sort</a></li><li><a href="#s10">Strongly connected components</a></li><li><a href="#s11">Complexity summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s12">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s13">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

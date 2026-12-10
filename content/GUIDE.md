@@ -5,6 +5,9 @@
 有原創的中文解說、可以操作的互動圖解、可以在自己電腦上執行的 Jupyter 筆記本（練習版＋解答版），
 以及相關的 CPE / LeetCode 題解。
 
+網站另有英文版（`/en/`）與日文版（`/ja/`），都是從這份中文原稿翻譯的。新增或修改中文頁面之後，
+英文版、日文版也要跟著更新，規範請看 [`content/TRANSLATING.md`](TRANSLATING.md)。
+
 ---
 
 ## 1. 法律與授權（最重要，請先讀）
@@ -184,6 +187,7 @@
 
 | 工具 | 說明 |
 |---|---|
+| `V.L('中文', 'English', '日本語')` | **所有給讀者看的文字都要用它**（說明、圖例、按鈕、標籤）。三種語言都要給，否則會丟出錯誤；網頁的 `<html lang>` 決定顯示哪一種。數字格式用 `n.toLocaleString(V.locale)`。 |
 | `V.mount(fig, makeRenderer, legendItems, opts)` | 最常用。建立圖例與播放器，回傳 `player`。`opts.speed` 0～4（預設 2）。 |
 | `player.load(frames)` | 載入一串 frames 並回到第一步。 |
 | `player.extra` | 放額外按鈕／輸入框的容器（在播放控制列下方）。 |

@@ -1,0 +1,244 @@
+<!--
+{
+  "id": "appB",
+  "kind": "chapter",
+  "chapter": "appB",
+  "slug": "math/sets/",
+  "title": "Sets, Relations, Functions, Graphs and Trees Explained Visually: Equivalence Relations, Partial Orders, the Handshake Lemma and Free Trees",
+  "h1": "Sets, Relations, Functions, Graphs and Trees",
+  "nav": "Sets and graphs",
+  "desc": "An interactive review of the math vocabulary algorithms rely on: set operations and Cartesian products, the four properties of relations, equivalence relations and partial orders, injective and surjective functions, degrees and the handshake lemma, connected components, free trees and rooted trees.",
+  "card": "The mathematical language algorithm books use most: sets, relations, graphs and trees.",
+  "notebooks": ["appB-sets"]
+}
+-->
+<p class="lede">When you read about algorithms, you keep running into sentences like "let <var>G</var> = (<var>V</var>, <var>E</var>) be a connected undirected graph," "this is an equivalence relation," or "this function is one-to-one." They all come from the same mathematical language. This page walks through that language from the beginning: sets, relations, functions, graphs and, finally, trees. Every idea comes with a small example, and three interactive diagrams let you click around yourself and see what the definitions are really saying.</p>
+
+<h2>Start with a picture</h2>
+<p>Imagine you're organizing the records for a class. The whole class is a <strong>set</strong>. "Who sits in the same row as whom" is a <strong>relation</strong>, and people in the same row naturally fall into groups. "Each student's seat number" is a <strong>function</strong>: every person matches exactly one number. "Who is friends with whom" can be drawn as a <strong>graph</strong>, with students as points and friendships as lines. And the class phone tree, where the class president calls a few people and each of them calls a few more, is a <strong>tree</strong>.</p>
+<p>These ideas are all around us already; math just states them more precisely. Algorithms need that precision: to prove an algorithm is correct, you first have to say exactly what "correct" means, and to analyze how fast it runs, you first need to know the shape of its input. Let's go through them one section at a time.</p>
+
+<h2>Sets</h2>
+<p>A <strong>set</strong> is a collection of distinct things, with no regard for order. {1, 2, 3} and {3, 1, 2} are the same set, and {1, 1, 2} is just {1, 2}. "<var>x</var> belongs to the set <var>A</var>" is written <var>x</var> ∈ <var>A</var>. The set with no elements at all is the <strong>empty set</strong>, written ∅. If every element of <var>A</var> is also in <var>B</var>, then <var>A</var> is a <strong>subset</strong> of <var>B</var>, written <var>A</var> ⊆ <var>B</var>.</p>
+<p>There are three basic operations on sets. The <strong>union</strong> <var>A</var> ∪ <var>B</var> is the elements in <var>A</var> or in <var>B</var>. The <strong>intersection</strong> <var>A</var> ∩ <var>B</var> is the elements in both. The <strong>difference</strong> <var>A</var> − <var>B</var> is the elements in <var>A</var> but not in <var>B</var>. If every element under discussion comes from one big set <var>U</var>, the <strong>complement</strong> of <var>A</var> is <var>U</var> − <var>A</var>, written <var>Ā</var>.</p>
+
+<figure class="diagram"><svg viewBox="0 0 420 200" role="img" aria-label="The universe U is 1 through 6. Circle A holds 1, 2, 3 and 4, circle B holds 3, 4 and 5, the two circles overlap at 3 and 4, and 6 lies outside both circles">
+  <rect x="10" y="10" width="400" height="180" rx="14" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="32" y="38" fill="var(--muted)" font-size="16" font-weight="700">U</text>
+  <circle cx="165" cy="102" r="72" fill="var(--c-key)" fill-opacity="0.12" stroke="var(--c-key)" stroke-width="2.5"/>
+  <circle cx="255" cy="102" r="72" fill="var(--c-found)" fill-opacity="0.12" stroke="var(--c-found)" stroke-width="2.5"/>
+  <text x="112" y="46" fill="currentColor" font-size="17" font-weight="700">A</text>
+  <text x="300" y="46" fill="currentColor" font-size="17" font-weight="700">B</text>
+  <text x="135" y="108" text-anchor="middle" fill="currentColor" font-size="18">1　2</text>
+  <text x="210" y="108" text-anchor="middle" fill="currentColor" font-size="18">3　4</text>
+  <text x="290" y="108" text-anchor="middle" fill="currentColor" font-size="18">5</text>
+  <text x="378" y="170" text-anchor="middle" fill="currentColor" font-size="18">6</text>
+</svg><figcaption>A = {1, 2, 3, 4}, B = {3, 4, 5}, and the universe is U = {1, 2, 3, 4, 5, 6}. The overlap is the intersection {3, 4}.</figcaption></figure>
+
+<p>Using the example above: <var>A</var> ∪ <var>B</var> = {1, 2, 3, 4, 5}, <var>A</var> ∩ <var>B</var> = {3, 4}, and <var>A</var> − <var>B</var> = {1, 2}. A pair of rules you'll use all the time are <strong>De Morgan's laws</strong>:</p>
+<div class="formula">complement of (<var>A</var> ∪ <var>B</var>) = <var>Ā</var> ∩ <var>B̄</var>　　　complement of (<var>A</var> ∩ <var>B</var>) = <var>Ā</var> ∪ <var>B̄</var></div>
+<p>In plain words: "in neither <var>A</var> nor <var>B</var>" means "not in <var>A</var>, and not in <var>B</var>"; and "not in both" means "missing from at least one of them." Whenever you rewrite <code>not (x or y)</code> as <code>not x and not y</code> in code, you're using this law. Python's <code>set</code> supports these operations directly:</p>
+<pre data-title="set_ops.py"><code class="language-python">A = {1, 2, 3, 4}
+B = {3, 4, 5}
+U = set(range(1, 7))
+print(A | B, A &amp; B, A - B)            # {1, 2, 3, 4, 5} {3, 4} {1, 2}
+print({3, 4} &lt;= A)                     # subset: True
+print(U - (A | B) == (U - A) &amp; (U - B))   # De Morgan's law: True</code></pre>
+<p>The number of elements in a set is its <strong>size</strong> (or <strong>cardinality</strong>), written |<var>A</var>|. Two ways of building new sets out of old ones come up especially often in algorithm analysis:</p>
+<ul>
+  <li><strong>Power set</strong>: the set of all subsets of <var>A</var>. Each element can either "go in" or "stay out," so when |<var>A</var>| = <var>n</var>, there are 2<sup><var>n</var></sup> subsets in all. That's why an algorithm that tries every subset needs at least 2<sup><var>n</var></sup> time.</li>
+  <li><strong>Cartesian product</strong>: <var>A</var> × <var>B</var> is the set of all <strong>ordered pairs</strong> (<var>a</var>, <var>b</var>) you get by "first picking one from <var>A</var>, then one from <var>B</var>," and its size is |<var>A</var>| × |<var>B</var>|. Unlike a set, an ordered pair cares about order: (1, 2) and (2, 1) are two different ordered pairs.</li>
+</ul>
+
+<h2>Relations</h2>
+<p>A <strong>binary relation</strong> <var>R</var> on a set <var>A</var> is simply a subset of <var>A</var> × <var>A</var>: a bunch of ordered pairs. If (<var>a</var>, <var>b</var>) ∈ <var>R</var>, we write <var>a</var> <var>R</var> <var>b</var> and say "<var>a</var> is related to <var>b</var>." For example, on {1, 2, …, 6}, "<var>a</var> ≤ <var>b</var>" is a relation: it contains ordered pairs like (1, 1), (1, 2) and (2, 5), but not (5, 2).</p>
+<p>You can draw a relation as a table, where a check mark in row <var>a</var>, column <var>b</var> means <var>a</var> <var>R</var> <var>b</var>. What we care about most is whether a relation has the following four properties:</p>
+<ul>
+  <li><strong>Reflexive</strong>: every <var>a</var> has <var>a</var> <var>R</var> <var>a</var>. On the table, the whole diagonal is checked.</li>
+  <li><strong>Symmetric</strong>: whenever <var>a</var> <var>R</var> <var>b</var>, also <var>b</var> <var>R</var> <var>a</var>. On the table, if you treat the diagonal as a mirror, the check marks on the two sides look exactly the same.</li>
+  <li><strong>Antisymmetric</strong>: whenever <var>a</var> <var>R</var> <var>b</var> and <var>b</var> <var>R</var> <var>a</var>, it must be that <var>a</var> = <var>b</var>. On the table, away from the diagonal, a cell and its mirror image are never both checked.</li>
+  <li><strong>Transitive</strong>: whenever <var>a</var> <var>R</var> <var>b</var> and <var>b</var> <var>R</var> <var>c</var>, also <var>a</var> <var>R</var> <var>c</var>. Like a relay: if you can get from <var>a</var> to <var>b</var> and from <var>b</var> to <var>c</var>, you must be able to get from <var>a</var> straight to <var>c</var>.</li>
+</ul>
+<p>The diagram below checks them one at a time. You can switch to a different relation from the menu, or click the table's cells directly to check or uncheck them and build a relation of your own.</p>
+
+<figure class="viz" data-viz="appB-relation">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code that checks the four properties of a relation">
+<li>def relation_properties(elements, pairs):</li>
+<li>    R = set(pairs)</li>
+<li>    refl = all((a, a) in R for a in elements)</li>
+<li>    sym = all((b, a) in R for (a, b) in R)</li>
+<li>    antisym = all(a == b or (b, a) not in R for (a, b) in R)</li>
+<li>    after = {x: set() for x in elements}   # what x reaches directly</li>
+<li>    for (b, c) in R:</li>
+<li>        after[b].add(c)</li>
+<li>    trans = all(after[b] &lt;= after[a] for (a, b) in R)</li>
+<li>    return (refl, sym, antisym, trans)</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>A relation that is reflexive, symmetric and transitive all at once is called an <strong>equivalence relation</strong>; it captures the idea of "the same in some respect." The diagram's default, "same remainder when divided by 3," is an example: 1 and 4 are alike, 2 and 5 are alike, and 3 and 6 are alike. The most important thing about an equivalence relation is that it cuts the set into pieces that don't overlap. Each piece is called an <strong>equivalence class</strong>: any two elements in the same piece are related, and elements in different pieces are never related. It works the other way, too: any way of cutting a set into pieces corresponds to an equivalence relation, namely "in the same piece." Later on, <a href="{{link:ch19}}">disjoint sets</a> is a data structure built specifically to keep track of "which pieces the set is currently cut into."</p>
+<p>When the equivalence relation is "has the same feature," finding the equivalence classes is just "grouping by feature," which a <code>dict</code> can do in one pass:</p>
+<pre data-title="classes.py"><code class="language-python">def classes_by(elements, key):
+    groups = {}
+    for x in elements:
+        groups.setdefault(key(x), []).append(x)   # same feature, same group
+    return list(groups.values())
+
+print(classes_by(range(1, 7), lambda x: x % 3))   # [[1, 4], [2, 5], [3, 6]]
+print(classes_by(["cat", "dog", "cow", "ant"], lambda w: w[0]))
+# [['cat', 'cow'], ['dog'], ['ant']]</code></pre>
+<p>A relation that is reflexive, antisymmetric and transitive all at once is called a <strong>partial order</strong>; it captures some kind of ranking. "<var>a</var> divides <var>b</var>" is a partial order: 1 divides every number, and 2 divides 4 and 6. But neither of 2 and 3 divides the other, so they are "incomparable," and that's what the "partial" means. If every two elements can be compared, as with ≤, it's called a <strong>total order</strong>, and all the elements can be lined up in a single row. A sorting algorithm can put things in order only because its keys have a total order.</p>
+<p>Seen another way, a relation is really a directed graph: the elements are points, and <var>a</var> <var>R</var> <var>b</var> becomes an arrow from <var>a</var> to <var>b</var>. Reflexive means every point has an arrow looping back to itself. Symmetric means every arrow has a partner going the opposite way, so you might as well think of them as edges with no direction. Transitive means that whenever you can walk two arrows to get from <var>a</var> to <var>c</var>, there's always a shortcut arrow from <var>a</var> straight to <var>c</var>. The relation "you can walk from <var>a</var> to <var>b</var>" in a graph is transitive by nature. If you take any relation and add every missing shortcut to make it transitive, the result is called its <strong>transitive closure</strong>, which you'll meet again in <a href="{{link:ch23}}">all-pairs shortest paths</a>.</p>
+<aside class="callout think"><p class="callout-title">Think about it: are symmetric and antisymmetric opposites?</p>
+<p>No. The relation "equals" (only the diagonal checked) is both symmetric and antisymmetric. "|<var>a</var> − <var>b</var>| ≤ 1" is symmetric but not antisymmetric. And the relation on {1, 2, 3} containing only (1, 2), (2, 1) and (2, 3) has neither property: (1, 2) and (2, 1) are both there, so it isn't antisymmetric, yet (2, 3) has no matching (3, 2), so it isn't symmetric either. Choose "Click cells to build your own" in the diagram and try to build each of these cases.</p>
+</aside>
+
+<h2>Functions</h2>
+<p>A <strong>function</strong> <var>f</var>: <var>A</var> → <var>B</var> from a set <var>A</var> to a set <var>B</var> assigns <strong>exactly one</strong> element of <var>B</var> to <strong>every</strong> element of <var>A</var>. <var>A</var> is called the <strong>domain</strong>, <var>B</var> is called the <strong>codomain</strong>, and the elements that actually get matched are called the <strong>range</strong>. Seen another way, a function is a special kind of relation: a subset of <var>A</var> × <var>B</var> in which each <var>a</var> appears in exactly one ordered pair.</p>
+<p>Three properties of functions are worth getting to know:</p>
+<ul>
+  <li><strong>Injective</strong>, also called one-to-one: different elements always go to different values. Seat numbers are injective, since no two students share a seat number.</li>
+  <li><strong>Surjective</strong>: every element of <var>B</var> gets matched by someone, so the range is all of <var>B</var>.</li>
+  <li><strong>Bijective</strong>: both injective and surjective. Then the elements of <var>A</var> and <var>B</var> pair off one to one with none left over, so two finite sets matched this way are the same size. You can also reverse the arrows to get the <strong>inverse function</strong>.</li>
+</ul>
+<p>In Python, a <code>dict</code> is a function on a finite set: each key maps to exactly one value. To check whether it's injective or surjective, just see whether any value repeats and whether the values cover the whole codomain:</p>
+<pre data-title="injective.py"><code class="language-python">def is_injective(f):
+    return len(set(f.values())) == len(f)      # no repeated values
+
+def is_surjective(f, codomain):
+    return set(f.values()) == set(codomain)    # every value gets matched
+
+seat = {"Mia": 1, "Ben": 2, "Amy": 3}
+print(is_injective(seat), is_surjective(seat, [1, 2, 3, 4]))   # True False</code></pre>
+<p>The fact that "a bijection means the same size" is at the heart of many counting arguments. To find out how many of something there are, a common trick is to find something easier to count that matches it one to one. For example, the subsets of <var>n</var> elements match one to one with the 0/1 strings of length <var>n</var> (a 1 in position <var>i</var> means element <var>i</var> is chosen), so there are exactly 2<sup><var>n</var></sup> subsets. The next appendix, <a href="{{link:appC}}">counting and probability</a>, uses this idea a lot.</p>
+
+<h2>Graphs</h2>
+<p>A <strong>graph</strong> <var>G</var> = (<var>V</var>, <var>E</var>) is made of a set of points <var>V</var> and a set of edges <var>E</var>. The points are called <strong>vertices</strong>, and each <strong>edge</strong> joins two of them. If edges have a direction, like one-way streets, it's a <strong>directed graph</strong> and the edges are ordered pairs (<var>u</var>, <var>v</var>). If edges have no direction, like two-way roads, it's an <strong>undirected graph</strong> and the edges are unordered pairs {<var>u</var>, <var>v</var>}. This section is all about undirected graphs, and no edge is allowed to loop back to its own vertex.</p>
+<p>The number of edges touching a vertex is its <strong>degree</strong>. Add up the degrees of all the vertices, and something neat happens:</p>
+<div class="formula">sum of the degrees of all vertices = 2 × |<var>E</var>|</div>
+<p>This is called the <strong>handshake lemma</strong>. Here's why: every edge has two endpoints, so when you add up the degrees, each edge is counted once at each end and contributes exactly 2. It's like a group of people shaking hands: if you add up "how many hands each person shook," you always get twice the total number of handshakes. One consequence follows right away: the number of vertices with odd degree is always even, because the total has to be even.</p>
+<p>Start at a vertex and follow edges one step at a time; the vertices you pass through, in order, form a <strong>path</strong>. If no vertex on it repeats, it's a <strong>simple path</strong>. A walk with at least three vertices that returns to where it started, without repeating any vertex in between, is a <strong>cycle</strong>. If every two vertices are joined by a path, the graph is <strong>connected</strong>. A graph that isn't connected naturally falls into pieces, each connected inside, with no edges between pieces; these are called <strong>connected components</strong>. If you think about it, "there's a path between these two vertices" is exactly an equivalence relation, and the connected components are its equivalence classes.</p>
+<p>In the diagram below, click one vertex and then another to add an edge between them, or to remove an edge that's already there. After each change, the diagram works out every vertex's degree, finds the connected components and any cycle, and finally decides whether this is a tree or a forest.</p>
+
+<figure class="viz" data-viz="appB-graph">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code that describes an undirected graph">
+<li>def describe_graph(n, edges):</li>
+<li>    deg = [0] * n</li>
+<li>    for u, v in edges:                 # each edge adds 1 at both ends</li>
+<li>        deg[u] += 1</li>
+<li>        deg[v] += 1</li>
+<li>    c = count_components(n, edges)</li>
+<li>    has_cycle = len(edges) &gt; n - c    # with no cycle, there are exactly n − c edges</li>
+<li>    if has_cycle:</li>
+<li>        return deg, c, "has a cycle"</li>
+<li>    return deg, c, "tree" if c == 1 else "forest"</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Line 7 relies on "with no cycle, there are exactly <var>n</var> − <var>c</var> edges," and the next section explains why. You'll write <code>count_components</code> yourself in the notebook: it starts from each vertex it hasn't seen yet, marks everything reachable from there, and counts how many times it had to start.</p>
+<p>Two special kinds of graphs are worth knowing. A graph with an edge between every two vertices is a <strong>complete graph</strong>. The complete graph on <var>n</var> vertices has <var>n</var>(<var>n</var> − 1)/2 edges, which is also the most edges a simple undirected graph can have. If the vertices can be split into two groups so that every edge crosses between the groups and no edge stays inside one, it's a <strong>bipartite graph</strong>, like the "who belongs to which club" connections between students and clubs.</p>
+<p>In a directed graph, degree comes in two kinds: the number of arrows pointing into a vertex is its <strong>in-degree</strong>, and the number of arrows leaving it is its <strong>out-degree</strong>. Each arrow contributes exactly one out-degree and one in-degree, so the in-degrees add up to the number of edges, and so do the out-degrees. That's the handshake lemma's version for directed graphs. A cycle in a directed graph has to follow the arrows back to its start, and a directed graph with no such cycle at all is called a <strong>directed acyclic graph (DAG)</strong>. DAGs are perfect for expressing "what comes before what": course prerequisites and which tasks in a workflow must finish first are both DAGs.</p>
+
+<h2>Free trees</h2>
+<p>An undirected graph that is connected and has no cycles is called a <strong>free tree</strong>, or just a tree. A graph with no cycles that isn't necessarily connected is called a <strong>forest</strong>, and each of its connected components is a tree.</p>
+<p>Trees matter because they sit exactly on the boundary between "connected" and "no cycles": they join all the vertices using as few edges as possible. For an undirected graph <var>G</var> with <var>n</var> vertices, the following statements are completely equivalent; if you know any one of them holds, all the others hold too:</p>
+<aside class="callout def"><p class="callout-title">Several ways to say "free tree"</p>
+<p>1. <var>G</var> is connected and has no cycles.<br>
+2. Between any two vertices of <var>G</var>, there is exactly one simple path.<br>
+3. <var>G</var> is connected, but taking away any single edge disconnects it.<br>
+4. <var>G</var> is connected and has exactly <var>n</var> − 1 edges.<br>
+5. <var>G</var> has no cycles and has exactly <var>n</var> − 1 edges.<br>
+6. <var>G</var> has no cycles, but adding any new edge creates one.</p>
+</aside>
+<p>Why does a tree have exactly <var>n</var> − 1 edges? First notice that a tree with at least two vertices always has a <strong>leaf</strong>, a vertex of degree 1. Here's why: start anywhere and keep walking along edges you haven't used yet. Since there are no cycles, you never come back to a vertex you've already passed, and since there are only finitely many vertices, you eventually reach one with "no other edge besides the one you came in on." That's a leaf. Remove the leaf together with its single edge, and what's left is still connected and still has no cycles: it's a tree with <var>n</var> − 1 vertices. Repeat this, removing one edge with every vertex, until you're left with one vertex and zero edges. So there is one fewer edge than vertices.</p>
+<p>The same reasoning works for forests: in a forest of <var>c</var> trees, each tree has one fewer edge than vertices, so altogether there are <var>n</var> − <var>c</var> edges. Conversely, if a graph has <var>c</var> connected components but more than <var>n</var> − <var>c</var> edges, some component has more edges than it needs just to be connected, so it must contain a cycle. That's how the code above decides <code>has_cycle</code>, and in the notebook, <code>is_tree</code> only needs to check two things: "there are <var>n</var> − 1 edges" and "there is only one connected component."</p>
+
+<h2>Rooted trees and binary trees</h2>
+<p>A free tree has no top or bottom. Pick one vertex as the <strong>root</strong> and "lift it up," and the other vertices naturally hang down below, giving a <strong>rooted tree</strong>. Now every edge has a direction: the end closer to the root is the <strong>parent</strong>, and the other end is the <strong>child</strong>. Every vertex on the path from the root to a given vertex is one of its <strong>ancestors</strong>. A vertex with no children is a <strong>leaf</strong>, and a vertex with children is an <strong>internal node</strong>.</p>
+<p>A vertex's <strong>depth</strong> is the number of edges you cross walking from the root to it, and the tree's <strong>height</strong> is the greatest depth of any vertex. In the diagram below, click different vertices to make them the root, and see how differently the same free tree can hang once it's lifted.</p>
+
+<figure class="viz" data-viz="appB-rooted-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code that computes depths level by level, starting from the root">
+<li>def depths(adj, root):</li>
+<li>    depth = {root: 0}</li>
+<li>    level = [root]</li>
+<li>    while level:</li>
+<li>        nxt = []</li>
+<li>        for u in level:</li>
+<li>            for v in adj[u]:</li>
+<li>                if v not in depth:      # v is a child of u</li>
+<li>                    depth[v] = depth[u] + 1</li>
+<li>                    nxt.append(v)</li>
+<li>        level = nxt</li>
+<li>    return depth</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Choose a vertex near the middle as the root, and the tree comes out short and wide; choose a leaf at the edge, and it becomes tall and thin. The vertices and edges haven't changed at all; only the way we look at them has. This code that spreads outward one level at a time is, in fact, the breadth-first search you'll meet later in <a href="{{link:ch20}}">elementary graph algorithms</a>.</p>
+<p>If the children of each vertex come in a definite order, like "first child, second child," it's an <strong>ordered tree</strong>. Going a step further, in a <strong>binary tree</strong> every vertex has at most two children, and each one is clearly marked as a <strong>left child</strong> or a <strong>right child</strong>: when a vertex has only one child, whether it's on the left or the right makes two different binary trees.</p>
+<p>Two counting facts about binary trees are used all the time:</p>
+<ul>
+  <li>The level at depth <var>d</var> holds at most 2<sup><var>d</var></sup> vertices, so a binary tree of height <var>h</var> has at most 1 + 2 + 4 + ⋯ + 2<sup><var>h</var></sup> = 2<sup><var>h</var>+1</sup> − 1 vertices. Turning that around, a binary tree with <var>n</var> vertices has height at least ⌊log<sub>2</sub> <var>n</var>⌋. That's why balanced search trees can achieve O(log <var>n</var>).</li>
+  <li>If every internal node has exactly two children (such a tree is called a <strong>full binary tree</strong>), there is always one more leaf than internal nodes. Say there are <var>i</var> internal nodes and <var>L</var> leaves. On one hand, the number of edges is the number of vertices minus one, <var>i</var> + <var>L</var> − 1; on the other, each internal node has two edges going down, which makes 2<var>i</var>. Set them equal and you get <var>L</var> = <var>i</var> + 1.</li>
+</ul>
+<p>Replace "at most two children" with "at most <var>k</var> children," and you get a <var>k</var>-ary tree. A <var>k</var>-ary tree of height <var>h</var> with every level full and all leaves on the bottom level has <var>k</var><sup><var>h</var></sup> leaves and 1 + <var>k</var> + <var>k</var><sup>2</sup> + ⋯ + <var>k</var><sup><var>h</var></sup> = (<var>k</var><sup><var>h</var>+1</sup> − 1)/(<var>k</var> − 1) vertices in all. The bigger <var>k</var> is, the shorter the tree needed for the same number of vertices, which is exactly why <a href="{{link:ch18}}">B-trees</a> deliberately give each node lots of children.</p>
+
+<h2>Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Object</th><th>Number or property worth remembering</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>A set with <var>n</var> elements</td><td>Has 2<sup><var>n</var></sup> subsets</td><td>Each element is "in or out"</td></tr>
+    <tr><td><var>A</var> × <var>B</var></td><td>|<var>A</var>| × |<var>B</var>| ordered pairs</td><td>Pick one from each side</td></tr>
+    <tr><td>Equivalence relation</td><td>Cuts the set into equivalence classes that don't overlap</td><td>Reflexive + symmetric + transitive</td></tr>
+    <tr><td>Partial and total orders</td><td>A partial order allows "incomparable," a total order doesn't</td><td>Reflexive + antisymmetric + transitive</td></tr>
+    <tr><td>Undirected graph</td><td>Sum of degrees = 2|<var>E</var>|; an even number of odd-degree vertices</td><td>Each edge is counted once at each end</td></tr>
+    <tr><td>Complete graph on <var>n</var> vertices</td><td><var>n</var>(<var>n</var> − 1)/2 edges</td><td>One edge for every two vertices</td></tr>
+    <tr><td>Tree on <var>n</var> vertices</td><td><var>n</var> − 1 edges; exactly one simple path between any two vertices</td><td>Remove leaves one at a time</td></tr>
+    <tr><td>Forest of <var>c</var> trees</td><td><var>n</var> − <var>c</var> edges</td><td>Each tree is one edge short</td></tr>
+    <tr><td>Binary tree of height <var>h</var></td><td>At most 2<sup><var>h</var>+1</sup> − 1 vertices</td><td>Each level down at most doubles</td></tr>
+    <tr><td>Full binary tree</td><td>Leaves = internal nodes + 1</td><td>Count the edges two ways</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Let the universe be <var>U</var> = {1, 2, …, 8}, with <var>A</var> = {2, 4, 6, 8} and <var>B</var> = {1, 2, 3, 4}. Find <var>A</var> ∪ <var>B</var>, <var>A</var> ∩ <var>B</var> and <var>B</var> − <var>A</var>, and use this example to check that the complement of (<var>A</var> ∩ <var>B</var>) = <var>Ā</var> ∪ <var>B̄</var>. What are |<var>A</var> × <var>B</var>| and the number of subsets of <var>A</var>?</summary>
+  <p><var>A</var> ∪ <var>B</var> = {1, 2, 3, 4, 6, 8}, <var>A</var> ∩ <var>B</var> = {2, 4}, and <var>B</var> − <var>A</var> = {1, 3}.</p>
+  <p>Left side: the complement of <var>A</var> ∩ <var>B</var> is {1, 3, 5, 6, 7, 8}. Right side: <var>Ā</var> = {1, 3, 5, 7} and <var>B̄</var> = {5, 6, 7, 8}, whose union is {1, 3, 5, 6, 7, 8}. The two sides match. |<var>A</var> × <var>B</var>| = 4 × 4 = 16, and <var>A</var> has 2<sup>4</sup> = 16 subsets (counting the empty set and <var>A</var> itself).</p>
+</details>
+<details class="exercise">
+  <summary>On {1, 2, …, 6}, define the relation "<var>a</var> is a proper divisor of <var>b</var>," meaning <var>a</var> divides <var>b</var> and <var>a</var> ≠ <var>b</var>. Which properties does it have? What kind of relation is it?</summary>
+  <p>It isn't reflexive: no number is a proper divisor of itself, and not a single diagonal cell is checked (this is called irreflexive). It isn't symmetric: 1 is a proper divisor of 2, but 2 is not a proper divisor of 1.</p>
+  <p>It is antisymmetric: if <var>a</var> is a proper divisor of <var>b</var>, then <var>a</var> &lt; <var>b</var>, so <var>b</var> can't also be a proper divisor of <var>a</var>. The "both directions" case never happens at all, so the antisymmetry condition holds automatically. It is transitive: if <var>a</var> divides <var>b</var> and <var>b</var> divides <var>c</var>, then <var>a</var> divides <var>c</var>; and since <var>a</var> &lt; <var>b</var> &lt; <var>c</var>, <var>a</var> ≠ <var>c</var>, so <var>a</var> is a proper divisor of <var>c</var>. Irreflexive plus transitive makes it a strict partial order. Just like the difference between "less than" and "less than or equal to," it's the partial order "divides" with the diagonal removed.</p>
+</details>
+<details class="exercise">
+  <summary>How many functions are there from a set of 3 elements to a set of 5 elements? How many of them are injective? Are any surjective? How many bijections are there from a 5-element set to itself?</summary>
+  <p>Each element has 5 independent choices, so there are 5 × 5 × 5 = 125 functions. Injective ones need the three elements to go to different values: the first has 5 choices, the second 4 left, the third 3 left, for 60 in all.</p>
+  <p>None are surjective: 3 elements can hit at most 3 different values, which can't cover all 5. The bijections from a 5-element set to itself are just the rearrangements of its 5 elements, and there are 5! = 120 of them. The observation "if the domain is smaller than the codomain, the function can't be surjective; if it's larger, it can't be injective" is exactly the pigeonhole principle.</p>
+</details>
+<details class="exercise">
+  <summary>Is there an undirected graph with 7 vertices in which every vertex has degree 3? What about 8 vertices?</summary>
+  <p>With 7 vertices it's impossible. The degrees would add up to 7 × 3 = 21, an odd number, but the handshake lemma says the sum of the degrees is twice the number of edges, so it must be even.</p>
+  <p>With 8 vertices it's possible: the degrees add up to 24, so you need 12 edges. One example: arrange the 8 vertices in a circle, join each one to its two neighbors (8 edges), then join each vertex to the one directly across the circle (4 edges). Every vertex then has degree 2 + 1 = 3. The 8 corners and 12 edges of a cube are another example.</p>
+</details>
+<details class="exercise">
+  <summary>A forest has 20 vertices and 14 edges. How many trees is it made of? A full binary tree has 10 leaves. How many internal nodes and how many edges does it have?</summary>
+  <p>A forest has <var>n</var> − <var>c</var> edges, so <var>c</var> = 20 − 14 = 6 trees.</p>
+  <p>A full binary tree has one more leaf than internal nodes, so it has 10 − 1 = 9 internal nodes and 19 vertices in all. It's also a tree, so its number of edges is the number of vertices minus one: 18. Counting another way, each internal node has two edges going down, and 9 × 2 = 18, so the two methods agree.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>The language on this page will stay with you from here on: <a href="{{link:ch10}}">elementary data structures</a> represent trees with pointers, the efficiency of <a href="{{link:ch12}}">binary search trees</a> depends on their height, <a href="{{link:ch19}}">disjoint sets</a> keep track of equivalence classes, and <a href="{{link:ch20}}">elementary graph algorithms</a> start from the graphs, paths and connected components defined here. If you'd like to keep building your math foundations, the next appendix, <a href="{{link:appC}}">counting and probability</a>, starts from "how many ways can you choose?" and works all the way up to the expected values you need to analyze randomized algorithms.</p>

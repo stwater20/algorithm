@@ -1,0 +1,223 @@
+<!--
+{
+  "id": "appD",
+  "kind": "chapter",
+  "chapter": "appD",
+  "slug": "math/matrices/",
+  "title": "Matrices Explained Visually: Multiplication, Transpose, Inverse, Determinant, Rank and Positive-Definite Matrices",
+  "h1": "Matrices",
+  "nav": "Matrices",
+  "desc": "A gentle, interactive introduction to matrices: how to write vectors and matrices, matrix multiplication and the transpose, the identity and the inverse, why a determinant is a signed area, how row operations reveal linear independence and rank, and what it means for a matrix to be positive-definite.",
+  "card": "A matrix is a table, and also a machine that reshapes vectors.",
+  "notebooks": ["appD-matrices"]
+}
+-->
+<p class="lede">Matrices often bring to mind a dense block of numbers that looks a bit intimidating. Really, a matrix has just two faces: a tidy table, and a machine that "reshapes" vectors. This appendix gathers the matrix facts you'll need while reading about algorithms: how to multiply, how to transpose, when a matrix can be "undone," what a determinant actually measures, and two terms that come up again and again, rank and positive-definiteness.</p>
+
+<h2>Start with a picture</h2>
+<p>A bubble tea shop sells three drinks, and each cup uses a few servings of each ingredient. A black tea latte takes 1 serving of tea, 2 of milk and 1 of sugar; a lemon green tea takes 2 of tea, 0 of milk and 3 of sugar; a milk tea takes 1 of tea, 3 of milk and 0 of sugar. Arrange this as a table, with one row per drink and one column per ingredient:</p>
+<pre data-title="recipe.py"><code class="language-python">recipe = [[1, 2, 1],    # black tea latte: tea, milk, sugar
+          [2, 0, 3],    # lemon green tea
+          [1, 3, 0]]    # milk tea</code></pre>
+<p>This is a 3 × 3 <strong>matrix</strong>. Its first face is a "table": numbers that belong together, lined up neatly.</p>
+<p>Now the owner tells you what the ingredients cost: $5 per serving of tea, $10 per serving of milk and $1 per serving of sugar, which you can write as a vector (5, 10, 1). A black tea latte costs 1 × 5 + 2 × 10 + 1 × 1 = $26, a lemon green tea costs 2 × 5 + 0 × 10 + 3 × 1 = $13, and a milk tea costs 1 × 5 + 3 × 10 + 0 × 1 = $35. What you just did is "multiply a matrix by a vector": multiply each row by the cost vector entry by entry, add it up, and you get a new vector (26, 13, 35).</p>
+<p>That's the matrix's second face: a machine. You feed in one vector (the price of each ingredient), and it hands back another (the cost of each drink). When the chapter on matrix operations solves systems of equations, it asks exactly the reverse question: if you know what the machine handed back, can you work out what went in?</p>
+
+<h2>Matrices and vectors</h2>
+<p>An <var>m</var> × <var>n</var> matrix has <var>m</var> rows and <var>n</var> columns. <strong>Rows run across and columns run down</strong>, and to match Python, this site <strong>numbers them starting from 0</strong>. The number in row <var>i</var>, column <var>j</var> is written <var>A</var>[<var>i</var>][<var>j</var>]; in Python that's <code>A[i][j]</code>, stored as a "list of lists."</p>
+<p>A <strong>vector</strong> is just a list of numbers. In the world of matrices, we usually picture a vector standing upright as a single column, that is, an <var>n</var> × 1 matrix, called a column vector; lying on its side as a 1 × <var>n</var> matrix, it's called a row vector.</p>
+<p>A few matrices with a special look have names you'll keep running into:</p>
+<ul>
+  <li><strong>Zero matrix</strong>: every entry is 0.</li>
+  <li><strong>Identity matrix</strong> <var>I</var>: 1s all along the diagonal (top left to bottom right) and 0s everywhere else. Multiply it by any vector and the vector doesn't change, just like the number 1.</li>
+  <li><strong>Diagonal matrix</strong>: only the entries on the diagonal can be nonzero. Its effect is to stretch or shrink each coordinate on its own.</li>
+  <li><strong>Upper triangular</strong> and <strong>lower triangular matrices</strong>: everything below and to the left of the diagonal (or above and to the right of it) is 0. The chapter on matrix operations shows why they're so handy.</li>
+  <li><strong>Permutation matrix</strong>: every row and every column has exactly one 1. Multiplying by it rearranges the positions of a vector's entries.</li>
+  <li><strong>Symmetric matrix</strong>: fold it along the diagonal and both sides match exactly, that is, <var>A</var>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>]. A table of distances between cities is one example.</li>
+</ul>
+
+<h2>Addition and multiplication</h2>
+<p>To add two matrices of the same size, add the entries in matching positions; to multiply a matrix by a number (a scalar), multiply every entry by it. Both operations are intuitive and work much like ordinary numbers.</p>
+<h3>Matrix multiplication: rows times columns</h3>
+<p>Matrix multiplication is the cost calculation from before, generalized a little. When <var>A</var> is <var>m</var> × <var>k</var> and <var>B</var> is <var>k</var> × <var>n</var>, the product <var>C</var> = <var>A</var><var>B</var> is <var>m</var> × <var>n</var>, and</p>
+<div class="formula"><var>C</var>[<var>i</var>][<var>j</var>] = ∑<sub><var>t</var></sub> <var>A</var>[<var>i</var>][<var>t</var>] · <var>B</var>[<var>t</var>][<var>j</var>]　(row <var>i</var> of <var>A</var> and column <var>j</var> of <var>B</var>, multiplied entry by entry and added up)</div>
+<p>Notice that the <var>k</var> in the middle has to match: each row of <var>A</var> must be as long as each column of <var>B</var>, or there's no way to pair the entries up. Think of the cost vector as a 3 × 1 matrix, and the calculation from before is (3 × 3) times (3 × 1), giving (3 × 1).</p>
+<p>Two special cases: a 1 × <var>n</var> row vector times an <var>n</var> × 1 column vector gives a single number, called the <strong>inner product</strong>; the other way around, <var>n</var> × 1 times 1 × <var>n</var> gives an <var>n</var> × <var>n</var> matrix, called the <strong>outer product</strong>.</p>
+<h3>Order matters</h3>
+<p>Matrix multiplication is associative, (<var>A</var><var>B</var>)<var>C</var> = <var>A</var>(<var>B</var><var>C</var>), and distributive, <var>A</var>(<var>B</var> + <var>C</var>) = <var>A</var><var>B</var> + <var>A</var><var>C</var>, but it is <strong>not commutative</strong>. For example, with <var>A</var> = [[1, 2], [0, 1]] and <var>B</var> = [[0, 1], [1, 0]]:</p>
+<div class="formula"><var>A</var><var>B</var> = [[2, 1], [1, 0]]　　<var>B</var><var>A</var> = [[0, 1], [1, 2]]</div>
+<p>Through the machine lens, this isn't strange at all: <var>B</var> "swaps the two coordinates," and <var>A</var> "adds 2 times the second coordinate to the first." Which one you do first can change the result, just as "socks, then shoes" is not the same as "shoes, then socks."</p>
+<p>Computing an <var>n</var> × <var>n</var> product straight from the definition means filling <var>n</var><sup>2</sup> positions with <var>n</var> multiplications each, so it's Θ(<var>n</var><sup>3</sup>). Strassen's algorithm in the <a href="{{link:ch04}}">divide-and-conquer</a> chapter cleverly brings that down to about Θ(<var>n</var><sup>2.81</sup>).</p>
+
+<h2>Transpose and symmetry</h2>
+<p>The <strong>transpose</strong> <var>A</var><sup>T</sup> swaps rows and columns: <var>A</var><sup>T</sup>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>]. An <var>m</var> × <var>n</var> matrix becomes <var>n</var> × <var>m</var> when transposed, and a column vector becomes a row vector. The transpose gives a compact way to write the inner product: <var>x</var><sup>T</sup><var>y</var> = ∑ <var>x</var>[<var>i</var>] · <var>y</var>[<var>i</var>]. A symmetric matrix is simply one with <var>A</var><sup>T</sup> = <var>A</var>.</p>
+<p>When transposes and products meet, there's one very important rule:</p>
+<div class="formula">(<var>A</var><var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup><var>A</var><sup>T</sup></div>
+<p>The order flips. To continue the socks analogy: you put on socks first and shoes second, but you take off shoes first and socks second. This rule also tells us that whatever <var>A</var> looks like, <var>A</var><sup>T</sup><var>A</var> is always symmetric, because (<var>A</var><sup>T</sup><var>A</var>)<sup>T</sup> = <var>A</var><sup>T</sup>(<var>A</var><sup>T</sup>)<sup>T</sup> = <var>A</var><sup>T</sup><var>A</var>. The least-squares method in the chapter on matrix operations uses exactly this kind of matrix.</p>
+
+<h2>Seeing a matrix as a transformation</h2>
+<p>Multiply a 2 × 2 matrix <var>A</var> = [[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]] by a point (<var>x</var>, <var>y</var>) in the plane, and you get a new point (<var>a</var><var>x</var> + <var>b</var><var>y</var>, <var>c</var><var>x</var> + <var>d</var><var>y</var>). So a matrix can be seen as a way of "reshaping the whole plane."</p>
+<p>To see what the reshaping looks like, there's a very economical trick: just watch two points. The unit vector in the x direction, <var>e</var><sub>0</sub> = (1, 0), is sent to (<var>a</var>, <var>c</var>), which is <strong>column 0</strong> of <var>A</var>; the unit vector in the y direction, <var>e</var><sub>1</sub> = (0, 1), is sent to (<var>b</var>, <var>d</var>), which is <strong>column 1</strong> of <var>A</var>. Every other point is a combination of these two vectors, so it moves right along with them. The unit square becomes the parallelogram spanned by these two vectors, and the tidy grid becomes a grid of slanted parallelograms.</p>
+<p>Try it yourself in the visualization below. The orange and purple arrows show where <var>e</var><sub>0</sub> and <var>e</var><sub>1</sub> end up (labeled <var>A</var>e₀ and <var>A</var>e₁ in the figure), and dragging an arrow's tip changes the matrix. The dashed outline is the original unit square, the shaded parallelogram is what it turns into, and the faint slanted lines show how the whole grid gets reshaped. The black letter F helps you tell whether the orientation has flipped.</p>
+
+<figure class="viz" data-viz="appD-transform">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Drag the arrow tips, or type in a, b, c and d directly, and see what the unit square turns into.</p>
+  <noscript><p>This interactive visualization needs JavaScript, but the text explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Try the buttons below in order. "Scale by 2" makes the area 4 times as big; "Rotate 30°" only turns things, without changing the area; "Horizontal shear" is like pushing a deck of cards sideways, so the shape changes but the area doesn't; "Mirror left–right" and "Swap x and y" turn the F into its mirror image; and "Squash onto a line" collapses the whole plane into a single line. These observations are exactly what the next two sections, on inverses and determinants, are about.</p>
+
+<h2>The inverse of a matrix</h2>
+<p>If the reshaping a machine does can be "undone," the machine that undoes it is called the <strong>inverse</strong>. Precisely, the inverse <var>A</var><sup>−1</sup> of an <var>n</var> × <var>n</var> matrix <var>A</var> satisfies</p>
+<div class="formula"><var>A</var><var>A</var><sup>−1</sup> = <var>A</var><sup>−1</sup><var>A</var> = <var>I</var></div>
+<p>A matrix that has an inverse is called <strong>invertible</strong> or <strong>nonsingular</strong>; one without an inverse is called <strong>singular</strong>. The "Squash onto a line" matrix in the visualization is singular: many different points get squashed onto the same spot, so from the result you can't tell which point you started from, and naturally there's no way to undo it.</p>
+<p>If an inverse exists, there's only one. Suppose <var>B</var> and <var>C</var> are both inverses of <var>A</var>; then <var>B</var> = <var>B</var><var>I</var> = <var>B</var>(<var>A</var><var>C</var>) = (<var>B</var><var>A</var>)<var>C</var> = <var>I</var><var>C</var> = <var>C</var>, so they're really the same matrix.</p>
+<p>For 2 × 2 matrices there's a handy formula:</p>
+<div class="formula">[[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]]<sup>−1</sup> = (1 / (<var>a</var><var>d</var> − <var>b</var><var>c</var>)) × [[<var>d</var>, −<var>b</var>], [−<var>c</var>, <var>a</var>]]</div>
+<p>It works only when <var>a</var><var>d</var> − <var>b</var><var>c</var> ≠ 0, and that quantity <var>a</var><var>d</var> − <var>b</var><var>c</var> is the star of the next section. Two other rules worth knowing are (<var>A</var><var>B</var>)<sup>−1</sup> = <var>B</var><sup>−1</sup><var>A</var><sup>−1</sup> (the order flips again, for the same reason as taking off your shoes) and (<var>A</var><sup>T</sup>)<sup>−1</sup> = (<var>A</var><sup>−1</sup>)<sup>T</sup>. For matrices bigger than 2 × 2, in practice you find the inverse with the LUP decomposition from the chapter on <a href="{{link:ch28}}">matrix operations</a>, in Θ(<var>n</var><sup>3</sup>) time.</p>
+
+<h2>Determinants</h2>
+<h3>2 × 2: area with a sign</h3>
+<p>In the visualization, you may have noticed that the unit square has area 1, and the area of the parallelogram after reshaping is exactly |<var>a</var><var>d</var> − <var>b</var><var>c</var>|. This number <var>a</var><var>d</var> − <var>b</var><var>c</var> is called the <strong>determinant</strong> of <var>A</var>, written det(<var>A</var>).</p>
+<p>The determinant also carries a sign: if the reshaping doesn't flip the orientation (the F still reads normally), the determinant is positive; if it turns into a mirror image, the determinant is negative. So you can think of the determinant as "the factor by which signed area gets scaled." A determinant of 0 means the parallelogram has been squashed flat, with area 0, and then the matrix is definitely not invertible.</p>
+<h3>The general definition: expanding along a row</h3>
+<p>For larger square matrices, the determinant can be defined recursively. Expanding along row 0:</p>
+<div class="formula">det(<var>A</var>) = ∑<sub><var>j</var></sub> (−1)<sup><var>j</var></sup> · <var>A</var>[0][<var>j</var>] · det(what's left of <var>A</var> after removing row 0 and column <var>j</var>)</div>
+<p>The smaller matrix left over after removing one row and one column is called a <strong>minor</strong>. For example, with <var>A</var> = [[2, 4, −2], [1, 2, 3], [3, 7, 1]]:</p>
+<div class="formula">det(<var>A</var>) = 2 × (2 × 1 − 3 × 7) − 4 × (1 × 1 − 3 × 3) + (−2) × (1 × 7 − 2 × 3) = −38 + 32 − 2 = −8</div>
+<p>In Python it looks like this, very close to the definition:</p>
+<pre data-title="det_cofactor.py"><code class="language-python">def det_cofactor(A):
+    """Expand along row 0, straight from the definition: easy to follow, but very slow."""
+    n = len(A)
+    if n == 1:
+        return A[0][0]
+    total = 0
+    for j in range(n):
+        minor = [row[:j] + row[j + 1:] for row in A[1:]]   # remove row 0 and column j
+        sign = -1 if j % 2 else 1
+        total += sign * A[0][j] * det_cofactor(minor)
+    return total
+
+
+print(det_cofactor([[2, 4, -2], [1, 2, 3], [3, 7, 1]]))   # -8</code></pre>
+<p>But this method is slow: an <var>n</var> × <var>n</var> determinant calls <var>n</var> determinants of size (<var>n</var> − 1) × (<var>n</var> − 1), for work on the order of <var>n</var>!. When <var>n</var> = 20, 20! is about 2.4 × 10<sup>18</sup>, enough to keep an ordinary computer busy for decades.</p>
+<h3>Handy properties</h3>
+<p>Luckily, determinants follow a very regular set of rules, and these let us compute them quickly with elimination:</p>
+<ul>
+  <li><strong>Swapping two rows flips the sign of the determinant.</strong> (Just as a mirror flips orientation.)</li>
+  <li><strong>Adding a multiple of one row to another leaves the determinant unchanged.</strong> (Just as a shear doesn't change area.)</li>
+  <li><strong>Multiplying a row by <var>c</var> multiplies the determinant by <var>c</var>.</strong></li>
+  <li><strong>The determinant of a triangular matrix is the product of the numbers on its diagonal.</strong></li>
+  <li>det(<var>A</var><var>B</var>) = det(<var>A</var>) · det(<var>B</var>): reshape, then reshape again, and the area factors multiply. That's also why det(<var>A</var><sup>−1</sup>) = 1 / det(<var>A</var>).</li>
+  <li>det(<var>A</var><sup>T</sup>) = det(<var>A</var>), so every "row" rule above also holds with "column" in its place.</li>
+  <li><strong>det(<var>A</var>) ≠ 0 if and only if <var>A</var> is invertible.</strong></li>
+</ul>
+<p>The first two rules plus the fourth are the secret to computing determinants by elimination: use "swaps" and "adding multiples" to turn the matrix into upper triangular form, keep track of how many swaps you made, then multiply along the diagonal and pick the sign by the number of swaps. That takes just Θ(<var>n</var><sup>3</sup>), fewer than three thousand multiplications when <var>n</var> = 20. The visualization in the next section works out the determinant along the way while it counts the rank.</p>
+
+<h2>Linear independence and rank</h2>
+<p>Multiply each of several vectors by a number and add up the results, and you get a <strong>linear combination</strong> of them. If some vector can be built as a combination of the others, it doesn't bring a "new direction"; on the other hand, if no vector in a set can be built from the others, we say they're <strong>linearly independent</strong>. An equivalent way to say it: the only coefficients that make <var>c</var><sub>0</sub><var>v</var><sub>0</sub> + <var>c</var><sub>1</sub><var>v</var><sub>1</sub> + … = 0 are all zeros.</p>
+<p>The <strong>rank</strong> of a matrix is the largest number of linearly independent columns you can pick out of it. A somewhat magical but very important fact: counting with rows gives exactly the same answer. So you can think of rank as "how many truly independent pieces of information this table holds." The rank of an <var>m</var> × <var>n</var> matrix is at most min(<var>m</var>, <var>n</var>); an <var>n</var> × <var>n</var> square matrix with rank <var>n</var> is said to have <strong>full rank</strong>.</p>
+<p>For a square matrix, the following are really all the same statement; know one, and you know them all:</p>
+<ul>
+  <li><var>A</var> is invertible (nonsingular).</li>
+  <li><var>A</var> has full rank: its columns are linearly independent, and so are its rows.</li>
+  <li>det(<var>A</var>) ≠ 0.</li>
+  <li>The only vector with <var>A</var><var>x</var> = 0 is <var>x</var> = 0. If some nonzero <var>x</var> has <var>A</var><var>x</var> = 0, that <var>x</var> is called a <strong>null vector</strong> of <var>A</var>, and its existence means <var>A</var> is singular.</li>
+</ul>
+<h3>Counting rank with row operations</h3>
+<p>How do you compute the rank? Turn the matrix into a staircase-shaped <strong>row echelon form</strong>, then count the pivots. The process uses only two moves: swapping two rows, and adding a multiple of one row to another. Both moves can be "undone," and they never make independent rows dependent, so the rank doesn't change.</p>
+<p>Here's how it goes: look at each column from left to right. Among the rows not used yet, find the first nonzero number and make it the <strong>pivot</strong>: swap it up to the top, then eliminate every number below it to 0. If there isn't one, that column can be built from the columns before it, so skip it. The number of pivots at the end is the rank. The Python code next to the visualization is exactly the same as the <code>rank</code> function in the notebook; it uses <code>Fraction</code> for exact fraction arithmetic, so floating-point error can't trick it into thinking a number that should be 0 isn't.</p>
+
+<figure class="viz" data-viz="appD-row-echelon">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play," or use "Next" to go one step at a time.</p>
+  <ol class="code" aria-label="Python code for computing rank with row operations">
+<li>def rank(A):</li>
+<li>    A = [[Fraction(v) for v in row] for row in A]</li>
+<li>    m, n = len(A), len(A[0])</li>
+<li>    r = 0                          # the next pivot goes in row r</li>
+<li>    for c in range(n):</li>
+<li>        p = r</li>
+<li>        while p &lt; m and A[p][c] == 0:</li>
+<li>            p += 1</li>
+<li>        if p == m:</li>
+<li>            continue               # column c has no pivot</li>
+<li>        A[r], A[p] = A[p], A[r]    # swap the two rows</li>
+<li>        for i in range(r + 1, m):</li>
+<li>            f = A[i][c] / A[r][c]</li>
+<li>            for j in range(c, n):</li>
+<li>                A[i][j] -= f * A[r][j]</li>
+<li>        r += 1</li>
+<li>    return r</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Take the "3 × 3 with rank 2" example: [[1, 2, 1], [2, 1, −1], [3, 3, 0]]. The pivot in column 0 is 1; row 1 minus 2 times row 0 gives [0, −3, −3], and row 2 minus 3 times row 0 also gives [0, −3, −3]. The pivot in column 1 is −3; row 2 minus 1 times row 1 becomes all zeros. Column 2 has no rows left to supply a pivot, so the rank is 2. Looking back at the original matrix, row 2 is exactly row 0 plus row 1: it brings no new information, and elimination brought that fact into the open. This matrix has determinant 0 and no inverse.</p>
+<p>The other preset, "Invertible 3 × 3," is [[2, 4, −2], [1, 2, 3], [3, 7, 1]], the very matrix whose determinant we computed from the definition in the previous section. Elimination swaps rows once, and the three pivots are 2, 1 and 4, so the determinant is (−1)<sup>1</sup> × 2 × 1 × 4 = −8. That matches the expansion by the definition, with far less work.</p>
+
+<h2>Positive-definite matrices</h2>
+<p>One last term, which shows up especially often in optimization, statistics and machine learning. A symmetric matrix <var>A</var> is called <strong>positive-definite</strong> if, for every nonzero vector <var>x</var>,</p>
+<div class="formula"><var>x</var><sup>T</sup><var>A</var><var>x</var> &gt; 0</div>
+<p>If it's only guaranteed to be ≥ 0, it's called <strong>positive-semidefinite</strong>. Think of <var>f</var>(<var>x</var>) = <var>x</var><sup>T</sup><var>A</var><var>x</var> as a bowl: when <var>A</var> is positive-definite, the bottom of the bowl sits right at the origin, and walking in any direction takes you uphill. That's why, in problems about "finding a minimum," a positive-definite matrix means "there's only one lowest point," which is especially reassuring.</p>
+<p>For example, take [[2, −1], [−1, 2]]: <var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> − 2<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 2<var>x</var><sub>1</sub><sup>2</sup> = <var>x</var><sub>0</sub><sup>2</sup> + <var>x</var><sub>1</sub><sup>2</sup> + (<var>x</var><sub>0</sub> − <var>x</var><sub>1</sub>)<sup>2</sup>, a sum of three squares that is 0 only when <var>x</var> = 0, so the matrix is positive-definite. But [[1, 2], [2, 1]] isn't: take <var>x</var> = (1, −1) and the result is −2.</p>
+<p>A few facts worth remembering:</p>
+<ul>
+  <li>A positive-definite matrix is always invertible, and the numbers on its diagonal are always positive.</li>
+  <li>For any matrix <var>A</var>, <var>A</var><sup>T</sup><var>A</var> is always positive-semidefinite, because <var>x</var><sup>T</sup><var>A</var><sup>T</sup><var>A</var><var>x</var> is the squared length of the vector <var>A</var><var>x</var>; if the columns of <var>A</var> are linearly independent, it's positive-definite.</li>
+  <li>How to test it: a symmetric matrix is positive-definite if and only if every pivot comes out positive when you do elimination "without swapping rows." For [[2, −1], [−1, 2]], the pivots are 2 and 2 − (1/2) = 3/2, both positive. That's how <code>is_positive_definite</code> in the notebook is written.</li>
+</ul>
+<p>The chapter on matrix operations uses positive-definite matrices twice: once to explain why their LU decomposition never needs row swaps, and once in least squares, to guarantee that the normal equations have exactly one solution.</p>
+
+<h2>Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Concept</th><th>In one sentence</th><th>How to compute it</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Matrix product <var>A</var><var>B</var></td><td>Do <var>B</var>'s reshaping first, then <var>A</var>'s</td><td>Rows times columns: multiply matching entries and add</td><td>Θ(<var>n</var><sup>3</sup>); Strassen's is about Θ(<var>n</var><sup>2.81</sup>)</td></tr>
+    <tr><td>Transpose <var>A</var><sup>T</sup></td><td>Swap rows and columns</td><td>Just move entries around</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>Inverse <var>A</var><sup>−1</sup></td><td>Undo the reshaping</td><td>LUP decomposition, then solve <var>n</var> systems</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td>Determinant det(<var>A</var>)</td><td>The signed factor by which area (or volume) gets scaled</td><td>Eliminate to triangular form, multiply the diagonal, mind the sign</td><td>Θ(<var>n</var><sup>3</sup>); expanding by the definition takes Θ(<var>n</var> · <var>n</var>!)</td></tr>
+    <tr><td>Rank rank(<var>A</var>)</td><td>How many truly independent rows (or columns) there are</td><td>Reduce to row echelon form and count the pivots</td><td>Θ(<var>m</var><var>n</var> · min(<var>m</var>, <var>n</var>))</td></tr>
+    <tr><td>Positive-definite</td><td><var>x</var><sup>T</sup><var>A</var><var>x</var> is always greater than 0, like a bowl</td><td>Eliminate without row swaps; every pivot is positive</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice</h2>
+<details class="exercise">
+  <summary>Let <var>A</var> = [[1, 2], [3, 4]] and <var>B</var> = [[2, 0], [1, 1]]. Compute <var>A</var><var>B</var> and <var>B</var><var>A</var>.</summary>
+  <p>The top-left entry of <var>A</var><var>B</var> is the inner product of row 0 of <var>A</var>, [1, 2], with column 0 of <var>B</var>, [2, 1]: 1 × 2 + 2 × 1 = 4. Working out all four entries the same way gives <var>A</var><var>B</var> = [[4, 2], [10, 4]].</p>
+  <p>The top-left entry of <var>B</var><var>A</var> is the inner product of [2, 0] with [1, 3]: 2. Working out all four gives <var>B</var><var>A</var> = [[2, 4], [4, 6]]. The two are different, which shows once again that matrix multiplication isn't commutative.</p>
+</details>
+<details class="exercise">
+  <summary>Explain why (<var>A</var><var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup><var>A</var><sup>T</sup>.</summary>
+  <p>Compare the entries of both sides at position (<var>i</var>, <var>j</var>). The left side is (<var>A</var><var>B</var>)<sup>T</sup>[<var>i</var>][<var>j</var>] = (<var>A</var><var>B</var>)[<var>j</var>][<var>i</var>] = ∑<sub><var>t</var></sub> <var>A</var>[<var>j</var>][<var>t</var>] · <var>B</var>[<var>t</var>][<var>i</var>].</p>
+  <p>The right side is ∑<sub><var>t</var></sub> <var>B</var><sup>T</sup>[<var>i</var>][<var>t</var>] · <var>A</var><sup>T</sup>[<var>t</var>][<var>j</var>] = ∑<sub><var>t</var></sub> <var>B</var>[<var>t</var>][<var>i</var>] · <var>A</var>[<var>j</var>][<var>t</var>]. Each term multiplies the same two numbers, just written in a different order, so the two sides are equal. If you wrote <var>A</var><sup>T</sup><var>B</var><sup>T</sup> instead, the shapes usually wouldn't even line up (for example, when <var>A</var> is 2 × 3 and <var>B</var> is 3 × 4), which is another hint that the order has to flip.</p>
+</details>
+<details class="exercise">
+  <summary>Find the inverse of [[3, 1], [5, 2]], and check your answer.</summary>
+  <p>The determinant is 3 × 2 − 1 × 5 = 1, which isn't 0, so the matrix is invertible. Applying the formula: (1/1) × [[2, −1], [−5, 3]] = [[2, −1], [−5, 3]].</p>
+  <p>To check, multiply [[3, 1], [5, 2]] by [[2, −1], [−5, 3]]. The top-left entry is 3 × 2 + 1 × (−5) = 1, the top-right is 3 × (−1) + 1 × 3 = 0, the bottom-left is 5 × 2 + 2 × (−5) = 0, and the bottom-right is 5 × (−1) + 2 × 3 = 1, which gives the identity matrix. Because the determinant happens to be 1, the inverse contains only integers.</p>
+</details>
+<details class="exercise">
+  <summary>Compute the determinant of [[1, 2, 3], [0, 4, 5], [1, 0, 6]] in two ways.</summary>
+  <p>Expanding along row 0 by the definition: 1 × (4 × 6 − 5 × 0) − 2 × (0 × 6 − 5 × 1) + 3 × (0 × 0 − 4 × 1) = 24 + 10 − 12 = 22.</p>
+  <p>By elimination: row 2 minus row 0 gives [0, −2, 3]; the pivot in column 1 is 4, and row 2 minus (−1/2) times row 1 gives [0, 0, 3 + 5/2] = [0, 0, 11/2]. No rows were swapped, so multiply along the diagonal: 1 × 4 × 11/2 = 22. Both methods give the same answer.</p>
+</details>
+<details class="exercise">
+  <summary>What is the rank of [[1, 2, 3], [2, 4, 6], [1, 1, 1]]? Find a nonzero vector <var>x</var> with <var>A</var><var>x</var> = 0.</summary>
+  <p>Row 1 is exactly 2 times row 0, so it becomes all zeros after elimination; rows 0 and 2 aren't proportional, so they're independent. The rank is therefore 2, the matrix is singular, and its determinant is 0.</p>
+  <p>Since the columns are linearly dependent, there must be a null vector. The three columns are (1, 2, 1), (2, 4, 1) and (3, 6, 1); try <var>x</var> = (1, −2, 1): (1 − 4 + 3, 2 − 8 + 6, 1 − 2 + 1) = (0, 0, 0). In other words, column 0 plus column 2 is exactly 2 times column 1.</p>
+</details>
+<details class="exercise">
+  <summary>Is the symmetric matrix [[2, 3], [3, 4]] positive-definite?</summary>
+  <p>Eliminate without swapping rows: the first pivot is 2, the multiplier for row 1 is 3/2, and the bottom-right entry becomes 4 − (3/2) × 3 = −1/2. A negative pivot shows up, so the matrix isn't positive-definite.</p>
+  <p>You can also find a counterexample directly. <var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> + 6<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 4<var>x</var><sub>1</sub><sup>2</sup>; take <var>x</var> = (3, −2): 18 − 36 + 16 = −2 &lt; 0. Notice that its diagonal entries are all positive, so "a positive diagonal" is only a necessary condition for positive-definiteness, not a sufficient one.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Every tool collected here gets put to work in the chapter on <a href="{{link:ch28}}">matrix operations</a>: solving systems with LUP decomposition, finding inverses, and fitting data with the normal equations of least squares. The chapter on <a href="{{link:ch30}}">the fast Fourier transform</a> can also be seen as one especially elegant matrix-times-vector product. This is the last of the appendices, and if you've read all the way here from the beginning, you've truly earned a rest. When you'd like to review with fresh eyes, you can go back to <a href="{{link:ch01}}">the role of algorithms in computing</a>, or pick a favorite from the <a href="{{root}}#contents">full table of contents</a> and read it again.</p>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Binary Search Trees (BST) Visualized: Search, Insert, Delete and Traversal | Algorithms, Gently</title>
+<meta name="description" content="Learn binary search trees (BST) with interactive animations: the smaller-left, larger-right rule, why inorder traversal gives sorted order, minimum and successor, insertion, the three deletion cases, and why random inserts keep a tree O(log n) tall while sorted data grows a long chain.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/data-structures/binary-search-trees/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/data-structures/binary-search-trees/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/data-structures/binary-search-trees/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/data-structures/binary-search-trees/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Binary Search Trees">
+<meta property="og:description" content="Learn binary search trees (BST) with interactive animations: the smaller-left, larger-right rule, why inorder traversal gives sorted order, minimum and successor, insertion, the three deletion cases, and why random inserts keep a tree O(log n) tall while sorted data grows a long chain.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/data-structures/binary-search-trees/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/bst.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Binary Search Trees",
+   "description": "Learn binary search trees (BST) with interactive animations: the smaller-left, larger-right rule, why inorder traversal gives sorted order, minimum and successor, insertion, the three deletion cases, and why random inserts keep a tree O(log n) tall while sorted data grows a long chain.",
+   "url": "https://algorithm.sectools.tw/en/data-structures/binary-search-trees/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Binary search trees",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT26M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Binary search trees",
+     "item": "https://algorithm.sectools.tw/en/data-structures/binary-search-trees/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch12" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../data-structures/binary-search-trees/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/data-structures/binary-search-trees/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12" aria-current="page"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-III">Part III: Data Structures</a></li><li aria-current="page">Binary search trees</li></ol></nav>
+<p class="eyebrow">Chapter 12 · Part III Data Structures</p>
+<h1>Binary Search Trees</h1>
+
+<ul class="chips"><li>About 26 min</li><li>3 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">A sorted array lets you find things quickly with binary search, but every time you insert a number, everything after it has to shift over. A linked list makes inserting easy, but finding something means checking one item at a time from the front. A binary search tree tries to get the best of both: searching, inserting and deleting each take a single walk down one path from the top. In this chapter we'll start from its one and only rule, work our way up to the three cases of deletion, and finally meet the thing that decides how fast all of this really is: the height of the tree.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Remember <a href="../../../en/searching/binary-search/">binary search</a>? To find something in a sorted row of numbers, you look at the middle one each time. If the number you want is smaller, you throw away the right half; if it's larger, you throw away the left half.</p>
+<p>Now try drawing "every middle position you might look at" as a picture. Put the first middle at the top. If the answer is in the left half, the second look is at the middle of the left half, so draw it below and to the left; if it's in the right half, draw it below and to the right. Keep going level by level and you get an upside-down tree with a lovely feature: <strong>everything below and to the left of a number is smaller than it, and everything below and to the right is larger.</strong></p>
+<p>A binary search tree is a data structure that actually builds this picture. The big difference from an array is that the numbers don't have to sit side by side in one block of memory. Each one lives in its own little node and uses pointers to remember "who is on my left and who is on my right." So when a new number arrives, you don't shove a long run of numbers aside. You just walk down the tree to the empty spot where it belongs and gently hang it there.</p>
+<p>You can also picture a mountain trail with lots of forks. At every fork stands a sign with a number on it: "Looking for something smaller than me? Go left. Something larger? Go right." Whatever you're looking for, just follow the signs. In the end you either find it, or you reach a dead end and know for sure it isn't on this mountain.</p>
+
+<h2 id="s2">The binary search tree rule</h2>
+<p>First, a few words. A tree is made of <strong>nodes</strong>. Each node stores a <strong>key</strong>, the number we compare (in real applications a node usually carries other data too, such as the name that goes with a student ID). Each node has at most two children: a <strong>left child</strong> and a <strong>right child</strong>. When a side has no child, we say it points to <code>None</code>, which is Python's way of saying "nothing here." Many implementations also let each node remember its <strong>parent</strong>; that will come in handy later for finding successors and for deleting.</p>
+<p>The node at the very top, the one with no parent, is the <strong>root</strong>. A node with no children on either side is a <strong>leaf</strong>. A node together with everything below it forms a <strong>subtree</strong>: the one headed by the left child is the left subtree, and the one headed by the right child is the right subtree.</p>
+
+<aside class="callout def"><p class="callout-title">Definition: the binary search tree rule</p><p>Pick any node <var>x</var> in the tree. Every key in the <strong>left subtree</strong> of <var>x</var> is ≤ <var>x</var>.key, and every key in the <strong>right subtree</strong> of <var>x</var> is ≥ <var>x</var>.key. A binary tree in which this holds for every node is a binary search tree (often shortened to BST).</p></aside>
+
+<p>Notice that the rule talks about the <em>whole</em> left subtree and the <em>whole</em> right subtree, not just the left and right children. This is the most common trap for beginners:</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 380 190" role="img" aria-label="A tree that is not a binary search tree: the root is 50 with left child 30 and right child 70; 30 has left child 20 and right child 60. Each parent and child pair looks fine on its own, but 60 is larger than 50 and still sits in 50's left subtree.">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="146" y1="48.9" x2="109" y2="83.1"/>
+      <line x1="174" y1="48.9" x2="211" y2="83.1"/>
+      <line x1="84.5" y1="111.8" x2="65.5" y2="140.2"/>
+      <line x1="105.5" y1="111.8" x2="124.5" y2="140.2"/>
+    </g>
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <circle cx="160" cy="36" r="19"/>
+      <circle cx="95" cy="96" r="19"/>
+      <circle cx="225" cy="96" r="19"/>
+      <circle cx="55" cy="156" r="19"/>
+    </g>
+    <circle cx="135" cy="156" r="19" fill="var(--c-swap)" stroke="currentColor" stroke-width="2"/>
+    <g fill="currentColor" font-size="15" text-anchor="middle" dominant-baseline="central">
+      <text x="160" y="36">50</text>
+      <text x="95" y="96">30</text>
+      <text x="225" y="96">70</text>
+      <text x="55" y="156">20</text>
+      <text x="135" y="156">60</text>
+    </g>
+    <text x="165" y="147" fill="currentColor" font-size="14" dominant-baseline="central">60 is bigger than 50,</text>
+    <text x="165" y="166" fill="currentColor" font-size="14" dominant-baseline="central">yet it lives on 50's left</text>
+  </svg>
+  <figcaption>Each "parent and child" pair follows smaller-left, larger-right on its own, but 60 is bigger than the root 50 and has wandered into 50's left subtree. This is not a binary search tree: if you came looking for 60, you would turn right at the root and never find it.</figcaption>
+</figure>
+
+<p>The rule uses ≤ and ≥, which means equal keys are allowed. In practice people usually agree to "always send equal keys to the right," or they keep a "count" in each node instead. To keep the pictures clear, the demos on this page only use distinct numbers.</p>
+<p>One more thing worth knowing early: the same set of numbers can be arranged into binary search trees of many different shapes. Take 1, 2 and 3. They can form a short, bushy tree with 2 at the root and 1 and 3 on either side, or a long, skinny one with 1 at the root, 2 hanging to its right, and 3 hanging to the right of 2. Which shape you get depends on the order the numbers were inserted. It looks like a small detail, but it's the star of the last section of this chapter.</p>
+
+<h2 id="s3">Inorder traversal: reading out the sorted order</h2>
+<p>Since everything on the left is smaller and everything on the right is larger, listing all the numbers from smallest to largest just means doing the same thing at every node: <strong>first list the whole left subtree, then list the node itself, then list the right subtree.</strong> This order is called an <strong>inorder traversal</strong>: the node itself comes "in" between its two subtrees.</p>
+<p>Move the moment you "list the node itself" and you get the other two common traversals. Listing the node as soon as you arrive is a <strong>preorder traversal</strong>; listing it only after both subtrees are finished is a <strong>postorder traversal</strong>. All three are really the same piece of code; the only difference is where the "output" line goes.</p>
+<p>In the demo below, orange is the node being visited, light yellow marks the ancestors "still waiting for us to come back," light blue marks nodes already output, and the small number under a node shows its position in the output. The row of boxes at the bottom records the output in order. Try all three traversals, and pay special attention to what that row looks like at the end of the inorder one.</p>
+
+<figure class="viz" data-viz="ch12-bst-traversal">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for tree traversals"><li><span class="tok-k">def</span> <span class="tok-f">walk</span>(x, out, order):</li><li>    <span class="tok-k">if</span> x <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span>                      <span class="tok-c"># empty: just go back</span></li><li>    <span class="tok-k">if</span> order == <span class="tok-s">&#x27;pre&#x27;</span>:</li><li>        out.append(x.key)           <span class="tok-c"># preorder: output on arrival</span></li><li>    walk(x.left, out, order)</li><li>    <span class="tok-k">if</span> order == <span class="tok-s">&#x27;in&#x27;</span>:</li><li>        out.append(x.key)           <span class="tok-c"># inorder: output after the left side</span></li><li>    walk(x.right, out, order)</li><li>    <span class="tok-k">if</span> order == <span class="tok-s">&#x27;post&#x27;</span>:</li><li>        out.append(x.key)           <span class="tok-c"># postorder: output after both sides</span></li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why is inorder traversal always sorted?</h3>
+<p>Let's reason from small trees up to bigger ones. A tree with a single node outputs that one number, which is certainly sorted. Now take a bigger tree, and suppose its left and right subtrees, each traversed inorder, already come out sorted. The inorder output of the whole tree is "the left subtree's output, then the root, then the right subtree's output," glued together. The rule tells us every number in the left subtree ≤ the root ≤ every number in the right subtree. Each of the three pieces is sorted and the pieces are in order relative to each other, so together they run from smallest to largest. This style of argument, building up one level at a time, is called mathematical induction, and you'll see it often in the chapters on trees.</p>
+<h3>How long does it take?</h3>
+<p>Each node is visited once and output once, with a fixed amount of work each time, so traversing a tree with <var>n</var> nodes takes Θ(<var>n</var>) time. That also means that whenever you have a binary search tree, you can list all its data in order in linear time, something a hash table can't do.</p>
+<p>Each traversal has its uses. Inorder lists data in order. In preorder the first key is always the root, and if you re-insert the numbers into an empty tree in preorder, you grow exactly the same shape, which makes it great for saving or sending a tree. Postorder means "finish the children first, then handle yourself," which is exactly what you need for counting the nodes in every subtree or freeing the memory of a whole tree.</p>
+
+<h2 id="s4">Search: keep asking on the way down</h2>
+<p>To find a number <var>k</var> in the tree, start at the root and look at the current node's key:</p>
+<ul>
+  <li>If it equals <var>k</var>, you've found it.</li>
+  <li>If <var>k</var> is smaller, <var>k</var> can only be in the left subtree. The whole right subtree is out, so go left.</li>
+  <li>If <var>k</var> is larger, by the same reasoning, go right.</li>
+  <li>If the side you need to go to is <code>None</code>, the road has ended and <var>k</var> is not in the tree.</li>
+</ul>
+<p>Each step down rules out an entire subtree, which is exactly the spirit of binary search throwing away half each time. The difference is that binary search is guaranteed to throw away exactly half, while how much a tree throws away depends on how evenly it has grown.</p>
+<p>The demo below starts by showing a search for 41. After that, type any whole number from 1 to 99 into the "Number" box and press "Search," "Insert" or "Delete" to watch it work step by step. Yellow is the node being compared and light blue marks nodes already passed, with the edges leading to them lit up as well. When deleting, purple is the node <var>z</var> being removed, and blue is the node <var>y</var> that takes its place. Insert and Delete change the tree, so you can do several operations in a row and watch it grow or shrink.</p>
+
+<figure class="viz" data-viz="ch12-bst-ops">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for searching, inserting and deleting in a binary search tree"><li><span class="tok-k">def</span> <span class="tok-f">search</span>(x, key):</li><li>    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> key != x.key:</li><li>        x = x.left <span class="tok-k">if</span> key &lt; x.key <span class="tok-k">else</span> x.right  <span class="tok-c"># smaller left, larger right</span></li><li>    <span class="tok-k">return</span> x                        <span class="tok-c"># found it, or None</span></li><li><span class="tok-k">def</span> <span class="tok-f">insert</span>(root, key):</li><li>    y, x = <span class="tok-k">None</span>, root</li><li>    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:            <span class="tok-c"># follow the search path down</span></li><li>        y, x = x, (x.left <span class="tok-k">if</span> key &lt; x.key <span class="tok-k">else</span> x.right)</li><li>    <span class="tok-k">if</span> y <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span> Node(key)            <span class="tok-c"># empty tree: the new node is the root</span></li><li>    <span class="tok-k">if</span> key &lt; y.key:</li><li>        y.left = Node(key)          <span class="tok-c"># hang it on y&#x27;s left</span></li><li>    <span class="tok-k">else</span>:</li><li>        y.right = Node(key)         <span class="tok-c"># hang it on y&#x27;s right</span></li><li>    <span class="tok-k">return</span> root</li><li><span class="tok-k">def</span> <span class="tok-f">delete</span>(root, key):</li><li>    <span class="tok-k">if</span> root <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>                 <span class="tok-c"># key is not in the tree</span></li><li>    <span class="tok-k">if</span> key &lt; root.key:              <span class="tok-c"># delete from the left subtree</span></li><li>        root.left = delete(root.left, key)</li><li>    <span class="tok-k">elif</span> key &gt; root.key:            <span class="tok-c"># delete from the right subtree</span></li><li>        root.right = delete(root.right, key)</li><li>    <span class="tok-k">elif</span> root.left <span class="tok-k">is</span> <span class="tok-k">None</span>:         <span class="tok-c"># case 1: no left child</span></li><li>        <span class="tok-k">return</span> root.right</li><li>    <span class="tok-k">elif</span> root.right <span class="tok-k">is</span> <span class="tok-k">None</span>:        <span class="tok-c"># case 2: no right child</span></li><li>        <span class="tok-k">return</span> root.left</li><li>    <span class="tok-k">else</span>:                           <span class="tok-c"># case 3: the successor y takes over</span></li><li>        parent, y = root, root.right</li><li>        <span class="tok-k">while</span> y.left <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:   <span class="tok-c"># keep going left in the right subtree</span></li><li>            parent, y = y, y.left</li><li>        <span class="tok-k">if</span> parent <span class="tok-k">is</span> <span class="tok-k">not</span> root:      <span class="tok-c"># y is not z&#x27;s right child</span></li><li>            parent.left = y.right   <span class="tok-c"># y&#x27;s right subtree takes y&#x27;s spot</span></li><li>            y.right = root.right</li><li>        y.left = root.left</li><li>        <span class="tok-k">return</span> y                    <span class="tok-c"># y moves into z&#x27;s place</span></li><li>    <span class="tok-k">return</span> root</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>A search walks along at most one path, from the root down to the deepest leaf. We call the number of edges on the longest such path the <strong>height</strong> of the tree, written <var>h</var>; a tree with a single node has height 0. So a search takes O(<var>h</var>) time. As you'll soon see, almost every operation is O(<var>h</var>).</p>
+
+<h2 id="s5">Minimum, maximum and successor</h2>
+<h3>Minimum and maximum</h3>
+<p>Where is the smallest number in the tree? Start at the root and keep going left as long as there's a left child. The node where you can't go left any more holds the minimum. Here's why: by the rule, any smaller number would have to live in its left subtree, and its left subtree is empty. The maximum is the mirror image: go right all the way down. Both walk a single path, so they take O(<var>h</var>) time.</p>
+<h3>Successor: who comes next?</h3>
+<p>The <strong>successor</strong> of a node <var>x</var> is the node that comes right after <var>x</var> in an inorder traversal. If all keys are distinct, it's "the smallest number among those larger than <var>x</var>.key." You don't need to run a whole inorder traversal to find it. Just think about two cases:</p>
+<ol>
+  <li><strong><var>x</var> has a right subtree.</strong> The nearest number above <var>x</var> is in its right subtree, and it's the smallest one there. So take one step right, then go left all the way down.</li>
+  <li><strong><var>x</var> has no right subtree.</strong> Now you have to look upward. Picture an inorder traversal that has just output <var>x</var>. Since <var>x</var> has no right subtree, the traversal backs up until it returns to some ancestor <em>from that ancestor's left side</em>, and that ancestor is output next. So climb up from <var>x</var>: as long as you're your parent's right child, keep climbing; the first time you find you're your parent's left child, that parent is the successor. If you reach the root without this ever happening, <var>x</var> is already the largest and has no successor.</li>
+</ol>
+<p>Let's try it on the tree the demo starts with (root 50 with left child 30 and right child 72; 30 has 18 and 41 below it, 41 has 36 and 47 below it, and so on):</p>
+<ul>
+  <li>Successor of 30: 30 has a right subtree, so go right to 41, then left to 36. 36 has no left child, so the successor is 36.</li>
+  <li>Successor of 47: 47 has no right subtree, so climb. 47 is 41's right child, keep climbing; 41 is 30's right child, keep climbing; 30 is 50's <em>left</em> child, so stop. The successor is 50. You can double-check: in the inorder traversal, the number after 47 is indeed 50.</li>
+  <li>Successor of 85: 85 is 72's right child and 72 is 50's right child. We climb all the way to the root without ever turning, so 85 is the largest and has no successor.</li>
+</ul>
+<p>The <strong>predecessor</strong>, "the next smaller one," works exactly the same way in mirror image: if there's a left subtree, take the largest key in it; otherwise climb until you find you're your parent's right child. Whether you walk down or climb up, you never go further than the height of the tree, so both take O(<var>h</var>) time.</p>
+
+<h2 id="s6">Insertion: find an empty spot and hang it there</h2>
+<p>Inserting a new number is really just "searching until you come up empty." Walk down from the root the same way, remembering the last node you passed, <var>y</var>. When the next direction you'd take is <code>None</code>, hang the new node on that side of <var>y</var>. If the tree was empty, the new node simply becomes the root.</p>
+<p>For example, insert 44 into the tree above. 44 is smaller than 50, so go left to 30; larger than 30, so go right to 41; larger than 41, so go right to 47; smaller than 47, so go left, but the left of 47 is empty, so 44 becomes 47's left child. Type 44 into the demo and press "Insert" to see it for yourself.</p>
+<p>Why is this always correct? The new node is placed exactly where "anyone searching for 44 later is bound to arrive," and at every ancestor along the way, 44 sits obediently on the side the rule requires. Every other node stays put, so the order among them isn't affected either. The new node is always a leaf and nobody has to move, which is why insertion is so painless. Like search, it takes O(<var>h</var>) time.</p>
+
+<h2 id="s7">Deletion: three cases</h2>
+<p>Deleting is a bit more involved than inserting, because the node to delete, <var>z</var>, isn't always a leaf. Think of a department manager who is leaving. If nobody reports to them, they can just go. If they lead a single team, that whole team can report directly to the manager's old boss. The tricky part is when they lead two teams; then someone has to step into their role.</p>
+<h3>A handy little move: transplant</h3>
+<p>Before the three cases, let's set up a small move called <strong>transplant</strong>: "let subtree <var>v</var> take over subtree <var>u</var>'s position under its parent." Python offers a very convenient way to write this: make <code>delete(root, key)</code> return "the new root of this subtree after the deletion," and have the caller hook the result back onto its own left side with <code>root.left = delete(root.left, key)</code> (and likewise on the right). Then, to have <var>v</var> take over <var>z</var>'s position, just <code>return v</code>, and that line one level up redirects the pointer for you. If <var>z</var> happens to be the root of the whole tree, the returned <var>v</var> becomes the new root. A transplant changes just one pointer, so it takes O(1) time. (If nodes also remember their parents, a transplant should also set <var>v</var>'s parent to <var>u</var>'s old parent.) All three deletion cases are built from this move. In the code, once <code>root</code> has been found, it's the node we're calling <var>z</var>.</p>
+<h3>Cases 1 and 2: at most one child</h3>
+<p>If <var>z</var> has no left child, transplant its right subtree into <var>z</var>'s position, which is <code>return root.right</code> (it's fine if the right subtree is empty; then we're just deleting a leaf). If <var>z</var> has a left child but no right child, transplant the left subtree instead: <code>return root.left</code>.</p>
+<p>Why doesn't this break the rule? The subtree being lifted up was already on the same side of every ancestor as <var>z</var>. For instance, if <var>z</var> is in some ancestor's left subtree, then <var>z</var>'s children are certainly in that ancestor's left subtree too. After moving up one level they're still on the left, and none of the size relationships change.</p>
+<h3>Case 3: two children</h3>
+<p>Now we need some node to take over <var>z</var>'s position. Who fits best? It must be larger than every number in the left subtree and smaller than every number remaining in the right subtree. <var>z</var>'s successor <var>y</var>, the smallest node in the right subtree, meets both conditions perfectly. Even better, <var>y</var> was found by going left all the way down, so <var>y</var> never has a left child, which makes it easy to move. From here there are two smaller cases:</p>
+<ul>
+  <li><strong><var>y</var> is <var>z</var>'s right child.</strong> Transplant <var>y</var> (together with its right subtree) straight into <var>z</var>'s position, then attach <var>z</var>'s left subtree to <var>y</var>'s empty left side.</li>
+  <li><strong><var>y</var> is deeper in the right subtree.</strong> First transplant <var>y</var>'s right subtree into <var>y</var>'s old position to free <var>y</var> up. Then let <var>y</var> adopt <var>z</var>'s right subtree as its own right subtree. Finally transplant <var>y</var> into <var>z</var>'s position and have it adopt <var>z</var>'s left subtree.</li>
+</ul>
+<p>Matching this up with the code next to the demo: lines 28–30 go left all the way to find <var>y</var>, using <code>parent</code> to remember its parent. Lines 31–33 handle the case where <var>y</var> is deeper down; <code>parent.left = y.right</code> is the transplant that frees <var>y</var>. Lines 34 and 35 let <var>y</var> adopt <var>z</var>'s left subtree and then return <var>y</var>, completing the final transplant.</p>
+<p>Let's walk through deleting 30 from the tree above. 30 has two children, and its successor is 36 (go right to 41, then left to 36). 36 is not 30's right child, so first 36's right subtree (empty here) takes over 36's old spot, leaving the left of 41 empty. Then 36 adopts 41 as its right subtree, moves into 30's position, and adopts 18 as its left subtree. After the deletion, the inorder traversal is 18, 25, 36, 41, 47, 50, 61, 66, 72, 85, still perfectly sorted. Type 30 into the demo and press "Delete" to watch it frame by frame; press "Delete a node with two children" to see a few more examples.</p>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>Some textbooks take a different approach: <em>copy</em> the successor <var>y</var>'s key into <var>z</var>, then go delete the node <var>y</var>. That's shorter to write, and the resulting arrangement of numbers is the same. But if some other part of the program is holding a pointer to a particular node, this approach means "data that was never deleted suddenly lives in a different node," which can cause surprising bugs. Moving the whole node with transplants keeps every piece of data in the same node the whole time, which is safer.</p></aside>
+<p>When deleting, finding <var>z</var> takes O(<var>h</var>), going further down to find the successor also stays within O(<var>h</var>), and each transplant is O(1), so deletion is O(<var>h</var>) too.</p>
+
+<h2 id="s8">Height decides everything</h2>
+<p>Looking back, search, minimum, successor, insert and delete are all O(<var>h</var>). So whether a binary search tree is fast depends entirely on how tall it is.</p>
+<p>How short can a tree with <var>n</var> nodes be? Level 0 holds at most 1 node, level 1 at most 2, and level <var>d</var> at most 2<sup><var>d</var></sup>, so a tree of height <var>h</var> holds at most 2<sup><var>h</var>+1</sup> − 1 nodes. Turned around, <var>n</var> nodes need a height of at least ⌊log<sub>2</sub> <var>n</var>⌋. If a million nodes are arranged neatly, the height is only 19, and a search needs at most 20 comparisons.</p>
+<p>And how tall? If every node has just one child, the tree turns into a straight chain of height <var>n</var> − 1. Then searching is no better than checking one by one, and a million nodes take a million comparisons. Annoyingly, the insertion order that causes this worst case is also one of the most common: <strong>data that is already sorted</strong>. Every new number is larger than everything in the tree, so it can only keep going right to the deepest spot.</p>
+<p>The demo below inserts the numbers 1 to <var>n</var> into two empty trees, one in "sorted order" and one in "shuffled order," adding one number to each tree at every step. Blue is the number just inserted, and the edges leading to it show the path it took. The last step also tells you the average height after running the experiment many times.</p>
+
+<figure class="viz" data-viz="ch12-bst-height">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why does a random order grow a short tree?</h3>
+<p>This part is a bit abstract, so let's take it slowly. The key insight is that inserting a sequence of numbers into a binary search tree does exactly the same work as <a href="../../../en/sorting/quick-sort/">quicksort</a>.</p>
+<p>The first number inserted becomes the root. Every later number smaller than it goes left and every larger one goes right, just as if quicksort had picked the first number as its pivot and split the rest into a small group and a large group. Next, the earliest-inserted number in the left group becomes the root of the left subtree and splits that group in two again… and so on level by level, exactly like quicksort's recursion. If quicksort always picked "the earliest-inserted number in this group" as its pivot, even the question of "which pairs of numbers got compared" would come out identical.</p>
+<p>When the insertion order is random, each number that becomes a "root" is like a randomly chosen pivot. It usually lands somewhere near the middle and splits its group into two reasonably even halves. With random pivots, quicksort needs only O(<var>n</var> log <var>n</var>) comparisons on average. On the tree, that means the depths of all the nodes add up to O(<var>n</var> log <var>n</var>) on average, so the average node sits at depth only O(log <var>n</var>).</p>
+<p>Going one step further, mathematicians have also shown that in a randomly built tree, the expected depth of "the deepest node," which is the expected height, is also O(log <var>n</var>). That proof is longer, but the intuition is this: to grow one very long path, you'd need a whole string of bad luck where the number that becomes the root keeps landing near the edge, and the chance of that happening many times in a row is tiny. The experiment in the last step of the demo backs this up: insert 1000 numbers in random order and the average height is only about 21.</p>
+<h3>So what about the real world?</h3>
+<p>The trouble is that real data is often not random. Records created over time, IDs that keep increasing, lists that are already sorted: insert any of these into a tree and you get a long chain. If you have all the data up front, you can shuffle it before inserting, or simply sort it and always take the middle element as the root to build the shortest possible tree. But often the data arrives one item at a time, and you can't shuffle it in advance.</p>
+<p>That's exactly the problem the next chapter, <a href="../../../en/data-structures/red-black-trees/">red-black trees</a>, solves: after every insert and delete, spend a tiny bit of effort adjusting the shape of the tree, so that no matter what order the data arrives in, the height never exceeds 2 log<sub>2</sub>(<var>n</var> + 1). Trees that keep themselves balanced like this are known as <strong>balanced search trees</strong>.</p>
+
+<h2 id="s9">Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Search</td><td>O(<var>h</var>)</td><td>Walk one path down from the root</td></tr>
+    <tr><td>Minimum, maximum</td><td>O(<var>h</var>)</td><td>Go left (or right) all the way down</td></tr>
+    <tr><td>Successor, predecessor</td><td>O(<var>h</var>)</td><td>Find the minimum of the right subtree, or climb up to the first turn</td></tr>
+    <tr><td>Insert</td><td>O(<var>h</var>)</td><td>Search until you come up empty; the new node is always a leaf</td></tr>
+    <tr><td>Delete</td><td>O(<var>h</var>)</td><td>Three cases: at most one successor search plus a few transplants</td></tr>
+    <tr><td>Inorder / preorder / postorder traversal</td><td>Θ(<var>n</var>)</td><td>Each node is visited once</td></tr>
+    <tr><td>Building a tree by inserting <var>n</var> numbers one by one</td><td>Worst case O(<var>n</var><sup>2</sup>); random order O(<var>n</var> log <var>n</var>) on average</td><td>Exactly the same comparisons as quicksort</td></tr>
+    <tr><td>Space</td><td>O(<var>n</var>)</td><td>One node per number; a recursive traversal also needs an O(<var>h</var>) stack</td></tr>
+  </tbody>
+</table></div>
+<p>Here the height <var>h</var> is at least ⌊log<sub>2</sub> <var>n</var>⌋ and at most <var>n</var> − 1, and it's O(log <var>n</var>) in expectation when keys are inserted in random order.</p>
+<p>Putting it next to other common data structures makes it clearer where a binary search tree fits:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Data structure</th><th>Search</th><th>Insert / delete</th><th>List everything in order</th><th>Find minimum, successor</th></tr></thead>
+  <tbody>
+    <tr><td>Sorted array</td><td>O(log <var>n</var>)</td><td>O(<var>n</var>), elements must shift</td><td>O(<var>n</var>)</td><td>O(1), O(log <var>n</var>)</td></tr>
+    <tr><td>Unsorted linked list</td><td>O(<var>n</var>)</td><td>O(1) (once you hold the node)</td><td>Must sort first, O(<var>n</var> log <var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td><a href="../../../en/data-structures/hash-tables/">Hash table</a></td><td>O(1) on average</td><td>O(1) on average</td><td>Must sort first, O(<var>n</var> log <var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>Binary search tree</td><td>O(<var>h</var>)</td><td>O(<var>h</var>)</td><td>O(<var>n</var>)</td><td>O(<var>h</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>A hash table finds things faster, but it scatters the data, so it can't help with order-based questions like "what's the next larger key?" or "which keys are less than 50?" The value of a binary search tree is that it keeps everything in order while still making inserts and deletes fast.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch12-binary-search-trees.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">insert</span>(root, key):
+    <span class="tok-s">&quot;&quot;&quot;Insert key into the binary search tree rooted at root and return the root afterwards. Equal keys go right.&quot;&quot;&quot;</span>
+    y, x = <span class="tok-k">None</span>, root
+    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:                <span class="tok-c"># follow the search path down</span>
+        y, x = x, (x.left <span class="tok-k">if</span> key &lt; x.key <span class="tok-k">else</span> x.right)
+    <span class="tok-k">if</span> y <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> Node(key)                <span class="tok-c"># empty tree: the new node is the root</span>
+    <span class="tok-k">if</span> key &lt; y.key:
+        y.left = Node(key)              <span class="tok-c"># hang it on y&#x27;s left</span>
+    <span class="tok-k">else</span>:
+        y.right = Node(key)             <span class="tok-c"># equal keys go right too</span>
+    <span class="tok-k">return</span> root
+
+
+<span class="tok-k">def</span> <span class="tok-f">inorder</span>(root):
+    <span class="tok-s">&quot;&quot;&quot;Return the list of keys in inorder: left subtree, the node itself, right subtree.&quot;&quot;&quot;</span>
+    result = []
+
+    <span class="tok-k">def</span> <span class="tok-f">walk</span>(x):
+        <span class="tok-k">if</span> x <span class="tok-k">is</span> <span class="tok-k">None</span>:
+            <span class="tok-k">return</span>
+        walk(x.left)
+        result.append(x.key)            <span class="tok-c"># record ourselves only after the left side is done</span>
+        walk(x.right)
+
+    walk(root)
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">minimum</span>(root):
+    <span class="tok-s">&quot;&quot;&quot;Return the smallest key in the tree; return None for an empty tree.&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> root <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>
+    x = root
+    <span class="tok-k">while</span> x.left <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:           <span class="tok-c"># go left all the way down</span>
+        x = x.left
+    <span class="tok-k">return</span> x.key
+
+
+<span class="tok-k">def</span> <span class="tok-f">successor</span>(root, key):
+    <span class="tok-s">&quot;&quot;&quot;Return the smallest key in the tree that is larger than key, or None if there isn&#x27;t one.&quot;&quot;&quot;</span>
+    best = <span class="tok-k">None</span>
+    x = root
+    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+        <span class="tok-k">if</span> key &lt; x.key:
+            best = x.key                <span class="tok-c"># x is larger than key: a candidate; a better one can only be on the left</span>
+            x = x.left
+        <span class="tok-k">else</span>:
+            x = x.right                 <span class="tok-c"># x is not larger than key: the answer must be on the right</span>
+    <span class="tok-k">return</span> best
+
+
+<span class="tok-k">def</span> <span class="tok-f">delete</span>(root, key):
+    <span class="tok-s">&quot;&quot;&quot;Delete one node whose key equals key (if there is one) and return the root afterwards.&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> root <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>                     <span class="tok-c"># key is not in the tree</span>
+    <span class="tok-k">if</span> key &lt; root.key:                  <span class="tok-c"># delete from the left subtree</span>
+        root.left = delete(root.left, key)
+    <span class="tok-k">elif</span> key &gt; root.key:                <span class="tok-c"># delete from the right subtree</span>
+        root.right = delete(root.right, key)
+    <span class="tok-k">elif</span> root.left <span class="tok-k">is</span> <span class="tok-k">None</span>:             <span class="tok-c"># case 1: no left child</span>
+        <span class="tok-k">return</span> root.right
+    <span class="tok-k">elif</span> root.right <span class="tok-k">is</span> <span class="tok-k">None</span>:            <span class="tok-c"># case 2: no right child</span>
+        <span class="tok-k">return</span> root.left
+    <span class="tok-k">else</span>:                               <span class="tok-c"># case 3: the successor y takes over</span>
+        parent, y = root, root.right
+        <span class="tok-k">while</span> y.left <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:       <span class="tok-c"># go left all the way down the right subtree</span>
+            parent, y = y, y.left
+        <span class="tok-k">if</span> parent <span class="tok-k">is</span> <span class="tok-k">not</span> root:          <span class="tok-c"># y is not z&#x27;s right child</span>
+            parent.left = y.right       <span class="tok-c"># y&#x27;s right subtree takes y&#x27;s old position</span>
+            y.right = root.right        <span class="tok-c"># y adopts z&#x27;s right subtree</span>
+        y.left = root.left              <span class="tok-c"># y adopts z&#x27;s left subtree</span>
+        <span class="tok-k">return</span> y                        <span class="tok-c"># y moves into z&#x27;s position</span>
+    <span class="tok-k">return</span> root</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Binary Search Trees</strong><span>ch12-binary-search-trees.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch12-binary-search-trees.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch12-binary-search-trees.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch12-binary-search-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch12-binary-search-trees.ipynb" download="ch12-binary-search-trees.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s10">Practice questions</h2>
+<details class="exercise">
+  <summary>Insert 40, 20, 60, 10, 30, 50, 70, 25 in that order into an empty binary search tree. Draw the tree, and write down its inorder, preorder and postorder traversals and its height.</summary>
+  <p>40 is the root. 20 is smaller than 40 and becomes the left child; 60 becomes the right child. 10 goes 40 → 20 → left. 30 goes 40 → 20 → right. 50 goes 40 → 60 → left. 70 goes 40 → 60 → right. Finally, 25 is smaller than 40 (left), larger than 20 (right) and smaller than 30 (left), so it becomes 30's left child.</p>
+  <p>Inorder: 10, 20, 25, 30, 40, 50, 60, 70 (smallest to largest, just as expected). Preorder: 40, 20, 10, 30, 25, 60, 50, 70 (the root comes first). Postorder: 10, 25, 30, 20, 50, 70, 60, 40 (the root comes last). The deepest node is 25, and getting there from the root takes three edges, 40 → 20 → 30 → 25, so the height is 3.</p>
+</details>
+<details class="exercise">
+  <summary>In the tree from the previous problem, what is the successor of 30? Of 25? Of 70?</summary>
+  <p>30 has no right subtree, so climb: 30 is 20's right child, keep climbing; 20 is 40's left child, stop. The successor of 30 is 40.</p>
+  <p>25 has no right subtree either: 25 is 30's left child, so we stop right away. The successor is 30.</p>
+  <p>70 has no right subtree, so climb: 70 is 60's right child and 60 is 40's right child. We reach the root without ever finding "I'm a left child," so 70 is the largest number and has no successor. You can check all three answers against the inorder traversal 10, 20, 25, 30, 40, 50, 60, 70.</p>
+</details>
+<details class="exercise">
+  <summary>Now, starting from the tree in the first problem, delete 20 and then delete 40. What does the tree look like after each step?</summary>
+  <p>Deleting 20: it has two children, and its successor is the smallest key in its right subtree (rooted at 30), which is 25. 25 is not 20's right child, so first 25's right subtree (empty) takes over 25's spot, leaving the left of 30 empty. Then 25 adopts 30 as its right subtree, moves into 20's position, and adopts 10 as its left subtree. Result: 40's left child is 25, with 10 and 30 on its left and right; 40's right side is unchanged (60, with 50 and 70 below it).</p>
+  <p>Deleting 40: it's the root and also has two children. Its successor is the smallest key in its right subtree (rooted at 60), which is 50. 50 is not 40's right child, so first 50's right subtree (empty) takes over 50's spot, leaving the left of 60 empty. 50 adopts 60 as its right subtree, becomes the new root, and adopts 25 as its left subtree. Result: root 50, with 25 on the left (10 and 30 below it) and 60 on the right (with only a right child, 70). The inorder traversal is 10, 25, 30, 50, 60, 70, still sorted.</p>
+</details>
+<details class="exercise">
+  <summary>What is the smallest possible height of a binary search tree with <var>n</var> nodes? The largest? Using the seven numbers 1–7, give an insertion order for each.</summary>
+  <p>A tree of height <var>h</var> has at most 2<sup><var>d</var></sup> nodes on level <var>d</var>, so at most 1 + 2 + … + 2<sup><var>h</var></sup> = 2<sup><var>h</var>+1</sup> − 1 in total. To fit <var>n</var> nodes we need 2<sup><var>h</var>+1</sup> − 1 ≥ <var>n</var>, which rearranges to <var>h</var> ≥ ⌊log<sub>2</sub> <var>n</var>⌋. That's the minimum height. The maximum height is <var>n</var> − 1, when every node has only one child and they form a chain.</p>
+  <p>For seven numbers the minimum height is ⌊log<sub>2</sub> 7⌋ = 2: insert in the order 4, 2, 6, 1, 3, 5, 7, always placing the middle number first, and you get a completely full tree with three levels. The maximum height is 6: insert in the order 1, 2, 3, 4, 5, 6, 7 (or the reverse, 7, 6, …, 1).</p>
+</details>
+<details class="exercise">
+  <summary>When deleting a node with two children, could you use the "predecessor" (the largest node in the left subtree) to take over instead? Is there anything to watch out for?</summary>
+  <p>Yes, and it works in perfect mirror image. The predecessor is smaller than every number in the right subtree and larger than every number remaining in the left subtree, so putting it in <var>z</var>'s position satisfies the rule. And since it's found by going right all the way down, it never has a right child, so it's just as easy to move as the successor.</p>
+  <p>One thing worth noting: if a tree goes through many rounds of "insert, delete, insert, delete…" and every deletion always uses the successor, people have observed that the tree slowly becomes lopsided, ending up taller than a randomly built tree. A gentle fix is to alternate between successor and predecessor, or to pick one at random each time. Of course, the real cure is to use the balanced search trees of the next chapter.</p>
+</details>
+<details class="exercise">
+  <summary>Insert <var>n</var> numbers one by one into a binary search tree, then do an inorder traversal, and they come out sorted. How much time does this "tree sort" take? How is it related to quicksort?</summary>
+  <p>The inorder traversal takes only Θ(<var>n</var>); most of the time goes into the insertions. Each insertion is O(<var>h</var>), for O(<var>n</var><var>h</var>) in total. If the data is already sorted, the tree becomes a chain and the total number of comparisons is 0 + 1 + … + (<var>n</var> − 1) = <var>n</var>(<var>n</var> − 1)/2, which is O(<var>n</var><sup>2</sup>). If the data arrives in random order, it's O(<var>n</var> log <var>n</var>) on average.</p>
+  <p>This is exactly the same as a quicksort that always picks "the number in this group that appeared earliest" as its pivot. When a number is inserted, it's compared once with every ancestor on its path. In that quicksort, each number is also compared exactly once with every pivot that "sends it to one side," and those pivots are precisely its ancestors in the tree. The two compare the very same pairs of numbers, so even their worst cases match: when the data is already sorted, every pivot is the smallest number in its group, the least friendly input for both.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/validate-binary-search-tree/">98. Validate Binary Search Tree</a><span class="p-algo">Inorder traversal of a binary search tree (iterative version with a stack)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0098_validate_binary_search_tree.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/">230. Kth Smallest Element in a BST</a><span class="p-algo">Inorder traversal of a binary search tree (stopping at the k-th node)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0230_kth_smallest_element_in_a_bst.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/delete-node-in-a-bst/">450. Delete Node in a BST</a><span class="p-algo">Deletion from a binary search tree (three cases + letting the successor take over)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0450_delete_node_in_a_bst.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/insert-into-a-binary-search-tree/">701. Insert into a Binary Search Tree</a><span class="p-algo">Insertion into a binary search tree (search down until you reach an empty spot)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0701_insert_into_a_binary_search_tree.py">Solution →</a></li>
+</ul>
+
+<h2 id="s11">What's next</h2>
+<p>A binary search tree lets you "keep things in order" and "insert and delete quickly" at the same time. Its only weakness is height: feed it data in a bad order and it grows into a chain. In the next chapter, <a href="../../../en/data-structures/red-black-trees/">red-black trees</a> paint a color on every node and use a few gentle rules plus a small move called a "rotation" to guarantee the tree never grows lopsided. Later, in <a href="../../../en/advanced-ds/augmenting/">augmenting data structures</a>, we'll store a little extra information in the nodes of these trees so they can answer questions like "which key is the <var>k</var>-th smallest?"</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch12"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/data-structures/hash-tables/"><small>Previous · Chapter 11</small><span>Hash tables</span></a><a class="next" href="../../../en/data-structures/red-black-trees/"><small>Next · Chapter 13</small><span>Red-black trees</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">The binary search tree rule</a></li><li><a href="#s3">Inorder traversal: reading out the sorted order</a></li><li><a href="#s4">Search: keep asking on the way down</a></li><li><a href="#s5">Minimum, maximum and successor</a></li><li><a href="#s6">Insertion: find an empty spot and hang it there</a></li><li><a href="#s7">Deletion: three cases</a></li><li><a href="#s8">Height decides everything</a></li><li><a href="#s9">Complexity summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s10">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s11">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

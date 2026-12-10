@@ -1,0 +1,87 @@
+<!--
+{
+  "id": "ch02-insertion-sort",
+  "kind": "section",
+  "chapter": "ch02",
+  "order": 1,
+  "notebooks": [
+    "ch02a-insertion-sort"
+  ],
+  "slug": "sorting/insertion-sort/",
+  "title": "Insertion Sort Visualization: Sort the Way You Arrange a Hand of Cards",
+  "h1": "Insertion Sort",
+  "nav": "Insertion sort",
+  "desc": "Understand insertion sort through the way you arrange a hand of playing cards. A step-by-step animation and Python code show why it is so fast on nearly sorted data, why its worst case is O(n²), and where it is used in practice.",
+  "card": "Like arranging the cards in your hand: slide each new card into the spot where it belongs."
+}
+-->
+<p class="lede">If you have ever played cards, you already know insertion sort. In this section, we will take a move your fingers know by heart and slowly translate it into an algorithm.</p>
+
+<h2>Let's start with a picture</h2>
+<p>Imagine you are playing cards and they are being dealt to you one at a time. Each time you get a new card, you probably don't shuffle your whole hand and start over. Instead, you naturally look from right to left, find a gap where "the card on the left is smaller and the card on the right is bigger," and slip the new card in there.</p>
+<p>This move has one very important property: before you insert the new card, the cards in your hand are already in order. So you only need to find a place for this one new card, without worrying about the others. Every card you insert makes the sorted hand one card longer, and once you have picked up every card, the whole hand is sorted.</p>
+<p>Insertion sort does exactly the same thing. It splits the array into two parts: on the left, the "sorted hand," and on the right, "the cards not yet picked up." Each time, it picks up a number from the right part and compares it with the numbers to its left, one by one; bigger numbers shift right to make room, until the new number finds the gap where it belongs.</p>
+
+<h2>Interactive visualization</h2>
+<p>The blue bar is the number in our hand that we are about to insert, yellow is the number being compared with it, red is a number that just shifted right to make room, and green is the sorted area on the left. We especially recommend pressing "Almost sorted" to see how easy insertion sort finds that situation.</p>
+
+<figure class="viz" data-viz="insertion-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for insertion sort">
+<li>def insertion_sort(a):</li>
+<li>    for i in range(1, len(a)):</li>
+<li>        key = a[i]</li>
+<li>        j = i - 1</li>
+<li>        while j &gt;= 0 and a[j] &gt; key:</li>
+<li>            a[j + 1] = a[j]  # bigger numbers shift right to make room</li>
+<li>            j -= 1</li>
+<li>        a[j + 1] = key  # drop key into the empty spot</li>
+<li>    return a</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h2>Step by step</h2>
+<p>The outer loop starts from the second number (index 1), because a single number on its own already counts as sorted. In each round, we first store the number to insert in the variable <code>key</code>, just like holding the new card in your hand.</p>
+<p>Next, the inner <code>while</code> loop looks back, starting just to the left of <code>key</code>. As long as the number on the left is bigger than <code>key</code>, we ask it to move one step right to make room. This keeps going until we meet a number that is not bigger than <code>key</code>, or until we reach the very front of the array. Finally, we put <code>key</code> into the empty spot, and the round is done.</p>
+<p>Notice that the <code>while</code> condition also checks <code>j ≥ 0</code>. Without it, whenever <code>key</code> is smaller than every number on its left, the program would walk right off the front of the array. Boundary details like this are easy to overlook when writing code, so keep an eye on them when you implement it yourself.</p>
+<div class="note">In the visualization, we let <code>key</code> move one step left every time a number makes room, so you can follow its journey more easily. The real code does not need to swap anything: it just copies the bigger numbers to the right and drops <code>key</code> in at the end, with exactly the same result.</div>
+
+<h2>How long does it take?</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Case</th><th>Time complexity</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Best case</td><td>O(<var>n</var>)</td><td>The data is already sorted, so each number stops after a single comparison</td></tr>
+    <tr><td>Average case</td><td>O(<var>n</var><sup>2</sup>)</td><td>On average, each number travels left past half of the sorted area</td></tr>
+    <tr><td>Worst case</td><td>O(<var>n</var><sup>2</sup>)</td><td>The data is completely reversed, so every number has to travel all the way to the front</td></tr>
+    <tr><td>Extra space</td><td>O(1)</td><td>Only one <code>key</code> variable is needed</td></tr>
+  </tbody>
+</table></div>
+<p>Insertion sort has a very gentle property: the closer the data is to sorted, the faster it runs. More precisely, the number of shifts it makes is exactly the number of "out-of-order pairs" in the data (pairs where the earlier number is bigger than the later one). Nearly sorted data has very few such pairs, so insertion sort finishes in little more than a single walk from start to end.</p>
+<p>It is also a <strong>stable</strong> sorting method: a number makes room only when it is "bigger than" <code>key</code>, so equal numbers never jump over each other, and their original order is preserved.</p>
+
+<h2>When is it used?</h2>
+<p>Insertion sort is O(<var>n</var><sup>2</sup>) in the worst case, yet it shows up often in practice. When there is very little data (say, a dozen or two items), its simplicity actually makes it faster than many more complicated methods. That is why quite a few programming languages' built-in sorting functions switch to insertion sort, or a variation of it, to finish off very small pieces.</p>
+<p>Insertion sort is also a natural fit when data arrives one item at a time: each time a new item comes in, insert it in the right place, and the data in your hands always stays sorted.</p>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Run insertion sort on [3, 7, 4, 9, 5]. What does the array look like at the end of each round?</summary>
+  <p>Round 1 (insert 7): [3, 7, 4, 9, 5]; 7 is bigger than 3, so nothing moves. Round 2 (insert 4): [3, 4, 7, 9, 5]. Round 3 (insert 9): [3, 4, 7, 9, 5]; 9 is already in the right place. Round 4 (insert 5): [3, 4, 5, 7, 9].</p>
+</details>
+<details class="exercise">
+  <summary>How many "out-of-order pairs" are in [2, 1, 4, 3, 6, 5]? How many shifts does insertion sort need in total?</summary>
+  <p>There are 3: (2, 1), (4, 3) and (6, 5). So insertion sort needs only 3 shifts in total, which is very efficient.</p>
+</details>
+<details class="exercise">
+  <summary>What happens if you change the <code>while</code> condition to <code>a[j] &gt;= key</code>?</summary>
+  <p>The result is still sorted correctly, but equal numbers now jump over each other, so the sort is no longer stable. It also makes some unnecessary moves.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Bubble sort and insertion sort are both O(<var>n</var><sup>2</sup>) methods. When the amount of data grows, we need a fundamentally different idea. The next section, <a href="{{link:ch02-merge-sort}}">merge sort</a>, introduces a very powerful way of thinking: split a big problem into small ones, solve each of them, then combine the answers.</p>

@@ -36,13 +36,25 @@ def main(argv: list[str]) -> int:
         print("找不到 Node.js 或 JavaScriptCore，略過圖解檢查。")
         return 0
     files = [ROOT / "assets" / "viz.js"]
-    files += [p for p in sorted((ROOT / "assets" / "viz").glob("*.js")) if not argv or any(a in p.name for a in argv)]
+    names = [a for a in argv if not a.startswith("--")]
+    files += [p for p in sorted((ROOT / "assets" / "viz").glob("*.js")) if not names or any(a in p.name for a in names)]
     harness = str(ROOT / "tools" / "vizcheck.js")
-    args = cmd + [harness] + ([] if cmd[0].endswith("node") else ["--"]) + [str(f) for f in files]
-    proc = subprocess.run(args, capture_output=True, text=True)
-    print(proc.stdout, end="")
-    print(proc.stderr, end="", file=sys.stderr)
-    bad = proc.returncode != 0 or "FAIL" in proc.stdout
+    sep = [] if cmd[0].endswith("node") else ["--"]
+    langs = [a[7:] for a in argv if a.startswith("--lang=")] or ["zh", "en", "ja"]
+    proc = None
+    bad = False
+    for lang in langs:
+        args = cmd + [harness] + sep + [f"--lang={lang}"] + [str(f) for f in files]
+        run = subprocess.run(args, capture_output=True, text=True)
+        if lang == langs[0]:
+            proc = run
+            print(run.stdout, end="")
+        else:
+            # 其他語言只列出有問題的圖解
+            fails = [ln for ln in run.stdout.splitlines() if ln.startswith("FAIL") or ln.startswith("  ")]
+            print(f"[{lang}] " + ("全部通過" if not fails and run.returncode == 0 else "\n".join(fails)))
+        print(run.stderr, end="", file=sys.stderr)
+        bad = bad or run.returncode != 0 or "FAIL" in run.stdout
     # 每一步亮起的行號，不能超過頁面上那段 Python 的行數
     panels = panel_lengths()
     for m in re.finditer(r"^ok\s+(\S+?)（.*?\[line (\d+)\]", proc.stdout, re.M):

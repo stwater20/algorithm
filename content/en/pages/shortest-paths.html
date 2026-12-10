@@ -1,0 +1,289 @@
+<!--
+{
+  "id": "ch22",
+  "kind": "chapter",
+  "chapter": "ch22",
+  "slug": "graph/shortest-paths/",
+  "title": "Single-Source Shortest Paths Explained Visually: Relaxation, Bellman-Ford, DAG Shortest Paths and Difference Constraints",
+  "h1": "Single-Source Shortest Paths",
+  "nav": "Single-source shortest paths",
+  "desc": "How far is every place from one starting point? Interactive animations explain relaxation and the properties of shortest paths, how Bellman-Ford handles negative edges round by round and catches negative cycles, the O(V + E) method for DAGs and critical paths, and difference constraints.",
+  "card": "How far is every place from one starting point? Relaxation is the heartbeat of every method.",
+  "notebooks": ["ch22-shortest-paths"]
+}
+-->
+<p class="lede">Starting from one place, what is the shortest way to reach every other place on the map? It sounds like an everyday job for a navigation app, but behind it hides a whole set of beautiful ideas. This chapter starts with the basic move every method shares, called "relaxation", and then shows how it plays out in three settings: Bellman–Ford, which copes with negative edges and can even catch negative cycles; the topological-order method, which is astonishingly fast on graphs without cycles; and Dijkstra's algorithm, the one most people already know. At the end you'll discover that even something as unrelated-looking as planning a schedule can turn into a shortest-path problem.</p>
+
+<h2>Sections in this chapter</h2>
+<p>Dijkstra's algorithm has its own section page, with an animation you can step through. This page introduces it only briefly and saves the room for the other methods and for the ideas they all share. We suggest reading "Relaxation" and "Useful properties of relaxation" on this page first and then moving on to Dijkstra; everything there will feel natural.</p>
+{{sections}}
+
+<h2>Start with a picture</h2>
+<p>Imagine you work at a small delivery company. Every morning, trucks leave the warehouse to drop off packages all over town. Every street in town is one-way, and each stretch of road has a "cost": fuel, tolls, the driver's time. Your job is to find, for every address, the cheapest way to get there from the warehouse.</p>
+<p>Here's the interesting part: some stretches of road actually have a negative cost. Say one road passes a partner store, and whenever a truck drives by, it picks up a load for the store and earns more in shipping fees than the fuel for that stretch costs. Driving that road doesn't cost money; it actually earns a little.</p>
+<p>Now the intuition "the farther you go, the more it costs" no longer holds: a detour that looks longer may end up cheaper overall. Stranger still, if there is a loop where every lap earns a small profit, a driver could just keep circling and push the cost down without limit. Then the "cheapest route" simply doesn't exist.</p>
+<p>With so many situations to handle, every shortest-path algorithm actually runs on one very humble idea:</p>
+<aside class="callout key"><p class="callout-title">The core idea</p><p>I already know a way to reach <var>u</var> that costs <code>d[u]</code>. If I continue along the road <var>u</var> → <var>v</var>, the total is <code>d[u] + w</code>. If that is cheaper than the best way I currently know to reach <var>v</var>, I switch to this one.</p></aside>
+<p>This move is called <strong>relaxation</strong>. The algorithms in this chapter differ only in "which edges they relax, and in what order". Keep that sentence in mind, and the rest of the chapter becomes much easier to follow.</p>
+
+<h2>What the problem looks like</h2>
+<p>We draw the map as a <strong>directed graph</strong> <var>G</var> = (<var>V</var>, <var>E</var>): vertices are places, directed edges are one-way streets, and each edge (<var>u</var>, <var>v</var>) has a <strong>weight</strong> <var>w</var>(<var>u</var>, <var>v</var>), the cost of using that road. A weight can be positive, zero, or negative.</p>
+<p>A <strong>path</strong> is a sequence of vertices joined by arrows, <var>v</var><sub>0</sub> → <var>v</var><sub>1</sub> → … → <var>v</var><sub>k</sub>, and its weight is the sum of the weights of the edges along it.</p>
+<aside class="callout def"><p class="callout-title">Definition: shortest-path weight</p><p>The <strong>shortest-path weight</strong> δ(<var>s</var>, <var>v</var>) from <var>s</var> to <var>v</var> is the smallest weight among all paths that go from <var>s</var> to <var>v</var>. If <var>v</var> can't be reached at all, we say δ(<var>s</var>, <var>v</var>) = ∞; if paths can get as cheap as you like (you'll see why in a moment), we say δ(<var>s</var>, <var>v</var>) = −∞. Any path whose weight equals δ(<var>s</var>, <var>v</var>) is called a <strong>shortest path</strong>.</p></aside>
+<p>This chapter is about <strong>single-source shortest paths</strong>: given one starting vertex <var>s</var> (the source), compute the shortest-path weight from it to <em>every</em> vertex at once, and remember what those paths look like. The problem has a few relatives:</p>
+<ul>
+  <li><strong>Single destination:</strong> shortest paths from every vertex to one fixed target <var>t</var>. Reverse the direction of every edge and it turns back into a single-source problem.</li>
+  <li><strong>Single pair:</strong> you only care about <var>s</var> to <var>t</var>. That sounds easier, but no known method is much faster in the worst case than solving the whole single-source problem, so people usually just run a single-source method and stop early once <var>t</var> is settled.</li>
+  <li><strong>All pairs:</strong> shortest paths between every pair of vertices. That is the topic of the next chapter, <a href="{{link:ch23}}">All-Pairs Shortest Paths</a>.</li>
+</ul>
+<p>If every edge has the same length (no weights), "shortest" just means "fewest steps", and <a href="{{link:ch20-bfs}}">breadth-first search</a> solves it in O(<var>V</var> + <var>E</var>). This chapter deals with edges of different lengths, including negative ones.</p>
+
+<h2>The structure of shortest paths</h2>
+<p>Before designing any algorithm, let's take a moment to get to know shortest paths themselves. The properties below will come up again and again.</p>
+
+<h3>Every piece of a shortest path is a shortest path</h3>
+<p>Suppose the cheapest route from Taipei to Kaohsiung (cities at the northern and southern ends of Taiwan) passes through Taichung in the middle. Then the Taipei-to-Taichung part of that route must also be the cheapest way to get from Taipei to Taichung. Why? If there were a cheaper way from Taipei to Taichung, we could swap it in, and the whole Taipei-to-Kaohsiung route would become cheaper. That contradicts the fact that it was already the cheapest.</p>
+<p>This "cut out a piece and paste in a better one" argument says that shortest paths have <strong>optimal substructure</strong>: the best solution to a big problem is made of best solutions to smaller problems. That is exactly why dynamic programming and greedy methods can be used here, and Floyd–Warshall in the next chapter is built on it too.</p>
+
+<h3>Negative edges are fine, negative cycles are not</h3>
+<p>A negative edge on its own causes no trouble; it just makes some routes cheaper. The real problem is a <strong>negative-weight cycle</strong> (or negative cycle): a loop that comes back to where it started with a negative total weight.</p>
+<p>If <var>s</var> can reach a negative cycle, and <var>v</var> can be reached from that cycle, then we can first walk onto the cycle, go around it 1 time, 10 times, 100 times, with each lap knocking a little more off the total, and only then head to <var>v</var>. However cheap a route you find, one more lap gives a cheaper one, so δ(<var>s</var>, <var>v</var>) = −∞ and a "shortest path" doesn't exist. A responsible algorithm should honestly report "there is a negative cycle" in this case, instead of handing back a number that looks reasonable but means nothing.</p>
+<p>On the other hand, a cycle whose total weight is zero or positive is no help to a shortest path at all: removing it from the path can't make the weight go up. So as long as there is no negative cycle, we can always find a shortest path that <strong>never visits the same vertex twice</strong>. Such a path has at most |<var>V</var>| vertices, which means at most |<var>V</var>| − 1 edges. Hold on to that number, |<var>V</var>| − 1; Bellman–Ford is going to use it.</p>
+
+<h3>Remembering paths with π</h3>
+<p>Besides the distances, we usually want to know the route itself. The most space-efficient way is to store a <strong>predecessor</strong> π[<var>v</var>] for each vertex: the last vertex before <var>v</var> on its shortest path. To rebuild the path from <var>s</var> to <var>v</var>, start at <var>v</var>, follow π back one step at a time until you reach <var>s</var>, and then reverse the order.</p>
+<p>Once every distance is correct, the edges that π points along form a <strong>shortest-paths tree</strong> rooted at <var>s</var>: the path in the tree from the root to any vertex is exactly a shortest path. Shortest paths aren't always unique, so neither is the shortest-paths tree, and that is perfectly normal.</p>
+
+<h2>Relaxation: the heartbeat of every method</h2>
+<p>Every algorithm keeps an <strong>estimate</strong> <code>d[v]</code> for each vertex, meaning "the cost of the cheapest way from <var>s</var> to <var>v</var> found so far". At first, the only thing we are sure of is <code>d[s] = 0</code>. We have no idea yet how to reach the other vertices, so they get ∞, and π is empty everywhere.</p>
+<p>After that, we relax edges again and again. Relaxing (<var>u</var>, <var>v</var>) means checking whether "reach <var>u</var> the best way we currently know, then take this edge" makes <var>v</var> cheaper; if it does, we update <code>d[v]</code> and record <code>π[v] = u</code>.</p>
+<p>The little animation below lets you play the algorithm yourself. Each button relaxes one edge, and the second row of the table shows the true answer δ so you can compare at any time. Try pressing the buttons in all sorts of strange orders, and watch whether an estimate ever "overshoots" and drops below the true answer.</p>
+
+<figure class="viz" data-viz="ch22-relax">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Use the buttons below to pick an edge to relax. The order is entirely up to you, or press the "Demo" button to see a good order.</p>
+  <ol class="code" aria-label="Python code for relaxing one edge">
+<li>def relax(d, pi, u, v, w):</li>
+<li>    if d[u] + w &lt; d[v]:</li>
+<li>        d[v] = d[u] + w</li>
+<li>        pi[v] = u              # remember: v was reached from u</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>After playing for a while, you'll probably notice two things. First, relaxing only ever makes an estimate smaller, never larger. Second, no matter how wildly you press the buttons, an estimate never drops below the true answer. Neither of these is a coincidence; they are properties we'll meet in the next section.</p>
+<div class="note">The name "relaxation" may sound a little odd. Think of <code>d[v]</code> as a tightly pulled upper limit: "getting to <var>v</var> costs at most this much." Each time we find a better route, the limit loosens a bit and slides down, getting closer and closer to the true answer.</div>
+
+<h2>Useful properties of relaxation</h2>
+<p>The properties in this section are the shared building blocks of every correctness proof in this chapter. Each one comes with a plain-words version first, followed by a more precise statement. On a first read, getting the plain meaning is enough. Throughout, we assume we start with <code>d[s] = 0</code> and ∞ for every other vertex, and that afterward <code>d</code> changes only through relaxation.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Property</th><th>In plain words</th><th>Precisely</th></tr></thead>
+  <tbody>
+    <tr><td>Triangle inequality</td><td>A detour through <var>u</var> is never shorter than the shortest route.</td><td>For every edge (<var>u</var>, <var>v</var>): δ(<var>s</var>, <var>v</var>) ≤ δ(<var>s</var>, <var>u</var>) + <var>w</var>(<var>u</var>, <var>v</var>).</td></tr>
+    <tr><td>Upper-bound property</td><td>An estimate never falls below the true answer, and once the two are equal it never changes again.</td><td>At all times <code>d[v]</code> ≥ δ(<var>s</var>, <var>v</var>); once <code>d[v]</code> equals δ(<var>s</var>, <var>v</var>), it stays fixed.</td></tr>
+    <tr><td>No-path property</td><td>A place you can't reach stays at ∞ forever.</td><td>If <var>v</var> can't be reached from <var>s</var>, then <code>d[v]</code> is ∞ the whole time.</td></tr>
+    <tr><td>Convergence property</td><td>If the previous stop is already right, relaxing the last edge makes this stop right too.</td><td>If <var>s</var> ⇝ <var>u</var> → <var>v</var> is a shortest path and <code>d[u]</code> = δ(<var>s</var>, <var>u</var>) before (<var>u</var>, <var>v</var>) is relaxed, then afterward <code>d[v]</code> = δ(<var>s</var>, <var>v</var>).</td></tr>
+    <tr><td>Path-relaxation property</td><td>Relax every edge of a shortest path "in order" and its endpoint comes out right, even if other relaxations are mixed in.</td><td>If <var>s</var> = <var>v</var><sub>0</sub> → <var>v</var><sub>1</sub> → … → <var>v</var><sub>k</sub> is a shortest path and its <var>k</var> edges have each been relaxed in that order (with any other relaxations mixed in between), then <code>d[</code><var>v</var><sub>k</sub><code>]</code> = δ(<var>s</var>, <var>v</var><sub>k</sub>).</td></tr>
+    <tr><td>Predecessor-subgraph property</td><td>Once all the answers are right, π links up into a shortest-paths tree.</td><td>When <code>d[v]</code> = δ(<var>s</var>, <var>v</var>) for every <var>v</var>, the subgraph formed by π is a shortest-paths tree rooted at <var>s</var>.</td></tr>
+  </tbody>
+</table></div>
+<p>This part is a bit abstract, so let's go slowly and look at why the two most important ones hold. On a first read, feel free to skip the proofs and just take the conclusions.</p>
+<p><strong>Why does the upper-bound property hold?</strong> Every <code>d[v]</code> that isn't ∞ is the cost of some route that really exists: <code>d[s] = 0</code> corresponds to "staying put", and each relaxation that sets <code>d[v]</code> to <code>d[u] + w</code> attaches one edge to the end of "some route that reaches <var>u</var>". Since it is the cost of a real route, it can't be less than δ(<var>s</var>, <var>v</var>), the cheapest of all routes. And relaxing only ever makes <code>d[v]</code> smaller, so once it hits the floor δ(<var>s</var>, <var>v</var>), it can't move any further.</p>
+<p><strong>Why does the path-relaxation property hold?</strong> Use induction and walk forward along the path. At the start, <code>d[</code><var>v</var><sub>0</sub><code>]</code> = <code>d[s]</code> = 0 = δ(<var>s</var>, <var>s</var>) (this is where we use the fact that there is no negative cycle). Suppose that before the <var>i</var>-th edge is relaxed, <code>d[</code><var>v</var><sub>i−1</sub><code>]</code> already equals the true answer. Then by the convergence property, after relaxing (<var>v</var><sub>i−1</sub>, <var>v</var><sub>i</sub>), <code>d[</code><var>v</var><sub>i</sub><code>]</code> equals the true answer too, and the upper-bound property guarantees nothing can spoil it later. Push this all the way to <var>v</var><sub>k</sub> and you're done.</p>
+<aside class="callout key"><p class="callout-title">Key point: only the order differs</p><p>The path-relaxation property tells us that as long as we can guarantee "the edges of every shortest path get relaxed in order", the answer is sure to be correct. Bellman–Ford relaxes every edge |<var>V</var>| − 1 times over, which covers any order; the DAG method follows topological order and relaxes each edge only once; Dijkstra goes in order of increasing distance and also relaxes each edge only once, but it needs edge lengths that aren't negative.</p></aside>
+
+<h2>The Bellman–Ford algorithm</h2>
+<p>If we have no idea which order to relax in, we fall back on the most honest approach: <strong>in every round, relax every edge once.</strong></p>
+<p>Think about what has happened by the end of the first round. The first edge of any shortest path must have been relaxed during that round, so every shortest route that needs only one edge is already correct. By the end of the second round, the second edge of each path has been relaxed as well, and after the first one, so every shortest route with at most two edges is correct too. And so on: by the end of round <var>k</var>, every shortest route with at most <var>k</var> edges has been found. With no negative cycle, a shortest path has at most |<var>V</var>| − 1 edges, so |<var>V</var>| − 1 rounds are always enough.</p>
+<p>In the animation below you can go one edge at a time, or switch to "One full round per step" and watch the table grow one row at a time. Be sure to compare the two edge orders: the "unlucky edge order" needs all 5 rounds, while "an order that follows the paths" gets everything right in round 1. Also try ticking the box that adds a negative cycle, and see how the algorithm notices that something is wrong. In the Python code beside it, <code>INF</code> is <code>float('inf')</code> and <code>pi</code> is π.</p>
+
+<figure class="viz" data-viz="ch22-bellman-ford">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the Bellman–Ford algorithm">
+<li>def bellman_ford(n, edges, s):</li>
+<li>    d = [INF] * n</li>
+<li>    pi = [None] * n</li>
+<li>    d[s] = 0</li>
+<li>    for _ in range(n - 1):</li>
+<li>        changed = False</li>
+<li>        for u, v, w in edges:</li>
+<li>            if d[u] + w &lt; d[v]:</li>
+<li>                d[v] = d[u] + w</li>
+<li>                pi[v] = u</li>
+<li>                changed = True</li>
+<li>        if not changed:</li>
+<li>            break              # stop early</li>
+<li>    for u, v, w in edges:      # one final check</li>
+<li>        if d[u] + w &lt; d[v]:</li>
+<li>            return None        # negative cycle</li>
+<li>    return d, pi</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Step by step</h3>
+<p>The small map in the animation has six vertices with source <var>S</var>, and C → D has length −3. The shortest path to <var>E</var> is S → B → A → C → D → E, with total length 2 + 3 + 4 + (−3) + 2 = 8, using 5 edges.</p>
+<p>In the unlucky order, we deliberately start checking from the edges near the far end: D → E, C → E, C → D, A → C, … and only at the very end S → A and S → B. As a result, the shortest path can move forward by just one edge per round:</p>
+<ol>
+  <li>Round 1: the edges at the front all start from vertices that are still ∞, so nothing changes until the very end, which sets A to 6 and B to 2.</li>
+  <li>Round 2: A → C makes C 10, B → D makes D 9, and B → A discovers that the detour through B costs only 5, cheaper than going directly for 6.</li>
+  <li>Round 3: D → E makes E 11; C → D uses the negative edge and lowers D from 9 to 7; A → C uses the new A = 5 and lowers C from 10 to 9.</li>
+  <li>Round 4: E drops to 9 and D drops to 6.</li>
+  <li>Round 5: E drops to 8, finally equal to the true answer.</li>
+</ol>
+<p>With the order that follows the paths (S → A, S → B, B → A, B → D, A → C, C → D, C → E, D → E), the edges of each shortest path show up in order within the same round, so everything is right after round 1; round 2 changes nothing, and the algorithm stops early. So <strong>the order doesn't affect the answer, but it does affect how many rounds it takes</strong>.</p>
+
+<h3>How to detect a negative cycle</h3>
+<p>After |<var>V</var>| − 1 rounds, check every edge one more time. If there is no negative cycle, the reasoning above says every distance is already final, so every edge satisfies <code>d[v] ≤ d[u] + w</code> and can't be relaxed any further. So if any edge can still make a distance smaller, the source can reach a negative cycle.</p>
+<p>The reverse is true as well: if the source can reach a negative cycle, the final check is sure to catch it. Feel free to skip this proof on a first read. Suppose the cycle is <var>c</var><sub>0</sub> → <var>c</var><sub>1</sub> → … → <var>c</var><sub>k</sub> = <var>c</var><sub>0</sub>, and suppose no edge can be relaxed any more, which means <code>d[</code><var>c</var><sub>i</sub><code>]</code> ≤ <code>d[</code><var>c</var><sub>i−1</sub><code>]</code> + <var>w</var>(<var>c</var><sub>i−1</sub>, <var>c</var><sub>i</sub>) for every <var>i</var>. Add up all <var>k</var> of these inequalities. The <code>d</code> terms on the two sides involve exactly the same vertices, so they cancel out, leaving 0 ≤ the total weight of the cycle. That contradicts the cycle's total weight being negative, so some edge must still be relaxable.</p>
+<p>Once you've found an edge that can still be relaxed, you may want to find the negative cycle itself. Perform that relaxation, then start from the vertex that was just updated and follow π back |<var>V</var>| steps; by then you're guaranteed to be inside the cycle. From that vertex, keep following π until you get back to it; the vertices you pass along the way form a negative cycle. Tick the box that adds a negative cycle in the animation to watch this happen.</p>
+
+<h3>Stopping early, and the running time</h3>
+<p>Each round checks all |<var>E</var>| edges, there are at most |<var>V</var>| − 1 rounds, plus the final check, for O(<var>V</var><var>E</var>) in total. If a round changes nothing, every later round would just repeat the same work, so you can stop right there. With some luck (for example, when the edges happen to come in a convenient order), two rounds are enough.</p>
+<p>In programming contests you may hear about a variant called SPFA: it puts only the vertices whose distance just dropped into a queue, and next time relaxes only the edges leaving them. It runs fast on many inputs, but its worst case is still O(<var>V</var><var>E</var>), and it is no faster on test data that was crafted to be nasty.</p>
+<aside class="callout warn"><p class="callout-title">Common mistake: using a huge integer as ∞</p><p>Many people write <code>INF = 10**18</code> in place of ∞. If you do, remember this: while <code>d[u]</code> is still INF, don't use it to relax anything. Otherwise <code>INF + (−5)</code> is less than <code>INF</code>, and a vertex you can't even reach gets updated to a strange number like "INF − 5". If that vertex leads into a negative cycle the source can't reach, the program may even wrongly report "negative cycle". Python's <code>float('inf')</code> doesn't have this problem, because ∞ plus any finite number is still ∞.</p></aside>
+
+<h2>Shortest paths in a DAG</h2>
+<p>Bellman–Ford repeats so many rounds because it doesn't know the right order for relaxing. If the graph has <strong>no cycles</strong>, things get much simpler: a directed acyclic graph (DAG for short) can be <strong>topologically sorted</strong>, which lines up all the vertices in a row so that every edge points from left to right (see <a href="{{link:ch20}}">Elementary Graph Algorithms</a> for how topological sorting works).</p>
+<p>Once they are lined up, the vertices of any path appear from left to right in that row. So if we <strong>process the vertices from left to right and relax every edge leaving each one</strong>, the edges of every path get relaxed in order. By the path-relaxation property, a single pass makes every answer correct. Each vertex and each edge is touched only once, for O(<var>V</var> + <var>E</var>) in total, and negative edges cause no trouble at all: there are no cycles, so there can't be a negative cycle either. The <code>topological_order</code> in the code below is the topological sort; the notebook includes a ready-made version that uses Kahn's method.</p>
+
+<figure class="viz" data-viz="ch22-dag">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for shortest paths in a directed acyclic graph">
+<li>def dag_shortest_paths(n, edges, s):</li>
+<li>    adj = [[] for _ in range(n)]</li>
+<li>    for u, v, w in edges:</li>
+<li>        adj[u].append((v, w))</li>
+<li>    order = topological_order(n, adj)</li>
+<li>    d = [INF] * n</li>
+<li>    pi = [None] * n</li>
+<li>    d[s] = 0</li>
+<li>    for u in order:            # left to right</li>
+<li>        if d[u] == INF:</li>
+<li>            continue           # u can't be reached from the source</li>
+<li>        for v, w in adj[u]:</li>
+<li>            if d[u] + w &lt; d[v]:    # critical path: change to &gt;</li>
+<li>                d[v] = d[u] + w</li>
+<li>                pi[v] = u</li>
+<li>    return d, pi</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Step by step</h3>
+<p>The DAG in the animation has six vertices, A through F, and its topological order happens to be A, B, C, D, E, F. Starting from A:</p>
+<ol>
+  <li>Process A: A → B makes B 3, and A → C makes C 6.</li>
+  <li>Process B: B's answer, 3, is already settled. B → C gives 3 + 2 = 5, less than 6, so C becomes 5; B → D makes D 7; B → E makes E 12.</li>
+  <li>Process C: C → D gives 5 + (−2) = 3, less than 7, so D becomes 3; C → F makes F 13.</li>
+  <li>Process D: D → E gives 3 + 1 = 4, so E drops from 12 to 4; D → F gives 8, so F drops from 13 to 8.</li>
+  <li>Process E: E → F gives 4 + (−3) = 1, so F drops again, to 1.</li>
+  <li>Process F: it has no outgoing edges, so we're done. The shortest distances are A 0, B 3, C 5, D 3, E 4, F 1.</li>
+</ol>
+<p>Why is a vertex's answer already settled by the time its turn comes? Because every edge that can reach it starts from a vertex to its left, and all of those have been processed already. You can also change the source to D in the animation: A, B and C, which come before D, all stay at ∞. Starting from D, there was never any way back to them.</p>
+
+<h3>Critical paths: scheduling a project</h3>
+<p>Shortest paths in a DAG have a very practical relative. Suppose a student club is preparing an end-of-term showcase. There are several tasks, and some of them can't start until others are finished:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Task</th><th>Days needed</th><th>Must wait for</th></tr></thead>
+  <tbody>
+    <tr><td>Book the venue</td><td>1</td><td>(nothing)</td></tr>
+    <tr><td>Choose a topic</td><td>2</td><td>(nothing)</td></tr>
+    <tr><td>Write the script</td><td>4</td><td>Choose a topic</td></tr>
+    <tr><td>Make posters</td><td>3</td><td>Choose a topic</td></tr>
+    <tr><td>Rehearse</td><td>2</td><td>Book the venue, write the script</td></tr>
+    <tr><td>Print flyers</td><td>1</td><td>Make posters</td></tr>
+  </tbody>
+</table></div>
+<p>Make each task a vertex, draw an edge u → v whenever "v has to wait for u", and let the edge length be the number of days u takes. Then add two more vertices, "Start" and "End". Since tasks can't wait for each other in a circle, this graph is always a DAG.</p>
+<p>What is the earliest day a task can start? It has to wait until <em>all</em> of its prerequisites are finished, so the answer is the <strong>longest</strong> path from Start to it. The fewest days the whole event can take is the longest path from Start to End, and this path is called the <strong>critical path</strong>. Switch the animation to "Project scheduling" and you'll see that the algorithm is exactly the same; only the comparison is flipped (keep the larger value), and everything starts at −∞ instead of ∞. Another equivalent way to see it: put a minus sign on every edge length, then find shortest paths.</p>
+<p>Here is the result: the venue and the topic start on day 0; the script and the posters on day 2; the flyers on day 5; the rehearsal has to wait for the script, so it can't start until day 6; and the whole event needs at least 8 days. The critical path is "Start → Topic → Script → Rehearsal → End": if any task on it slips by one day, the whole event slips by one day. Tasks off the path have some slack; booking the venue, for example, could start as late as day 5 and still be on time. (The circles in the animation are small, so Rehearsal, Posters and Flyers appear there as Reh, Post and Flyer.)</p>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>Why is the longest path so easy in a DAG, yet so hard in a general graph? In a graph with cycles, finding the "longest simple path" is a very hard problem (Chapter 34, <a href="{{link:ch34}}">NP-Completeness</a>, talks about problems like this). A DAG has no cycles, so no path can revisit a vertex anyway, and the topological order hands us a perfect order for relaxing. The hard problem simply disappears.</p></aside>
+
+<h2>Dijkstra: when no edge is negative</h2>
+<p>If every edge length is ≥ 0, there is a method much faster than Bellman–Ford. Dijkstra's algorithm processes the vertices <strong>in order of distance, nearest first</strong>: each time, among the vertices that aren't settled yet, it picks the one <var>u</var> with the smallest <code>d</code>, declares its distance final, and relaxes every edge leaving it.</p>
+<p>Why can it declare a distance final with such confidence? Here is an intuitive argument. Suppose the real shortest path to <var>u</var> were cheaper. That path starts at the source, inside the "settled" vertices, and at some point it steps outside for the first time, onto some vertex <var>y</var> that isn't settled yet. On the way to <var>y</var>, the previous stop is already settled and its edge to <var>y</var> has been relaxed, so <code>d[y]</code> is the true distance to <var>y</var>. And we picked the vertex with the smallest <code>d</code>, so <code>d[y]</code> ≥ <code>d[u]</code>. The rest of the path, from <var>y</var> on to <var>u</var>, can only add length or keep it the same, because no edge is negative. So that path can't be cheaper than <code>d[u]</code> after all, which is a contradiction. The only place the whole argument uses "no negative edges" is that last step, and that is exactly why negative edges make Dijkstra go wrong.</p>
+<p>In practice, a binary heap serves as the priority queue for finding the minimum: each vertex is removed once and each edge adds at most one entry to the heap, for O((<var>V</var> + <var>E</var>) log <var>V</var>) in total. Python's <code>heapq</code> has no operation for "make the key of this entry smaller", so the usual trick is <strong>lazy deletion</strong>: when a distance drops, just push a new entry, and when you pop an entry that turns out to be out of date, skip it. If the graph is very dense (<var>E</var> close to <var>V</var><sup>2</sup>), the O(<var>V</var><sup>2</sup>) version that simply scans every vertex for the minimum each time is actually better; in theory, a <a href="{{link:ext-fib}}">Fibonacci heap</a> brings it down to O(<var>E</var> + <var>V</var> log <var>V</var>).</p>
+<p>The full explanation, an animation where you can change the source, and an example of why negative edges break things are all in the section <a href="{{link:ch22-dijkstra}}">Dijkstra's Shortest-Path Algorithm</a>. By the way, when every edge has length 1, Dijkstra does exactly the same thing as BFS; when edge lengths are only 0 and 1, you can use a double-ended queue (deque) for "0-1 BFS", which also takes only O(<var>V</var> + <var>E</var>).</p>
+
+<h2>Difference constraints: scheduling as shortest paths</h2>
+<p>This last section shows an unexpected use of shortest paths. Back to the club showcase: this time we need to pick the dates for four things: setting up the venue, the rehearsal, putting up the posters, and the show itself. We'll write <var>x</var><sub>setup</sub>, <var>x</var><sub>rehearsal</sub>, <var>x</var><sub>posters</sub> and <var>x</var><sub>show</sub> for the day each one happens. After some discussion, the club agreed on a few rules, and every rule is only about "how far apart two dates are":</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>What people said</th><th>As an inequality</th><th>Rewritten as "difference ≤ constant"</th><th>Edge in the constraint graph</th></tr></thead>
+  <tbody>
+    <tr><td>The rehearsal must be at least one day after setup</td><td><var>x</var><sub>rehearsal</sub> ≥ <var>x</var><sub>setup</sub> + 1</td><td><var>x</var><sub>setup</sub> − <var>x</var><sub>rehearsal</sub> ≤ −1</td><td>Rehearsal → Setup, length −1</td></tr>
+    <tr><td>The show must happen within 3 days after the rehearsal</td><td><var>x</var><sub>show</sub> ≤ <var>x</var><sub>rehearsal</sub> + 3</td><td><var>x</var><sub>show</sub> − <var>x</var><sub>rehearsal</sub> ≤ 3</td><td>Rehearsal → Show, length 3</td></tr>
+    <tr><td>The show must be at least one day after the rehearsal</td><td><var>x</var><sub>show</sub> ≥ <var>x</var><sub>rehearsal</sub> + 1</td><td><var>x</var><sub>rehearsal</sub> − <var>x</var><sub>show</sub> ≤ −1</td><td>Show → Rehearsal, length −1</td></tr>
+    <tr><td>The posters must go up at least 4 days before the show</td><td><var>x</var><sub>posters</sub> ≤ <var>x</var><sub>show</sub> − 4</td><td><var>x</var><sub>posters</sub> − <var>x</var><sub>show</sub> ≤ −4</td><td>Show → Posters, length −4</td></tr>
+    <tr><td>Setup can be at most 2 days after the posters go up</td><td><var>x</var><sub>setup</sub> ≤ <var>x</var><sub>posters</sub> + 2</td><td><var>x</var><sub>setup</sub> − <var>x</var><sub>posters</sub> ≤ 2</td><td>Posters → Setup, length 2</td></tr>
+    <tr><td>At most 5 days from setup to the show</td><td><var>x</var><sub>show</sub> ≤ <var>x</var><sub>setup</sub> + 5</td><td><var>x</var><sub>show</sub> − <var>x</var><sub>setup</sub> ≤ 5</td><td>Setup → Show, length 5</td></tr>
+  </tbody>
+</table></div>
+<p>A set of inequalities like this, where every one has the form "<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var>", is called a <strong>system of difference constraints</strong>. It is a special case of linear programming (Chapter 29, <a href="{{link:ch29}}">Linear Programming</a>), but it doesn't need such heavy machinery.</p>
+<h3>Why it becomes a shortest-path problem</h3>
+<p>The key is to write the triangle inequality in a different shape: for every edge (<var>u</var>, <var>v</var>), the shortest distances satisfy δ(<var>v</var>) ≤ δ(<var>u</var>) + <var>w</var>(<var>u</var>, <var>v</var>), and moving a term to the other side gives</p>
+<div class="formula">δ(<var>v</var>) − δ(<var>u</var>) ≤ <var>w</var>(<var>u</var>, <var>v</var>)</div>
+<p>That has exactly the same form as a difference constraint! So here is the recipe: make each variable <var>x</var><sub>i</sub> a vertex, and for each constraint <var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var>, draw an edge from <var>i</var> to <var>j</var> with length <var>b</var>. Then add a dummy source <var>v</var><sub>0</sub> with a length-0 edge to every vertex, so that every vertex can be reached. Now run Bellman–Ford from <var>v</var><sub>0</sub>:</p>
+<ul>
+  <li><strong>No negative cycle:</strong> set <var>x</var><sub>i</sub> = δ(<var>v</var><sub>0</sub>, <var>v</var><sub>i</sub>). By the triangle inequality, every constraint is satisfied automatically, so this is a solution.</li>
+  <li><strong>A negative cycle:</strong> add up the constraints along the negative cycle. On the left, the variables cancel out in pairs and leave 0, but the right side is a negative number, so you get the impossible statement "0 ≤ a negative number". So these constraints have no solution at all.</li>
+</ul>
+<p>In the Bellman–Ford animation above, choose "Difference constraints: scheduling a club showcase" to see this constraint graph (its circles are small, so Rehearsal and Posters appear there as Reh and Post). The shortest distances come out as setup −2, rehearsal −1, posters −4, show 0. Negative dates look a little odd, but difference constraints only care about "how far apart", so adding the same number to every value still gives a solution. Add 4 to all of them and you get: posters on day 0, setup on day 2, rehearsal on day 3, show on day 4. You can check each rule: the rehearsal is 1 day after setup, the show is 1 day after the rehearsal, the posters go up 4 days before the show, setup is 2 days after the posters, and setup and the show are 2 days apart. Everything fits.</p>
+<p>Now suppose someone adds one more rule, "the show must be within 3 days after the posters go up", that is, <var>x</var><sub>show</sub> − <var>x</var><sub>posters</sub> ≤ 3. That adds the edge "Posters → Show, length 3", which together with the existing "Show → Posters, length −4" makes a cycle with total length −1. In plain words: "the posters must go up at least 4 days early, and also at most 3 days early", which of course can't both happen. In the animation, tick the box that adds this contradiction and watch Bellman–Ford catch it.</p>
+<div class="note">Two small tricks: "<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≥ <var>b</var>" can be rewritten as <var>x</var><sub>i</sub> − <var>x</var><sub>j</sub> ≤ −<var>b</var>, and an equality can be split into one "≤" and one "≥". If all the variables are integers, a strict "<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> &lt; <var>b</var>" is the same as <var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var> − 1. With <var>n</var> variables and <var>m</var> constraints, the constraint graph has <var>n</var> + 1 vertices and <var>m</var> + <var>n</var> edges, and Bellman–Ford takes O((<var>n</var> + 1)(<var>m</var> + <var>n</var>)) time.</div>
+
+<h2>Summary: which method to choose</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>The graph</th><th>Method</th><th>Time complexity</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Every edge has the same length</td><td>Breadth-first search</td><td>O(<var>V</var> + <var>E</var>)</td><td>"Shortest" means "fewest steps"</td></tr>
+    <tr><td>Edge lengths are only 0 and 1</td><td>0-1 BFS (deque)</td><td>O(<var>V</var> + <var>E</var>)</td><td>Length-0 edges go to the front of the queue</td></tr>
+    <tr><td>Directed acyclic graph (negative edges allowed)</td><td>Relax in topological order</td><td>O(<var>V</var> + <var>E</var>)</td><td>Also finds longest paths and critical paths</td></tr>
+    <tr><td>No negative edge lengths</td><td>Dijkstra (binary heap)</td><td>O((<var>V</var> + <var>E</var>) log <var>V</var>)</td><td>For very dense graphs, use the O(<var>V</var><sup>2</sup>) array version</td></tr>
+    <tr><td>Negative edges possible; negative cycles must be detected</td><td>Bellman–Ford</td><td>O(<var>V</var><var>E</var>)</td><td>Can stop early once a round changes nothing</td></tr>
+    <tr><td>System of difference constraints</td><td>Dummy source + Bellman–Ford</td><td>O((<var>n</var> + 1)(<var>m</var> + <var>n</var>))</td><td>A negative cycle means there is no solution</td></tr>
+  </tbody>
+</table></div>
+<p>Every method needs O(<var>V</var>) extra space: one <code>d</code> and one π per vertex, plus whatever queue or heap the algorithm uses (with lazy deletion, Dijkstra's heap can hold up to O(<var>E</var>) entries).</p>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>In the Bellman–Ford animation's unlucky edge order, why does it take exactly 5 rounds? And why is a single round enough with the order that follows the paths?</summary>
+  <p>The shortest path to E is S → B → A → C → D → E, with 5 edges. In the unlucky order, these 5 edges appear in the list in reverse: D → E is 1st, C → D is 3rd, A → C is 4th, B → A is 6th, and S → B is 8th. So in each round, only the "next" edge of the path gets relaxed after its previous stop has been worked out; every other edge on the path is checked too early, before its previous stop is ready. The shortest path therefore moves forward by only one edge per round, and 5 edges need 5 rounds.</p>
+  <p>In the order that follows the paths, these 5 edges appear in the list from front to back in the right order, so the path-relaxation property is satisfied within a single round, and every answer is correct by the end of round 1. Round 2 changes nothing, so the algorithm stops early.</p>
+</details>
+<details class="exercise">
+  <summary>A graph has four edges: S → A (3), A → B (1), B → C (−2), C → A (<var>w</var>). For which values of <var>w</var> does starting from S lead into a negative cycle? When <var>w</var> = 2, what is δ(S, C)?</summary>
+  <p>The only cycle in the graph is A → B → C → A, with total length 1 + (−2) + <var>w</var> = <var>w</var> − 1. It is negative exactly when <var>w</var> &lt; 1; for example, when <var>w</var> = 0 the cycle has length −1. And S can reach A, so this negative cycle is reachable from the source, and the shortest distances of A, B and C all become −∞.</p>
+  <p>When <var>w</var> = 2, the cycle has length 1, which is positive, so going around it only makes things longer. To get from S to C, you just take S → A → B → C, with length 3 + 1 + (−2) = 2, so δ(S, C) = 2.</p>
+</details>
+<details class="exercise">
+  <summary>A DAG has topological order P, Q, R, T, U, and these edges: P → Q (2), P → R (5), Q → R (−1), Q → T (6), R → T (1), R → U (7), T → U (−2). Starting from P, use the topological order to compute the shortest distance to every vertex.</summary>
+  <p>At first d[P] = 0, and everything else is ∞.</p>
+  <p>Process P: Q becomes 0 + 2 = 2, and R becomes 0 + 5 = 5. Process Q: Q → R gives 2 + (−1) = 1, less than 5, so R becomes 1; Q → T makes T 8. Process R: R → T gives 1 + 1 = 2, less than 8, so T becomes 2; R → U makes U 8. Process T: T → U gives 2 + (−2) = 0, less than 8, so U becomes 0. Process U: it has no outgoing edges.</p>
+  <p>The answer is P 0, Q 2, R 1, T 2, U 0. The shortest path to U is P → Q → R → T → U, with length 2 − 1 + 1 − 2 = 0. Each edge was looked at only once, and the negative edges caused no trouble at all.</p>
+</details>
+<details class="exercise">
+  <summary>Solve this system of difference constraints: <var>x</var><sub>2</sub> − <var>x</var><sub>1</sub> ≤ 3, <var>x</var><sub>3</sub> − <var>x</var><sub>2</sub> ≤ −2, <var>x</var><sub>1</sub> − <var>x</var><sub>3</sub> ≤ 1. If the last one is changed to <var>x</var><sub>1</sub> − <var>x</var><sub>3</sub> ≤ −2, is there still a solution?</summary>
+  <p>Draw the constraint graph: <var>x</var><sub>1</sub> → <var>x</var><sub>2</sub> (3), <var>x</var><sub>2</sub> → <var>x</var><sub>3</sub> (−2), <var>x</var><sub>3</sub> → <var>x</var><sub>1</sub> (1), plus length-0 edges from <var>v</var><sub>0</sub> to all three vertices. Starting from <var>v</var><sub>0</sub>, all three vertices begin at 0. Relaxing <var>x</var><sub>2</sub> → <var>x</var><sub>3</sub> gives <var>x</var><sub>3</sub> = −2; relaxing <var>x</var><sub>3</sub> → <var>x</var><sub>1</sub> gives <var>x</var><sub>1</sub> = −1; relaxing <var>x</var><sub>1</sub> → <var>x</var><sub>2</sub> gives −1 + 3 = 2, which is not less than 0. A final check finds no edge that can still be relaxed, so one solution is (<var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>, <var>x</var><sub>3</sub>) = (−1, 0, −2). Checking: 0 − (−1) = 1 ≤ 3, −2 − 0 = −2 ≤ −2, −1 − (−2) = 1 ≤ 1, so all of them hold.</p>
+  <p>After the change to ≤ −2, the cycle <var>x</var><sub>1</sub> → <var>x</var><sub>2</sub> → <var>x</var><sub>3</sub> → <var>x</var><sub>1</sub> has length 3 + (−2) + (−2) = −1, a negative cycle, so there is no solution. You can also see this by adding the three inequalities directly: the left side is (<var>x</var><sub>2</sub> − <var>x</var><sub>1</sub>) + (<var>x</var><sub>3</sub> − <var>x</var><sub>2</sub>) + (<var>x</var><sub>1</sub> − <var>x</var><sub>3</sub>) = 0 and the right side is −1, which gives 0 ≤ −1, and that can never be true.</p>
+</details>
+<details class="exercise">
+  <summary>A graph has three edges: S → A (2), S → B (3), B → A (−2). If you insist on using Dijkstra, what will it report for δ(S, A)? What is the correct answer? Which step went wrong?</summary>
+  <p>Dijkstra first removes S and sets A to 2 and B to 3. Next it removes A, the vertex with the smallest distance, and declares "A's distance is final: 2". Then it removes B and relaxes B → A, getting 3 + (−2) = 1, but A has already been declared final, and standard Dijkstra never goes back to it (even if the number were updated, the edges leaving A would not be relaxed again). So it reports 2.</p>
+  <p>The correct answer is to go S → B → A, with length 1. What went wrong is exactly the "declare it final" step: it assumes that "a detour through a vertex that isn't settled yet can only be longer", and the negative edge B → A breaks that assumption. For a graph like this, use Bellman–Ford instead; if the graph has no cycles, the topological-order method works too.</p>
+</details>
+<details class="exercise">
+  <summary>Suppose you write Bellman–Ford with <code>INF = 10**18</code> and forget to skip the edge when <code>d[u] == INF</code>. What happens? Give an example where it wrongly reports "negative cycle".</summary>
+  <p>When you relax (<var>u</var>, <var>v</var>, −5) from a vertex <var>u</var> that can't be reached, <code>INF + (−5)</code> is less than <code>INF</code>, so the unreachable <var>v</var> gets set to <code>INF − 5</code>, and the error keeps spreading outward from there.</p>
+  <p>For example, let the source S be a vertex all on its own, and add a separate cycle that S can't reach: X → Y (−1), Y → X (−1). The correct answer is "the source can't reach any negative cycle", so Bellman–Ford should report that everything is fine. But without skipping INF, the <code>d</code> values of X and Y start from INF and keep going down every round, they are still changing after |<var>V</var>| − 1 rounds, and the final check wrongly reports "negative cycle". Just add "skip when <code>d[u]</code> is INF", or use <code>float('inf')</code> instead, and the problem goes away.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Everything in this chapter starts from "one source". If you want to know the shortest distance between <em>every pair</em> of vertices at once, say, to make a distance table between cities, you could of course run this chapter's methods once from each vertex, but there are more direct and more elegant ways. The next chapter, <a href="{{link:ch23}}">All-Pairs Shortest Paths</a>, introduces Floyd–Warshall, which fits in three nested loops, and a clever method in which this chapter's two stars, Bellman–Ford and Dijkstra, team up: Johnson's algorithm. And if you haven't watched the Dijkstra animation yet, don't forget to take a short detour to <a href="{{link:ch22-dijkstra}}">Dijkstra's Shortest-Path Algorithm</a> first.</p>

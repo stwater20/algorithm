@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hash Tables Explained Visually: Hash Functions, Chaining, Open Addressing and Load Factor | Algorithms, Gently</title>
+<meta name="description" content="Understand hash tables with interactive animations: direct-address tables, division and multiplication hashing, why hash functions should be chosen at random, chaining and the load factor, linear probing and double hashing, tombstones for deletion, and how Python&#x27;s dict and set work.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/data-structures/hash-tables/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/data-structures/hash-tables/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/data-structures/hash-tables/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/data-structures/hash-tables/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Hash Tables">
+<meta property="og:description" content="Understand hash tables with interactive animations: direct-address tables, division and multiplication hashing, why hash functions should be chosen at random, chaining and the load factor, linear probing and double hashing, tombstones for deletion, and how Python&#x27;s dict and set work.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/data-structures/hash-tables/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/hashing.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Hash Tables",
+   "description": "Understand hash tables with interactive animations: direct-address tables, division and multiplication hashing, why hash functions should be chosen at random, chaining and the load factor, linear probing and double hashing, tombstones for deletion, and how Python's dict and set work.",
+   "url": "https://algorithm.sectools.tw/en/data-structures/hash-tables/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Hash tables",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Hash tables",
+     "item": "https://algorithm.sectools.tw/en/data-structures/hash-tables/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch11" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../data-structures/hash-tables/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/data-structures/hash-tables/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11" aria-current="page"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-III">Part III: Data Structures</a></li><li aria-current="page">Hash tables</li></ol></nav>
+<p class="eyebrow">Chapter 11 · Part III Data Structures</p>
+<h1>Hash Tables</h1>
+
+<ul class="chips"><li>About 23 min</li><li>3 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">With the linked lists and arrays of the last chapter, the only way to learn whether a key is present is to look at the items one by one. Hash tables take a different approach: instead of searching for where a key is, you simply "compute" where it should be. As long as the computation is good enough, search, insert and delete all take O(1) on average. This chapter starts from the ideal case of direct addressing, then shows how hash functions squeeze very large keys into a small table, what to do when keys collide, and the one number that decides whether a hash table is fast or slow: the load factor.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine you're helping at a big wedding reception, in charge of the coat check. Three hundred guests arrive. If you hang each coat anywhere along a long row of racks, then when guests come back for them, all you can do is flip through the coats one at a time until you find the right one.</p>
+<p>A smarter plan is to put numbered tags on the hooks, from 0 to 99. When a guest hands you a coat, you glance at the last two digits of their phone number and hang the coat on that hook. When the guest comes back, you walk straight to that hook. No flipping through coats: one step and you're there.</p>
+<p>Of course, sooner or later two guests will have phone numbers ending in the same two digits. Then you can hang both coats on the same hook, so picking one up means checking just those two coats; or you can hang the second coat on a nearby hook that's still empty. These two ways of handling it are exactly the chaining and open addressing methods this chapter introduces. And the rule "look at the last two digits of the phone number," which turns a guest into a number, is a <strong>hash function</strong>.</p>
+
+<h2 id="s2">Direct-address tables</h2>
+<p>Let's start with the ideal case. Suppose every possible key is an integer from 0 to <var>u</var> − 1, and <var>u</var> isn't large; for example, seat numbers in a class only go from 0 to 59. Then you can simply create an array of length <var>u</var> and put the data for key <var>k</var> in cell <var>k</var>. This is called a <strong>direct-address table</strong>:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">direct_address.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">DirectAddressTable</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, universe):
+        self.slots = [<span class="tok-k">None</span>] * universe   <span class="tok-c"># every possible key gets its own cell</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">insert</span>(self, key, value):
+        self.slots[key] = value
+
+    <span class="tok-k">def</span> <span class="tok-f">search</span>(self, key):
+        <span class="tok-k">return</span> self.slots[key]           <span class="tok-c"># None if the key isn&#x27;t there</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">delete</span>(self, key):
+        self.slots[key] = <span class="tok-k">None</span>
+
+seats = DirectAddressTable(<span class="tok-n">60</span>)
+seats.insert(<span class="tok-n">17</span>, <span class="tok-s">&quot;Sam Lee&quot;</span>)
+<span class="tok-b">print</span>(seats.search(<span class="tok-n">17</span>), seats.search(<span class="tok-n">18</span>))   <span class="tok-c"># Sam Lee None</span></code></pre></figure>
+<p>All three operations touch just one array cell, O(1), with no "luck" involved at all. The problem is space: the array's length is the number of <strong>possible</strong> keys, not the number of keys <strong>actually</strong> stored. If the keys are ID numbers, phone numbers or arbitrary strings, the possible keys run into astronomical numbers, while only a few thousand might actually be used. Creating an astronomically long array that is almost entirely empty is a dead end.</p>
+
+<h2 id="s3">Hash functions</h2>
+<p>The idea of a hash table: create a table of only <var>m</var> cells, with <var>m</var> roughly equal to the number of keys you actually have, and use a hash function <var>h</var> to map each key <var>k</var> to one cell between 0 and <var>m</var> − 1. Each cell of the table is called a <strong>slot</strong>, and <var>h</var>(<var>k</var>) is called the <strong>hash value</strong> of <var>k</var>.</p>
+<p>The price is that there are far more possible keys than slots, so two different keys are bound to be sent to the same slot. This is called a <strong>collision</strong>. It isn't a sign of a badly written hash function; the pigeonhole principle guarantees it: herd a million pigeons into a thousand cages, and some cage will hold more than one. What we can do is keep collisions few and evenly spread, and have a plan ready for when they happen.</p>
+<p>A good hash function makes keys look as if they were "scattered at random" across all the slots, unaffected by any patterns in the keys themselves. Real data is often full of patterns: student IDs are consecutive, prices are often multiples of 10, memory addresses are often multiples of 8. The worst thing that can happen to a hash function is to line up with one of these patterns.</p>
+<p>The <strong>division method</strong> is the most direct: <var>h</var>(<var>k</var>) = <var>k</var> mod <var>m</var>. It's fast, but <var>m</var> has to be chosen with care. If <var>m</var> = 10, the hash value is just the key's last digit, and every multiple of 10 piles into slot 0. If <var>m</var> is a power of 2, the hash value looks only at the key's lowest few bits, and no difference in the higher bits matters. The usual advice is to pick a prime that "doesn't get along" with these common patterns, such as <var>m</var> = 701.</p>
+<p>The <strong>multiplication method</strong> first multiplies <var>k</var> by a constant <var>A</var> between 0 and 1, takes the fractional part of the product, then multiplies by <var>m</var> and rounds down: <var>h</var>(<var>k</var>) = ⌊<var>m</var> · (<var>k</var><var>A</var> mod 1)⌋. The fractional part stirs in every digit of the key, so the method is much less fussy about <var>m</var>; even a power of 2 is fine, and that actually makes it faster for a computer. A common choice for <var>A</var> is the fractional part of the golden ratio, (√5 − 1)/2 ≈ 0.618, which spreads keys especially evenly.</p>
+<p>What if the keys aren't integers? Turn them into integers first. The most common approach for strings is to treat each character as a "digit" and build one big number in some base <var>B</var>, taking the remainder as you go so the number doesn't get too large:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">hash_string.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">hash_string</span>(s, m, base=<span class="tok-n">131</span>):
+    h = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> ch <span class="tok-k">in</span> s:
+        h = (h * base + <span class="tok-b">ord</span>(ch)) % m   <span class="tok-c"># like computing a number written in base `base`</span>
+    <span class="tok-k">return</span> h
+
+<span class="tok-b">print</span>(hash_string(<span class="tok-s">&quot;cat&quot;</span>, <span class="tok-n">97</span>), hash_string(<span class="tok-s">&quot;act&quot;</span>, <span class="tok-n">97</span>))   <span class="tok-c"># 3 87</span></code></pre></figure>
+<p>Notice that <code>"cat"</code> and <code>"act"</code> have the same letters but different hash values, because each character's position affects how many times it gets multiplied by <var>B</var>. If you just added up the character codes, every string with the same letters in a different order would collide, which is an example of lining up with a pattern. Later, in <a href="../../../en/topics/string-matching/">string matching</a>, you'll see that this kind of hash can also be updated in a "rolling" way, which makes matching very fast.</p>
+
+<h2 id="s4">Chaining</h2>
+<p>The most direct way to handle collisions is <strong>chaining</strong>: each slot holds a list, and all the keys that hash to the same slot are lined up in that list. To insert, compute the slot number, make sure the key isn't already in the list, and attach it. To search or delete, you only need to look at that one slot's list and can ignore every other slot entirely.</p>
+<p>In the animation below, each row is a slot, and the keys linked by arrows form that slot's list. Try changing the number of slots <var>m</var> and the hash function, and especially press "All multiples of 10" to compare <var>m</var> = 10 with <var>m</var> = 7.</p>
+
+<figure class="viz" data-viz="ch11-chaining">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for a hash set with chaining"><li><span class="tok-k">def</span> <span class="tok-f">_bucket</span>(self, key):</li><li>    i = self.h(key, <span class="tok-b">len</span>(self.buckets))   <span class="tok-c"># division or multiplication hashing</span></li><li>    <span class="tok-k">return</span> self.buckets[i]</li><li><span class="tok-k">def</span> <span class="tok-f">add</span>(self, key):</li><li>    bucket = self._bucket(key)</li><li>    <span class="tok-k">if</span> key <span class="tok-k">in</span> bucket:                    <span class="tok-c"># compare along the list one by one</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>    bucket.append(key)                   <span class="tok-c"># attach at the end of the list</span></li><li>    <span class="tok-k">return</span> <span class="tok-k">True</span></li><li><span class="tok-k">def</span> <span class="tok-f">contains</span>(self, key):</li><li>    <span class="tok-k">return</span> key <span class="tok-k">in</span> self._bucket(key)</li><li><span class="tok-k">def</span> <span class="tok-f">remove</span>(self, key):</li><li>    bucket = self._bucket(key)</li><li>    <span class="tok-k">if</span> key <span class="tok-k">in</span> bucket:</li><li>        bucket.remove(key)</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>With division hashing and <var>m</var> = 10, inserting 10, 20, 30, …, 70 piles all seven keys into slot 0, so a search becomes a walk down one long list, hardly better than having no hash table at all. Switch to <var>m</var> = 7, and they spread out evenly. This is what we meant earlier by "the hash function lining up with a pattern in the data."</p>
+<p>So in general, how long do the lists get? Say the table holds <var>n</var> keys in <var>m</var> slots. We call</p>
+<div class="formula">α = <var>n</var> / <var>m</var></div>
+<p>the <strong>load factor</strong>; it's "the average number of keys per slot." If the hash function sends each key to each slot independently and evenly (this idealized assumption is called <strong>simple uniform hashing</strong>), then the expected length of each list is exactly α. So:</p>
+<ul>
+  <li>An <strong>unsuccessful</strong> search has to look through that slot's whole list, comparing α keys on average; adding the time to compute the hash value, it takes Θ(1 + α).</li>
+  <li>A <strong>successful</strong> search stops about halfway down the list on average, comparing roughly 1 + α/2 keys, which is also Θ(1 + α).</li>
+</ul>
+<p>As long as <var>m</var> grows along with <var>n</var> so that α stays below some constant, say at most 1, search, insert and delete all take O(1) on average. That one sentence is the heart of hash tables.</p>
+<p>By the way, which end of the list should a new key go on? If, as with a set, duplicates aren't allowed, you have to walk the list before inserting anyway to check, so attaching the key when you reach the end costs no extra time. If duplicates are allowed, or the caller guarantees the key is new, you can put it straight at the front of the list without walking at all, so insertion is always O(1). Deletion has a similar trade-off: if each slot holds a doubly linked list and you already have the node to delete in hand, you can remove it in O(1) by changing two pointers, just as in the last chapter, without searching first.</p>
+
+<h2 id="s5">Why randomness matters</h2>
+<p>The analysis above has a loophole: it assumes keys are spread "evenly." But as long as the hash function is fixed, there is always a batch of keys that all collide. With division hashing and <var>m</var> = 701, <var>k</var>, <var>k</var> + 701, <var>k</var> + 1402, … all land in the same slot. Ordinary data might never hit such keys, but if someone deliberately picks them to attack your server, every lookup becomes O(<var>n</var>) and the server grinds to a halt. Attacks like this have really happened; they're called hash flooding.</p>
+<p>The fix: don't let the other side know which hash function you're using. Each time the program starts, it <strong>picks one at random</strong> from a large, carefully designed family of hash functions. If the family satisfies "for any two different keys, the probability that a randomly picked function sends them to the same slot is at most 1/<var>m</var>," it is called a <strong>universal hashing</strong> family. However the attacker chooses keys, they can't guess which keys will collide, so <strong>no matter what the input is</strong>, the expected length of each list is at most 1 + α. This is the same spirit as <a href="../../../en/basics/probabilistic-analysis/">randomized algorithms</a>: trade the risk of "the data happens to be bad" for the probability that "we happen to be unlucky," and the latter can be proven to be small.</p>
+<p>Why 1 + α? Fix a key <var>k</var> to search for, and look at every other key <var>l</var> in the table. The probability that <var>l</var> is in the same slot as <var>k</var> is at most 1/<var>m</var>, so the expected number of "other keys crowded into <var>k</var>'s slot" is the sum of these probabilities: at most <var>n</var> keys at most 1/<var>m</var> each, a total of at most <var>n</var>/<var>m</var> = α. This uses linearity of expectation: whether or not these collisions are related to each other, their expected values can be added one at a time. If <var>k</var> itself is in the table, the list counts <var>k</var> too, which makes 1 + α. Notice that this probability comes from "which function we picked at random," not from "the data happening to be even," so it holds for every possible input.</p>
+<p>A classic universal hashing family works like this: pick a prime <var>p</var> larger than every key, choose random integers 1 ≤ <var>a</var> &lt; <var>p</var> and 0 ≤ <var>b</var> &lt; <var>p</var>, and let <var>h</var>(<var>k</var>) = ((<var>a</var><var>k</var> + <var>b</var>) mod <var>p</var>) mod <var>m</var>.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">universal_hash.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> random
+
+P = <span class="tok-n">2_147_483_647</span>          <span class="tok-c"># the prime 2^31 − 1, which must be larger than every key</span>
+
+<span class="tok-k">def</span> <span class="tok-f">make_universal_hash</span>(m):
+    a = random.randint(<span class="tok-n">1</span>, P - <span class="tok-n">1</span>)
+    b = random.randint(<span class="tok-n">0</span>, P - <span class="tok-n">1</span>)
+    <span class="tok-k">def</span> <span class="tok-f">h</span>(k):
+        <span class="tok-k">return</span> ((a * k + b) % P) % m
+    <span class="tok-k">return</span> h
+
+h = make_universal_hash(<span class="tok-n">10</span>)
+<span class="tok-b">print</span>([h(k) <span class="tok-k">for</span> k <span class="tok-k">in</span> (<span class="tok-n">10</span>, <span class="tok-n">20</span>, <span class="tok-n">30</span>, <span class="tok-n">40</span>, <span class="tok-n">50</span>)])   <span class="tok-c"># different on every run, and they don&#x27;t all pile up</span></code></pre></figure>
+<p>Python does this too: every time the interpreter starts, string hash values get a random seed mixed in, so the same string usually has a different <code>hash()</code> on two different runs, and an attacker has no way to prepare colliding strings in advance.</p>
+
+<h2 id="s6">Open addressing</h2>
+<p>Another way to handle collisions skips the lists and stores every key directly in the table. If a slot is taken, you try the next cell in some fixed order until you find an empty one. This is called <strong>open addressing</strong>; the "order of tries" is called the <strong>probe sequence</strong>, and each try is called a <strong>probe</strong>.</p>
+<p>The probe sequence is determined by the key, and the position of probe number <var>i</var> (counting from 0) is written <var>h</var>(<var>k</var>, <var>i</var>). Two common designs:</p>
+<ul>
+  <li><strong>Linear probing</strong>: <var>h</var>(<var>k</var>, <var>i</var>) = (<var>k</var> mod <var>m</var> + <var>i</var>) mod <var>m</var>. Start at the key's own slot and move forward one cell at a time, wrapping around to the start when you reach the end.</li>
+  <li><strong>Double hashing</strong>: <var>h</var>(<var>k</var>, <var>i</var>) = (<var>k</var> mod <var>m</var> + <var>i</var> × <var>s</var>(<var>k</var>)) mod <var>m</var>, where the step size <var>s</var>(<var>k</var>) = 1 + (<var>k</var> mod (<var>m</var> − 1)) comes from a second hash function. Different keys usually have different step sizes, even when they start at the same slot.</li>
+</ul>
+<p>In Python, this is the notebook's <code>_probe</code>:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">probe.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">_probe</span>(self, key, i):
+    m = <span class="tok-b">len</span>(self.slots)
+    step = <span class="tok-n">1</span> <span class="tok-k">if</span> self.strategy == <span class="tok-s">&quot;linear&quot;</span> <span class="tok-k">else</span> <span class="tok-n">1</span> + key % (m - <span class="tok-n">1</span>)
+    <span class="tok-k">return</span> (key % m + i * step) % m</code></pre></figure>
+<p>For double hashing, the step size has to be coprime to <var>m</var> so that the probe sequence visits every cell. When <var>m</var> is prime, every step size from 1 to <var>m</var> − 1 is coprime to it, which is why the animation below uses <var>m</var> = 11.</p>
+<p>Deletion is where open addressing needs the most care. The search rule is "follow the probe sequence, and stop and report not found when you reach an empty cell," because if the key were in the table, its insertion would have stopped at that empty cell or earlier. But if a deletion simply clears a cell, the keys that were placed further along by "going around" that cell will have their searches stop at the newly empty cell, and they'll be wrongly reported as missing. So deletion leaves a <strong>tombstone</strong> instead: a search that meets a tombstone keeps going, while an insertion that meets a tombstone can reuse it as an empty cell.</p>
+
+<figure class="viz" data-viz="ch11-open-addressing">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for a hash set with open addressing"><li><span class="tok-k">def</span> <span class="tok-f">_find</span>(self, key):</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):</li><li>        j = self._probe(key, i)          <span class="tok-c"># position of probe number i</span></li><li>        <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span>:        <span class="tok-c"># empty cell: the key can&#x27;t be in the table</span></li><li>            <span class="tok-k">return</span> -<span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> self.slots[j] == key:         <span class="tok-c"># a tombstone never equals any key</span></li><li>            <span class="tok-k">return</span> j</li><li>    <span class="tok-k">return</span> -<span class="tok-n">1</span></li><li><span class="tok-k">def</span> <span class="tok-f">add</span>(self, key):</li><li>    <span class="tok-k">if</span> self._find(key) &gt;= <span class="tok-n">0</span>:            <span class="tok-c"># already in the table</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):</li><li>        j = self._probe(key, i)</li><li>        <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> self.slots[j] <span class="tok-k">is</span> DELETED:</li><li>            self.slots[j] = key</li><li>            <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>    <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;the table is full&quot;</span>)</li><li><span class="tok-k">def</span> <span class="tok-f">remove</span>(self, key):</li><li>    j = self._find(key)</li><li>    <span class="tok-k">if</span> j &gt;= <span class="tok-n">0</span>:</li><li>        self.slots[j] = DELETED          <span class="tok-c"># leave a tombstone</span></li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Press "Demo: build a cluster" to insert, with linear probing, a few keys whose starting slots are close together. You'll see the occupied cells join into one long run. Any new key that lands anywhere in that run has to walk all the way to its end before it can be placed, and once it's placed, the run is even longer. This snowballing effect is called <strong>clustering</strong>, and it's linear probing's biggest weakness. Switch to double hashing and try again: because their step sizes differ, the same keys hop around and spread out.</p>
+<p>Even so, linear probing is very popular in practice, because it always looks at "the cell next door," and that cell is usually already in the CPU's cache. When the load factor isn't high, this speed advantage often matters more than the harm from clustering.</p>
+<aside class="callout warn"><p class="callout-title">Careful: tombstones pile up</p>
+<p>Tombstones solve the deletion problem, but they keep occupying cells and make searches walk further and further. If a table goes through lots of insertions and deletions, searches can slow down even when there aren't many real keys. A common fix is, once tombstones reach a certain level, to put all the live keys into a clean new table.</p>
+</aside>
+
+<h2 id="s7">The load factor decides the speed</h2>
+<p>Whichever method you use, a hash table's speed depends almost entirely on the load factor α. For open addressing, α = <var>n</var>/<var>m</var> is always less than 1, because every key takes up a cell. Under idealized assumptions, an unsuccessful search makes about 1/(1 − α) probes on average. That formula is easy to understand: each probe finds an empty cell with probability about 1 − α, so it's like tossing a coin that comes up "empty cell" with probability 1 − α, which takes 1/(1 − α) tosses on average before it comes up once.</p>
+<p>The experiment below uses a table of 4001 cells, turns α up from 0.1 all the way to 0.95, actually runs a few thousand searches for each method, and puts the average number of probes next to the theoretical value.</p>
+
+<figure class="viz" data-viz="ch11-load-factor">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play" and watch how many cells each of the three methods has to check as the load factor climbs.</p>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>Here are a few representative numbers in a table (for chaining, the count is keys compared; for open addressing, it's cells probed):</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Load factor α</th><th>Chaining: unsuccessful</th><th>Double hashing: unsuccessful ≈ 1/(1 − α)</th><th>Linear probing: unsuccessful ≈ ½(1 + 1/(1 − α)²)</th></tr></thead>
+  <tbody>
+    <tr><td>0.5</td><td>0.5</td><td>2</td><td>2.5</td></tr>
+    <tr><td>0.75</td><td>0.75</td><td>4</td><td>8.5</td></tr>
+    <tr><td>0.9</td><td>0.9</td><td>10</td><td>50.5</td></tr>
+  </tbody>
+</table></div>
+<p>The table tells us three things. First, the cost of chaining grows gently with α, and it still works when α goes above 1. Second, open addressing blows up as α approaches 1: going from 0.5 to 0.9, double hashing's cost grows 5 times, and linear probing's grows 20 times. Third, successful searches are much cheaper than unsuccessful ones; for example, with linear probing at α = 0.9, a successful search takes only about 5.5 probes on average, because it stops before reaching an empty cell.</p>
+
+<h2 id="s8">Double the table when it fills up</h2>
+<p>Since α matters so much, real hash tables keep an eye on it: once α passes some threshold, they create a new table about twice as big, recompute every key's hash value, and put the keys into the new table. This is called <strong>rehashing</strong>. One rehash costs O(<var>n</var>), which sounds expensive, but because the table doubles each time, you can then cheaply insert about <var>n</var> more keys before the next rehash. Spread that one big cost over those insertions, and each insertion is still O(1). This way of analyzing "spread-out" costs is called <a href="../../../en/techniques/amortized-analysis/">amortized analysis</a>.</p>
+<p>Let's work through it with concrete numbers. Suppose the table starts with 8 slots and doubles whenever the number of keys exceeds the number of slots. Inserting the 9th key means moving 8 keys into a new 16-slot table; the 17th key means moving 16; the 33rd means moving 32, and so on. If you insert <var>n</var> keys in all, the total number of moves is 8 + 16 + 32 + ⋯, where the last term is at most <var>n</var>, so the whole sum is less than 2<var>n</var>. On average, each insertion costs fewer than 2 extra moves, which is still a constant.</p>
+<p>Python's <code>dict</code> and <code>set</code> are hash tables. CPython uses open addressing, with a probe sequence that gradually mixes in the high bits of the hash value to avoid the clustering of linear probing; the table grows once it's about two-thirds full; and deletion leaves tombstones too. This also explains a common error message:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">hashable.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python">d = {}
+d[(<span class="tok-n">1</span>, <span class="tok-n">2</span>)] = <span class="tok-s">&quot;a tuple can be a key&quot;</span>
+<span class="tok-k">try</span>:
+    d[[<span class="tok-n">1</span>, <span class="tok-n">2</span>]] = <span class="tok-s">&quot;a list cannot&quot;</span>
+<span class="tok-k">except</span> <span class="tok-b">TypeError</span> <span class="tok-k">as</span> e:
+    <span class="tok-b">print</span>(e)   <span class="tok-c"># unhashable type: &#x27;list&#x27;</span></code></pre></figure>
+<p>Once a key is in a hash table, its position is determined by its hash value. If the key's contents could change later, its hash value would change with them, but its position in the table would still be the old one, and you'd never find it again. That's why Python only lets objects that can't be modified, such as integers, strings and tuples, serve as <code>dict</code> keys or <code>set</code> elements.</p>
+<p>If you want objects of your own class to work as keys, you need to define both <code>__eq__</code> and <code>__hash__</code>, and you must follow one rule: <strong>two equal objects must have the same hash value</strong>. The reverse doesn't have to hold: objects with the same hash value aren't necessarily equal; that's just a collision. If you break this rule, two "equal" keys may be sent to different slots, the <code>dict</code> will treat them as two different keys, and lookups will work only some of the time.</p>
+<p>Hashing is used for more than hash tables, too. The checksum that comes with a large download, the IDs a version control system uses to recognize each file's contents, the sharding rule a database uses to spread data across many machines: behind all of them is the idea of "squeezing something large into one short number." Different uses have different demands, though. Hashes for checksums and cryptography must make it <strong>practically impossible</strong> to create a collision on purpose, so they're slower to compute; hashes for hash tables only need to spread keys evenly and be fast.</p>
+
+<h2 id="s9">Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Approach</th><th>Search</th><th>Insert</th><th>Delete</th><th>Worst case</th><th>Space</th></tr></thead>
+  <tbody>
+    <tr><td>Direct-address table</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(<var>u</var>), where <var>u</var> is the number of possible keys</td></tr>
+    <tr><td>Chaining</td><td>O(1 + α) on average</td><td>O(1 + α) on average</td><td>O(1 + α) on average</td><td>O(<var>n</var>), everything in one slot</td><td>O(<var>m</var> + <var>n</var>)</td></tr>
+    <tr><td>Open addressing</td><td>O(1/(1 − α)) on average</td><td>O(1/(1 − α)) on average</td><td>O(1/(1 − α)) on average, with tombstones</td><td>O(<var>m</var>)</td><td>O(<var>m</var>), and α must be less than 1</td></tr>
+    <tr><td>Hash table that doubles</td><td>O(1) on average</td><td>O(1) amortized, on average</td><td>O(1) on average</td><td>O(<var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>Hash tables have one built-in limitation: they scatter the keys, so they don't remember any order at all. "Find the smallest key," "find the next key larger than 50," "list all keys from smallest to largest": for each of these, a hash table has to go through the whole table. When you need operations like these, it's time to switch to the search trees of the next chapter.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch11-hash-tables.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">ChainedHashSet</span>:
+    <span class="tok-s">&quot;&quot;&quot;A hash set that handles collisions by chaining; the number of slots doubles once α goes above 1.&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, m=<span class="tok-n">8</span>):
+        self.buckets = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(m)]
+        self.n = <span class="tok-n">0</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">_bucket</span>(self, key):
+        <span class="tok-k">return</span> self.buckets[<span class="tok-b">hash</span>(key) % <span class="tok-b">len</span>(self.buckets)]
+
+    <span class="tok-k">def</span> <span class="tok-f">contains</span>(self, key):
+        <span class="tok-k">return</span> key <span class="tok-k">in</span> self._bucket(key)      <span class="tok-c"># only look at this one slot&#x27;s list</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">add</span>(self, key):
+        bucket = self._bucket(key)
+        <span class="tok-k">if</span> key <span class="tok-k">in</span> bucket:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        bucket.append(key)
+        self.n += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> self.n &gt; <span class="tok-b">len</span>(self.buckets):       <span class="tok-c"># α &gt; 1: double the slots and redistribute</span>
+            old = self.buckets
+            self.buckets = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">2</span> * <span class="tok-b">len</span>(old))]
+            <span class="tok-k">for</span> b <span class="tok-k">in</span> old:
+                <span class="tok-k">for</span> k <span class="tok-k">in</span> b:
+                    self._bucket(k).append(k)
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">remove</span>(self, key):
+        bucket = self._bucket(key)
+        <span class="tok-k">if</span> key <span class="tok-k">not</span> <span class="tok-k">in</span> bucket:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        bucket.remove(key)
+        self.n -= <span class="tok-n">1</span>
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__len__</span>(self):
+        <span class="tok-k">return</span> self.n
+
+
+DELETED = <span class="tok-b">object</span>()                           <span class="tok-c"># tombstone: a one-of-a-kind marker</span>
+
+
+<span class="tok-k">class</span> <span class="tok-f">OpenAddressSet</span>:
+    <span class="tok-s">&quot;&quot;&quot;A hash set with open addressing (integers only), using either linear probing or double hashing.&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, m=<span class="tok-n">11</span>, strategy=<span class="tok-s">&quot;linear&quot;</span>):
+        self.slots = [<span class="tok-k">None</span>] * m
+        self.strategy = strategy
+        self.n = <span class="tok-n">0</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">_probe</span>(self, key, i):
+        m = <span class="tok-b">len</span>(self.slots)
+        step = <span class="tok-n">1</span> <span class="tok-k">if</span> self.strategy == <span class="tok-s">&quot;linear&quot;</span> <span class="tok-k">else</span> <span class="tok-n">1</span> + key % (m - <span class="tok-n">1</span>)
+        <span class="tok-k">return</span> (key % m + i * step) % m
+
+    <span class="tok-k">def</span> <span class="tok-f">contains</span>(self, key):
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):
+            j = self._probe(key, i)
+            <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span>:        <span class="tok-c"># an empty cell: the key can&#x27;t be in the table</span>
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+            <span class="tok-k">if</span> self.slots[j] == key:         <span class="tok-c"># tombstones and other keys aren&#x27;t equal, so we keep looking</span>
+                <span class="tok-k">return</span> <span class="tok-k">True</span>
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">add</span>(self, key):
+        <span class="tok-k">if</span> self.contains(key):
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):
+            j = self._probe(key, i)
+            <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> self.slots[j] <span class="tok-k">is</span> DELETED:
+                self.slots[j] = key
+                self.n += <span class="tok-n">1</span>
+                <span class="tok-k">return</span> <span class="tok-k">True</span>
+        <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;the table is full&quot;</span>)
+
+    <span class="tok-k">def</span> <span class="tok-f">remove</span>(self, key):
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(self.slots)):
+            j = self._probe(key, i)
+            <span class="tok-k">if</span> self.slots[j] <span class="tok-k">is</span> <span class="tok-k">None</span>:
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+            <span class="tok-k">if</span> self.slots[j] == key:
+                self.slots[j] = DELETED      <span class="tok-c"># leave a tombstone; don&#x27;t reset it to None</span>
+                self.n -= <span class="tok-n">1</span>
+                <span class="tok-k">return</span> <span class="tok-k">True</span>
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__len__</span>(self):
+        <span class="tok-k">return</span> self.n</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Hash Tables</strong><span>ch11-hash-tables.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch11-hash-tables.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch11-hash-tables.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch11-hash-tables.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch11-hash-tables.ipynb" download="ch11-hash-tables.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s10">Practice questions</h2>
+<details class="exercise">
+  <summary>Using chaining with <var>m</var> = 7 and <var>h</var>(<var>k</var>) = <var>k</var> mod 7 (new keys go at the end of the list), insert 10, 22, 31, 4, 15, 28, 17, 88, 59 in that order. Draw each slot's list, compute the load factor, and say how many comparisons a search for 45 makes.</summary>
+  <p>The hash values, in order, are 3, 1, 3, 4, 1, 0, 3, 4, 3. So slot 0: 28; slot 1: 22 → 15; slot 3: 10 → 31 → 17 → 59; slot 4: 4 → 88; slots 2, 5 and 6 are empty.</p>
+  <p>The load factor is α = 9/7 ≈ 1.29. Since 45 mod 7 = 3, you have to compare against all four keys in slot 3 before you can be sure it isn't in the table: 4 comparisons in all. Four of the nine keys crowd into slot 3, well above the average of 1.29. That's ordinary bad luck for a small table; the bigger the table, the closer each slot's length gets to the average.</p>
+</details>
+<details class="exercise">
+  <summary>In an open-addressing table with <var>m</var> = 11, insert 22, 1, 13, 11, 24, 33, 18 in that order. Do it once with linear probing and once with double hashing (step size 1 + <var>k</var> mod 10), draw the final table, and count the total number of probes for each method.</summary>
+  <p>Linear probing: 22, 1 and 13 go straight into cells 0, 1 and 2. 11 starts at 0, but cells 0, 1 and 2 are all full, so it takes 4 probes and lands in cell 3. 24 starts at 2 and takes 3 probes to land in cell 4. 33 starts at 0, walks past cells 0 through 4, and takes 6 probes to land in cell 5. 18 goes straight into cell 7. The table is [22, 1, 13, 11, 24, 33, _, 18, _, _, _], with 1 + 1 + 1 + 4 + 3 + 6 + 1 = 17 probes in total.</p>
+  <p>Double hashing: the first three are the same. 11 starts at 0, which is taken; its step is 1 + 1 = 2, so it checks cell 2 (taken) and then cell 4: 3 probes. 24 starts at 2, which is taken; its step is 5, and cell 7 is empty: 2 probes. 33 starts at 0, which is taken; its step is 4, so it checks cell 4 (taken) and then cell 8: 3 probes. 18 starts at 7, which is taken; its step is 9, and (7 + 9) mod 11 = 5: 2 probes. The table is [22, 1, 13, _, 11, 18, _, 24, 33, _, _], with 13 probes in total. Linear probing formed one solid cluster in cells 0 through 5, making each later key harder to place; double hashing broke them apart.</p>
+</details>
+<details class="exercise">
+  <summary>Continue with the linear-probing table from the previous question. If you delete 13 by simply clearing cell 2, and then search for 24, 11 and 33, what happens? What if you leave a tombstone instead?</summary>
+  <p>24 starts at cell 2, sees that it's empty, and the search stops and reports "not found," even though 24 is sitting in cell 4. 11's probe sequence is cells 0, 1, 2, so it also stops at cell 2; the same goes for 33. All three are wrongly judged to be missing, because each of them was placed further along by "going around" cell 2.</p>
+  <p>With a tombstone, a search that reaches cell 2 finds a tombstone, which equals no key and isn't an empty cell either, so it keeps going and successfully finds 24, 11 and 33 in cells 4, 3 and 5. Later, if you insert a new key that starts at 2, such as 35, it can reuse the tombstone directly.</p>
+</details>
+<details class="exercise">
+  <summary>What goes wrong if you use division hashing with <var>m</var> = 2<sup><var>p</var></sup>? Give a set of keys that all collide. Why isn't the multiplication method bothered when <var>m</var> is a power of 2?</summary>
+  <p><var>k</var> mod 2<sup><var>p</var></sup> is just the lowest <var>p</var> bits of <var>k</var> in binary; none of the other bits affect the result. For example, with <var>m</var> = 16, the lowest 4 bits of 16, 32, 48, 64, … are all 0000, so they all pile into slot 0. If the data are memory addresses, or multiples of some unit, their lowest few bits are often identical, and a table like this becomes very uneven.</p>
+  <p>The multiplication method first computes the fractional part of <var>k</var><var>A</var>. That multiplication lets every bit of <var>k</var> affect the high bits of the result, and then multiplying by <var>m</var> and taking the integer part picks out exactly those well-mixed high bits. So even if all the keys share the same low bits, their hash values usually differ as long as their high bits differ.</p>
+</details>
+<details class="exercise">
+  <summary>You want unsuccessful searches with linear probing to average at most 3 probes. Using the estimate ½(1 + 1/(1 − α)²), how high can the load factor go? What about double hashing, using the estimate 1/(1 − α)?</summary>
+  <p>Linear probing: ½(1 + 1/(1 − α)²) ≤ 3 simplifies to 1/(1 − α)² ≤ 5, that is, 1 − α ≥ 1/√5 ≈ 0.447, so α can be at most about 0.55. In other words, the table should keep at least 45% of its cells free.</p>
+  <p>Double hashing: 1/(1 − α) ≤ 3 gives 1 − α ≥ 1/3, so α can be at most about 0.67. For the same speed requirement, double hashing lets you fill the table more. That's also why many implementations set their resize threshold somewhere between 0.5 and 0.75.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/two-sum/">1. Two Sum</a><span class="p-algo">Hash table (Python dict)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0001_two_sum.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/lru-cache/">146. LRU Cache</a><span class="p-algo">Hash table + doubly linked list with a sentinel</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0146_lru_cache.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/design-hashset/">705. Design HashSet</a><span class="p-algo">Hash table (chaining), doubling the table when the load factor gets too high</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0705_design_hashset.py">Solution →</a></li>
+</ul>
+
+<h2 id="s11">What's next</h2>
+<p>Hash tables replace "finding a position" with "computing a position," making search, insert and delete O(1) on average, at the cost of losing all order. The next chapter, <a href="../../../en/data-structures/binary-search-trees/">binary search trees</a>, takes a different road: it keeps the keys in sorted order, and searching takes time related to the height of the tree, but it can answer questions a hash table can't, such as "which key is smallest?" and "which key comes next?" If you want to see why "double the table when it fills up" averages out to only O(1), jump ahead to <a href="../../../en/techniques/amortized-analysis/">amortized analysis</a>; to learn how hashing helps you find a string inside a long stretch of text, take a look at <a href="../../../en/topics/string-matching/">string matching</a>.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch11"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/data-structures/elementary/"><small>Previous · Chapter 10</small><span>Elementary data structures</span></a><a class="next" href="../../../en/data-structures/binary-search-trees/"><small>Next · Chapter 12</small><span>Binary search trees</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">Direct-address tables</a></li><li><a href="#s3">Hash functions</a></li><li><a href="#s4">Chaining</a></li><li><a href="#s5">Why randomness matters</a></li><li><a href="#s6">Open addressing</a></li><li><a href="#s7">The load factor decides the speed</a></li><li><a href="#s8">Double the table when it fills up</a></li><li><a href="#s9">Complexity summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s10">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s11">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

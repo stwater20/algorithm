@@ -45,10 +45,10 @@
   <thead><tr><th>複雜度</th><th>白話的意思</th><th>生活或本站裡的例子</th></tr></thead>
   <tbody>
     <tr><td>O(1)</td><td>不管資料有多少，動作數都差不多</td><td>翻開一本書的第一頁</td></tr>
-    <tr><td>O(log <var>n</var>)</td><td>資料變成兩倍，只多一個步驟</td><td><a href="../../searching/binary-search/">二分搜尋</a>、查字典</td></tr>
+    <tr><td>O(log <var>n</var>)</td><td>資料變成兩倍，只多一個步驟</td><td><a href="{{link:ch02-binary-search}}">二分搜尋</a>、查字典</td></tr>
     <tr><td>O(<var>n</var>)</td><td>資料變成兩倍，時間也變成兩倍</td><td>從頭到尾點名一次</td></tr>
-    <tr><td>O(<var>n</var> log <var>n</var>)</td><td>比線性多一點點，依然很有效率</td><td><a href="../../sorting/merge-sort/">合併排序</a>、平均情況下的<a href="../../sorting/quick-sort/">快速排序</a></td></tr>
-    <tr><td>O(<var>n</var><sup>2</sup>)</td><td>資料變成兩倍，時間變成四倍</td><td><a href="../../sorting/bubble-sort/">泡沫排序</a>、<a href="../../sorting/insertion-sort/">插入排序</a>、讓每個人和其他所有人各握一次手</td></tr>
+    <tr><td>O(<var>n</var> log <var>n</var>)</td><td>比線性多一點點，依然很有效率</td><td><a href="{{link:ch02-merge-sort}}">合併排序</a>、平均情況下的<a href="{{link:ch07}}">快速排序</a></td></tr>
+    <tr><td>O(<var>n</var><sup>2</sup>)</td><td>資料變成兩倍，時間變成四倍</td><td><a href="{{link:ch02-bubble-sort}}">泡沫排序</a>、<a href="{{link:ch02-insertion-sort}}">插入排序</a>、讓每個人和其他所有人各握一次手</td></tr>
     <tr><td>O(2<sup><var>n</var></sup>)</td><td>每多一筆資料，時間就翻倍</td><td>把所有可能的組合全部試一遍</td></tr>
   </tbody>
 </table>
@@ -227,5 +227,5 @@
 {{practice}}
 
 <h2>接下來</h2>
-<p>有了衡量快慢的這把尺，我們就可以開始認識真正的演算法了。下一篇，我們會從最容易想像的<a href="../../sorting/bubble-sort/">泡沫排序</a>開始，一起看看一排亂七八糟的數字，是怎麼一步一步變得整整齊齊的。</p>
+<p>有了衡量快慢的這把尺，我們就可以開始認識真正的演算法了。如果還沒讀過第 2 章的排序，可以從最容易想像的<a href="{{link:ch02-bubble-sort}}">泡沫排序</a>開始，一起看看一排亂七八糟的數字，是怎麼一步一步變得整整齊齊的。</p>
 <p>如果你是照著章節順序閱讀，下一章是<a href="{{link:ch04}}">分治法</a>：我們會用這一頁的記號解開 <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + Θ(<var>n</var>) 這類的遞迴式，並且學會可以直接套用的主定理。</p>

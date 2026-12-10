@@ -1,0 +1,92 @@
+<!--
+{
+  "id": "ch02-binary-search",
+  "kind": "section",
+  "chapter": "ch02",
+  "order": 4,
+  "notebooks": [
+    "ch02d-binary-search"
+  ],
+  "slug": "searching/binary-search/",
+  "title": "Binary Search Visualization: Cut the Search Range in Half Every Time",
+  "h1": "Binary Search",
+  "nav": "Binary search",
+  "desc": "Understand binary search through a number-guessing game. Watch lo, mid and hi move in an interactive animation, and learn what binary search needs from its input, why it runs in O(log n) time, and how to avoid the classic off-by-one mistakes.",
+  "card": "In sorted data, every guess rules out half of the possibilities."
+}
+-->
+<p class="lede">Binary search may be one of the ideas in the world of algorithms that gives back the most for the least effort. It asks for only one thing: the data must be sorted. As long as that holds, it can find what you are looking for in a huge collection in the blink of an eye.</p>
+
+<h2>Let's start with a game</h2>
+<p>You have surely played the number-guessing game: a friend thinks of a number from 1 to 100, and after each of your guesses, they tell you "too big" or "too small." What is the smartest strategy?</p>
+<p>If you guess 1, 2, 3 and so on, you might need 100 guesses if you are unlucky. But if your first guess is 50, then whether your friend says "too big" or "too small," you have ruled out half of the possibilities in one go. Next, guess the middle of the remaining range, and another half is gone. Keep this up, and you are sure to hit the number within 7 guesses, because after halving 100 seven times, only one number is left.</p>
+<p>That is exactly what binary search does. In a row of numbers sorted from smallest to largest, it always looks at the one in the middle: if that is the number we want, we are done; if the middle number is too small, the answer must be in the right half; if it is too big, the answer must be in the left half. Every look cuts the range in half.</p>
+
+<h2>Interactive visualization</h2>
+<p>Each box shows a number on top, and its position (counting from 0) in small text underneath. Yellow is the middle position we are looking at this time, and gray is the range we already know cannot hold the answer, so we can safely ignore it. You can type any number into "Number to find," or try searching for a number that is not there, to see how binary search becomes sure that it is "not found."</p>
+
+<figure class="viz" data-viz="binary-search">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for binary search">
+<li>def binary_search(a, target):</li>
+<li>    lo, hi = 0, len(a) - 1</li>
+<li>    while lo &lt;= hi:</li>
+<li>        mid = (lo + hi) // 2</li>
+<li>        if a[mid] == target:</li>
+<li>            return mid</li>
+<li>        elif a[mid] &lt; target:</li>
+<li>            lo = mid + 1  # it can only be in the right half</li>
+<li>        else:</li>
+<li>            hi = mid - 1  # it can only be in the left half</li>
+<li>    return -1  # not found</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h2>Step by step</h2>
+<p>We use two variables, <code>lo</code> and <code>hi</code>, to fence in "the range where the answer could still be." At the start, the answer could be anywhere in the array, so <code>lo</code> is 0 and <code>hi</code> is the last position.</p>
+<p>In each round, we work out the middle position <code>mid</code> and look at the number there. If it is smaller than the target, then, because the array is sorted, <code>mid</code> and every number to its left must also be smaller than the target, so we move <code>lo</code> to <code>mid + 1</code>. On the other hand, if it is bigger than the target, we move <code>hi</code> to <code>mid − 1</code>.</p>
+<p>As long as <code>lo ≤ hi</code>, the range still holds numbers to check. Once <code>lo</code> passes to the right of <code>hi</code>, the range is empty, which means the target is not in the array, and we can say "not found" with complete confidence.</p>
+
+<h2>Why is it so fast?</h2>
+<p>Every look cuts the range in half. Starting from <var>n</var> numbers, after <var>k</var> halvings only about <var>n</var> / 2<sup><var>k</var></sup> are left. Once that drops below 1, the search is over, so it takes at most about log<sub>2</sub> <var>n</var> looks.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Amount of data</th><th>Checking one by one (at most)</th><th>Binary search (at most)</th></tr></thead>
+  <tbody>
+    <tr><td>100</td><td>100 looks</td><td>7 looks</td></tr>
+    <tr><td>10,000</td><td>10,000 looks</td><td>14 looks</td></tr>
+    <tr><td>1,000,000</td><td>1,000,000 looks</td><td>20 looks</td></tr>
+    <tr><td>1 billion</td><td>1 billion looks</td><td>30 looks</td></tr>
+  </tbody>
+</table></div>
+<p>Going from a million items to a billion is a thousand times more data, yet binary search needs only 10 more looks. That is the power of O(log <var>n</var>). The extra space it needs is just a few variables, which is O(1).</p>
+
+<h2>A gentle warning: mind the boundaries</h2>
+<p>The idea behind binary search is simple, but getting it exactly right takes surprising care. It is often said that even very experienced engineers get it wrong the first time they write it. Here are a few of the most common little traps:</p>
+<ul>
+  <li><strong>The loop condition.</strong> We write <code>lo ≤ hi</code>, including the equals sign, because when <code>lo</code> equals <code>hi</code>, one number is still left in the range to check. Write <code>lo &lt; hi</code> instead, and you might miss it.</li>
+  <li><strong>Add or subtract one when moving the range.</strong> If you write <code>lo = mid</code> instead of <code>lo = mid + 1</code>, then when only two numbers are left, <code>mid</code> may always equal <code>lo</code>, and the program will spin in place forever.</li>
+  <li><strong>Integer overflow.</strong> In some programming languages, integers have a fixed size. When <code>lo</code> and <code>hi</code> are both very large, <code>lo + hi</code> can overflow. A safer way to write it is <code>lo + (hi − lo) / 2</code>, which gives the same result without overflowing.</li>
+  <li><strong>The data must be sorted first.</strong> If the data is not sorted, the half that binary search throws away might be exactly where the answer is hiding.</li>
+</ul>
+
+<h2>Not just for finding numbers</h2>
+<p>What makes binary search truly charming is that its idea works on many problems that seem to have nothing to do with "finding a number." Whenever a problem has a monotonic shape, "no up to some point, yes from then on," you can use binary search to find that dividing point. For example: "In a sorted list of scores, where is the first passing score?" or "What is the smallest box that can hold everything?" Problems like these can all be solved with the same idea of ruling out half of the possibilities each time.</p>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>When searching for 27 in [3, 8, 15, 21, 27, 34, 42], which positions does <code>mid</code> visit, in order?</summary>
+  <p>First, lo = 0 and hi = 6, so mid = 3; a[3] = 21 is smaller than 27, so lo = 4. Second, mid = ⌊(4 + 6) / 2⌋ = 5; a[5] = 34 is bigger than 27, so hi = 4. Third, mid = 4, and a[4] = 27: found it. The positions are 3, 5 and 4.</p>
+</details>
+<details class="exercise">
+  <summary>If the target number appears several times in the array, which one does the code above return? How would you change it so that it always returns the leftmost one?</summary>
+  <p>The code above returns "whichever one mid happens to land on first," which is not necessarily the leftmost. To find the leftmost, don't return right away when you find a match. Instead, remember that position, set hi to mid − 1, and keep searching the left half to see whether there is an earlier one.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>So far, all our data has been lined up in a row. But many things in the world are connected to each other, such as roads between cities, friendships between people, and passages in a maze. <a href="{{link:ch20-bfs}}">Breadth-first search</a>, which you will meet in Chapter 20, takes you into the world of "graphs" and finds the shortest way through a maze.</p>

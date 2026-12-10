@@ -1,0 +1,96 @@
+<!--
+{
+  "id": "ch20-bfs",
+  "kind": "section",
+  "chapter": "ch20",
+  "notebooks": [
+    "ch20a-bfs"
+  ],
+  "slug": "graph/bfs/",
+  "title": "Breadth-First Search (BFS) Explained Visually: Finding the Shortest Path in a Maze",
+  "h1": "Breadth-First Search (BFS)",
+  "nav": "Breadth-first search",
+  "desc": "Draw your own walls in a maze and watch breadth-first search spread out ring by ring, like ripples on a pond. Learn what the queue does, why BFS always finds the shortest path, and why it runs in O(V + E) time.",
+  "card": "Spread out ring by ring, like ripples, to find the shortest way through a maze."
+}
+-->
+<p class="lede">Breadth-first search (usually shortened to BFS) is one of the most basic ways to explore a graph. It works a lot like a pebble dropped into a pond: ripples start at the center and spread outward one ring at a time, calm and orderly.</p>
+
+<h2>Start with a picture</h2>
+<p>Imagine you are standing at the entrance of a maze, and you want to know the fewest steps it takes to reach the exit. You could ask a group of friends to help. In the first minute, they explore every spot you can reach in one step. In the second minute, they set off from those spots and explore every place you can reach in two steps. In the third minute, they cover the places three steps away, and so on.</p>
+<p>If you keep exploring outward ring by ring like this, then the moment one ring touches the exit for the first time, you can say with confidence: "This is the fewest number of steps it takes." Every place you could reach in fewer steps was already explored in an earlier ring, and the exit wasn't among them.</p>
+<p>That is the heart of breadth-first search: <strong>finish looking at everything nearby before looking at anything farther away.</strong> The name "breadth-first" means exactly this. It spreads out in the "wide" direction first, instead of following one path all the way to its end.</p>
+
+<h2>What is a graph?</h2>
+<p>In algorithms, a "graph" is a collection of <strong>vertices</strong> (points) together with the <strong>edges</strong> that connect them. Cities and roads, web pages and links, people and their friendships: all of these can be drawn as graphs.</p>
+<p>A maze is a graph too. Every open square is a vertex, and there is an edge between two squares when they sit next to each other (up, down, left, or right) and neither one is a wall. So finding the shortest route through a maze is the same as finding the shortest path between two vertices of a graph.</p>
+
+<h2>Interactive animation</h2>
+<p>Here is a maze you can design yourself. <strong>Click any square to place or remove a wall.</strong> Every time you change something, the animation recalculates from the beginning. Yellow squares are waiting in line in the queue, red is the square being processed right now, light green marks places that have already been explored, and at the end, dark green shows the shortest path that was found.</p>
+<p>While it plays, keep an eye on the yellow ring: that is the ripple spreading outward. Also try walling the goal in completely, and see how BFS becomes sure that it "can't get there."</p>
+
+<figure class="viz" data-viz="bfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for breadth-first search">
+<li>from collections import deque</li>
+<li></li>
+<li>def bfs(grid, start, goal):</li>
+<li>    queue = deque([start])</li>
+<li>    parent = {start: None}  # also means "already discovered"</li>
+<li>    while queue:</li>
+<li>        u = queue.popleft()</li>
+<li>        if u == goal:</li>
+<li>            return path_to(parent, u)</li>
+<li>        for v in open_neighbors(grid, u):</li>
+<li>            if v not in parent:</li>
+<li>                parent[v] = u</li>
+<li>                queue.append(v)</li>
+<li>    return None  # the goal can't be reached</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h2>Step by step</h2>
+<p>The most important helper in BFS is a data structure called a <strong>queue</strong>. A queue is just like a line outside a shop: newcomers join at the back, and whoever arrived first gets served first. This "first in, first out" behavior is exactly what guarantees that we handle the squares closer to the start before the ones farther away.</p>
+<p>At the beginning, we put the starting square into the queue. Then we repeat one thing over and over: take a square from the front of the queue and look at its four neighbors (up, down, left, right). For every neighbor that is not a wall and has not been discovered yet, we do three things: mark it as "discovered," write down which square we came from (that's the <code>parent</code>), and add it to the back of the queue.</p>
+<p>The "mark it as discovered" step matters a lot. Without it, the same square could be added to the queue many times, and the program might even bounce back and forth between two squares forever.</p>
+<p>When the square we take out of the queue turns out to be the goal, we can stop. At that point, we follow the <code>parent</code> recorded at each square, walking from the goal all the way back to the start, and that traces out the whole shortest path.</p>
+
+<h2>Why is the path always the shortest?</h2>
+<p>Because the queue is first in, first out, BFS finishes every square at distance 0 (just the start) before any square at distance 1, then handles all the squares at distance 1 before any at distance 2, and so on. In other words, squares come out of the queue in order of distance, from near to far, and the order never goes backward.</p>
+<p>So the first time the goal comes out of the queue, its distance is the smallest among all possible routes. If there were a shorter route, the goal would have been discovered in an earlier ring.</p>
+<div class="note">One thing to keep in mind: this guarantee only holds when <strong>every step costs the same</strong>, like in a maze where each move counts as one step. When different roads have different lengths, you need Dijkstra's algorithm, which is the topic of the next article.</div>
+
+<h2>How much time does it take?</h2>
+<p>Suppose the graph has <var>V</var> vertices and <var>E</var> edges. Each vertex goes into the queue at most once and comes out at most once, and each edge is checked at most once from each of its two ends. So BFS runs in <strong>O(<var>V</var> + <var>E</var>)</strong> time, which means the time grows in proportion to the size of the graph. The queue, the marks, and <code>parent</code> need O(<var>V</var>) space.</p>
+<p>In a maze, each square has at most 4 neighbors, so the number of edges is never more than 4 times the number of squares. The total time is therefore proportional to the number of squares.</p>
+
+<h2>Where else is it useful?</h2>
+<ul>
+  <li><strong>"Degrees of separation" in a social network.</strong> Run BFS starting from you, and you'll learn how many layers of friendship separate you from everyone else.</li>
+  <li><strong>Web crawlers.</strong> Start from one web page, look at every page it links to first, and only then at the pages those pages link to.</li>
+  <li><strong>Games and puzzles.</strong> Treat every possible board position as a vertex, and BFS can tell you the fewest moves needed to solve the puzzle.</li>
+  <li><strong>Checking whether a graph is connected.</strong> Start BFS from any vertex. If it doesn't reach every vertex in the end, the graph is split into several separate pieces.</li>
+</ul>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>What happens if you replace the queue with a "last in, first out" stack?</summary>
+  <p>The exploration order becomes "follow one path all the way to the end, and back up only when you get stuck." That is the flavor of a different method: depth-first search (DFS). It still visits every square it can reach, but the first time it touches the goal, the route it took is not necessarily the shortest one.</p>
+</details>
+<details class="exercise">
+  <summary>In a 5 × 5 grid maze with no walls at all, how many steps does it take to get from the top-left corner to the bottom-right corner?</summary>
+  <p>It takes 8 steps: 4 to the right and 4 down, mixed together in any order you like. This kind of distance, where you can only move up, down, left, or right, is called the Manhattan distance.</p>
+</details>
+<details class="exercise">
+  <summary>Why do we mark a square as discovered when it goes <em>into</em> the queue, instead of waiting until it comes <em>out</em>?</summary>
+  <p>If we waited until it came out, the same square could be added to the queue by several of its neighbors before its turn arrives, wasting a lot of time and space. Marking it the moment it goes in guarantees that each square enters the queue only once.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>BFS assumes that every step costs the same. On a real map, though, some roads are long and some are short. The next article, <a href="{{link:ch22-dijkstra}}">Dijkstra's shortest-path algorithm</a>, takes the idea behind BFS one step further, so that we can find the truly shortest route even on a map where roads have lengths.</p>

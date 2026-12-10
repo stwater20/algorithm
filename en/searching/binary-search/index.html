@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Binary Search Visualization: Cut the Search Range in Half Every Time | Algorithms, Gently</title>
+<meta name="description" content="Understand binary search through a number-guessing game. Watch lo, mid and hi move in an interactive animation, and learn what binary search needs from its input, why it runs in O(log n) time, and how to avoid the classic off-by-one mistakes.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/searching/binary-search/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/searching/binary-search/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/searching/binary-search/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/searching/binary-search/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Binary Search">
+<meta property="og:description" content="Understand binary search through a number-guessing game. Watch lo, mid and hi move in an interactive animation, and learn what binary search needs from its input, why it runs in O(log n) time, and how to avoid the classic off-by-one mistakes.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/searching/binary-search/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Binary Search",
+   "description": "Understand binary search through a number-guessing game. Watch lo, mid and hi move in an interactive animation, and learn what binary search needs from its input, why it runs in O(log n) time, and how to avoid the classic off-by-one mistakes.",
+   "url": "https://algorithm.sectools.tw/en/searching/binary-search/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Binary search",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT5M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Chapter 2: Getting Started",
+     "item": "https://algorithm.sectools.tw/en/basics/getting-started/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Binary search",
+     "item": "https://algorithm.sectools.tw/en/searching/binary-search/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch02-binary-search" class="kind-section">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../searching/binary-search/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/searching/binary-search/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search" aria-current="page">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-I">Part I: Foundations</a></li><li><a href="../../../en/basics/getting-started/">Chapter 2: Getting Started</a></li><li aria-current="page">Binary search</li></ol></nav>
+<p class="eyebrow">A section of Chapter 2: Getting Started</p>
+<h1>Binary Search</h1>
+
+<ul class="chips"><li>About 5 min</li><li>1 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Binary search may be one of the ideas in the world of algorithms that gives back the most for the least effort. It asks for only one thing: the data must be sorted. As long as that holds, it can find what you are looking for in a huge collection in the blink of an eye.</p>
+
+<h2 id="s1">Let's start with a game</h2>
+<p>You have surely played the number-guessing game: a friend thinks of a number from 1 to 100, and after each of your guesses, they tell you "too big" or "too small." What is the smartest strategy?</p>
+<p>If you guess 1, 2, 3 and so on, you might need 100 guesses if you are unlucky. But if your first guess is 50, then whether your friend says "too big" or "too small," you have ruled out half of the possibilities in one go. Next, guess the middle of the remaining range, and another half is gone. Keep this up, and you are sure to hit the number within 7 guesses, because after halving 100 seven times, only one number is left.</p>
+<p>That is exactly what binary search does. In a row of numbers sorted from smallest to largest, it always looks at the one in the middle: if that is the number we want, we are done; if the middle number is too small, the answer must be in the right half; if it is too big, the answer must be in the left half. Every look cuts the range in half.</p>
+
+<h2 id="s2">Interactive visualization</h2>
+<p>Each box shows a number on top, and its position (counting from 0) in small text underneath. Yellow is the middle position we are looking at this time, and gray is the range we already know cannot hold the answer, so we can safely ignore it. You can type any number into "Number to find," or try searching for a number that is not there, to see how binary search becomes sure that it is "not found."</p>
+
+<figure class="viz" data-viz="binary-search">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for binary search"><li><span class="tok-k">def</span> <span class="tok-f">binary_search</span>(a, target):</li><li>    lo, hi = <span class="tok-n">0</span>, <span class="tok-b">len</span>(a) - <span class="tok-n">1</span></li><li>    <span class="tok-k">while</span> lo &lt;= hi:</li><li>        mid = (lo + hi) // <span class="tok-n">2</span></li><li>        <span class="tok-k">if</span> a[mid] == target:</li><li>            <span class="tok-k">return</span> mid</li><li>        <span class="tok-k">elif</span> a[mid] &lt; target:</li><li>            lo = mid + <span class="tok-n">1</span>  <span class="tok-c"># it can only be in the right half</span></li><li>        <span class="tok-k">else</span>:</li><li>            hi = mid - <span class="tok-n">1</span>  <span class="tok-c"># it can only be in the left half</span></li><li>    <span class="tok-k">return</span> -<span class="tok-n">1</span>  <span class="tok-c"># not found</span></li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h2 id="s3">Step by step</h2>
+<p>We use two variables, <code>lo</code> and <code>hi</code>, to fence in "the range where the answer could still be." At the start, the answer could be anywhere in the array, so <code>lo</code> is 0 and <code>hi</code> is the last position.</p>
+<p>In each round, we work out the middle position <code>mid</code> and look at the number there. If it is smaller than the target, then, because the array is sorted, <code>mid</code> and every number to its left must also be smaller than the target, so we move <code>lo</code> to <code>mid + 1</code>. On the other hand, if it is bigger than the target, we move <code>hi</code> to <code>mid − 1</code>.</p>
+<p>As long as <code>lo ≤ hi</code>, the range still holds numbers to check. Once <code>lo</code> passes to the right of <code>hi</code>, the range is empty, which means the target is not in the array, and we can say "not found" with complete confidence.</p>
+
+<h2 id="s4">Why is it so fast?</h2>
+<p>Every look cuts the range in half. Starting from <var>n</var> numbers, after <var>k</var> halvings only about <var>n</var> / 2<sup><var>k</var></sup> are left. Once that drops below 1, the search is over, so it takes at most about log<sub>2</sub> <var>n</var> looks.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Amount of data</th><th>Checking one by one (at most)</th><th>Binary search (at most)</th></tr></thead>
+  <tbody>
+    <tr><td>100</td><td>100 looks</td><td>7 looks</td></tr>
+    <tr><td>10,000</td><td>10,000 looks</td><td>14 looks</td></tr>
+    <tr><td>1,000,000</td><td>1,000,000 looks</td><td>20 looks</td></tr>
+    <tr><td>1 billion</td><td>1 billion looks</td><td>30 looks</td></tr>
+  </tbody>
+</table></div>
+<p>Going from a million items to a billion is a thousand times more data, yet binary search needs only 10 more looks. That is the power of O(log <var>n</var>). The extra space it needs is just a few variables, which is O(1).</p>
+
+<h2 id="s5">A gentle warning: mind the boundaries</h2>
+<p>The idea behind binary search is simple, but getting it exactly right takes surprising care. It is often said that even very experienced engineers get it wrong the first time they write it. Here are a few of the most common little traps:</p>
+<ul>
+  <li><strong>The loop condition.</strong> We write <code>lo ≤ hi</code>, including the equals sign, because when <code>lo</code> equals <code>hi</code>, one number is still left in the range to check. Write <code>lo &lt; hi</code> instead, and you might miss it.</li>
+  <li><strong>Add or subtract one when moving the range.</strong> If you write <code>lo = mid</code> instead of <code>lo = mid + 1</code>, then when only two numbers are left, <code>mid</code> may always equal <code>lo</code>, and the program will spin in place forever.</li>
+  <li><strong>Integer overflow.</strong> In some programming languages, integers have a fixed size. When <code>lo</code> and <code>hi</code> are both very large, <code>lo + hi</code> can overflow. A safer way to write it is <code>lo + (hi − lo) / 2</code>, which gives the same result without overflowing.</li>
+  <li><strong>The data must be sorted first.</strong> If the data is not sorted, the half that binary search throws away might be exactly where the answer is hiding.</li>
+</ul>
+
+<h2 id="s6">Not just for finding numbers</h2>
+<p>What makes binary search truly charming is that its idea works on many problems that seem to have nothing to do with "finding a number." Whenever a problem has a monotonic shape, "no up to some point, yes from then on," you can use binary search to find that dividing point. For example: "In a sorted list of scores, where is the first passing score?" or "What is the smallest box that can hold everything?" Problems like these can all be solved with the same idea of ruling out half of the possibilities each time.</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch02d-binary-search.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">binary_search</span>(a, target):
+    <span class="tok-s">&quot;&quot;&quot;a is sorted from small to large with no repeats. Return the position of target, or -1 if it is not there.&quot;&quot;&quot;</span>
+    lo, hi = <span class="tok-n">0</span>, <span class="tok-b">len</span>(a) - <span class="tok-n">1</span>
+    <span class="tok-k">while</span> lo &lt;= hi:                  <span class="tok-c"># the range [lo, hi] still has numbers in it</span>
+        mid = (lo + hi) // <span class="tok-n">2</span>
+        <span class="tok-k">if</span> a[mid] == target:
+            <span class="tok-k">return</span> mid
+        <span class="tok-k">if</span> a[mid] &lt; target:
+            lo = mid + <span class="tok-n">1</span>             <span class="tok-c"># mid and everything to its left are too small</span>
+        <span class="tok-k">else</span>:
+            hi = mid - <span class="tok-n">1</span>             <span class="tok-c"># mid and everything to its right are too big</span>
+    <span class="tok-k">return</span> -<span class="tok-n">1</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">lower_bound</span>(a, x):
+    <span class="tok-s">&quot;&quot;&quot;Return the first position i with a[i] &gt;= x; if there is none, return len(a).&quot;&quot;&quot;</span>
+    lo, hi = <span class="tok-n">0</span>, <span class="tok-b">len</span>(a)               <span class="tok-c"># search range is [lo, hi); the answer can be as large as len(a)</span>
+    <span class="tok-k">while</span> lo &lt; hi:
+        mid = (lo + hi) // <span class="tok-n">2</span>
+        <span class="tok-k">if</span> a[mid] &lt; x:
+            lo = mid + <span class="tok-n">1</span>             <span class="tok-c"># mid is too small, so the answer is to the right</span>
+        <span class="tok-k">else</span>:
+            hi = mid                 <span class="tok-c"># mid might be the answer, so keep it</span>
+    <span class="tok-k">return</span> lo
+
+
+<span class="tok-k">def</span> <span class="tok-f">upper_bound</span>(a, x):
+    <span class="tok-s">&quot;&quot;&quot;Return the first position i with a[i] &gt; x; if there is none, return len(a).&quot;&quot;&quot;</span>
+    lo, hi = <span class="tok-n">0</span>, <span class="tok-b">len</span>(a)
+    <span class="tok-k">while</span> lo &lt; hi:
+        mid = (lo + hi) // <span class="tok-n">2</span>
+        <span class="tok-k">if</span> a[mid] &lt;= x:              <span class="tok-c"># the only difference from lower_bound: equal to x also means go right</span>
+            lo = mid + <span class="tok-n">1</span>
+        <span class="tok-k">else</span>:
+            hi = mid
+    <span class="tok-k">return</span> lo</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Binary Search</strong><span>ch02d-binary-search.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch02d-binary-search.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch02d-binary-search.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch02d-binary-search.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch02d-binary-search.ipynb" download="ch02d-binary-search.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s7">Practice questions</h2>
+<details class="exercise">
+  <summary>When searching for 27 in [3, 8, 15, 21, 27, 34, 42], which positions does <code>mid</code> visit, in order?</summary>
+  <p>First, lo = 0 and hi = 6, so mid = 3; a[3] = 21 is smaller than 27, so lo = 4. Second, mid = ⌊(4 + 6) / 2⌋ = 5; a[5] = 34 is bigger than 27, so hi = 4. Third, mid = 4, and a[4] = 27: found it. The positions are 3, 5 and 4.</p>
+</details>
+<details class="exercise">
+  <summary>If the target number appears several times in the array, which one does the code above return? How would you change it so that it always returns the leftmost one?</summary>
+  <p>The code above returns "whichever one mid happens to land on first," which is not necessarily the leftmost. To find the leftmost, don't return right away when you find a match. Instead, remember that position, set hi to mid − 1, and keep searching the left half to see whether there is an earlier one.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/104/10474.pdf">UVa 10474 - Where is the Marble?</a><span class="p-algo">Sort first, then binary search for &quot;the first position greater than or equal to x&quot; (lower_bound)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10474_where_is_the_marble.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/search-in-rotated-sorted-array/">33. Search in Rotated Sorted Array</a><span class="p-algo">Binary search</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0033_search_in_rotated_sorted_array.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/">34. Find First and Last Position of Element in Sorted Array</a><span class="p-algo">Binary search (lower_bound / upper_bound)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0034_find_first_and_last_position_of_element_in_sorted_array.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/search-insert-position/">35. Search Insert Position</a><span class="p-algo">Binary search</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0035_search_insert_position.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sqrtx/">69. Sqrt(x)</a><span class="p-algo">Binary search (binary search on the answer)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0069_sqrtx.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/first-bad-version/">278. First Bad Version</a><span class="p-algo">Binary search (finding the boundary)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0278_first_bad_version.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/binary-search/">704. Binary Search</a><span class="p-algo">Binary search</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0704_binary_search.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/koko-eating-bananas/">875. Koko Eating Bananas</a><span class="p-algo">Binary search (binary search on the answer)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0875_koko_eating_bananas.py">Solution →</a></li>
+</ul>
+
+<h2 id="s8">What's next</h2>
+<p>So far, all our data has been lined up in a row. But many things in the world are connected to each other, such as roads between cities, friendships between people, and passages in a maze. <a href="../../../en/graph/bfs/">Breadth-first search</a>, which you will meet in Chapter 20, takes you into the world of "graphs" and finds the shortest way through a maze.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch02-binary-search"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/sorting/bubble-sort/"><small>Previous · Section</small><span>Bubble sort</span></a><a class="next" href="../../../en/basics/big-o/"><small>Next · Chapter 3</small><span>Time complexity</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Let&#x27;s start with a game</a></li><li><a href="#s2">Interactive visualization</a></li><li><a href="#s3">Step by step</a></li><li><a href="#s4">Why is it so fast?</a></li><li><a href="#s5">A gentle warning: mind the boundaries</a></li><li><a href="#s6">Not just for finding numbers</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s7">Practice questions</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s8">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

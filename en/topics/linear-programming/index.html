@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linear Programming Visualized: Feasible Regions, the Simplex Method and Duality | Algorithms, Gently</title>
+<meta name="description" content="Learn linear programming through a bakery&#x27;s production plan: write an objective and constraints, find the optimum at a vertex of the feasible region, pivot step by step with the simplex method, avoid cycling with Bland&#x27;s rule, read dual prices as a certificate, and model shortest paths and max flow.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/topics/linear-programming/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/linear-programming/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/linear-programming/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/linear-programming/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Linear Programming">
+<meta property="og:description" content="Learn linear programming through a bakery&#x27;s production plan: write an objective and constraints, find the optimum at a vertex of the feasible region, pivot step by step with the simplex method, avoid cycling with Bland&#x27;s rule, read dual prices as a certificate, and model shortest paths and max flow.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/topics/linear-programming/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/lp.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Linear Programming",
+   "description": "Learn linear programming through a bakery's production plan: write an objective and constraints, find the optimum at a vertex of the feasible region, pivot step by step with the simplex method, avoid cycling with Bland's rule, read dual prices as a certificate, and model shortest paths and max flow.",
+   "url": "https://algorithm.sectools.tw/en/topics/linear-programming/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Linear programming",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT34M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Linear programming",
+     "item": "https://algorithm.sectools.tw/en/topics/linear-programming/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch29" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../topics/linear-programming/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/linear-programming/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29" aria-current="page"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VII">Part VII: Selected Topics</a></li><li aria-current="page">Linear programming</li></ol></nav>
+<p class="eyebrow">Chapter 29 · Part VII Selected Topics</p>
+<h1>Linear Programming</h1>
+
+<ul class="chips"><li>About 34 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Resources are limited and wants are many: the oven is free for only a few hours and there are only a few kilograms of flour, so how should you divide them up to earn the most? Problems like this, "making the best decision under constraints," are called linear programming as long as every condition is linear. It's one of the most important tools in the whole world of optimization. Factory scheduling, airline crew rosters, delivery logistics, and even the familiar shortest-path and maximum-flow problems all fit into this single framework. This chapter starts from a picture and walks you, step by step, to two of the most beautiful ideas around: the simplex method and duality.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Mei runs a tiny dessert studio. Each day she can make two things, cookies and cakes, both baked in batches. She put what each batch needs and what it earns into the table below (profit is counted in hundreds of dollars):</p>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>Oven time</th><th>Flour</th><th>Eggs</th><th>Profit</th></tr></thead>
+  <tbody>
+    <tr><td>One batch of cookies</td><td>1 hour</td><td>2 kg</td><td>1 tray</td><td>2 hundred</td></tr>
+    <tr><td>One batch of cakes</td><td>1 hour</td><td>1 kg</td><td>3 trays</td><td>3 hundred</td></tr>
+    <tr><td>Available today</td><td>8 hours</td><td>14 kg</td><td>18 trays</td><td></td></tr>
+  </tbody>
+</table></div>
+<p>Cakes earn more, so why not make nothing but cakes? There are only 18 trays of eggs and each batch of cakes needs 3, so she can make at most 6 batches, for a profit of 18 hundred. What about only cookies? The flour is enough for just 7 batches, a profit of 14 hundred, even less. And a mix? Try 3 batches of cookies and 5 batches of cakes: that uses 8 hours of oven time, 11 kg of flour and 18 trays of eggs, all within limits, and the profit is 2 × 3 + 3 × 5 = 21 hundred, more than cakes alone.</p>
+<p>But is 21 the best? Could some combination we haven't thought of earn 22? Trying them one by one would never end, because a batch count can also be a decimal like 2.5 or 3.7. We need a systematic method that not only finds the best answer but can also <strong>prove</strong> it really is the best. That's exactly what this chapter is about.</p>
+
+<h2 id="s2">Writing the problem as math</h2>
+<p>The first step is translating words into math. This translation is called <strong>formulation</strong>, and it often takes more thought than the calculation that follows, so let's take it slowly.</p>
+<p>First decide "what we get to control." Mei decides how many batches of cookies and how many batches of cakes to make. Call them <var>x</var> and <var>y</var>; these two numbers are the <strong>decision variables</strong>. Next write down "what we want": the profit is 2<var>x</var> + 3<var>y</var>, and we want it as large as possible. This is the <strong>objective function</strong>. Finally write down "what we must not break," the <strong>constraints</strong>:</p>
+<div class="formula">maximize 2<var>x</var> + 3<var>y</var><br>subject to: <var>x</var> + <var>y</var> ≤ 8 (oven)<br>2<var>x</var> + <var>y</var> ≤ 14 (flour)<br><var>x</var> + 3<var>y</var> ≤ 18 (eggs)<br><var>x</var> ≥ 0, <var>y</var> ≥ 0</div>
+<p>The last line is easy to forget, but it matters: a batch count can't be negative. Without it, the math would allow "making −5 batches of cookies" to get flour back, which of course can't happen in real life.</p>
+<p>A pair (<var>x</var>, <var>y</var>) that satisfies every constraint is called a <strong>feasible solution</strong>. Among all feasible solutions, one that makes the objective function largest is called an <strong>optimal solution</strong>, and its objective value is the <strong>optimal value</strong>. For example, (3, 5) is a feasible solution with objective value 21, while (8, 8) is not feasible, because it would use 16 hours of oven time.</p>
+
+<aside class="callout def"><p class="callout-title">Definition</p><p>A <strong>linear programming</strong> problem has some real-valued variables, and asks you to make a <strong>linear</strong> objective function as large (or as small) as possible while satisfying some <strong>linear</strong> equations or inequalities. "Linear" means every term is just "a constant × a variable," added or subtracted together; no <var>x</var><sup>2</sup>, <var>x</var><var>y</var>, |<var>x</var>| or log <var>x</var> allowed.</p></aside>
+
+<p>The word "programming" in the name has nothing to do with writing code. The term appeared in the 1940s, when a "program" meant a plan or a schedule, such as an army's supply plan. So "linear programming" really means "planning with linear formulas."</p>
+
+<div class="note">In this chapter, every variable is allowed to be a decimal. If you insist that batch counts must be whole numbers, the problem becomes <strong>integer programming</strong>, and the difficulty jumps sharply (it's NP-hard, and you'll meet it again in the chapter on <a href="../../../en/topics/np-completeness/">NP-completeness</a>). Linear programming can be solved efficiently precisely because decimals are allowed.</div>
+
+<h3>Another example: the cheapest breakfast</h3>
+<p>Linear programming isn't always about "maximizing." Imagine you want to put together a breakfast of oats and soy milk. One serving of oats costs 15 dollars and has 4 grams of protein and 3 grams of dietary fiber; one cup of soy milk costs 20 dollars and has 8 grams of protein and 1 gram of fiber. You want at least 24 grams of protein and 9 grams of fiber while spending as little as possible. With <var>a</var> servings of oats and <var>b</var> cups of soy milk:</p>
+<div class="formula">minimize 15<var>a</var> + 20<var>b</var><br>subject to: 4<var>a</var> + 8<var>b</var> ≥ 24 (protein)<br>3<var>a</var> + <var>b</var> ≥ 9 (fiber)<br><var>a</var> ≥ 0, <var>b</var> ≥ 0</div>
+<p>This time it's "minimize" and the constraints use "≥," so it looks a bit different from the bakery, but at heart it's exactly the same. This kind of "meet the nutrition needs with the least money" problem is called the <strong>diet problem</strong>, and it was actually one of the first applications of linear programming to be studied seriously. We've saved this one for the practice section so you can solve it yourself.</p>
+
+<h2 id="s3">Geometry: the feasible region and its vertices</h2>
+<p>When there are only two variables, you can draw a linear program directly, and that gives us excellent intuition.</p>
+<p>Each constraint, such as <var>x</var> + <var>y</var> ≤ 8, is a line in the plane together with everything on one side of it: a <strong>half-plane</strong>. Stack the half-planes of all the constraints on top of each other, and the overlapping piece holds every feasible solution. It's called the <strong>feasible region</strong>. The bakery's feasible region is a pentagon with corners at (0, 0), (7, 0), (6, 2), (3, 5) and (0, 6).</p>
+<p>The feasible region has a very important property: it is <strong>convex</strong>. That means if you pick any two points in the region, the segment joining them lies entirely inside the region too; there are no dents. The reason is that every half-plane is convex, and when convex shapes overlap, the overlap is still convex.</p>
+<p>What about the objective function? All the points where 2<var>x</var> + 3<var>y</var> equals the same number <var>k</var> line up along a straight line, which we call a <strong>level line</strong> (in this example you could also call it an "equal-profit line"). Different values of <var>k</var> give a whole family of parallel lines, and the larger <var>k</var> is, the farther the line moves in the direction (2, 3). So finding the optimal solution is like holding a ruler, keeping its direction fixed, and pushing it from inside the feasible region toward (2, 3); the last place it still touches the region is the optimal solution.</p>
+
+<h3>Interactive: turning the objective direction</h3>
+<p>The green area below is the bakery's feasible region, and the dashed lines are the three constraints. The blue arrow in the top-right corner is the objective direction. Drag it with your finger or mouse, or turn it slowly with the slider below. The thick yellow line is the level line touching the best vertex, the purple dot is the best vertex, and the indigo dashed line is the path you'd take "starting at the origin and always stepping to a better neighbor."</p>
+<p>Try three things. First, turn the arrow slowly and watch how the best vertex "jumps" to another corner. Second, press "A tie: x + y" to see what happens when the objective direction is exactly perpendicular to one of the edges. Third, check "Add 'at most 4 batches of cake'" and see how, with one more constraint, the egg constraint stops mattering at all.</p>
+
+<figure class="viz" data-viz="ch29-feasible-region">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Drag the blue arrow in the top-right corner, or use the slider below to turn the objective direction, and see which vertex the optimal solution lands on.</p>
+  <noscript><p>This interactive visualization needs JavaScript, but the text explanation below is just as complete.</p></noscript>
+</figure>
+
+<h3>The optimum is always at a vertex</h3>
+<p>After playing with the visualization, you've probably noticed: wherever the arrow points, the optimal solution always touches some vertex. Even in a tie, when the level line lies flat along a whole edge, both endpoints of that edge are optimal too. This is no coincidence; it's the most central property of linear programming:</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>If a linear program has an optimal solution and its feasible region has vertices, then some <strong>vertex</strong> is an optimal solution. So we only need to look for the answer among the vertices.</p></aside>
+<p>Why? Here's an intuitive explanation, which you can skip on a first read. Suppose you're standing at a point in the feasible region that isn't a vertex, like the middle of an edge or the middle of the region. Then there's always some direction in which a small step forward and a small step back both keep you inside the region. Because the objective function is linear, the objective value also changes linearly along that line: if forward increases it, backward decreases it, or else neither side changes it. So at least one direction doesn't make the objective worse. Keep walking that way until you bump into a new constraint. Each new constraint you bump into "pins down one more direction" of where you stand, and in the plane, being pinned by two constraints means you're at a vertex. The objective value never got worse along the way, so that vertex is at least as good as the point you started from.</p>
+<p>This also explains why both the objective function and the constraints have to be linear: if the objective were curved, the best spot might be hiding on some hilltop in the middle of the region instead of sitting obediently in a corner.</p>
+
+<h3>Four possible endings</h3>
+<p>Every linear program ends up in exactly one of these four situations:</p>
+<ul>
+  <li><strong>Exactly one optimal solution</strong>: the level line ends up touching just one vertex, like (3, 5) for the objective 2<var>x</var> + 3<var>y</var>.</li>
+  <li><strong>Infinitely many optimal solutions</strong>: the objective direction is perpendicular to an edge, and the whole edge is optimal. For example, with the objective <var>x</var> + <var>y</var>, every point from (6, 2) to (3, 5) has profit 8.</li>
+  <li><strong>Infeasible</strong>: the constraints contradict each other, and the feasible region is empty. For example, requiring both <var>x</var> + <var>y</var> ≤ 2 and <var>x</var> + <var>y</var> ≥ 5.</li>
+  <li><strong>Unbounded</strong>: the feasible region stretches forever in some direction, and the objective keeps getting better in exactly that direction, so there's never a maximum. For example, a single constraint <var>x</var> − <var>y</var> ≤ 2 while maximizing <var>x</var> + <var>y</var>.</li>
+</ul>
+<p>A good algorithm has to tell these four situations apart, not just give an answer in the first case.</p>
+
+<h3>So why not list every vertex?</h3>
+<p>Since the answer is always at a vertex, the most direct idea is to find all the vertices, compute the objective at each one, and pick the largest. In the plane, each vertex is where two constraints cross, so you just pair up the constraints, solve for each crossing, and keep the feasible ones.</p>
+<p>That works nicely with two or three variables, but it completely falls apart as the variables multiply. With <var>n</var> variables and <var>m</var> constraints (plus <var>n</var> "variables are nonnegative" constraints), each vertex comes from choosing <var>n</var> of the <var>m</var> + <var>n</var> constraints to hold with equality, and the number of combinations can be as large as C(<var>m</var> + <var>n</var>, <var>n</var>). When <var>m</var> = <var>n</var> = 50, that's about 10<sup>29</sup>; even checking a billion per second would take longer than the age of the universe. We need a method that doesn't have to visit every vertex.</p>
+
+<h2 id="s4">Standard form and slack form</h2>
+<p>Before introducing that clever method, let's tidy linear programs into one uniform shape, so the algorithm only has to handle one kind of input.</p>
+
+<h3>Standard form</h3>
+<p>We say a linear program is in <strong>standard form</strong> if it looks like this:</p>
+<div class="formula">maximize <var>c</var><sub>1</sub><var>x</var><sub>1</sub> + <var>c</var><sub>2</sub><var>x</var><sub>2</sub> + … + <var>c</var><sub><var>n</var></sub><var>x</var><sub><var>n</var></sub><br>subject to: each constraint is "<var>a</var><sub><var>i</var>1</sub><var>x</var><sub>1</sub> + … + <var>a</var><sub><var>in</var></sub><var>x</var><sub><var>n</var></sub> ≤ <var>b</var><sub><var>i</var></sub>"<br>every <var>x</var><sub><var>j</var></sub> ≥ 0</div>
+<p>In matrix notation: "maximize <var>c</var> · <var>x</var> subject to <var>A</var><var>x</var> ≤ <var>b</var>, <var>x</var> ≥ 0." Any linear program can be converted to standard form with these four little tricks:</p>
+<ol>
+  <li><strong>Turn minimize into maximize</strong>: minimizing 15<var>a</var> + 20<var>b</var> is the same as maximizing −15<var>a</var> − 20<var>b</var>. The optimal solution is the same; only the objective value changes sign.</li>
+  <li><strong>Turn "≥" into "≤"</strong>: multiply both sides by −1 and the inequality flips. 4<var>a</var> + 8<var>b</var> ≥ 24 is equivalent to −4<var>a</var> − 8<var>b</var> ≤ −24.</li>
+  <li><strong>Split an equation into two inequalities</strong>: <var>x</var> + <var>y</var> = 5 is equivalent to <var>x</var> + <var>y</var> ≤ 5 together with <var>x</var> + <var>y</var> ≥ 5, and the second one gets flipped with the previous trick.</li>
+  <li><strong>Variables that can be negative</strong>: if some variable <var>t</var> has no "nonnegative" constraint, write it as the difference of two nonnegative variables: <var>t</var> = <var>t</var>′ − <var>t</var>″. Every real number can be written this way, for example −3 = 0 − 3.</li>
+</ol>
+
+<h3>Slack form</h3>
+<p>Inequalities are awkward to compute with; equations are easier. So for each constraint we add a new variable, called a <strong>slack variable</strong>, that stands for "how much room this constraint has left." For the bakery:</p>
+<div class="formula"><var>s</var><sub>1</sub> = 8 − <var>x</var> − <var>y</var> (oven hours left)<br><var>s</var><sub>2</sub> = 14 − 2<var>x</var> − <var>y</var> (kilograms of flour left)<br><var>s</var><sub>3</sub> = 18 − <var>x</var> − 3<var>y</var> (trays of eggs left)<br><var>x</var>, <var>y</var>, <var>s</var><sub>1</sub>, <var>s</var><sub>2</sub>, <var>s</var><sub>3</sub> ≥ 0</div>
+<p>What used to be "<var>x</var> + <var>y</var> ≤ 8" is now "<var>s</var><sub>1</sub> ≥ 0." This way of writing it is called <strong>slack form</strong>. Slack variables have a very concrete meaning: <var>s</var><sub>1</sub> = 0 means the oven time is used up exactly, so this constraint is "tight"; <var>s</var><sub>1</sub> = 3 means 3 hours are still unused.</p>
+<p>Look at how it's written: <var>s</var><sub>1</sub>, <var>s</var><sub>2</sub> and <var>s</var><sub>3</sub> on the left of the equals signs are expressed in terms of <var>x</var> and <var>y</var> on the right. The variables on the left are called <strong>basic variables</strong>, and the ones on the right are <strong>nonbasic variables</strong>. If you set every nonbasic variable to 0, the basic variables simply equal the constant terms, and this solution is called the <strong>basic solution</strong>. Right now the basic solution is <var>x</var> = <var>y</var> = 0, <var>s</var><sub>1</sub> = 8, <var>s</var><sub>2</sub> = 14, <var>s</var><sub>3</sub> = 18, meaning "make nothing and have every resource left over," and it corresponds exactly to the vertex at the origin.</p>
+<p>Here's a beautiful correspondence: <strong>every feasible basic solution corresponds to a vertex of the feasible region.</strong> In the plane, a vertex is where two constraints hold with equality at the same time, and "holding with equality" in slack form means that constraint's slack variable is 0, or that <var>x</var> or <var>y</var> is 0. Nonbasic variables are all 0, so choosing which variables are nonbasic means choosing which constraints hold with equality, which means choosing a vertex.</p>
+
+<h2 id="s5">The simplex method: climbing along the edges</h2>
+<p>Now we can introduce the star of this chapter: the <strong>simplex method</strong>, proposed by George Dantzig in 1947 and still one of the most widely used linear programming algorithms in practice.</p>
+<p>You can picture it as mountain climbing. The feasible region is a rocky mountain full of edges and corners; each vertex is a ledge, and the objective value is the ledge's height. You start on some ledge (usually the origin) and look at the ledges you could reach by walking along a ridge. If one of them is higher, walk along that ridge to it; keep going until none of your neighbors is higher. Because the feasible region is convex, there's no such thing as "a small local peak hiding the real summit": as soon as no nearby ledge is higher, you're at the highest point of the whole mountain.</p>
+<p>In the visualization, the indigo dashed line climbs exactly like this: with the objective 2<var>x</var> + 3<var>y</var>, it climbs from (0, 0) to (0, 6), then to (3, 5), and stops. The simplex method does the same thing, except that it uses algebra to carry out the move "step to a neighbor," so it still works with hundreds or thousands of variables.</p>
+
+<h3>The simplex tableau</h3>
+<p>To make the calculations convenient, we lay out the coefficients of the slack form in a table called the <strong>simplex tableau</strong>. Each constraint is a row, and an extra "z row" at the bottom records the objective function. The z row holds the <strong>negatives</strong> of the objective coefficients. That's because we write the objective as <var>z</var> − 2<var>x</var> − 3<var>y</var> = 0, so it has the same "equals a constant" form as the other rows, and the same row operations can handle it later. The bakery's starting tableau is:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Basis</th><th><var>x</var></th><th><var>y</var></th><th><var>s</var><sub>1</sub></th><th><var>s</var><sub>2</sub></th><th><var>s</var><sub>3</sub></th><th><var>b</var></th></tr></thead>
+  <tbody>
+    <tr><td><var>s</var><sub>1</sub></td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>8</td></tr>
+    <tr><td><var>s</var><sub>2</sub></td><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>14</td></tr>
+    <tr><td><var>s</var><sub>3</sub></td><td>1</td><td>3</td><td>0</td><td>0</td><td>1</td><td>18</td></tr>
+    <tr><td><var>z</var></td><td>−2</td><td>−3</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p>Here's how to read it: the <var>b</var> column on the far right holds the current value of each basic variable, and the bottom-right corner is the current objective value. A negative number in the z row means that if that variable increased, the objective value would still grow.</p>
+
+<h3>The three steps of one pivot</h3>
+<ol>
+  <li><strong>Choose the entering variable</strong>: find a negative number in the z row; its column is the variable that will "enter the basis." The −3 in the z row sits in the <var>y</var> column, which means each unit of <var>y</var> adds 3 to the profit. We decide to let <var>y</var> grow.</li>
+  <li><strong>Ratio test</strong>: how far can <var>y</var> grow? Look at each row's coefficient in the <var>y</var> column: the oven row gives 8 ÷ 1 = 8, the flour row 14 ÷ 1 = 14, and the egg row 18 ÷ 3 = 6. The tightest is eggs: once <var>y</var> passes 6, there aren't enough eggs. So <var>y</var> can grow to at most 6, and that row's basic variable <var>s</var><sub>3</sub> drops to 0; it's the <strong>leaving variable</strong>. Rows whose coefficient is negative or 0 don't need a ratio, because a larger <var>y</var> doesn't make that constraint any tighter.</li>
+  <li><strong>Pivot</strong>: the 3 where the egg row meets the <var>y</var> column is called the <strong>pivot element</strong>. Divide the whole egg row by 3 so the pivot becomes 1, then use this row to clear every other entry in the <var>y</var> column to 0. These are exactly the row operations of Gaussian elimination, covered in more detail in the chapter on <a href="../../../en/topics/matrix-operations/">matrix operations</a>.</li>
+</ol>
+<p>Afterward, <var>y</var> has replaced <var>s</var><sub>3</sub> as a basic variable. The new basic solution is <var>x</var> = 0, <var>y</var> = 6, with profit 18, corresponding to the vertex (0, 6). The z row has become [−1, 0, 0, 0, 1 | 18]: the <var>x</var> column still has a −1, meaning that increasing <var>x</var> can still earn more.</p>
+<p>So we do another round: <var>x</var> enters; the ratios are 2 ÷ 2/3 = 3, 8 ÷ 5/3 = 24/5 and 6 ÷ 1/3 = 18, and the smallest is the oven row's 3, so <var>s</var><sub>1</sub> leaves. After the pivot, the basic solution is <var>x</var> = 3, <var>y</var> = 5 with profit 21, and the z row has become [0, 0, 3/2, 0, 1/2 | 21], with no negative numbers left. The simplex method stops and declares (3, 5) the optimal solution.</p>
+
+<h3>Interactive: the simplex tableau, step by step</h3>
+<p>The visualization below breaks every step apart: the yellow column is the entering variable, the "ratio" column on the far right is the ratio test, green marks the smallest ratio, purple is the pivot, and pale yellow marks numbers that were just updated. Besides the bakery, you can try "Three products (fractions)," which brings in fractions; "An unbounded example," which has no upper limit; and "An example that cycles," which we'll explain shortly. The menu above switches the "Rule for the entering variable."</p>
+<p>The code alongside is a version of <code>solve_tableau</code> from this chapter's notebook. To make every step visible, it writes the pivot directly inside the loop, and it takes an extra parameter <code>bland</code>. When <code>bland=True</code>, <code>neg[0]</code> is "the negative-coefficient column with the smallest index"; when <code>bland=False</code>, it picks the most negative column in the z row instead. The last row of <code>T</code> is the z row, and the last entry of each row is <var>b</var>, exactly like the tableau on the page, so you can run it as is with <code>fractions.Fraction</code>.</p>
+
+<figure class="viz" data-viz="ch29-simplex">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play," or use "Next" to go one step at a time.</p>
+  <ol class="code py" aria-label="Python code for the simplex method"><li><span class="tok-k">def</span> <span class="tok-f">solve_tableau</span>(T, basis, bland=<span class="tok-k">True</span>):</li><li>    m, w = <span class="tok-b">len</span>(T) - <span class="tok-n">1</span>, <span class="tok-b">len</span>(T[<span class="tok-n">0</span>]) - <span class="tok-n">1</span>  <span class="tok-c"># constraints, variables</span></li><li>    <span class="tok-k">while</span> <span class="tok-b">any</span>(v &lt; <span class="tok-n">0</span> <span class="tok-k">for</span> v <span class="tok-k">in</span> T[m][:w]):</li><li>        neg = [j <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(w) <span class="tok-k">if</span> T[m][j] &lt; <span class="tok-n">0</span>]</li><li>        e = neg[<span class="tok-n">0</span>] <span class="tok-k">if</span> bland <span class="tok-k">else</span> <span class="tok-b">min</span>(neg, key=<span class="tok-k">lambda</span> j: T[m][j])</li><li>        ok = [i <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(m) <span class="tok-k">if</span> T[i][e] &gt; <span class="tok-n">0</span>]</li><li>        <span class="tok-k">if</span> <span class="tok-k">not</span> ok:</li><li>            <span class="tok-k">return</span> <span class="tok-k">None</span>  <span class="tok-c"># unbounded</span></li><li>        ratio = {i: T[i][w] / T[i][e] <span class="tok-k">for</span> i <span class="tok-k">in</span> ok}</li><li>        r = <span class="tok-b">min</span>(ok, key=<span class="tok-k">lambda</span> i: (ratio[i], basis[i]))</li><li>        T[r] = [v / T[r][e] <span class="tok-k">for</span> v <span class="tok-k">in</span> T[r]]  <span class="tok-c"># the pivot becomes 1</span></li><li>        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(m + <span class="tok-n">1</span>):</li><li>            <span class="tok-k">if</span> i != r:</li><li>                k = T[i][e]  <span class="tok-c"># clear column e to 0</span></li><li>                T[i] = [u - k * v <span class="tok-k">for</span> u, v <span class="tok-k">in</span> <span class="tok-b">zip</span>(T[i], T[r])]</li><li>        basis[r] = e  <span class="tok-c"># e enters the basis</span></li><li>    <span class="tok-k">return</span> T, basis  <span class="tok-c"># optimal</span></li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text explanation below is just as complete.</p></noscript>
+</figure>
+
+<h3>Why it works</h3>
+<p>The correctness of the simplex method breaks down into three small questions. Let's take them one at a time.</p>
+<p><strong>1. Is every step still a feasible solution?</strong> Yes, and that's exactly what the ratio test is for. As the entering variable grows, every basic variable changes along with it; the ratio test picks out "the first one to hit 0" and lets the entering variable grow exactly that far and no further. So after the pivot, every basic variable is still ≥ 0, and the <var>b</var> column never contains a negative number.</p>
+<p><strong>2. Can the objective value get worse?</strong> No. The entering variable's coefficient in the z row is negative, which means each unit it grows adds a positive amount to the objective; and the amount it grows (the smallest ratio) is ≥ 0. Multiply the two, and the objective only goes up, or stays the same when the ratio is 0.</p>
+<p><strong>3. When it stops, why is the answer guaranteed to be optimal?</strong> This is the most beautiful part. When the simplex method stops, the z row has no negative numbers. Take the bakery's final tableau: the z row [0, 0, 3/2, 0, 1/2 | 21], translated back into a formula, says:</p>
+<div class="formula"><var>z</var> = 21 − (3/2)·<var>s</var><sub>1</sub> − 0·<var>s</var><sub>2</sub> − (1/2)·<var>s</var><sub>3</sub></div>
+<p>This equation holds for <strong>every</strong> feasible production plan (it's just another way of writing the original equations after row operations). And in any feasible plan, the slack variables are all ≥ 0, so everything being subtracted is ≥ 0, and the profit can never exceed 21. Our current plan makes <var>s</var><sub>1</sub> = <var>s</var><sub>3</sub> = 0 and reaches 21, so it's the best. No need to compare all the vertices; a single tableau is the proof.</p>
+<p><strong>Could it go on forever?</strong> There are only finitely many ways to choose a basis. If the objective value strictly increased at every step, we could never return to an earlier basis, so it would have to stop. The only trouble comes from steps where "the objective value doesn't increase," and that's the topic of the next section.</p>
+
+<h2 id="s6">Degeneracy and Bland's rule</h2>
+<p>If the smallest ratio in the ratio test is 0, the entering variable doesn't actually grow at all. The basis changes, but the vertex you're at doesn't move and the objective value doesn't change. A pivot that marks time in place like this is called <strong>degenerate</strong>.</p>
+<p>Degeneracy usually happens when "too many constraints crowd into the same vertex." In the plane, two constraints are enough to pin down a vertex; if three lines happen to pass through the same point, that vertex can be described "using which two constraints" in several ways, each corresponding to a different basis. The simplex method switches back and forth among these bases and looks busy, while actually standing in the same place the whole time.</p>
+<p>Most of the time, after marking time a few times, it finds a way out. But in certain specially designed examples, the pivot choices happen to form a loop, return to a basis seen before, and then repeat forever. This is called <strong>cycling</strong>. In the visualization above, pick "An example that cycles" and play it with the "most negative coefficient" rule: every step marks time in place, and after 6 pivots the tableau is back to how it started.</p>
+<p>The fix is surprisingly simple. It's called <strong>Bland's rule</strong>, proposed by Robert Bland in 1977:</p>
+<ul>
+  <li>When choosing the entering variable: among the columns with a negative z-row entry, pick the one with the <strong>smallest index</strong> (not the most negative coefficient).</li>
+  <li>When choosing the leaving variable: if several rows tie for the smallest ratio, pick the row whose <strong>basic variable has the smallest index</strong>.</li>
+</ul>
+<p>As long as you keep following this rule, the simplex method is guaranteed never to cycle, so it always stops within finitely many steps. The proof of this guarantee is fairly long; it carefully tracks "what happens to the variable with the largest index if a cycle occurs" and derives a contradiction, so for now just accept the conclusion. Switch the visualization's rule to Bland's rule and play it again, and you'll see it mark time a few times before finally breaking free and finding the optimal value 5/4.</p>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>If Bland's rule is so reliable, why don't practical solvers use it all the time? Because "pick the smallest index" completely ignores which variable pays off best, so it often takes more steps in ordinary cases. Real software usually uses a smarter choice most of the time, and switches to Bland's rule or another anti-cycling trick only when it detects degeneracy, for example nudging <var>b</var> by tiny, tiny amounts so that ties disappear.</p></aside>
+
+<h2 id="s7">Where the first feasible solution comes from</h2>
+<p>So far we've always started from the origin, because the bakery's <var>b</var> values are all ≥ 0, so "doing nothing" is always feasible. But if one constraint says "make at least 2 batches," that is, −<var>x</var> − <var>y</var> ≤ −2, then the origin isn't feasible and the simplex method doesn't even have a starting point.</p>
+<p>The trick here is to solve an <strong>auxiliary problem</strong> first. We add a new variable <var>x</var><sub>0</sub> and loosen every constraint to "left side − <var>x</var><sub>0</sub> ≤ <var>b</var><sub><var>i</var></sub>." As long as <var>x</var><sub>0</sub> is large enough, any constraint can be satisfied, so the auxiliary problem always has a feasible solution. Then we make <var>x</var><sub>0</sub> as small as possible:</p>
+<ul>
+  <li>If it can be pushed all the way down to <var>x</var><sub>0</sub> = 0, no loosening is needed: the original problem has a feasible solution, and the auxiliary problem's final tableau is the original problem's starting point.</li>
+  <li>If it can't reach 0 no matter what, the original constraints contradict each other and the problem is infeasible.</li>
+</ul>
+<p>The auxiliary problem is solved with the simplex method too; only the first step needs a special pivot: let <var>x</var><sub>0</sub> enter and let the row with the most negative <var>b</var> leave, and the tableau becomes entirely feasible. This "find a feasible solution first, then find the optimal one" approach is usually called the <strong>two-phase method</strong>. It also handles the infeasible case from the "four endings" above: the simplex method doesn't just give answers when there is one; it can also tell you "there's no solution."</p>
+
+<h2 id="s8">Duality: prices and certificates</h2>
+<p>This section holds the most elegant idea in linear programming. It's more abstract, so let's take it slowly and begin with a story.</p>
+<p>A wholesaler comes to Mei and says, "I'll buy all of today's oven time, flour and eggs from you. I'll pay you <var>u</var><sub>1</sub> per hour of oven time, <var>u</var><sub>2</sub> per kilogram of flour and <var>u</var><sub>3</sub> per tray of eggs." Mei naturally thinks: if I used these ingredients to bake a batch of cookies myself, I'd earn 2 hundred; so for the ingredients of one batch of cookies, you'll have to pay me at least 2 hundred, or I won't sell. The same goes for cakes. The wholesaler wants Mei to say yes while spending as little as possible, so the problem he has to solve is:</p>
+<div class="formula">minimize 8<var>u</var><sub>1</sub> + 14<var>u</var><sub>2</sub> + 18<var>u</var><sub>3</sub><br>subject to: <var>u</var><sub>1</sub> + 2<var>u</var><sub>2</sub> + <var>u</var><sub>3</sub> ≥ 2 (buying the ingredients for one batch of cookies costs at least 2)<br><var>u</var><sub>1</sub> + <var>u</var><sub>2</sub> + 3<var>u</var><sub>3</sub> ≥ 3 (buying the ingredients for one batch of cakes costs at least 3)<br><var>u</var><sub>1</sub>, <var>u</var><sub>2</sub>, <var>u</var><sub>3</sub> ≥ 0</div>
+<p>This problem is called the <strong>dual</strong> of the original problem, and the original is called the <strong>primal</strong>. Look closely: the dual's coefficients are the primal's coefficients "transposed." Each original constraint becomes a price variable, each original variable becomes a constraint, maximize becomes minimize, and <var>b</var> and <var>c</var> trade places.</p>
+
+<h3>Weak duality: any price is an upper bound</h3>
+<p>As long as the wholesaler offers a set of prices that meets the conditions, the total he pays is never less than what Mei can earn. The reason takes only a few lines, so read them slowly. For any feasible production plan (<var>x</var>, <var>y</var>),</p>
+<div class="formula">2<var>x</var> + 3<var>y</var><br>≤ (<var>u</var><sub>1</sub> + 2<var>u</var><sub>2</sub> + <var>u</var><sub>3</sub>)<var>x</var> + (<var>u</var><sub>1</sub> + <var>u</var><sub>2</sub> + 3<var>u</var><sub>3</sub>)<var>y</var><br>= <var>u</var><sub>1</sub>(<var>x</var> + <var>y</var>) + <var>u</var><sub>2</sub>(2<var>x</var> + <var>y</var>) + <var>u</var><sub>3</sub>(<var>x</var> + 3<var>y</var>)<br>≤ 8<var>u</var><sub>1</sub> + 14<var>u</var><sub>2</sub> + 18<var>u</var><sub>3</sub></div>
+<p>The first inequality uses the dual's constraints (and <var>x</var>, <var>y</var> ≥ 0), the middle step just rearranges, and the second inequality uses the primal's constraints (and prices ≥ 0). This conclusion is called <strong>weak duality</strong>: the objective value of any feasible solution of the primal is ≤ the objective value of any feasible solution of the dual.</p>
+<p>For example, the prices (3, 0, 0) meet the conditions (3 ≥ 2 and 3 ≥ 3), and the total is 24, so Mei's profit can never exceed 24. The prices (1, 0, 1) work too, with a total of 26, another upper bound, just a looser one.</p>
+
+<h3>Strong duality: the best prices equal the best profit</h3>
+<p>So what are the cheapest prices? The answer is (3/2, 0, 1/2), with a total of 8 × 3/2 + 18 × 1/2 = 12 + 9 = 21, exactly Mei's best profit! This is no coincidence; it's one of the most important theorems of linear programming, called <strong>strong duality</strong>: whenever the primal has an optimal solution, so does the dual, and their optimal values are exactly equal.</p>
+<p>Even better, you don't have to solve the dual separately. Look back at the final z row from the simplex method, [0, 0, 3/2, 0, 1/2 | 21]: the numbers under the slack variables <var>s</var><sub>1</sub>, <var>s</var><sub>2</sub> and <var>s</var><sub>3</sub> are exactly 3/2, 0 and 1/2. While searching for the best production plan, the simplex method computes the best prices along the way.</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>A dual solution is a <strong>certificate</strong> for the optimal solution. Multiply the oven constraint by 3/2 and the egg constraint by 1/2, add them up, and you get 2<var>x</var> + 3<var>y</var> ≤ 21. Anyone holding these multipliers can verify "the profit can't exceed 21" themselves with a few multiplications and additions, without having to trust your program at all.</p></aside>
+<p>These prices also have a very practical meaning, and they're called <strong>shadow prices</strong>. The oven's price is 3/2, which means that if Mei could borrow 1 more hour of oven time, her best profit would go up by about 1.5 hundred. The flour's price is 0, because she couldn't use it all up anyway (the optimal solution uses only 11 kg), so extra flour wouldn't help. One more tray of eggs earns about 0.5 hundred more. So if someone offered to sell her oven time, 1 hundred per hour would be a good deal, but 3 hundred would not.</p>
+<p>You'll also notice a pattern: a resource that has some left over in the optimal solution (flour) always has price 0, and a resource with a nonzero price (oven, eggs) is always used up exactly in the optimal solution. This is called <strong>complementary slackness</strong>, and it's another handy tool for checking whether a solution is optimal.</p>
+
+<h2 id="s9">Writing graph problems as linear programs</h2>
+<p>The power of linear programming is that many problems that look completely unrelated can be translated into it. Let's demonstrate with two graph problems you may already know.</p>
+
+<h3>Shortest paths</h3>
+<p>In <a href="../../../en/graph/shortest-paths/">single-source shortest paths</a>, we want the shortest distance from a start vertex <var>s</var> to every vertex. Give each vertex <var>v</var> a variable <var>d</var><sub><var>v</var></sub>, and for each edge from <var>u</var> to <var>v</var> with length <var>w</var>, write down the constraint:</p>
+<div class="formula"><var>d</var><sub><var>v</var></sub> ≤ <var>d</var><sub><var>u</var></sub> + <var>w</var>　　(for every edge <var>u</var> → <var>v</var>)<br><var>d</var><sub><var>s</var></sub> = 0<br>maximize the sum of all <var>d</var><sub><var>v</var></sub></div>
+<p>Why "maximize"? Imagine each vertex is a bead and each edge is a piece of string of length <var>w</var>, with the start nailed to the wall. The constraint says "bead <var>v</var> can't be farther from the wall than bead <var>u</var> plus the length of the string." Now pull every bead outward as far as it will go, until the strings are taut; the spot where each bead stops is exactly its shortest distance. If you changed it to "minimize," setting every <var>d</var><sub><var>v</var></sub> to 0 would satisfy the constraints, and you'd learn nothing at all.</p>
+<p>A small example: there's a road of length 4 from <var>s</var> to <var>a</var>, one of length 1 from <var>s</var> to <var>b</var>, and one of length 2 from <var>b</var> to <var>a</var>. The constraints are <var>d</var><sub><var>a</var></sub> ≤ 4, <var>d</var><sub><var>b</var></sub> ≤ 1 and <var>d</var><sub><var>a</var></sub> ≤ <var>d</var><sub><var>b</var></sub> + 2. <var>d</var><sub><var>b</var></sub> is at most 1, so <var>d</var><sub><var>a</var></sub> is at most 3, less than the direct road's 4: exactly the answer where the detour is shorter. This chapter's notebook has a challenge where you use the simplex method you wrote yourself to solve a LeetCode-style problem in just this way.</p>
+
+<h3>Maximum flow</h3>
+<p>In <a href="../../../en/graph/maximum-flow/">maximum flow</a>, each edge (<var>u</var>, <var>v</var>) has a capacity <var>c</var>(<var>u</var>, <var>v</var>), and we want to send as much as possible from a source <var>s</var> to a sink <var>t</var>. Give each edge a variable <var>f</var><sub><var>uv</var></sub> for its flow:</p>
+<div class="formula">0 ≤ <var>f</var><sub><var>uv</var></sub> ≤ <var>c</var>(<var>u</var>, <var>v</var>)　　(no edge exceeds its capacity)<br>total flow into <var>v</var> = total flow out of <var>v</var>　　(for every vertex other than <var>s</var> and <var>t</var>)<br>maximize total flow out of <var>s</var> − total flow into <var>s</var></div>
+<p>Every line is linear, so maximum flow is a linear program. Even more interesting: write out the dual of this linear program, tidy it up carefully, and you get the "minimum cut." The max-flow min-cut theorem is really strong duality dressed up in graph-theory clothes.</p>
+<p>And there's more good news: for problems like shortest paths and maximum flow, as long as the edge lengths or capacities are integers, the optimal vertex found by the simplex method is also guaranteed to be integral. This comes from a special property of the constraint matrix (called total unimodularity), which keeps these problems from falling into the "integer programming is hard" trap.</p>
+
+<h2 id="s10">How fast is the simplex method?</h2>
+<p>Each pivot of the simplex method does row operations on the whole tableau, which is about O(<var>m</var>(<var>m</var> + <var>n</var>)) work with <var>m</var> constraints and <var>n</var> variables. The real question is: how many pivots does it take?</p>
+<p>Surprisingly, the theoretical answer isn't pretty. In 1972, Klee and Minty constructed a family of "squashed cubes" that force the simplex method with the "most negative coefficient" rule to visit all 2<sup><var>n</var></sup> vertices, so the worst case takes exponential time. People later found similar bad examples for many other pivoting rules, too.</p>
+<p>In practice, though, the simplex method is almost always fast, and the number of pivots is usually around the number of constraints. Why the worst case and real-world behavior differ so much has long been a fascinating research question. A later theory called "smoothed analysis" proved that for one version of the simplex method, as soon as the input carries a tiny bit of random noise, it needs only polynomial time in expectation: those bad examples are actually very "fragile."</p>
+<p>In theory, linear programming really can be solved in polynomial time. The <strong>ellipsoid method</strong> of 1979 was the first to prove it, but it runs slowly in practice. The <strong>interior-point method</strong> of 1984 heads straight for the optimum through the "inside" of the feasible region instead of walking along the edges; it has a polynomial-time guarantee and is also very fast in practice. Today's commercial solvers usually offer both the simplex method and interior-point methods.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>List every vertex</td><td>O(C(<var>m</var> + <var>n</var>, <var>n</var>) · <var>n</var><sup>3</sup>)</td><td>Solve one system per vertex; only for very small problems</td></tr>
+    <tr><td>Simplex: one pivot</td><td>O(<var>m</var>(<var>m</var> + <var>n</var>))</td><td>One round of row operations on the whole tableau</td></tr>
+    <tr><td>Simplex: overall</td><td>Exponential in the worst case</td><td>In practice the number of pivots is usually small; one of the most widely used methods</td></tr>
+    <tr><td>Simplex + Bland's rule</td><td>Guaranteed to stop</td><td>Never cycles, but often takes more steps in ordinary cases</td></tr>
+    <tr><td>Ellipsoid method</td><td>Polynomial time</td><td>A theoretical milestone, but slow in practice</td></tr>
+    <tr><td>Interior-point method</td><td>Polynomial time</td><td>Good in theory and in practice; common for large problems</td></tr>
+    <tr><td>Integer programming</td><td>NP-hard</td><td>Requiring integer variables jumps to a whole other level of difficulty</td></tr>
+  </tbody>
+</table></div>
+
+<p>Finally, here are this chapter's key terms in one place, for easy review:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Term</th><th>Meaning</th><th>In the bakery example</th></tr></thead>
+  <tbody>
+    <tr><td>Feasible region</td><td>The points that satisfy every constraint; a convex region</td><td>A pentagon with five corners</td></tr>
+    <tr><td>Slack variable</td><td>How much room each constraint has left</td><td>Oven hours, kilograms of flour and trays of eggs left over</td></tr>
+    <tr><td>Basic solution</td><td>The solution you get by setting the nonbasic variables to 0; it corresponds to a vertex</td><td>The origin at the start, (3, 5) at the end</td></tr>
+    <tr><td>Entering / leaving variable</td><td>A column with a negative z-row entry / the row with the smallest ratio</td><td>In the first step, <var>y</var> enters and <var>s</var><sub>3</sub> leaves</td></tr>
+    <tr><td>Degeneracy</td><td>The smallest ratio is 0: the basis changes but nothing moves</td><td>Doesn't happen in this example</td></tr>
+    <tr><td>Dual prices</td><td>The numbers under the slack variables in the final z row</td><td>Oven 3/2, flour 0, eggs 1/2</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch29-linear-programming.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">pivot</span>(T, r, e):
+    <span class="tok-s">&quot;&quot;&quot;Pivot on T[r][e] and return the new tableau (without modifying the original T).&quot;&quot;&quot;</span>
+    a = T[r][e]
+    new_r = [v / a <span class="tok-k">for</span> v <span class="tok-k">in</span> T[r]]             <span class="tok-c"># divide the pivot row by the pivot, so the pivot becomes 1</span>
+    result = []
+    <span class="tok-k">for</span> i, row <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(T):
+        <span class="tok-k">if</span> i == r:
+            result.append(new_r)
+        <span class="tok-k">else</span>:
+            k = row[e]                        <span class="tok-c"># use the pivot row to clear column e of this row to 0</span>
+            result.append([row[j] - k * new_r[j] <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(row))])
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">solve_tableau</span>(T, basis):
+    <span class="tok-s">&quot;&quot;&quot;Keep pivoting with Bland&#x27;s rule. Returns (final tableau, basis), or None if unbounded.&quot;&quot;&quot;</span>
+    m = <span class="tok-b">len</span>(T) - <span class="tok-n">1</span>
+    width = <span class="tok-b">len</span>(T[<span class="tok-n">0</span>]) - <span class="tok-n">1</span>                     <span class="tok-c"># the last column is b, not a variable</span>
+    basis = <span class="tok-b">list</span>(basis)
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        z = T[m]
+        <span class="tok-c"># entering variable: the smallest-index column with a negative z-row entry</span>
+        e = <span class="tok-b">next</span>((j <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(width) <span class="tok-k">if</span> z[j] &lt; <span class="tok-n">0</span>), <span class="tok-k">None</span>)
+        <span class="tok-k">if</span> e <span class="tok-k">is</span> <span class="tok-k">None</span>:
+            <span class="tok-k">return</span> T, basis                   <span class="tok-c"># nothing negative left: already optimal</span>
+        rows = [i <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(m) <span class="tok-k">if</span> T[i][e] &gt; <span class="tok-n">0</span>]
+        <span class="tok-k">if</span> <span class="tok-k">not</span> rows:
+            <span class="tok-k">return</span> <span class="tok-k">None</span>                       <span class="tok-c"># this variable can grow forever: unbounded</span>
+        <span class="tok-c"># leaving variable: the row with the smallest ratio; on a tie, the smallest basic-variable index</span>
+        r = <span class="tok-b">min</span>(rows, key=<span class="tok-k">lambda</span> i: (T[i][-<span class="tok-n">1</span>] / T[i][e], basis[i]))
+        T = pivot(T, r, e)
+        basis[r] = e</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Linear Programming</strong><span>ch29-linear-programming.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch29-linear-programming.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch29-linear-programming.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch29-linear-programming.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch29-linear-programming.ipynb" download="ch29-linear-programming.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s11">Practice</h2>
+<details class="exercise">
+  <summary>Solve "the cheapest breakfast": minimize 15<var>a</var> + 20<var>b</var> subject to 4<var>a</var> + 8<var>b</var> ≥ 24, 3<var>a</var> + <var>b</var> ≥ 9 and <var>a</var>, <var>b</var> ≥ 0.</summary>
+  <p>First draw the feasible region. This time the constraints use "≥," so the feasible region lies on the "outer" side of the two lines and stretches forever toward the upper right. It isn't bounded, but since we want the minimum and the cost only keeps rising toward the upper right, the minimum still exists.</p>
+  <p>The feasible region has three corners. The first is on the <var>b</var> axis: with <var>a</var> = 0, fiber needs <var>b</var> ≥ 9 and protein needs <var>b</var> ≥ 3, so it's (0, 9), costing 180 dollars. The second is on the <var>a</var> axis: with <var>b</var> = 0, protein needs <var>a</var> ≥ 6 and fiber needs <var>a</var> ≥ 3, so it's (6, 0), costing 90 dollars. The third is where the two lines cross: from 3<var>a</var> + <var>b</var> = 9 we get <var>b</var> = 9 − 3<var>a</var>; substituting into 4<var>a</var> + 8<var>b</var> = 24 gives 4<var>a</var> + 72 − 24<var>a</var> = 24, so <var>a</var> = 2.4 and <var>b</var> = 1.8, costing 15 × 2.4 + 20 × 1.8 = 36 + 36 = 72 dollars.</p>
+  <p>Comparing the three corners, the cheapest is 2.4 servings of oats with 1.8 cups of soy milk, for 72 dollars. At that point both nutrients are met exactly, with nothing extra wasted, which makes good intuitive sense.</p>
+</details>
+<details class="exercise">
+  <summary>Rewrite this linear program in standard form: minimize 3<var>x</var> − 2<var>t</var> subject to <var>x</var> + <var>t</var> ≥ 2, <var>x</var> − <var>t</var> ≤ 4, <var>x</var> ≥ 0, where <var>t</var> can be any real number.</summary>
+  <p>Apply the four little tricks one step at a time. First, <var>t</var> has no nonnegativity constraint, so write <var>t</var> = <var>t</var>′ − <var>t</var>″ with <var>t</var>′, <var>t</var>″ ≥ 0. Second, minimizing 3<var>x</var> − 2<var>t</var> becomes maximizing −3<var>x</var> + 2<var>t</var>′ − 2<var>t</var>″. Third, multiply both sides of <var>x</var> + <var>t</var>′ − <var>t</var>″ ≥ 2 by −1 to get −<var>x</var> − <var>t</var>′ + <var>t</var>″ ≤ −2. Fourth, the second constraint was already "≤," and after substituting it's <var>x</var> − <var>t</var>′ + <var>t</var>″ ≤ 4.</p>
+  <p>So the standard form is: maximize −3<var>x</var> + 2<var>t</var>′ − 2<var>t</var>″ subject to −<var>x</var> − <var>t</var>′ + <var>t</var>″ ≤ −2, <var>x</var> − <var>t</var>′ + <var>t</var>″ ≤ 4 and <var>x</var>, <var>t</var>′, <var>t</var>″ ≥ 0. Notice the right-hand side of the first constraint is −2, so the origin isn't feasible; to actually solve it, you'd first need the two-phase method to find a starting feasible solution.</p>
+</details>
+<details class="exercise">
+  <summary>Use the simplex method (with the entering variable chosen as the most negative z-row entry) to solve: maximize 3<var>x</var> + <var>y</var> subject to <var>x</var> + <var>y</var> ≤ 4, <var>x</var> − <var>y</var> ≤ 2 and <var>x</var>, <var>y</var> ≥ 0. What are the final dual prices?</summary>
+  <p>The starting tableau's z row is [−3, −1, 0, 0 | 0]. The most negative entry is the −3 in the <var>x</var> column, so <var>x</var> enters. Ratio test: row one gives 4 ÷ 1 = 4 and row two gives 2 ÷ 1 = 2, so row two is smallest, <var>s</var><sub>2</sub> leaves, and the pivot is 1. Dividing row two by 1 leaves it unchanged as [1, −1, 0, 1 | 2]; subtracting it from row one gives [0, 2, 1, −1 | 2]; adding 3 times it to the z row gives [0, −4, 0, 3 | 6]. Now <var>x</var> = 2, <var>y</var> = 0, and the profit is 6.</p>
+  <p>The z row still has −4 in the <var>y</var> column, so <var>y</var> enters. Row one's coefficient is 2, with ratio 2 ÷ 2 = 1; row two's coefficient is −1, so it's skipped. So <var>s</var><sub>1</sub> leaves and the pivot is 2. Dividing row one by 2 gives [0, 1, 1/2, −1/2 | 1]; adding it to row two gives [1, 0, 1/2, 1/2 | 3]; adding 4 times it to the z row gives [0, 0, 2, 1 | 10].</p>
+  <p>The z row has no negative numbers left, so the optimal solution is <var>x</var> = 3, <var>y</var> = 1, with maximum 10. The dual prices are the 2 and 1 under the slack variables. Check the certificate: 2 times the first constraint plus 1 times the second gives 3<var>x</var> + <var>y</var> ≤ 2 × 4 + 1 × 2 = 10, exactly the optimal value.</p>
+</details>
+<details class="exercise">
+  <summary>Someone claims the optimal value of "maximize <var>x</var> + 2<var>y</var> subject to <var>x</var> + <var>y</var> ≤ 5, <var>y</var> ≤ 3, <var>x</var>, <var>y</var> ≥ 0" is 8. Without solving the whole problem, how can you confirm they're right?</summary>
+  <p>You need to confirm two things. First, 8 really is achievable: (<var>x</var>, <var>y</var>) = (2, 3) satisfies 2 + 3 = 5 ≤ 5 and 3 ≤ 3, and its objective value is 2 + 6 = 8. Second, nothing can beat 8: adding 1 times the first constraint and 1 times the second gives <var>x</var> + 2<var>y</var> ≤ 5 + 3 = 8. The multipliers 1 and 1 are both nonnegative, and every coefficient on the combined left side is at least the objective's coefficient (here they're exactly equal), so this is a valid certificate.</p>
+  <p>Put the two together, and 8 is the optimal value. That's the power of duality: one set of multipliers replaces an entire search.</p>
+</details>
+<details class="exercise">
+  <summary>In the bakery example, if the objective becomes <var>x</var> + <var>y</var>, both (6, 2) and (3, 5) are optimal. Explain why every point on the segment between them is optimal too.</summary>
+  <p>A point on the segment can be written as <var>p</var> = <var>t</var>·(6, 2) + (1 − <var>t</var>)·(3, 5) with 0 ≤ <var>t</var> ≤ 1. First, <var>p</var> is feasible because the feasible region is convex: both endpoints are in the region, so the whole segment is too. Second, the objective function is linear, so <var>p</var>'s objective value is <var>t</var> × 8 + (1 − <var>t</var>) × 8 = 8, the same as the two endpoints, which is the optimal value.</p>
+  <p>The same argument tells us something more general: all the optimal solutions of a linear program form a convex set (a point, an edge, a face, and so on). You'll never find two separate optimal solutions with a worse solution sitting between them.</p>
+</details>
+<details class="exercise">
+  <summary>When writing shortest paths as a linear program, what happens if you change "maximize the sum of all <var>d</var><sub><var>v</var></sub>" to "minimize"?</summary>
+  <p>If every <var>d</var><sub><var>v</var></sub> is set to 0, each constraint <var>d</var><sub><var>v</var></sub> ≤ <var>d</var><sub><var>u</var></sub> + <var>w</var> becomes 0 ≤ <var>w</var>, which always holds when edge lengths are nonnegative. So the minimum is just 0, which tells us nothing at all about any distance.</p>
+  <p>The constraints <var>d</var><sub><var>v</var></sub> ≤ <var>d</var><sub><var>u</var></sub> + <var>w</var> can only give "upper bounds" on distances (it's no farther than going this way), so you have to push each <var>d</var><sub><var>v</var></sub> up as far as possible, until it won't budge any more; that's where the true shortest distance is. It's just like a string: you have to pull it taut to measure its length.</p>
+</details>
+
+
+
+<h2 id="s12">What's next</h2>
+<p>Linear programming gathers many problems into one framework: shortest paths, maximum flow, resource allocation, and even many approximation algorithms, which first solve a linear program and then "round" the answer to an integer solution (you'll see this in the chapter on <a href="../../../en/topics/approximation/">approximation algorithms</a>). If you'd like to review the row operations behind the simplex method, see <a href="../../../en/topics/matrix-operations/">matrix operations</a>; to see the graph problems in their original form, go back to <a href="../../../en/graph/shortest-paths/">single-source shortest paths</a> and <a href="../../../en/graph/maximum-flow/">maximum flow</a>.</p>
+<p>The next chapter, <a href="../../../en/topics/fft/">polynomials and the fast Fourier transform</a>, heads in a completely different direction: multiplying two polynomials directly takes O(<var>n</var><sup>2</sup>), but after switching to a different representation, it can be done in O(<var>n</var> log <var>n</var>). It's another lovely story of a problem that becomes easy once you look at it from a new angle.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch29"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/topics/matrix-operations/"><small>Previous · Chapter 28</small><span>Matrix operations</span></a><a class="next" href="../../../en/topics/fft/"><small>Next · Chapter 30</small><span>Polynomials and FFT</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">Writing the problem as math</a></li><li><a href="#s3">Geometry: the feasible region and its vertices</a></li><li><a href="#s4">Standard form and slack form</a></li><li><a href="#s5">The simplex method: climbing along the edges</a></li><li><a href="#s6">Degeneracy and Bland&#x27;s rule</a></li><li><a href="#s7">Where the first feasible solution comes from</a></li><li><a href="#s8">Duality: prices and certificates</a></li><li><a href="#s9">Writing graph problems as linear programs</a></li><li><a href="#s10">How fast is the simplex method?</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s11">Practice</a></li><li><a href="#s12">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

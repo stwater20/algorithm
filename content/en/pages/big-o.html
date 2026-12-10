@@ -1,0 +1,231 @@
+<!--
+{
+  "id": "ch03",
+  "kind": "chapter",
+  "chapter": "ch03",
+  "notebooks": [
+    "ch03-big-o"
+  ],
+  "slug": "basics/big-o/",
+  "title": "Big O Notation Explained: Time Complexity, O, Ω and Θ from Intuition to Precise Definitions",
+  "h1": "Characterizing Running Times: From Intuition to O, Ω and Θ",
+  "nav": "Time complexity",
+  "desc": "Build an intuition for time complexity with everyday examples, then meet the precise definitions of O, Ω, Θ, o and ω and what the constants c and n₀ mean. Find n₀ yourself in an interactive chart, and compare how polynomials, logarithms, exponentials, factorials and log* grow.",
+  "card": "From the intuition of counting steps to precise definitions of O, Ω and Θ, and how common functions grow."
+}
+-->
+<p class="lede">Before we meet any particular algorithm, let's talk about something that sounds simple: how do you say that one method is "faster" than another? The answer to that question holds one of the most important ideas in the whole world of algorithms.</p>
+
+<h2>Let's start with an everyday problem</h2>
+<p>Imagine you have a stack of photos and want to find one particular picture. If there are only 10 photos, whatever method you use, you will find it within a few seconds. But what if there are ten thousand photos, or a million? Now the differences between methods get magnified: some methods stay relaxed, while others become so slow you want to give up.</p>
+<p>So when we talk about how fast an algorithm is, what we really care about is usually not "how many seconds it takes on 10 items," but "how the time grows as the data gets bigger and bigger." That "shape of growth" is exactly what time complexity tries to describe.</p>
+
+<h2>Count steps, don't use a stopwatch</h2>
+<p>You might think: why not just time it with a stopwatch? Timing certainly has its uses, but it is easily swayed by other things, such as how new the computer is, whether other programs happen to be running, and which programming language you use. The same piece of code can differ by several times on different computers.</p>
+<p>So we take a steadier point of view: count roughly how many "basic actions" an algorithm needs, such as comparing two numbers, swapping two positions, or reading one cell. If the amount of data is <var>n</var>, we try to write the number of actions as an expression in <var>n</var>. That way, whatever computer we are on, we can compare different methods with the same ruler.</p>
+
+<h2>Big-O is really about the big picture</h2>
+<p>Suppose a method needs 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 actions. When <var>n</var> is small, every term matters; but once <var>n</var> reaches ten thousand or a million, the <var>n</var><sup>2</sup> term becomes so big that the rest can almost be ignored. The coefficient 3 in front matters too, but it does not change the shape of the growth: "double the data, and the time roughly quadruples."</p>
+<p>Big-O notation is the way of writing down that big picture. We say that the method's time complexity is <strong>O(<var>n</var><sup>2</sup>)</strong>, which roughly means: "once there is enough data, the number of actions it needs is at most on the scale of <var>n</var><sup>2</sup>." The strict mathematical definition is a bit more precise (the section "From intuition to precise definitions" later on this page explains it carefully), but when you are just starting out, the intuition "look only at the fastest-growing term and ignore constant factors" is more than enough.</p>
+
+<h2>Try it: as n slowly grows</h2>
+<p>The little tool below works out roughly how many actions several common complexities need for different amounts of data. We also assume the computer can do 100 million basic actions per second, and convert that into roughly how long it would take. Try slowly dragging the input size to the right, and see which methods stay relaxed and which start to struggle.</p>
+
+<figure class="viz" data-viz="growth">
+  <div class="viz-stage"></div>
+  <figcaption>The bar lengths use a log scale; otherwise the fastest-growing ones would squeeze the other bars until they were nearly invisible. Real times vary with the computer and the code, so these are only estimates to help build intuition.</figcaption>
+  <noscript><p>This interactive tool needs JavaScript, but the table below sums up the same ideas.</p></noscript>
+</figure>
+
+<p>You will probably notice something a little startling: with a million items, the O(<var>n</var> log <var>n</var>) method takes less than a second, the O(<var>n</var><sup>2</sup>) method keeps you waiting for hours, and the O(2<sup><var>n</var></sup>) method would not finish even if you waited until the end of the universe. That is why we are willing to spend time learning better algorithms: when there is a lot of data, a good method is not just "a little faster"; it is the difference between "possible" and "impossible."</p>
+
+<h2>Some common growth rates</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Complexity</th><th>In plain words</th><th>Examples from life or this site</th></tr></thead>
+  <tbody>
+    <tr><td>O(1)</td><td>About the same number of actions, however much data there is</td><td>Opening a book to its first page</td></tr>
+    <tr><td>O(log <var>n</var>)</td><td>Double the data, and it takes just one more step</td><td><a href="{{link:ch02-binary-search}}">Binary search</a>, looking up a word in a dictionary</td></tr>
+    <tr><td>O(<var>n</var>)</td><td>Double the data, and the time doubles too</td><td>Taking attendance from the first name to the last</td></tr>
+    <tr><td>O(<var>n</var> log <var>n</var>)</td><td>A little more than linear, still very efficient</td><td><a href="{{link:ch02-merge-sort}}">Merge sort</a>, <a href="{{link:ch07}}">quick sort</a> on average</td></tr>
+    <tr><td>O(<var>n</var><sup>2</sup>)</td><td>Double the data, and the time quadruples</td><td><a href="{{link:ch02-bubble-sort}}">Bubble sort</a>, <a href="{{link:ch02-insertion-sort}}">insertion sort</a>, everyone shaking hands with everyone else once</td></tr>
+    <tr><td>O(2<sup><var>n</var></sup>)</td><td>Each extra item doubles the time</td><td>Trying every possible combination</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>A few gentle reminders</h2>
+<p><strong>Constants are not unimportant; they are just outside what Big-O cares about.</strong> Two methods that are both O(<var>n</var>) can still differ in real speed by several times. Big-O helps us tell apart differences in "class"; to find out which of two methods in the same class is faster, you still need to measure.</p>
+<p><strong>One algorithm can have several cases.</strong> Insertion sort, for example, is very fast when the data is almost sorted, but slow when it is completely reversed. So we often discuss the "best case," "average case" and "worst case" separately. When nothing else is said, people usually mean the worst case, because it works like a guarantee: however unlucky you are, it will never be slower than that.</p>
+<p><strong>Time is not the only cost.</strong> Besides taking time, an algorithm also uses memory. The way we describe memory use is called "space complexity," and it is written just like time complexity. Sometimes we use a bit more space in exchange for more speed, which is a very common trade-off in algorithm design.</p>
+
+<h2>From intuition to precise definitions</h2>
+<p>So far we have relied on intuition: "look only at the fastest-growing term and ignore constant factors." That intuition is enough most of the time, but once we hit subtler questions, such as "which is bigger, <var>n</var> log <var>n</var> or <var>n</var><sup>1.1</sup>?" or "is insertion sort O(<var>n</var><sup>2</sup>) or O(<var>n</var>)?", intuition alone falls short. That is when we need to say things more precisely.</p>
+<p>This section introduces five <strong>asymptotic notations</strong>: O, Ω, Θ, o and ω. "Asymptotic" means "we only care about what happens as <var>n</var> gets larger and larger." All of them describe functions, such as an algorithm's worst-case running time <var>T</var>(<var>n</var>). We only consider functions that are never negative once <var>n</var> is large enough, which running times and memory use always are.</p>
+<p>Please don't let the symbols scare you. Each definition just spells out one plain sentence more carefully: "From some point on (<var>n</var><sub>0</sub>), if we may multiply by a fixed factor (<var>c</var>), one function always stays on one side of the other."</p>
+
+<h2>Upper bounds: O-notation</h2>
+<aside class="callout def"><p class="callout-title">Definition: O-notation</p><p>We write <var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>)), read "<var>f</var> is big-O of <var>g</var>," when we can find positive constants <var>c</var> and <var>n</var><sub>0</sub> so that 0 ≤ <var>f</var>(<var>n</var>) ≤ <var>c</var> · <var>g</var>(<var>n</var>) holds for every <var>n</var> ≥ <var>n</var><sub>0</sub>.</p></aside>
+<p>Each of the two constants has its own job. <var>c</var> lets us stretch <var>g</var> by some factor, since we never cared about constant factors anyway; <var>n</var><sub>0</sub> lets us ignore a short stretch at the beginning, since we only care about what happens when <var>n</var> is large. As long as we can find <strong>one</strong> such pair <var>c</var> and <var>n</var><sub>0</sub>, the definition is satisfied. These numbers are often called "witnesses," because they can testify that the statement is true.</p>
+<p>Let's try it on our earlier example, <var>f</var>(<var>n</var>) = 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20. We want to show it is O(<var>n</var><sup>2</sup>).</p>
+<ul>
+  <li><strong>Witness 1: <var>c</var> = 4.</strong> For 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 ≤ 4<var>n</var><sup>2</sup>, we need <var>n</var><sup>2</sup> − 5<var>n</var> − 20 ≥ 0. Solving this quadratic inequality shows it holds for <var>n</var> ≥ 7.62…, so we take <var>n</var><sub>0</sub> = 8. Checking by hand: at <var>n</var> = 7 the left side is 202 and the right side 196, not yet; at <var>n</var> = 8 the left side is 252 and the right side 256, and from here on it always holds.</li>
+  <li><strong>Witness 2: <var>c</var> = 28.</strong> When <var>n</var> ≥ 1, 5<var>n</var> ≤ 5<var>n</var><sup>2</sup> and 20 ≤ 20<var>n</var><sup>2</sup>, so <var>f</var>(<var>n</var>) ≤ 3<var>n</var><sup>2</sup> + 5<var>n</var><sup>2</sup> + 20<var>n</var><sup>2</sup> = 28<var>n</var><sup>2</sup>, and <var>n</var><sub>0</sub> = 1 is enough.</li>
+</ul>
+<p>Both sets of witnesses are correct. The bigger you make <var>c</var>, the smaller <var>n</var><sub>0</sub> can usually be; in a proof, just pick whichever pair is easiest to work with.</p>
+<p>The other way around, to show that a function is <strong>not</strong> O(<var>g</var>), you have to show that "no choice of <var>c</var> and <var>n</var><sub>0</sub> works." For example, <var>n</var><sup>3</sup>/6 is not O(<var>n</var><sup>2</sup>): if <var>n</var><sup>3</sup>/6 ≤ <var>c</var><var>n</var><sup>2</sup>, dividing both sides by <var>n</var><sup>2</sup> gives <var>n</var> ≤ 6<var>c</var>. But <var>c</var> is fixed, so as soon as <var>n</var> is bigger than 6<var>c</var> (and bigger than <var>n</var><sub>0</sub>), the inequality breaks. However large you make <var>c</var>, it can only hold out for a while.</p>
+<aside class="callout think"><p class="callout-title">This "=" is not really an equals sign</p><p>The equals sign in <var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>)) can only be read from left to right. A more precise way to think of it: O(<var>g</var>(<var>n</var>)) is the set of "all functions that <var>c</var> · <var>g</var>(<var>n</var>) can keep below it," and <var>f</var> is one member of that set. So <var>n</var> = O(<var>n</var><sup>2</sup>) is true, but writing it the other way, O(<var>n</var><sup>2</sup>) = <var>n</var>, makes no sense. People use the equals sign simply because it is convenient to write.</p></aside>
+
+<h2>Lower bounds: Ω-notation</h2>
+<aside class="callout def"><p class="callout-title">Definition: Ω-notation</p><p>We write <var>f</var>(<var>n</var>) = Ω(<var>g</var>(<var>n</var>)), read "big-omega," when we can find positive constants <var>c</var> and <var>n</var><sub>0</sub> so that 0 ≤ <var>c</var> · <var>g</var>(<var>n</var>) ≤ <var>f</var>(<var>n</var>) holds for every <var>n</var> ≥ <var>n</var><sub>0</sub>.</p></aside>
+<p>Ω is the mirror image of O: it says "<var>f</var> is at least as big as <var>g</var>." For example, 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 ≥ 3<var>n</var><sup>2</sup> holds for every <var>n</var> ≥ 1, so with <var>c</var> = 3 and <var>n</var><sub>0</sub> = 1, it is Ω(<var>n</var><sup>2</sup>).</p>
+<p>Here is a more interesting example: 2<sup><var>n</var></sup> = Ω(<var>n</var><sup>3</sup>). Take <var>c</var> = 1 and see where 2<sup><var>n</var></sup> ≥ <var>n</var><sup>3</sup> starts to hold. At <var>n</var> = 1, 2 ≥ 1 is true, but it fails for every <var>n</var> from 2 to 9 (at <var>n</var> = 9, for example, 512 is smaller than 729); at <var>n</var> = 10, 1,024 ≥ 1,000, and from then on it never loses again. The definition requires it to hold "for every <var>n</var> ≥ <var>n</var><sub>0</sub>," so <var>n</var><sub>0</sub> has to be 10, not 1.</p>
+<p>Ω is very useful when analyzing algorithms, because it lets you say "this algorithm needs at least this much time." For example, any sorting algorithm has to look at every number at least once, so its running time is always Ω(<var>n</var>). Chapter 8 proves a stronger result: any algorithm that sorts only by "comparing sizes" must take Ω(<var>n</var> log <var>n</var>) in the worst case.</p>
+
+<h2>Just right: Θ-notation</h2>
+<aside class="callout def"><p class="callout-title">Definition: Θ-notation</p><p>We write <var>f</var>(<var>n</var>) = Θ(<var>g</var>(<var>n</var>)), read "big-theta," when we can find positive constants <var>c</var><sub>1</sub>, <var>c</var><sub>2</sub> and <var>n</var><sub>0</sub> so that 0 ≤ <var>c</var><sub>1</sub> · <var>g</var>(<var>n</var>) ≤ <var>f</var>(<var>n</var>) ≤ <var>c</var><sub>2</sub> · <var>g</var>(<var>n</var>) holds for every <var>n</var> ≥ <var>n</var><sub>0</sub>.</p></aside>
+<p>Θ squeezes <var>f</var> between two curves: <var>c</var><sub>2</sub> · <var>g</var> above and <var>c</var><sub>1</sub> · <var>g</var> below. An important fact follows straight from the definition:</p>
+<div class="formula"><var>f</var>(<var>n</var>) = Θ(<var>g</var>(<var>n</var>))　⇔　<var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>)) and <var>f</var>(<var>n</var>) = Ω(<var>g</var>(<var>n</var>))</div>
+<p>For example, 4<var>n</var> log<sub>2</sub> <var>n</var> + 10 = Θ(<var>n</var> log <var>n</var>). For the lower bound, take <var>c</var><sub>1</sub> = 4: the extra 10 only makes <var>f</var> bigger, so it holds from <var>n</var> = 1 on. For the upper bound, take <var>c</var><sub>2</sub> = 5: we need 4<var>n</var> log<sub>2</sub> <var>n</var> + 10 ≤ 5<var>n</var> log<sub>2</sub> <var>n</var>, that is, <var>n</var> log<sub>2</sub> <var>n</var> ≥ 10. At <var>n</var> = 4 it is 8, just short; at <var>n</var> = 5 it is about 11.6, which is enough. So <var>n</var><sub>0</sub> = 5.</p>
+
+<h3>Be careful when you say "insertion sort is O(n²)"</h3>
+<p>With precise definitions in hand, we can tell which of these statements are true:</p>
+<ul>
+  <li>"Insertion sort's running time is O(<var>n</var><sup>2</sup>)." <strong>True.</strong> Whatever the input looks like, it never exceeds some <var>c</var><var>n</var><sup>2</sup>.</li>
+  <li>"Insertion sort's running time is Ω(<var>n</var>)." <strong>True.</strong> Even when the input is already sorted, it has to look at every number once.</li>
+  <li>"Insertion sort's running time is Θ(<var>n</var><sup>2</sup>)." <strong>False</strong>, at least not for every input: an already sorted input takes only Θ(<var>n</var>).</li>
+  <li>"Insertion sort's <strong>worst-case</strong> running time is Θ(<var>n</var><sup>2</sup>)." <strong>True.</strong> This is the most precise way to describe it.</li>
+</ul>
+<p>In everyday conversation, in job interviews and in many articles online, people often use O to mean Θ. When someone says "merge sort is O(<var>n</var> log <var>n</var>)," for example, what they really mean is that it is exactly that class. That is not a big problem, but when you read it, keep in mind that O by itself only guarantees "no slower than this"; it allows the real thing to be much faster.</p>
+
+<h2>Find c and n₀ yourself</h2>
+<p>The tool below draws <var>f</var>(<var>n</var>) and <var>c</var> · <var>g</var>(<var>n</var>) on the same chart. Choose <var>f</var>, <var>g</var> and the relation you want to check, then drag the <var>c</var> slider. The green area on the chart is the part where "from here on, the inequality always holds," and the leftmost dashed line marks <var>n</var><sub>0</sub>; the red area shows the values of <var>n</var> where the inequality fails. When you pick Θ, an extra <var>c</var><sub>1</sub> appears, and you have to squeeze <var>f</var> between <var>c</var><sub>1</sub> · <var>g</var> and <var>c</var><sub>2</sub> · <var>g</var> at the same time.</p>
+
+<figure class="viz" data-viz="ch03-bounds">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Choose f, g and a relation, then drag the c slider to see where n₀ lands.</p>
+  <figcaption>The tool checks a range far larger than what is drawn (all the way to around 10¹⁵), so it won't be fooled by a curve that only turns the tables off the edge of the chart.</figcaption>
+  <noscript><p>This interactive tool needs JavaScript, but the examples above already write out the same calculations.</p></noscript>
+</figure>
+
+<p>A few experiments worth trying:</p>
+<ul>
+  <li>With the default 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 and <var>n</var><sup>2</sup>, slowly raise <var>c</var> from 4 and watch <var>n</var><sub>0</sub> move left; then set <var>c</var> below 3, and you will find that no <var>n</var>, however large, keeps <var>f</var> underneath.</li>
+  <li>Press "n³ / 6 is not O(n²)" and raise <var>c</var> all the way to 1,000. Each time you raise it, a green area briefly appears on the left, but red always catches up in the end. That is exactly what the proof above was saying.</li>
+  <li>Choose Θ, then try an <var>f</var> and <var>g</var> that are not in the same class, such as 50<var>n</var> + 300 and <var>n</var><sup>2</sup>. The upper bound is easy, but the lower bound refuses to hold no matter what.</li>
+</ul>
+
+<h2>Loose bounds: o and ω</h2>
+<p>An O upper bound can "fit snugly" or be "much looser": 3<var>n</var><sup>2</sup> = O(<var>n</var><sup>2</sup>) fits snugly, while 2<var>n</var> = O(<var>n</var><sup>2</sup>) leaves a huge gap. Lowercase o is used specifically for the kind of upper bound that is "much looser and definitely not snug."</p>
+<aside class="callout def"><p class="callout-title">Definition: o and ω</p><p><var>f</var>(<var>n</var>) = o(<var>g</var>(<var>n</var>)): for <strong>every</strong> positive constant <var>c</var>, we can find an <var>n</var><sub>0</sub> so that 0 ≤ <var>f</var>(<var>n</var>) &lt; <var>c</var> · <var>g</var>(<var>n</var>) holds for every <var>n</var> ≥ <var>n</var><sub>0</sub>.<br><var>f</var>(<var>n</var>) = ω(<var>g</var>(<var>n</var>)): for every positive constant <var>c</var>, we can find an <var>n</var><sub>0</sub> so that 0 ≤ <var>c</var> · <var>g</var>(<var>n</var>) &lt; <var>f</var>(<var>n</var>) holds for every <var>n</var> ≥ <var>n</var><sub>0</sub>.</p></aside>
+<p>The difference from O is that "there is some <var>c</var>" has become "for every <var>c</var>." In other words, even if you shrink <var>g</var> to a hundredth or a ten-thousandth of its size, <var>f</var> still ends up smaller. For example, 2<var>n</var> = o(<var>n</var><sup>2</sup>): for any <var>c</var>, as soon as <var>n</var> &gt; 2/<var>c</var>, we have 2<var>n</var> &lt; <var>c</var><var>n</var><sup>2</sup>. But 2<var>n</var><sup>2</sup> is not o(<var>n</var><sup>2</sup>): with <var>c</var> = 1, 2<var>n</var><sup>2</sup> &lt; <var>n</var><sup>2</sup> is never true.</p>
+<p>If <var>g</var>(<var>n</var>) is positive once <var>n</var> is large enough, there is also a very handy test: look at the limit of the ratio <var>f</var>(<var>n</var>) / <var>g</var>(<var>n</var>) as <var>n</var> goes to infinity. If the limit is 0, then <var>f</var> = o(<var>g</var>); if it is infinity, then <var>f</var> = ω(<var>g</var>); if it is a positive constant, then <var>f</var> = Θ(<var>g</var>).</p>
+<p>You can remember the five notations alongside the ways we compare numbers:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Notation</th><th>Like comparing numbers</th><th>In plain words</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><var>f</var> = O(<var>g</var>)</td><td><var>a</var> ≤ <var>b</var></td><td><var>f</var> grows no faster than <var>g</var></td><td>3<var>n</var><sup>2</sup> = O(<var>n</var><sup>2</sup>), 2<var>n</var> = O(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td><var>f</var> = Ω(<var>g</var>)</td><td><var>a</var> ≥ <var>b</var></td><td><var>f</var> grows no slower than <var>g</var></td><td>2<sup><var>n</var></sup> = Ω(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td><var>f</var> = Θ(<var>g</var>)</td><td><var>a</var> = <var>b</var></td><td>The same class</td><td>4<var>n</var> log<sub>2</sub> <var>n</var> + 10 = Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td><var>f</var> = o(<var>g</var>)</td><td><var>a</var> &lt; <var>b</var></td><td><var>f</var> grows strictly more slowly</td><td>2<var>n</var> = o(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td><var>f</var> = ω(<var>g</var>)</td><td><var>a</var> &gt; <var>b</var></td><td><var>f</var> grows strictly faster</td><td><var>n</var><sup>2</sup>/2 = ω(<var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>There is one place where this analogy breaks down: any two numbers can always be compared, but two functions cannot always be. For example, let <var>f</var>(<var>n</var>) equal <var>n</var> when <var>n</var> is even and <var>n</var><sup>3</sup> when <var>n</var> is odd. It cannot be compared with <var>n</var><sup>2</sup>: at even <var>n</var> it is much smaller, and at odd <var>n</var> it is much bigger, so it is neither O(<var>n</var><sup>2</sup>) nor Ω(<var>n</var><sup>2</sup>). Fortunately, almost every function we meet in algorithm analysis can be compared.</p>
+
+<h2>Properties of the notations</h2>
+<p>Going back to the definition and hunting for <var>c</var> and <var>n</var><sub>0</sub> for every single statement gets tiring. The properties below can save a lot of effort, and each one follows directly from the definitions.</p>
+<ul>
+  <li><strong>Transitivity</strong>: if <var>f</var> = O(<var>g</var>) and <var>g</var> = O(<var>h</var>), then <var>f</var> = O(<var>h</var>). The reason: the first gives us <var>f</var> ≤ <var>c</var><sub>1</sub><var>g</var> (from <var>n</var><sub>1</sub> on), the second gives us <var>g</var> ≤ <var>c</var><sub>2</sub><var>h</var> (from <var>n</var><sub>2</sub> on), so from max(<var>n</var><sub>1</sub>, <var>n</var><sub>2</sub>) on we have <var>f</var> ≤ <var>c</var><sub>1</sub><var>c</var><sub>2</sub><var>h</var>. Ω, Θ, o and ω are all transitive too.</li>
+  <li><strong>Reflexivity</strong>: <var>f</var> = Θ(<var>f</var>), so it is also O(<var>f</var>) and Ω(<var>f</var>).</li>
+  <li><strong>Symmetry</strong>: <var>f</var> = Θ(<var>g</var>) if and only if <var>g</var> = Θ(<var>f</var>). Being in the same class goes both ways.</li>
+  <li><strong>Transpose symmetry</strong>: <var>f</var> = O(<var>g</var>) if and only if <var>g</var> = Ω(<var>f</var>); <var>f</var> = o(<var>g</var>) if and only if <var>g</var> = ω(<var>f</var>). "I grow no faster than you" and "you grow no slower than me" say the same thing.</li>
+  <li><strong>In a sum, only the bigger one counts</strong>: if <var>f</var><sub>1</sub> = O(<var>g</var><sub>1</sub>) and <var>f</var><sub>2</sub> = O(<var>g</var><sub>2</sub>), then <var>f</var><sub>1</sub> + <var>f</var><sub>2</sub> = O(max(<var>g</var><sub>1</sub>, <var>g</var><sub>2</sub>)). A program that first spends O(<var>n</var> log <var>n</var>) sorting and then O(<var>n</var>) scanning is O(<var>n</var> log <var>n</var>) overall.</li>
+  <li><strong>In a product, multiply</strong>: <var>f</var><sub>1</sub> · <var>f</var><sub>2</sub> = O(<var>g</var><sub>1</sub> · <var>g</var><sub>2</sub>). An outer loop that runs <var>n</var> times and does one O(log <var>n</var>) binary search each time is O(<var>n</var> log <var>n</var>) overall.</li>
+</ul>
+<p>The notations also often appear in the middle of a formula. For example, merge sort's recurrence is written <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + Θ(<var>n</var>). Here Θ(<var>n</var>) stands for "some function that belongs to Θ(<var>n</var>)": we don't care whether it is exactly 7<var>n</var> + 3 or <var>n</var> − 1, only that it is linear. Writing it this way hides unimportant details and makes the point of the formula clearer.</p>
+
+<h2>Properties of common functions</h2>
+<p>When analyzing algorithms, the same group of functions shows up again and again. This section gathers their properties in one place; later chapters will come back to them often.</p>
+
+<h3>Rounding down and up: ⌊x⌋ and ⌈x⌉</h3>
+<p>⌊<var>x</var>⌋ is the largest integer not greater than <var>x</var> (always round down), and ⌈<var>x</var>⌉ is the smallest integer not less than <var>x</var> (always round up). For any real number <var>x</var>, <var>x</var> − 1 &lt; ⌊<var>x</var>⌋ ≤ <var>x</var> ≤ ⌈<var>x</var>⌉ &lt; <var>x</var> + 1. For any integer <var>n</var>, ⌈<var>n</var>/2⌉ + ⌊<var>n</var>/2⌋ = <var>n</var>, which is exactly how merge sort splits <var>n</var> numbers into two halves: 7 numbers split into 4 and 3. Remainders can be written with it too: <var>a</var> mod <var>n</var> = <var>a</var> − <var>n</var>⌊<var>a</var>/<var>n</var>⌋, for example 17 mod 5 = 17 − 5 × 3 = 2.</p>
+
+<h3>Polynomials</h3>
+<p>A function of the form <var>p</var>(<var>n</var>) = <var>a</var><sub><var>d</var></sub><var>n</var><sup><var>d</var></sup> + … + <var>a</var><sub>1</sub><var>n</var> + <var>a</var><sub>0</sub>, with a positive leading coefficient <var>a</var><sub><var>d</var></sub> &gt; 0, is called a polynomial of degree <var>d</var>. It is always Θ(<var>n</var><sup><var>d</var></sup>), which is the official version of the intuition "keep the highest power and ignore the coefficient." If an algorithm's running time is O(<var>n</var><sup><var>k</var></sup>) for some constant <var>k</var>, we call it a <strong>polynomial-time</strong> algorithm. In Chapter 34 you will see that "does it have a polynomial-time solution?" is an important dividing line between easy and hard problems.</p>
+
+<h3>Exponentials</h3>
+<p>An exponential function <var>a</var><sup><var>n</var></sup> (with <var>a</var> &gt; 1) grows faster than any polynomial: for any constants <var>a</var> &gt; 1 and <var>b</var>, <var>n</var><sup><var>b</var></sup> = o(<var>a</var><sup><var>n</var></sup>). Even when the polynomial has a very high power and the exponential's base is only a hair above 1, as with <var>n</var><sup>10</sup> and 1.01<sup><var>n</var></sup>, the exponential catches up eventually; you just have to wait a long time. Two examples that are easier to picture: 2<sup><var>n</var></sup> passes <var>n</var><sup>3</sup> from <var>n</var> = 10 on, and 1.5<sup><var>n</var></sup> passes <var>n</var><sup>1.5</sup> from <var>n</var> = 8 on.</p>
+<p>Note also that exponentials with different bases are <strong>not</strong> in the same class: 3<sup><var>n</var></sup> / 2<sup><var>n</var></sup> = 1.5<sup><var>n</var></sup> keeps growing, so 2<sup><var>n</var></sup> = o(3<sup><var>n</var></sup>).</p>
+
+<h3>Logarithms</h3>
+<p>This site writes log<sub>2</sub> <var>n</var> for the base-2 logarithm; some books shorten it to lg <var>n</var>. ln <var>n</var> is the natural logarithm, with base <var>e</var>. (log<sub>2</sub> <var>n</var>)<sup><var>k</var></sup> means "take the logarithm, then raise it to the <var>k</var>th power," which is not the same as log<sub>2</sub>(<var>n</var><sup><var>k</var></sup>) = <var>k</var> log<sub>2</sub> <var>n</var>.</p>
+<p>The change-of-base formula log<sub><var>a</var></sub> <var>n</var> = log<sub><var>b</var></sub> <var>n</var> / log<sub><var>b</var></sub> <var>a</var> tells us that logarithms with different bases differ only by a constant factor. So inside O or Θ, the base does not matter, and we usually just write O(log <var>n</var>). But once a logarithm moves up into an exponent, the base matters: 2<sup>log<sub>2</sub> <var>n</var></sup> = <var>n</var>, while 2<sup>log<sub>4</sub> <var>n</var></sup> is only √<var>n</var>. A handy conversion is <var>a</var><sup>log<sub><var>b</var></sub> <var>n</var></sup> = <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup>; for example, 3<sup>log<sub>2</sub> <var>n</var></sup> = <var>n</var><sup>log<sub>2</sub> 3</sup> ≈ <var>n</var><sup>1.585</sup>. Chapter 4 uses this when analyzing divide and conquer.</p>
+<p>Logarithms grow more slowly than any polynomial: for any constant <var>k</var> and any <var>ε</var> &gt; 0, (log <var>n</var>)<sup><var>k</var></sup> = o(<var>n</var><sup><var>ε</var></sup>). Again, the <var>n</var> you have to wait for can be large: (log<sub>2</sub> <var>n</var>)<sup>3</sup> is bigger than √<var>n</var> all the way from <var>n</var> = 3 to about 620 million, and only after that is it overtaken for good.</p>
+
+<h3>Factorials</h3>
+<p><var>n</var>! = 1 × 2 × … × <var>n</var>. It grows extremely fast: 10! = 3,628,800, and 20! is about 2.4 × 10<sup>18</sup>. There are <var>n</var>! ways to arrange <var>n</var> things in a row, so an algorithm that "tries every arrangement" is almost never practical. Its relationship to exponentials is 2<sup><var>n</var></sup> = o(<var>n</var>!), and <var>n</var>! = o(<var>n</var><sup><var>n</var></sup>).</p>
+<p>There is one very important result about the logarithm of a factorial: log(<var>n</var>!) = Θ(<var>n</var> log <var>n</var>). The upper bound is direct: every factor of <var>n</var>! is at most <var>n</var>, so <var>n</var>! ≤ <var>n</var><sup><var>n</var></sup>, and taking logarithms gives log(<var>n</var>!) ≤ <var>n</var> log <var>n</var>. For the lower bound, look only at the bigger half of the factors: from ⌈<var>n</var>/2⌉ to <var>n</var> there are at least <var>n</var>/2 factors, each at least <var>n</var>/2, so <var>n</var>! ≥ (<var>n</var>/2)<sup><var>n</var>/2</sup>, and taking logarithms gives log(<var>n</var>!) ≥ (<var>n</var>/2) log(<var>n</var>/2), which is Ω(<var>n</var> log <var>n</var>). When Chapter 8 proves that "comparison sorting needs at least Ω(<var>n</var> log <var>n</var>)," this is exactly the result it relies on.</p>
+
+<h3>The iterated logarithm</h3>
+<p>The <strong>iterated logarithm</strong> log* <var>n</var> means: how many times do you have to keep applying log<sub>2</sub> to <var>n</var> before the result is at most 1? For example, 16 → 4 → 2 → 1 takes 3 times, so log* 16 = 3. It grows unbelievably slowly:</p>
+<div class="formula">log* 2 = 1, log* 4 = 2, log* 16 = 3, log* 65,536 = 4, log* 2<sup>65,536</sup> = 5</div>
+<p>2<sup>65,536</sup> is a number with nearly 20,000 digits, far more than the number of atoms in the universe. So on any input you could ever actually meet, log* <var>n</var> is at most 5, and you can treat it as a tiny constant. The disjoint sets of Chapter 19 run into a function that grows even more slowly than this.</p>
+
+<h2>The growth rate rankings</h2>
+<p>Finally, let's line up every function from this page from slowest to fastest, and work out their values at three values of <var>n</var>. We chose powers of 2 so that the logarithms come out as whole numbers.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Function</th><th><var>n</var> = 16</th><th><var>n</var> = 1,024</th><th><var>n</var> = 1,048,576 (2<sup>20</sup>)</th></tr></thead>
+  <tbody>
+    <tr><td>log* <var>n</var></td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><td>log<sub>2</sub> <var>n</var></td><td>4</td><td>10</td><td>20</td></tr>
+    <tr><td>(log<sub>2</sub> <var>n</var>)<sup>2</sup></td><td>16</td><td>100</td><td>400</td></tr>
+    <tr><td>√<var>n</var></td><td>4</td><td>32</td><td>1,024</td></tr>
+    <tr><td><var>n</var></td><td>16</td><td>1,024</td><td>1,048,576</td></tr>
+    <tr><td><var>n</var> log<sub>2</sub> <var>n</var></td><td>64</td><td>10,240</td><td>about 2.1 × 10<sup>7</sup></td></tr>
+    <tr><td><var>n</var><sup>2</sup></td><td>256</td><td>1,048,576</td><td>about 1.1 × 10<sup>12</sup></td></tr>
+    <tr><td><var>n</var><sup>3</sup></td><td>4,096</td><td>about 1.1 × 10<sup>9</sup></td><td>about 1.2 × 10<sup>18</sup></td></tr>
+    <tr><td>2<sup><var>n</var></sup></td><td>65,536</td><td>about 1.8 × 10<sup>308</sup></td><td>a number with 315,653 digits</td></tr>
+    <tr><td><var>n</var>!</td><td>about 2.1 × 10<sup>13</sup></td><td>a number with 2,640 digits</td><td>a number with about 5.86 million digits</td></tr>
+  </tbody>
+</table></div>
+<p>Look at the <var>n</var> = 16 column: (log<sub>2</sub> <var>n</var>)<sup>2</sup> is as big as <var>n</var>, √<var>n</var> is as big as log<sub>2</sub> <var>n</var>, and 2<sup><var>n</var></sup> is even much smaller than <var>n</var>!. When <var>n</var> is small, the ranking is often different from the "final ranking," and that is exactly why the definitions need <var>n</var><sub>0</sub>. But once <var>n</var> is large enough, the order in the table never changes again.</p>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>If a method needs <var>n</var><sup>2</sup> / 2 + 100<var>n</var> actions, what is its time complexity?</summary>
+  <p>It is O(<var>n</var><sup>2</sup>). Once <var>n</var> passes 200, <var>n</var><sup>2</sup> / 2 is bigger than 100<var>n</var>, and the gap keeps widening; the coefficient 1/2 does not change the shape of the growth either, so in the end only <var>n</var><sup>2</sup> is left.</p>
+</details>
+<details class="exercise">
+  <summary>An O(log <var>n</var>) method takes about 10 steps on 1,000 items. About how many steps does it take on 1,000,000 items?</summary>
+  <p>About 20 steps. 1,000,000 is a thousand times 1,000, and a thousand is about 2<sup>10</sup>, so it needs only about 10 more steps. The data grew a thousandfold, yet the number of steps only doubled. That is the gentle side of logarithmic growth.</p>
+</details>
+<details class="exercise">
+  <summary>Two methods need 100<var>n</var> and <var>n</var><sup>2</sup> actions. Which one is faster when there is very little data?</summary>
+  <p>When <var>n</var> is less than 100, <var>n</var><sup>2</sup> is actually smaller, so the O(<var>n</var><sup>2</sup>) method is faster. That is also why many real programs deliberately switch to a simple method that looks "slower" when there is very little data.</p>
+</details>
+
+<details class="exercise">
+  <summary>Find a pair of witnesses <var>c</var> and <var>n</var><sub>0</sub> for "7<var>n</var> + 30 = O(<var>n</var>)," then explain why <var>n</var><sup>2</sup> is not O(<var>n</var>).</summary>
+  <p>Take <var>c</var> = 8: 7<var>n</var> + 30 ≤ 8<var>n</var> is the same as <var>n</var> ≥ 30, so <var>n</var><sub>0</sub> = 30. You could also take <var>c</var> = 37 and <var>n</var><sub>0</sub> = 1, because when <var>n</var> ≥ 1, 30 ≤ 30<var>n</var>, so 7<var>n</var> + 30 ≤ 37<var>n</var>. Both pairs are correct.</p>
+  <p>If <var>n</var><sup>2</sup> = O(<var>n</var>), there would be a <var>c</var> and <var>n</var><sub>0</sub> such that <var>n</var><sup>2</sup> ≤ <var>c</var><var>n</var> for every <var>n</var> ≥ <var>n</var><sub>0</sub>; dividing both sides by <var>n</var> gives <var>n</var> ≤ <var>c</var>. But take <var>n</var> = max(<var>n</var><sub>0</sub>, <var>c</var> + 1), and the inequality fails, so no such <var>c</var> exists.</p>
+</details>
+<details class="exercise">
+  <summary>Put these eight functions in order of growth, from slowest to fastest: <var>n</var> log<sub>2</sub> <var>n</var>, 1.5<sup><var>n</var></sup>, 100, √<var>n</var>, log<sub>2</sub>(<var>n</var><sup>2</sup>), <var>n</var>!, (log<sub>2</sub> <var>n</var>)<sup>2</sup>, <var>n</var><sup>1.5</sup>.</summary>
+  <p>From slowest to fastest: 100, log<sub>2</sub>(<var>n</var><sup>2</sup>), (log<sub>2</sub> <var>n</var>)<sup>2</sup>, √<var>n</var>, <var>n</var> log<sub>2</sub> <var>n</var>, <var>n</var><sup>1.5</sup>, 1.5<sup><var>n</var></sup>, <var>n</var>!.</p>
+  <p>A few spots that need some thought: log<sub>2</sub>(<var>n</var><sup>2</sup>) = 2 log<sub>2</sub> <var>n</var>, just twice a logarithm, so it is slower than (log<sub>2</sub> <var>n</var>)<sup>2</sup>; (log<sub>2</sub> <var>n</var>)<sup>2</sup> is a power of a logarithm, slower than any <var>n</var><sup><var>ε</var></sup>, so it comes before √<var>n</var>; <var>n</var> log<sub>2</sub> <var>n</var> and <var>n</var><sup>1.5</sup> can both be divided by <var>n</var> first, turning the question into log<sub>2</sub> <var>n</var> versus √<var>n</var>, so <var>n</var><sup>1.5</sup> is faster; 1.5<sup><var>n</var></sup> is an exponential, faster than any polynomial, but still slower than <var>n</var>!.</p>
+</details>
+<details class="exercise">
+  <summary>Are log<sub>2</sub>(<var>n</var><sup>3</sup>) and log<sub>2</sub> <var>n</var> in the same class? What about 3<sup><var>n</var></sup> and 2<sup><var>n</var></sup>? Why are the two answers different?</summary>
+  <p>log<sub>2</sub>(<var>n</var><sup>3</sup>) = 3 log<sub>2</sub> <var>n</var>, which differs only by the constant factor 3, so they are in the same class: log<sub>2</sub>(<var>n</var><sup>3</sup>) = Θ(log <var>n</var>).</p>
+  <p>3<sup><var>n</var></sup> / 2<sup><var>n</var></sup> = 1.5<sup><var>n</var></sup>, and this ratio keeps growing instead of staying constant, so the two are in different classes: 2<sup><var>n</var></sup> = o(3<sup><var>n</var></sup>).</p>
+  <p>The difference is "where the constant sits." A power inside a logarithm gets pulled out in front as a coefficient, and coefficients can be ignored inside Θ; a different base in an exponential amounts to multiplying by a growing function, 1.5<sup><var>n</var></sup>, and that cannot be ignored.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>With this ruler for measuring speed in hand, you are ready to look at real algorithms through new eyes. If you have not met them yet, start with <a href="{{link:ch02-bubble-sort}}">bubble sort</a>, the easiest one to picture, and watch a messy row of numbers become neat and tidy one step at a time.</p>
+<p>If you are reading the chapters in order, the next one is <a href="{{link:ch04}}">Divide and Conquer</a>: we will use the notation from this page to solve recurrences like <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + Θ(<var>n</var>), and learn the master theorem, which you can apply directly.</p>

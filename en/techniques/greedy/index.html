@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Greedy Algorithms Explained Visually: Activity Selection, Huffman Coding and the Exchange Argument | Algorithms, Gently</title>
+<meta name="description" content="Understand greedy algorithms with interactive visualizations: why activity selection picks the earliest finish, how an exchange argument proves greedy is safe, when greedy fails (coins 1, 3, 4 and 0/1 knapsack), and how a priority queue builds a Huffman code. Plus offline caching.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/techniques/greedy/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/techniques/greedy/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/techniques/greedy/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/techniques/greedy/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Greedy Algorithms">
+<meta property="og:description" content="Understand greedy algorithms with interactive visualizations: why activity selection picks the earliest finish, how an exchange argument proves greedy is safe, when greedy fails (coins 1, 3, 4 and 0/1 knapsack), and how a priority queue builds a Huffman code. Plus offline caching.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/techniques/greedy/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/greedy.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Greedy Algorithms",
+   "description": "Understand greedy algorithms with interactive visualizations: why activity selection picks the earliest finish, how an exchange argument proves greedy is safe, when greedy fails (coins 1, 3, 4 and 0/1 knapsack), and how a priority queue builds a Huffman code. Plus offline caching.",
+   "url": "https://algorithm.sectools.tw/en/techniques/greedy/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Greedy algorithms",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT21M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Greedy algorithms",
+     "item": "https://algorithm.sectools.tw/en/techniques/greedy/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch15" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../techniques/greedy/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/techniques/greedy/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15" aria-current="page"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-IV">Part IV: Advanced Design and Analysis Techniques</a></li><li aria-current="page">Greedy algorithms</li></ol></nav>
+<p class="eyebrow">Chapter 15 · Part IV Advanced Design and Analysis Techniques</p>
+<h1>Greedy Algorithms</h1>
+
+<ul class="chips"><li>About 21 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Chapter 16 in the 3rd edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Dynamic programming, from the previous chapter, tries every possible choice and then picks the best. But some problems are simpler than that: at every step there's one choice that "looks best," and you can just take it and never look back. This approach is called a greedy algorithm. It's short to write and fast to run. The only hard part is being sure it's actually correct.</p>
+
+<h2 id="s1">Let's start with a picture</h2>
+<p>Imagine you're working at a convenience store in a country whose coins are worth 1, 5, 10 and 50. A customer buys something for 32 and hands you a 100 bill, so you owe 68 in change. Most people would naturally do this: take a 50, leaving 18; take a 10, leaving 8; take a 5, leaving 3; and finally take three 1s. Each time, you grab "the largest coin that doesn't exceed what's left." That's 6 coins, and it really is the fewest possible.</p>
+<p>That's a greedy algorithm: <strong>at every step, make the choice that looks best right now, and never change it afterward.</strong> Unlike dynamic programming, it doesn't compute the answers to all the subproblems first. It decides as it goes, which makes it very efficient.</p>
+<p>Now picture another country whose only coins are worth 1, 3 and 4. To make 6 in change, the greedy approach takes a 4 first, leaving 2, then two 1s, for 3 coins. But two 3s would only take 2 coins! The very same method stops working once the coins change.</p>
+<p>So the most important lesson in this chapter isn't "how to be greedy" but "when it's safe to be greedy." We'll first look at a classic problem where greedy is completely correct and learn how to prove it. Then we'll see where greedy trips up. Finally, we'll meet a beautiful application: Huffman coding.</p>
+
+<h2 id="s2">The activity-selection problem</h2>
+<p>A school has one popular classroom, and many clubs want to borrow it for their events. Each event has a fixed start time and finish time, and only one event can use the room at a time (the moment one event finishes, the next can begin). As the person in charge of the room, you want to <strong>fit in as many events as possible</strong>. Which events should you pick?</p>
+<p>This is called the <strong>activity-selection problem</strong>. Think of each activity as an interval [start, finish) on a timeline; we want to choose as many intervals as possible such that no two overlap.</p>
+<p>There are lots of greedy ideas, such as "pick the one that starts earliest," "pick the shortest one," or "pick the one with the fewest conflicts." They all sound reasonable, but the correct one is different: <strong>pick the one that finishes earliest</strong>. Here's the intuition: the earlier an activity finishes, the sooner the room is free again, and the more time is left for everything after it. Putting the earliest-finishing activity in first has the smallest effect on the future.</p>
+
+<h3>Interactive visualization</h3>
+<p>Each row is one activity, with a bar drawn from its start time to its finish time, and the numbers underneath form the timeline. A purple dashed line marks "the latest finish time among the activities chosen so far." Yellow is the activity being considered, green means it was chosen, and red means it conflicts with something already chosen.</p>
+<p>After you've played "Earliest finish," switch the "Greedy rule" to one of the other two, or press the buttons that make them fail, and see with your own eyes how a reasonable-looking rule goes wrong.</p>
+
+<figure class="viz" data-viz="ch15-activity">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for activity selection"><li><span class="tok-k">def</span> <span class="tok-f">select_activities</span>(intervals):</li><li>    order = <span class="tok-b">sorted</span>(intervals, key=<span class="tok-k">lambda</span> a: a[<span class="tok-n">1</span>])  <span class="tok-c"># by finish time</span></li><li>    chosen = []</li><li>    last_finish = <span class="tok-n">0</span>               <span class="tok-c"># latest finish among chosen ones</span></li><li>    <span class="tok-k">for</span> start, finish <span class="tok-k">in</span> order:</li><li>        <span class="tok-k">if</span> start &gt;= last_finish:  <span class="tok-c"># no clash with anything chosen</span></li><li>            chosen.append((start, finish))</li><li>            last_finish = finish</li><li>        <span class="tok-k">else</span>:</li><li>            <span class="tok-k">continue</span>              <span class="tok-c"># overlaps, so skip this activity</span></li><li>    <span class="tok-k">return</span> chosen</li></ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<h3>Step by step</h3>
+<p>The default example has ten activities, A through J. Sorted by finish time, the order is A (0 to 2), D (3 to 4), B (1 to 5), E (4 to 6), C (2 to 7), G (6 to 9), H (8 to 10), F (5 to 11), J (10 to 13), I (9 to 14).</p>
+<p>At first nothing is chosen. A finishes earliest, so we pick it, and the latest finish time becomes 2. Next, D starts at 3, which is not before 2, so we pick it, and the finish time becomes 4. B starts at 1, before 4, so it clashes with D and we skip it. E starts exactly at 4, the very moment the room frees up, so we pick it. C is skipped; G starts at 6, so we pick it; H starts at 8, before G's 9, so we skip it; F is skipped; J starts at 10, so we pick it; I is skipped. In the end we've chosen five activities: A, D, E, G and J.</p>
+<p>Notice that the whole process needs just one number, <code>last_finish</code>. Because the activities are sorted by finish time, the one we chose most recently is always the one that finishes latest among those chosen. As long as a new activity doesn't start before that, it can't clash with anything already chosen.</p>
+<p>Switching to another rule in the visualization is like replacing the <code>key</code> used for sorting on line 2 of the code: "Earliest start" is <code>key=lambda a: a[0]</code>, and "Shortest first" is <code>key=lambda a: a[1] - a[0]</code>. However, "Shortest first" doesn't consider activities in time order, so looking at <code>last_finish</code> isn't enough; it has to compare against every chosen activity one by one to check for overlap. That's why the visualization doesn't draw the purple dashed line for this rule.</p>
+
+<h3>Why "earliest finish" never loses</h3>
+<p>This part is a proof. Feel free to skip it on a first read and come back after finishing the chapter. The method we'll use is called an <strong>exchange argument</strong>. It's the most common tool for proving greedy algorithms correct, and it's worth taking your time with.</p>
+<p>Let <var>a</var> be the activity that finishes earliest of all. We want to show: <strong>there is always some largest possible schedule that includes <var>a</var>.</strong></p>
+<p>Take any largest schedule and call it <var>O</var>. Arrange the activities in <var>O</var> in time order, and call the first one <var>b</var>. If <var>b</var> is <var>a</var>, there's nothing to prove. If not, remove <var>b</var> from <var>O</var> and put <var>a</var> in its place. Could that clash with the other activities in <var>O</var>? No: all the other activities in <var>O</var> start after <var>b</var> finishes, and since <var>a</var> finishes earliest of all, it finishes no later than <var>b</var>, so it can't run into them either. After the swap, the schedule has just as many activities as before, so it's also a largest schedule, and it includes <var>a</var>.</p>
+<p>Once <var>a</var> is chosen, what's left is the question: "Among the activities that start after <var>a</var> finishes, how many can we pick at most?" That's another activity-selection problem of the same kind, only smaller, and the same argument works again. Repeating this step after step shows that always picking the earliest finish ends with the largest possible number of activities.</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>The pattern of an exchange argument is: take any best solution and show that one of its choices can be "swapped for the greedy choice" without making it worse. That guarantees the greedy choice is at least as good as a best solution. Huffman coding and offline caching in the next sections, and <a href="../../../en/graph/minimum-spanning-trees/">minimum spanning trees</a> later on, are all proved with this move.</p></aside>
+
+<h3>Why the other rules fail</h3>
+<p>Showing that a greedy rule is wrong is much easier: you only need one counterexample.</p>
+<ul>
+  <li><strong>Earliest start first:</strong> if a very long activity starts earliest (say 0 to 10), it hogs the whole stretch of time. In the visualization's counterexample, this rule picks only 2 activities while the correct answer is 5.</li>
+  <li><strong>Shortest first:</strong> a very short activity might sit right on the boundary between two others. For example, with the three activities [0, 5), [4, 7) and [6, 11), the shortest is the middle one, [4, 7). Pick it, and both neighbors clash with it; skip it, and the two neighbors can both take place.</li>
+  <li><strong>Fewest conflicts first:</strong> counterexamples for this rule are harder to find, but they do exist; they just take more activities to build. The more clever a rule looks, the more it needs a proof. Intuition alone isn't enough.</li>
+</ul>
+
+<h3>How much time it takes</h3>
+<p>Sorting takes O(<var>n</var> log <var>n</var>), and one scan takes only O(<var>n</var>), so the total is O(<var>n</var> log <var>n</var>). If the activities are already sorted by finish time, it takes just Θ(<var>n</var>).</p>
+<p>This problem can actually be solved with dynamic programming too: a subproblem is "how many activities can fit between two given activities," and each cell has to try every activity in between, which takes Θ(<var>n</var><sup>3</sup>) time. Knowing the greedy choice is correct tells us we don't need to try anything; just pick the earliest finish, and a big table shrinks into a single scan. That's what makes greedy algorithms so appealing.</p>
+
+<h2 id="s3">Ingredients of a greedy strategy</h2>
+<p>From the activity-selection example, we can pull out two properties a problem needs before a greedy method can solve it.</p>
+<ul>
+  <li><strong>Greedy-choice property:</strong> some best solution starts with the greedy choice. In other words, we can make the choice first, without knowing the answers to subproblems beforehand. Dynamic programming is the opposite: it needs every subproblem's answer before it can decide what to choose.</li>
+  <li><strong>Optimal substructure:</strong> after making the greedy choice, a best solution to the remaining subproblem, plus that choice, is a best solution to the original problem. This is the same property dynamic programming needed in the previous chapter.</li>
+</ul>
+<p>So designing a greedy algorithm usually takes these three steps:</p>
+<ol class="steps">
+  <li>Recast the problem so that after you make one choice, only one subproblem is left to solve.</li>
+  <li>Prove that some best solution always includes the greedy choice (usually with an exchange argument).</li>
+  <li>Prove that the greedy choice plus a best solution to the subproblem is a best solution overall.</li>
+</ol>
+
+<h3>Where greedy trips: 0/1 knapsack</h3>
+<p>A knapsack holds at most weight 6, and there are three items: (weight 2, value 5), (weight 3, value 7), (weight 4, value 9). If items can be cut so you take just part of one, it's called the <strong>fractional knapsack problem</strong>, and the rule "always take the item with the highest value per unit of weight first" is correct. The three ratios are 2.5, 2.33 and 2.25. Take all of the first and second items (weight 5, value 12), then use the remaining capacity of 1 for a quarter of the third item (value 2.25), for a total of 14.25. That's the best possible answer.</p>
+<p>But if each item must be taken whole or not at all, it's the <strong>0/1 knapsack problem</strong>. The same greedy rule takes the first and second items, then the leftover capacity of 1 can't hold anything, and you end up with only 12. The best choice is the first item plus the third, which fills the knapsack exactly to 6 for a value of 14. The difference is that when items must be taken whole, the item with the best ratio may leave behind some "wasted space," and you can't know how much without looking at all the combinations. So 0/1 knapsack needs <a href="../../../en/techniques/dynamic-programming/">dynamic programming</a>, while fractional knapsack is fine with greedy.</p>
+
+<h3>Where greedy trips: coins 1, 3, 4</h3>
+<p>Back to making change from the beginning. With coins of 1, 5, 10 and 50 (Taiwan's coins, for example, and US coins of 1, 5, 10 and 25 cents work the same way), greedy change-making always uses the fewest coins. With coins of 1, 3 and 4, though, it goes wrong for 6. Coin values like these, where greedy is always optimal, form a <strong>canonical coin system</strong>. Most countries design their coins this way, so cashiers can hand out the fewest coins without solving a dynamic program.</p>
+<p>What about coins of 1, 7 and 10? To make 14, greedy takes 10 + 1 + 1 + 1 + 1, which is 5 coins, but 7 + 7 needs only 2. In the notebook, you'll write a small program that automatically finds the smallest amount where greedy change-making goes wrong.</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>"This greedy method worked on every example I tried" doesn't mean it's correct. Greedy methods often behave nicely on small examples and then fail on one particular combination. Before you write a greedy solution, try to find a counterexample first; if you can't, then try to convince yourself with an exchange argument. When solving problems, if time allows, you can also write a brute-force solution and compare the two on small random inputs.</p></aside>
+
+<h2 id="s4">Huffman coding</h2>
+<p>Text inside a computer ultimately has to become 0s and 1s. Suppose a piece of text uses only 6 different characters. The most direct approach gives every character 3 bits (3 bits allow 8 combinations, which is enough). This is called a <strong>fixed-length code</strong>.</p>
+<p>But different characters show up different numbers of times. If frequent characters get shorter codes and rare characters get longer ones, the whole text can become shorter. This is called a <strong>variable-length code</strong>, and it's the idea behind many compression formats.</p>
+
+<h3>Prefix codes: decoding without confusion</h3>
+<p>Variable-length codes have one problem: when decoding, how do you know where one character's code ends? Suppose a is coded as 0, b as 01 and c as 1. When you receive "01," is it b, or a followed by c? There's no way to tell.</p>
+<p>The fix is to use a <strong>prefix code</strong>: no character's code is the beginning (prefix) of another character's code. For example, 0, 10, 110, 111 form a prefix code. When you receive a string of bits, read from the start, and as soon as what you've read matches some character's code, you can safely cut it off, because it can't be the start of a longer code. For example, 110010111 can only be read one way: 110, 0, 10, 111.</p>
+<p>A prefix code can be drawn as a binary tree: start at the root, write a 0 for each step left and a 1 for each step right, and put every character on a leaf. The path from the root to a leaf is that character's code. Since all characters sit on leaves, no character's path passes through another character, so it's automatically a prefix code. The total length of the text is the sum of "how often each character appears × its depth." Our goal is to find the tree that makes this sum as small as possible.</p>
+
+<h3>Building a Huffman tree</h3>
+<p>The method Huffman came up with is surprisingly simple:</p>
+<ol>
+  <li>Start by making each character its own one-node tree, whose "count" is how often that character appears. Put them all into a <a href="../../../en/sorting/heapsort/">priority queue</a>.</li>
+  <li>Take out the two trees with the smallest counts and hang them under a new node (label the left edge 0 and the right edge 1). The new tree's count is the sum of the two. Put it back into the queue.</li>
+  <li>Repeat step 2 until only one tree is left in the queue.</li>
+</ol>
+<p>Try typing a sentence into the visualization below. The top shows the forest being merged step by step, and the table underneath shows each character's code. Every merge adds one more bit to the front of the codes of the characters being merged, so the codes "grow from the back toward the front."</p>
+
+<figure class="viz" data-viz="ch15-huffman">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for Huffman coding"><li><span class="tok-k">import</span> heapq</li><li></li><li><span class="tok-k">def</span> <span class="tok-f">huffman_code</span>(freq):</li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(freq) == <span class="tok-n">1</span>:                     <span class="tok-c"># only one kind of character</span></li><li>        <span class="tok-k">return</span> {ch: <span class="tok-s">&quot;0&quot;</span> <span class="tok-k">for</span> ch <span class="tok-k">in</span> freq}</li><li>    heap = [(cnt, k, ch)                   <span class="tok-c"># each character is a tiny tree</span></li><li>            <span class="tok-k">for</span> k, (ch, cnt) <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(freq.items())]</li><li>    heapq.heapify(heap)</li><li>    order = <span class="tok-b">len</span>(heap)</li><li>    <span class="tok-k">while</span> <span class="tok-b">len</span>(heap) &gt; <span class="tok-n">1</span>:</li><li>        c1, _, x = heapq.heappop(heap)     <span class="tok-c"># the two smallest counts</span></li><li>        c2, _, y = heapq.heappop(heap)</li><li>        z = (x, y)                         <span class="tok-c"># new node: left 0, right 1</span></li><li>        heapq.heappush(heap, (c1 + c2, order, z))</li><li>        order += <span class="tok-n">1</span></li><li>    codes = {}</li><li>    <span class="tok-k">def</span> <span class="tok-f">walk</span>(node, path):                  <span class="tok-c"># walk from the root to every leaf</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">isinstance</span>(node, <span class="tok-b">tuple</span>):</li><li>            walk(node[<span class="tok-n">0</span>], path + <span class="tok-s">&quot;0&quot;</span>)</li><li>            walk(node[<span class="tok-n">1</span>], path + <span class="tok-s">&quot;1&quot;</span>)</li><li>        <span class="tok-k">else</span>:</li><li>            codes[node] = path</li><li>    walk(heap[<span class="tok-n">0</span>][<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>)</li><li>    <span class="tok-k">return</span> codes</li></ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Take the default sentence, she sells sea shells. It has 20 characters, with counts s 6, e 4, l 4, space 3, h 2 and a 1. The merges go like this: a and h make 3; the space and that 3 make 6; e and l make 8; s and the 6 make 12; and finally 8 and 12 make 20. The resulting codes are e = 00, l = 01, s = 10, space = 110, a = 1110 and h = 1111, and the whole sentence takes 49 bits. A fixed-length code would need 3 × 20 = 60 bits, so we saved almost a fifth.</p>
+<p>Here's a handy little observation: each time two trees with a combined count of <var>w</var> are merged, every character inside gets one more bit, so the total length grows by <var>w</var>. That means the total number of bits equals "the sum of the counts created by all the merges": 3 + 6 + 8 + 12 + 20 = 49. This comes up often in problem solving. For example, "each time you combine two piles into one, it costs the total of the two piles; what's the least you can spend?" The answer is exactly the sum from Huffman merging.</p>
+
+<h3>Why it's the best</h3>
+<p>You can skip this part for now as well. The full proof has some details, so we'll just cover the two key intuitions. Both are exchange arguments.</p>
+<p><strong>First, the two rarest characters can be the deepest pair of siblings in the tree.</strong> In any best tree, the deepest level must contain a pair of sibling leaves (if some deepest leaf had no sibling, you could move it up a level, shortening its code, which contradicts "best"). Swap the two rarest characters with that deepest pair of siblings: rarer characters move deeper and more frequent ones move shallower, so the total length can only shrink or stay the same. So there's always a best tree where the two rarest characters are the deepest siblings.</p>
+<p><strong>Second, merging them into one "new character" makes the problem smaller.</strong> Treat those two characters <var>x</var> and <var>y</var> as a single new character that appears <var>f</var>(<var>x</var>) + <var>f</var>(<var>y</var>) times. Any tree in which they are siblings has a total length exactly <var>f</var>(<var>x</var>) + <var>f</var>(<var>y</var>) more than the tree you get after merging them into the new character. That gap is fixed, so a best tree for the smaller problem, once expanded back, is a best tree for the bigger problem. That's exactly what each step of Huffman's algorithm does.</p>
+
+<h3>How much time it takes</h3>
+<p>With <var>n</var> different characters, there are <var>n</var> − 1 merges, and each one takes two items out of the priority queue and puts one back in. With a binary heap as the priority queue, each operation is O(log <var>n</var>), for a total of O(<var>n</var> log <var>n</var>). If the characters are already sorted by count, there's also a clever trick using two ordinary queues that gets it down to O(<var>n</var>).</p>
+<p>Huffman coding is still widely used today: common formats such as ZIP compression, PNG images, JPEG photos and MP3 audio all use it as one step in their compression pipeline.</p>
+
+<h2 id="s5">Offline caching</h2>
+<p>The last example is short but fun. A computer has a small but very fast piece of memory called a <strong>cache</strong>, which can hold only <var>k</var> items. A program asks for a long sequence of items, one after another. If the item it wants is already in the cache, that's a "hit," and it's fast; if not, it's a <strong>cache miss</strong>, and the item has to be brought in from somewhere slower. When the cache is full, an old item has to leave before a new one can come in. Which item should leave so that the number of misses is as small as possible?</p>
+<p>If we <strong>know the whole sequence of requests in advance</strong> (this is called the "offline" case), the answer is a greedy rule: <strong>evict the item whose next use is furthest in the future</strong>. This strategy is called <strong>furthest-in-future</strong>. The intuition: the item that will be needed last would sit in the cache uselessly for the longest time, so letting it go first is the best deal.</p>
+<p>For example, suppose the cache holds 3 items and the requests come in the order A, B, C, D, A, C, B, D, A, B:</p>
+<ul>
+  <li>The first three, A, B and C, are always misses, and the cache becomes {A, B, C}.</li>
+  <li>D arrives and the cache is full. A is next needed at request 5, C at request 6 and B at request 7. B is furthest away, so B leaves, and the cache becomes {A, C, D}.</li>
+  <li>A and C are both hits. B arrives: a miss. D is next needed at request 8 and A at request 9, while C is never used again, so C leaves, and the cache becomes {A, B, D}.</li>
+  <li>The remaining D, A and B are all hits.</li>
+</ul>
+<p>That's only 5 misses in total, and 3 of them happen at the start no matter what. The proof that it's the best is again an exchange argument: any way of choosing which item leaves can be changed step by step to agree with furthest-in-future without increasing the number of misses.</p>
+<p>Sadly, a real computer doesn't know what future requests will be. That's called the "online" case. A common rule there is "evict the item that hasn't been used for the longest time" (LRU), and on the same example LRU has 8 misses. How to make good decisions without knowing the future, while still guaranteeing you're never too much worse than the best possible, is the topic of the <a href="../../../en/topics/online-algorithms/">online algorithms</a> chapter.</p>
+
+<h2 id="s6">Summing up</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem</th><th>Greedy choice</th><th>Time</th><th>Is greedy correct?</th></tr></thead>
+  <tbody>
+    <tr><td>Activity selection</td><td>Activity that finishes earliest</td><td>O(<var>n</var> log <var>n</var>)</td><td>Yes (exchange argument)</td></tr>
+    <tr><td>Fractional knapsack</td><td>Item with the highest value-to-weight ratio</td><td>O(<var>n</var> log <var>n</var>)</td><td>Yes</td></tr>
+    <tr><td>0/1 knapsack</td><td>Item with the highest value-to-weight ratio</td><td>—</td><td>No, use dynamic programming</td></tr>
+    <tr><td>Change (coins 1, 5, 10, 50)</td><td>Largest coin</td><td>O(number of coin types)</td><td>Yes (canonical coin system)</td></tr>
+    <tr><td>Change (coins 1, 3, 4)</td><td>Largest coin</td><td>—</td><td>No, use dynamic programming</td></tr>
+    <tr><td>Huffman coding</td><td>Merge the two trees with the smallest counts</td><td>O(<var>n</var> log <var>n</var>)</td><td>Yes (exchange argument)</td></tr>
+    <tr><td>Offline caching</td><td>Evict the item used furthest in the future</td><td>Depends on the implementation</td><td>Yes (exchange argument)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch15-greedy.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">select_activities</span>(intervals):
+    <span class="tok-s">&quot;&quot;&quot;Return as many non-overlapping activities as possible. Each activity is (start, finish).&quot;&quot;&quot;</span>
+    order = <span class="tok-b">sorted</span>(intervals, key=<span class="tok-k">lambda</span> a: a[<span class="tok-n">1</span>])  <span class="tok-c"># sort by finish time</span>
+    chosen = []
+    last_finish = <span class="tok-n">0</span>                                <span class="tok-c"># latest finish among chosen activities</span>
+    <span class="tok-k">for</span> start, finish <span class="tok-k">in</span> order:
+        <span class="tok-k">if</span> start &gt;= last_finish:                   <span class="tok-c"># no clash with anything chosen</span>
+            chosen.append((start, finish))
+            last_finish = finish
+    <span class="tok-k">return</span> chosen
+
+
+<span class="tok-k">import</span> heapq
+
+
+<span class="tok-k">def</span> <span class="tok-f">huffman_code</span>(freq):
+    <span class="tok-s">&quot;&quot;&quot;Return {character: code}, where each code is a string of only &#x27;0&#x27; and &#x27;1&#x27;.&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(freq) == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> {ch: <span class="tok-s">&quot;0&quot;</span> <span class="tok-k">for</span> ch <span class="tok-k">in</span> freq}
+    heap = [(cnt, k, ch)                        <span class="tok-c"># each character is a tiny tree</span>
+            <span class="tok-k">for</span> k, (ch, cnt) <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(freq.items())]
+    heapq.heapify(heap)                         <span class="tok-c"># leaves are the characters; internal nodes are (left, right)</span>
+    order = <span class="tok-b">len</span>(heap)
+    <span class="tok-k">while</span> <span class="tok-b">len</span>(heap) &gt; <span class="tok-n">1</span>:
+        c1, _, x = heapq.heappop(heap)          <span class="tok-c"># the two trees with the smallest counts</span>
+        c2, _, y = heapq.heappop(heap)
+        z = (x, y)                              <span class="tok-c"># new node: x on the left (0), y on the right (1)</span>
+        heapq.heappush(heap, (c1 + c2, order, z))
+        order += <span class="tok-n">1</span>
+    codes = {}
+
+    <span class="tok-k">def</span> <span class="tok-f">walk</span>(node, path):
+        <span class="tok-k">if</span> <span class="tok-b">isinstance</span>(node, <span class="tok-b">tuple</span>):             <span class="tok-c"># internal node: left is 0, right is 1</span>
+            walk(node[<span class="tok-n">0</span>], path + <span class="tok-s">&quot;0&quot;</span>)
+            walk(node[<span class="tok-n">1</span>], path + <span class="tok-s">&quot;1&quot;</span>)
+        <span class="tok-k">else</span>:
+            codes[node] = path
+
+    walk(heap[<span class="tok-n">0</span>][<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>)
+    <span class="tok-k">return</span> codes</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Greedy Algorithms</strong><span>ch15-greedy.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch15-greedy.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch15-greedy.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch15-greedy.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch15-greedy.ipynb" download="ch15-greedy.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s7">Practice</h2>
+<details class="exercise">
+  <summary>There are seven activities: [1, 3), [2, 5), [4, 6), [6, 8), [5, 9), [8, 10), [7, 11). Which ones does the "earliest finish" rule choose?</summary>
+  <p>First sort by finish time: [1, 3), [2, 5), [4, 6), [6, 8), [5, 9), [8, 10), [7, 11). That happens to be the original order.</p>
+  <p>Pick [1, 3), so last = 3. [2, 5) starts at 2, before 3, so skip it. [4, 6) starts at 4, so pick it, and last = 6. [6, 8) starts right at 6, so pick it, and last = 8. Skip [5, 9). [8, 10) starts at 8, so pick it, and last = 10. Skip [7, 11). The chosen activities are [1, 3), [4, 6), [6, 8) and [8, 10), four in total.</p>
+</details>
+<details class="exercise">
+  <summary>The coins are worth 1, 7 and 10. To make 15, how many coins does greedy use? What's the fewest possible?</summary>
+  <p>Greedy takes a 10 first, leaving 5, and then five 1s, for 6 coins. The fewest is 7 + 7 + 1, which is just 3 coins.</p>
+  <p>With these coins, greedy already goes wrong at 14 (10 + 1 + 1 + 1 + 1 is 5 coins, while 7 + 7 is only 2). This shows that 1, 7, 10 is not a canonical coin system, so finding the fewest coins needs dynamic programming.</p>
+</details>
+<details class="exercise">
+  <summary>In the word abracadabra, a appears 5 times, b and r twice each, and c and d once each. Build a Huffman tree and work out how many bits are needed in total.</summary>
+  <p>First merge the two smallest, c (1) and d (1), to get 2. Now the smallest are b (2), r (2) and that new tree of 2; pick any two to merge, say b and r, to get 4. Then merge the cd tree (2) with the br tree (4) to get 6. Finally merge a (5) with 6 to get 11.</p>
+  <p>a is on level 1, so its code has length 1; b, r, c and d are all on level 3, so their codes have length 3. The total is 5 · 1 + (2 + 2 + 1 + 1) · 3 = 5 + 18 = 23 bits. Check it with "the sum of the merges": 2 + 4 + 6 + 11 = 23, the same. A fixed-length code would need 3 · 11 = 33 bits. When trees with equal counts tie during merging, different choices give different trees and codes, but the total is always 23.</p>
+</details>
+<details class="exercise">
+  <summary>Of the codes {0, 10, 110, 111} and {0, 01, 11}, which is a prefix code? Use the prefix code to decode 1001110.</summary>
+  <p>{0, 01, 11} is not a prefix code, because 0 is the beginning of 01. {0, 10, 110, 111} is a prefix code: no code is the beginning of another, and you can draw it as a binary tree with every code on a leaf.</p>
+  <p>Say 0, 10, 110 and 111 stand for a, b, c and d. Read 1001110 from the start: first 10, which is b; then 0, which is a; then 111, which is d; and finally 0, which is a. So it's b a d a, and there's no other way to read it.</p>
+</details>
+<details class="exercise">
+  <summary>A knapsack holds at most weight 10, and the items are (weight 6, value 30), (weight 3, value 14), (weight 4, value 16). If you may take part of an item, what's the most value you can carry? What if each item must be taken whole?</summary>
+  <p>The value-to-weight ratios are 5, 4.67 and 4. For the fractional knapsack, take the first item (weight 6, value 30), then the second (weight 3, value 14), and fill the remaining capacity of 1 with a quarter of the third item (value 4), for a total of 48.</p>
+  <p>When items must be taken whole: the first plus the second weighs 9 with value 44; the first plus the third weighs 10 with value 46; the second plus the third weighs 7 with value 30; all three together weigh 13 and don't fit. So the most is 46, and the greedy choice by best ratio (the first plus the second) gets only 44, which isn't the best.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/non-overlapping-intervals/">435. Non-overlapping Intervals</a><span class="p-algo">Greedy algorithm (activity selection: sort by end time and always keep the interval that ends first)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0435_non_overlapping_intervals.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/assign-cookies/">455. Assign Cookies</a><span class="p-algo">Greedy algorithm (sort, then two pointers: each cookie goes to the child with the smallest appetite it can satisfy)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0455_assign_cookies.py">Solution →</a></li>
+</ul>
+
+<h2 id="s8">What's next</h2>
+<p>Greedy algorithms will keep showing up in later chapters: Kruskal's and Prim's algorithms for <a href="../../../en/graph/minimum-spanning-trees/">minimum spanning trees</a> pick the cheapest available edge at every step, and <a href="../../../en/graph/dijkstra/">Dijkstra's shortest-path algorithm</a> settles the closest remaining point at every step. Their correctness rests on the exchange arguments you learned in this chapter.</p>
+<p>The next chapter, <a href="../../../en/techniques/amortized-analysis/">amortized analysis</a>, takes a different angle: instead of designing new algorithms, you'll learn how to estimate the total time of a whole sequence of operations more accurately. Some operations are occasionally expensive but usually cheap, so how much do they really cost on average? You'll find that the answer is often more optimistic than you'd expect.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch15"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/techniques/dynamic-programming/"><small>Previous · Chapter 14</small><span>Dynamic programming</span></a><a class="next" href="../../../en/techniques/amortized-analysis/"><small>Next · Chapter 16</small><span>Amortized analysis</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Let&#x27;s start with a picture</a></li><li><a href="#s2">The activity-selection problem</a></li><li><a href="#s3">Ingredients of a greedy strategy</a></li><li><a href="#s4">Huffman coding</a></li><li><a href="#s5">Offline caching</a></li><li><a href="#s6">Summing up</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s7">Practice</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s8">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

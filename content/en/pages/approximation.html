@@ -1,0 +1,265 @@
+<!--
+{
+  "id": "ch35",
+  "kind": "chapter",
+  "chapter": "ch35",
+  "slug": "topics/approximation/",
+  "title": "Approximation Algorithms Explained Visually: Vertex Cover, Metric TSP, Set Cover, Randomization and FPTAS",
+  "h1": "Approximation Algorithms",
+  "nav": "Approximation",
+  "desc": "See how approximation algorithms find provably good answers to NP-hard problems: approximation ratios, a 2-approximation for vertex cover, metric TSP via minimum spanning trees and Christofides, greedy set cover and its ln n bound, random 7/8 for MAX-3-SAT, LP rounding, and an FPTAS for subset sum.",
+  "card": "When you can't find the best answer, find one you can prove is never too far off.",
+  "notebooks": ["ch35-approximation"]
+}
+-->
+<p class="lede">In the last chapter we met NP-complete problems, which very likely have no algorithm that is both fast and exact. But companies still need shift schedules, delivery drivers still need routes, and cell towers still need locations. A problem doesn't go away just because it is NP-hard. This chapter introduces a down-to-earth attitude: stop insisting on the "best" answer, and instead find, in polynomial time, an answer that you can <strong>prove</strong> is "not far from the best."</p>
+
+<h2>Let's start with a picture</h2>
+<p>Suppose you're moving house. You have a pile of items of different weights, 53 kg in total, and each cardboard box can hold at most 10 kg. What is the smallest number of boxes you need? This is actually an NP-hard problem (bin packing); finding the true minimum might mean trying all sorts of combinations.</p>
+<p>But there is one thing you know right away: <strong>you need at least 6 boxes</strong>, because 5 boxes can hold at most 50 kg. This "6" is a <strong>lower bound</strong>: you don't yet know how many boxes the best packing uses, but you're already sure it can't be fewer than 6.</p>
+<p>Next you pack in a very casual way: fill a box until the next item won't fit, then seal it and start a new box. This method comes with a small guarantee: any two neighboring boxes together must hold more than 10 kg (otherwise the first item in the second box would have fit into the first box). Pair up the boxes from the start, two at a time: each pair holds more than 10 kg, and the total is only 53 kg, so there can be at most 5 such pairs, which means at most 11 boxes, no more than about twice the lower bound of 6.</p>
+<p>Notice the shape of this reasoning: <strong>we never find out what the best answer is</strong>, yet we can prove our answer is at most about twice as large. The secret is the easy-to-compute lower bound in the middle: best answer ≥ lower bound, and our answer ≤ 2 × lower bound. Chain the two inequalities and you get our answer ≤ 2 × best answer. Almost every algorithm in this chapter has this same shape.</p>
+
+<h2>Approximation ratio: what "good enough" means</h2>
+<p>Let's make "good enough" precise. For a minimization problem (say, the fewer boxes the better), let the best answer cost <var>C</var>* and the answer from our algorithm cost <var>C</var>. If for every input of size <var>n</var> we have</p>
+<div class="formula"><var>C</var> / <var>C</var>* ≤ ρ(<var>n</var>)</div>
+<p>then we say the algorithm has <strong>approximation ratio</strong> ρ(<var>n</var>), and call it a <strong>ρ(<var>n</var>)-approximation algorithm</strong>. For a maximization problem (say, the more conditions satisfied the better), we flip the fraction and write <var>C</var>* / <var>C</var> ≤ ρ(<var>n</var>). That way, for either kind of problem, the ratio is always at least 1, and the closer to 1 the better; a ratio of exactly 1 means the algorithm always finds an optimal answer.</p>
+<p>An approximation ratio can be a fixed constant (such as 2), or it can grow slowly as the input gets bigger (such as ln <var>n</var>). And some problems are luckier still: we get to choose how accurate we want to be.</p>
+<aside class="callout def"><p class="callout-title">Approximation schemes</p><p>If an algorithm takes, besides the input, a parameter ε &gt; 0, and is a (1 + ε)-approximation for every ε, it is called an <strong>approximation scheme</strong>. If for each fixed ε the running time is polynomial in <var>n</var>, it is a <strong>PTAS</strong>; if the running time is polynomial in both <var>n</var> and 1/ε, it is a <strong>fully polynomial-time approximation scheme (FPTAS)</strong>. Subset sum, at the end of this chapter, has an FPTAS: if you want 1% error, you pay roughly 100 times more time, not exponentially more.</p></aside>
+<aside class="callout key"><p class="callout-title">Key idea: the standard recipe for approximation algorithms</p><p>Find a lower bound <var>L</var> that is <strong>easy to compute and never larger than the best answer</strong> (for a maximization problem, find an upper bound). Then prove the algorithm's answer is ≤ ρ × <var>L</var>. Since <var>L</var> ≤ <var>C</var>*, you get <var>C</var> ≤ ρ × <var>C</var>*. In this chapter you'll see four kinds of lower bounds: edges that share no endpoints, the minimum spanning tree, "how many sets the remaining elements need," and the optimal value of a linear program.</p></aside>
+
+<h2>Vertex cover: take both endpoints</h2>
+<p>Remember vertex cover? Given a graph, pick as few vertices as possible so that every edge has at least one chosen endpoint. You can think of vertices as intersections and edges as streets: how few intersections need a guard so that every street is watched? Last chapter we proved it is NP-complete.</p>
+<p>The approximation is surprisingly plain: <strong>grab any street nobody is watching yet, and post a guard at both of its intersections</strong>. Those two guards also watch every other street leaving those two intersections, so cross those streets off, grab the next street from what's left, and repeat until every street is watched.</p>
+<p>Why take "both ends"? Because we don't know which end is better. It looks a little wasteful at first, but it is exactly this "waste" that lets us prove the answer is never too bad.</p>
+
+<h3>Interactive</h3>
+<p>The thick yellow line is the edge picked at this step, the purple vertices are the approximate answer <var>S</var>, the green edges are the ones picked so far, and faded edges are already covered. When the algorithm finishes, the computer uses brute force to find the true best answer (teal) for comparison. Try "Shuffle the edge order": the same graph can give answers of different sizes. Then try the two special graphs, which make the approximation ratio exactly 2.</p>
+
+<figure class="viz" data-viz="ch35-vertex-cover">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the vertex cover 2-approximation">
+<li>def approx_vertex_cover(edges):</li>
+<li>    cover = set()</li>
+<li>    remaining = list(edges)            # edges not covered yet</li>
+<li>    while remaining:</li>
+<li>        u, v = remaining[0]            # pick any edge</li>
+<li>        cover.update((u, v))           # take both endpoints</li>
+<li>        remaining = [(a, b) for a, b in remaining</li>
+<li>                     if a not in cover and b not in cover]</li>
+<li>    return cover</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<h3>Why it is never more than 2 times</h3>
+<p>The key is the green edges that were picked. Each time we pick an edge, every edge touching its two endpoints gets crossed off, so any edge picked later can never share an endpoint with an edge picked earlier. In other words, the green edges are <strong>pairwise non-adjacent</strong>: they form a "matching." Say we picked <var>t</var> of them.</p>
+<ul>
+  <li><strong>The best answer has at least <var>t</var> vertices.</strong> Any vertex cover must supply at least one endpoint for each green edge, and since no two green edges share an endpoint, one vertex can take care of at most one of them. So <var>C</var>* ≥ <var>t</var>.</li>
+  <li><strong>Our answer has exactly 2<var>t</var> vertices.</strong> Each picked edge adds two vertices, and none of them repeat.</li>
+</ul>
+<p>Together: <var>C</var> = 2<var>t</var> ≤ 2<var>C</var>*. Throughout the proof we never needed to know what <var>C</var>* is; we only used the lower bound "the number of green edges."</p>
+<p>Can the factor of 2 be improved? Not for this algorithm: on a graph made of 4 separate edges, the best answer takes one endpoint of each edge, 4 vertices, but the algorithm takes all 8, exactly 2 times. We say this analysis is "tight." More interestingly, despite decades of effort, nobody has yet found a polynomial-time algorithm with an approximation ratio noticeably below 2.</p>
+<aside class="callout think"><p class="callout-title">Think about it: wouldn't it be smarter to pick the vertex that touches the most edges?</p><p>It sounds reasonable, and on many graphs it really does do better. But people have built special graphs on which this greedy method's answer is about ln <var>n</var> times the best, far worse than 2 times. "Looks smarter" and "is guaranteed to be better" are two different things, and that is exactly why approximation algorithms demand a proof.</p></aside>
+
+<h2>Traveling salesperson: walk the minimum spanning tree</h2>
+<p>A delivery rider starts at the restaurant, drops off food at every address, and returns to the restaurant, hoping to keep the total distance as short as possible. That's the traveling-salesperson problem (TSP). Last chapter we said it is NP-hard, and even approximating it has a big trap, which we'll get to shortly. First, let's look at a common and very useful special case.</p>
+<p>If the distances satisfy the <strong>triangle inequality</strong>, meaning for any three places <var>a</var>, <var>b</var>, <var>c</var> we have dist(<var>a</var>, <var>c</var>) ≤ dist(<var>a</var>, <var>b</var>) + dist(<var>b</var>, <var>c</var>), or "going directly is never longer than a detour," we call it <strong>metric TSP</strong>. Straight-line distances in the plane have this property.</p>
+<p>In that case there is a neat 2-approximation with only three steps:</p>
+<ol>
+  <li>Grow a <a href="{{link:ch21}}">minimum spanning tree</a> (MST) from the starting point.</li>
+  <li>Walk the tree in preorder: visit a place first, then each of its children in turn, and record the order in which each place is visited for the first time.</li>
+  <li>Travel in that order, then return to the start.</li>
+</ol>
+
+<h3>Interactive</h3>
+<p>First, watch the green minimum spanning tree grow edge by edge. Next, each place gets labeled with its stop number from the preorder walk. Then the blue arrows join the stops into a tour: whenever the walk would "turn back," the tour takes a shortcut straight to the next new place, and the message tells you how much that saves. Finally, the computer tries every possible tour and draws the true shortest one in indigo for comparison.</p>
+
+<figure class="viz" data-viz="ch35-tsp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code that approximates TSP with a minimum spanning tree">
+<li>def approx_tsp(dist):                   # dist[i][j]: distance between two places</li>
+<li>    parent = prim_mst(dist)             # grow an MST from place 0</li>
+<li>    n = len(dist)</li>
+<li>    children = [[] for _ in range(n)]</li>
+<li>    for v in range(1, n):</li>
+<li>        children[parent[v]].append(v)</li>
+<li>    order = []</li>
+<li>    def preorder(u):</li>
+<li>        order.append(u)                 # record it on the first visit</li>
+<li>        for c in children[u]:</li>
+<li>            preorder(c)</li>
+<li>    preorder(0)</li>
+<li>    return order + [0]                  # follow the stops, then return to the start</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+<p>The <code>prim_mst(dist)</code> in the code is Prim's algorithm from Chapter 21, which returns each place's parent in the tree; the complete version is in this chapter's notebook.</p>
+
+<h3>Why it is never more than 2 times</h3>
+<p>This proof is once again "find a lower bound, then compare." Let's go through it slowly in three steps:</p>
+<ol>
+  <li><strong>MST ≤ best tour.</strong> Remove any one leg from the best tour and what's left is a path through every place, which is also a spanning tree. The minimum spanning tree is the shortest of all spanning trees, so MST ≤ best tour minus one leg ≤ best tour.</li>
+  <li><strong>A full walk around the tree = 2 × MST.</strong> Imagine walking around the outside of the tree, like tracing its outline with your finger: every tree edge is walked twice, once going down and once coming back up. The length of this walk is exactly twice the MST.</li>
+  <li><strong>Shortcuts never make things longer.</strong> The walk around the tree passes through some places more than once. Whenever our tour would reach a place it has already visited, it jumps straight to the next new place; by the triangle inequality, going directly is never farther than going around those places.</li>
+</ol>
+<p>Altogether: approximate tour ≤ walk around the tree = 2 × MST ≤ 2 × best tour.</p>
+<p>Can we do better? In 1976, Nicos Christofides had an idea. The walk around the tree costs twice the MST because we want every place to be "enterable and exitable." In fact, only the places with odd degree in the tree cause this trouble, and there is always an even number of them. If we join these places in pairs using a "matching of minimum total length," the whole graph can be traced in one continuous stroke, and then we take shortcuts as before. One can prove that this matching is at most half the length of the best tour, so the total is at most 1.5 times the best. That 1.5 stood as the record for nearly half a century, until 2020, when researchers improved it by a tiny amount.</p>
+
+<h3>A big trap: without the triangle inequality</h3>
+<p>If the distances don't satisfy the triangle inequality (for example, some roads are especially expensive and a detour is cheaper), the picture changes completely: <strong>unless P = NP, there is no polynomial-time algorithm with any fixed approximation ratio.</strong></p>
+<p>The reason is a lovely proof by contradiction. This part is a bit abstract, so let's go slowly. Suppose someone claims their algorithm is a ρ-approximation. We use it to decide whether a graph <var>G</var> has a Hamiltonian cycle: set the distance to 1 between two vertices joined by an edge in <var>G</var>, and to a huge number ρ<var>n</var> + 1 between two vertices that aren't. If <var>G</var> has a Hamiltonian cycle, the best tour has length <var>n</var>, so the ρ-approximation must return a tour of length at most ρ<var>n</var>, which can only use edges of <var>G</var>. If <var>G</var> has no Hamiltonian cycle, every tour must use at least one "expensive road," so its length exceeds ρ<var>n</var>. Just by checking whether the returned length exceeds ρ<var>n</var>, we could decide Hamiltonian cycle, and that would make P = NP.</p>
+
+<h2>Set cover: pick the best deal each time</h2>
+<p>Your department is hosting an international exchange event and needs volunteers who speak a range of languages: English, Japanese, Korean, Vietnamese, Indonesian, Thai, and so on. Each student who signs up speaks a few of them. You want the <strong>fewest</strong> volunteers such that every language is spoken by at least one person. This is <strong>set cover</strong>: given a universe <var>U</var> (all the languages) and a collection of subsets (the languages each volunteer speaks), choose as few subsets as possible to cover all of <var>U</var>. It generalizes vertex cover and is NP-hard as well.</p>
+<p>The most natural greedy method is: <strong>in each round, pick the set that "covers the most new elements,"</strong> until everything is covered. Note the word "new": a language someone already speaks doesn't benefit from one more speaker.</p>
+
+<h3>Interactive</h3>
+<p>Each row of the table is a set and each column is an element; ● means the set contains that element, and the rightmost column shows "how many new elements it could still cover." Yellow marks this round's best deal, green marks sets already chosen for the answer, and a faded ● means that element has already been covered by someone else. At the end, the computer uses brute force to find how few sets are really needed. Be sure to try "An example that trips up greedy": the big set that looks like the best deal at the first step ends up dragging down the whole result.</p>
+
+<figure class="viz" data-viz="ch35-set-cover">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for greedy set cover">
+<li>def greedy_set_cover(universe, sets):</li>
+<li>    uncovered = set(universe)          # elements not covered yet</li>
+<li>    chosen = []</li>
+<li>    while uncovered:</li>
+<li>        best = max(range(len(sets)),</li>
+<li>                   key=lambda i: len(sets[i] &amp; uncovered))</li>
+<li>        chosen.append(best)</li>
+<li>        uncovered -= sets[best]</li>
+<li>    return chosen</li>
+  </ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<h3>Why it is about ln <var>n</var> times</h3>
+<p>The proof uses a charming idea: <strong>let the elements share the cost</strong>. Each chosen set costs $1, and that dollar is split evenly among the elements that become "newly covered" in that round. If a round newly covers 4 elements, each of them pays $1/4. Add up what all the elements pay and you get exactly the number of sets the greedy method chose.</p>
+<p>Now imagine that at the start of some round, <var>r</var> elements are still uncovered. The best answer covers every element using <var>C</var>* sets, so of course it covers these <var>r</var> as well; therefore at least one of those <var>C</var>* sets newly covers <var>r</var> / <var>C</var>* or more of them. The greedy method picks the best deal, which covers at least that many, so in this round each element pays no more than <var>C</var>* / <var>r</var>.</p>
+<p>Line up the elements in the order they get covered. When the first is covered, <var>n</var> elements remain, so it pays at most <var>C</var>* / <var>n</var>; the second pays at most <var>C</var>* / (<var>n</var> − 1); …; the last pays at most <var>C</var>* / 1. Adding it all up:</p>
+<div class="formula">sets used by greedy ≤ <var>C</var>* · (1 + 1/2 + 1/3 + … + 1/<var>n</var>) = <var>C</var>* · <var>H</var>(<var>n</var>) ≤ <var>C</var>* · (ln <var>n</var> + 1)</div>
+<p>Here <var>H</var>(<var>n</var>) is the harmonic number; you can see how it relates to ln <var>n</var> in the <a href="{{link:appA}}">appendix on summations</a>. A slightly more careful analysis can replace <var>n</var> with <var>s</var>, "the size of the largest set," which is the <var>H</var>(<var>s</var>) mentioned in the last step of the animation.</p>
+<p>ln <var>n</var> isn't a constant, so it may not seem good enough. But here is a striking fact: it has been proved that, unless P = NP, no polynomial-time algorithm can achieve a factor of (1 − ε) ln <var>n</var>. In other words, this plainest of greedy methods is already almost the best possible.</p>
+
+<h2>Randomization: seven-eighths for MAX-3-SAT</h2>
+<p>Now for a different tool: flipping coins. MAX-3-SAT asks: given a 3-CNF formula (each clause has literals of 3 different variables), find a true/false setting that makes <strong>as many</strong> clauses as possible hold. If every clause could hold, that would be the 3-SAT problem from last chapter, so this problem is at least as hard.</p>
+<p>The laziest approach: flip a fair coin for each variable independently, setting it true on heads and false on tails. A clause (<var>a</var> ∨ <var>b</var> ∨ <var>c</var>) fails only when all three literals are <strong>false</strong>, which happens with probability 1/2 × 1/2 × 1/2 = 1/8. So each clause holds with probability 7/8.</p>
+<p>If the formula has <var>m</var> clauses, then by linearity of expectation (introduced in the <a href="{{link:ch05}}">chapter on probabilistic analysis</a>), the expected number of satisfied clauses is 7<var>m</var>/8. The best answer can satisfy at most <var>m</var> clauses, so a random setting is expected to do at least 7/8 as well as the best, an expected approximation ratio of 8/7.</p>
+<pre data-title="max3sat.py"><code class="language-python">import random
+
+
+def random_assignment(n):
+    """Flip a coin for each variable: heads is true, tails is false."""
+    return {v: random.random() &lt; 0.5 for v in range(1, n + 1)}
+
+
+def count_satisfied(clauses, values):
+    """How many clauses hold? The literal 3 means x3, and -3 means ¬x3."""
+    return sum(any(values[abs(x)] == (x &gt; 0) for x in c) for c in clauses)
+
+
+random.seed(35)
+clauses = [random.sample(range(1, 11), 3) for _ in range(80)]
+clauses = [[x if random.random() &lt; 0.5 else -x for x in c] for c in clauses]
+trials = [count_satisfied(clauses, random_assignment(10)) for _ in range(2000)]
+print(sum(trials) / len(trials), "≈", 7 * len(clauses) / 8)   # the average is about 70</code></pre>
+<p>"Good on average" still sounds a bit like luck. The good news is that this random algorithm can be "derandomized": decide the variables one at a time, and each time compare the expected number of satisfied clauses if this variable is set true versus false (with the remaining variables still random), then take the larger side. The expected value never drops along the way, so at the end you get a definite setting that satisfies at least 7<var>m</var>/8 clauses. This technique is called the <strong>method of conditional expectations</strong>. Even more surprising, it has been proved that unless P = NP, no polynomial-time algorithm can guarantee better than 7/8. Flipping coins is already the best we can do.</p>
+
+<h2>Linear programming and rounding</h2>
+<p>Back to vertex cover, but this time each vertex has a different cost: posting a guard at a busy intersection costs more, a quiet one costs less. We want the smallest total cost. The "take both endpoints" method no longer fits, because it ignores costs completely.</p>
+<p>Here we borrow the power of <a href="{{link:ch29}}">linear programming</a>. Give each vertex <var>v</var> a variable <var>x</var><sub><var>v</var></sub>, where 1 means chosen and 0 means not chosen. The problem can be written as:</p>
+<div class="formula">minimize ∑ <var>w</var><sub><var>v</var></sub> · <var>x</var><sub><var>v</var></sub>, subject to: <var>x</var><sub><var>u</var></sub> + <var>x</var><sub><var>v</var></sub> ≥ 1 for every edge (<var>u</var>, <var>v</var>), and <var>x</var><sub><var>v</var></sub> ∈ {0, 1}</div>
+<p>The requirement "only 0 or 1" is what makes the problem hard. We relax it to 0 ≤ <var>x</var><sub><var>v</var></sub> ≤ 1, allowing "half a vertex" to be chosen. After relaxing, it is an ordinary linear program that can be solved in polynomial time. Relaxing only adds more options, so the linear program's optimal value <var>L</var> is always ≤ the true best answer <var>C</var>*: once again we have a lower bound.</p>
+<p>Once we have a solution that may contain fractions, we <strong>round</strong> it with a simple rule: choose every vertex with <var>x</var><sub><var>v</var></sub> ≥ 1/2, and skip the rest.</p>
+<pre data-title="lp_rounding.py"><code class="language-python">def round_half(x):
+    """x[v] is the value from the linear program (between 0 and 1); choose every vertex with at least 1/2."""
+    return {v for v, value in x.items() if value &gt;= 0.5}
+
+
+# A triangle A, B, C with costs 3, 4, 5; the linear program's optimum sets all three to 1/2
+weights = {"A": 3, "B": 4, "C": 5}
+x = {"A": 0.5, "B": 0.5, "C": 0.5}
+cover = round_half(x)
+print(sorted(cover), sum(weights[v] for v in cover))          # all chosen, cost 12
+print("Lower bound from the linear program:", sum(weights[v] * x[v] for v in x))   # 6.0</code></pre>
+<p>Why is the rounded result a valid cover? Every edge satisfies <var>x</var><sub><var>u</var></sub> + <var>x</var><sub><var>v</var></sub> ≥ 1; two numbers that add up to at least 1 include at least one that is ≥ 1/2, so the edge has at least one chosen endpoint. Why is it never more than 2 times? Every chosen vertex has <var>x</var><sub><var>v</var></sub> ≥ 1/2, that is, 1 ≤ 2<var>x</var><sub><var>v</var></sub>, so the rounded cost ≤ ∑ <var>w</var><sub><var>v</var></sub> · 2<var>x</var><sub><var>v</var></sub> = 2<var>L</var> ≤ 2<var>C</var>*. In the triangle above, rounding gives 12, the lower bound is 6, and the true best is to choose A and B for a total of 7; indeed, 12 ≤ 2 × 7.</p>
+
+<h2>Subset sum: as accurate as you like</h2>
+<p>The last example brings good news: some NP-hard problems can be approximated to any accuracy you want. The optimization version of subset sum is: given a list of positive integers and a limit <var>t</var>, choose some of the numbers so that their sum is as large as possible without going over <var>t</var>. Imagine you have a gift card worth <var>t</var> dollars and want to use up as much of it as you can.</p>
+<p>The exact method is intuitive: keep a list of "every sum we can make so far." At first it holds only 0. For each new number <var>x</var>, add <var>x</var> to every sum in the list, merge the results with the original list, and throw out anything over <var>t</var>. At the end, the largest number in the list is the answer. The problem is that the list can grow as long as 2<sup><var>n</var></sup>.</p>
+<p>The key move for approximation is called <strong>trimming</strong>: if two sums in the list are very close, such as 100 and 103, we only need to keep 100, because almost anything 103 can do, 100 can do too, within 3%. Precisely: we scan the list from small to large, and keep a sum only if it is more than (1 + δ) times the last sum we kept.</p>
+<pre data-title="fptas.py"><code class="language-python">def trim(sums, delta):
+    """sums is already sorted from small to large. Drop anything too close to the last number kept."""
+    kept = [sums[0]]
+    for y in sums[1:]:
+        if y &gt; kept[-1] * (1 + delta):
+            kept.append(y)
+    return kept
+
+
+def approx_subset_sum(nums, target, eps):
+    """Return a sum no larger than target that is at least 1 / (1 + eps) of the best answer."""
+    delta = eps / (2 * len(nums))
+    sums = [0]
+    for x in nums:
+        merged = sorted(set(sums + [s + x for s in sums]))
+        sums = [s for s in trim(merged, delta) if s &lt;= target]
+    return max(sums)
+
+
+print(approx_subset_sum([42, 58, 61, 77, 95], 200, 0.5))   # 195 (the best is 198)</code></pre>
+<p>Let's walk through the example above. The numbers are 42, 58, 61, 77, 95, the limit is 200, and ε = 0.5, so δ = 0.5 / 10 = 0.05. After processing 42 and 58, the list is 0, 42, 58, 100. Adding 61 merges into 0, 42, 58, 61, 100, 103, 119, 161; since 103 ≤ 100 × 1.05 = 105, it is too close to 100 and gets trimmed. Processing 77 and 95 continues the same way, and the list stays short throughout. The final answer is 195 (42 + 58 + 95), while the true best is 198 (42 + 61 + 95): only 1.5% off, well within the guaranteed 50%.</p>
+<p>Why is the error guaranteed? Every time we trim, each discarded sum has a "representative" left in the list, within a factor of (1 + δ). The errors accumulate as we process more numbers, but there are only <var>n</var> rounds, so the total error is at most (1 + ε/(2<var>n</var>))<sup><var>n</var></sup> ≤ <var>e</var><sup>ε/2</sup> ≤ 1 + ε (when ε ≤ 1). Why doesn't the list get too long? Any two neighboring numbers we keep differ by at least a factor of (1 + δ), and they all lie between 1 and <var>t</var>, so the list has length about log<sub>1+δ</sub> <var>t</var>, that is, O(<var>n</var> log <var>t</var> / ε), which is polynomial in both the number of input bits and 1/ε. That makes it an FPTAS.</p>
+<aside class="callout warn"><p class="callout-title">Not every problem allows this</p><p>An FPTAS is precious. Vertex cover, set cover and MAX-3-SAT have all been proved (assuming P ≠ NP) to have no arbitrarily accurate approximation scheme, and general TSP can't even achieve a fixed factor. Different NP-hard problems may be equally hard to solve exactly, yet wildly different in how hard they are to approximate.</p></aside>
+
+<h2>Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem</th><th>Algorithm</th><th>Approximation ratio</th><th>Lower bound or key idea</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Vertex cover</td><td>Repeatedly take both endpoints of an edge</td><td>2</td><td>The picked edges share no endpoints (a matching)</td><td>O(<var>V</var> + <var>E</var>)</td></tr>
+    <tr><td>Metric TSP</td><td>MST + preorder walk + shortcuts</td><td>2</td><td>MST ≤ best tour; triangle inequality</td><td>O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>Metric TSP</td><td>Christofides</td><td>1.5</td><td>Shortest matching of odd-degree vertices ≤ half the best tour</td><td>O(<var>V</var><sup>3</sup>)</td></tr>
+    <tr><td>General TSP</td><td>(none exists)</td><td>No constant is possible</td><td>Otherwise we could decide Hamiltonian cycle</td><td>—</td></tr>
+    <tr><td>Set cover</td><td>Repeatedly pick the set covering the most new elements</td><td><var>H</var>(<var>s</var>) ≤ ln <var>n</var> + 1</td><td>Each element shares the cost</td><td>Polynomial</td></tr>
+    <tr><td>MAX-3-SAT</td><td>Flip a coin per variable (can be derandomized)</td><td>8/7 in expectation</td><td>Each clause holds with probability 7/8</td><td>O(<var>n</var> + <var>m</var>)</td></tr>
+    <tr><td>Weighted vertex cover</td><td>Linear programming + round at 1/2</td><td>2</td><td>LP optimum ≤ best answer</td><td>Polynomial</td></tr>
+    <tr><td>Subset sum</td><td>Merge lists + trim</td><td>1 + ε (FPTAS)</td><td>Each trim loses at most a factor of (1 + δ)</td><td>O(<var>n</var><sup>2</sup> log <var>t</var> / ε)</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>On a "star graph" (center A joined to the five vertices B, C, D, E, F), how many vertices does the vertex cover 2-approximation return? How many does the best answer use?</summary>
+  <p>Whichever edge is picked first, it must be A plus some outer vertex, say A–C. The algorithm takes A and C, and since every edge touches A, everything is covered in one go: the answer has 2 vertices. The best answer only needs A by itself. The ratio is exactly 2, hitting the guaranteed limit, which also shows the factor-of-2 analysis can't be improved.</p>
+</details>
+<details class="exercise">
+  <summary>Leo wants to "save a little": each time an edge is picked, he takes only one of its endpoints instead of both. Is the factor of 2 still guaranteed?</summary>
+  <p>No, and it can be very far off. Look at the star graph again: if every time we pick A–B, A–C, and so on, we unluckily take the outer vertex, A is never chosen, and we end up taking all <var>n</var> − 1 outer vertices, while the best answer needs just 1. The ratio becomes <var>n</var> − 1, which gets worse without limit as the graph grows. "Taking both" looks wasteful, but it is exactly what makes the argument "the picked edges share no endpoints, so the best answer needs at least that many vertices" work.</p>
+</details>
+<details class="exercise">
+  <summary>The proof for the MST approximation of TSP uses the triangle inequality. Give a small example without the triangle inequality where "taking a shortcut" makes the route longer.</summary>
+  <p>Picture three places A, B, C: A–B is 1 and B–C is 1, but A–C is 100 (maybe there's a river between them with no bridge). This breaks the triangle inequality, since 100 &gt; 1 + 1. If the walk around the tree is A → B → C → B → A, the shortcut from C straight back to A costs 100, far more than the 1 + 1 = 2 of going back along the tree. So without the triangle inequality, the step "shortcuts only make things shorter" fails, and the whole factor-of-2 guarantee goes with it.</p>
+</details>
+<details class="exercise">
+  <summary>The universe is {1, 2, 3, 4, 5, 6}, and the sets are S1 = {1, 2, 3}, S2 = {4, 5, 6}, S3 = {1, 2, 4, 5}, S4 = {3, 6}. Which sets does the greedy method choose? What is the best answer?</summary>
+  <p>Round one: S1 and S2 can each newly cover 3, S3 can cover 4, and S4 can cover 2, so it chooses S3, covering 1, 2, 4, 5. Round two: 3 and 6 remain; S1 covers only 3 and S2 covers only 6, but S4 covers both at once, so it chooses S4 and everything is covered. Greedy chose S3 and S4, 2 sets in all; the best answer is also 2 (S1 and S2, or S3 and S4). Greedy got lucky this time. If you removed S4, round two could only cover one element per set, and greedy would end up with 3 sets while the best is 2. That is exactly the idea behind "An example that trips up greedy" in the animation.</p>
+</details>
+<details class="exercise">
+  <summary>With variables set at random, what is the probability that the clause (<var>x</var><sub>1</sub> ∨ <var>x</var><sub>1</sub> ∨ <var>x</var><sub>2</sub>) holds? And the clause (<var>x</var><sub>1</sub> ∨ ¬<var>x</var><sub>1</sub> ∨ <var>x</var><sub>2</sub>)? Why does the 7/8 guarantee require "three different variables"?</summary>
+  <p>The first clause really has only two different variables. It fails only when <var>x</var><sub>1</sub> and <var>x</var><sub>2</sub> are both false, with probability 1/4, so it holds with probability 3/4, lower than 7/8. The second clause contains both <var>x</var><sub>1</sub> and ¬<var>x</var><sub>1</sub>, so it holds no matter what: probability 1. The calculation "all three literals are false with probability 1/8" needs the three literals to be independent, which means they must come from three different variables; when a variable repeats, those events are no longer independent.</p>
+</details>
+<details class="exercise">
+  <summary>For the triangle above (A, B, C with costs 3, 4, 5), why is setting all three vertices to 1/2 an optimal solution of the linear program? What are the rounded answer and the true best answer?</summary>
+  <p>Adding the three edge constraints gives 2(<var>x</var><sub>A</sub> + <var>x</var><sub>B</sub> + <var>x</var><sub>C</sub>) ≥ 3. To prove the cost can't go below 6, combine the constraints differently: multiply the A–B constraint by 1, the B–C constraint by 3, and the A–C constraint by 2, and add them to get 3<var>x</var><sub>A</sub> + 4<var>x</var><sub>B</sub> + 5<var>x</var><sub>C</sub> ≥ 1 + 3 + 2 = 6. With all three vertices at 1/2, the cost is exactly 6, so that is optimal (this idea of "combining constraints to get a lower bound" is linear programming duality). After rounding, all three vertices are chosen, for a cost of 12; the true best answer chooses A and B, for a cost of 7. 12 / 7 ≈ 1.71, within the factor of 2.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Congratulations on finishing the two chapters on NP-completeness and approximation algorithms! Looking back, every guarantee in this chapter rests on the same sentence: "find a lower bound that is easy to compute, then prove you're not far from it." The next time you meet a new hard problem, you can start by asking yourself: what easy-to-compute bound does it have?</p>
+<p>The main text of the book ends here. If sums, harmonic numbers or logarithm estimates still felt a little shaky while you read these chapters, you can move on to <a href="{{link:appA}}">Appendix A: Summations</a> to make those tools more solid. You're also welcome to <a href="{{root}}#contents">go back to the table of contents</a> and pick a chapter you'd like to revisit.</p>

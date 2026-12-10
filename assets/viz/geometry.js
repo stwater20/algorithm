@@ -23,6 +23,7 @@
     return Number.isInteger(r) ? String(r) : `√${d2} ≈ ${r.toFixed(2)}`;
   };
   const letters = (k) => String.fromCharCode(65 + k);
+  const listJoin = (a) => a.join(V.L('、', ', ', '、'));
 
   // 顏色一律用 CSS 變數（附上備用色）
   const C = {
@@ -121,7 +122,7 @@
   /** 讓 SVG 上的點可以用滑鼠、手指或鍵盤（Tab 選取後按方向鍵）移動。 */
   function draggable(pl, points, names, onMove) {
     const handles = points.map((p, k) => {
-      const c = V.svg('circle', { r: 13, tabindex: '0', role: 'button', 'aria-label': `點 ${names[k]}，可以用方向鍵移動`, style: 'fill:transparent;cursor:grab' });
+      const c = V.svg('circle', { r: 13, tabindex: '0', role: 'button', 'aria-label': V.L(`點 ${names[k]}，可以用方向鍵移動`, `Point ${names[k]}; move it with the arrow keys`, `点 ${names[k]}（矢印キーで動かせます）`), style: 'fill:transparent;cursor:grab' });
       let dragging = false;
       c.addEventListener('pointerdown', (e) => { dragging = true; c.setPointerCapture(e.pointerId); e.preventDefault(); });
       c.addEventListener('pointermove', (e) => {
@@ -182,18 +183,41 @@
   function orientationReport(p, q, r) {
     const ux = q.x - p.x, uy = q.y - p.y, vx = r.x - p.x, vy = r.y - p.y;
     const c = ux * vy - uy * vx;
-    if (ux === 0 && uy === 0) return { c, msg: 'p 和 q 疊在同一個位置，「從 p 往 q 看」的方向沒有定義，叉積自然是 0。把它們拉開一點吧。' };
-    const head = `向量 p→q = (${neg(ux)}, ${neg(uy)})，向量 p→r = (${neg(vx)}, ${neg(vy)})。叉積 = ${paren(ux)} × ${paren(vy)} − ${paren(uy)} × ${paren(vx)} = ${neg(c)}`;
-    if (c > 0) return { c, msg: `${head}，是正的：從 p 往 q 看，r 在左手邊（淡綠色那一側），p → q → r 是逆時針、向左轉。三角形 pqr 的面積是 ${c} ÷ 2 = ${c / 2}。` };
-    if (c < 0) return { c, msg: `${head}，是負的：從 p 往 q 看，r 在右手邊，p → q → r 是順時針、向右轉。三角形 pqr 的面積是 ${-c} ÷ 2 = ${-c / 2}。` };
-    return { c, msg: `${head}，剛好是 0：三個點在同一條直線上（共線），不左轉也不右轉，三角形被壓扁成一條線。` + (onSegment(p, q, r) ? '而且 r 落在線段 pq 上。' : '不過 r 不在線段 pq 上，而是在它的延長線上。') };
+    if (ux === 0 && uy === 0) {
+      return { c, msg: V.L('p 和 q 疊在同一個位置，「從 p 往 q 看」的方向沒有定義，叉積自然是 0。把它們拉開一點吧。',
+        'p and q are sitting on top of each other, so "looking from p toward q" has no direction, and the cross product is naturally 0. Pull them apart a little.',
+        'p と q が同じ位置に重なっているので、「p から q を見る」向きが決まらず、外積は当然 0 です。少し離してみましょう。') };
+    }
+    const head = V.L(`向量 p→q = (${neg(ux)}, ${neg(uy)})，向量 p→r = (${neg(vx)}, ${neg(vy)})。叉積 = ${paren(ux)} × ${paren(vy)} − ${paren(uy)} × ${paren(vx)} = ${neg(c)}`,
+      `Vector p→q = (${neg(ux)}, ${neg(uy)}) and vector p→r = (${neg(vx)}, ${neg(vy)}). Cross product = ${paren(ux)} × ${paren(vy)} − ${paren(uy)} × ${paren(vx)} = ${neg(c)}`,
+      `ベクトル p→q = (${neg(ux)}, ${neg(uy)})、ベクトル p→r = (${neg(vx)}, ${neg(vy)})。外積 = ${paren(ux)} × ${paren(vy)} − ${paren(uy)} × ${paren(vx)} = ${neg(c)}`);
+    if (c > 0) {
+      return { c, msg: V.L(`${head}，是正的：從 p 往 q 看，r 在左手邊（淡綠色那一側），p → q → r 是逆時針、向左轉。三角形 pqr 的面積是 ${c} ÷ 2 = ${c / 2}。`,
+        `${head}, which is positive: looking from p toward q, r is on your left (the light green side), so p → q → r goes counterclockwise and turns left. Triangle pqr has area ${c} ÷ 2 = ${c / 2}.`,
+        `${head} で、正です。p から q を見ると r は左手側（薄い緑の側）にあり、p → q → r は反時計回り、つまり左に曲がっています。三角形 pqr の面積は ${c} ÷ 2 = ${c / 2} です。`) };
+    }
+    if (c < 0) {
+      return { c, msg: V.L(`${head}，是負的：從 p 往 q 看，r 在右手邊，p → q → r 是順時針、向右轉。三角形 pqr 的面積是 ${-c} ÷ 2 = ${-c / 2}。`,
+        `${head}, which is negative: looking from p toward q, r is on your right, so p → q → r goes clockwise and turns right. Triangle pqr has area ${-c} ÷ 2 = ${-c / 2}.`,
+        `${head} で、負です。p から q を見ると r は右手側にあり、p → q → r は時計回り、つまり右に曲がっています。三角形 pqr の面積は ${-c} ÷ 2 = ${-c / 2} です。`) };
+    }
+    const onSeg = onSegment(p, q, r);
+    return { c, msg: V.L(`${head}，剛好是 0：三個點在同一條直線上（共線），不左轉也不右轉，三角形被壓扁成一條線。` + (onSeg ? '而且 r 落在線段 pq 上。' : '不過 r 不在線段 pq 上，而是在它的延長線上。'),
+      `${head}. It's exactly 0: the three points lie on one straight line (they're collinear), turning neither left nor right, and the triangle is squashed flat into a line.` + (onSeg ? ' What\'s more, r lies on segment pq.' : " But r isn't on segment pq itself; it's out on the line that extends it."),
+      `${head} で、ちょうど 0 です。3 点は同じ直線上にあり（共線）、左にも右にも曲がらず、三角形はつぶれて線になっています。` + (onSeg ? 'しかも r は線分 pq の上にあります。' : 'ただし r は線分 pq の上ではなく、その延長線上にあります。')) };
   }
 
   function setupOrientation(fig) {
     const stage = fig.querySelector('.viz-stage');
     const msg = fig.querySelector('.viz-msg');
-    V.legend(fig, [['good', '左轉（叉積 > 0）'], ['bad', '右轉（叉積 < 0）'], ['compare', '共線（叉積 = 0）'], ['key', '向量 p→q'], ['path', '向量 p→r']]);
-    const pl = plane(stage, { w: 12, h: 8, unit: 40, drag: true, label: '方格紙上的三個點 p、q、r，以及從 p 出發的兩個向量' });
+    V.legend(fig, [
+      ['good', V.L('左轉（叉積 > 0）', 'Left turn (cross product > 0)', '左に曲がる（外積 > 0）')],
+      ['bad', V.L('右轉（叉積 < 0）', 'Right turn (cross product < 0)', '右に曲がる（外積 < 0）')],
+      ['compare', V.L('共線（叉積 = 0）', 'Collinear (cross product = 0)', '共線（外積 = 0）')],
+      ['key', V.L('向量 p→q', 'Vector p→q', 'ベクトル p→q')], ['path', V.L('向量 p→r', 'Vector p→r', 'ベクトル p→r')],
+    ]);
+    const pl = plane(stage, { w: 12, h: 8, unit: 40, drag: true,
+      label: V.L('方格紙上的三個點 p、q、r，以及從 p 出發的兩個向量', 'Three points p, q and r on grid paper, and the two vectors starting from p', '方眼紙上の 3 点 p、q、r と、p から出る 2 本のベクトル') });
     const P = [{ x: 2, y: 2 }, { x: 8, y: 3 }, { x: 5, y: 7 }];
     const names = ['p', 'q', 'r'];
     const draw = () => {
@@ -219,10 +243,10 @@
     const set = (pts) => { pts.forEach((a, k) => { P[k].x = a[0]; P[k].y = a[1]; }); draw(); };
     const extra = V.el('div', 'viz-extra');
     extra.append(
-      V.button('左轉的例子', () => set([[2, 2], [8, 3], [5, 7]])),
-      V.button('右轉的例子', () => set([[2, 6], [9, 5], [6, 1]])),
-      V.button('共線的例子', () => set([[1, 1], [5, 3], [11, 6]])),
-      V.button('換一組隨機的點', () => set([0, 1, 2].map(() => [V.rand(0, 12), V.rand(0, 8)]))),
+      V.button(V.L('左轉的例子', 'Left-turn example', '左に曲がる例'), () => set([[2, 2], [8, 3], [5, 7]])),
+      V.button(V.L('右轉的例子', 'Right-turn example', '右に曲がる例'), () => set([[2, 6], [9, 5], [6, 1]])),
+      V.button(V.L('共線的例子', 'Collinear example', '共線の例'), () => set([[1, 1], [5, 3], [11, 6]])),
+      V.button(V.L('換一組隨機的點', 'New random points', '別のランダムな点にする'), () => set([0, 1, 2].map(() => [V.rand(0, 12), V.rand(0, 8)]))),
     );
     msg.after(extra);
     draw();
@@ -233,34 +257,55 @@
   /* ------------------------------------------------------------------ */
   function segmentReport(a, b, c, d) {
     const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d);
-    const head = `以 CD 為準：A 的叉積是 ${neg(d1)}、B 的叉積是 ${neg(d2)}；以 AB 為準：C 的叉積是 ${neg(d3)}、D 的叉積是 ${neg(d4)}。`;
+    const head = V.L(`以 CD 為準：A 的叉積是 ${neg(d1)}、B 的叉積是 ${neg(d2)}；以 AB 為準：C 的叉積是 ${neg(d3)}、D 的叉積是 ${neg(d4)}。`,
+      `Relative to CD, A's cross product is ${neg(d1)} and B's is ${neg(d2)}; relative to AB, C's is ${neg(d3)} and D's is ${neg(d4)}. `,
+      `CD を基準にすると A の外積は ${neg(d1)}、B の外積は ${neg(d2)}。AB を基準にすると C の外積は ${neg(d3)}、D の外積は ${neg(d4)}。`);
     const opp = (u, v) => (u > 0 && v < 0) || (u < 0 && v > 0);
     const same = (u, v) => (u > 0 && v > 0) || (u < 0 && v < 0);
     if (opp(d1, d2) && opp(d3, d4)) {
       const t = d1 / (d1 - d2);
       const ix = a.x + t * (b.x - a.x), iy = a.y + t * (b.y - a.y);
       const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
-      return { hit: true, at: { x: ix, y: iy }, msg: `${head}A、B 分在 CD 的兩側（叉積一正一負），C、D 也分在 AB 的兩側，兩條線段互相「跨過」對方，所以一定相交，交點大約在 (${fmt(ix)}, ${fmt(iy)})。` };
+      return { hit: true, at: { x: ix, y: iy }, msg: V.L(`${head}A、B 分在 CD 的兩側（叉積一正一負），C、D 也分在 AB 的兩側，兩條線段互相「跨過」對方，所以一定相交，交點大約在 (${fmt(ix)}, ${fmt(iy)})。`,
+        `${head}A and B lie on opposite sides of CD (one cross product is positive, the other negative), and C and D lie on opposite sides of AB, so each segment "crosses over" the other and they must intersect, at about (${fmt(ix)}, ${fmt(iy)}).`,
+        `${head}A と B は CD の両側に分かれ（外積の一方が正、もう一方が負）、C と D も AB の両側に分かれています。2 本の線分がお互いを「またいで」いるので必ず交わり、交点はおよそ (${fmt(ix)}, ${fmt(iy)}) です。`) };
     }
     const checks = [[d1, c, d, a, 'A', 'CD'], [d2, c, d, b, 'B', 'CD'], [d3, a, b, c, 'C', 'AB'], [d4, a, b, d, 'D', 'AB']];
     for (const [v, s, e, p, name, seg] of checks) {
       if (v === 0 && onSegment(s, e, p)) {
-        return { hit: true, at: p, msg: `${head}${name} 的叉積是 0，表示 ${name} 和線段 ${seg} 在同一條直線上；再檢查座標範圍，${name} ${pt(p)} 確實落在線段 ${seg} 上，所以兩條線段相交（至少碰在 ${name} 這一點）。這就是需要特別處理的共線情況。` };
+        return { hit: true, at: p, msg: V.L(`${head}${name} 的叉積是 0，表示 ${name} 和線段 ${seg} 在同一條直線上；再檢查座標範圍，${name} ${pt(p)} 確實落在線段 ${seg} 上，所以兩條線段相交（至少碰在 ${name} 這一點）。這就是需要特別處理的共線情況。`,
+          `${head}${name}'s cross product is 0, meaning ${name} lies on the same straight line as segment ${seg}. Checking the coordinate ranges too, ${name} ${pt(p)} really does lie on segment ${seg}, so the two segments intersect (they touch at least at point ${name}). This is the collinear case that needs special handling.`,
+          `${head}${name} の外積が 0 なので、${name} は線分 ${seg} と同じ直線上にあります。さらに座標の範囲を調べると、${name} ${pt(p)} はたしかに線分 ${seg} の上にあるので、2 本の線分は交わります（少なくとも ${name} の 1 点で接しています）。これが特別に扱う必要のある共線の場合です。`) };
       }
     }
     if (d1 === 0 && d2 === 0 && d3 === 0 && d4 === 0) {
-      return { hit: false, msg: `${head}四個叉積全是 0，四個點都在同一條直線上。不過沿著這條直線看，兩段並沒有重疊的部分，所以不相交。只看叉積的正負號會被騙，一定要再檢查座標範圍。` };
+      return { hit: false, msg: V.L(`${head}四個叉積全是 0，四個點都在同一條直線上。不過沿著這條直線看，兩段並沒有重疊的部分，所以不相交。只看叉積的正負號會被騙，一定要再檢查座標範圍。`,
+        `${head}All four cross products are 0, so all four points lie on one straight line. But looking along that line, the two segments don't overlap anywhere, so they don't intersect. The signs of the cross products alone would fool you here; always check the coordinate ranges as well.`,
+        `${head}4 つの外積がすべて 0 なので、4 点はすべて同じ直線上にあります。でもその直線に沿って見ると 2 本は重なっていないので、交わりません。外積の符号だけを見るとだまされるので、必ず座標の範囲も調べましょう。`) };
     }
-    if (same(d1, d2)) return { hit: false, msg: `${head}A、B 的叉積同號，代表 A、B 都在 CD 所在直線的同一側，AB 連那條直線都碰不到，所以不相交。` };
-    if (same(d3, d4)) return { hit: false, msg: `${head}C、D 的叉積同號，代表 C、D 都在 AB 所在直線的同一側，CD 連那條直線都碰不到，所以不相交。` };
-    return { hit: false, msg: `${head}有一個叉積是 0，代表某個端點和另一條線段共線，但它落在線段的延長線上，而不是線段上，所以不相交。` };
+    if (same(d1, d2)) {
+      return { hit: false, msg: V.L(`${head}A、B 的叉積同號，代表 A、B 都在 CD 所在直線的同一側，AB 連那條直線都碰不到，所以不相交。`,
+        `${head}A's and B's cross products have the same sign, meaning A and B are both on the same side of the line through CD. AB doesn't even reach that line, so the segments don't intersect.`,
+        `${head}A と B の外積が同じ符号なので、A と B はどちらも CD を通る直線の同じ側にあります。AB はその直線にすら届かないので、交わりません。`) };
+    }
+    if (same(d3, d4)) {
+      return { hit: false, msg: V.L(`${head}C、D 的叉積同號，代表 C、D 都在 AB 所在直線的同一側，CD 連那條直線都碰不到，所以不相交。`,
+        `${head}C's and D's cross products have the same sign, meaning C and D are both on the same side of the line through AB. CD doesn't even reach that line, so the segments don't intersect.`,
+        `${head}C と D の外積が同じ符号なので、C と D はどちらも AB を通る直線の同じ側にあります。CD はその直線にすら届かないので、交わりません。`) };
+    }
+    return { hit: false, msg: V.L(`${head}有一個叉積是 0，代表某個端點和另一條線段共線，但它落在線段的延長線上，而不是線段上，所以不相交。`,
+      `${head}One cross product is 0, meaning an endpoint is collinear with the other segment, but it lies out on that segment's extension rather than on the segment itself, so they don't intersect.`,
+      `${head}外積の 1 つが 0 なので、ある端点がもう一方の線分と同じ直線上にあります。でもそれは線分の上ではなく延長線上にあるので、交わりません。`) };
   }
 
   function setupSegments(fig) {
     const stage = fig.querySelector('.viz-stage');
     const msg = fig.querySelector('.viz-msg');
-    V.legend(fig, [['key', '線段 AB'], ['path', '線段 CD'], ['found', '相交的位置（不相交時線段畫成虛線）']]);
-    const pl = plane(stage, { w: 12, h: 8, unit: 40, drag: true, label: '方格紙上的兩條線段 AB 和 CD' });
+    V.legend(fig, [
+      ['key', V.L('線段 AB', 'Segment AB', '線分 AB')], ['path', V.L('線段 CD', 'Segment CD', '線分 CD')],
+      ['found', V.L('相交的位置（不相交時線段畫成虛線）', 'Where they meet (segments are dashed when they don\'t intersect)', '交わる位置（交わらないときは線分を点線で描きます）')],
+    ]);
+    const pl = plane(stage, { w: 12, h: 8, unit: 40, drag: true, label: V.L('方格紙上的兩條線段 AB 和 CD', 'Two segments AB and CD on grid paper', '方眼紙上の 2 本の線分 AB と CD') });
     const P = [{ x: 1, y: 1 }, { x: 10, y: 6 }, { x: 2, y: 7 }, { x: 9, y: 2 }];
     const names = ['A', 'B', 'C', 'D'];
     const draw = () => {
@@ -275,18 +320,18 @@
       }
       pl.layer.replaceChildren(...kids);
       place();
-      msg.textContent = (rep.hit ? '相交。' : '不相交。') + rep.msg;
+      msg.textContent = (rep.hit ? V.L('相交。', 'They intersect. ', '交わります。') : V.L('不相交。', "They don't intersect. ", '交わりません。')) + rep.msg;
     };
     const place = draggable(pl, P, names, draw);
     const set = (pts) => { pts.forEach((p, k) => { P[k].x = p[0]; P[k].y = p[1]; }); draw(); };
     const extra = V.el('div', 'viz-extra');
     extra.append(
-      V.button('互相跨過', () => set([[1, 1], [10, 6], [2, 7], [9, 2]])),
-      V.button('在同一側', () => set([[1, 6], [5, 7], [3, 1], [10, 4]])),
-      V.button('T 字形：端點落在線段上', () => set([[1, 2], [11, 2], [6, 7], [6, 2]])),
-      V.button('共線而且重疊', () => set([[1, 1], [7, 4], [5, 3], [11, 6]])),
-      V.button('共線但分開', () => set([[1, 1], [3, 2], [7, 4], [11, 6]])),
-      V.button('延長線碰到，線段沒碰到', () => set([[1, 4], [4, 4], [7, 1], [7, 7]])),
+      V.button(V.L('互相跨過', 'Crossing each other', 'お互いをまたぐ'), () => set([[1, 1], [10, 6], [2, 7], [9, 2]])),
+      V.button(V.L('在同一側', 'On the same side', '同じ側にある'), () => set([[1, 6], [5, 7], [3, 1], [10, 4]])),
+      V.button(V.L('T 字形：端點落在線段上', 'T shape: an endpoint on a segment', 'T 字形：端点が線分の上'), () => set([[1, 2], [11, 2], [6, 7], [6, 2]])),
+      V.button(V.L('共線而且重疊', 'Collinear and overlapping', '共線で重なる'), () => set([[1, 1], [7, 4], [5, 3], [11, 6]])),
+      V.button(V.L('共線但分開', 'Collinear but apart', '共線だが離れている'), () => set([[1, 1], [3, 2], [7, 4], [11, 6]])),
+      V.button(V.L('延長線碰到，線段沒碰到', 'The extension touches, the segment doesn\'t', '延長線は届くが線分は届かない'), () => set([[1, 4], [4, 4], [7, 1], [7, 7]])),
     );
     msg.after(extra);
     draw();
@@ -322,15 +367,21 @@
       if (o.top) stackStates[st.length - 1] = o.top;
       F.push({
         pts: P, ptState, segs, polys: o.polys || [], stack: (o.stack || st).map(name), stackStates: o.stackStates || stackStates,
-        stackTitle: o.stackTitle || (phase === 'lower' ? '下凸殼的堆疊' : '上凸殼的堆疊'), line: o.line, msg: o.msg,
+        stackTitle: o.stackTitle || (phase === 'lower' ? V.L('下凸殼的堆疊', 'Lower hull stack', '下側凸包のスタック') : V.L('上凸殼的堆疊', 'Upper hull stack', '上側凸包のスタック')), line: o.line, msg: o.msg,
       });
     };
     if (n < 3) {
-      snap({ line: 3, msg: `只有 ${n} 個不同的點，圍不出面積。點一下方格紙加幾個點，再試一次吧。` });
+      snap({ line: 3, msg: V.L(`只有 ${n} 個不同的點，圍不出面積。點一下方格紙加幾個點，再試一次吧。`,
+        `${n === 0 ? 'There are no points yet' : n === 1 ? 'There is only 1 distinct point' : `There are only ${n} distinct points`}, which can't enclose any area. Click the grid paper to add a few points, then try again.`,
+        `異なる点が ${n} 個しかなく、面積を囲めません。方眼紙をクリックして点を何個か足してから、もう一度試してみましょう。`) });
       return F;
     }
-    snap({ line: 1, msg: `方格紙上有 ${n} 個點。想像用一條橡皮筋把它們全部圍起來，橡皮筋最後貼住的那些點，就是凸包（convex hull）的頂點。` });
-    snap({ line: 2, msg: `先把點依照 x 座標由小到大排好（x 一樣就比 y），依序命名為 ${P.map((p) => p.label).join('、')}。最左邊的 A 和最右邊的 ${name(n - 1)} 一定在凸包上。` });
+    snap({ line: 1, msg: V.L(`方格紙上有 ${n} 個點。想像用一條橡皮筋把它們全部圍起來，橡皮筋最後貼住的那些點，就是凸包（convex hull）的頂點。`,
+      `There are ${n} points on the grid paper. Imagine stretching a rubber band around all of them: the points the band ends up pressing against are the vertices of the convex hull.`,
+      `方眼紙に ${n} 個の点があります。輪ゴムで全部を囲むところを想像してください。最後に輪ゴムが触れている点が、凸包（convex hull）の頂点です。`) });
+    snap({ line: 2, msg: V.L(`先把點依照 x 座標由小到大排好（x 一樣就比 y），依序命名為 ${P.map((p) => p.label).join('、')}。最左邊的 A 和最右邊的 ${name(n - 1)} 一定在凸包上。`,
+      `First sort the points by x from smallest to largest (breaking ties by y), and name them ${listJoin(P.map((p) => p.label))} in that order. The leftmost point A and the rightmost point ${name(n - 1)} are always on the hull.`,
+      `まず点を x 座標の小さい順に並べ（x が同じなら y で比べます）、順に ${listJoin(P.map((p) => p.label))} と名前を付けます。いちばん左の A といちばん右の ${name(n - 1)} は必ず凸包の上にあります。`) });
     const walk = (order, st, where) => {
       order.forEach((i) => {
         const p = P[i];
@@ -340,33 +391,47 @@
           const turn = [{ a: P[a], b: P[b], state: 'compare' }, { a: P[b], b: p, state: 'compare' }];
           if (c > 0) {
             st.push(i);
-            snap({ line: 10, segs: [], ptState: { [i]: 'current' }, top: 'changed', msg: `看 ${name(a)} → ${name(b)} → ${p.label}：叉積 = ${c}，是正的，向左轉，沒問題。把 ${p.label} ${pt(p)} 推進堆疊。` });
+            snap({ line: 10, segs: [], ptState: { [i]: 'current' }, top: 'changed', msg: V.L(`看 ${name(a)} → ${name(b)} → ${p.label}：叉積 = ${c}，是正的，向左轉，沒問題。把 ${p.label} ${pt(p)} 推進堆疊。`,
+              `Look at ${name(a)} → ${name(b)} → ${p.label}: the cross product is ${c}, which is positive, a left turn, so all is well. Push ${p.label} ${pt(p)} onto the stack.`,
+              `${name(a)} → ${name(b)} → ${p.label} を見ます：外積 = ${c} で正、左に曲がっているので問題ありません。${p.label} ${pt(p)} をスタックに積みます。`) });
             return;
           }
           snap({
             line: 9, segs: turn, ptState: { [b]: 'bad', [i]: 'current' }, top: 'bad',
-            msg: `看 ${name(a)} → ${name(b)} → ${p.label}：叉積 = ${neg(c)}，` + (c < 0 ? `是負的，在 ${name(b)} 這裡向右轉了。` : '剛好是 0，三點共線。') +
+            msg: V.L(`看 ${name(a)} → ${name(b)} → ${p.label}：叉積 = ${neg(c)}，` + (c < 0 ? `是負的，在 ${name(b)} 這裡向右轉了。` : '剛好是 0，三點共線。') +
               `沿著${where}前進時只能一直向左轉，所以 ${name(b)} 不可能是凸包的頂點，把它從堆疊彈出。`,
+            `Look at ${name(a)} → ${name(b)} → ${p.label}: the cross product is ${neg(c)}` + (c < 0 ? `, which is negative, so the path turns right at ${name(b)}. ` : ', so the three points are collinear. ') +
+              `Moving along ${where}, we may only ever turn left, so ${name(b)} can't be a vertex of the hull. Pop it off the stack.`,
+            `${name(a)} → ${name(b)} → ${p.label} を見ます：外積 = ${neg(c)} で、` + (c < 0 ? `負なので ${name(b)} で右に曲がっています。` : 'ちょうど 0 なので 3 点は同じ直線上にあります。') +
+              `${where}進むときは左に曲がり続けるしかないので、${name(b)} は凸包の頂点にはなれません。スタックから取り出します。`),
           });
           st.pop();
         }
         st.push(i);
-        snap({ line: 10, ptState: { [i]: 'current' }, top: 'changed', msg: `堆疊裡${st.length === 1 ? '是空的' : '只有一個點'}，沒有轉彎可以檢查，直接把 ${p.label} ${pt(p)} 推進堆疊。` });
+        snap({ line: 10, ptState: { [i]: 'current' }, top: 'changed', msg: V.L(`堆疊裡${st.length === 1 ? '是空的' : '只有一個點'}，沒有轉彎可以檢查，直接把 ${p.label} ${pt(p)} 推進堆疊。`,
+          `The stack ${st.length === 1 ? 'was empty' : 'held only one point'}, so there's no turn to check. Push ${p.label} ${pt(p)} straight onto the stack.`,
+          `スタックが${st.length === 1 ? '空' : '1 点だけ'}なので、調べる曲がり方がありません。${p.label} ${pt(p)} をそのままスタックに積みます。`) });
       });
     };
-    snap({ line: 12, msg: '第一趟：從左往右，沿著下緣走，建立「下凸殼」。堆疊（畫面下方）裡放的是目前認為在下凸殼上的點。' });
-    walk(P.map((_, i) => i), lower, '下凸殼從左往右');
-    snap({ line: 13, msg: `下凸殼完成了：${lower.map(name).join(' → ')}（綠色）。第二趟從右往左，沿著上緣走，用一模一樣的規則建立「上凸殼」。` });
+    snap({ line: 12, msg: V.L('第一趟：從左往右，沿著下緣走，建立「下凸殼」。堆疊（畫面下方）裡放的是目前認為在下凸殼上的點。',
+      'First pass: walk from left to right along the bottom edge to build the "lower hull." The stack (below the picture) holds the points we currently believe are on the lower hull.',
+      '1 回目：左から右へ、下の縁に沿って進み、「下側凸包」を作ります。スタック（画面の下）には、いま下側凸包の上にあると考えている点が入っています。') });
+    walk(P.map((_, i) => i), lower, V.L('下凸殼從左往右', 'the lower hull from left to right', '下側凸包を左から右へ'));
+    snap({ line: 13, msg: V.L(`下凸殼完成了：${lower.map(name).join(' → ')}（綠色）。第二趟從右往左，沿著上緣走，用一模一樣的規則建立「上凸殼」。`,
+      `The lower hull is finished: ${lower.map(name).join(' → ')} (green). The second pass walks from right to left along the top edge and uses exactly the same rule to build the "upper hull."`,
+      `下側凸包ができました：${lower.map(name).join(' → ')}（緑）。2 回目は右から左へ、上の縁に沿って進み、まったく同じ規則で「上側凸包」を作ります。`) });
     phase = 'upper';
-    walk(P.map((_, i) => n - 1 - i), upper, '上凸殼從右往左');
+    walk(P.map((_, i) => n - 1 - i), upper, V.L('上凸殼從右往左', 'the upper hull from right to left', '上側凸包を右から左へ'));
     const hull = lower.slice(0, -1).concat(upper.slice(0, -1));
     phase = 'done';
     const ptState = {};
     hull.forEach((i) => { ptState[i] = 'found'; });
     F.push({
       pts: P, ptState, segs: hull.map((v, k) => ({ a: P[v], b: P[hull[(k + 1) % hull.length]], state: 'found' })),
-      polys: [{ pts: hull.map((i) => P[i]), state: 'found' }], stack: hull.map(name), stackStates: {}, stackTitle: '凸包（逆時針）', line: 14,
-      msg: `完成了！把下凸殼和上凸殼接起來（頭尾重複的點只留一次），凸包依逆時針順序是 ${hull.map(name).join(' → ')}，一共 ${hull.length} 個頂點。每個點在每一趟最多被推進、彈出各一次，所以排序之後只要 O(n)，整體是 O(n log n)。`,
+      polys: [{ pts: hull.map((i) => P[i]), state: 'found' }], stack: hull.map(name), stackStates: {}, stackTitle: V.L('凸包（逆時針）', 'Convex hull (counterclockwise)', '凸包（反時計回り）'), line: 14,
+      msg: V.L(`完成了！把下凸殼和上凸殼接起來（頭尾重複的點只留一次），凸包依逆時針順序是 ${hull.map(name).join(' → ')}，一共 ${hull.length} 個頂點。每個點在每一趟最多被推進、彈出各一次，所以排序之後只要 O(n)，整體是 O(n log n)。`,
+        `Done! Join the lower and upper hulls (keeping each shared endpoint just once), and the hull in counterclockwise order is ${hull.map(name).join(' → ')}, with ${hull.length} vertices in all. In each pass every point is pushed and popped at most once, so after sorting it takes only O(n), and the whole thing is O(n log n).`,
+        `完成です！ 下側凸包と上側凸包をつなぐと（両端で重なる点は 1 回だけ残します）、凸包は反時計回りに ${hull.map(name).join(' → ')} で、頂点は全部で ${hull.length} 個です。各回で、どの点も積まれるのも取り出されるのも高々 1 回なので、ソートの後は O(n) で済み、全体では O(n log n) です。`),
     });
     return F;
   }
@@ -413,17 +478,21 @@
 
   function setupHull(fig) {
     const W = 14, H = 9;
-    const { pl, player } = stackView(fig, (box) => plane(box, { w: W, h: H, unit: 34, label: '方格紙上的點與正在建立的凸包' }),
-      [['current', '正在處理的點'], ['key', '在堆疊裡的點'], ['compare', '正在檢查的轉彎'], ['bad', '被彈出的點'], ['good', '完成的下凸殼'], ['found', '凸包']]);
+    const { pl, player } = stackView(fig, (box) => plane(box, { w: W, h: H, unit: 34, label: V.L('方格紙上的點與正在建立的凸包', 'Points on grid paper and the convex hull being built', '方眼紙上の点と、作成中の凸包') }),
+      [['current', V.L('正在處理的點', 'Point being handled', '処理中の点')], ['key', V.L('在堆疊裡的點', 'Points on the stack', 'スタック内の点')],
+        ['compare', V.L('正在檢查的轉彎', 'Turn being checked', '調べている曲がり方')], ['bad', V.L('被彈出的點', 'Popped point', '取り出された点')],
+        ['good', V.L('完成的下凸殼', 'Finished lower hull', '完成した下側凸包')], ['found', V.L('凸包', 'Convex hull', '凸包')]]);
     let pts = [];
     const run = () => player.load(hullFrames(pts));
     clickToggle(pl, () => pts.map((p) => ({ x: p.x, y: p.y })), (next) => { pts = next; run(); }, 16);
     player.extra.append(
-      V.button('換一組隨機的點', () => { pts = randomPoints(V.narrow() ? 8 : 11, W, H, 1.5); run(); }),
-      V.button('很多點排成一直線', () => { pts = [[1, 1], [3, 2], [5, 3], [7, 4], [9, 5], [11, 6], [4, 6], [9, 1]].map(([x, y]) => ({ x, y })); run(); }),
-      V.button('圍成一個圓', () => { pts = [[7, 1], [10, 2], [12, 5], [10, 8], [7, 9], [4, 8], [2, 5], [4, 2], [7, 5], [8, 4]].map(([x, y]) => ({ x, y })); run(); }),
+      V.button(V.L('換一組隨機的點', 'New random points', '別のランダムな点にする'), () => { pts = randomPoints(V.narrow() ? 8 : 11, W, H, 1.5); run(); }),
+      V.button(V.L('很多點排成一直線', 'Many points in a line', '多くの点が一直線に並ぶ'), () => { pts = [[1, 1], [3, 2], [5, 3], [7, 4], [9, 5], [11, 6], [4, 6], [9, 1]].map(([x, y]) => ({ x, y })); run(); }),
+      V.button(V.L('圍成一個圓', 'Points in a circle', '円形に並ぶ'), () => { pts = [[7, 1], [10, 2], [12, 5], [10, 8], [7, 9], [4, 8], [2, 5], [4, 2], [7, 5], [8, 4]].map(([x, y]) => ({ x, y })); run(); }),
     );
-    const hint = V.el('span', null, '也可以點一下方格紙：空白處會加一個點，點在已有的點上會把它拿掉。');
+    const hint = V.el('span', null, V.L('也可以點一下方格紙：空白處會加一個點，點在已有的點上會把它拿掉。',
+      'You can also click the grid paper: clicking an empty spot adds a point, and clicking an existing point removes it.',
+      '方眼紙をクリックすることもできます。空いている所をクリックすると点が増え、既存の点をクリックするとその点が消えます。'));
     hint.setAttribute('style', 'font-size:0.82rem;color:var(--muted, #6b6b73)');
     player.extra.append(hint);
     pts = [[1, 3], [3, 7], [4, 1], [5, 4], [7, 8], [8, 2], [9, 5], [11, 7], [12, 3], [6, 6]].map(([x, y]) => ({ x, y }));
@@ -447,38 +516,53 @@
       if (o.best) segs.push({ a: P[o.best[0]], b: P[o.best[1]], state: 'found' });
       if (o.pair) segs.push({ a: P[o.pair[0]], b: P[o.pair[1]], state: o.pairState || 'compare' });
       const stack = o.strip ? o.strip.map((i) => P[i].label) : [];
-      F.push({ pts: P, ptState, segs, band: o.band || null, vline: o.vline ?? null, stack, stackStates: o.stackStates || {}, stackTitle: o.strip ? '帶子裡的點（依 y 由小到大）' : '', line: o.line, msg: o.msg });
+      F.push({ pts: P, ptState, segs, band: o.band || null, vline: o.vline ?? null, stack, stackStates: o.stackStates || {}, stackTitle: o.strip ? V.L('帶子裡的點（依 y 由小到大）', 'Points in the strip (by y, smallest first)', '帯の中の点（y の小さい順）') : '', line: o.line, msg: o.msg });
     };
     if (n < 2) {
-      snap({ line: 1, msg: '至少要有兩個點，才談得上「最近的一對」。點一下方格紙加幾個點吧。' });
+      snap({ line: 1, msg: V.L('至少要有兩個點，才談得上「最近的一對」。點一下方格紙加幾個點吧。',
+        'You need at least two points before there can be a "closest pair." Click the grid paper to add a few points.',
+        '「いちばん近い 2 点」を考えるには、少なくとも 2 点必要です。方眼紙をクリックして点を何個か足しましょう。') });
       return F;
     }
-    snap({ line: 1, msg: `方格紙上有 ${n} 個點，我們要找出距離最近的兩個點。暴力法要檢查 ${n} × ${n - 1} ÷ 2 = ${(n * (n - 1)) / 2} 對；分治法會把點切成左右兩半，各自解決，再小心處理「一個在左、一個在右」的點對。` });
-    snap({ line: 1, msg: `先把點依 x 座標排好，依序命名為 ${P.map((p) => p.label).join('、')}。` });
+    snap({ line: 1, msg: V.L(`方格紙上有 ${n} 個點，我們要找出距離最近的兩個點。暴力法要檢查 ${n} × ${n - 1} ÷ 2 = ${(n * (n - 1)) / 2} 對；分治法會把點切成左右兩半，各自解決，再小心處理「一個在左、一個在右」的點對。`,
+      `There are ${n} points on the grid paper, and we want the two that are closest together. Brute force checks ${n} × ${n - 1} ÷ 2 = ${(n * (n - 1)) / 2} pair${n === 2 ? '' : 's'}; divide and conquer splits the points into left and right halves, solves each half, and then carefully handles the pairs with "one point on the left and one on the right."`,
+      `方眼紙に ${n} 個の点があり、いちばん近い 2 点を探します。総当たりでは ${n} × ${n - 1} ÷ 2 = ${(n * (n - 1)) / 2} 組を調べます。分割統治法では点を左右半分に分けてそれぞれ解き、そのあと「片方が左、片方が右」の組を注意深く扱います。`) });
+    snap({ line: 1, msg: V.L(`先把點依 x 座標排好，依序命名為 ${P.map((p) => p.label).join('、')}。`,
+      `First sort the points by x and name them ${listJoin(P.map((p) => p.label))} in that order.`,
+      `まず点を x 座標の順に並べ、順に ${listJoin(P.map((p) => p.label))} と名前を付けます。`) });
     const lbl = (i) => P[i].label;
     const rec = (lo, hi) => {
       const k = hi - lo;
       if (k <= 3) {
-        snap({ line: 2, range: [lo, hi], msg: `${lbl(lo)} 到 ${lbl(hi - 1)} 這一段只有 ${k} 個點，切下去沒什麼好處，直接兩兩比較。` });
+        snap({ line: 2, range: [lo, hi], msg: V.L(`${lbl(lo)} 到 ${lbl(hi - 1)} 這一段只有 ${k} 個點，切下去沒什麼好處，直接兩兩比較。`,
+          `The stretch from ${lbl(lo)} to ${lbl(hi - 1)} has only ${k} points. Splitting it further wouldn't help, so just compare every pair directly.`,
+          `${lbl(lo)} から ${lbl(hi - 1)} までの区間には点が ${k} 個しかないので、これ以上分けても得がありません。すべての組を直接比べます。`) });
         let best = null, bd = Infinity;
         for (let i = lo; i < hi; i++) {
           for (let j = i + 1; j < hi; j++) {
             const d = dist2(P[i], P[j]);
             computed++;
             const better = d < bd;
-            snap({ line: 3, range: [lo, hi], best: best && !better ? best : null, pair: [i, j], pairState: better ? 'compare' : 'bad', msg: `比較 ${lbl(i)} ${pt(P[i])} 和 ${lbl(j)} ${pt(P[j])}：距離 = ${rootText(d)}。${better ? (best ? '比目前最近的還要近，換成這一對。' : '這是這一段的第一對，先記下來。') : '沒有比較近。'}` });
+            snap({ line: 3, range: [lo, hi], best: best && !better ? best : null, pair: [i, j], pairState: better ? 'compare' : 'bad',
+              msg: V.L(`比較 ${lbl(i)} ${pt(P[i])} 和 ${lbl(j)} ${pt(P[j])}：距離 = ${rootText(d)}。${better ? (best ? '比目前最近的還要近，換成這一對。' : '這是這一段的第一對，先記下來。') : '沒有比較近。'}`,
+                `Compare ${lbl(i)} ${pt(P[i])} and ${lbl(j)} ${pt(P[j])}: distance = ${rootText(d)}. ${better ? (best ? "That's closer than the closest pair so far, so this pair takes over." : "This is the first pair in this stretch, so jot it down.") : "It isn't any closer."}`,
+                `${lbl(i)} ${pt(P[i])} と ${lbl(j)} ${pt(P[j])} を比べます：距離 = ${rootText(d)}。${better ? (best ? 'これまででいちばん近い組よりも近いので、この組に入れ替えます。' : 'この区間で最初の組なので、まず記録します。') : '近くはなりませんでした。'}`) });
             if (better) { bd = d; best = [i, j]; }
           }
         }
         return { d: bd, pair: best };
       }
       const mid = lo + Math.floor(k / 2), lx = P[mid].x;
-      snap({ line: 5, range: [lo, hi], vline: lx, msg: `${lbl(lo)} 到 ${lbl(hi - 1)} 這一段有 ${k} 個點。從中間切開：左半是 ${lbl(lo)} 到 ${lbl(mid - 1)}，右半是 ${lbl(mid)} 到 ${lbl(hi - 1)}，分界線畫在 x = ${lx}。先分別處理左右兩半。` });
+      snap({ line: 5, range: [lo, hi], vline: lx, msg: V.L(`${lbl(lo)} 到 ${lbl(hi - 1)} 這一段有 ${k} 個點。從中間切開：左半是 ${lbl(lo)} 到 ${lbl(mid - 1)}，右半是 ${lbl(mid)} 到 ${lbl(hi - 1)}，分界線畫在 x = ${lx}。先分別處理左右兩半。`,
+        `The stretch from ${lbl(lo)} to ${lbl(hi - 1)} has ${k} points. Split it down the middle: the left half is ${lbl(lo)} to ${lbl(mid - 1)}, the right half is ${lbl(mid)} to ${lbl(hi - 1)}, and the dividing line is drawn at x = ${lx}. First handle the two halves separately.`,
+        `${lbl(lo)} から ${lbl(hi - 1)} までの区間には点が ${k} 個あります。真ん中で分けます：左半分は ${lbl(lo)} から ${lbl(mid - 1)}、右半分は ${lbl(mid)} から ${lbl(hi - 1)} で、境界線は x = ${lx} に引きます。まず左右の半分をそれぞれ処理します。`) });
       const L = rec(lo, mid), R = rec(mid, hi);
       const half = L.d <= R.d ? L : R;
       let bd = half.d, bp = half.pair;
       const delta = Math.sqrt(bd);
-      snap({ line: 6, range: [lo, hi], vline: lx, best: bp, msg: `回到 ${lbl(lo)} 到 ${lbl(hi - 1)} 這一段：左半最近的距離是 ${rootText(L.d)}，右半是 ${rootText(R.d)}，取比較小的當作 δ = ${rootText(bd)}。可是，最近的一對也可能一個在左、一個在右！` });
+      snap({ line: 6, range: [lo, hi], vline: lx, best: bp, msg: V.L(`回到 ${lbl(lo)} 到 ${lbl(hi - 1)} 這一段：左半最近的距離是 ${rootText(L.d)}，右半是 ${rootText(R.d)}，取比較小的當作 δ = ${rootText(bd)}。可是，最近的一對也可能一個在左、一個在右！`,
+        `Back to the stretch from ${lbl(lo)} to ${lbl(hi - 1)}: the closest distance in the left half is ${rootText(L.d)} and in the right half ${rootText(R.d)}; take the smaller one as δ = ${rootText(bd)}. But the closest pair might have one point on the left and one on the right!`,
+        `${lbl(lo)} から ${lbl(hi - 1)} までの区間に戻ります：左半分の最短距離は ${rootText(L.d)}、右半分は ${rootText(R.d)} で、小さいほうを δ = ${rootText(bd)} とします。でも、いちばん近い組は片方が左、片方が右にあるかもしれません！`) });
       const strip = [];
       for (let i = lo; i < hi; i++) if ((P[i].x - lx) ** 2 < bd) strip.push(i);
       strip.sort((a, b) => P[a].y - P[b].y || P[a].x - P[b].x);
@@ -486,8 +570,12 @@
       snap({
         line: 7, range: [lo, hi], vline: lx, band, best: bp, strip,
         msg: strip.length > 1
-          ? `只有離分界線不到 δ 的點，才有機會和另一邊的點組成更近的一對，也就是黃色帶子裡的 ${strip.length} 個點：${strip.map(lbl).join('、')}。把它們依 y 座標排好，放在下方。`
-          : `離分界線不到 δ 的點只有 ${strip.length} 個，湊不出跨過中線的一對，這一段的答案就是 δ。`,
+          ? V.L(`只有離分界線不到 δ 的點，才有機會和另一邊的點組成更近的一對，也就是黃色帶子裡的 ${strip.length} 個點：${strip.map(lbl).join('、')}。把它們依 y 座標排好，放在下方。`,
+            `Only points less than δ from the dividing line have any chance of forming a closer pair with a point on the other side. Those are the ${strip.length} points in the yellow strip: ${listJoin(strip.map(lbl))}. Sort them by y and line them up below.`,
+            `境界線からの距離が δ 未満の点だけが、反対側の点ともっと近い組を作れる可能性があります。それが黄色い帯の中の ${strip.length} 個の点：${listJoin(strip.map(lbl))} です。y 座標の順に並べて、下に置きます。`)
+          : V.L(`離分界線不到 δ 的點只有 ${strip.length} 個，湊不出跨過中線的一對，這一段的答案就是 δ。`,
+            `${strip.length === 0 ? 'No points are' : 'Only 1 point is'} less than δ from the dividing line, so no pair can cross the middle, and the answer for this stretch is δ.`,
+            `境界線からの距離が δ 未満の点は ${strip.length} 個しかなく、真ん中をまたぐ組が作れません。この区間の答えは δ です。`),
       });
       for (let a = 0; a < strip.length; a++) {
         for (let b = a + 1; b < strip.length && (P[strip[b]].y - P[strip[a]].y) ** 2 < bd; b++) {
@@ -498,35 +586,46 @@
           snap({
             line: better ? 14 : 13, range: [lo, hi], vline: lx, band, best: better ? null : bp, strip, pair: [i, j], pairState: better ? 'compare' : 'bad',
             stackStates: { [a]: 'current', [b]: 'compare' },
-            msg: `比較帶子裡的 ${lbl(i)} ${pt(P[i])} 和 ${lbl(j)} ${pt(P[j])}：y 只差 ${P[j].y - P[i].y}，距離 = ${rootText(d)}。` + (better ? `比 δ 還近！更新 δ = ${rootText(d)}。` : '沒有比 δ 近。'),
+            msg: V.L(`比較帶子裡的 ${lbl(i)} ${pt(P[i])} 和 ${lbl(j)} ${pt(P[j])}：y 只差 ${P[j].y - P[i].y}，距離 = ${rootText(d)}。` + (better ? `比 δ 還近！更新 δ = ${rootText(d)}。` : '沒有比 δ 近。'),
+              `Compare ${lbl(i)} ${pt(P[i])} and ${lbl(j)} ${pt(P[j])} in the strip: their y values differ by only ${P[j].y - P[i].y}, and the distance is ${rootText(d)}. ` + (better ? `That's closer than δ! Update δ = ${rootText(d)}.` : "It isn't closer than δ."),
+              `帯の中の ${lbl(i)} ${pt(P[i])} と ${lbl(j)} ${pt(P[j])} を比べます：y の差は ${P[j].y - P[i].y} だけで、距離 = ${rootText(d)}。` + (better ? `δ より近い！ δ = ${rootText(d)} に更新します。` : 'δ より近くはありません。')),
           });
           if (better) { bd = d; bp = [i, j]; }
         }
       }
       if (strip.length > 1) {
-        snap({ line: 12, range: [lo, hi], vline: lx, band, best: bp, strip, msg: `帶子檢查完了。每個點只要和它後面「y 差不到 δ」的少數幾個點比較就好，再往後的點光是上下距離就已經超過 δ，不可能更近。` });
+        snap({ line: 12, range: [lo, hi], vline: lx, band, best: bp, strip, msg: V.L(`帶子檢查完了。每個點只要和它後面「y 差不到 δ」的少數幾個點比較就好，再往後的點光是上下距離就已經超過 δ，不可能更近。`,
+          'The strip has been checked. Each point only needs to be compared with the few points after it whose y differs by less than δ; any point farther along is already more than δ away vertically alone, so it can\'t be closer.',
+          '帯のチェックが終わりました。各点は、後ろにある「y の差が δ 未満」の数個の点と比べるだけで十分です。それより後ろの点は上下の距離だけですでに δ を超えているので、もっと近くなることはありません。') });
       }
-      snap({ line: 15, range: [lo, hi], best: bp, msg: `${lbl(lo)} 到 ${lbl(hi - 1)} 這一段最近的一對是 ${lbl(bp[0])} 和 ${lbl(bp[1])}，距離 ${rootText(bd)}。` });
+      snap({ line: 15, range: [lo, hi], best: bp, msg: V.L(`${lbl(lo)} 到 ${lbl(hi - 1)} 這一段最近的一對是 ${lbl(bp[0])} 和 ${lbl(bp[1])}，距離 ${rootText(bd)}。`,
+        `The closest pair in the stretch from ${lbl(lo)} to ${lbl(hi - 1)} is ${lbl(bp[0])} and ${lbl(bp[1])}, at distance ${rootText(bd)}.`,
+        `${lbl(lo)} から ${lbl(hi - 1)} までの区間でいちばん近い組は ${lbl(bp[0])} と ${lbl(bp[1])} で、距離は ${rootText(bd)} です。`) });
       return { d: bd, pair: bp };
     };
     const ans = rec(0, n);
-    snap({ line: 0, best: ans.pair, msg: `完成了！最近的一對是 ${lbl(ans.pair[0])} ${pt(P[ans.pair[0]])} 和 ${lbl(ans.pair[1])} ${pt(P[ans.pair[1]])}，距離 ${rootText(ans.d)}。這次一共算了 ${computed} 次距離，暴力法要算 ${(n * (n - 1)) / 2} 次。點越多，差距越明顯：分治法是 O(n log n)。` });
+    snap({ line: 0, best: ans.pair, msg: V.L(`完成了！最近的一對是 ${lbl(ans.pair[0])} ${pt(P[ans.pair[0]])} 和 ${lbl(ans.pair[1])} ${pt(P[ans.pair[1]])}，距離 ${rootText(ans.d)}。這次一共算了 ${computed} 次距離，暴力法要算 ${(n * (n - 1)) / 2} 次。點越多，差距越明顯：分治法是 O(n log n)。`,
+      `Done! The closest pair is ${lbl(ans.pair[0])} ${pt(P[ans.pair[0]])} and ${lbl(ans.pair[1])} ${pt(P[ans.pair[1]])}, at distance ${rootText(ans.d)}. This run computed ${computed} distance${computed === 1 ? '' : 's'}, while brute force would compute ${(n * (n - 1)) / 2}. The more points there are, the bigger the gap: divide and conquer is O(n log n).`,
+      `完成です！ いちばん近い組は ${lbl(ans.pair[0])} ${pt(P[ans.pair[0]])} と ${lbl(ans.pair[1])} ${pt(P[ans.pair[1]])} で、距離は ${rootText(ans.d)} です。今回は距離を ${computed} 回計算しました。総当たりなら ${(n * (n - 1)) / 2} 回です。点が多いほど差ははっきりします：分割統治法は O(n log n) です。`) });
     return F;
   }
 
   function setupClosest(fig) {
     const W = 16, H = 10;
-    const { pl, player } = stackView(fig, (box) => plane(box, { w: W, h: H, unit: 30, label: '方格紙上的點、分界線，以及分界線兩側寬度為 δ 的帶子' }),
-      [['compare', '正在比較的一對'], ['found', '目前最近的一對'], ['key', '帶子裡的點'], ['frontier', '分界線兩側的帶子'], ['dim', '不在這一段的點']]);
+    const { pl, player } = stackView(fig, (box) => plane(box, { w: W, h: H, unit: 30,
+      label: V.L('方格紙上的點、分界線，以及分界線兩側寬度為 δ 的帶子', 'Points on grid paper, the dividing line, and the strip of width δ on each side of it', '方眼紙上の点、境界線、そして境界線の両側にある幅 δ の帯') }),
+      [['compare', V.L('正在比較的一對', 'Pair being compared', '比べている組')], ['found', V.L('目前最近的一對', 'Closest pair so far', 'いまいちばん近い組')],
+        ['key', V.L('帶子裡的點', 'Points in the strip', '帯の中の点')], ['frontier', V.L('分界線兩側的帶子', 'Strip around the dividing line', '境界線の両側の帯')],
+        ['dim', V.L('不在這一段的點', 'Points outside this stretch', 'この区間の外の点')]]);
     let pts = [];
     const run = () => player.load(closestFrames(pts));
     clickToggle(pl, () => pts.map((p) => ({ x: p.x, y: p.y })), (next) => { pts = next; run(); }, 16);
     const CROSS = [[1, 2], [2, 8], [4, 5], [6, 1], [7, 7], [9, 6], [11, 2], [12, 9], [14, 4], [15, 8]];
     player.extra.append(
-      V.button('換一組隨機的點', () => { pts = randomPoints(V.narrow() ? 8 : 10, W, H, 1.5); run(); }),
-      V.button('最近的一對跨過中線', () => { pts = CROSS.map(([x, y]) => ({ x, y })); run(); }),
+      V.button(V.L('換一組隨機的點', 'New random points', '別のランダムな点にする'), () => { pts = randomPoints(V.narrow() ? 8 : 10, W, H, 1.5); run(); }),
+      V.button(V.L('最近的一對跨過中線', 'Closest pair crosses the middle', 'いちばん近い組が真ん中をまたぐ'), () => { pts = CROSS.map(([x, y]) => ({ x, y })); run(); }),
     );
-    const hint = V.el('span', null, '也可以點一下方格紙，加上或拿掉一個點。');
+    const hint = V.el('span', null, V.L('也可以點一下方格紙，加上或拿掉一個點。', 'You can also click the grid paper to add or remove a point.', '方眼紙をクリックして、点を足したり消したりすることもできます。'));
     hint.setAttribute('style', 'font-size:0.82rem;color:var(--muted, #6b6b73)');
     player.extra.append(hint);
     pts = CROSS.map(([x, y]) => ({ x, y }));

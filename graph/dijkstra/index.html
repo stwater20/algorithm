@@ -6,14 +6,18 @@
 <title>Dijkstra 最短路徑演算法視覺化教學｜演算法，慢慢來</title>
 <meta name="description" content="用互動圖解看懂 Dijkstra 演算法如何在有距離的地圖上找出最短路徑：每次選擇目前最近的點、鬆弛（relax）相鄰的邊，以及為什麼邊的長度不能是負數。">
 <link rel="canonical" href="https://algorithm.sectools.tw/graph/dijkstra/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/dijkstra/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/dijkstra/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/dijkstra/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="Dijkstra 最短路徑演算法">
 <meta property="og:description" content="用互動圖解看懂 Dijkstra 演算法如何在有距離的地圖上找出最短路徑：每次選擇目前最近的點、鬆弛（relax）相鄰的邊，以及為什麼邊的長度不能是負數。">
 <meta property="og:url" content="https://algorithm.sectools.tw/graph/dijkstra/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -30,7 +34,7 @@
    "description": "用互動圖解看懂 Dijkstra 演算法如何在有距離的地圖上找出最短路徑：每次選擇目前最近的點、鬆弛（relax）相鄰的邊，以及為什麼邊的長度不能是負數。",
    "url": "https://algorithm.sectools.tw/graph/dijkstra/",
    "inLanguage": "zh-Hant-TW",
-   "dateModified": "2026-12-09",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://algorithm.sectools.tw/#website"
    },
@@ -100,7 +104,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../graph/dijkstra/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/graph/dijkstra/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -235,7 +239,7 @@
 <p class="eyebrow">第 22 章「單源最短路徑」的小節</p>
 <h1>Dijkstra 最短路徑演算法</h1>
 
-<ul class="chips"><li>約 5 分鐘</li><li>互動圖解 × 1</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+<ul class="chips"><li>約 5 分鐘</li><li>互動圖解 × 1</li><li>Python 筆記本</li><li>更新於 2026-12-10</li></ul>
 </header>
 <article class="prose">
 <p class="lede">當地圖上的每一條路長度都不一樣時，「走最少步」就不再等於「走最短的距離」了。Dijkstra 演算法用一個非常沉穩的策略解決這個問題：每一次，都先確定目前離起點最近的那個地方。</p>
@@ -264,7 +268,7 @@
 <p>當所有地點都確定之後，沿著 <code>prev</code> 從任何一個地點往回走，就能還原出從起點到那裡的最短路徑。</p>
 
 <h2 id="s4">它和 BFS 的關係</h2>
-<p>如果你讀過上一篇的<a href="../bfs/">廣度優先搜尋</a>，可能會覺得兩者很像。確實如此！BFS 是按照「步數」由近到遠探索，而 Dijkstra 則是按照「實際距離」由近到遠探索。當每條路的長度都是 1 的時候，Dijkstra 做的事情，其實就和 BFS 一模一樣。</p>
+<p>如果你讀過上一篇的<a href="../../graph/bfs/">廣度優先搜尋</a>，可能會覺得兩者很像。確實如此！BFS 是按照「步數」由近到遠探索，而 Dijkstra 則是按照「實際距離」由近到遠探索。當每條路的長度都是 1 的時候，Dijkstra 做的事情，其實就和 BFS 一模一樣。</p>
 <p>差別在於，BFS 可以用簡單的佇列，因為先被發現的格子一定比較近；而 Dijkstra 需要每次都挑出「目前距離最小」的地點，所以需要一個能快速找出最小值的工具。</p>
 
 <h2 id="s5">一個重要的前提：路的長度不能是負的</h2>
@@ -357,7 +361,7 @@
 </ul>
 
 <h2 id="s9">接下來</h2>
-<p>恭喜你走到這裡！從衡量快慢的時間複雜度，到排序、搜尋，再到圖上的最短路徑，你已經認識了演算法世界裡最核心的幾個想法。這個網站之後會陸續加入更多主題，歡迎隨時<a href="../../#topics">回到全部主題</a>，挑一篇喜歡的再複習一次。</p>
+<p>恭喜你走到這裡！從衡量快慢的時間複雜度，到排序、搜尋，再到圖上的最短路徑，你已經認識了演算法世界裡最核心的幾個想法。如果想知道「每兩個點之間」的最短距離要怎麼一次算完，可以接著讀<a href="../../graph/all-pairs-shortest-paths/">所有點對最短路徑</a>；也歡迎隨時<a href="../../#contents">回到完整目錄</a>，挑一篇喜歡的再複習一次。</p>
 </article>
 <section class="finish-card" aria-label="閱讀完成">
 <div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>

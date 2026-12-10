@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Online Algorithms Explained: Competitive Ratio, Ski Rental (Rent or Buy), Move-to-Front and LRU Caching | Algorithms, Gently</title>
+<meta name="description" content="How do you make choices without seeing the future and still not lose too badly? Learn online algorithms and the competitive ratio through interactive visualizations: the break-even rent-or-buy strategy, Move-to-Front for search lists, and LRU, FIFO and the optimal offline caching rule.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/topics/online-algorithms/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/online-algorithms/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/online-algorithms/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/online-algorithms/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Online Algorithms">
+<meta property="og:description" content="How do you make choices without seeing the future and still not lose too badly? Learn online algorithms and the competitive ratio through interactive visualizations: the break-even rent-or-buy strategy, Move-to-Front for search lists, and LRU, FIFO and the optimal offline caching rule.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/topics/online-algorithms/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/online.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Online Algorithms",
+   "description": "How do you make choices without seeing the future and still not lose too badly? Learn online algorithms and the competitive ratio through interactive visualizations: the break-even rent-or-buy strategy, Move-to-Front for search lists, and LRU, FIFO and the optimal offline caching rule.",
+   "url": "https://algorithm.sectools.tw/en/topics/online-algorithms/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Online algorithms",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT29M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Online algorithms",
+     "item": "https://algorithm.sectools.tw/en/topics/online-algorithms/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch27" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../topics/online-algorithms/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/online-algorithms/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27" aria-current="page"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VII">Part VII: Selected Topics</a></li><li aria-current="page">Online algorithms</li></ol></nav>
+<p class="eyebrow">Chapter 27 · Part VII Selected Topics</p>
+<h1>Online Algorithms</h1>
+
+<ul class="chips"><li>About 29 min</li><li>3 interactive visualizations</li><li>Python notebook</li><li>New in the 4th edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Some decisions have to be made before you can see the whole picture: should you rent a bike today or just buy one, which item should leave a full cache, should the thing you just found in a list move closer to the front? This chapter is about <em>online algorithms</em>, which receive their input one piece at a time and must respond to each piece right away, and about the yardstick used to judge them, the competitive ratio. You'll see that even with no view of the future at all, we can still promise "you will never lose by more than this much."</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine you've just moved to a new city and you ride a shared bike to and from work every day. Renting one costs about $50 a day. The bike shop around the corner has a used bike for $500. Once you buy it, you can ride it as long as you like without paying another cent.</p>
+<p>If you knew you'd only be in town for three days, the answer would be obvious: just rent, for $150 in total. If you knew you'd stay a whole year, there'd be nothing to think about either: buy on day one and pay $500. The trouble is that you don't know. Maybe you'll be transferred to another city next month, maybe after two weeks you'll get tired of biking and switch to the subway, maybe you'll keep riding forever. The only thing you're sure of is "this morning, I'm riding again."</p>
+<p>Every morning you have to make a decision under that uncertainty: keep renting today, or buy right now? Rent too long and, looking back, you'll think "I should have just bought it on day one." Buy too early and you might ride only twice more, wincing at that $500. This situation, where you only learn the best move in hindsight but have to decide on the spot, is exactly the kind of problem online algorithms face.</p>
+<p>The question this chapter wants to answer is: in a situation like this, is there a way of acting that never leaves you with too much regret, no matter how the future plays out? The answer is yes, and the reasoning is surprisingly clean.</p>
+
+<h2 id="s2">Online versus offline</h2>
+<p>Almost every algorithm on this site so far has been an <strong>offline algorithm</strong>: before it starts working, the whole input is already sitting in front of it. When you sort, you can see every number; when you look for a shortest path, the entire map is spread out on the table.</p>
+<p>An <strong>online algorithm</strong> is different. Its input is a stream of <strong>requests</strong> that arrive one after another, written as σ = σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub>, …. As each request arrives, the algorithm has to respond immediately, and once it responds it can't take that back. It can see every request that came before, but it can't see what the next one will be, and it doesn't even know how many requests there will be in total.</p>
+<p>Online problems are everywhere, in daily life and inside computers:</p>
+<ul>
+  <li><strong>Caches.</strong> CPUs, web browsers and databases all keep frequently used data in a small, fast place. When that space is full and new data needs to come in, they must decide on the spot who has to leave, without knowing what will be needed next.</li>
+  <li><strong>Ride-hailing and food delivery apps.</strong> Orders come in one by one, and each has to be assigned to a driver right away. You can't wait until evening, collect the whole day's orders and then plan.</li>
+  <li><strong>Assigning work to servers.</strong> Each time a connection comes in, you have to decide immediately which machine will handle it.</li>
+  <li><strong>Whether to keep waiting.</strong> Waiting for a lock someone else is holding, for an elevator that hasn't arrived, for a reply to an email: should you keep waiting, or try another route right now?</li>
+</ul>
+<p>For online problems, the question "how much will this cost on average?" is often hard to answer, because we have no idea what probabilities the future requests follow. So this chapter takes a different angle: we compare the online algorithm with a <strong>prophet</strong>. The prophet knows the entire request sequence in advance and can make the choices that look best in hindsight. We write the prophet's cost as OPT (short for optimal); it is the <strong>optimal offline solution</strong> to the same problem.</p>
+
+<h2 id="s3">Competitive ratio: measuring against a prophet</h2>
+<p>An online algorithm can never beat the prophet, and that's not its fault. All we hope for is that it doesn't lose by too much. The most natural way to measure "how much" is as a multiple:</p>
+<aside class="callout def"><p class="callout-title">Definition: competitive ratio</p><p>We say an online algorithm A is <var>c</var>-<strong>competitive</strong> if there is some fixed constant <var>a</var> such that, for <strong>every</strong> possible request sequence σ, the cost of A satisfies the inequality below. The smallest <var>c</var> for which this holds is called the <strong>competitive ratio</strong> of A.</p></aside>
+<div class="formula">cost<sub>A</sub>(σ) ≤ <var>c</var> · OPT(σ) + <var>a</var></div>
+<p>There are three things in this definition worth taking your time with.</p>
+<p>First, it has to hold for "every" request sequence, so it's a worst-case guarantee. You can picture an <strong>adversary</strong> who knows exactly how your algorithm works and deliberately picks the request order that embarrasses you most. A competitive ratio of 2 means: even against this most cunning adversary, you'll spend at most twice what the prophet spends.</p>
+<p>Second, the constant <var>a</var> allows a fixed "entry fee." For example, when a cache starts out empty, the first few requests are bound to miss, and that has nothing to do with how clever the algorithm is, so <var>a</var> absorbs it. If you don't even need <var>a</var> (that is, <var>a</var> = 0), people sometimes say the algorithm is <em>strictly</em> <var>c</var>-competitive.</p>
+<p>Third, the competitive ratio is a <strong>pessimistic</strong> measure. It tells you how bad things can get, but real-world requests usually aren't that malicious. So if an algorithm's competitive ratio is 1000, that doesn't mean it's terrible in practice; and the other way around, an algorithm with a nice competitive ratio at least lets you sleep a little better at night.</p>
+
+<h2 id="s4">Warm-up: rent or buy</h2>
+<p>Back to the bike. Let's state the problem more precisely: renting costs <var>r</var> dollars a day, buying costs <var>B</var> dollars, and let <var>k</var> = <var>B</var> / <var>r</var>, the number of days of rent that add up to exactly the price of a bike. In our example <var>r</var> = 50 and <var>B</var> = 500, so <var>k</var> = 10. (This puzzle is widely known as the <em>ski rental problem</em>: rent skis each trip, or buy a pair?)</p>
+<p>The prophet's plan is clear. If you'll ride <var>d</var> days in total, the prophet pays OPT = min(<var>r</var> · <var>d</var>, <var>B</var>): with fewer than 10 days, rent the whole way; with 10 days or more, buy on day one.</p>
+<p>What about you, online? Since you know nothing except "I'm riding today," a deterministic strategy really only gets to decide one thing: <strong>if you keep needing to ride, on which day will you buy?</strong> Let's call that day <var>x</var>. First, two extremes:</p>
+<ul>
+  <li><strong>Always rent (<var>x</var> = ∞).</strong> If you end up riding 100 days, you pay $5000 while the prophet pays $500, which is 10 times as much; ride 1000 days and it's 100 times. The longer the future, the worse it gets, and no fixed multiple can cover it.</li>
+  <li><strong>Buy on day one (<var>x</var> = 1).</strong> If you ride only 1 day, you've paid $500 while the prophet rented once for $50. That's again 10 times, that is, <var>k</var> times.</li>
+</ul>
+<p>Each of these has a future that leaves you full of regret. A better idea is to balance the two kinds of regret: <strong>rent at first, and buy when the rent you've already paid is about to match the price of the bike</strong>. Concretely, rent for the first <var>k</var> − 1 days, and if you still need to ride on day <var>k</var>, buy the bike that day. This is called the <strong>break-even strategy</strong>.</p>
+
+<figure class="viz" data-viz="ch27-rent-or-buy">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one day at a time.</p>
+  <ol class="code py" aria-label="An online strategy for renting or buying"><li><span class="tok-k">def</span> <span class="tok-f">rent_or_buy_cost</span>(days, buy_day, rent, buy):</li><li>    spent, bought = <span class="tok-n">0</span>, <span class="tok-k">False</span></li><li>    <span class="tok-k">for</span> t <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, days + <span class="tok-n">1</span>):  <span class="tok-c"># each morning you learn if you ride today</span></li><li>        <span class="tok-k">if</span> bought:</li><li>            <span class="tok-k">continue</span>  <span class="tok-c"># you own a bike already: ride for free</span></li><li>        <span class="tok-k">if</span> t == buy_day:</li><li>            spent += buy  <span class="tok-c"># buy day has come: buy the bike</span></li><li>            bought = <span class="tok-k">True</span></li><li>        <span class="tok-k">else</span>:</li><li>            spent += rent  <span class="tok-c"># no bike yet: rent a shared bike</span></li><li>    <span class="tok-k">return</span> spent  <span class="tok-c"># done riding: add up the total</span></li></ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+<p>In the chart, the blue line is what you've actually spent so far, the green line is what the prophet would spend "if today were the last day," and the gray area is the future you can't see yet. Try a few strategies, then press "Worst future for this strategy" to see which day the adversary picks to make you stop.</p>
+
+<h3>Why break-even loses by at most 2×</h3>
+<p>Suppose you actually ride <var>d</var> days. Splitting into two cases makes it clear:</p>
+<ul>
+  <li><strong>Fewer than <var>k</var> days (<var>d</var> &lt; <var>k</var>).</strong> You rent the whole way and pay <var>r</var> · <var>d</var>; the prophet also rents the whole way and pays the same. The ratio is 1: you don't lose anything.</li>
+  <li><strong><var>k</var> days or more (<var>d</var> ≥ <var>k</var>).</strong> You rent for <var>k</var> − 1 days and then buy, paying (<var>k</var> − 1) · <var>r</var> + <var>B</var> = (2<var>k</var> − 1) · <var>r</var>; the prophet buys on day one and pays <var>B</var> = <var>k</var> · <var>r</var>. The ratio is (2<var>k</var> − 1) / <var>k</var> = 2 − 1/<var>k</var>.</li>
+</ul>
+<p>Whatever the future does, the ratio never exceeds 2 − 1/<var>k</var> &lt; 2, so the break-even strategy is 2-competitive. With our numbers, the worst case is $950 against $500, or 1.9 times.</p>
+<p>The spirit of this strategy is worth remembering: <strong>make the two regrets the same size</strong>. At the moment you buy, the rent you've already paid ($450) is roughly the price of the bike ($500). If you stop riding tomorrow, you regret buying, and you're out $500; if you keep riding for a long time, you regret not buying sooner, and you're out $450. The two are about even, so neither outcome hurts you especially badly.</p>
+
+<h3>No deterministic strategy does better</h3>
+<p>Can the break-even strategy be improved? Not by a deterministic strategy. All the adversary has to do is stop you from riding right after the day you buy, that is, set <var>d</var> = <var>x</var>, and you pay the full price of "rented for <var>x</var> − 1 days and then bought a bike":</p>
+<ul>
+  <li>If <var>x</var> ≤ <var>k</var>, the prophet just rents for <var>x</var> days, and the ratio is ((<var>x</var> − 1) + <var>k</var>) / <var>x</var> = 1 + (<var>k</var> − 1) / <var>x</var>. The smaller <var>x</var> is, the worse; the best you can get here is 2 − 1/<var>k</var>, at <var>x</var> = <var>k</var>.</li>
+  <li>If <var>x</var> ≥ <var>k</var>, the prophet buys on day one, and the ratio is ((<var>x</var> − 1) + <var>k</var>) / <var>k</var>. The larger <var>x</var> is, the worse; again the best is 2 − 1/<var>k</var>, at <var>x</var> = <var>k</var>.</li>
+</ul>
+<p>Squeezed from both sides, the best choice is exactly <var>x</var> = <var>k</var>. So among all deterministic strategies, break-even is already the best.</p>
+<div class="note">If you're allowed to <strong>roll dice</strong> to pick the day you buy (with days closer to day <var>k</var> being more likely), and the adversary knows your strategy but not how the dice land, the expected ratio can drop to about e / (e − 1) ≈ 1.58. Randomness keeps the adversary from precisely "calling it quits the day after you buy." This idea will come back in the caching problem at the end of this chapter.</div>
+<p>The rent-or-buy problem shows up in disguise all over computing: when you're waiting for a lock someone else holds, how long should you spin before giving up the CPU and going to sleep? How long should a phone screen sit idle before it turns off? Should you rent cloud machines by the hour or commit to a whole year? Each of these is a trade-off between "keep paying a little" and "pay a lot once," and the break-even idea is useful in all of them.</p>
+
+<h2 id="s5">Keeping a search list</h2>
+<p>The second example is a bit more involved than renting bikes. Suppose you store <var>n</var> items in a <strong>linked list</strong>. Each time someone looks for an item <var>x</var>, you can only start at the front and check the items one by one: if <var>x</var> is in position <var>i</var>, it costs you <var>i</var> units of effort. Once you find it, you're allowed to rearrange the list so that future searches go faster.</p>
+<p>If you knew in advance how likely each item was to be requested, you'd simply put the likely ones up front. But online, you don't know, so you can only adjust as you go. A list that tidies itself up like this is called a <strong>self-organizing list</strong>, and there are three common ways to adjust it:</p>
+<ul>
+  <li><strong>Move-to-Front (MTF).</strong> Once you find the item, move it straight to the front of the list.</li>
+  <li><strong>Transpose.</strong> Once you find the item, swap it with the one just before it.</li>
+  <li><strong>Frequency Count.</strong> Keep a count of how many times each item has been requested, and always keep the list sorted from most to fewest.</li>
+</ul>
+<p>Intuitively, Transpose seems gentle and MTF a bit impulsive: one request and an item jumps all the way to the front, which feels like playing favorites. But the visualization below shows that the impulsive one is actually the most dependable.</p>
+
+<figure class="viz" data-viz="ch27-move-to-front">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one step at a time.</p>
+  <ol class="code py" aria-label="Accessing an item in a self-organizing list"><li><span class="tok-k">def</span> <span class="tok-f">access</span>(lst, x, rule):</li><li>    i = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> lst[i] != x:  <span class="tok-c"># scan from the front; finding it costs i + 1</span></li><li>        i += <span class="tok-n">1</span></li><li>    <span class="tok-k">if</span> i == <span class="tok-n">0</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-n">1</span>  <span class="tok-c"># already at the front, nothing to move</span></li><li>    <span class="tok-k">if</span> rule == <span class="tok-s">&quot;mtf&quot;</span>:</li><li>        lst.insert(<span class="tok-n">0</span>, lst.pop(i))  <span class="tok-c"># MTF: move it to the front</span></li><li>    <span class="tok-k">else</span>:  <span class="tok-c"># Transpose: swap with the one before it</span></li><li>        lst[i - <span class="tok-n">1</span>], lst[i] = lst[i], lst[i - <span class="tok-n">1</span>]</li><li>    <span class="tok-k">return</span> i + <span class="tok-n">1</span></li></ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+<p>The top row is MTF and the bottom row is Transpose; the two lists start out exactly the same. You can type your own requests (letters A to F, separated by spaces), or press "Worst case for Transpose" to see how it gets stuck.</p>
+
+<h3>Why Transpose and Frequency Count can't be trusted</h3>
+<p>Here's how the adversary beats Transpose: keep alternating between the last two items in the list. When the last item is found, it swaps with the second-to-last; then the adversary asks for the item that was just pushed to the end, and it swaps back. The two items trade places in the last two slots forever, and since the adversary always asks for whichever one is currently last, every request costs <var>n</var>. The prophet simply moves both items to the front at the start and from then on pays only 1 or 2 each time. The prophet averages about 1.5 per request, so as the requests pile up, the ratio between the two approaches 2<var>n</var>/3: the longer the list, the more you lose, and no fixed multiple covers it.</p>
+<p>Frequency Count has a weak spot too. The adversary can first request the first item many, many times, then the second item many times, then the third, and so on. An item near the back has to be requested many times before its count catches up with the ones ahead of it, and until then, every request for it means walking far down the list. The longer the list, the more it loses.</p>
+<p>MTF isn't bothered by any of these tricks: whatever the adversary asks for jumps to the front right away, and if it's requested again next time, it costs only 1.</p>
+
+<h2 id="s6">Why MTF never loses by much</h2>
+<p>Here is MTF's guarantee. Say that "finding an item in position <var>i</var> costs <var>i</var>," and that each swap of two neighboring items also costs 1 (so moving the <var>i</var>-th item to the front with MTF costs about 2<var>i</var> in total). Then for every request sequence, the total cost of MTF is never more than 4 times the cost of <strong>any</strong> other method, including a prophet who knows every request ahead of time and can rearrange the list however it likes, whenever it likes. In other words, MTF is 4-competitive. If moving the item you just found toward the front is treated as free, the same argument improves the factor to 2.</p>
+<p>This part is a bit abstract, so let's take it slowly. Intuition first, then the proof; on a first read, feel free to skip the details of the proof.</p>
+
+<h3>Intuition: disagreements are money in the bank</h3>
+<p>Imagine MTF's list and the prophet's list side by side. If MTF pays a lot this time, that means <var>x</var> sits far back in MTF's list, with a crowd of items in front of it. But if <var>x</var> is near the front of the prophet's list, then most of that crowd blocking MTF must be <em>behind</em> <var>x</var> on the prophet's side. In other words, the two lists disagree about "who should come first" for all those items.</p>
+<p>Moving <var>x</var> to the front fixes exactly those disagreements. So every time MTF "pays a lot," it also makes the two lists more alike. You can think of the "amount of disagreement" as a piggy bank: disagreements build up slowly most of the time, and when MTF has to pay a lot, it takes money out of the piggy bank to cover it. This kind of bookkeeping is called the <strong>potential method</strong>, and it's introduced properly in the chapter on <a href="../../../en/techniques/amortized-analysis/">amortized analysis</a>.</p>
+<p>How do we count "disagreements"? Between two lists, if a pair of items appears as <var>y</var> before <var>x</var> in one list but <var>x</var> before <var>y</var> in the other, that pair is called an <strong>inversion</strong>. It's the same idea as counting inversions when you sort.</p>
+
+<h3>The proof (feel free to skip this on a first read)</h3>
+<p>Let the amount in the piggy bank, Φ, be twice the number of inversions between the two lists. The two lists start out the same, so Φ starts at 0, and it can never be negative.</p>
+<p>Suppose the request is for <var>x</var>, which sits in position <var>m</var> of MTF's list and position <var>i</var> of the prophet's list. The <var>m</var> − 1 items in front of <var>x</var> in MTF's list split into two groups:</p>
+<ul>
+  <li><var>p</var> items that are <strong>also</strong> in front of <var>x</var> in the prophet's list. Since only <var>i</var> − 1 items are in front of <var>x</var> in the prophet's list, <var>p</var> ≤ <var>i</var> − 1.</li>
+  <li><var>q</var> items that are <strong>behind</strong> <var>x</var> in the prophet's list; these are exactly the ones currently forming an inversion with <var>x</var>.</li>
+</ul>
+<p><var>p</var> + <var>q</var> = <var>m</var> − 1. This time MTF actually pays <var>m</var> (to search) plus <var>m</var> − 1 (to swap all the way to the front), 2<var>m</var> − 1 in total. After the move, those <var>q</var> inversions disappear and <var>p</var> new ones appear, so Φ changes by 2<var>p</var> − 2<var>q</var>. Adding the actual cost and the change in the piggy bank:</p>
+<div class="formula">(2<var>m</var> − 1) + 2<var>p</var> − 2<var>q</var> = 4<var>p</var> + 1 ≤ 4(<var>i</var> − 1) + 1 &lt; 4<var>i</var></div>
+<p>The middle step substitutes <var>m</var> = <var>p</var> + <var>q</var> + 1. And the prophet pays <var>i</var> to find <var>x</var> this time, so MTF's "actual cost plus change in the piggy bank" is at most 4 times what the prophet pays. When the prophet rearranges its own list, it pays 1 per swap, and one swap adds at most 1 inversion, raising Φ by at most 2, which is still within 4 times what the prophet paid.</p>
+<p>Add up all the steps, and the changes in the piggy bank cancel out along the way, leaving only "the final Φ minus the starting Φ." The final Φ can't be negative and the starting Φ is 0, so MTF's total cost is at most 4 times the prophet's total cost. That completes the proof.</p>
+<p>MTF is common in practice too: in data compression there's a step called the "move-to-front transform," which takes advantage of the fact that a symbol that just appeared is likely to appear again soon, encoding such symbols as small numbers so the compression that follows works better.</p>
+
+<h2 id="s7">Caching and paging</h2>
+<p>Last, and most important, is caching. Storage in a computer comes in fast and slow kinds: the fast kind is small and expensive, the slow kind is big and cheap. The cache next to the CPU can hold only a small part of the data, and when memory can't hold everything, the operating system stores data on disk in fixed-size units called <strong>pages</strong>. All of these places face the same problem:</p>
+<ul>
+  <li>The cache can hold at most <var>k</var> pages.</li>
+  <li>Requests arrive one after another, and each request needs some page. If that page is already in the cache, it's a <strong>hit</strong> and costs nothing; if it isn't, it's a <strong>miss</strong>, and you pay a cost of 1 to bring it in from the slow storage.</li>
+  <li>When the cache is full and you have a miss, you first have to <strong>evict</strong> a page to make room.</li>
+</ul>
+<p>The only decision is "which page to evict." This is called the <strong>paging problem</strong>, the online caching problem. Common strategies include:</p>
+<ul>
+  <li><strong>LRU (Least Recently Used).</strong> Evict the page that has gone unused the longest.</li>
+  <li><strong>FIFO (First In, First Out).</strong> Evict the page that was brought in earliest, like a line at a store.</li>
+  <li><strong>LFU (Least Frequently Used).</strong> Evict the page that has been used the fewest times.</li>
+  <li><strong>Random.</strong> Evict any page at random.</li>
+</ul>
+<p>The belief behind LRU is <strong>locality</strong>: data a program just used is likely to be needed again soon, and data that hasn't been used in a long time probably won't be needed for a while. This mostly holds for real programs, which is why LRU and its many approximations are the most common caching strategies.</p>
+
+<figure class="viz" data-viz="ch27-paging">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press Play, or use Next to go one request at a time.</p>
+  <ol class="code py" aria-label="Handling a sequence of cache requests"><li><span class="tok-k">def</span> <span class="tok-f">count_misses</span>(requests, k, pick_victim):</li><li>    cache, misses = [], <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> t, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(requests):</li><li>        <span class="tok-k">if</span> p <span class="tok-k">in</span> cache:</li><li>            <span class="tok-k">continue</span>  <span class="tok-c"># hit: nothing to do</span></li><li>        misses += <span class="tok-n">1</span>  <span class="tok-c"># miss: p has to be brought in</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(cache) == k:  <span class="tok-c"># the cache is full, so evict a page first</span></li><li>            <span class="tok-c"># LRU: evict the page that has gone unused the longest</span></li><li>            <span class="tok-c"># FIFO: evict the page that was brought in earliest</span></li><li>            <span class="tok-c"># OPT: evict the page whose next use is furthest away</span></li><li>            cache.remove(pick_victim(cache, requests, t))</li><li>        cache.append(p)  <span class="tok-c"># put it in the cache</span></li><li>    <span class="tok-k">return</span> misses</li></ol>
+  <noscript><p>This interactive figure needs JavaScript to play, but the explanation below covers everything too.</p></noscript>
+</figure>
+<p>The top row of the table is the order of the requests, and the three groups of cells below show what each strategy's cache holds after every request. You can type your own requests (numbers or letters, separated by spaces) and change the cache size too. Be sure to try "Worst requests for LRU": cycling through just <var>k</var> + 1 pages, LRU never gets a single hit.</p>
+<p>The Python next to the visualization writes all three strategies with the same skeleton: on a hit, skip; on a miss with a full cache, ask <code>pick_victim</code> to choose a page to evict. The only difference between the strategies is how <code>pick_victim</code> chooses. Here <code>cache</code> is kept in the order pages were brought in, so FIFO just picks the page at the front:</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">victims.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">lru_victim</span>(cache, requests, t):
+    <span class="tok-c"># when each page was last used; the earlier it was, the longer it has sat idle</span>
+    last = {q: <span class="tok-b">max</span>(s <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(t) <span class="tok-k">if</span> requests[s] == q) <span class="tok-k">for</span> q <span class="tok-k">in</span> cache}
+    <span class="tok-k">return</span> <span class="tok-b">min</span>(cache, key=last.get)
+
+
+<span class="tok-k">def</span> <span class="tok-f">fifo_victim</span>(cache, requests, t):
+    <span class="tok-k">return</span> cache[<span class="tok-n">0</span>]  <span class="tok-c"># cache is kept in arrival order, so the front page is the oldest</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">opt_victim</span>(cache, requests, t):
+    <span class="tok-k">def</span> <span class="tok-f">next_use</span>(q):
+        <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(t + <span class="tok-n">1</span>, <span class="tok-b">len</span>(requests)):
+            <span class="tok-k">if</span> requests[s] == q:
+                <span class="tok-k">return</span> s
+        <span class="tok-k">return</span> <span class="tok-b">len</span>(requests)  <span class="tok-c"># never used again: treat it as the latest of all</span>
+    <span class="tok-k">return</span> <span class="tok-b">max</span>(cache, key=next_use)
+
+
+reqs = [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>]
+<span class="tok-k">for</span> pick <span class="tok-k">in</span> (lru_victim, fifo_victim, opt_victim):
+    <span class="tok-b">print</span>(pick.__name__, count_misses(reqs, <span class="tok-n">3</span>, pick))  <span class="tok-c"># 10, 9, 7</span></code></pre></figure>
+<p>Notice that OPT's <code>opt_victim</code> peeks at <code>requests[t + 1:]</code>, the future requests, while LRU and FIFO use only information about the past. That is exactly the difference between "offline" and "online."</p>
+
+<h2 id="s8">The best offline strategy</h2>
+<p>If you could peek at the future, which page should you evict? The answer: <strong>evict the page whose next use is furthest in the future</strong>; if some page will never be used again, evict that one first. This rule is often called "furthest-in-future," and it's the OPT in the visualization.</p>
+<p>Here's the intuition: evicting a page costs you one more load the next time it's needed. Evicting the page that will be needed latest pushes that cost as far into the future as possible, and during all that time, the other pages can stay safely in the cache and be used.</p>
+<p>To confirm that it really is the best, you can use an <strong>exchange argument</strong>, the same technique that comes up again and again in the chapter on <a href="../../../en/techniques/greedy/">greedy algorithms</a>. Suppose some best possible method evicts <var>a</var> at some moment, while the OPT rule would evict <var>b</var>, and <var>a</var> will be needed again sooner than <var>b</var>. Change that best method so that at this moment it evicts <var>b</var> instead, and otherwise copies the original method as closely as it can. When <var>a</var> is requested, the original method misses but the modified one hits, so the modified one saves a miss first; even if it later pays one extra miss to bring the two caches back in line, it only breaks even. So the modified method is never worse. Making this kind of change again and again turns any best method into OPT, which proves that OPT is also the best. The details are fiddly, so here we'll stop at the intuition.</p>
+<p>OPT needs to know the future, so it can't be used as an online strategy. But it's a great yardstick: people who design caches often record the requests from real programs and use OPT's miss count as the "can't do better than this" baseline. Compilers use a similar idea when assigning registers, because they can see the whole piece of code ahead of time.</p>
+
+<h2 id="s9">Why LRU is k-competitive</h2>
+<p>LRU and FIFO are both <var>k</var>-competitive: on any request sequence, their number of misses is at most <var>k</var> times OPT's, plus a constant. Let's explain it with LRU.</p>
+<p>The key to the proof is to cut the requests into <strong>phases</strong>: starting from the first request, extend as far as you can, stopping just before the request that would bring in a (<var>k</var> + 1)-th distinct page; the next phase starts at that request. So each phase uses at most <var>k</var> distinct pages.</p>
+<p><strong>LRU misses at most <var>k</var> times per phase.</strong> Once a page has been used for the first time in a phase, it won't be evicted during that same phase. For LRU to evict it, it would have to be the least recently used page in the cache, meaning the other <var>k</var> − 1 pages in the cache, plus the page being brought in right now, were all used after it. Then this phase would contain <var>k</var> + 1 distinct pages, which contradicts how we cut the phases. So each page can make LRU miss at most once per phase, and a phase has at most <var>k</var> misses.</p>
+<p><strong>OPT misses at least once for every phase that goes by.</strong> Look at the first request of a phase, and say it asks for <var>p</var>. From just after that request up to the first request of the next phase, <var>k</var> pages different from <var>p</var> get used (the other <var>k</var> − 1 from this phase, plus the new page at the start of the next phase). Right after handling <var>p</var>, <var>p</var> must be in OPT's cache, so there are only <var>k</var> − 1 slots left for those <var>k</var> pages, and at least one of them will miss. These stretches don't overlap from one phase to the next, so OPT misses at least "number of phases − 1" times.</p>
+<p>Putting the two together: LRU's misses ≤ <var>k</var> × number of phases ≤ <var>k</var> × (OPT + 1), which is <var>k</var> · OPT + <var>k</var>. LRU is <var>k</var>-competitive.</p>
+
+<h3>Deterministic strategies can't do better</h3>
+<p>A factor of <var>k</var> sounds like a lot (caches often have thousands of pages), but it's already the best a deterministic strategy can do. The adversary only needs <var>k</var> + 1 different pages: the cache holds at most <var>k</var>, so at any moment some page is missing from it, and the adversary always asks for that page. Since the strategy is deterministic, the adversary can work out exactly which page it will evict, so the online strategy misses every single time.</p>
+<p>And OPT? On each miss, it evicts the page that will be needed latest. With only <var>k</var> + 1 pages in total, until that page is requested again, the other <var>k</var> pages are all in the cache and none of them miss; and the other <var>k</var> − 1 pages that were in the cache will all be needed before it, so at least <var>k</var> − 1 requests go by as hits before the next miss. So OPT misses only about once every <var>k</var> requests, and the ratio between the online strategy and OPT approaches <var>k</var>. This is exactly what "Worst requests for LRU" in the visualization does.</p>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>If the worst case is this gloomy, why does everyone still love LRU? One reason is that real requests have locality and aren't as malicious as an adversary. Another reason: if LRU gets a slightly bigger cache than the prophet, things look much better. For example, when LRU has <var>k</var> slots and the prophet has only <var>h</var>, you can prove the ratio is at most <var>k</var> / (<var>k</var> − <var>h</var> + 1); once LRU's cache is twice the size of the prophet's, the ratio is below 2.</p></aside>
+
+<h2 id="s10">Randomness can help</h2>
+<p>The adversary can push a deterministic strategy all the way to <var>k</var> times because it knows which page you'll evict next. If you roll dice to decide which page to evict, the adversary can no longer guess right.</p>
+<p>The <strong>marking algorithm</strong> is a strategy like that. It also splits the requests into phases: whenever a page is used during the current phase, it gets a "mark." When there's a miss and a page has to go, it picks one at random from the pages that are <strong>not yet marked</strong>; if every page in the cache is already marked, it erases all the marks and starts a new phase.</p>
+<p>You can prove that against an adversary who knows the algorithm but can't see the dice, the expected number of misses of the marking algorithm is at most 2<var>H</var><sub><var>k</var></sub> times OPT, where <var>H</var><sub><var>k</var></sub> = 1 + 1/2 + 1/3 + … + 1/<var>k</var> is about ln <var>k</var>. With a 1000-page cache, the deterministic guarantee is 1000 times, while with randomness it's only about 15 times. And no randomized strategy can do better than <var>H</var><sub><var>k</var></sub> times, so the marking algorithm is off by only a constant factor of about 2. If you'd like a refresher on expected values and randomized algorithms, head back to the chapter on <a href="../../../en/basics/probabilistic-analysis/">probabilistic analysis and randomized algorithms</a>.</p>
+
+<h2 id="s11">Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem</th><th>Online strategy</th><th>Competitive ratio</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Rent or buy (the bike costs <var>k</var> days of rent)</td><td>Break-even: buy on day <var>k</var></td><td>2 − 1/<var>k</var></td><td>Best among deterministic strategies</td></tr>
+    <tr><td>Rent or buy</td><td>Pick the buy day at random</td><td>About e / (e − 1) ≈ 1.58</td><td>Expected value; the adversary can't see the dice</td></tr>
+    <tr><td>Search list</td><td>Move-to-Front</td><td>4 (2 if moving is free)</td><td>Potential argument with inversions as the piggy bank</td></tr>
+    <tr><td>Search list</td><td>Transpose, Frequency Count</td><td>No fixed multiple</td><td>The adversary can make it lose more and more as <var>n</var> grows</td></tr>
+    <tr><td>Caching (<var>k</var> pages)</td><td>LRU, FIFO</td><td><var>k</var></td><td>No deterministic strategy can do better than <var>k</var></td></tr>
+    <tr><td>Caching (<var>k</var> pages)</td><td>Randomized marking algorithm</td><td>2<var>H</var><sub><var>k</var></sub> ≈ 2 ln <var>k</var></td><td>Expected value; the lower bound for randomized strategies is <var>H</var><sub><var>k</var></sub></td></tr>
+    <tr><td>Caching (<var>k</var> pages)</td><td>OPT: evict the furthest-in-future page</td><td>1 (it is the optimum)</td><td>Needs to know the future, so it only works offline</td></tr>
+  </tbody>
+</table></div>
+<p>Running time in practice is worth a mention too: implementing LRU with "a hash table plus a doubly linked list" takes only O(1) time per request (the notebook's challenge walks you through building one); MTF needs O(<var>n</var>) to find an item in a linked list but only O(1) to move it to the front; and OPT, if you precompute "where each request appears next" and use a priority queue, handles <var>N</var> requests in about O(<var>N</var> log <var>N</var>).</p>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch27-online-algorithms.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">rent_or_buy_cost</span>(days, buy_day, rent, buy):
+    <span class="tok-s">&quot;&quot;&quot;Total cost when you ride for days days and plan to buy on day buy_day (None means always rent).&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> buy_day <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> days &lt; buy_day:
+        <span class="tok-k">return</span> rent * days                  <span class="tok-c"># stopped riding before the buy day: it&#x27;s all rent</span>
+    <span class="tok-k">return</span> rent * (buy_day - <span class="tok-n">1</span>) + buy       <span class="tok-c"># rent for buy_day − 1 days, buy on day buy_day</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">offline_best</span>(days, rent, buy):
+    <span class="tok-s">&quot;&quot;&quot;Wisdom in hindsight: the cheapest cost once you know you&#x27;ll ride days days.&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">min</span>(rent * days, buy)
+
+
+<span class="tok-k">def</span> <span class="tok-f">mtf_cost</span>(items, requests):
+    <span class="tok-s">&quot;&quot;&quot;Handle requests in order: finding position i costs i, then move the item to the front. Return the total cost.&quot;&quot;&quot;</span>
+    lst = <span class="tok-b">list</span>(items)                    <span class="tok-c"># make a copy so the list passed in stays untouched</span>
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> requests:
+        i = lst.index(x)                 <span class="tok-c"># search from the front; position i (from 0) costs i + 1</span>
+        total += i + <span class="tok-n">1</span>
+        lst.insert(<span class="tok-n">0</span>, lst.pop(i))        <span class="tok-c"># move it to the front</span>
+    <span class="tok-k">return</span> total
+
+
+<span class="tok-k">def</span> <span class="tok-f">lru_misses</span>(requests, k):
+    <span class="tok-s">&quot;&quot;&quot;LRU: on a miss with a full cache, evict the page that has gone unused the longest. Return the number of misses.&quot;&quot;&quot;</span>
+    last_used = {}                       <span class="tok-c"># each page in the cache → when it was last used</span>
+    misses = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> t, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(requests):
+        <span class="tok-k">if</span> p <span class="tok-k">not</span> <span class="tok-k">in</span> last_used:
+            misses += <span class="tok-n">1</span>
+            <span class="tok-k">if</span> <span class="tok-b">len</span>(last_used) == k:
+                victim = <span class="tok-b">min</span>(last_used, key=last_used.get)
+                <span class="tok-k">del</span> last_used[victim]
+        last_used[p] = t                 <span class="tok-c"># a hit or a fresh arrival: either way, mark it &quot;just used&quot;</span>
+    <span class="tok-k">return</span> misses
+
+
+<span class="tok-k">def</span> <span class="tok-f">opt_misses</span>(requests, k):
+    <span class="tok-s">&quot;&quot;&quot;OPT: on a miss with a full cache, evict the page whose next use is the latest. Return the number of misses.&quot;&quot;&quot;</span>
+    cache, misses = <span class="tok-b">set</span>(), <span class="tok-n">0</span>
+    <span class="tok-k">for</span> t, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(requests):
+        <span class="tok-k">if</span> p <span class="tok-k">in</span> cache:
+            <span class="tok-k">continue</span>
+        misses += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> <span class="tok-b">len</span>(cache) == k:
+            <span class="tok-k">def</span> <span class="tok-f">next_use</span>(q):
+                <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(t + <span class="tok-n">1</span>, <span class="tok-b">len</span>(requests)):
+                    <span class="tok-k">if</span> requests[s] == q:
+                        <span class="tok-k">return</span> s
+                <span class="tok-k">return</span> <span class="tok-b">float</span>(<span class="tok-s">&quot;inf&quot;</span>)      <span class="tok-c"># never used again</span>
+            cache.remove(<span class="tok-b">max</span>(cache, key=next_use))
+        cache.add(p)
+    <span class="tok-k">return</span> misses</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Online Algorithms</strong><span>ch27-online-algorithms.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch27-online-algorithms.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch27-online-algorithms.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch27-online-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch27-online-algorithms.ipynb" download="ch27-online-algorithms.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s12">Quick exercises</h2>
+<details class="exercise">
+  <summary>If renting a bike costs $40 a day and buying one costs $600, on which day does the break-even strategy buy? What's the worst ratio?</summary>
+  <p><var>k</var> = 600 / 40 = 15, so you rent for the first 14 days and, if you still need to ride on day 15, you buy. The worst future is riding exactly 15 days: you spend 14 × 40 + 600 = $1160, while the prophet buys on day one and spends only $600. The ratio is 1160 / 600 ≈ 1.93, which is 2 − 1/15. If you ride fewer than 15 days, you and the prophet both rent the whole way, and the ratio is 1; if you ride more than 15 days, your cost stops growing and the ratio stays at 1.93.</p>
+</details>
+<details class="exercise">
+  <summary>Keep <var>r</var> = 50 and <var>B</var> = 500. If you decide to "buy on day 5," how many days will the adversary let you ride? What's the ratio?</summary>
+  <p>The adversary lets you ride exactly 5 days and calls it quits the day after you buy. You've spent 4 × 50 + 500 = $700; the prophet, knowing you'd ride only 5 days, rents the whole way for just $250. The ratio is 700 / 250 = 2.8, much worse than break-even's 1.9. The problem is buying too early: while the prophet is still renting cheaply, you've already paid for a whole bike. You can check this in the visualization by choosing "Choose your own buy day," entering 5, and pressing "Worst future for this strategy."</p>
+</details>
+<details class="exercise">
+  <summary>A list starts as A, B, C, D, and the requests, in order, are D, D, C, D, A. How much do Move-to-Front and Transpose each cost?</summary>
+  <p><strong>Move-to-Front:</strong> D is in position 4, cost 4, and the list becomes D, A, B, C; D again is in position 1, cost 1; C is in position 4, cost 4, giving C, D, A, B; D is in position 2, cost 2, giving D, C, A, B; A is in position 3, cost 3. Total 4 + 1 + 4 + 2 + 3 = 14.</p>
+  <p><strong>Transpose:</strong> finding D costs 4, and swapping with C gives A, B, D, C; finding D costs 3, giving A, D, B, C; finding C costs 4, giving A, D, C, B; finding D costs 2, giving D, A, C, B; finding A costs 2, giving A, D, C, B. Total 4 + 3 + 4 + 2 + 2 = 15.</p>
+  <p>This time MTF saves a little. With no rearranging at all, it would cost 4 + 4 + 3 + 4 + 1 = 16.</p>
+</details>
+<details class="exercise">
+  <summary>With cache size <var>k</var> = 2 and requests 1, 2, 3, 1, 2, 3 in order, how many times do LRU, FIFO and OPT each miss?</summary>
+  <p><strong>LRU:</strong> 1 and 2 come in (2 misses); 3 arrives and evicts 1, the least recently used; 1 arrives and evicts 2; 2 arrives and evicts 3; 3 arrives and evicts 1. Every request misses, 6 in total. This is exactly the worst case of "cycling through <var>k</var> + 1 pages."</p>
+  <p><strong>FIFO:</strong> in this sequence, the page that came in earliest is also the one unused the longest, so it's the same as LRU: 6 misses.</p>
+  <p><strong>OPT:</strong> 1 and 2 come in (2 misses); 3 arrives, and since 1 is next used at request 4 and 2 at request 5, it evicts 2, the one needed later; 1 hits; 2 arrives, the cache holds 1 and 3, and 1 is never used again, so it evicts 1; 3 hits. 4 misses in total.</p>
+</details>
+<details class="exercise">
+  <summary>If the cache holds just 1 page (<var>k</var> = 1), what is LRU's competitive ratio? Does that agree with "LRU is <var>k</var>-competitive"?</summary>
+  <p>With only 1 slot, every miss can only evict the one page there, so no strategy (OPT included) has any choice. LRU's cost is exactly the same as OPT's, and the competitive ratio is 1. That's exactly <var>k</var> when <var>k</var> = 1, so it agrees. You can also see it from the other side: the argument that "a deterministic strategy needs at least <var>k</var> times" uses <var>k</var> + 1 = 2 pages taking turns, and then the prophet has to miss every time as well, so the adversary gains nothing at all.</p>
+</details>
+
+
+
+<h2 id="s13">What's next</h2>
+<p>In this chapter you learned to judge a decision made without seeing the future by asking "at most how many times worse can it be?"; simple rules like break even, move to the front, and evict whatever has gone unused the longest all come with solid guarantees. The next chapter, <a href="../../../en/topics/matrix-operations/">Matrix Operations</a>, heads in a different direction, back to a world where all the data is in hand: how to solve a big system of linear equations quickly and stably. And if the "piggy bank" bookkeeping from the MTF proof left you wanting more, it's well worth going back to read <a href="../../../en/techniques/amortized-analysis/">amortized analysis</a>.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch27"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/topics/parallel-algorithms/"><small>Previous · Chapter 26</small><span>Parallel algorithms</span></a><a class="next" href="../../../en/topics/matrix-operations/"><small>Next · Chapter 28</small><span>Matrix operations</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">Online versus offline</a></li><li><a href="#s3">Competitive ratio: measuring against a prophet</a></li><li><a href="#s4">Warm-up: rent or buy</a></li><li><a href="#s5">Keeping a search list</a></li><li><a href="#s6">Why MTF never loses by much</a></li><li><a href="#s7">Caching and paging</a></li><li><a href="#s8">The best offline strategy</a></li><li><a href="#s9">Why LRU is k-competitive</a></li><li><a href="#s10">Randomness can help</a></li><li><a href="#s11">Summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s12">Quick exercises</a></li><li><a href="#s13">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

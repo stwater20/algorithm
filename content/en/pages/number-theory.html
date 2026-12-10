@@ -1,0 +1,275 @@
+<!--
+{
+  "id": "ch31",
+  "kind": "chapter",
+  "chapter": "ch31",
+  "slug": "topics/number-theory/",
+  "title": "Number Theory Algorithms Visualized: Euclid's GCD, Modular Inverse, Chinese Remainder Theorem, Fast Modular Exponentiation, RSA and Miller–Rabin",
+  "h1": "Number-Theoretic Algorithms",
+  "nav": "Number theory",
+  "desc": "Interactive, step-by-step visuals of why Euclid's GCD algorithm is so fast, how the extended Euclidean algorithm finds modular inverses, the Chinese remainder theorem, fast modular exponentiation by repeated squaring, RSA encryption and the Miller–Rabin primality test, with Python code and practice problems.",
+  "card": "GCDs, congruences, fast powers and RSA: the algorithms hiding inside the integers.",
+  "notebooks": ["ch31-number-theory"]
+}
+-->
+<p class="lede">Every time you see that little padlock in your browser's address bar, a small piece of number theory is at work: two computers that have never met share a secret safely, relying on the simple fact that big numbers are hard to factor. In this chapter we start from one of the oldest algorithms there is, the Euclidean algorithm, and walk all the way to modular arithmetic, the Chinese remainder theorem, fast exponentiation, RSA encryption and primality testing. The numbers may get big, but every idea along the way is down to earth. We'll take it slowly.</p>
+
+<h2>Start with a picture</h2>
+<p>Picture a clock on the wall. It's 9 o'clock now. What time will it be in 5 hours? You wouldn't say "14 o'clock"; you'd naturally say "2 o'clock." The numbers on a clock wrap around after 12, so what you are really doing is "divide by 12 and keep the remainder." This kind of wrap-around arithmetic is called <strong>modular arithmetic</strong>, and it's the star of this chapter.</p>
+<p>The lovely thing about modular arithmetic is that numbers never get too big. Spin the hour hand forward a million hours and it still lands somewhere between 1 and 12. Computers love this, because memory is limited, and modular arithmetic lets us add, subtract, multiply and even raise to powers inside a small, finite world without worrying.</p>
+<p>Here's another picture: tiling a floor. Say you have a rectangular floor that is 240 cm × 52 cm, and you want to cover it exactly with identical square tiles: no cutting tiles and no gaps. How big can the tiles be? The answer is the <strong>greatest common divisor</strong> of the two side lengths. The first interactive visualization below shows you how that answer gets "cut out" by slicing squares off the rectangle.</p>
+
+<h2>Divisibility, primes and the GCD</h2>
+<p>Let's pin down a few words we'll use all the time. If an integer <var>a</var> can be written as <var>d</var> times some integer, we say <var>d</var> <strong>divides</strong> <var>a</var>, written <var>d</var> | <var>a</var>, and we call <var>d</var> a <strong>divisor</strong> of <var>a</var>. For example, 4 | 52 because 52 = 4 × 13.</p>
+<p>An integer greater than 1 whose only positive divisors are 1 and itself is a <strong>prime</strong>, like 2, 3, 5, 7, 11 and 13. Otherwise it is <strong>composite</strong>, like 12 = 2 × 2 × 3. Here is a very important fact: every integer greater than 1 can be written as a product of primes, and apart from the order of the factors, there is only one way to do it. This is called the <strong>fundamental theorem of arithmetic</strong>. You can think of primes as the "atoms" of the integers: every number is built out of them.</p>
+<p>The <strong>greatest common divisor</strong> of two integers <var>a</var> and <var>b</var>, written gcd(<var>a</var>, <var>b</var>), is the largest positive integer that divides both of them. For example, gcd(240, 52) = 4. If gcd(<var>a</var>, <var>b</var>) = 1, we say <var>a</var> and <var>b</var> are <strong>relatively prime</strong> (or coprime). For example, 8 and 15 are relatively prime, even though neither one is prime itself.</p>
+<p>In school you probably found the GCD by breaking both numbers into prime factors and picking out what they share. That works well for small numbers, but on a computer it has a big problem: <strong>factoring is extremely hard</strong>. For an integer with a few hundred digits, even the best methods known today would take an astronomical amount of time. So we need a method that never factors anything and is still very fast. That's the Euclidean algorithm in the next section.</p>
+<aside class="callout def"><p class="callout-title">Definition</p><p><var>a</var> mod <var>n</var> means the remainder when <var>a</var> is divided by <var>n</var>, a number from 0 to <var>n</var> − 1. For example, 52 mod 12 = 4, and −3 mod 12 = 9 (turn the clock back 3 hours from 12 and you land on 9). In many programming languages, <code>%</code> gives a negative result for negative numbers, but Python matches the definition here and always gives a number between 0 and <var>n</var> − 1.</p></aside>
+
+<h2>The Euclidean algorithm</h2>
+<p>The Euclidean algorithm (<strong>Euclid's algorithm</strong>) is more than two thousand years old. Its core fits in one line:</p>
+<div class="formula">gcd(<var>a</var>, <var>b</var>) = gcd(<var>b</var>, <var>a</var> mod <var>b</var>), and gcd(<var>a</var>, 0) = <var>a</var></div>
+<p>In words: to find the GCD of two numbers, you can replace the bigger one with "the remainder of the bigger divided by the smaller." The answer stays the same, but the numbers get smaller. Keep doing this until one of them becomes 0; the other one is the answer.</p>
+<h3>Why doesn't the answer change?</h3>
+<p>Intuition first. Suppose <var>a</var> = <var>q</var> · <var>b</var> + <var>r</var>, where <var>r</var> = <var>a</var> mod <var>b</var>. If some number <var>d</var> divides both <var>a</var> and <var>b</var>, then it divides <var>q</var> · <var>b</var> too, so it also divides their difference <var>r</var> = <var>a</var> − <var>q</var> · <var>b</var>. Going the other way, if <var>d</var> divides both <var>b</var> and <var>r</var>, it divides <var>q</var> · <var>b</var> + <var>r</var> = <var>a</var>. So "the common divisors of <var>a</var> and <var>b</var>" and "the common divisors of <var>b</var> and <var>r</var>" are <strong>exactly the same set of numbers</strong>, and of course their largest member is the same too.</p>
+<p>The tiling picture makes this feel natural as well. From the 240 × 52 rectangle, cut off as many 52 × 52 squares as you can: that's 4 of them, leaving a 32 × 52 strip. Any tile that covers the original rectangle exactly must also cover each 52 × 52 square exactly, so it must also cover the leftover strip; and the reverse is true too. The problem has shrunk to "tile a 52 × 32 rectangle."</p>
+
+<h3>Interactive visualization</h3>
+<p>The picture on top cuts the largest possible squares off the rectangle, round by round; yellow marks what was cut in the current round. The table underneath records each division as it happens. Once there is no gap left, the side length of the last, smallest squares (in teal) is the greatest common divisor.</p>
+<p>After the divisions are done, the visualization also "walks back up," filling in the <var>x</var> and <var>y</var> columns on the right from the bottom row to the top. That's the extended version from the next section. You can enter your own numbers, or try "consecutive Fibonacci numbers" to see when the Euclidean algorithm has to work hardest.</p>
+
+<figure class="viz" data-viz="ch31-euclid">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for the extended Euclidean algorithm">
+<li>def extended_gcd(a, b):</li>
+<li>    if b == 0:</li>
+<li>        return a, 1, 0              # a·1 + 0·0 = a</li>
+<li>    q, r = a // b, a % b            # a = q·b + r</li>
+<li>    d, x1, y1 = extended_gcd(b, r)  # b·x1 + r·y1 = d</li>
+<li>    return d, y1, x1 - q * y1       # substitute r = a − q·b back in</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<h3>A small example</h3>
+<p>Let's walk through 1428 and 390:</p>
+<ol>
+  <li>1428 = 3 × 390 + 258, so gcd(1428, 390) = gcd(390, 258).</li>
+  <li>390 = 1 × 258 + 132, so it becomes gcd(258, 132).</li>
+  <li>258 = 1 × 132 + 126, which becomes gcd(132, 126).</li>
+  <li>132 = 1 × 126 + 6, which becomes gcd(126, 6).</li>
+  <li>126 = 21 × 6 + 0. The remainder is 0, so the answer is 6.</li>
+</ol>
+<p>Just 5 divisions. With prime factorization you'd first have to discover that 1428 = 2² × 3 × 7 × 17 and 390 = 2 × 3 × 5 × 13, and for a computer that is actually the harder job.</p>
+
+<h3>Why is it so fast?</h3>
+<p>How much do the numbers shrink after each division? Here is a beautiful observation: <strong>every two divisions, the larger number drops to at most half of what it was.</strong></p>
+<p>Here's why. Look at <var>a</var> mod <var>b</var> (with <var>a</var> ≥ <var>b</var>). If <var>b</var> ≤ <var>a</var> / 2, the remainder is smaller than <var>b</var>, so it is less than <var>a</var> / 2. If <var>b</var> &gt; <var>a</var> / 2, then <var>b</var> fits into <var>a</var> only once, and the remainder is <var>a</var> − <var>b</var>, which is also less than <var>a</var> / 2. Either way, the remainder is less than half of <var>a</var>. And two steps later, this remainder is exactly what takes <var>a</var>'s place.</p>
+<p>Halving every two steps means there are at most about 2 log<sub>2</sub> <var>b</var> divisions, which is O(log <var>b</var>). In other words, the number of steps grows only with the number of <em>digits</em>: two hundred-digit numbers need just a few hundred divisions.</p>
+<p>So what does the worst case look like? The answer is <strong>two consecutive Fibonacci numbers</strong>, like 89 and 55. The Fibonacci sequence goes 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, ..., where each term is the sum of the two before it. So 89 ÷ 55 has quotient 1 and remainder 34; then 55 ÷ 34 has quotient 1 and remainder 21; and so on. Every quotient is 1 and the numbers shrink as slowly as possible, as if climbing down the Fibonacci sequence one rung at a time. One can prove that if the Euclidean algorithm performs <var>k</var> divisions, the smaller input is at least the (<var>k</var> + 1)-th Fibonacci number. Fibonacci numbers grow by a factor of about 1.618 each time, so <var>k</var> is at most O(log <var>b</var>), which matches what we found above.</p>
+<div class="note">Press "Worst case: consecutive Fibonacci numbers" in the visualization and you'll see that every round cuts off just one square. The squares form a lovely spiral.</div>
+
+<h2>The extended Euclidean algorithm</h2>
+<p>The Euclidean algorithm can do more than tell us the GCD. If we keep track of a little extra information, it also shows that <strong>the GCD can be written as an "integer combination" of <var>a</var> and <var>b</var></strong>. That is, there are always integers <var>x</var> and <var>y</var> (possibly negative) such that</p>
+<div class="formula"><var>a</var> · <var>x</var> + <var>b</var> · <var>y</var> = gcd(<var>a</var>, <var>b</var>)</div>
+<p>This fact is known as <strong>Bézout's identity</strong>. Modular inverses, linear congruences, the Chinese remainder theorem and RSA, everything later in this chapter, depends on it.</p>
+<h3>Walking back up</h3>
+<p>How do we find <var>x</var> and <var>y</var>? The idea is to "run the Euclidean algorithm backwards." Its last step is gcd(<var>d</var>, 0), and there the equation is as simple as it gets: <var>d</var> × 1 + 0 × 0 = <var>d</var>. Now work backwards. Suppose we already know the answer one level down:</p>
+<div class="formula"><var>b</var> · <var>x'</var> + <var>r</var> · <var>y'</var> = <var>d</var>, where <var>r</var> = <var>a</var> − <var>q</var> · <var>b</var></div>
+<p>Replace <var>r</var> with <var>a</var> − <var>q</var> · <var>b</var>, expand and regroup, and you get <var>a</var> · <var>y'</var> + <var>b</var> · (<var>x'</var> − <var>q</var> · <var>y'</var>) = <var>d</var>. So the answer at this level is <var>x</var> = <var>y'</var> and <var>y</var> = <var>x'</var> − <var>q</var> · <var>y'</var>. That's exactly what the last line of the code does, and it's how the table in the visualization gets filled in from the bottom up.</p>
+<h3>A small example</h3>
+<p>Let's try 47 and 30. First run the Euclidean algorithm downwards: 47 = 1 × 30 + 17, 30 = 1 × 17 + 13, 17 = 1 × 13 + 4, 13 = 3 × 4 + 1, 4 = 4 × 1 + 0, so the gcd is 1. Then walk back up, each time replacing a "remainder" with "dividend − quotient × divisor":</p>
+<ol>
+  <li>1 = 13 − 3 × 4</li>
+  <li>Substitute 4 = 17 − 13: 1 = 13 − 3 × (17 − 13) = 4 × 13 − 3 × 17</li>
+  <li>Substitute 13 = 30 − 17: 1 = 4 × (30 − 17) − 3 × 17 = 4 × 30 − 7 × 17</li>
+  <li>Substitute 17 = 47 − 30: 1 = 4 × 30 − 7 × (47 − 30) = 11 × 30 − 7 × 47</li>
+</ol>
+<p>Check: 11 × 30 − 7 × 47 = 330 − 329 = 1. So <var>x</var> = −7 and <var>y</var> = 11.</p>
+<h3>Modular inverses</h3>
+<p>That equation has another meaning: 11 × 30 = 330 = 7 × 47 + 1, so 30 × 11 leaves remainder 1 when divided by 47. In the "world modulo 47," 11 behaves like the reciprocal of 30. We call it the <strong>modular inverse</strong> (multiplicative inverse) of 30 modulo 47.</p>
+<p>In general, <var>a</var> has an inverse modulo <var>n</var> <strong>if and only if</strong> gcd(<var>a</var>, <var>n</var>) = 1. The reason is direct. If the gcd is 1, the extended Euclidean algorithm gives <var>a</var> · <var>x</var> + <var>n</var> · <var>y</var> = 1; take both sides mod <var>n</var>, the <var>n</var> · <var>y</var> term disappears, and you're left with <var>a</var> · <var>x</var> ≡ 1. Conversely, if the gcd is some <var>d</var> greater than 1, then <var>a</var> · <var>x</var> and every multiple of <var>n</var> are multiples of <var>d</var>, so their difference can never be 1. For example, 4 has no inverse modulo 8, because 4 times any integer leaves only 0 or 4 when divided by 8.</p>
+
+<h2>Congruences and modular arithmetic</h2>
+<p>If <var>a</var> and <var>b</var> leave the same remainder when divided by <var>n</var>, we say they are <strong>congruent modulo <var>n</var></strong> and write <var>a</var> ≡ <var>b</var> (mod <var>n</var>). For example, 14 ≡ 2 (mod 12), because 14:00 is 2 in the afternoon. The most useful thing about congruences is that for addition, subtraction and multiplication you can "take remainders first, then compute," and the result doesn't change.</p>
+<div class="formula">(<var>a</var> + <var>b</var>) mod <var>n</var> = ((<var>a</var> mod <var>n</var>) + (<var>b</var> mod <var>n</var>)) mod <var>n</var>, and the same for multiplication</div>
+<p>That's why we can safely compute "the remainder of a gigantic number divided by <var>n</var>": take the remainder at every step, and the numbers never exceed <var>n</var><sup>2</sup>. But be careful: <strong>division doesn't work this way</strong>. In modular arithmetic, "divide by <var>a</var>" becomes "multiply by the inverse of <var>a</var>," and the inverse only exists when gcd(<var>a</var>, <var>n</var>) = 1.</p>
+<h3>A gentle "group"</h3>
+<p>This part is a bit more abstract, so we'll go slowly; on a first read it's fine to just grab the conclusion. Collect all the numbers from 1 to <var>n</var> − 1 that are relatively prime to <var>n</var>. For <var>n</var> = 10, that's {1, 3, 7, 9}. Under "multiply, then take mod <var>n</var>," this collection behaves very neatly: multiply any two and you stay inside it (3 × 7 = 21 ≡ 1); multiplying by 1 changes nothing; and every number has an inverse (3 and 7 are each other's inverses, and 9 is its own). Mathematicians call a structure like this, where the operation stays inside the set, there is an identity element, every element has an inverse, and the associative law holds, a <strong>group</strong>.</p>
+<p>How many numbers are in this group? That count has a name: <strong>Euler's phi function φ(<var>n</var>)</strong>. For example, φ(10) = 4. If <var>p</var> is prime, all of 1 to <var>p</var> − 1 are relatively prime to <var>p</var>, so φ(<var>p</var>) = <var>p</var> − 1. If <var>n</var> = <var>p</var> · <var>q</var> is the product of two different primes, then φ(<var>n</var>) = (<var>p</var> − 1)(<var>q</var> − 1). RSA will use this formula.</p>
+<p>Groups have one very important property: start from any number <var>a</var> in the group and keep multiplying by it, <var>a</var>, <var>a</var><sup>2</sup>, <var>a</var><sup>3</sup>, ..., and you are bound to come back to 1 at some point. What's more, "the length of one lap" always divides the size of the group, φ(<var>n</var>). That gives us:</p>
+<div class="formula">Euler's theorem: if gcd(<var>a</var>, <var>n</var>) = 1, then <var>a</var><sup>φ(<var>n</var>)</sup> ≡ 1 (mod <var>n</var>)<br>Fermat's little theorem: if <var>p</var> is prime and <var>p</var> does not divide <var>a</var>, then <var>a</var><sup><var>p</var> − 1</sup> ≡ 1 (mod <var>p</var>)</div>
+<p>Let's see it with <var>n</var> = 7. The powers of 3 go 3, 2, 6, 4, 5, 1: six steps back to 1, visiting every number from 1 to 6 exactly once. The powers of 2 go 2, 4, 1: back to 1 in 3 steps, and 3 divides 6. Wherever you start, the 6th power is always 1. That's Fermat's little theorem.</p>
+
+<h2>Solving linear congruences</h2>
+<p>With inverses in hand, we can solve equations like <var>a</var> · <var>x</var> ≡ <var>b</var> (mod <var>n</var>). Let <var>d</var> = gcd(<var>a</var>, <var>n</var>). Here's the conclusion:</p>
+<ul>
+  <li>If <var>d</var> does not divide <var>b</var>, there is <strong>no solution</strong>. That's because <var>a</var> · <var>x</var> and every multiple of <var>n</var> are multiples of <var>d</var>, so together they can never make a <var>b</var> that isn't a multiple of <var>d</var>.</li>
+  <li>If <var>d</var> divides <var>b</var>, there are <strong>exactly <var>d</var> solutions</strong> between 0 and <var>n</var> − 1. First divide the whole equation by <var>d</var> to get (<var>a</var>/<var>d</var>) · <var>x</var> ≡ <var>b</var>/<var>d</var> (mod <var>n</var>/<var>d</var>). Now <var>a</var>/<var>d</var> and <var>n</var>/<var>d</var> are relatively prime, so you can multiply by the inverse to get one solution <var>x</var><sub>0</sub>; the others are <var>x</var><sub>0</sub> plus multiples of <var>n</var>/<var>d</var>.</li>
+</ul>
+<p>For example, solve 14<var>x</var> ≡ 6 (mod 22). gcd(14, 22) = 2, and 2 divides 6, so there are 2 solutions. Divide everything by 2 to get 7<var>x</var> ≡ 3 (mod 11). The inverse of 7 modulo 11 is 8 (since 7 × 8 = 56 = 5 × 11 + 1), so multiply both sides by 8: <var>x</var> ≡ 24 ≡ 2 (mod 11). Back in mod 22, the solutions are 2 and 2 + 11 = 13. Check: 14 × 2 = 28 ≡ 6, and 14 × 13 = 182 = 8 × 22 + 6 ≡ 6.</p>
+
+<h2>The Chinese remainder theorem</h2>
+<p>This theorem comes with a story. Imagine a box of cookies. Pack them 4 to a bag and 3 are left over; 5 to a bag and 1 is left over; 9 to a bag and 7 are left over. What is the smallest number of cookies that could be in the box?</p>
+<p>The Chinese remainder theorem says: as long as the "bag sizes" are pairwise relatively prime (and 4, 5 and 9 are), then between 0 and 4 × 5 × 9 − 1 = 179 there is <strong>exactly one</strong> number that satisfies all the conditions. Put another way, the list of "remainders for each modulus" pins down exactly one number between 0 and <var>M</var> − 1, where <var>M</var> is the product of all the moduli.</p>
+<h3>A one-to-one table</h3>
+<p>Let's first look at a small example to get a feel for what "exactly one" means. The table below places the 15 numbers from 0 to 14 by "remainder when divided by 3" (rows) and "remainder when divided by 5" (columns). You'll see that each of the 15 cells holds exactly one number: no repeats and no empty cells.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>mod 3 \ mod 5</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+  <tbody>
+    <tr><th>0</th><td>0</td><td>6</td><td>12</td><td>3</td><td>9</td></tr>
+    <tr><th>1</th><td>10</td><td>1</td><td>7</td><td>13</td><td>4</td></tr>
+    <tr><th>2</th><td>5</td><td>11</td><td>2</td><td>8</td><td>14</td></tr>
+  </tbody>
+</table></div>
+<p>This one-to-one match has another perk: addition and multiplication can be "split up and done separately." To find the remainder of a product divided by 15, you can work it out in the mod 3 world and the mod 5 world separately, then combine the results. Big-number libraries sometimes use this trick to break one huge modulus into several small ones and compute with them in parallel.</p>
+<h3>Putting the answer together</h3>
+<p>Back to the cookies. The trick is to prepare, for each condition, a "building block" that only takes care of its own condition:</p>
+<ul>
+  <li>For the mod 4 condition: take the product of the other moduli, 45. 45 leaves 1 when divided by 4, so the inverse of 45 modulo 4 is 1. The block is 3 × 45 × 1 = 135: it leaves 3 when divided by 4, and 0 when divided by 5 or 9.</li>
+  <li>For the mod 5 condition: the product of the other moduli is 36, which leaves 1 when divided by 5, so the inverse is 1. The block is 1 × 36 × 1 = 36: it leaves 1 when divided by 5, and 0 when divided by 4 or 9.</li>
+  <li>For the mod 9 condition: the product of the other moduli is 20, which leaves 2 when divided by 9, and the inverse of 2 is 5 (2 × 5 = 10 ≡ 1). The block is 7 × 20 × 5 = 700: it leaves 7 when divided by 9, and 0 when divided by 4 or 5.</li>
+</ul>
+<p>Adding the three blocks gives 135 + 36 + 700 = 871; take the remainder mod 180 and you get 151. Check: 151 = 37 × 4 + 3 = 30 × 5 + 1 = 16 × 9 + 7. The box holds at least 151 cookies.</p>
+<p>The key to each block is the inverse of "the product of the other moduli" modulo its own modulus, which brings us right back to the extended Euclidean algorithm. With <var>k</var> moduli, the whole process is <var>k</var> runs of extended Euclid plus a few multiplications, so it's very fast.</p>
+
+<h2>Powers by repeated squaring</h2>
+<p>RSA and primality testing both need things like <var>a</var><sup><var>e</var></sup> mod <var>n</var>, where <var>e</var> may have hundreds of digits. Multiplying one factor at a time takes <var>e</var> − 1 multiplications; even at a billion per second, that would take longer than the age of the universe. Luckily there's a very clever method called <strong>repeated squaring</strong>.</p>
+<p>The key observation: <var>a</var><sup>2<var>k</var></sup> = (<var>a</var><sup><var>k</var></sup>)<sup>2</sup>, and <var>a</var><sup>2<var>k</var> + 1</sup> = (<var>a</var><sup><var>k</var></sup>)<sup>2</sup> · <var>a</var>. Write the exponent in binary and read it from the highest bit to the lowest. For each bit, square the current result (the exponent doubles, which is like appending a 0 in binary); if the bit is 1, also multiply by <var>a</var> (which turns that trailing 0 into a 1). The number of multiplications is only about twice the number of bits in the exponent.</p>
+<p>Let's compute 3<sup>13</sup> mod 17. In binary, 13 is 1101.</p>
+<ol>
+  <li>Start with result 1 (exponent 0).</li>
+  <li>Read a 1: square to get 1, multiply by 3 to get 3 (exponent 1).</li>
+  <li>Read a 1: square to get 9, multiply by 3 to get 27 ≡ 10 (exponent 3, binary 11).</li>
+  <li>Read a 0: square to get 100 ≡ 15 (exponent 6, binary 110); no extra multiplication.</li>
+  <li>Read a 1: square to get 225 ≡ 4, multiply by 3 to get 12 (exponent 13, binary 1101).</li>
+</ol>
+<p>So 3<sup>13</sup> mod 17 = 12, using only 4 squarings and 3 multiplications. In the visualization below you can enter your own numbers; each row of the table tells you "what the exponent is so far" and "what the result is."</p>
+
+<figure class="viz" data-viz="ch31-modpow">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for exponentiation by repeated squaring">
+<li>def mod_pow(a, e, n):</li>
+<li>    r = 1 % n                   # when n = 1 the answer is 0</li>
+<li>    for bit in bin(e)[2:]:      # read from the highest bit to the lowest</li>
+<li>        r = r * r % n           # the exponent doubles</li>
+<li>        if bit == '1':</li>
+<li>            r = r * a % n       # the exponent goes up by 1</li>
+<li>    return r</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<p>Try the "Fermat's little theorem" button: 101 is prime, so whatever the base is (as long as it isn't a multiple of 101), its 100th power always leaves remainder 1 when divided by 101. Another common way to write this reads the bits from lowest to highest while preparing <var>a</var>, <var>a</var><sup>2</sup>, <var>a</var><sup>4</sup>, <var>a</var><sup>8</sup>, ... along the way, multiplying one into the answer whenever a bit is 1. That's the version used in the notebook. Both versions use the same number of multiplications, O(log <var>e</var>).</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>In C/C++ or Java, <var>r</var> · <var>r</var> can overflow a 32-bit integer. If <var>n</var> can be as large as 10<sup>9</sup>, the product can reach 10<sup>18</sup>, so use 64-bit integers; if <var>n</var> is even larger, you need special multiplication tricks. Python integers have no upper limit, so you don't need to worry about this there. Also, don't forget the case <var>n</var> = 1, where the answer is always 0.</p></aside>
+
+<h2>RSA public-key encryption</h2>
+<p>Imagine a special mailbox: anyone can drop a letter in, but only the person with the key can take letters out. The mail slot can be shown to the whole world, while there is only one key. RSA builds exactly this kind of mailbox out of number theory. The mail slot is called the <strong>public key</strong>, and the key is called the <strong>private key</strong>.</p>
+<h3>Making a key pair</h3>
+<ol>
+  <li>The receiver secretly picks two large, different primes, <var>p</var> and <var>q</var>.</li>
+  <li>Compute <var>n</var> = <var>p</var> · <var>q</var> and φ(<var>n</var>) = (<var>p</var> − 1)(<var>q</var> − 1).</li>
+  <li>Pick a number <var>e</var> that is relatively prime to φ(<var>n</var>). In practice 65537 is a common choice.</li>
+  <li>Use the extended Euclidean algorithm to find <var>d</var>, the inverse of <var>e</var> modulo φ(<var>n</var>).</li>
+  <li>Publish (<var>e</var>, <var>n</var>) and keep <var>d</var> to yourself. <var>p</var>, <var>q</var> and φ(<var>n</var>) can be thrown away once you're done (or guarded just as carefully).</li>
+</ol>
+<p>A sender who wants to send a number <var>m</var> smaller than <var>n</var> computes <var>c</var> = <var>m</var><sup><var>e</var></sup> mod <var>n</var> and sends it. The receiver computes <var>c</var><sup><var>d</var></sup> mod <var>n</var> and gets <var>m</var> back. Each side does just one exponentiation by repeated squaring.</p>
+<h3>RSA playground</h3>
+<p>Below, we walk through the whole process with very small primes. The rightmost column of the table says "who is allowed to know" each number. You can pick <var>p</var>, <var>q</var> and <var>e</var> yourself, then enter a number to encrypt. The menu only offers valid choices of <var>e</var>; if you want to see what happens when something is invalid, try choosing the same number for <var>p</var> and <var>q</var>.</p>
+
+<figure class="viz" data-viz="ch31-rsa">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for a toy RSA">
+<li>def toy_rsa(p, q, e, m):        # p ≠ q are both prime and must stay secret</li>
+<li>    n, phi = p * q, (p - 1) * (q - 1)</li>
+<li>    assert math.gcd(e, phi) == 1    # the public key is (e, n)</li>
+<li>    d = mod_inverse(e, phi)         # the private key is (d, n)</li>
+<li>    c = mod_pow(m, e, n)            # encrypt: needs only the public key</li>
+<li>    return c, mod_pow(c, d, n)      # decrypt: needs the private key</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<p>Take the visualization's starting setup as an example: <var>p</var> = 43 and <var>q</var> = 67, so <var>n</var> = 2881 and φ(<var>n</var>) = 42 × 66 = 2772. Pick <var>e</var> = 5; gcd(5, 2772) = 1. The extended Euclidean algorithm gives <var>d</var> = 1109, and indeed 5 × 1109 = 5545 = 2 × 2772 + 1. To send <var>m</var> = 1234, the ciphertext is 1234<sup>5</sup> mod 2881 = 614; the receiver computes 614<sup>1109</sup> mod 2881 and gets 1234 back.</p>
+<h3>Why does decryption work?</h3>
+<p>Feel free to skip this part on a first read. Since <var>e</var> · <var>d</var> ≡ 1 (mod φ(<var>n</var>)), we can write <var>e</var> · <var>d</var> = 1 + <var>k</var> · φ(<var>n</var>). Then</p>
+<div class="formula"><var>c</var><sup><var>d</var></sup> ≡ <var>m</var><sup><var>ed</var></sup> = <var>m</var> · (<var>m</var><sup>φ(<var>n</var>)</sup>)<sup><var>k</var></sup> ≡ <var>m</var> · 1<sup><var>k</var></sup> = <var>m</var> (mod <var>n</var>)</div>
+<p>The middle step uses Euler's theorem, <var>m</var><sup>φ(<var>n</var>)</sup> ≡ 1, which needs <var>m</var> and <var>n</var> to be relatively prime. If <var>m</var> happens to be a multiple of <var>p</var> or <var>q</var>, you can check the mod <var>p</var> world and the mod <var>q</var> world separately using Fermat's little theorem, then combine them with the Chinese remainder theorem. The conclusion still holds.</p>
+<h3>Why can't anyone else decrypt?</h3>
+<p>An eavesdropper knows <var>n</var>, <var>e</var> and <var>c</var>. If they could compute φ(<var>n</var>), they could find <var>d</var> just like the receiver did. But every known way to get φ(<var>n</var>) basically requires factoring <var>n</var> into <var>p</var> × <var>q</var> first, and when <var>p</var> and <var>q</var> each have over three hundred digits, today's technology can't do that. RSA's security rests on this asymmetry: "multiplying is easy, taking apart is hard."</p>
+<aside class="callout warn"><p class="callout-title">An honest reminder</p><p>What we've described here is the teaching version, often called "textbook RSA," and <strong>it must not be used as-is to protect real secrets</strong>. It has some obvious weaknesses: the same message always produces the same ciphertext, so someone can guess common messages and compare; and a ciphertext can be cleverly multiplied by some number so that the decrypted result is manipulated. Real systems use an <var>n</var> of at least 2048 bits and add random <strong>padding</strong> before encrypting, such as OAEP; digital signatures use formats like PSS. In practice, please use a well-vetted cryptography library rather than writing your own from scratch.</p></aside>
+
+<h2>Testing for primes</h2>
+<p>RSA needs primes with hundreds of digits. How are they found? The good news is that primes aren't actually rare: near <var>N</var>, roughly one in every ln <var>N</var> numbers is prime (this is the <strong>prime number theorem</strong>). Among three-hundred-digit numbers, about one in every seven hundred is prime, so if you pick random odd numbers and check them one by one, you'll run into a prime quickly. The only question left is: <strong>how do you quickly tell whether a big number is prime?</strong></p>
+<p>Trial division has to go up to √<var>N</var>, and for a three-hundred-digit <var>N</var>, √<var>N</var> has a hundred and fifty digits. That's impossible. We need something smarter.</p>
+<h3>The Fermat test and its loophole</h3>
+<p>Fermat's little theorem tells us that if <var>N</var> is prime, then <var>a</var><sup><var>N</var> − 1</sup> ≡ 1 for every <var>a</var> from 1 to <var>N</var> − 1. Turning that around, if we find even one <var>a</var> for which this fails, <var>N</var> is <strong>definitely composite</strong>. Such an <var>a</var> is like a "witness" proving that <var>N</var> isn't prime.</p>
+<p>Unfortunately, some composite numbers are very good at disguise. 561 = 3 × 11 × 17 is composite, yet every <var>a</var> that is relatively prime to it satisfies <var>a</var><sup>560</sup> ≡ 1 (mod 561). Numbers like this are called <strong>Carmichael numbers</strong>, and the Fermat test alone will never catch them.</p>
+<h3>Miller–Rabin: ask one more question</h3>
+<p>The Miller–Rabin test builds on the Fermat test and uses one extra fact: <strong>if <var>N</var> is prime, the only numbers whose square is 1 are 1 and −1 (that is, <var>N</var> − 1).</strong> That's because <var>x</var><sup>2</sup> ≡ 1 means <var>N</var> divides (<var>x</var> − 1)(<var>x</var> + 1), and when a prime divides a product, it must divide one of the factors.</p>
+<p>Here's how it goes. Write <var>N</var> − 1 as 2<sup><var>s</var></sup> · <var>d</var> with <var>d</var> odd. Compute <var>a</var><sup><var>d</var></sup>, then square it <var>s</var> times in a row, which gives a sequence of numbers whose last one is <var>a</var><sup><var>N</var> − 1</sup>. If <var>N</var> is prime, this sequence either starts at 1, or is <var>N</var> − 1 right before it turns into 1. As soon as you see "some number other than ±1 whose square is 1," or the sequence never reaches 1 at all, <var>N</var> must be composite.</p>
+<p>Let's try 561 with base 2: 560 = 2<sup>4</sup> × 35, and 2<sup>35</sup> mod 561 = 263. Squaring repeatedly gives 166, 67, 1. 67 is neither 1 nor 560, yet its square is 1. Caught! 561 is composite.</p>
+<p>It can be proved that for any odd composite number, a randomly chosen base "fails to catch it" with probability at most 1/4. Pick 40 different random bases and the chance of a wrong answer is below 1/4<sup>40</sup>, far lower than the chance of the computer's hardware making a mistake mid-calculation. If you only need to handle integers up to 64 bits, using the first 12 primes 2, 3, 5, ..., 37 as bases is guaranteed to give the right answer; that's what the notebook does. Each base needs one exponentiation by repeated squaring, so the whole test takes O(<var>k</var> log <var>N</var>) modular multiplications, where <var>k</var> is the number of bases.</p>
+<h3>A contest favorite: the sieve of Eratosthenes</h3>
+<p>In programming contests, you often need to know whether "lots of not-too-big numbers" are prime, say everything up to a million. The best tool for that is the <strong>sieve of Eratosthenes</strong>. Set up a row of boxes for 0 to <var>N</var> and start by assuming they're all prime. Starting from 2, every number <var>p</var> that hasn't been crossed out is prime, and you then cross out <var>p</var><sup>2</sup>, <var>p</var><sup>2</sup> + <var>p</var>, <var>p</var><sup>2</sup> + 2<var>p</var>, and so on. Why start at <var>p</var><sup>2</sup>? Because the smaller multiples, like 2<var>p</var> and 3<var>p</var>, were already crossed out by smaller primes such as 2 and 3. For the same reason, <var>p</var> only needs to go up to √<var>N</var>.</p>
+<p>The sieve takes O(<var>N</var> log log <var>N</var>) time in total, which is nearly linear. Once it's done, checking whether any number is prime is a table lookup. If you also record "the smallest prime factor of each number" while sieving, you can later factor any number in O(log <var>N</var>), which is the standard opening move for many number theory problems.</p>
+
+<h2>Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Algorithm</th><th>Time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Euclidean algorithm gcd(<var>a</var>, <var>b</var>)</td><td>O(log min(<var>a</var>, <var>b</var>)) divisions</td><td>Worst case is consecutive Fibonacci numbers</td></tr>
+    <tr><td>Extended Euclid, modular inverse</td><td>O(log min(<var>a</var>, <var>b</var>))</td><td>Same as the Euclidean algorithm, just also tracking <var>x</var> and <var>y</var></td></tr>
+    <tr><td>Solving <var>a</var><var>x</var> ≡ <var>b</var> (mod <var>n</var>)</td><td>O(log <var>n</var> + <var>d</var>)</td><td><var>d</var> = gcd(<var>a</var>, <var>n</var>) is the number of solutions</td></tr>
+    <tr><td>Chinese remainder theorem (<var>k</var> moduli)</td><td>O(<var>k</var> log <var>M</var>)</td><td>One extended Euclid per modulus</td></tr>
+    <tr><td>Repeated squaring <var>a</var><sup><var>e</var></sup> mod <var>n</var></td><td>O(log <var>e</var>) multiplications</td><td>RSA and primality testing both rely on it</td></tr>
+    <tr><td>Miller–Rabin (<var>k</var> bases)</td><td>O(<var>k</var> log <var>N</var>) multiplications</td><td>Chance of misjudging a composite ≤ 1/4<sup><var>k</var></sup></td></tr>
+    <tr><td>Trial division primality check</td><td>O(√<var>N</var>)</td><td>Only suitable for fairly small numbers</td></tr>
+    <tr><td>Sieve of Eratosthenes</td><td>O(<var>N</var> log log <var>N</var>)</td><td>Answers every number from 0 to <var>N</var> at once</td></tr>
+  </tbody>
+</table></div>
+<p>Here "multiplications" and "divisions" mean single operations on numbers about the size of <var>n</var>. If the numbers are huge (like the two-thousand-bit numbers in RSA), each multiplication itself takes time proportional to the square of the number of bits, but the count of operations stays the same.</p>
+
+{{python}}
+
+<h2>Exercises</h2>
+<details class="exercise">
+  <summary>Use the Euclidean algorithm to find gcd(2024, 1001), and find integers <var>x</var> and <var>y</var> so that 2024<var>x</var> + 1001<var>y</var> equals it.</summary>
+  <p>First divide downwards: 2024 = 2 × 1001 + 22; 1001 = 45 × 22 + 11; 22 = 2 × 11 + 0. The last nonzero divisor is 11, so gcd(2024, 1001) = 11.</p>
+  <p>Then walk back up: 11 = 1001 − 45 × 22. Replace 22 with 2024 − 2 × 1001: 11 = 1001 − 45 × (2024 − 2 × 1001) = 91 × 1001 − 45 × 2024. So <var>x</var> = −45 and <var>y</var> = 91. Check: 91 × 1001 = 91091 and 45 × 2024 = 91080, which differ by 11.</p>
+</details>
+<details class="exercise">
+  <summary>Find the inverse of 17 modulo 60. Does 18 have an inverse modulo 60?</summary>
+  <p>Run the Euclidean algorithm: 60 = 3 × 17 + 9; 17 = 1 × 9 + 8; 9 = 1 × 8 + 1. Walk back up: 1 = 9 − 8 = 9 − (17 − 9) = 2 × 9 − 17 = 2 × (60 − 3 × 17) − 17 = 2 × 60 − 7 × 17. So 17 × (−7) ≡ 1 (mod 60), and the inverse is −7 mod 60 = 53. Check: 17 × 53 = 901 = 15 × 60 + 1.</p>
+  <p>18 has no inverse, because gcd(18, 60) = 6, not 1. 18 times any integer is a multiple of 6, and so is every multiple of 60, so their difference is always a multiple of 6 and can never equal 1.</p>
+</details>
+<details class="exercise">
+  <summary>Without a calculator, find 5<sup>117</sup> mod 19.</summary>
+  <p>19 is prime and does not divide 5, so by Fermat's little theorem, 5<sup>18</sup> ≡ 1 (mod 19). Since 117 = 6 × 18 + 9, we get 5<sup>117</sup> = (5<sup>18</sup>)<sup>6</sup> × 5<sup>9</sup> ≡ 5<sup>9</sup>.</p>
+  <p>Now use repeated squaring: 5<sup>2</sup> = 25 ≡ 6; 5<sup>4</sup> ≡ 6<sup>2</sup> = 36 ≡ 17; 5<sup>8</sup> ≡ 17<sup>2</sup> = 289 ≡ 4 (289 = 15 × 19 + 4); 5<sup>9</sup> = 5<sup>8</sup> × 5 ≡ 4 × 5 = 20 ≡ 1. The answer is 1. This also tells us that the "lap length" of 5 modulo 19 is 9, and 9 does indeed divide 18.</p>
+</details>
+<details class="exercise">
+  <summary>Find the smallest non-negative integer <var>x</var> that leaves 2 when divided by 3, 3 when divided by 7, and 9 when divided by 10.</summary>
+  <p>3, 7 and 10 are pairwise relatively prime and <var>M</var> = 210, so there is exactly one answer between 0 and 209. Use the building-block method:</p>
+  <p>Mod 3: the product of the other moduli is 70, 70 ≡ 1 (mod 3), the inverse is 1, and the block is 2 × 70 × 1 = 140. Mod 7: the product of the other moduli is 30, 30 ≡ 2 (mod 7), the inverse of 2 is 4 (2 × 4 = 8 ≡ 1), and the block is 3 × 30 × 4 = 360. Mod 10: the product of the other moduli is 21, 21 ≡ 1 (mod 10), and the block is 9 × 21 × 1 = 189.</p>
+  <p>Add them up: 140 + 360 + 189 = 689, and 689 mod 210 = 59. Check: 59 = 19 × 3 + 2 = 8 × 7 + 3 = 5 × 10 + 9. The answer is 59.</p>
+</details>
+<details class="exercise">
+  <summary>Make an RSA key pair with <var>p</var> = 5, <var>q</var> = 11 and <var>e</var> = 3, then encrypt and decrypt <var>m</var> = 7. Why can't <var>e</var> be 5?</summary>
+  <p><var>n</var> = 55 and φ(<var>n</var>) = 4 × 10 = 40. gcd(3, 40) = 1, so <var>e</var> = 3 works. The inverse of 3 modulo 40 is 27, because 3 × 27 = 81 = 2 × 40 + 1, so <var>d</var> = 27.</p>
+  <p>Encrypt: 7<sup>3</sup> = 343 = 6 × 55 + 13, so the ciphertext is 13. Decrypt: compute 13<sup>27</sup> mod 55 by repeated squaring and it comes out to exactly 7, the original message.</p>
+  <p><var>e</var> can't be 5 because gcd(5, 40) = 5: 5 has no inverse modulo 40, so there is no <var>d</var> for decryption. In fact, in that case different messages can be encrypted to the same ciphertext, so information is already lost during encryption.</p>
+</details>
+<details class="exercise">
+  <summary>Explain why, every two divisions, the Euclidean algorithm cuts the larger number to at most half.</summary>
+  <p>Say the current pair is (<var>a</var>, <var>b</var>) with <var>a</var> ≥ <var>b</var> &gt; 0. One division turns it into (<var>b</var>, <var>r</var>), and another turns it into (<var>r</var>, …). So it's enough to show that <var>r</var> = <var>a</var> mod <var>b</var> &lt; <var>a</var> / 2.</p>
+  <p>There are two cases. If <var>b</var> ≤ <var>a</var> / 2, the remainder is always smaller than the divisor, so <var>r</var> &lt; <var>b</var> ≤ <var>a</var> / 2. If <var>b</var> &gt; <var>a</var> / 2, then <var>a</var> &lt; 2<var>b</var>, so the quotient can only be 1, and <var>r</var> = <var>a</var> − <var>b</var> &lt; <var>a</var> − <var>a</var> / 2 = <var>a</var> / 2. It holds in both cases, so every two steps the first number at least halves, and the total number of steps is O(log <var>a</var>).</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>This chapter was all about numbers; the next one is about text. <a href="{{link:ch32}}">String matching</a> answers a question that sounds simple: how do you quickly find every place a short pattern appears inside a long text? You'll meet modular arithmetic again there, in disguise as the "rolling hash" of the Rabin–Karp algorithm, which lets a single number serve as the fingerprint of a piece of text. If points, line segments and polygons sound more fun to you, you could also jump to the bonus chapter on <a href="{{link:ext-geo}}">computational geometry</a> first.</p>

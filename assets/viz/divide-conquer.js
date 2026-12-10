@@ -97,17 +97,29 @@
 
     snap({
       shown: 0, hi: -1, line: 0,
-      msg: `我們來畫 ${recurrenceText(a, b, F)} 的遞迴樹，取 n = ${n}。每個圓圈是一個子問題，圓圈裡的數字是它的大小；每個子問題會分成 ${a} 個大小為原本 1/${b} 的小問題，自己另外要花 f(大小) = ${F.label} 的工作來「分」和「合」。`,
+      msg: V.L(
+        `我們來畫 ${recurrenceText(a, b, F)} 的遞迴樹，取 n = ${n}。每個圓圈是一個子問題，圓圈裡的數字是它的大小；每個子問題會分成 ${a} 個大小為原本 1/${b} 的小問題，自己另外要花 f(大小) = ${F.label} 的工作來「分」和「合」。`,
+        `Let's draw the recursion tree for ${recurrenceText(a, b, F)}, taking n = ${n}. Each circle is a subproblem, and the number inside it is its size. Every subproblem splits into ${a} smaller problem${a === 1 ? '' : 's'} of 1/${b} its size, and on top of that it spends f(size) = ${F.label} work of its own to "divide" and "combine."`,
+        `${recurrenceText(a, b, F)} の再帰木を描いてみましょう。n = ${n} とします。丸の一つひとつが部分問題で、丸の中の数字はその大きさです。どの部分問題も、大きさが元の 1/${b} の小さな問題 ${a} 個に分かれ、さらに自分自身でも「分ける」と「まとめる」ために f(大きさ) = ${F.label} の仕事をします。`),
     });
     levels.forEach((L) => {
       let msg;
       if (L.leaf) {
-        msg = `第 ${L.i} 層是最底下的葉子：一共 ${fmt(L.count)} 個大小為 1 的子問題，每個只要花 1 的工作就能直接解決，這一層合計 ${fmt(L.total)}。`;
+        msg = V.L(
+          `第 ${L.i} 層是最底下的葉子：一共 ${fmt(L.count)} 個大小為 1 的子問題，每個只要花 1 的工作就能直接解決，這一層合計 ${fmt(L.total)}。`,
+          `Level ${L.i} is the bottom row of leaves: ${fmt(L.count)} subproblem${L.count === 1 ? '' : 's'} of size 1. Each is solved directly with just 1 unit of work, so this level adds up to ${fmt(L.total)}.`,
+          `第 ${L.i} 層はいちばん下の葉です。大きさ 1 の部分問題が全部で ${fmt(L.count)} 個あり、どれも 1 の仕事でそのまま解けるので、この層の合計は ${fmt(L.total)} です。`);
       } else if (L.i === 0) {
-        msg = `第 0 層只有樹根一個子問題，大小就是 n = ${n}。它自己要做 f(${n}) = ${fmt(L.per)} 的工作，所以這一層合計 ${fmt(L.total)}。`;
+        msg = V.L(
+          `第 0 層只有樹根一個子問題，大小就是 n = ${n}。它自己要做 f(${n}) = ${fmt(L.per)} 的工作，所以這一層合計 ${fmt(L.total)}。`,
+          `Level 0 holds just one subproblem, the root, and its size is n = ${n}. It does f(${n}) = ${fmt(L.per)} work itself, so this level adds up to ${fmt(L.total)}.`,
+          `第 0 層は根の部分問題が一つだけで、大きさはちょうど n = ${n} です。自分で f(${n}) = ${fmt(L.per)} の仕事をするので、この層の合計は ${fmt(L.total)} です。`);
       } else {
         const prev = levels[L.i - 1].total;
-        msg = `第 ${L.i} 層有 ${fmt(L.count)} 個子問題，每個大小是 ${fmt(L.size)}，各自要做 f(${fmt(L.size)}) = ${fmt(L.per)} 的工作，這一層合計 ${fmt(L.total)}，是上一層 ${fmt(prev)} 的 ${fmt2(L.total / prev)} 倍。`;
+        msg = V.L(
+          `第 ${L.i} 層有 ${fmt(L.count)} 個子問題，每個大小是 ${fmt(L.size)}，各自要做 f(${fmt(L.size)}) = ${fmt(L.per)} 的工作，這一層合計 ${fmt(L.total)}，是上一層 ${fmt(prev)} 的 ${fmt2(L.total / prev)} 倍。`,
+          `Level ${L.i} has ${fmt(L.count)} subproblem${L.count === 1 ? '' : 's'} of size ${fmt(L.size)}, ${L.count === 1 ? 'doing' : 'each doing'} f(${fmt(L.size)}) = ${fmt(L.per)} work. This level adds up to ${fmt(L.total)}, which is ${fmt2(L.total / prev)} times the ${fmt(prev)} of the level above.`,
+          `第 ${L.i} 層には大きさ ${fmt(L.size)} の部分問題が ${fmt(L.count)} 個あり、それぞれ f(${fmt(L.size)}) = ${fmt(L.per)} の仕事をします。この層の合計は ${fmt(L.total)} で、一つ上の層の ${fmt(prev)} の ${fmt2(L.total / prev)} 倍です。`);
       }
       snap({ shown: L.i + 1, hi: L.i, msg });
     });
@@ -116,31 +128,49 @@
     let dominant, story;
     if (mc.kase === 1) {
       dominant = [DEPTH];
-      story = `每往下一層，工作量大約變成上一層的 ${ratioText} 倍，比 1 大，所以越往下越重，最底下的葉子層是最重的一層。各層加起來是一個越來越大的等比數列，總和只是最後一項的常數倍；而葉子一共有 ${a} 的 log${sub(b)} n 次方，也就是 ${mc.crit} 片，所以 T(n) = ${mc.theta}。這是主定理的第一種情況：葉子主導。`;
+      story = V.L(
+        `每往下一層，工作量大約變成上一層的 ${ratioText} 倍，比 1 大，所以越往下越重，最底下的葉子層是最重的一層。各層加起來是一個越來越大的等比數列，總和只是最後一項的常數倍；而葉子一共有 ${a} 的 log${sub(b)} n 次方，也就是 ${mc.crit} 片，所以 T(n) = ${mc.theta}。這是主定理的第一種情況：葉子主導。`,
+        `With each level down, the work becomes about ${ratioText} times the level above. That is more than 1, so the levels get heavier as you go down, and the leaves at the bottom form the heaviest level. Adding the levels gives a growing geometric series, whose sum is just a constant times its last term. There are ${a} to the power log${sub(b)} n leaves, which is ${mc.crit}, so T(n) = ${mc.theta}. This is the first case of the master theorem: the leaves dominate.`,
+        `一つ下の層へ進むたびに、仕事量は上の層のおよそ ${ratioText} 倍になります。1 より大きいので、下へ行くほど重くなり、いちばん下の葉の層がいちばん重い層です。各層を足し合わせると、どんどん大きくなる等比数列になり、その和は最後の項の定数倍にすぎません。葉は全部で ${a} の log${sub(b)} n 乗、つまり ${mc.crit} 個あるので、T(n) = ${mc.theta} です。これがマスター定理の第 1 のケース、「葉が支配する」場合です。`);
     } else if (mc.kase === 2) {
       dominant = levels.map((l) => l.i);
       story = F.log
-        ? `每一層的工作量都差不多（只有那個 log 慢慢變小），而且總共有大約 log${sub(b)} n + 1 層，所以要在 f(n) 上再乘一個 log n：T(n) = ${mc.theta}。這是主定理第二種情況的延伸版。`
-        : `每往下一層，工作量變成上一層的 ${ratioText} 倍，剛好是 1：每一層一樣重。總共有 log${sub(b)} n + 1 層，所以總和是「一層的工作量 × 層數」，T(n) = ${mc.theta}。這是主定理的第二種情況：上下一樣重。`;
+        ? V.L(
+          `每一層的工作量都差不多（只有那個 log 慢慢變小），而且總共有大約 log${sub(b)} n + 1 層，所以要在 f(n) 上再乘一個 log n：T(n) = ${mc.theta}。這是主定理第二種情況的延伸版。`,
+          `Every level does about the same amount of work (only that log factor shrinks slowly), and there are about log${sub(b)} n + 1 levels, so f(n) gets multiplied by one more log n: T(n) = ${mc.theta}. This is an extended version of the master theorem's second case.`,
+          `どの層の仕事量もほとんど同じで（log の部分が少しずつ小さくなるだけ）、層は全部でおよそ log${sub(b)} n + 1 層あるので、f(n) にもう一つ log n を掛けることになります：T(n) = ${mc.theta}。これはマスター定理の第 2 のケースを少し広げた形です。`)
+        : V.L(
+          `每往下一層，工作量變成上一層的 ${ratioText} 倍，剛好是 1：每一層一樣重。總共有 log${sub(b)} n + 1 層，所以總和是「一層的工作量 × 層數」，T(n) = ${mc.theta}。這是主定理的第二種情況：上下一樣重。`,
+          `With each level down, the work becomes ${ratioText} times the level above, exactly 1: every level weighs the same. There are log${sub(b)} n + 1 levels, so the total is "work per level × number of levels," and T(n) = ${mc.theta}. This is the second case of the master theorem: top and bottom weigh the same.`,
+          `一つ下の層へ進むたびに、仕事量は上の層の ${ratioText} 倍、ちょうど 1 倍です。つまり、どの層も同じ重さです。層は全部で log${sub(b)} n + 1 層あるので、合計は「一層ぶんの仕事量 × 層の数」となり、T(n) = ${mc.theta} です。これがマスター定理の第 2 のケース、「上も下も同じ重さ」の場合です。`);
     } else {
       dominant = [0];
-      story = `每往下一層，工作量大約變成上一層的 ${ratioText} 倍，比 1 小，所以越往下越輕，最上面的樹根是最重的一層。各層加起來是一個越來越小的等比數列，總和只是第一項 f(n) 的常數倍，所以 T(n) = ${mc.theta}。這是主定理的第三種情況：樹根主導。`;
+      story = V.L(
+        `每往下一層，工作量大約變成上一層的 ${ratioText} 倍，比 1 小，所以越往下越輕，最上面的樹根是最重的一層。各層加起來是一個越來越小的等比數列，總和只是第一項 f(n) 的常數倍，所以 T(n) = ${mc.theta}。這是主定理的第三種情況：樹根主導。`,
+        `With each level down, the work becomes about ${ratioText} times the level above. That is less than 1, so the levels get lighter as you go down, and the root at the top is the heaviest level. Adding the levels gives a shrinking geometric series, whose sum is just a constant times its first term f(n), so T(n) = ${mc.theta}. This is the third case of the master theorem: the root dominates.`,
+        `一つ下の層へ進むたびに、仕事量は上の層のおよそ ${ratioText} 倍になります。1 より小さいので、下へ行くほど軽くなり、いちばん上の根がいちばん重い層です。各層を足し合わせると、どんどん小さくなる等比数列になり、その和は最初の項 f(n) の定数倍にすぎないので、T(n) = ${mc.theta} です。これがマスター定理の第 3 のケース、「根が支配する」場合です。`);
     }
     if (mc.kase !== 2 && Math.max(levels[0].total, levels[DEPTH].total) / sum < 0.5) {
-      story += '（這裡的 n 只取到 b⁴，層數不多，所以最重的那一層還沒有佔到一半；n 越大，差距會越明顯。）';
+      story += V.L(
+        '（這裡的 n 只取到 b⁴，層數不多，所以最重的那一層還沒有佔到一半；n 越大，差距會越明顯。）',
+        ' (Here n only goes up to b⁴, so there are few levels and the heaviest one does not yet make up half the total. The larger n gets, the clearer the gap becomes.)',
+        '（ここでは n を b⁴ までしかとっていないので層が少なく、いちばん重い層でもまだ全体の半分に届いていません。n が大きくなるほど、差ははっきりしてきます。）');
     }
-    const share = (x) => { const pct = (x / sum) * 100; return pct < 1 ? '不到 1%' : `${Math.round(pct)}%`; };
+    const share = (x) => { const pct = (x / sum) * 100; return pct < 1 ? V.L('不到 1%', 'less than 1%', '1% 未満') : `${Math.round(pct)}%`; };
     const rootShare = share(levels[0].total), leafShare = share(levels[DEPTH].total);
     snap({
       shown: DEPTH + 1, hi: -1, dominant, total: sum,
-      msg: `把 ${DEPTH + 1} 層加起來，總工作量是 ${fmt(sum)}（樹根佔 ${rootShare}，葉子佔 ${leafShare}）。${story}`,
+      msg: V.L(
+        `把 ${DEPTH + 1} 層加起來，總工作量是 ${fmt(sum)}（樹根佔 ${rootShare}，葉子佔 ${leafShare}）。${story}`,
+        `Adding up all ${DEPTH + 1} levels, the total work is ${fmt(sum)} (the root accounts for ${rootShare}, the leaves for ${leafShare}). ${story}`,
+        `${DEPTH + 1} 層をすべて足すと、仕事量の合計は ${fmt(sum)} です（根が ${rootShare}、葉が ${leafShare} を占めます）。${story}`),
     });
     return frames;
   }
 
   function treeRenderer(stage) {
     stage.classList.add('rt-stage');
-    const svg = V.svg('svg', { role: 'img', 'aria-label': '遞迴樹：每一層的子問題數量與工作量' });
+    const svg = V.svg('svg', { role: 'img', 'aria-label': V.L('遞迴樹：每一層的子問題數量與工作量', 'Recursion tree: the number of subproblems and the work on each level', '再帰木：各層の部分問題の数と仕事量') });
     svg.style.display = 'block';
     svg.style.width = '100%';
     svg.style.height = 'auto';
@@ -188,8 +218,8 @@
           c.setAttribute('style', `fill: ${fill}; stroke: ${css('line-strong', '#99a')}; stroke-width: 1`);
           if (r >= 10) text(x, y + 0.5, fmt(L.size), { size: r >= 13 ? 10.5 : 9, anchor: 'middle' });
         });
-        if (!full) text(labelW + treeW * 0.75, y, `… 共 ${fmt(L.count)} 個`, { size: 11.5, color: css('muted', '#666') });
-        text(4, y, `第 ${k} 層`, { size: 11.5, color: css('muted', '#666') });
+        if (!full) text(labelW + treeW * 0.75, y, V.L(`… 共 ${fmt(L.count)} 個`, `… ${fmt(L.count)} in all`, `… 全部で ${fmt(L.count)} 個`), { size: 11.5, color: css('muted', '#666') });
+        text(4, y, V.L(`第 ${k} 層`, `Level ${k}`, `第 ${k} 層`), { size: 11.5, color: css('muted', '#666') });
         // 這一層的工作量
         const formula = `${fmt(L.count)} × ${fmt(L.per)} = ${fmt(L.total)}`;
         text(barX, y - 10, formula, { size: 11.5, bold: isHi || isDom });
@@ -199,14 +229,18 @@
       });
       if (f.total != null) {
         const y = top + f.levels.length * rowH + 6;
-        text(barX, y, `合計 ${fmt(f.total)}`, { size: 13, bold: true });
+        text(barX, y, V.L(`合計 ${fmt(f.total)}`, `Total ${fmt(f.total)}`, `合計 ${fmt(f.total)}`), { size: 13, bold: true });
         text(4, y, `n = ${f.n}`, { size: 12, color: css('muted', '#666') });
       }
     };
   }
 
   function setupRecursionTree(fig) {
-    const player = V.mount(fig, treeRenderer, [['compare', '剛剛加上的一層'], ['sorted', '工作量最重的地方'], ['visited', '葉子（大小為 1）']]);
+    const player = V.mount(fig, treeRenderer, [
+      ['compare', V.L('剛剛加上的一層', 'The level just added', 'いま加えた層')],
+      ['sorted', V.L('工作量最重的地方', 'Where the work is heaviest', '仕事量がいちばん重いところ')],
+      ['visited', V.L('葉子（大小為 1）', 'Leaves (size 1)', '葉（大きさ 1）')],
+    ]);
     const mk = (opts, val) => {
       const s = V.el('select');
       opts.forEach(([v, label]) => { const o = V.el('option', null, label); o.value = v; s.append(o); });
@@ -220,9 +254,12 @@
     [selA, selB, selF].forEach((s) => s.addEventListener('change', run));
     const preset = (label, a, b, fi) => V.button(label, () => { selA.value = a; selB.value = b; selF.value = fi; run(); });
     player.extra.append(
-      V.field('a（分成幾份）', selA), V.field('b（每份縮小幾倍）', selB), V.field('f(n)', selF),
-      preset('合併排序', 2, 2, 2), preset('二分搜尋', 1, 2, 0), preset('樸素的矩陣乘法', 8, 2, 4),
-      preset('Strassen', 7, 2, 4), preset('樹根最重的例子', 2, 2, 4),
+      V.field(V.L('a（分成幾份）', 'a (how many parts)', 'a（いくつに分けるか）'), selA),
+      V.field(V.L('b（每份縮小幾倍）', 'b (how many times smaller)', 'b（何分の 1 にするか）'), selB),
+      V.field('f(n)', selF),
+      preset(V.L('合併排序', 'Merge sort', 'マージソート'), 2, 2, 2), preset(V.L('二分搜尋', 'Binary search', '二分探索'), 1, 2, 0),
+      preset(V.L('樸素的矩陣乘法', 'Plain matrix multiplication', '素朴な行列の積'), 8, 2, 4),
+      preset('Strassen', 7, 2, 4), preset(V.L('樹根最重的例子', 'A root-heavy example', '根がいちばん重い例'), 2, 2, 4),
     );
     run();
   }
@@ -255,19 +292,31 @@
     const snap = (o) => F.push({ tree: build(0, n - 1), cells, ...o });
     const paint = (lo, hi, cls, into = {}) => { for (let k = lo; k <= hi; k++) into[k] = cls; return into; };
 
-    snap({ line: 0, msg: `這是一排有正有負的 ${n} 個數字。我們想挑出「連續的一段」，讓總和最大。分治法的想法是：最好的那一段，要嘛完全在左半，要嘛完全在右半，要嘛跨過中間。上面的樹會記錄每一個子問題算出來的答案。` });
+    snap({
+      line: 0,
+      msg: V.L(
+        `這是一排有正有負的 ${n} 個數字。我們想挑出「連續的一段」，讓總和最大。分治法的想法是：最好的那一段，要嘛完全在左半，要嘛完全在右半，要嘛跨過中間。上面的樹會記錄每一個子問題算出來的答案。`,
+        `Here is a row of ${n} numbers, some positive and some negative. We want to pick one contiguous stretch whose sum is as large as possible. The divide-and-conquer idea: the best stretch lies entirely in the left half, entirely in the right half, or across the middle. The tree above records the answer found for each subproblem.`,
+        `正の数と負の数がまじった ${n} 個の数が並んでいます。この中から「連続した一区間」を選んで、合計をできるだけ大きくしたいのです。分割統治法の考え方はこうです：いちばんよい区間は、左半分にすっぽり入っているか、右半分にすっぽり入っているか、真ん中をまたいでいるかのどれかです。上の木には、部分問題ごとに求めた答えが記録されていきます。`),
+    });
 
     const solve = (lo, hi) => {
       const k = key(lo, hi);
       status[k] = 'current';
       if (lo === hi) {
         best[k] = { lo, hi, sum: arr[lo] };
-        snap({ line: 3, range: [lo, hi], states: { [lo]: 'compare' }, msg: `這一段只剩一個數字 A[${lo}] = ${fmt(arr[lo])}。能選的連續段只有它自己，所以這個子問題的答案就是 ${fmt(arr[lo])}，直接回傳。` });
+        snap({ line: 3, range: [lo, hi], states: { [lo]: 'compare' }, msg: V.L(
+          `這一段只剩一個數字 A[${lo}] = ${fmt(arr[lo])}。能選的連續段只有它自己，所以這個子問題的答案就是 ${fmt(arr[lo])}，直接回傳。`,
+          `This piece has only one number left, A[${lo}] = ${fmt(arr[lo])}. The only stretch you can pick is the number itself, so the answer to this subproblem is ${fmt(arr[lo])}, and we return it right away.`,
+          `この部分には数が一つ、A[${lo}] = ${fmt(arr[lo])} しか残っていません。選べる連続区間はそれ自身だけなので、この部分問題の答えは ${fmt(arr[lo])} です。そのまま返します。`) });
         status[k] = 'done';
         return best[k];
       }
       const mid = (lo + hi) >> 1;
-      snap({ line: 4, range: [lo, hi], marks: { [mid]: 'mid' }, msg: `處理 ${rng(lo, hi)}。中間位置是 ${mid}，把它切成左半 ${rng(lo, mid)} 和右半 ${rng(mid + 1, hi)}，先把兩半分別交給遞迴去解決。` });
+      snap({ line: 4, range: [lo, hi], marks: { [mid]: 'mid' }, msg: V.L(
+        `處理 ${rng(lo, hi)}。中間位置是 ${mid}，把它切成左半 ${rng(lo, mid)} 和右半 ${rng(mid + 1, hi)}，先把兩半分別交給遞迴去解決。`,
+        `Working on ${rng(lo, hi)}. The middle position is ${mid}, so we cut it into a left half ${rng(lo, mid)} and a right half ${rng(mid + 1, hi)}, and first hand each half to a recursive call.`,
+        `${rng(lo, hi)} を処理します。真ん中の位置は ${mid} なので、左半分 ${rng(lo, mid)} と右半分 ${rng(mid + 1, hi)} に切り分け、まずそれぞれを再帰呼び出しにまかせます。`) });
       status[k] = 'frontier';
       const L = solve(lo, mid);
       const R = solve(mid + 1, hi);
@@ -286,7 +335,10 @@
       paint(bi, mid, 'key', st1);
       snap({
         line: 11, range: [lo, hi], states: st1, marks: { ...marks },
-        msg: `兩半都有答案了：左半最好是 ${fmt(L.sum)}，右半最好是 ${fmt(R.sum)}。還差「跨過中間」的候選人：它一定同時包含 A[${mid}] 和 A[${mid + 1}]，所以先從 A[${mid}] 往左一個一個累加，得到 ${sums.join('、')}（寫在格子下方）。最大的是 ${fmt(bestL)}，從 A[${bi}] 開始。`,
+        msg: V.L(
+          `兩半都有答案了：左半最好是 ${fmt(L.sum)}，右半最好是 ${fmt(R.sum)}。還差「跨過中間」的候選人：它一定同時包含 A[${mid}] 和 A[${mid + 1}]，所以先從 A[${mid}] 往左一個一個累加，得到 ${sums.join('、')}（寫在格子下方）。最大的是 ${fmt(bestL)}，從 A[${bi}] 開始。`,
+          `Both halves have answers now: the best on the left is ${fmt(L.sum)}, and the best on the right is ${fmt(R.sum)}. We still need the candidate that crosses the middle. It must contain both A[${mid}] and A[${mid + 1}], so we start at A[${mid}] and add numbers one at a time going left, getting ${sums.join(', ')} (written under the cells). The largest is ${fmt(bestL)}, starting at A[${bi}].`,
+          `両方の半分の答えが出ました。左半分のベストは ${fmt(L.sum)}、右半分のベストは ${fmt(R.sum)} です。残るは「真ん中をまたぐ」候補です。この区間は必ず A[${mid}] と A[${mid + 1}] の両方を含むので、まず A[${mid}] から左へ一つずつ足していくと、${sums.join('、')} になります（マスの下に書いてあります）。最大は ${fmt(bestL)} で、A[${bi}] から始まります。`),
       });
       // 從 mid + 1 往右
       let t = 0, bestR = -Infinity, bj = mid + 1;
@@ -302,15 +354,21 @@
       const C = { lo: bi, hi: bj, sum: bestL + bestR };
       snap({
         line: 15, range: [lo, hi], states: st2, marks: { ...marks },
-        msg: `再從 A[${mid + 1}] 往右累加，得到 ${sums2.join('、')}，最大的是 ${fmt(bestR)}，到 A[${bj}] 為止。把左右兩邊接起來，跨過中間最好的一段是 ${rng(bi, bj)}，總和 ${plus(bestL, bestR)} = ${fmt(C.sum)}。`,
+        msg: V.L(
+          `再從 A[${mid + 1}] 往右累加，得到 ${sums2.join('、')}，最大的是 ${fmt(bestR)}，到 A[${bj}] 為止。把左右兩邊接起來，跨過中間最好的一段是 ${rng(bi, bj)}，總和 ${plus(bestL, bestR)} = ${fmt(C.sum)}。`,
+          `Next we add numbers going right from A[${mid + 1}], getting ${sums2.join(', ')}. The largest is ${fmt(bestR)}, ending at A[${bj}]. Joining the two sides, the best stretch across the middle is ${rng(bi, bj)}, with sum ${plus(bestL, bestR)} = ${fmt(C.sum)}.`,
+          `次に A[${mid + 1}] から右へ足していくと、${sums2.join('、')} になり、最大は ${fmt(bestR)} で、A[${bj}] までです。左右をつなげると、真ん中をまたぐいちばんよい区間は ${rng(bi, bj)} で、合計は ${plus(bestL, bestR)} = ${fmt(C.sum)} です。`),
       });
-      let W = L, from = '完全在左半';
-      if (R.sum > W.sum) { W = R; from = '完全在右半'; }
-      if (C.sum > W.sum) { W = C; from = '跨過中間'; }
+      let W = L, from = V.L('完全在左半', 'lies entirely in the left half', '左半分にすっぽり入っています');
+      if (R.sum > W.sum) { W = R; from = V.L('完全在右半', 'lies entirely in the right half', '右半分にすっぽり入っています'); }
+      if (C.sum > W.sum) { W = C; from = V.L('跨過中間', 'crosses the middle', '真ん中をまたいでいます'); }
       best[k] = W;
       snap({
         line: 8, range: [lo, hi], states: paint(W.lo, W.hi, 'found'),
-        msg: `三位候選人比一比：左半 ${fmt(L.sum)}（${rng(L.lo, L.hi)}）、右半 ${fmt(R.sum)}（${rng(R.lo, R.hi)}）、跨過中間 ${fmt(C.sum)}（${rng(C.lo, C.hi)}）。最大的是 ${fmt(W.sum)}，這一段的答案${from}。`,
+        msg: V.L(
+          `三位候選人比一比：左半 ${fmt(L.sum)}（${rng(L.lo, L.hi)}）、右半 ${fmt(R.sum)}（${rng(R.lo, R.hi)}）、跨過中間 ${fmt(C.sum)}（${rng(C.lo, C.hi)}）。最大的是 ${fmt(W.sum)}，這一段的答案${from}。`,
+          `Let the three candidates compete: left half ${fmt(L.sum)} (${rng(L.lo, L.hi)}), right half ${fmt(R.sum)} (${rng(R.lo, R.hi)}), across the middle ${fmt(C.sum)} (${rng(C.lo, C.hi)}). The largest is ${fmt(W.sum)}, so the answer for this piece ${from}.`,
+          `三つの候補を比べます。左半分 ${fmt(L.sum)}（${rng(L.lo, L.hi)}）、右半分 ${fmt(R.sum)}（${rng(R.lo, R.hi)}）、真ん中をまたぐ区間 ${fmt(C.sum)}（${rng(C.lo, C.hi)}）。最大は ${fmt(W.sum)} で、この部分の答えは${from}。`),
       });
       status[k] = 'done';
       return W;
@@ -319,7 +377,10 @@
     status[key(0, n - 1)] = 'found';
     snap({
       line: 0, states: paint(ans.lo, ans.hi, 'found'),
-      msg: `完成！整排數字的最大子陣列是 ${rng(ans.lo, ans.hi)}，總和 ${fmt(ans.sum)}。遞迴樹大約有 log₂ ${n} + 1 層，每一層「跨過中間」的累加加起來剛好把每個數字看過一次，所以總共是 Θ(n log n)。`,
+      msg: V.L(
+        `完成！整排數字的最大子陣列是 ${rng(ans.lo, ans.hi)}，總和 ${fmt(ans.sum)}。遞迴樹大約有 log₂ ${n} + 1 層，每一層「跨過中間」的累加加起來剛好把每個數字看過一次，所以總共是 Θ(n log n)。`,
+        `Done! The maximum subarray of the whole row is ${rng(ans.lo, ans.hi)}, with sum ${fmt(ans.sum)}. The recursion tree has about log₂ ${n} + 1 levels, and on each level the "across the middle" sums together look at every number exactly once, so the total is Θ(n log n).`,
+        `完成です！ 全体の最大部分配列は ${rng(ans.lo, ans.hi)} で、合計は ${fmt(ans.sum)} です。再帰木はおよそ log₂ ${n} + 1 層あり、各層の「真ん中をまたぐ」足し算を合わせると、ちょうどすべての数を一度ずつ見ることになるので、全体で Θ(n log n) です。`),
     });
     return F;
   }
@@ -345,19 +406,19 @@
     const input = V.el('input');
     input.type = 'text';
     input.size = 22;
-    input.setAttribute('aria-label', '自己輸入數字，用逗號分開');
+    input.setAttribute('aria-label', V.L('自己輸入數字，用逗號分開', 'Type your own numbers, separated by commas', '自分で数を入力（カンマ区切り）'));
     const note = V.el('span', 'viz-note', '');
     input.addEventListener('change', () => {
       const vals = parseNumbers(input.value);
-      if (!vals) { note.textContent = '請輸入 1～10 個介於 −99 和 99 之間的整數，用逗號分開。'; return; }
+      if (!vals) { note.textContent = V.L('請輸入 1～10 個介於 −99 和 99 之間的整數，用逗號分開。', 'Please enter 1 to 10 whole numbers between −99 and 99, separated by commas.', '−99 から 99 までの整数を 1〜10 個、カンマで区切って入力してください。'); return; }
       note.textContent = '';
       run(vals);
     });
     const size = () => (V.narrow() ? 6 : 8);
     player.extra.append(
-      V.button('換一組隨機數字', () => run(randomArray(size()))),
-      V.button('全部都是負數', () => run(allNegative(size()))),
-      V.field('自己輸入', input), note,
+      V.button(V.L('換一組隨機數字', 'New random numbers', '別の乱数にする'), () => run(randomArray(size()))),
+      V.button(V.L('全部都是負數', 'All negative', 'すべて負の数'), () => run(allNegative(size()))),
+      V.field(V.L('自己輸入', 'Your own', '自分で入力'), input), note,
     );
     return { run, get current() { return current; }, size };
   }
@@ -368,8 +429,15 @@
     const top = V.el('div'), bottom = V.el('div');
     bottom.style.marginTop = '0.6rem';
     stage.replaceChildren(top, bottom);
-    V.legend(fig, [['current', '正在處理的子問題'], ['frontier', '等兩半回來的子問題'], ['done', '已經有答案（下方小字是最大和）'], ['key', '跨過中間的候選段'], ['found', '這一段的答案'], ['dim', '目前不處理的部分']]);
-    const rt = V.tree(top, { binary: true, gapY: 58, r: 17, label: '最大子陣列的遞迴樹' });
+    V.legend(fig, [
+      ['current', V.L('正在處理的子問題', 'Subproblem being worked on', '処理中の部分問題')],
+      ['frontier', V.L('等兩半回來的子問題', 'Waiting for its two halves', '二つの半分を待っている部分問題')],
+      ['done', V.L('已經有答案（下方小字是最大和）', 'Solved (small number: its best sum)', '答えが出た（下の小さな数字が最大の和）')],
+      ['key', V.L('跨過中間的候選段', 'Candidate across the middle', '真ん中をまたぐ候補区間')],
+      ['found', V.L('這一段的答案', 'Answer for this piece', 'この部分の答え')],
+      ['dim', V.L('目前不處理的部分', 'Not being worked on now', 'いまは扱っていない部分')],
+    ]);
+    const rt = V.tree(top, { binary: true, gapY: 58, r: 17, label: V.L('最大子陣列的遞迴樹', 'Recursion tree for the maximum subarray', '最大部分配列の再帰木') });
     const rc = V.cells(bottom);
     const player = new V.Player(fig, (f) => { rt(f); rc(f); });
     const ctl = arrayControls(player, maxSubFrames);
@@ -395,36 +463,67 @@
       st[i] = 'compare';
       return st;
     };
-    F.push({ cells, line: 0, msg: `同樣的問題，換一個想法：從左到右只走一趟。每個格子下方的小字，是「一定要以這一格結尾」的最好總和（叫它 cur）；另外再記住一路上看過最好的紀錄 best。` });
-    F.push({ cells, line: 2, marks: { ...marks }, states: states(0), msg: `第一個數字是 ${fmt(arr[0])}。以它結尾的段落只有它自己，所以 cur = ${fmt(cur)}，目前的最佳紀錄 best 也是 ${fmt(best)}。` });
+    F.push({
+      cells, line: 0,
+      msg: V.L(
+        `同樣的問題，換一個想法：從左到右只走一趟。每個格子下方的小字，是「一定要以這一格結尾」的最好總和（叫它 cur）；另外再記住一路上看過最好的紀錄 best。`,
+        `Same problem, different idea: walk from left to right just once. The small number under each cell is the best sum of a stretch that must end at that cell (we call it cur). Separately, we remember the best record seen along the way, best.`,
+        `同じ問題を、別の考え方で解きます。左から右へ一度だけ歩くのです。各マスの下の小さな数字は、「必ずそのマスで終わる」区間の中でいちばんよい合計です（cur と呼びます）。それとは別に、ここまでに見た最高記録 best も覚えておきます。`),
+    });
+    F.push({
+      cells, line: 2, marks: { ...marks }, states: states(0),
+      msg: V.L(
+        `第一個數字是 ${fmt(arr[0])}。以它結尾的段落只有它自己，所以 cur = ${fmt(cur)}，目前的最佳紀錄 best 也是 ${fmt(best)}。`,
+        `The first number is ${fmt(arr[0])}. The only stretch ending here is the number itself, so cur = ${fmt(cur)}, and the best record so far, best, is also ${fmt(best)}.`,
+        `最初の数は ${fmt(arr[0])} です。ここで終わる区間はそれ自身だけなので cur = ${fmt(cur)}、いまの最高記録 best も ${fmt(best)} です。`),
+    });
     for (let i = 1; i < n; i++) {
       const extend = cur + arr[i];
       let why;
       if (arr[i] > extend) {
-        why = `把前面的 ${fmt(cur)} 接上來，只會得到 ${fmt(extend)}，比 A[${i}] 自己的 ${fmt(arr[i])} 還差（前面累積的是負的，背著它只會拖累），所以從 A[${i}] 重新開始，cur = ${fmt(arr[i])}。`;
+        why = V.L(
+          `把前面的 ${fmt(cur)} 接上來，只會得到 ${fmt(extend)}，比 A[${i}] 自己的 ${fmt(arr[i])} 還差（前面累積的是負的，背著它只會拖累），所以從 A[${i}] 重新開始，cur = ${fmt(arr[i])}。`,
+          `Attaching the earlier ${fmt(cur)} would only give ${fmt(extend)}, which is worse than A[${i}] on its own at ${fmt(arr[i])} (what came before is negative, and carrying it only drags you down). So we start fresh at A[${i}]: cur = ${fmt(arr[i])}.`,
+          `前の ${fmt(cur)} をつなげても ${fmt(extend)} にしかならず、A[${i}] 単独の ${fmt(arr[i])} より悪くなります（前に積み上げた分がマイナスなので、背負っても足を引っぱるだけです）。そこで A[${i}] からやり直して、cur = ${fmt(arr[i])} とします。`);
         cur = arr[i];
         start = i;
       } else {
-        why = `把前面累積的 ${fmt(cur)} 接上 A[${i}] = ${fmt(arr[i])}，得到 ${fmt(extend)}，不比從 A[${i}] 重新開始的 ${fmt(arr[i])} 差，所以接下去，cur = ${fmt(extend)}。`;
+        why = V.L(
+          `把前面累積的 ${fmt(cur)} 接上 A[${i}] = ${fmt(arr[i])}，得到 ${fmt(extend)}，不比從 A[${i}] 重新開始的 ${fmt(arr[i])} 差，所以接下去，cur = ${fmt(extend)}。`,
+          `Attaching the running ${fmt(cur)} to A[${i}] = ${fmt(arr[i])} gives ${fmt(extend)}, which is no worse than starting fresh at A[${i}] with ${fmt(arr[i])}. So we keep going: cur = ${fmt(extend)}.`,
+          `ここまでの ${fmt(cur)} に A[${i}] = ${fmt(arr[i])} をつなげると ${fmt(extend)} で、A[${i}] からやり直した場合の ${fmt(arr[i])} より悪くないので、そのまま続けます。cur = ${fmt(extend)} です。`);
         cur = extend;
       }
       marks[i] = fmt(cur);
-      let rec = `最佳紀錄還是 ${fmt(best)}。`, line = 4;
+      let rec = V.L(`最佳紀錄還是 ${fmt(best)}。`, `The best record is still ${fmt(best)}.`, `最高記録は ${fmt(best)} のままです。`), line = 4;
       if (cur > best) {
         line = 5;
         best = cur; bLo = start; bHi = i;
-        rec = `這比原本的紀錄好，最佳紀錄更新成 ${fmt(best)}（${rng(bLo, bHi)}）。`;
+        rec = V.L(
+          `這比原本的紀錄好，最佳紀錄更新成 ${fmt(best)}（${rng(bLo, bHi)}）。`,
+          `That beats the old record, so best becomes ${fmt(best)} (${rng(bLo, bHi)}).`,
+          `これまでの記録よりよいので、最高記録を ${fmt(best)}（${rng(bLo, bHi)}）に更新します。`);
       }
-      F.push({ cells, line, marks: { ...marks }, states: states(i), msg: `看到 A[${i}] = ${fmt(arr[i])}。${why}${rec}` });
+      F.push({ cells, line, marks: { ...marks }, states: states(i), msg: V.L(`看到 A[${i}] = ${fmt(arr[i])}。${why}${rec}`, `Next up: A[${i}] = ${fmt(arr[i])}. ${why} ${rec}`, `A[${i}] = ${fmt(arr[i])} を見ます。${why}${rec}`) });
     }
     const st = {};
     for (let k = bLo; k <= bHi; k++) st[k] = 'found';
-    F.push({ cells, line: 6, marks: { ...marks }, states: st, msg: `走完了！最大子陣列是 ${rng(bLo, bHi)}，總和 ${fmt(best)}。把同一組數字交給上面的分治法，也會得到一樣的總和。這次每個數字只看了一次，所以是 Θ(n)：分治法很好學，但它不一定是最快的方法。` });
+    F.push({
+      cells, line: 6, marks: { ...marks }, states: st,
+      msg: V.L(
+        `走完了！最大子陣列是 ${rng(bLo, bHi)}，總和 ${fmt(best)}。把同一組數字交給上面的分治法，也會得到一樣的總和。這次每個數字只看了一次，所以是 Θ(n)：分治法很好學，但它不一定是最快的方法。`,
+        `All the way through! The maximum subarray is ${rng(bLo, bHi)}, with sum ${fmt(best)}. Give the same numbers to the divide-and-conquer version above and you get the same sum. This time each number was looked at only once, so it takes Θ(n): divide and conquer is a great idea to learn, but it is not always the fastest way.`,
+        `歩き終わりました！ 最大部分配列は ${rng(bLo, bHi)} で、合計は ${fmt(best)} です。同じ数を上の分割統治法に渡しても、同じ合計になります。今回はどの数も一度しか見ていないので Θ(n) です。分割統治法は学びやすい考え方ですが、いつもいちばん速いとはかぎりません。`),
+    });
     return F;
   }
 
   function setupKadane(fig) {
-    const player = V.mount(fig, (stage) => V.cells(stage), [['compare', '正在看的數字'], ['key', '目前以這一格結尾的最好段落'], ['found', '到目前為止最好的段落']]);
+    const player = V.mount(fig, (stage) => V.cells(stage), [
+      ['compare', V.L('正在看的數字', 'The number being looked at', 'いま見ている数')],
+      ['key', V.L('目前以這一格結尾的最好段落', 'Best stretch ending at this cell', 'このマスで終わるいちばんよい区間')],
+      ['found', V.L('到目前為止最好的段落', 'Best stretch so far', 'ここまでで最もよい区間')],
+    ]);
     const ctl = arrayControls(player, kadaneFrames);
     ctl.run(V.narrow() ? [3, -5, 4, -1, 2, -6] : [2, -4, 3, -1, 2, -3, 4, -6]);
   }

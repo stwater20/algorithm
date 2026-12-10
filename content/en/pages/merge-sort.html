@@ -1,0 +1,100 @@
+<!--
+{
+  "id": "ch02-merge-sort",
+  "kind": "section",
+  "chapter": "ch02",
+  "order": 2,
+  "notebooks": [
+    "ch02b-merge-sort"
+  ],
+  "slug": "sorting/merge-sort/",
+  "title": "Merge Sort Visualization: Divide and Conquer and O(n log n)",
+  "h1": "Merge Sort",
+  "nav": "Merge sort",
+  "desc": "Start from the divide-and-conquer idea of \"split it up, then put it back together,\" watch the recursion and merging of merge sort in an interactive animation, and see why it runs in O(n log n) time no matter what the input looks like.",
+  "card": "Split into small piles, then merge them in pairs: a stable, dependable divide-and-conquer sort."
+}
+-->
+<p class="lede">Merge sort is the first "divide and conquer" algorithm we meet. Its idea sounds almost lazy: a big pile is hard to sort, so split it into two smaller piles, sort each one, and then put them back together. Amazingly, that very idea is what makes it so efficient.</p>
+
+<h2>Let's start with a picture</h2>
+<p>Imagine a teacher holding a tall stack of exam papers that need to be sorted by student number. Doing it alone is exhausting, so the teacher splits the stack in half and hands each half to a class helper to sort. The two helpers still find their piles too big, so each of them splits their pile in half and hands it on to more classmates. This keeps going until everyone is holding a single paper. And with just one paper, of course, there is nothing to sort.</p>
+<p>Now it is time to merge. Two classmates, each holding a small pile that is already sorted, sit down facing each other. Each time, they only need to look at the "top" paper of the two piles, take the one with the smaller student number, and put it on a new pile, repeating until both piles are used up. Since both piles were already sorted, the top paper of each is always the smallest one in that pile, so a single comparison decides which paper comes next.</p>
+<p>Merging back up like this, level by level, the teacher finally ends up with one whole stack of sorted papers.</p>
+
+<h2>Interactive visualization</h2>
+<p>In the visualization, the faded gray part is what is not being worked on right now, so you can focus on the stretch being split or merged. Yellow marks the two numbers being compared, red is a number that was just placed, and green is a stretch that has just been merged and is now sorted.</p>
+
+<figure class="viz" data-viz="merge-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for merge sort">
+<li>def merge_sort(a, lo, hi):</li>
+<li>    if lo &gt;= hi:</li>
+<li>        return  # only one number left: already sorted</li>
+<li>    mid = (lo + hi) // 2</li>
+<li>    merge_sort(a, lo, mid)  # sort the left half</li>
+<li>    merge_sort(a, mid + 1, hi)  # sort the right half</li>
+<li>    a[lo:hi + 1] = merge(a[lo:mid + 1], a[mid + 1:hi + 1])</li>
+<li></li>
+<li>def merge(left, right):</li>
+<li>    result, i, j = [], 0, 0</li>
+<li>    while i &lt; len(left) and j &lt; len(right):</li>
+<li>        if left[i] &lt;= right[j]:  # on a tie, take from the left first</li>
+<li>            result.append(left[i])</li>
+<li>            i += 1</li>
+<li>        else:</li>
+<li>            result.append(right[j])</li>
+<li>            j += 1</li>
+<li>    return result + left[i:] + right[j:]</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<div class="note">A typical merge sort sets aside a temporary array, writes the merged result into it in order, and then copies it back. In the visualization, so that you can see every number move, we show it a different way instead: the smaller number is inserted at the front and the others shift back. Both approaches give exactly the same result.</div>
+
+<h2>Step by step</h2>
+<p>Merge sort is easiest to understand in two parts: <strong>splitting</strong> and <strong>merging</strong>.</p>
+<p>The splitting part is simple. Every time <code>merge_sort</code> receives a range, it cuts it down the middle and hands the left half and the right half back to itself. Writing a function that "calls itself" like this is called <strong>recursion</strong>. To keep it from cutting forever, we need a stopping condition: when the range holds only one number, return right away, since a single number is already sorted.</p>
+<p>The real work all happens during merging. The two halves that <code>merge</code> receives are already sorted, so it just needs two fingers, one pointing at the start of each half. Each time, it compares the two numbers under the fingers, puts the smaller one into the result, and moves that finger one step forward. Once one half runs out, the remaining numbers of the other half are attached to the end as they are. Since every number is looked at only once, merging two halves of total length <var>k</var> takes only about <var>k</var> steps.</p>
+<p>One more small detail: when the numbers on the left and right are equal, we choose to take the left one first. This seemingly casual choice is what makes merge sort a <strong>stable</strong> sorting method: equal numbers keep their original order.</p>
+
+<h2>Why is it O(<var>n</var> log <var>n</var>)?</h2>
+<p>We can picture the whole process as an upside-down tree. The top level is the complete array, the next level is the two halves, the level after that is four quarters, and so on. Each level down, every piece is half as long, so cutting <var>n</var> numbers down to pieces of one takes about log<sub>2</sub> <var>n</var> levels.</p>
+<p>And within each level, all the merges together handle each of the <var>n</var> numbers exactly once, which is about <var>n</var> steps. Multiplying the number of levels by the work per level gives <var>n</var> × log <var>n</var>. For example, when sorting a million numbers, log<sub>2</sub> <var>n</var> is only about 20, so merge sort needs roughly one fifty-thousandth as many steps as an O(<var>n</var><sup>2</sup>) method.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Case</th><th>Time complexity</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Best case</td><td>O(<var>n</var> log <var>n</var>)</td><td>Whatever the data looks like, it is fully split and merged back</td></tr>
+    <tr><td>Average case</td><td>O(<var>n</var> log <var>n</var>)</td><td>Same as above</td></tr>
+    <tr><td>Worst case</td><td>O(<var>n</var> log <var>n</var>)</td><td>Same as above, and this is what makes it so reassuring</td></tr>
+    <tr><td>Extra space</td><td>O(<var>n</var>)</td><td>Merging needs a temporary array</td></tr>
+  </tbody>
+</table></div>
+
+<h2>When is it used?</h2>
+<p>Merge sort's biggest strength is being "stable and predictable": however tricky the data, it guarantees O(<var>n</var> log <var>n</var>), and it is a stable sort. Many programming languages sort objects with a hybrid method built on merge sort, with insertion sort handling the small pieces.</p>
+<p>The idea of merge sort is also especially handy when data is too big to fit in memory and has to live on disk: first split the data into many chunks that do fit in memory, sort each one and write it back to disk, then read the beginning of every chunk and gradually merge them all together. This approach is called external sorting.</p>
+<p>Its drawback is that merging needs O(<var>n</var>) extra space. When memory is precious, that may be a reason to consider other methods.</p>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>How many comparisons does it take to merge [2, 5, 8] and [1, 6, 7, 9]?</summary>
+  <p>It takes 6. In order: 2 vs. 1 (take 1), 2 vs. 6 (take 2), 5 vs. 6 (take 5), 8 vs. 6 (take 6), 8 vs. 7 (take 7), 8 vs. 9 (take 8). At this point the left side is used up, so the remaining 9 on the right goes straight to the end with no more comparisons. In general, merging two pieces of lengths <var>a</var> and <var>b</var> takes at most <var>a</var> + <var>b</var> − 1 comparisons.</p>
+</details>
+<details class="exercise">
+  <summary>What happens if, when two numbers are equal during merging, we take the right one first instead?</summary>
+  <p>The result is still sorted correctly, but equal numbers may swap their order, so merge sort is no longer stable.</p>
+</details>
+<details class="exercise">
+  <summary>When sorting 8 numbers, how many levels of the recursion tree do merging?</summary>
+  <p>3 levels. The 8 numbers are first merged into 4 groups of two, then into 2 groups of four, and finally into 1 group of eight: exactly log<sub>2</sub> 8 = 3.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>Merge sort puts its effort into the "combine" step. <a href="{{link:ch07}}">Quick sort</a>, which you will meet in Chapter 7, does the opposite and puts its effort into the "split" step: as long as the split is done well, nothing at all needs to happen when the pieces come back together. It is also one of the most widely used sorting methods in practice.</p>

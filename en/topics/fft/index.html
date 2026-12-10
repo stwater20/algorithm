@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fast Fourier Transform (FFT) Visualized: Polynomial Multiplication, Roots of Unity and Butterflies | Algorithms, Gently</title>
+<meta name="description" content="Interactive visuals that make the fast Fourier transform (FFT) click: coefficient and point-value forms of a polynomial, the cancellation and halving lemmas for complex roots of unity, the DFT and its inverse, recursive and iterative FFT butterflies, and O(n log n) polynomial and big-integer multiplication.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/topics/fft/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/fft/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/fft/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/fft/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Polynomials and the Fast Fourier Transform (FFT)">
+<meta property="og:description" content="Interactive visuals that make the fast Fourier transform (FFT) click: coefficient and point-value forms of a polynomial, the cancellation and halving lemmas for complex roots of unity, the DFT and its inverse, recursive and iterative FFT butterflies, and O(n log n) polynomial and big-integer multiplication.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/topics/fft/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/fft.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Polynomials and the Fast Fourier Transform (FFT)",
+   "description": "Interactive visuals that make the fast Fourier transform (FFT) click: coefficient and point-value forms of a polynomial, the cancellation and halving lemmas for complex roots of unity, the DFT and its inverse, recursive and iterative FFT butterflies, and O(n log n) polynomial and big-integer multiplication.",
+   "url": "https://algorithm.sectools.tw/en/topics/fft/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Polynomials and FFT",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT32M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Polynomials and FFT",
+     "item": "https://algorithm.sectools.tw/en/topics/fft/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch30" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../topics/fft/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/fft/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30" aria-current="page"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VII">Part VII: Selected Topics</a></li><li aria-current="page">Polynomials and FFT</li></ol></nav>
+<p class="eyebrow">Chapter 30 · Part VII Selected Topics</p>
+<h1>Polynomials and the Fast Fourier Transform (FFT)</h1>
+
+<ul class="chips"><li>About 32 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Multiply two polynomials with a million terms each the way you learned in school, term by term, and you need about a trillion multiplications. The star of this chapter, the Fast Fourier Transform (FFT), cuts that work down to the tens of millions. Its secret isn't multiplying harder; it's describing polynomials in a different way, then borrowing a ring of beautifully symmetric complex numbers on the unit circle to cut the problem in half again and again.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Start with a straight line. Writing "<var>y</var> = 2<var>x</var> + 1" tells you two numbers: the slope 2 and the intercept 1. But you could say it another way: "this line passes through the points (0, 1) and (1, 3)." Two points determine a line, so both descriptions pin down the very same line, just in different languages.</p>
+<p>A parabola works the same way: three coefficients can describe it, and so can three points with different <var>x</var>-coordinates. More generally, a polynomial of degree less than <var>n</var> can be described either by <var>n</var> coefficients or by <var>n</var> points. Both descriptions carry the same amount of information, and you can translate between them.</p>
+<p>Each language is good at different things. Multiplying two polynomials is hard work in the language of coefficients: every term has to be multiplied by every term of the other polynomial, and then the terms with the same power gathered up. But in the language of points, things get surprisingly easy. Suppose A has the value 5 at <var>x</var> = 2 and B has the value 7 at <var>x</var> = 2; then the product A · B has the value 35 at <var>x</var> = 2, and a single multiplication is all it takes. One multiplication per point, and you have every point of the product.</p>
+<p>So a plan emerges: first "translate" the coefficients into points, multiply easily in the world of points, then translate back into coefficients. The only risk in this plan is the translation itself: if translating is slow, all the effort we saved gets eaten up again. The FFT is a very fast way to translate, and the key to its speed is choosing a very special set of points: complex numbers spread evenly around the unit circle.</p>
+<p>This chapter walks through that plan step by step. The first part builds intuition for the two representations and for roots of unity; the middle covers the FFT itself and its inverse; and the last part covers the more practical iterative version, the butterfly network, and applications like multiplying huge integers. There's some math derivation along the way. We'll always give the intuition first and the formulas second, and when a paragraph says "you can skip this on a first read," you really can.</p>
+
+<h2 id="s2">Two ways to describe a polynomial</h2>
+<h3>Coefficient representation</h3>
+<p>A polynomial can be written as A(<var>x</var>) = <var>a</var><sub>0</sub> + <var>a</var><sub>1</sub><var>x</var> + <var>a</var><sub>2</sub><var>x</var><sup>2</sup> + … + <var>a</var><sub><var>n</var>−1</sub><var>x</var><sup><var>n</var>−1</sup>. If its highest power is less than <var>n</var>, we say its degree bound is <var>n</var>, and it has <var>n</var> coefficients in all (some may be 0). Lining up these <var>n</var> coefficients in order as (<var>a</var><sub>0</sub>, <var>a</var><sub>1</sub>, …, <var>a</var><sub><var>n</var>−1</sub>) gives the coefficient representation. In a program, the most natural way to store it is an array of length <var>n</var> whose index <var>j</var> holds the coefficient of <var>x</var><sup><var>j</var></sup>.</p>
+<p>The coefficient representation is great at two things. The first is addition: to add two polynomials, just add the coefficients in matching positions, which takes Θ(<var>n</var>). The second is evaluation: to find A's value at some point <var>x</var><sub>0</sub>, you can use Horner's rule, starting from the highest power and wrapping outward one layer at a time:</p>
+<div class="formula">A(<var>x</var><sub>0</sub>) = <var>a</var><sub>0</sub> + <var>x</var><sub>0</sub>(<var>a</var><sub>1</sub> + <var>x</var><sub>0</sub>(<var>a</var><sub>2</sub> + … + <var>x</var><sub>0</sub>(<var>a</var><sub><var>n</var>−2</sub> + <var>x</var><sub>0</sub><var>a</var><sub><var>n</var>−1</sub>)…))</div>
+<p>Each layer does just one multiplication and one addition, so evaluating at one point takes only Θ(<var>n</var>).</p>
+<p>Multiplication doesn't go so smoothly. If A and B both have degree bound <var>n</var>, their product C = A · B has degree bound 2<var>n</var> − 1, and its <var>k</var>-th coefficient is the sum of the products of all pairs "whose indices add up to <var>k</var>":</p>
+<div class="formula"><var>c</var><sub><var>k</var></sub> = <var>a</var><sub>0</sub><var>b</var><sub><var>k</var></sub> + <var>a</var><sub>1</sub><var>b</var><sub><var>k</var>−1</sub> + … + <var>a</var><sub><var>k</var></sub><var>b</var><sub>0</sub></div>
+<p>This "count one sequence forward and the other backward, line them up, multiply and add" operation has a name of its own: convolution. Computed straight from the definition, every coefficient of <var>a</var> gets multiplied by every coefficient of <var>b</var>, for Θ(<var>n</var><sup>2</sup>) in total. That's exactly what we want to improve.</p>
+
+<h3>Point-value representation</h3>
+<p>The other description picks <var>n</var> distinct <var>x</var> values <var>x</var><sub>0</sub>, <var>x</var><sub>1</sub>, …, <var>x</var><sub><var>n</var>−1</sub> and records the polynomial's values there, <var>y</var><sub><var>k</var></sub> = A(<var>x</var><sub><var>k</var></sub>), giving <var>n</var> points (<var>x</var><sub>0</sub>, <var>y</var><sub>0</sub>), …, (<var>x</var><sub><var>n</var>−1</sub>, <var>y</var><sub><var>n</var>−1</sub>). This is called the point-value representation.</p>
+<p>Why are <var>n</var> points enough to stand for a polynomial? Intuitively, two points determine a line and three points determine a parabola. Stated precisely: "if you specify a value at each of <var>n</var> distinct <var>x</var>'s, exactly one polynomial with degree bound <var>n</var> fits them." Treat the unknown coefficients as variables, and this becomes an <var>n</var> × <var>n</var> system of linear equations whose coefficient matrix is called a Vandermonde matrix. As long as the <var>x</var>'s are all distinct, this matrix is invertible, so the answer exists and is unique. (To review what an invertible matrix is, see <a href="../../../en/math/matrices/">Appendix D: Matrices</a>.) Recovering the coefficients from the point values is called interpolation.</p>
+<p>In point-value representation, multiplication takes just Θ(<var>n</var>): if A and B are evaluated at the same set of <var>x</var>'s, then C(<var>x</var><sub><var>k</var></sub>) = A(<var>x</var><sub><var>k</var></sub>) · B(<var>x</var><sub><var>k</var></sub>), one multiplication per point. There's just one thing to watch out for: the product C has degree bound 2<var>n</var> − 1, so it takes at least 2<var>n</var> − 1 points to pin it down. So before multiplying, both A and B must first be evaluated at 2<var>n</var> points (a few extra points never hurt), so that the 2<var>n</var> points you get by multiplying are enough to describe C.</p>
+
+<h3>The trouble is the translation</h3>
+<p>To sum up, the route we'd like to take is: coefficients → point values (evaluation) → multiply pair by pair → coefficients (interpolation). The middle step takes only Θ(<var>n</var>), but what about the first and last steps? If we pick 2<var>n</var> points at random, evaluating each with Horner's rule costs Θ(<var>n</var>), for Θ(<var>n</var><sup>2</sup>) in all; interpolating with Lagrange's formula also takes Θ(<var>n</var><sup>2</sup>). After that whole detour we're still at Θ(<var>n</var><sup>2</sup>), with nothing gained.</p>
+<p>The FFT's breakthrough is this: don't pick the points at random. If you pick the "complex roots of unity," both evaluation and interpolation can be done in Θ(<var>n</var> log <var>n</var>), and the whole multiplication drops to Θ(<var>n</var> log <var>n</var>). The figure below is a map of the whole plan; each of the following sections fills in one road on the map.</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 250" role="img" aria-label="Polynomial multiplication with the FFT: the coefficient form goes through the FFT to the point-value form, the values are multiplied point by point, and the inverse FFT turns them back into coefficients">
+<rect x="20" y="16" width="190" height="60" rx="12" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
+<text x="115" y="37" font-size="15" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">Coefficient form</text>
+<text x="115" y="58" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">a and b</text>
+<rect x="430" y="16" width="190" height="60" rx="12" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
+<text x="525" y="37" font-size="15" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">Coefficient form</text>
+<text x="525" y="58" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">c = a × b</text>
+<rect x="20" y="174" width="190" height="60" rx="12" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
+<text x="115" y="195" font-size="15" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">Point-value form</text>
+<text x="115" y="216" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">A(ωᵏ) and B(ωᵏ)</text>
+<rect x="430" y="174" width="190" height="60" rx="12" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
+<text x="525" y="195" font-size="15" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">Point-value form</text>
+<text x="525" y="216" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">C(ωᵏ) = A(ωᵏ) · B(ωᵏ)</text>
+<line x1="214" y1="46" x2="419" y2="46" style="stroke:var(--muted, #666a62);stroke-width:1.5;stroke-dasharray:6 5"/><polygon points="426,46 417,51 417,41" style="fill:var(--muted, #666a62)"/>
+<text x="320" y="32" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">Expand directly: Θ(n²)</text>
+<line x1="214" y1="204" x2="419" y2="204" style="stroke:currentColor;stroke-width:2.5"/><polygon points="426,204 417,208.9 417,199.1" style="fill:currentColor"/>
+<text x="320" y="190" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">Multiply pointwise: Θ(n)</text>
+<line x1="115" y1="80" x2="115" y2="163" style="stroke:currentColor;stroke-width:2.5"/><polygon points="115,170 110,161 120,161" style="fill:currentColor"/>
+<text x="127" y="114" font-size="13" text-anchor="start" dominant-baseline="central" style="fill:currentColor">Evaluate: FFT</text>
+<text x="127" y="133" font-size="13" text-anchor="start" dominant-baseline="central" style="fill:currentColor">Θ(n log n)</text>
+<line x1="525" y1="170" x2="525" y2="87" style="stroke:currentColor;stroke-width:2.5"/><polygon points="525,80 530,89 520,89" style="fill:currentColor"/>
+<text x="513" y="114" font-size="13" text-anchor="end" dominant-baseline="central" style="fill:currentColor">Interpolate: inverse FFT</text>
+<text x="513" y="133" font-size="13" text-anchor="end" dominant-baseline="central" style="fill:currentColor">Θ(n log n)</text>
+</svg>
+<figcaption>The dashed line across the top is the old road of "expanding directly." The FFT route goes down first (evaluation), multiplies pair by pair in the world of point values, then goes back up (interpolation) to coefficients.</figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Coefficient form</th><th>Point-value form</th></tr></thead>
+  <tbody>
+    <tr><td>Evaluate at a new point</td><td>Θ(<var>n</var>) (Horner's rule)</td><td>Must interpolate back to coefficients first</td></tr>
+    <tr><td>Add two polynomials</td><td>Θ(<var>n</var>)</td><td>Θ(<var>n</var>) (same set of <var>x</var>'s)</td></tr>
+    <tr><td>Multiply two polynomials</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var>) (with 2<var>n</var> points)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s3">Special points on the unit circle</h2>
+<h3>A quick review of complex numbers</h3>
+<p>This section uses complex numbers. If they feel a little unfamiliar, don't worry; we only need two ideas. First, a complex number <var>a</var> + <var>b</var><var>i</var> can be drawn as a point in the plane: the horizontal axis is the real part <var>a</var> and the vertical axis is the imaginary part <var>b</var>, where <var>i</var> is the number with <var>i</var><sup>2</sup> = −1. Second, and most important: when you multiply two complex numbers, "the lengths multiply and the angles add." The length here is the point's distance from the origin, and the angle is how far you turn counterclockwise from the positive real axis to reach the point.</p>
+<p>If two complex numbers both have length 1, meaning they both lie on the unit circle of radius 1, then their product also has length 1, and only the angles add. In other words, on the unit circle, "multiplying by a complex number" is the same as "rotating around the origin by some angle." Hold on to this picture; almost all the remaining math in this chapter grows out of it.</p>
+<p>We'll use the notation <var>e</var><sup><var>i</var>θ</sup> for "the complex number with length 1 and angle θ," that is, cos θ + <var>i</var> sin θ; this identity is called Euler's formula. Don't be put off by it the first time you see it. You can simply treat it as convenient shorthand, because it happens to satisfy <var>e</var><sup><var>i</var>α</sup> · <var>e</var><sup><var>i</var>β</sup> = <var>e</var><sup><var>i</var>(α+β)</sup>, which is exactly "the angles add."</p>
+
+<h3>The n-th roots of unity</h3>
+<p>A complex number ω with ω<sup><var>n</var></sup> = 1 is called a complex <var>n</var>-th root of unity; from here on we'll just say <var>n</var>-th root of unity. There are exactly <var>n</var> of them:</p>
+<div class="formula"><var>e</var><sup>2π<var>ik</var>/<var>n</var></sup>, <var>k</var> = 0, 1, …, <var>n</var> − 1</div>
+<p>Using the picture from a moment ago, point number <var>k</var> has angle 360° × <var>k</var> / <var>n</var>. Raise it to the <var>n</var>-th power and the angle becomes 360° × <var>k</var>, exactly <var>k</var> full turns, back to 1. These <var>n</var> points are spread evenly around the unit circle, like the evenly spaced marks on a clock face.</p>
+<p>The one with the smallest angle (<var>k</var> = 1) is called the principal <var>n</var>-th root of unity, written ω<sub><var>n</var></sub> = <var>e</var><sup>2π<var>i</var>/<var>n</var></sup>. All the other roots are its powers: ω<sub><var>n</var></sub><sup>0</sup> = 1, ω<sub><var>n</var></sub><sup>1</sup>, ω<sub><var>n</var></sub><sup>2</sup>, …, ω<sub><var>n</var></sub><sup><var>n</var>−1</sup>. Each extra factor of ω<sub><var>n</var></sub> takes one more step counterclockwise; after <var>n</var> steps you're back at the start, so ω<sub><var>n</var></sub><sup><var>k</var>+<var>n</var></sup> = ω<sub><var>n</var></sub><sup><var>k</var></sup>, and you can safely reduce exponents "mod <var>n</var>."</p>
+<p>Two examples. For <var>n</var> = 4, the four roots of unity are 1, <var>i</var>, −1 and −<var>i</var>, at 0°, 90°, 180° and 270°. For <var>n</var> = 8, besides those four points there are four more sitting in between, on the 45° diagonals, such as ω<sub>8</sub> = cos 45° + <var>i</var> sin 45° ≈ 0.71 + 0.71<var>i</var>.</p>
+<p>The explorer below lets you adjust <var>n</var> yourself, and you can click any root on the circle to see its value and the root directly opposite it. Hold off on checking "Show each root squared" for now; come back and check it after you've read about the halving lemma below.</p>
+
+<figure class="viz" data-viz="ch30-roots-of-unity">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Drag "Number of roots" to see how the points spread evenly around the unit circle; click any root and its value appears below.</p>
+  <noscript><p>This interactive visualization needs JavaScript, but the text explanation below is just as complete.</p></noscript>
+</figure>
+
+<h3>The cancellation lemma: one point, different names</h3>
+<p>Taking 2 steps on a clock divided into 8 equal parts lands you in the same place as taking 1 step on a clock divided into 4 (both at 90°). That's the cancellation lemma: for any positive integer <var>d</var>,</p>
+<div class="formula">ω<sub><var>dn</var></sub><sup><var>dk</var></sup> = ω<sub><var>n</var></sub><sup><var>k</var></sup></div>
+<p>The reason is just reducing the angle's fraction: 360° × <var>dk</var> / (<var>dn</var>) = 360° × <var>k</var> / <var>n</var>. It has one special case that gets used all the time: when <var>n</var> is even, ω<sub><var>n</var></sub><sup><var>n</var>/2</sup> = ω<sub>2</sub> = −1, that is, "going halfway around equals multiplying by −1." So ω<sub><var>n</var></sub><sup><var>k</var>+<var>n</var>/2</sup> = −ω<sub><var>n</var></sub><sup><var>k</var></sup>: for any root of unity, the one directly opposite is its negative. In a moment, this little fact will save the FFT half of its multiplications.</p>
+<figure class="diagram">
+<svg viewBox="0 0 420 262" role="img" aria-label="The eight 8th roots of unity on the unit circle; every other one coincides with a 4th root of unity">
+<circle cx="210" cy="130" r="90" style="fill:none;stroke:var(--line-strong, #d9d6cd);stroke-width:2"/>
+<circle cx="300" cy="130" r="11" style="fill:none;stroke:var(--c-pivot, #a59ad6);stroke-width:3"/>
+<circle cx="300" cy="130" r="4.5" style="fill:currentColor"/>
+<circle cx="273.6" cy="66.4" r="4.5" style="fill:currentColor"/>
+<text x="287.8" y="52.2" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω₈¹</text>
+<circle cx="210" cy="40" r="11" style="fill:none;stroke:var(--c-pivot, #a59ad6);stroke-width:3"/>
+<circle cx="210" cy="40" r="4.5" style="fill:currentColor"/>
+<circle cx="146.4" cy="66.4" r="4.5" style="fill:currentColor"/>
+<text x="132.2" y="52.2" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω₈³</text>
+<circle cx="120" cy="130" r="11" style="fill:none;stroke:var(--c-pivot, #a59ad6);stroke-width:3"/>
+<circle cx="120" cy="130" r="4.5" style="fill:currentColor"/>
+<circle cx="146.4" cy="193.6" r="4.5" style="fill:currentColor"/>
+<text x="132.2" y="207.8" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω₈⁵</text>
+<circle cx="210" cy="220" r="11" style="fill:none;stroke:var(--c-pivot, #a59ad6);stroke-width:3"/>
+<circle cx="210" cy="220" r="4.5" style="fill:currentColor"/>
+<circle cx="273.6" cy="193.6" r="4.5" style="fill:currentColor"/>
+<text x="287.8" y="207.8" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω₈⁷</text>
+<text x="210" y="16" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄¹ = ω₈² = i</text>
+<text x="320" y="130" font-size="13" text-anchor="start" dominant-baseline="central" style="fill:currentColor">ω₄⁰ = ω₈⁰ = 1</text>
+<text x="100" y="130" font-size="13" text-anchor="end" dominant-baseline="central" style="fill:currentColor">−1 = ω₄² = ω₈⁴</text>
+<text x="210" y="244" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄³ = ω₈⁶ = −i</text>
+</svg>
+<figcaption>The black dots are the eight 8th roots of unity, and the purple circles mark the four 4th roots of unity. Every other 8th root of unity coincides with a 4th root of unity: the same point, just under a different name.</figcaption>
+</figure>
+
+<h3>The halving lemma: squaring leaves half as many</h3>
+<p>What do you get if you square each of the <var>n</var> <var>n</var>-th roots of unity? Squaring doubles the angle, so the <var>n</var> points that were spread evenly once around the circle now go around twice. When <var>n</var> is even, the points on the second lap land one by one on top of the points from the first lap, leaving only <var>n</var>/2 distinct points, and these are exactly the (<var>n</var>/2)-th roots of unity. That's the halving lemma.</p>
+<p>As a formula: (ω<sub><var>n</var></sub><sup><var>k</var></sup>)<sup>2</sup> = ω<sub><var>n</var></sub><sup>2<var>k</var></sup> = ω<sub><var>n</var>/2</sub><sup><var>k</var></sup>, where the second equals sign is the cancellation lemma. Moreover, ω<sub><var>n</var></sub><sup><var>k</var></sup> and the root directly opposite it, ω<sub><var>n</var></sub><sup><var>k</var>+<var>n</var>/2</sup> = −ω<sub><var>n</var></sub><sup><var>k</var></sup>, become identical when squared, because the minus sign disappears. So each (<var>n</var>/2)-th root of unity gets "hit" by exactly two <var>n</var>-th roots of unity.</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 292" role="img" aria-label="After squaring, the eight 8th roots of unity leave only the four 4th roots of unity, each one hit by two roots">
+<circle cx="140" cy="135" r="88" style="fill:none;stroke:var(--line-strong, #d9d6cd);stroke-width:2"/>
+<circle cx="228" cy="135" r="9" style="fill:var(--c-compare, #e9c46a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="250" y="135" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁰</text>
+<circle cx="202.2" cy="72.8" r="9" style="fill:var(--c-swap, #e48f7a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="217.8" y="57.2" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈¹</text>
+<circle cx="140" cy="47" r="9" style="fill:var(--c-sorted, #9cc5b3);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="140" y="25" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈²</text>
+<circle cx="77.8" cy="72.8" r="9" style="fill:var(--c-pivot, #a59ad6);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="62.2" y="57.2" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈³</text>
+<circle cx="52" cy="135" r="9" style="fill:var(--c-compare, #e9c46a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="30" y="135" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁴</text>
+<circle cx="77.8" cy="197.2" r="9" style="fill:var(--c-swap, #e48f7a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="62.2" y="212.8" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁵</text>
+<circle cx="140" cy="223" r="9" style="fill:var(--c-sorted, #9cc5b3);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="140" y="245" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁶</text>
+<circle cx="202.2" cy="197.2" r="9" style="fill:var(--c-pivot, #a59ad6);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="217.8" y="212.8" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₈⁷</text>
+<circle cx="460" cy="135" r="88" style="fill:none;stroke:var(--line-strong, #d9d6cd);stroke-width:2"/>
+<circle cx="548" cy="135" r="11" style="fill:var(--c-compare, #e9c46a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="570" y="135" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄⁰</text>
+<circle cx="460" cy="47" r="11" style="fill:var(--c-swap, #e48f7a);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="460" y="25" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄¹</text>
+<circle cx="372" cy="135" r="11" style="fill:var(--c-sorted, #9cc5b3);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="350" y="135" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄²</text>
+<circle cx="460" cy="223" r="11" style="fill:var(--c-pivot, #a59ad6);stroke:var(--surface, #fff);stroke-width:2"/>
+<text x="460" y="245" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω₄³</text>
+<line x1="262" y1="135" x2="331" y2="135" style="stroke:currentColor;stroke-width:2.5"/><polygon points="338,135 329,139.9 329,130.1" style="fill:currentColor"/>
+<text x="300" y="119" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">square</text>
+<text x="140" y="280" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">the eight 8th roots of unity</text>
+<text x="460" y="280" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">squared: the four 4th roots of unity</text>
+</svg>
+<figcaption>Two 8th roots of unity of the same color (directly opposite each other) land on the same 4th root of unity when squared. For example, ω₈¹ and ω₈⁵ both become ω₄¹ = <var>i</var> when squared.</figcaption>
+</figure>
+<p>Now go back to the explorer above and check "Show each root squared." Each of the <var>n</var> points on the outer circle connects to the inner circle, but the inner circle has only half as many points, each one labeled "×2." Then set <var>n</var> to an odd number, say 7, and you'll see the inner circle still has 7 points, with nothing merged. That difference is why the FFT prefers <var>n</var> to be a power of 2: each squaring halves the number of points, all the way down to just one.</p>
+
+<h3>The summation lemma: one full turn adds up to zero</h3>
+<p>One last property will come in handy for the inverse transform. If <var>k</var> is not a multiple of <var>n</var>, then</p>
+<div class="formula">1 + ω<sub><var>n</var></sub><sup><var>k</var></sup> + ω<sub><var>n</var></sub><sup>2<var>k</var></sup> + … + ω<sub><var>n</var></sub><sup>(<var>n</var>−1)<var>k</var></sup> = 0</div>
+<p>Here's the intuition: think of these <var>n</var> complex numbers as <var>n</var> arrows, placed one after another, tip to tail. Each has length 1, and each is turned by the same extra angle compared with the one before, so together they walk once around a regular polygon and end up back where they started: the sum is 0. You can also imagine <var>n</var> people standing evenly around a circle, each pulling with the same strength on a ball tied at the center: the forces cancel, and the ball doesn't budge.</p>
+<figure class="diagram">
+<svg viewBox="0 0 300 240" role="img" aria-label="The six 6th roots of unity placed tip to tail go around a regular hexagon and return to the start, so their sum is 0">
+<line x1="108" y1="206" x2="176" y2="206" style="stroke:var(--c-compare, #e9c46a);stroke-width:3"/><polygon points="183,206 174,210.9 174,201.1" style="fill:var(--c-compare, #e9c46a)"/>
+<text x="147" y="224" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">1</text>
+<line x1="186" y1="206" x2="220" y2="147.1" style="stroke:var(--c-swap, #e48f7a);stroke-width:3"/><polygon points="223.5,141 223.3,151.3 214.7,146.4" style="fill:var(--c-swap, #e48f7a)"/>
+<text x="221.1" y="181.2" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω</text>
+<line x1="225" y1="138.5" x2="191" y2="79.6" style="stroke:var(--c-sorted, #9cc5b3);stroke-width:3"/><polygon points="187.5,73.5 196.3,78.8 187.7,83.8" style="fill:var(--c-sorted, #9cc5b3)"/>
+<text x="221.1" y="95.7" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω²</text>
+<line x1="186" y1="70.9" x2="118" y2="70.9" style="stroke:var(--c-pivot, #a59ad6);stroke-width:3"/><polygon points="111,70.9 120,66 120,75.9" style="fill:var(--c-pivot, #a59ad6)"/>
+<text x="147" y="52.9" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω³</text>
+<line x1="108" y1="70.9" x2="74" y2="129.8" style="stroke:var(--c-compare, #e9c46a);stroke-width:3"/><polygon points="70.5,135.9 70.7,125.6 79.3,130.5" style="fill:var(--c-compare, #e9c46a)"/>
+<text x="72.9" y="95.7" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω⁴</text>
+<line x1="69" y1="138.5" x2="103" y2="197.3" style="stroke:var(--c-swap, #e48f7a);stroke-width:3"/><polygon points="106.5,203.4 97.7,198.1 106.3,193.1" style="fill:var(--c-swap, #e48f7a)"/>
+<text x="72.9" y="181.2" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">ω⁵</text>
+<circle cx="108" cy="206" r="5" style="fill:currentColor"/>
+<text x="100" y="226" font-size="12" text-anchor="end" dominant-baseline="central" style="fill:var(--muted, #666a62)">start = end</text>
+<text x="147" y="138.5" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">ω = ω₆</text>
+</svg>
+<figcaption>The six 6th roots of unity 1, ω, ω², …, ω⁵, placed tip to tail, trace out exactly a regular hexagon and return to the starting point, so they add up to 0.</figcaption>
+</figure>
+<p>If you'd like to see the algebra (you can skip this on a first read): let <var>r</var> = ω<sub><var>n</var></sub><sup><var>k</var></sup>. Because <var>k</var> isn't a multiple of <var>n</var>, <var>r</var> ≠ 1, and the geometric series formula tells us the sum equals (<var>r</var><sup><var>n</var></sup> − 1) / (<var>r</var> − 1). And <var>r</var><sup><var>n</var></sup> = (ω<sub><var>n</var></sub><sup><var>n</var></sup>)<sup><var>k</var></sup> = 1, so the numerator is 0 and the sum is 0. On the other hand, if <var>k</var> is a multiple of <var>n</var>, every term equals 1 and the sum is <var>n</var>.</p>
+
+<h2 id="s4">The discrete Fourier transform</h2>
+<p>With roots of unity in hand, we can formally introduce the star of this chapter. Suppose A has degree bound <var>n</var>, and <var>n</var> is a power of 2 (if not, just pad with zero coefficients at the end). List A's values at the <var>n</var> <var>n</var>-th roots of unity in order:</p>
+<div class="formula"><var>y</var><sub><var>k</var></sub> = A(ω<sub><var>n</var></sub><sup><var>k</var></sup>) = <var>a</var><sub>0</sub> + <var>a</var><sub>1</sub>ω<sub><var>n</var></sub><sup><var>k</var></sup> + <var>a</var><sub>2</sub>ω<sub><var>n</var></sub><sup>2<var>k</var></sup> + … + <var>a</var><sub><var>n</var>−1</sub>ω<sub><var>n</var></sub><sup>(<var>n</var>−1)<var>k</var></sup>, <var>k</var> = 0, 1, …, <var>n</var> − 1</div>
+<p>Going from the coefficients (<var>a</var><sub>0</sub>, …, <var>a</var><sub><var>n</var>−1</sub>) to (<var>y</var><sub>0</sub>, …, <var>y</var><sub><var>n</var>−1</sub>) is called the Discrete Fourier Transform (DFT), written <var>y</var> = DFT<sub><var>n</var></sub>(<var>a</var>). The name sounds very serious, but in this chapter it just means "evaluate at the roots of unity."</p>
+<p>Written as a matrix, it's <var>y</var> = V<var>a</var>, where the entry of V in row <var>k</var>, column <var>j</var> is ω<sub><var>n</var></sub><sup><var>kj</var></sup>. That's exactly the Vandermonde matrix mentioned earlier, except that this time all the <var>x</var>'s are roots of unity. Computing it directly by matrix multiplication takes <var>n</var><sup>2</sup> multiplications. The job of the Fast Fourier Transform (FFT) is to use the symmetry of the roots of unity to bring that down to Θ(<var>n</var> log <var>n</var>).</p>
+<aside class="callout def"><p class="callout-title">Definition</p><p>The DFT is "what to compute": the values at the <var>n</var> <var>n</var>-th roots of unity. The FFT is "how to compute it": a fast algorithm for computing the DFT. They produce exactly the same result; the only difference is speed.</p></aside>
+<p>By the way, in the world of signal processing, the DFT means "breaking a signal into components of different frequencies," for example splitting a recording into how much bass, midrange and treble it has. That's another reading of the same thing: one list of numbers can be seen as the coefficients of a polynomial or as samples of a signal. In this chapter we focus on the polynomial reading, but when you meet the FFT elsewhere, it's the same algorithm.</p>
+
+<h2 id="s5">The FFT: cutting in half, again and again</h2>
+<h3>Even terms and odd terms</h3>
+<p>The FFT is a divide-and-conquer algorithm, but it cuts the problem in an unusual way: not into a front half and a back half, but by splitting the coefficients into "even positions" and "odd positions," each forming a new polynomial:</p>
+<div class="formula">A<sub>even</sub>(<var>x</var>) = <var>a</var><sub>0</sub> + <var>a</var><sub>2</sub><var>x</var> + <var>a</var><sub>4</sub><var>x</var><sup>2</sup> + …　　A<sub>odd</sub>(<var>x</var>) = <var>a</var><sub>1</sub> + <var>a</var><sub>3</sub><var>x</var> + <var>a</var><sub>5</sub><var>x</var><sup>2</sup> + …</div>
+<p>Both have degree bound <var>n</var>/2. The clever part is that the original A can be rebuilt from them:</p>
+<div class="formula">A(<var>x</var>) = A<sub>even</sub>(<var>x</var><sup>2</sup>) + <var>x</var> · A<sub>odd</sub>(<var>x</var><sup>2</sup>)</div>
+<p>Let's check it with an example. With A(<var>x</var>) = 1 + 2<var>x</var> + 3<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup>, we get A<sub>even</sub>(<var>x</var>) = 1 + 3<var>x</var> and A<sub>odd</sub>(<var>x</var>) = 2 + 4<var>x</var>. Putting them back together: A<sub>even</sub>(<var>x</var><sup>2</sup>) + <var>x</var> · A<sub>odd</sub>(<var>x</var><sup>2</sup>) = (1 + 3<var>x</var><sup>2</sup>) + <var>x</var>(2 + 4<var>x</var><sup>2</sup>) = 1 + 2<var>x</var> + 3<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup>, term for term.</p>
+
+<h3>Why this cut makes it faster</h3>
+<p>We want A's values at the <var>n</var> <var>n</var>-th roots of unity. By the formula above, all we need are the values of A<sub>even</sub> and A<sub>odd</sub> at "the squares of those roots." And the halving lemma tells us that the <var>n</var> <var>n</var>-th roots of unity, once squared, leave only <var>n</var>/2 distinct points, which are exactly the (<var>n</var>/2)-th roots of unity.</p>
+<p>So the problem "evaluate A at <var>n</var> points" turns into two problems of the form "evaluate a polynomial with degree bound <var>n</var>/2 at the <var>n</var>/2 (<var>n</var>/2)-th roots of unity," that is, two DFTs of half the size. These two smaller problems look exactly like the original, so you can keep cutting the same way, all the way down to <var>n</var> = 1: a polynomial with a single coefficient has that coefficient as its value at every point.</p>
+<p>Suppose the recursion comes back with <var>e</var><sub><var>k</var></sub> = A<sub>even</sub>(ω<sub><var>n</var>/2</sub><sup><var>k</var></sup>) and <var>o</var><sub><var>k</var></sub> = A<sub>odd</sub>(ω<sub><var>n</var>/2</sub><sup><var>k</var></sup>) for <var>k</var> = 0, 1, …, <var>n</var>/2 − 1. Then for each <var>k</var>:</p>
+<div class="formula"><var>y</var><sub><var>k</var></sub> = <var>e</var><sub><var>k</var></sub> + ω<sub><var>n</var></sub><sup><var>k</var></sup> · <var>o</var><sub><var>k</var></sub>　　　<var>y</var><sub><var>k</var>+<var>n</var>/2</sub> = <var>e</var><sub><var>k</var></sub> − ω<sub><var>n</var></sub><sup><var>k</var></sup> · <var>o</var><sub><var>k</var></sub></div>
+<p>The first comes from plugging in <var>x</var> = ω<sub><var>n</var></sub><sup><var>k</var></sup> directly and using (ω<sub><var>n</var></sub><sup><var>k</var></sup>)<sup>2</sup> = ω<sub><var>n</var>/2</sub><sup><var>k</var></sup>. The second uses ω<sub><var>n</var></sub><sup><var>k</var>+<var>n</var>/2</sup> = −ω<sub><var>n</var></sub><sup><var>k</var></sup>: the point directly opposite has the same square, so the values of A<sub>even</sub> and A<sub>odd</sub> are exactly the same; only the <var>x</var> multiplied in front changes sign.</p>
+<p>So a single multiplication <var>t</var> = ω<sub><var>n</var></sub><sup><var>k</var></sup> · <var>o</var><sub><var>k</var></sub> gives you two answers at once, <var>e</var><sub><var>k</var></sub> + <var>t</var> and <var>e</var><sub><var>k</var></sub> − <var>t</var>. This little "two inputs, two outputs" move is called a butterfly operation, because the crossing lines look like a butterfly when you draw them; and the ω<sub><var>n</var></sub><sup><var>k</var></sup> being multiplied in has a lively name: the twiddle factor.</p>
+<figure class="diagram">
+<svg viewBox="0 0 430 170" role="img" aria-label="A butterfly operation: inputs u and v, outputs u plus omega times v and u minus omega times v">
+<line x1="70" y1="40" x2="327" y2="40" style="stroke:currentColor;stroke-width:2"/><polygon points="334,40 325,45 325,35" style="fill:currentColor"/>
+<line x1="70" y1="40" x2="327.7" y2="125.9" style="stroke:currentColor;stroke-width:2"/><polygon points="334.3,128.1 324.2,130 327.3,120.6" style="fill:currentColor"/>
+<line x1="160" y1="130" x2="328.4" y2="45.8" style="stroke:currentColor;stroke-width:2"/><polygon points="334.6,42.7 328.8,51.1 324.4,42.3" style="fill:currentColor"/>
+<line x1="160" y1="130" x2="327" y2="130" style="stroke:currentColor;stroke-width:2"/><polygon points="334,130 325,134.9 325,125" style="fill:currentColor"/>
+<line x1="70" y1="130" x2="142" y2="130" style="stroke:currentColor;stroke-width:2"/>
+<circle cx="160" cy="130" r="18" style="fill:var(--surface, #fff);stroke:var(--c-pivot, #a59ad6);stroke-width:2.5"/>
+<text x="160" y="130" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">×ω</text>
+<circle cx="70" cy="40" r="5" style="fill:currentColor"/>
+<circle cx="70" cy="130" r="5" style="fill:currentColor"/>
+<circle cx="340" cy="40" r="5" style="fill:currentColor"/>
+<circle cx="340" cy="130" r="5" style="fill:currentColor"/>
+<text x="56" y="40" font-size="16" text-anchor="end" dominant-baseline="central" style="fill:currentColor" font-weight="600">u</text>
+<text x="56" y="130" font-size="16" text-anchor="end" dominant-baseline="central" style="fill:currentColor" font-weight="600">v</text>
+<text x="354" y="40" font-size="15" text-anchor="start" dominant-baseline="central" style="fill:currentColor" font-weight="600">u + ωv</text>
+<text x="354" y="130" font-size="15" text-anchor="start" dominant-baseline="central" style="fill:currentColor" font-weight="600">u − ωv</text>
+<text x="292" y="146" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">−ωv</text>
+<text x="284" y="82" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #666a62)">+ωv</text>
+</svg>
+<figcaption>One butterfly operation: the bottom input is first multiplied by the twiddle factor ω, then added to and subtracted from the top input. One multiplication buys two answers.</figcaption>
+</figure>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">fft.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> cmath
+
+
+<span class="tok-k">def</span> <span class="tok-f">fft</span>(a, invert=<span class="tok-k">False</span>):
+    <span class="tok-s">&quot;&quot;&quot;Recursive FFT: return a&#x27;s values at the n n-th roots of unity (n a power of 2).&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">if</span> n == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> [<span class="tok-b">complex</span>(a[<span class="tok-n">0</span>])]          <span class="tok-c"># a constant polynomial has the same value everywhere</span>
+    even = fft(a[<span class="tok-n">0</span>::<span class="tok-n">2</span>], invert)         <span class="tok-c"># even terms: values of A_even at n/2 points</span>
+    odd = fft(a[<span class="tok-n">1</span>::<span class="tok-n">2</span>], invert)          <span class="tok-c"># odd terms: values of A_odd at n/2 points</span>
+    sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> invert <span class="tok-k">else</span> <span class="tok-n">1</span>          <span class="tok-c"># for the inverse transform, the angle turns negative</span>
+    y = [<span class="tok-n">0j</span>] * n
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span>):
+        w = cmath.exp(sign * <span class="tok-n">2j</span> * cmath.pi * k / n)   <span class="tok-c"># twiddle factor ωₙᵏ</span>
+        t = w * odd[k]
+        y[k] = even[k] + t              <span class="tok-c"># A(ωₙᵏ)</span>
+        y[k + n // <span class="tok-n">2</span>] = even[k] - t     <span class="tok-c"># A(−ωₙᵏ)</span>
+    <span class="tok-k">return</span> y
+
+
+<span class="tok-c"># The example from the article: 2 + x at 1, i, −1, −i is about 3, 2+1j, 1, 2−1j</span>
+<span class="tok-b">print</span>([<span class="tok-b">complex</span>(<span class="tok-b">round</span>(z.real, <span class="tok-n">9</span>), <span class="tok-b">round</span>(z.imag, <span class="tok-n">9</span>)) <span class="tok-k">for</span> z <span class="tok-k">in</span> fft([<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>])])</code></pre></figure>
+
+<h3>A small example</h3>
+<p>Let's compute the values of A(<var>x</var>) = 2 + <var>x</var> at the four 4th roots of unity 1, <var>i</var>, −1 and −<var>i</var>. First pad the coefficients to (2, 1, 0, 0).</p>
+<ol>
+  <li>Split into the even terms (2, 0) and the odd terms (1, 0), that is, A<sub>even</sub>(<var>x</var>) = 2 and A<sub>odd</sub>(<var>x</var>) = 1, both constant polynomials.</li>
+  <li>Recursively compute their values at the 2nd roots of unity 1 and −1: <var>e</var> = (2, 2) and <var>o</var> = (1, 1). A constant equals itself everywhere, and breaking it down to the bottom level gives the same result.</li>
+  <li><var>k</var> = 0: the twiddle factor is ω<sub>4</sub><sup>0</sup> = 1, <var>t</var> = 1 × 1 = 1, giving <var>y</var><sub>0</sub> = 2 + 1 = 3 and <var>y</var><sub>2</sub> = 2 − 1 = 1.</li>
+  <li><var>k</var> = 1: the twiddle factor is ω<sub>4</sub><sup>1</sup> = <var>i</var>, <var>t</var> = <var>i</var> × 1 = <var>i</var>, giving <var>y</var><sub>1</sub> = 2 + <var>i</var> and <var>y</var><sub>3</sub> = 2 − <var>i</var>.</li>
+</ol>
+<p>Check by plugging in directly: A(1) = 3, A(<var>i</var>) = 2 + <var>i</var>, A(−1) = 1 and A(−<var>i</var>) = 2 − <var>i</var>. All four are right. Doing the same steps for B(<var>x</var>) = 1 + 3<var>x</var> (coefficients (1, 3, 0, 0)) gives B's values at these four points as 4, 1 + 3<var>i</var>, −2 and 1 − 3<var>i</var>. In the next section we'll multiply these two lists of values and translate back into coefficients.</p>
+
+<h3>Why it's correct, and how long it takes</h3>
+<p>Correctness can be shown by induction. When <var>n</var> = 1, returning the constant itself gives its value at the only 1st root of unity, which is 1. Assuming DFTs of size <var>n</var>/2 are all computed correctly, the two combining formulas above follow from A(<var>x</var>) = A<sub>even</sub>(<var>x</var><sup>2</sup>) + <var>x</var> · A<sub>odd</sub>(<var>x</var><sup>2</sup>) together with the halving lemma, so the result of size <var>n</var> is correct too.</p>
+<p>As for time, each level of recursion splits the problem into two problems of half the size, then spends Θ(<var>n</var>) on <var>n</var>/2 butterfly operations, so</p>
+<div class="formula">T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>) = Θ(<var>n</var> log <var>n</var>)</div>
+<p>That's the same recurrence as <a href="../../../en/sorting/merge-sort/">merge sort</a>; for how to solve it, see the recursion tree or the master theorem in the <a href="../../../en/basics/divide-and-conquer/">divide-and-conquer</a> chapter. To get a feel with numbers: when <var>n</var> = 1024, computing the DFT directly takes about a million multiplications, while the FFT takes just 5120 butterfly operations.</p>
+
+<h2 id="s6">The inverse transform: back to coefficients</h2>
+<p>Now we can get from coefficients to point values very quickly, but what about the way back? That is, given <var>y</var><sub>0</sub>, …, <var>y</var><sub><var>n</var>−1</sub>, find the coefficients <var>a</var>. In matrix language, <var>y</var> = V<var>a</var>, so <var>a</var> = V<sup>−1</sup><var>y</var>. The good news is that this inverse looks almost exactly like V:</p>
+<div class="formula">entry of V<sup>−1</sup> in row <var>j</var>, column <var>k</var> = ω<sub><var>n</var></sub><sup>−<var>jk</var></sup> / <var>n</var></div>
+<p>In other words, replace each ω<sub><var>n</var></sub> with its reciprocal ω<sub><var>n</var></sub><sup>−1</sup>, and divide by <var>n</var> at the end. On the unit circle, ω<sub><var>n</var></sub><sup>−1</sup> is one step clockwise, which is the complex conjugate of ω<sub><var>n</var></sub>.</p>
+<p>Why does this work? (This paragraph is a proof; you can skip it on a first read.) We check whether V<sup>−1</sup> times V is the identity matrix. The entry of the product in row <var>j</var>, column <var>j</var>′ is</p>
+<div class="formula">(1/<var>n</var>) · ∑<sub><var>k</var>=0</sub><sup><var>n</var>−1</sup> ω<sub><var>n</var></sub><sup>−<var>jk</var></sup> ω<sub><var>n</var></sub><sup><var>kj</var>′</sup> = (1/<var>n</var>) · ∑<sub><var>k</var>=0</sub><sup><var>n</var>−1</sup> (ω<sub><var>n</var></sub><sup><var>j</var>′−<var>j</var></sup>)<sup><var>k</var></sup></div>
+<p>If <var>j</var> = <var>j</var>′, every term is 1, they add up to <var>n</var>, and dividing by <var>n</var> gives 1. If <var>j</var> ≠ <var>j</var>′, since both are between 0 and <var>n</var> − 1, their difference lies between −(<var>n</var> − 1) and <var>n</var> − 1 and isn't 0, so it can't be a multiple of <var>n</var>, and the summation lemma tells us the sum is 0. Ones all along the diagonal and zeros everywhere else: that's exactly the identity matrix.</p>
+<p>This result is very practical: the inverse formula <var>a</var><sub><var>j</var></sub> = (1/<var>n</var>) ∑<sub><var>k</var></sub> <var>y</var><sub><var>k</var></sub> ω<sub><var>n</var></sub><sup>−<var>jk</var></sup> looks exactly like the DFT. So the same FFT code, with the twiddle factor's angle made negative and each value divided by <var>n</var> at the end, does interpolation in Θ(<var>n</var> log <var>n</var>). That's exactly what <code>fft(a, invert=True)</code> in the notebook does.</p>
+
+<h3>Finishing the example</h3>
+<p>Earlier we found the values of A = 2 + <var>x</var> and B = 1 + 3<var>x</var> at 1, <var>i</var>, −1 and −<var>i</var>: (3, 2 + <var>i</var>, 1, 2 − <var>i</var>) and (4, 1 + 3<var>i</var>, −2, 1 − 3<var>i</var>). Multiply them pair by pair:</p>
+<ul>
+  <li>3 × 4 = 12</li>
+  <li>(2 + <var>i</var>)(1 + 3<var>i</var>) = 2 + 6<var>i</var> + <var>i</var> + 3<var>i</var><sup>2</sup> = −1 + 7<var>i</var></li>
+  <li>1 × (−2) = −2</li>
+  <li>(2 − <var>i</var>)(1 − 3<var>i</var>) = 2 − 6<var>i</var> − <var>i</var> + 3<var>i</var><sup>2</sup> = −1 − 7<var>i</var></li>
+</ul>
+<p>These are the product C's values at the four points. Next comes the inverse transform, this time with the twiddle factor ω<sub>4</sub><sup>−1</sup> = −<var>i</var>:</p>
+<ul>
+  <li><var>c</var><sub>0</sub> = (12 + (−1 + 7<var>i</var>) + (−2) + (−1 − 7<var>i</var>)) / 4 = 8 / 4 = 2</li>
+  <li><var>c</var><sub>1</sub> = (12 + (−1 + 7<var>i</var>)(−<var>i</var>) + (−2)(−1) + (−1 − 7<var>i</var>)(<var>i</var>)) / 4 = (12 + (7 + <var>i</var>) + 2 + (7 − <var>i</var>)) / 4 = 28 / 4 = 7</li>
+  <li><var>c</var><sub>2</sub> = (12 + (−1 + 7<var>i</var>)(−1) + (−2)(1) + (−1 − 7<var>i</var>)(−1)) / 4 = 12 / 4 = 3</li>
+  <li><var>c</var><sub>3</sub> is computed the same way; the real and imaginary parts all cancel, giving 0.</li>
+</ul>
+<p>So C(<var>x</var>) = 2 + 7<var>x</var> + 3<var>x</var><sup>2</sup>. Expanding (2 + <var>x</var>)(1 + 3<var>x</var>) = 2 + 6<var>x</var> + <var>x</var> + 3<var>x</var><sup>2</sup> directly gives exactly the same answer. Notice that in this example, A and B each have only 2 coefficients and the product has 3, so we used 4 points: "the smallest power of 2 that is at least 3."</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>To multiply two polynomials with degree bound <var>n</var>: pad each to 2<var>n</var> coefficients with zeros, run two FFTs (Θ(<var>n</var> log <var>n</var>)), multiply the 2<var>n</var> points pair by pair (Θ(<var>n</var>)), and finish with one inverse FFT (Θ(<var>n</var> log <var>n</var>)). That's Θ(<var>n</var> log <var>n</var>) in all. This is often called the convolution theorem: convolving coefficients is the same as multiplying point values one by one.</p></aside>
+
+<h2 id="s7">The iterative version and the butterfly network</h2>
+<h3>A pattern hidden in the leaves of the recursion tree</h3>
+<p>The recursive FFT is easy to understand, but in real code each level has to build new lists, and you pay for the recursive calls too. If you could rewrite it as a bottom-up loop that computes everything inside one array, it would be much faster. To do that, you first need to know what order the leaves at the bottom of the recursion tree come in.</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 232" role="img" aria-label="The FFT recursion tree for n equal to 8: each level splits the coefficients into even and odd positions, and the leaves come out in the order a0 a4 a2 a6 a1 a5 a3 a7">
+<rect x="20" y="10" width="600" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="57.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₀</text>
+<text x="132.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₁</text>
+<text x="207.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₂</text>
+<text x="282.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₃</text>
+<text x="357.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₄</text>
+<text x="432.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₅</text>
+<text x="507.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₆</text>
+<text x="582.5" y="26" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₇</text>
+<rect x="20" y="66" width="293" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="56.6" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₀</text>
+<text x="129.9" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₂</text>
+<text x="203.1" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₄</text>
+<text x="276.4" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₆</text>
+<rect x="327" y="66" width="293" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="363.6" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₁</text>
+<text x="436.9" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₃</text>
+<text x="510.1" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₅</text>
+<text x="583.4" y="82" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₇</text>
+<rect x="20" y="122" width="139.5" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="54.9" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₀</text>
+<text x="124.6" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₄</text>
+<rect x="173.5" y="122" width="139.5" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="208.4" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₂</text>
+<text x="278.1" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₆</text>
+<rect x="327" y="122" width="139.5" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="361.9" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₁</text>
+<text x="431.6" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₅</text>
+<rect x="480.5" y="122" width="139.5" height="32" rx="8" style="fill:none;stroke:currentColor;stroke-width:1.2"/>
+<text x="515.4" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₃</text>
+<text x="585.1" y="138" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor">a₇</text>
+<rect x="20" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="51.4" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₀</text>
+<rect x="96.8" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="128.1" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₄</text>
+<rect x="173.5" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="204.9" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₂</text>
+<rect x="250.2" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="281.6" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₆</text>
+<rect x="327" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="358.4" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₁</text>
+<rect x="403.8" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="435.1" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₅</text>
+<rect x="480.5" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="511.9" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₃</text>
+<rect x="557.2" y="178" width="62.8" height="32" rx="8" style="fill:var(--c-sorted, #9cc5b3);stroke:currentColor;stroke-width:1.2"/>
+<text x="588.6" y="194" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a₇</text>
+<line x1="320" y1="42" x2="166.5" y2="66" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="320" y1="42" x2="473.5" y2="66" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="166.5" y1="98" x2="89.8" y2="122" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="166.5" y1="98" x2="243.2" y2="122" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="473.5" y1="98" x2="396.8" y2="122" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="473.5" y1="98" x2="550.2" y2="122" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="89.8" y1="154" x2="51.4" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="89.8" y1="154" x2="128.1" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="243.2" y1="154" x2="204.9" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="243.2" y1="154" x2="281.6" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="396.8" y1="154" x2="358.4" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="396.8" y1="154" x2="435.1" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="550.2" y1="154" x2="511.9" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+<line x1="550.2" y1="154" x2="588.6" y2="178" style="stroke:var(--line-strong, #d9d6cd);stroke-width:1.5"/>
+</svg>
+<figcaption>The recursion tree for <var>n</var> = 8: each level down splits every group again into even and odd positions. The green leaves at the bottom come out in the order <var>a</var><sub>0</sub>, <var>a</var><sub>4</sub>, <var>a</var><sub>2</sub>, <var>a</var><sub>6</sub>, <var>a</var><sub>1</sub>, <var>a</var><sub>5</sub>, <var>a</var><sub>3</sub>, <var>a</var><sub>7</sub>.</figcaption>
+</figure>
+<p>Why this order? The first cut splits the indices into even and odd, which looks at the lowest bit of the index in binary; the second cut splits each group into even and odd again, which looks at the second-lowest bit; the third cut looks at the highest bit. So the leaves are arranged exactly by "reading each index's binary digits backward," then sorting from smallest to largest:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Leaf position</th><th>Position in binary</th><th>Read backward</th><th>Coefficient stored</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>000</td><td>000</td><td><var>a</var><sub>0</sub></td></tr>
+    <tr><td>1</td><td>001</td><td>100</td><td><var>a</var><sub>4</sub></td></tr>
+    <tr><td>2</td><td>010</td><td>010</td><td><var>a</var><sub>2</sub></td></tr>
+    <tr><td>3</td><td>011</td><td>110</td><td><var>a</var><sub>6</sub></td></tr>
+    <tr><td>4</td><td>100</td><td>001</td><td><var>a</var><sub>1</sub></td></tr>
+    <tr><td>5</td><td>101</td><td>101</td><td><var>a</var><sub>5</sub></td></tr>
+    <tr><td>6</td><td>110</td><td>011</td><td><var>a</var><sub>3</sub></td></tr>
+    <tr><td>7</td><td>111</td><td>111</td><td><var>a</var><sub>7</sub></td></tr>
+  </tbody>
+</table></div>
+<p>This rearrangement is called the bit-reversal permutation. It has a very handy property: reversing twice gets you back where you started, so in code you just swap "position <var>i</var>" and "position rev(<var>i</var>)" once for each pair, and you're done.</p>
+
+<h3>Bottom up, one level of butterflies at a time</h3>
+<p>Once things are rearranged, each position can be viewed as a DFT of length 1 (a constant polynomial has the same value everywhere). Then:</p>
+<ol>
+  <li>Level 1: each pair of neighboring positions does one butterfly operation, giving <var>n</var>/2 blocks that are DFTs of length 2.</li>
+  <li>Level 2: each pair of neighboring length-2 results merges into a DFT of length 4, with powers of ω<sub>4</sub> as twiddle factors.</li>
+  <li>Each level doubles the block length, for log<sub>2</sub> <var>n</var> levels in all. When the last level finishes, the whole array is <var>y</var><sub>0</sub>, …, <var>y</var><sub><var>n</var>−1</sub>, and it's already in natural order.</li>
+</ol>
+<p>Each butterfly reads only two positions and writes back to those same two positions, so the whole process can be done inside the original array with no extra array. The visualization below shows the complete process for <var>n</var> = 8: the top half is the butterfly network, and the table in the bottom half records the values in the 8 positions after each level. You can type in your own coefficients; you can also try "Only a₀ = 1" and think about why every value comes out as 1, or "All 1s" to see how the summation lemma cancels every value except the first one down to 0.</p>
+
+<figure class="viz" data-viz="ch30-butterfly">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play," or use "Next" to go one butterfly at a time.</p>
+  <ol class="code py" aria-label="Python code for the iterative FFT"><li><span class="tok-k">def</span> <span class="tok-f">fft_iterative</span>(a, invert=<span class="tok-k">False</span>):</li><li>    n = <span class="tok-b">len</span>(a)</li><li>    A = [<span class="tok-b">complex</span>(v) <span class="tok-k">for</span> v <span class="tok-k">in</span> bit_reverse_permutation(a)]</li><li>    sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> invert <span class="tok-k">else</span> <span class="tok-n">1</span></li><li>    m = <span class="tok-n">2</span></li><li>    <span class="tok-k">while</span> m &lt;= n:                <span class="tok-c"># this level builds DFTs of length m</span></li><li>        half = m // <span class="tok-n">2</span></li><li>        <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">0</span>, n, m):  <span class="tok-c"># start of each block</span></li><li>            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(half):</li><li>                w = cmath.exp(sign * <span class="tok-n">2j</span> * cmath.pi * j / m)</li><li>                t = w * A[k + j + half]   <span class="tok-c"># twiddle factor × bottom</span></li><li>                u = A[k + j]</li><li>                A[k + j], A[k + j + half] = u + t, u - t</li><li>        m *= <span class="tok-n">2</span></li><li>    <span class="tok-k">return</span> A</li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>One thing in the visualization deserves a second look. The default example is A(<var>x</var>) = 1 + 2<var>x</var> + 3<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup>, and the computed <var>y</var><sub>0</sub>, <var>y</var><sub>2</sub>, <var>y</var><sub>4</sub> and <var>y</var><sub>6</sub> are 10, −2 − 2<var>i</var>, −2 and −2 + 2<var>i</var>, which are exactly A's values at the 4th roots of unity 1, <var>i</var>, −1 and −<var>i</var>. That's the cancellation lemma at work behind the scenes: ω<sub>8</sub><sup>2<var>k</var></sup> = ω<sub>4</sub><sup><var>k</var></sup>, the same point under a different name.</p>
+
+<h3>Why the iterative version is preferred in practice</h3>
+<ul>
+  <li><strong>It computes in place.</strong> It uses a single array from start to finish, without constantly allocating new lists. Apart from the array itself, it needs only a constant number of variables (plus a table of twiddle factors that can be computed ahead of time).</li>
+  <li><strong>Twiddle factors can be precomputed.</strong> The ω<sub><var>m</var></sub><sup><var>j</var></sup> used on each level are fixed, so they can be computed once and stored, instead of recomputing trigonometric functions every time, which also reduces the buildup of error.</li>
+  <li><strong>It's a natural fit for parallel processing.</strong> The <var>n</var>/2 butterflies on the same level are independent of one another and can run at the same time. If each level can be done all at once, the entire FFT takes only log<sub>2</sub> <var>n</var> steps. That's also why the FFT is often built directly into hardware circuits; related ideas appear in the chapter on <a href="../../../en/topics/parallel-algorithms/">parallel algorithms</a>.</li>
+</ul>
+
+<h2 id="s8">Where it's used</h2>
+<h3>Multiplying big integers</h3>
+<p>A decimal integer is really a polynomial with <var>x</var> = 10 plugged in. For example, 123 = 3 + 2 × 10 + 1 × 10<sup>2</sup>, with coefficients (3, 2, 1), ones digit first. Multiplying two integers means multiplying two polynomials first, then plugging in <var>x</var> = 10.</p>
+<p>Let's compute 123 × 45. The coefficients (3, 2, 1) times (5, 4) give (15, 22, 13, 4), that is, 15 + 22<var>x</var> + 13<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup>. Now each digit may exceed 9, so we carry, starting from the lowest digit: 15 keeps 5 and carries 1; 22 + 1 = 23 keeps 3 and carries 2; 13 + 2 = 15 keeps 5 and carries 1; 4 + 1 = 5. Reading from the highest digit down, the answer is 5535.</p>
+<p>Long multiplication from grade school takes Θ(<var>n</var><sup>2</sup>) single-digit multiplications; using the FFT for the polynomial multiplication in the middle takes only Θ(<var>n</var> log <var>n</var>), plus Θ(<var>n</var>) for carrying. With numbers only a few dozen digits long, the two are about the same; but when the numbers have hundreds of thousands or millions of digits, the gap is the difference between "the blink of an eye" and "a good long wait." Programs that compute π to an enormous number of digits rely on methods of exactly this kind.</p>
+
+<h3>Convolution: lining up two lists and multiplying</h3>
+<p>The coefficient formula for polynomial multiplication, <var>c</var><sub><var>k</var></sub> = ∑ <var>a</var><sub><var>j</var></sub><var>b</var><sub><var>k</var>−<var>j</var></sub>, is a convolution. It shows up in many places, just wearing different clothes:</p>
+<ul>
+  <li><strong>Smoothing a signal.</strong> Convolving a noisy temperature record with (1/3, 1/3, 1/3) replaces each moment with "the average of it and the two points around it," which makes the curve smoother. The blur effect on photos is the same thing in two dimensions.</li>
+  <li><strong>Counting the ways.</strong> Roll two dice: how many ways can the total be 7? Write one die as <var>x</var> + <var>x</var><sup>2</sup> + … + <var>x</var><sup>6</sup>; two dice are its square, and the coefficient of <var>x</var><sup>7</sup>, which is 6, is the answer. More generally, the number of ways to pick one number from each of two integer sets so that they add up to <var>s</var> is the coefficient of <var>x</var><sup><var>s</var></sup> in the product of the two "set polynomials." When the sets contain lots of numbers, one FFT computes the answer for every <var>s</var> at once.</li>
+  <li><strong>String matching.</strong> Some string-matching problems that allow "wildcards" can be cleverly rewritten as a few convolutions and solved with the FFT in Θ(<var>n</var> log <var>n</var>). String matching itself is covered in the <a href="../../../en/topics/string-matching/">string matching</a> chapter.</li>
+</ul>
+
+<h3>Practical tips for implementation</h3>
+<p>The FFT uses floating-point numbers, and floating point always carries a tiny bit of error. When multiplying integer coefficients, you might get 6.999999999 instead of 7, so you must always round at the end; as long as the error is under 0.5, rounding rescues the correct answer. The notebook has a small experiment where you'll see that when multiplying 5000-digit numbers, the error is only about 10<sup>−11</sup>, which is very safe; but as the length of the numbers and the size of each coefficient grow, the error slowly grows too.</p>
+<p>There are two common ways to deal with this in practice. One is to control the size of each coefficient, for example bundling every 3 to 4 digits into one coefficient, to strike a balance between speed and error. The other is to switch to the Number-Theoretic Transform (NTT): in the world of "taking remainders modulo a prime," you can also find integers that play the role of roots of unity, so the whole computation uses only integers and has no error at all. The rules of that world are exactly the topic of the next chapter, <a href="../../../en/topics/number-theory/">number-theoretic algorithms</a>.</p>
+<p>Also, when the number of points you need isn't a power of 2, the most convenient fix is to pad the coefficients with zeros up to "the smallest power of 2 that is at least the number of points needed." That at most doubles the length and doesn't affect the Θ(<var>n</var> log <var>n</var>) conclusion.</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>Multiplying two polynomials with degree bound <var>n</var> using only <var>n</var> points. The product needs 2<var>n</var> − 1 points to be pinned down; with too few points, the high-order terms "wrap around" and get added onto the low-order terms, giving a cyclic convolution instead of the product we wanted. The third practice problem has a concrete example.</p></aside>
+
+<h2 id="s9">Complexity at a glance</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Task</th><th>Direct method</th><th>With the FFT</th></tr></thead>
+  <tbody>
+    <tr><td>Evaluate at the <var>n</var> <var>n</var>-th roots of unity (DFT)</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td>Interpolate from <var>n</var> point values back to coefficients (inverse DFT)</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td>Multiply two polynomials with degree bound <var>n</var></td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td>Multiply two <var>n</var>-digit integers</td><td>Θ(<var>n</var><sup>2</sup>) (long multiplication)</td><td>Θ(<var>n</var> log <var>n</var>) floating-point operations, plus Θ(<var>n</var>) for carrying</td></tr>
+    <tr><td>Extra space for the recursive FFT</td><td>—</td><td>Θ(<var>n</var>) (new lists at each level)</td></tr>
+    <tr><td>Extra space for the iterative FFT</td><td>—</td><td>Θ(1) (in place, not counting the twiddle-factor table)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch30-fft.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">fft</span>(a, invert=<span class="tok-k">False</span>):
+    <span class="tok-s">&quot;&quot;&quot;Recursive FFT; len(a) must be a power of 2.
+    invert=False: return a&#x27;s values at ω⁰, ω¹, …, ωⁿ⁻¹, where ω = e^(2πi/n).
+    invert=True : use e^(−2πi/n) instead of ω (for the inverse transform; not yet divided by n).&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">if</span> n == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> [<span class="tok-b">complex</span>(a[<span class="tok-n">0</span>])]                  <span class="tok-c"># only a constant term: its value is itself everywhere</span>
+    even = fft(a[<span class="tok-n">0</span>::<span class="tok-n">2</span>], invert)                 <span class="tok-c"># the polynomial of even-position coefficients, at n/2 points</span>
+    odd = fft(a[<span class="tok-n">1</span>::<span class="tok-n">2</span>], invert)                  <span class="tok-c"># the polynomial of odd-position coefficients, at n/2 points</span>
+    sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> invert <span class="tok-k">else</span> <span class="tok-n">1</span>
+    y = [<span class="tok-n">0j</span>] * n
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span>):
+        w = cmath.exp(sign * <span class="tok-n">2j</span> * cmath.pi * k / n)   <span class="tok-c"># twiddle factor ωᵏ</span>
+        t = w * odd[k]
+        y[k] = even[k] + t                      <span class="tok-c"># A(ωᵏ)</span>
+        y[k + n // <span class="tok-n">2</span>] = even[k] - t             <span class="tok-c"># A(ωᵏ⁺ⁿᐟ²) = A(−ωᵏ)</span>
+    <span class="tok-k">return</span> y
+
+
+<span class="tok-k">def</span> <span class="tok-f">poly_multiply</span>(a, b):
+    <span class="tok-s">&quot;&quot;&quot;Multiply two polynomials with integer coefficients using the FFT; return an integer list of length len(a) + len(b) − 1.&quot;&quot;&quot;</span>
+    need = <span class="tok-b">len</span>(a) + <span class="tok-b">len</span>(b) - <span class="tok-n">1</span>                  <span class="tok-c"># how many coefficients the product has</span>
+    n = <span class="tok-n">1</span>
+    <span class="tok-k">while</span> n &lt; need:                             <span class="tok-c"># round up to a power of 2, with enough points</span>
+        n *= <span class="tok-n">2</span>
+    fa = fft(a + [<span class="tok-n">0</span>] * (n - <span class="tok-b">len</span>(a)))            <span class="tok-c"># coefficients → point values</span>
+    fb = fft(b + [<span class="tok-n">0</span>] * (n - <span class="tok-b">len</span>(b)))
+    fc = [x * y <span class="tok-k">for</span> x, y <span class="tok-k">in</span> <span class="tok-b">zip</span>(fa, fb)]        <span class="tok-c"># multiply point values pair by pair, just O(n)</span>
+    c = inverse_fft(fc)                         <span class="tok-c"># point values → coefficients</span>
+    <span class="tok-k">return</span> [<span class="tok-b">round</span>(v.real) <span class="tok-k">for</span> v <span class="tok-k">in</span> c[:need]]    <span class="tok-c"># round to remove floating-point error</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">bit_reverse_permutation</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;Return a new list where position i holds a[rev(i)], and rev(i) is i&#x27;s binary digits read backward. len(a) is a power of 2.&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    bits = n.bit_length() - <span class="tok-n">1</span>                   <span class="tok-c"># n = 2^bits</span>
+    result = [<span class="tok-k">None</span>] * n
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        rev = <span class="tok-n">0</span>
+        <span class="tok-k">for</span> b <span class="tok-k">in</span> <span class="tok-b">range</span>(bits):
+            <span class="tok-k">if</span> (i &gt;&gt; b) &amp; <span class="tok-n">1</span>:                    <span class="tok-c"># if bit b of i is 1</span>
+                rev |= <span class="tok-n">1</span> &lt;&lt; (bits - <span class="tok-n">1</span> - b)      <span class="tok-c"># put it in the mirrored position</span>
+        result[i] = a[rev]
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">fft_iterative</span>(a, invert=<span class="tok-k">False</span>):
+    <span class="tok-s">&quot;&quot;&quot;Iterative FFT: do the bit-reversal permutation first, then butterfly operations level by level, bottom up. Same result as fft(a, invert).&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    A = [<span class="tok-b">complex</span>(v) <span class="tok-k">for</span> v <span class="tok-k">in</span> bit_reverse_permutation(a)]
+    sign = -<span class="tok-n">1</span> <span class="tok-k">if</span> invert <span class="tok-k">else</span> <span class="tok-n">1</span>
+    m = <span class="tok-n">2</span>
+    <span class="tok-k">while</span> m &lt;= n:                               <span class="tok-c"># this level builds DFTs of length m</span>
+        half = m // <span class="tok-n">2</span>
+        <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">0</span>, n, m):                <span class="tok-c"># start of each block</span>
+            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(half):
+                w = cmath.exp(sign * <span class="tok-n">2j</span> * cmath.pi * j / m)
+                t = w * A[k + j + half]         <span class="tok-c"># twiddle factor × the bottom value</span>
+                u = A[k + j]
+                A[k + j], A[k + j + half] = u + t, u - t   <span class="tok-c"># one butterfly operation</span>
+        m *= <span class="tok-n">2</span>
+    <span class="tok-k">return</span> A</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Polynomials and the Fast Fourier Transform (FFT)</strong><span>ch30-fft.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch30-fft.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch30-fft.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch30-fft.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch30-fft.ipynb" download="ch30-fft.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s10">Practice</h2>
+<details class="exercise">
+  <summary>Write out the six 6th roots of unity (in the form <var>a</var> + <var>bi</var>), and explain why ω<sub>6</sub><sup>2</sup> = ω<sub>3</sub> and ω<sub>6</sub><sup>3</sup> = −1.</summary>
+  <p>The 6th roots of unity are spread evenly around the unit circle at angles 0°, 60°, 120°, 180°, 240° and 300°. Written as cos θ + <var>i</var> sin θ, they are: 1, 1/2 + (√3/2)<var>i</var>, −1/2 + (√3/2)<var>i</var>, −1, −1/2 − (√3/2)<var>i</var> and 1/2 − (√3/2)<var>i</var>.</p>
+  <p>ω<sub>6</sub><sup>2</sup> has angle 2 × 60° = 120°, and ω<sub>3</sub> has angle 360° / 3 = 120°, so they're the same point; that's the cancellation lemma (<var>d</var> = 2). ω<sub>6</sub><sup>3</sup> has angle 180°, right where −1 is, which is "going halfway around equals multiplying by −1." By the way, these six numbers come in opposite pairs (like 1 and −1), so they add up to 0, just as the summation lemma says.</p>
+</details>
+<details class="exercise">
+  <summary>Using the FFT's split (<var>n</var> = 4), compute the values of A(<var>x</var>) = 1 + 2<var>x</var> + 3<var>x</var><sup>2</sup> + 4<var>x</var><sup>3</sup> at 1, <var>i</var>, −1 and −<var>i</var>, then check by plugging in directly.</summary>
+  <p>The even terms are A<sub>even</sub>(<var>x</var>) = 1 + 3<var>x</var> and the odd terms are A<sub>odd</sub>(<var>x</var>) = 2 + 4<var>x</var>. Their values at the 2nd roots of unity 1 and −1 are <var>e</var> = (1 + 3, 1 − 3) = (4, −2) and <var>o</var> = (2 + 4, 2 − 4) = (6, −2).</p>
+  <p>Combine: for <var>k</var> = 0 the twiddle factor is 1 and <var>t</var> = 6, giving <var>y</var><sub>0</sub> = 4 + 6 = 10 and <var>y</var><sub>2</sub> = 4 − 6 = −2. For <var>k</var> = 1 the twiddle factor is <var>i</var> and <var>t</var> = <var>i</var> × (−2) = −2<var>i</var>, giving <var>y</var><sub>1</sub> = −2 − 2<var>i</var> and <var>y</var><sub>3</sub> = −2 + 2<var>i</var>.</p>
+  <p>Plugging in directly: A(1) = 1 + 2 + 3 + 4 = 10; A(<var>i</var>) = 1 + 2<var>i</var> − 3 − 4<var>i</var> = −2 − 2<var>i</var>; A(−1) = 1 − 2 + 3 − 4 = −2; A(−<var>i</var>) = 1 − 2<var>i</var> − 3 + 4<var>i</var> = −2 + 2<var>i</var>. They all match, and they're the same as the values of <var>y</var><sub>0</sub>, <var>y</var><sub>2</sub>, <var>y</var><sub>4</sub> and <var>y</var><sub>6</sub> in the butterfly network visualization.</p>
+</details>
+<details class="exercise">
+  <summary>What happens if, when multiplying two polynomials with degree bound <var>n</var>, you use only <var>n</var> roots of unity (without padding to 2<var>n</var>)? Try it with (1 + <var>x</var>)(1 + <var>x</var>) and <var>n</var> = 2.</summary>
+  <p>The roots of unity for <var>n</var> = 2 are 1 and −1. The values of 1 + <var>x</var> at these two points are (2, 0), and squaring gives (4, 0). Inverse transform: <var>c</var><sub>0</sub> = (4 + 0) / 2 = 2 and <var>c</var><sub>1</sub> = (4 × 1 + 0 × (−1)) / 2 = 2, giving 2 + 2<var>x</var>.</p>
+  <p>But the correct answer is 1 + 2<var>x</var> + <var>x</var><sup>2</sup>. What went wrong? At the 2nd roots of unity, <var>x</var><sup>2</sup> is always 1, indistinguishable from the constant term, so the <var>x</var><sup>2</sup> coefficient 1 "wrapped around" and got added onto the constant term: 1 + 1 = 2. This result is called a cyclic convolution. The product has 3 coefficients and needs at least 3 points, so you have to pad to 4 points to get it right.</p>
+</details>
+<details class="exercise">
+  <summary>Roll three dice. How many ways can the total be 10? Try computing it with the idea of "multiplying polynomials."</summary>
+  <p>One die is D(<var>x</var>) = <var>x</var> + <var>x</var><sup>2</sup> + … + <var>x</var><sup>6</sup>. First compute D(<var>x</var>)<sup>2</sup>: the coefficients for totals 2 through 12 are 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1.</p>
+  <p>Then multiply by the third die: a total of 10 means the first two dice add up to 10 − <var>f</var>, where <var>f</var> is the third die's value (1 to 6). So the answer is the sum of the coefficients of <var>x</var><sup>9</sup>, <var>x</var><sup>8</sup>, <var>x</var><sup>7</sup>, <var>x</var><sup>6</sup>, <var>x</var><sup>5</sup> and <var>x</var><sup>4</sup> in D<sup>2</sup>: 4 + 5 + 6 + 5 + 4 + 3 = 27 ways. When the dice have many faces or there are many dice, doing the same thing with the FFT gives the count for every total in one go.</p>
+</details>
+<details class="exercise">
+  <summary>For <var>n</var> = 1024, how many butterfly operations does the iterative FFT do in total? Compared with computing the DFT straight from the definition, roughly how many times fewer multiplications is that?</summary>
+  <p>There are log<sub>2</sub> 1024 = 10 levels with 1024 / 2 = 512 butterflies each, for 5120 butterfly operations in all, each with one complex multiplication. Computing straight from the definition takes 1024 × 1024 = 1,048,576 multiplications, about 205 times as many as the FFT.</p>
+  <p>If <var>n</var> = 2<sup>20</sup> (about a million), the FFT needs 20 × 2<sup>19</sup> ≈ ten million, while the direct computation needs about a trillion, a difference of nearly a hundred thousand times. The larger <var>n</var> gets, the more dramatic the gap: that's the difference between Θ(<var>n</var> log <var>n</var>) and Θ(<var>n</var><sup>2</sup>).</p>
+</details>
+<details class="exercise">
+  <summary>Why does the FFT split the coefficients into "even terms and odd terms" instead of "front half and back half," the way merge sort does?</summary>
+  <p>Splitting into a front half and a back half gives A(<var>x</var>) = A<sub>low</sub>(<var>x</var>) + <var>x</var><sup><var>n</var>/2</sup> · A<sub>high</sub>(<var>x</var>). The problem is that A<sub>low</sub> and A<sub>high</sub> still have to be evaluated at the original <var>n</var> points. The number of points doesn't shrink, so the two subproblems together are no less work.</p>
+  <p>After splitting into even and odd terms, the subproblems are evaluated at <var>x</var><sup>2</sup>. The halving lemma guarantees that squaring the <var>n</var> roots of unity leaves only <var>n</var>/2 points, so both the number of coefficients and the number of points in each subproblem are halved, and only then is the recurrence T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>). The way you cut looks like a tiny difference, but it decides whether things get faster at all.</p>
+</details>
+
+<h2 id="practice">Practice problems</h2>
+<p>Once the idea clicks, test yourself with these problems. Each one links to a runnable Python solution we wrote ourselves (its comments are in Traditional Chinese); please read the full problem statement on the original site. Think it through first and look at the solution only when you are truly stuck: that is where most of the learning happens.</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/multiply-strings/">43. Multiply Strings</a><span class="p-algo">Grade-school long multiplication (treat the digits as coefficients, multiply the polynomials, then carry); for very long inputs, the FFT can be used instead</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0043_multiply_strings.py">Solution →</a></li>
+</ul>
+
+<h2 id="s11">What's next</h2>
+<p>The FFT is one of the most beautiful examples of divide and conquer. It doesn't cut the problem into a front and a back half; instead it spots two hidden structures, "even and odd terms" and "squaring the roots of unity halves them," and that's what makes the cut worthwhile. To review the basics of divide and conquer, go back to the <a href="../../../en/basics/divide-and-conquer/">divide-and-conquer</a> chapter.</p>
+<p>The next chapter, <a href="../../../en/topics/number-theory/">number-theoretic algorithms</a>, steps into the world of integers and remainders: greatest common divisors, modular arithmetic, primality testing and RSA encryption. There you'll meet the shadow of the roots of unity again, transformed in the world of modular arithmetic into the number-theoretic transform, free of floating-point error.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch30"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/topics/linear-programming/"><small>Previous · Chapter 29</small><span>Linear programming</span></a><a class="next" href="../../../en/topics/number-theory/"><small>Next · Chapter 31</small><span>Number theory</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">Two ways to describe a polynomial</a></li><li><a href="#s3">Special points on the unit circle</a></li><li><a href="#s4">The discrete Fourier transform</a></li><li><a href="#s5">The FFT: cutting in half, again and again</a></li><li><a href="#s6">The inverse transform: back to coefficients</a></li><li><a href="#s7">The iterative version and the butterfly network</a></li><li><a href="#s8">Where it&#x27;s used</a></li><li><a href="#s9">Complexity at a glance</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s10">Practice</a></li><li><a href="#practice">Practice problems</a></li><li><a href="#s11">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!--
+{
+  "id": "ch09",
+  "kind": "chapter",
+  "chapter": "ch09",
+  "slug": "sorting/order-statistics/",
+  "title": "Medians and Order Statistics, Visually: Quickselect and the Median of Medians",
+  "h1": "Medians and Order Statistics",
+  "nav": "Medians and order statistics",
+  "desc": "Find the k-th smallest number in O(n) time without sorting the whole array. Interactive animations show finding the min and max with paired comparisons, randomized quickselect, the worst-case linear median of medians, and uses such as medians, percentiles and top-k.",
+  "card": "If you only need the k-th smallest, you don't have to sort everything.",
+  "notebooks": ["ch09-order-statistics"]
+}
+-->
+<p class="lede">Sorting answers lots of questions: who's smallest, who's largest, who's right in the middle, who makes the top 10. But if you only want <strong>one</strong> of those answers, say "what's the median?", sorting all the data is like reorganizing an entire library just to find one book. This chapter shows that finding the <var>k</var>-th smallest number takes only O(<var>n</var>) on average, and that with a little extra cleverness, even the worst case is O(<var>n</var>).</p>
+
+<h2>Start with a picture</h2>
+<p>A class of 31 students is lining up for a group photo, and the photographer wants the student whose height is exactly in the middle to stand at the center. The most direct way is to have the whole class line up by height and count to the 16th person. But making everyone find their exact place is a lot of unnecessary work: the photographer doesn't care at all whether the 3rd tallest or the 4th tallest stands first.</p>
+<p>There's a less tiring way. Ask any one student to step out, have everyone shorter stand on the left and everyone taller on the right, and then count. Suppose 11 people are on the left. Then this student is the 12th shortest, shorter than the middle one, so the answer must be somewhere in the group on the right. The 11 students on the left, along with the one who stepped out, can go back to their seats. Then, within the group on the right, use the same method to find "the 4th shortest in this group" (we've already ruled out 12 people, and 16 − 12 = 4). In every round, a whole group gets to sit down, and very quickly only the answer is left.</p>
+<p>That's quickselect, the most important algorithm in this chapter. You may have noticed already that it's the partitioning step from <a href="{{link:ch07}}">quicksort</a>, except that each time it only has to go one way.</p>
+
+<h2>What is an order statistic?</h2>
+<aside class="callout def"><p class="callout-title">Definition</p><p>In a set of <var>n</var> numbers, the <var>i</var>-th one in sorted order is called the <var>i</var>-th <strong>order statistic</strong>. The 1st is the minimum and the <var>n</var>-th is the maximum. The problem of finding the <var>i</var>-th order statistic of a set of numbers is called the <strong>selection problem</strong>.</p></aside>
+<p>The <strong>median</strong> is the one "right in the middle". When <var>n</var> is odd there's exactly one; for example, the median of 7 numbers is the 4th smallest. When <var>n</var> is even there are two candidates; for 8 numbers they are the 4th and 5th smallest, called the lower median and the upper median. The rule from statistics class, "with an even count, average the middle two", is just one convention. In algorithms we usually just pick one of the two, and this chapter uses the lower median by default.</p>
+<p>Please keep an eye on numbering. In everyday speech, "the 1st smallest" is the minimum, counting from 1. In Python we often talk about "position <var>k</var> after sorting", counting from 0, so the 1st smallest is at position 0. Both ways of speaking appear in the animations and notebooks, and we'll try to spell out both whenever we can.</p>
+
+<h2>Minimum and maximum</h2>
+<h3>Finding just one: exactly n − 1</h3>
+<p>Finding the minimum is straightforward: hold on to the smallest number seen so far, compare it with each number in turn, and switch whenever you meet a smaller one. <var>n</var> numbers take <var>n</var> − 1 comparisons. Can you do it with fewer? No. Think of it as a knockout tournament: every number except the champion (the minimum) must "lose" at least once before we can be sure it isn't the minimum, and each comparison makes at most one number lose, so it takes at least <var>n</var> − 1 comparisons.</p>
+<h3>Finding both: paired comparisons</h3>
+<p>If you want both the minimum and the maximum, the direct approach is to find them separately, for 2<var>n</var> − 2 comparisons in total. But that wastes some information. Try this instead: <strong>take two numbers at a time</strong> and first compare them with each other. The smaller one only needs to challenge the "current minimum", and the larger one only needs to challenge the "current maximum". The smaller one can't be the maximum and the larger one can't be the minimum, so each needs only one comparison.</p>
+<p>Every two numbers cost 3 comparisons instead of 4, about 3<var>n</var>/2 in total, saving a quarter. How you start depends on whether <var>n</var> is odd or even. When <var>n</var> is odd, let the first number be both the current minimum and the current maximum. When <var>n</var> is even, compare the first two numbers to set both. That gives 3(<var>n</var> − 1)/2 comparisons for odd <var>n</var> and 3<var>n</var>/2 − 2 for even <var>n</var>, both at most 3⌊<var>n</var>/2⌋.</p>
+
+<figure class="viz" data-viz="ch09-min-max">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for finding the minimum and maximum with paired comparisons">
+<li>def min_max(a):</li>
+<li>    n = len(a)</li>
+<li>    if n % 2 == 1:  # odd count: the first one is both min and max</li>
+<li>        mn = mx = a[0]</li>
+<li>        start = 1</li>
+<li>    else:  # even count: compare the first two</li>
+<li>        mn, mx = a[0], a[1]</li>
+<li>        if mx &lt; mn:</li>
+<li>            mn, mx = mx, mn</li>
+<li>        start = 2</li>
+<li>    for i in range(start, n - 1, 2):  # take them two at a time</li>
+<li>        s, b = a[i], a[i + 1]</li>
+<li>        if b &lt; s:  # the pair is compared with each other first</li>
+<li>            s, b = b, s</li>
+<li>        if s &lt; mn:  # the smaller only challenges the current min</li>
+<li>            mn = s</li>
+<li>        if b &gt; mx:  # the larger only challenges the current max</li>
+<li>            mx = b</li>
+<li>    return mn, mx</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+<p>The idea of "let the candidates compete among themselves first, then send only a representative to challenge" comes up a lot in algorithm design. It's also a reminder that two O(<var>n</var>) methods can still differ quite a bit in their constants. When there's a lot of data and comparisons are expensive (for example, comparing long strings), saving a quarter of the comparisons is a real gain.</p>
+
+<h2>Quickselect: linear time on average</h2>
+<h3>How it works</h3>
+<p>Back to the group photo. In program terms: to find the number at position <var>k</var> after sorting, pick a random pivot in the current range <code>a[lo..hi]</code> and use quicksort's partitioning to split the range into "smaller than the pivot" and "not smaller than the pivot". The pivot lands at its final position <var>p</var>:</p>
+<ul>
+  <li>If <var>p</var> = <var>k</var>, the pivot is the answer.</li>
+  <li>If <var>p</var> &lt; <var>k</var>, the answer is on the right, so shrink the range to <code>a[p+1..hi]</code>.</li>
+  <li>If <var>p</var> &gt; <var>k</var>, the answer is on the left, so shrink the range to <code>a[lo..p−1]</code>.</li>
+</ul>
+<p>The biggest difference from quicksort is that <strong>after partitioning, it goes only one way</strong> and sets the other side aside entirely. Because it only goes one way, it doesn't even need recursion; a single loop does the job. In the animation below, <code>k</code> marks the position where the answer will end up, and the faded parts are numbers that have been set aside and no longer need searching.</p>
+
+<figure class="viz" data-viz="ch09-quickselect">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for quickselect">
+<li>def quickselect(a, k):  # find the number at position k after sorting</li>
+<li>    lo, hi = 0, len(a) - 1</li>
+<li>    while lo &lt; hi:</li>
+<li>        r = random.randint(lo, hi)  # pick a random pivot</li>
+<li>        a[r], a[hi] = a[hi], a[r]  # move it to the far right first</li>
+<li>        p = partition(a, lo, hi)  # the same partition as quicksort</li>
+<li>        if p == k:</li>
+<li>            return a[p]</li>
+<li>        elif p &lt; k:</li>
+<li>            lo = p + 1  # the answer is on the right</li>
+<li>        else:</li>
+<li>            hi = p - 1  # the answer is on the left</li>
+<li>    return a[lo]  # only one slot left: that's the answer</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why O(<var>n</var>) on average?</h3>
+<p>Let's build intuition with an optimistic case first. If every pivot cut the range exactly in half, the first round would look at <var>n</var> numbers, the second at <var>n</var>/2, the third at <var>n</var>/4, and so on, for a total of <var>n</var> + <var>n</var>/2 + <var>n</var>/4 + … &lt; 2<var>n</var>. Quicksort needs <var>n</var> log <var>n</var> because it handles both sides, so every level adds up to <var>n</var>. Quickselect handles only one side, the work shrinks every round, and the total settles at a constant multiple of <var>n</var>.</p>
+<p>Of course, the pivot won't land in the exact middle every time. We can relax and ask only that it be "pretty good": if the pivot falls in the middle half of the sorted order (between the 25% and 75% marks), then whichever side the answer is on, the remaining range is at most 3/4 of the original. With random picks, the chance of a "pretty good" pivot is 1/2, so on average you get one every 2 tries. So every "two rounds on average", the range shrinks to at most 3/4, and the total work is roughly at most</p>
+<div class="formula">2<var>n</var> · (1 + 3/4 + (3/4)<sup>2</sup> + (3/4)<sup>3</sup> + …) = 2<var>n</var> · 4 = 8<var>n</var></div>
+<p>That's a very loose estimate, but it's already enough to show the expected time is O(<var>n</var>). In reality it's much less: finding the minimum takes about 2<var>n</var> comparisons on average, and finding the median about 3.4<var>n</var>. Just as with quicksort, this "average" is taken over the random choices of pivot, and it holds no matter what the input looks like.</p>
+<aside class="callout warn"><p class="callout-title">Worst case</p><p>With really bad luck, for example picking the largest number in the range every time, each round sets aside only one number and quickselect becomes O(<var>n</var><sup>2</sup>). Random picks make this almost never happen, but "almost never" isn't "guaranteed". Also, if the data contains lots of duplicate numbers, switch to the three-way partitioning from the quicksort chapter; otherwise a whole row of identical numbers will make it degrade too.</p></aside>
+
+<h2>Linear even in the worst case: the median of medians</h2>
+<h3>The idea: put in a little effort to pick a good-enough pivot</h3>
+<p>Quickselect's weak spot is that the pivot depends entirely on luck. If we could <strong>guarantee</strong> that every pivot is "not too bad", for example that each side gets at least 30% of the numbers, then even the worst case would stay linear. The question is: how do you quickly find such a pivot without sorting?</p>
+<p>In 1973, five researchers, Blum, Floyd, Pratt, Rivest and Tarjan, came up with a beautiful answer, often called the <strong>median of medians</strong>:</p>
+<ol>
+  <li>Split the <var>n</var> numbers into groups of 5 (the last group may have fewer than 5).</li>
+  <li>Sort each group (each has only 5 numbers, so this takes constant time) and find each group's median.</li>
+  <li>On these roughly <var>n</var>/5 medians, call the same selection algorithm <strong>recursively</strong> to find their median, <var>x</var>.</li>
+  <li>Use <var>x</var> as the pivot and split all the numbers into three groups: smaller than <var>x</var>, equal to <var>x</var>, and larger than <var>x</var>.</li>
+  <li>See which group the answer falls in: if it's the "equal" group, <var>x</var> is the answer; otherwise recurse only on the group that holds the answer.</li>
+</ol>
+
+<figure class="viz" data-viz="ch09-median-of-medians">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for selection with the median of medians">
+<li>def mom_select(a, k):  # find the number at position k after sorting</li>
+<li>    if len(a) &lt;= 5:</li>
+<li>        return sorted(a)[k]  # very short: just sort and answer</li>
+<li>    groups = [sorted(a[i:i + 5]) for i in range(0, len(a), 5)]</li>
+<li>    medians = [g[(len(g) - 1) // 2] for g in groups]</li>
+<li>    x = mom_select(medians, (len(medians) - 1) // 2)</li>
+<li>    less = [v for v in a if v &lt; x]</li>
+<li>    greater = [v for v in a if v &gt; x]</li>
+<li>    equal = len(a) - len(less) - len(greater)</li>
+<li>    if k &lt; len(less):</li>
+<li>        return mom_select(less, k)</li>
+<li>    if k &lt; len(less) + equal:</li>
+<li>        return x</li>
+<li>    return mom_select(greater, k - len(less) - equal)</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why is x never too bad?</h3>
+<p>The animation shows a very handy picture: sort each group and stand it up as a column, then arrange the columns by their medians from small to large. <var>x</var> is the median of the medians, so about half of the columns have a median ≤ <var>x</var>. In each of those columns, the median itself and the two numbers above it are all ≤ the median ≤ <var>x</var>, so each such column contributes at least 3 numbers that are "guaranteed ≤ <var>x</var>".</p>
+<p>There are about <var>n</var>/5 columns, and about half of them (<var>n</var>/10 columns) contribute this way, so at least about 3 × <var>n</var>/10 = 3<var>n</var>/10 numbers are guaranteed to be ≤ <var>x</var>. After subtracting leftovers like a last group that might be short and <var>x</var>'s own group, a more precise statement is at least 3<var>n</var>/10 − 6. By the same reasoning, at least that many numbers are guaranteed to be ≥ <var>x</var>.</p>
+<p>So whichever side the answer is on, the group we recurse on in step 5 has at most about 7<var>n</var>/10 + 6 numbers.</p>
+<h3>Why is the total O(<var>n</var>)?</h3>
+<p>There are two recursive calls here: step 3 on about <var>n</var>/5 medians, and step 5 on at most about 7<var>n</var>/10 numbers. Everything else, the grouping, sorting the small groups and partitioning, is O(<var>n</var>). As a formula:</p>
+<div class="formula">T(<var>n</var>) ≤ T(<var>n</var>/5) + T(7<var>n</var>/10 + 6) + <var>c</var><var>n</var></div>
+<p>Here's an intuitive way to see it. The first level does <var>c</var><var>n</var> work and hands two subproblems to the next level whose sizes add up to <var>n</var>/5 + 7<var>n</var>/10 = 9<var>n</var>/10. In other words, with each level down, the total work shrinks to at most 9/10. Adding everything up gives <var>c</var><var>n</var> · (1 + 9/10 + (9/10)<sup>2</sup> + …) = 10<var>c</var><var>n</var>, so T(<var>n</var>) = O(<var>n</var>), and that's a <strong>worst-case</strong> guarantee. (A rigorous proof has to deal with the +6 and the rounding details; the method is to guess T(<var>n</var>) ≤ <var>d</var><var>n</var> and verify it by substitution. You can skip that on a first read.)</p>
+<aside class="callout think"><p class="callout-title">Think about it: why groups of 5?</p><p>With groups of 3, the guaranteed fraction drops to about 1/3, and the subproblem sizes add up to <var>n</var>/3 + 2<var>n</var>/3 = <var>n</var>. The work no longer shrinks, and the result is O(<var>n</var> log <var>n</var>). With groups of 5 it's 1/5 + 7/10 = 9/10 &lt; 1, which is just enough to shrink. Groups of 7 also work (1/7 + 5/7 = 6/7); sorting each group just costs a bit more. 5 is the smallest group size that makes the work shrink level by level.</p></aside>
+<p>This algorithm matters a great deal in theory: it tells us that the selection problem is no harder than "looking at the data once", with no need for sorting's log <var>n</var>. But its constant factor is large, and in practice it's usually slower than randomized quickselect. A common compromise is introselect: use quickselect normally, and switch to the median of medians as a safety net only when progress is too slow. C++'s standard library <code>nth_element</code> follows this idea.</p>
+
+<h2>Where they are useful</h2>
+<h3>The median is "steadier" than the average</h3>
+<p>A small company has 9 employees. Most earn between 40,000 and 60,000 a month, while the boss takes 3,000,000. The average monthly pay gets dragged up past 300,000 by the boss, which says nothing about a typical employee, while the median still sits around 50,000. The median isn't easily pulled away by a few extreme values, a property called being <strong>robust</strong>. Home prices, incomes and website response times are often reported as medians rather than averages.</p>
+<h3>Percentiles</h3>
+<p>The median is the 50th percentile. The <var>p</var>-th percentile is roughly the ⌈<var>p</var>/100 · <var>n</var>⌉-th number in sorted order, which is also an order statistic. For example, servers often monitor "the 99th-percentile response time" (often written P99): among a million requests, how long did the 990,000th slowest one take? With a selection algorithm, you don't need to sort all million times.</p>
+<h3>Top k</h3>
+<p>To find the <var>k</var> largest numbers (without caring about their order among themselves), first use a selection algorithm to find the <var>k</var>-th largest number, then partition once around it. The side larger than it (plus the number itself) is the answer, for O(<var>n</var>) in total. Here's how three common approaches compare:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Approach</th><th>Time</th><th>Good for</th></tr></thead>
+  <tbody>
+    <tr><td>Sort everything, then take the first <var>k</var></td><td>O(<var>n</var> log <var>n</var>)</td><td>Simplest to write; little data, or you need the sorted result later anyway</td></tr>
+    <tr><td>A min-heap of size <var>k</var> (from the <a href="{{link:ch06}}">heapsort</a> chapter)</td><td>O(<var>n</var> log <var>k</var>)</td><td>Data streams in one item at a time, and memory only fits <var>k</var> items</td></tr>
+    <tr><td>Select the <var>k</var>-th largest, then partition</td><td>O(<var>n</var>) on average</td><td>All the data is already in memory, and <var>k</var> may be large</td></tr>
+  </tbody>
+</table></div>
+<h3>Choosing the spot closest to everyone</h3>
+<p>A few households live along a straight street, and they want to choose a spot for a shared recycling station that minimizes the <strong>total distance</strong> everyone walks. The answer: put it at the median of the households' positions. The reason is intuitive. If the station moves one step to the right, every household to its right walks one step less and every household to its left walks one step more. As long as there are fewer households on the left than on the right, moving right pays off, and vice versa. The place where both sides have equal (or nearly equal) numbers of households is the median. The UVa problem 10041 (Vito's Family), which appears in Taiwan's CPE programming exam, is built on exactly this idea.</p>
+
+<h2>Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Problem or method</th><th>Time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Find only the minimum (or maximum)</td><td><var>n</var> − 1 comparisons</td><td>Can't do better: every number except the champion must lose once</td></tr>
+    <tr><td>Find the minimum and maximum together</td><td>About 3<var>n</var>/2 comparisons</td><td>Paired comparisons, 3 per two numbers</td></tr>
+    <tr><td>Quickselect (random pivot)</td><td>Expected O(<var>n</var>), worst case O(<var>n</var><sup>2</sup>)</td><td>About 3.4<var>n</var> comparisons on average for the median; the most common choice in practice</td></tr>
+    <tr><td>Median of medians</td><td>Worst case O(<var>n</var>)</td><td>A theoretical guarantee with a larger constant</td></tr>
+    <tr><td>Sort first, then take the <var>k</var>-th</td><td>O(<var>n</var> log <var>n</var>)</td><td>When you need several order statistics, sorting once can actually pay off</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Finding the minimum and maximum together with paired comparisons, how many comparisons do 9 numbers take? What about 10? How many does that save compared with finding them separately?</summary>
+  <p>9 is odd: the first number is both the minimum and the maximum, with no comparison. The remaining 8 form 4 pairs at 3 comparisons each, for 12 in total. Finding them separately takes 2 × 8 = 16, so we save 4.</p>
+  <p>10 is even: compare the first two (1 comparison), then the remaining 8 form 4 pairs (12 comparisons), for 13 in total. Finding them separately takes 2 × 9 = 18, so we save 5.</p>
+</details>
+<details class="exercise">
+  <summary>Use quickselect to find the 3rd smallest number (position 2 after sorting) in [9, 4, 7, 1, 8, 2]. To make it easy to work by hand, always use the rightmost number of the range as the pivot. Write down what happens in each round.</summary>
+  <p>Round one: the range is positions 0–5 and the pivot is 2. Only 1 is smaller than 2, so partitioning gives [1, 2, 7, 9, 8, 4] with the pivot at position 1. 1 is less than the target position 2, so the answer is on the right, and the range shrinks to positions 2–5.</p>
+  <p>Round two: the range is [7, 9, 8, 4] and the pivot is the rightmost number, 4. Nothing in this range is smaller than 4, so after partitioning 4 lands at position 2, giving [1, 2, 4, 9, 8, 7]. Position 2 is exactly the target, so the 3rd smallest number is 4.</p>
+  <p>Let's double-check: sorted, the array is [1, 2, 4, 7, 8, 9], and the 3rd number really is 4. Notice that [9, 8, 7] on the right never got sorted, because we never needed to know their order.</p>
+</details>
+<details class="exercise">
+  <summary>If the median of medians used groups of 3 instead, why would linear time no longer be guaranteed?</summary>
+  <p>With groups of 3, there are about <var>n</var>/3 medians, so the first recursive call has size <var>n</var>/3. The numbers guaranteed to be ≤ <var>x</var> come from about half the groups, 2 from each, which is about 2 × <var>n</var>/6 = <var>n</var>/3. So the other side could still have up to about 2<var>n</var>/3 numbers.</p>
+  <p>The two recursive calls add up to <var>n</var>/3 + 2<var>n</var>/3 = <var>n</var>, so the total work per level never shrinks. Just like merge sort, there are about log <var>n</var> levels at O(<var>n</var>) each, for O(<var>n</var> log <var>n</var>) in total, and the linear guarantee is lost.</p>
+</details>
+<details class="exercise">
+  <summary>Households on a street are at positions 1, 3, 4, 10 and 12. Where should the recycling station go to minimize the total walking distance? What if it goes at the average position, 6?</summary>
+  <p>The median is 4. At 4, the total distance is 3 + 1 + 0 + 6 + 8 = 18.</p>
+  <p>At the average position 6, the total distance is 5 + 3 + 2 + 4 + 6 = 20, which is farther. In the two steps from 4 to 6, the three households on the left (1, 3, 4) each walk 1 more per step, and the two on the right (10, 12) each walk 1 less per step, so every step adds 1 overall, and two steps add 2. This also shows why the best answer for "total distance" is the median, not the average.</p>
+</details>
+<details class="exercise">
+  <summary>You have a million records and want the 10 largest. Roughly how much work does each of sorting, a heap of size 10, and a selection algorithm take? What if the data arrives over the network one record at a time?</summary>
+  <p>Sorting takes about <var>n</var> log<sub>2</sub> <var>n</var> ≈ 20 million comparisons. A min-heap of size 10 takes at most log<sub>2</sub> 10 ≈ 3.3 operations per record, a few million in total, and most records can be skipped after a single comparison with the root. A selection algorithm also takes a few million comparisons on average.</p>
+  <p>If the data arrives one record at a time, a selection algorithm has to store everything before it can start, while a heap can process records as they arrive and only needs to remember 10 of them. In that situation, a heap is the most natural choice.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>This wraps up Part II, "Sorting and Order Statistics". You've seen the various ways to sort by comparing and the limit they all share, the tricks for sorting without comparing, and how much effort "finding just one" saves over "sorting everything". The next part moves on to <a href="{{link:ch10}}">elementary data structures</a>: stacks, queues, linked lists and ways to represent trees, the foundation for every advanced structure that follows. If you'd like to review the details of partitioning, you can always go back to <a href="{{link:ch07}}">quicksort</a>.</p>

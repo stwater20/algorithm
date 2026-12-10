@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algorithm Practice: CPE (UVa) and LeetCode Solutions in Python, Plus a Jupyter Notebook for Every Chapter | Algorithms, Gently</title>
+<meta name="description" content="CPE (UVa) and LeetCode problems organized by CLRS chapter, each with an original, runnable Python solution, plus exercise and solution editions of a Jupyter notebook for every chapter and step-by-step instructions for running them on your own computer.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/practice/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/practice/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/practice/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/practice/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Practice Problems">
+<meta property="og:description" content="CPE (UVa) and LeetCode problems organized by CLRS chapter, each with an original, runnable Python solution, plus exercise and solution editions of a Jupyter notebook for every chapter and step-by-step instructions for running them on your own computer.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/practice/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "headline": "Practice Problems",
+   "description": "CPE (UVa) and LeetCode problems organized by CLRS chapter, each with an original, runnable Python solution, plus exercise and solution editions of a Jupyter notebook for every chapter and step-by-step instructions for running them on your own computer.",
+   "url": "https://algorithm.sectools.tw/en/practice/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Practice",
+     "item": "https://algorithm.sectools.tw/en/practice/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="practice" class="kind-page">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../en/#contents">Contents</a>
+      <a href="../../en/practice/">Practice</a>
+      <a href="../../en/practice/templates/">Templates</a>
+      <a href="../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../practice/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../en/practice/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../en/practice/">Practice and notebooks</a><a href="../../en/practice/templates/">Solution templates</a><a href="../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../en/">Home</a></li><li aria-current="page">Practice</li></ol></nav>
+<p class="eyebrow">PRACTICE</p>
+<h1>Practice Problems</h1>
+
+
+</header>
+<article class="prose">
+<p class="lede">There's a short stretch of road between understanding an algorithm and being able to write it. This page gathers everything on the site you can get your hands on: a Jupyter notebook for every chapter, CPE (UVa) solutions and LeetCode solutions. Just pick whatever you like to start with; there's no need to do it all.</p>
+
+<aside class="callout key"><p class="callout-title">A suggested order</p><p>Read the chapter on the site first → open the notebook's "exercise edition" and fill in the blanks until every cell shows a green ✓ → then try one or two CPE or LeetCode problems. Open a solution only when you're truly stuck; thinking it over on your own for fifteen minutes first will teach you much more.</p></aside>
+
+<h2 id="setup">Running the notebooks on your own computer</h2>
+<p>A notebook (<code>.ipynb</code>) is a file that keeps explanations, code and results together. Every chapter comes in two editions: the <strong>exercise edition</strong> leaves the key code blank, with tests next to it that check your work automatically; the <strong>solution edition</strong> is a complete reference version. Both use only the Python standard library, so there's nothing else to install (a few plotting cells use matplotlib, but if it isn't installed, they quietly skip themselves).</p>
+
+<h3>Option 1: Google Colab in your browser (nothing to install)</h3>
+<p>Press "Colab" in the notebook list below, and that notebook opens in Google Colab. After signing in to a Google account, choose "Runtime → Run all" from the menu at the top, and you're ready to practice. To keep changes you make in Colab, remember to save them with "File → Save a copy in Drive".</p>
+
+<h3>Option 2: Jupyter on your own computer</h3>
+<ol>
+  <li>Install Python 3.8 or later (download it from python.org, or install Anaconda; either works).</li>
+  <li>Open a terminal (on Windows, "Command Prompt" or PowerShell) and install JupyterLab:</li>
+</ol>
+<figure class="codeblock" data-lang="bash"><figcaption><span class="cb-title">Terminal</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-bash">python3 -m pip install jupyterlab</code></pre></figure>
+<ol start="3">
+  <li>Download the site's code. If you use git, you can clone the whole project; if not, that's fine: on the GitHub page, press "Code → Download ZIP" and unzip it.</li>
+</ol>
+<figure class="codeblock" data-lang="bash"><figcaption><span class="cb-title">Terminal</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-bash">git clone https://github.com/stwater20/algorithm.git
+cd algorithm
+python3 -m jupyter lab code/notebooks/en</code></pre></figure>
+<ol start="4">
+  <li>JupyterLab opens in your browser automatically. Open any notebook, choose "Run → Run All Cells" from the menu at the top, and start writing at the first ✏️.</li>
+</ol>
+<p>If you prefer VS Code, install the official "Jupyter" extension, and you can open and run <code>.ipynb</code> files directly.</p>
+
+<h2 id="notebooks">All the Python notebooks</h2>
+<p>In the file names, <code>ch06</code> means Chapter 6, <code>ch02a</code> and <code>ch02b</code> are sections within Chapter 2, <code>ext</code> marks the extra chapters from the third edition, and <code>app</code> means an appendix.</p>
+<div class="table-wrap"><table class="nb-table"><thead><tr><th>File</th><th>Topic</th><th>Open</th></tr></thead><tbody><tr><td><code>appA-summations</code></td><td>Appendix A: Summations</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/appA-summations.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/appA-summations.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/appA-summations.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/appA-summations.ipynb" download="appA-summations.ipynb">Download</a></td></tr><tr><td><code>appB-sets</code></td><td>Sets, Relations, Functions, Graphs and Trees</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/appB-sets.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/appB-sets.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/appB-sets.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/appB-sets.ipynb" download="appB-sets.ipynb">Download</a></td></tr><tr><td><code>appC-counting-and-probability</code></td><td>Appendix C: Counting and Probability</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/appC-counting-and-probability.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/appC-counting-and-probability.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/appC-counting-and-probability.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/appC-counting-and-probability.ipynb" download="appC-counting-and-probability.ipynb">Download</a></td></tr><tr><td><code>appD-matrices</code></td><td>Matrices</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/appD-matrices.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/appD-matrices.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/appD-matrices.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/appD-matrices.ipynb" download="appD-matrices.ipynb">Download</a></td></tr><tr><td><code>ch01-role-of-algorithms</code></td><td>The Role of Algorithms in Computing</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch01-role-of-algorithms.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch01-role-of-algorithms.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch01-role-of-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch01-role-of-algorithms.ipynb" download="ch01-role-of-algorithms.ipynb">Download</a></td></tr><tr><td><code>ch02-getting-started</code></td><td>Getting Started: Prove It Right, Count How Fast It Is</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch02-getting-started.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch02-getting-started.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch02-getting-started.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch02-getting-started.ipynb" download="ch02-getting-started.ipynb">Download</a></td></tr><tr><td><code>ch02a-insertion-sort</code></td><td>Insertion Sort</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch02a-insertion-sort.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch02a-insertion-sort.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch02a-insertion-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch02a-insertion-sort.ipynb" download="ch02a-insertion-sort.ipynb">Download</a></td></tr><tr><td><code>ch02b-merge-sort</code></td><td>Merge Sort</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch02b-merge-sort.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch02b-merge-sort.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch02b-merge-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch02b-merge-sort.ipynb" download="ch02b-merge-sort.ipynb">Download</a></td></tr><tr><td><code>ch02c-bubble-sort</code></td><td>Bubble Sort</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch02c-bubble-sort.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch02c-bubble-sort.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch02c-bubble-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch02c-bubble-sort.ipynb" download="ch02c-bubble-sort.ipynb">Download</a></td></tr><tr><td><code>ch02d-binary-search</code></td><td>Binary Search</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch02d-binary-search.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch02d-binary-search.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch02d-binary-search.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch02d-binary-search.ipynb" download="ch02d-binary-search.ipynb">Download</a></td></tr><tr><td><code>ch03-big-o</code></td><td>Time Complexity: Count the Steps, Time the Code</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch03-big-o.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch03-big-o.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch03-big-o.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch03-big-o.ipynb" download="ch03-big-o.ipynb">Download</a></td></tr><tr><td><code>ch04-divide-and-conquer</code></td><td>Divide-and-Conquer</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch04-divide-and-conquer.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch04-divide-and-conquer.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch04-divide-and-conquer.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch04-divide-and-conquer.ipynb" download="ch04-divide-and-conquer.ipynb">Download</a></td></tr><tr><td><code>ch05-probabilistic-analysis</code></td><td>Probabilistic Analysis and Randomized Algorithms</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch05-probabilistic-analysis.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch05-probabilistic-analysis.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch05-probabilistic-analysis.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch05-probabilistic-analysis.ipynb" download="ch05-probabilistic-analysis.ipynb">Download</a></td></tr><tr><td><code>ch06-heapsort</code></td><td>Heapsort</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch06-heapsort.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch06-heapsort.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch06-heapsort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch06-heapsort.ipynb" download="ch06-heapsort.ipynb">Download</a></td></tr><tr><td><code>ch07-quick-sort</code></td><td>Quicksort</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch07-quick-sort.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch07-quick-sort.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch07-quick-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch07-quick-sort.ipynb" download="ch07-quick-sort.ipynb">Download</a></td></tr><tr><td><code>ch08-linear-time-sorting</code></td><td>Sorting in Linear Time</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch08-linear-time-sorting.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch08-linear-time-sorting.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch08-linear-time-sorting.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch08-linear-time-sorting.ipynb" download="ch08-linear-time-sorting.ipynb">Download</a></td></tr><tr><td><code>ch09-order-statistics</code></td><td>Medians and Order Statistics</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch09-order-statistics.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch09-order-statistics.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch09-order-statistics.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch09-order-statistics.ipynb" download="ch09-order-statistics.ipynb">Download</a></td></tr><tr><td><code>ch10-elementary-data-structures</code></td><td>Elementary Data Structures: Arrays, Stacks, Queues and Linked Lists</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch10-elementary-data-structures.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch10-elementary-data-structures.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch10-elementary-data-structures.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch10-elementary-data-structures.ipynb" download="ch10-elementary-data-structures.ipynb">Download</a></td></tr><tr><td><code>ch11-hash-tables</code></td><td>Hash Tables</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch11-hash-tables.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch11-hash-tables.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch11-hash-tables.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch11-hash-tables.ipynb" download="ch11-hash-tables.ipynb">Download</a></td></tr><tr><td><code>ch12-binary-search-trees</code></td><td>Binary Search Trees</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch12-binary-search-trees.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch12-binary-search-trees.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch12-binary-search-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch12-binary-search-trees.ipynb" download="ch12-binary-search-trees.ipynb">Download</a></td></tr><tr><td><code>ch13-red-black-trees</code></td><td>Red-Black Trees</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch13-red-black-trees.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch13-red-black-trees.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch13-red-black-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch13-red-black-trees.ipynb" download="ch13-red-black-trees.ipynb">Download</a></td></tr><tr><td><code>ch14-dynamic-programming</code></td><td>Dynamic Programming</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch14-dynamic-programming.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch14-dynamic-programming.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch14-dynamic-programming.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch14-dynamic-programming.ipynb" download="ch14-dynamic-programming.ipynb">Download</a></td></tr><tr><td><code>ch15-greedy</code></td><td>Greedy Algorithms</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch15-greedy.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch15-greedy.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch15-greedy.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch15-greedy.ipynb" download="ch15-greedy.ipynb">Download</a></td></tr><tr><td><code>ch16-amortized-analysis</code></td><td>Amortized Analysis</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch16-amortized-analysis.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch16-amortized-analysis.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch16-amortized-analysis.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch16-amortized-analysis.ipynb" download="ch16-amortized-analysis.ipynb">Download</a></td></tr><tr><td><code>ch17-augmenting-data-structures</code></td><td>Augmenting Data Structures</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch17-augmenting-data-structures.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch17-augmenting-data-structures.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch17-augmenting-data-structures.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch17-augmenting-data-structures.ipynb" download="ch17-augmenting-data-structures.ipynb">Download</a></td></tr><tr><td><code>ch18-b-trees</code></td><td>B-Trees</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch18-b-trees.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch18-b-trees.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch18-b-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch18-b-trees.ipynb" download="ch18-b-trees.ipynb">Download</a></td></tr><tr><td><code>ch19-disjoint-sets</code></td><td>Disjoint Sets (Union-Find)</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch19-disjoint-sets.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch19-disjoint-sets.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch19-disjoint-sets.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch19-disjoint-sets.ipynb" download="ch19-disjoint-sets.ipynb">Download</a></td></tr><tr><td><code>ch20-elementary-graph-algorithms</code></td><td>Elementary Graph Algorithms: DFS, Topological Sort and Strongly Connected Components</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch20-elementary-graph-algorithms.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch20-elementary-graph-algorithms.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch20-elementary-graph-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch20-elementary-graph-algorithms.ipynb" download="ch20-elementary-graph-algorithms.ipynb">Download</a></td></tr><tr><td><code>ch20a-bfs</code></td><td>Breadth-First Search (BFS)</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch20a-bfs.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch20a-bfs.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch20a-bfs.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch20a-bfs.ipynb" download="ch20a-bfs.ipynb">Download</a></td></tr><tr><td><code>ch21-minimum-spanning-trees</code></td><td>Minimum Spanning Trees</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch21-minimum-spanning-trees.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch21-minimum-spanning-trees.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch21-minimum-spanning-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch21-minimum-spanning-trees.ipynb" download="ch21-minimum-spanning-trees.ipynb">Download</a></td></tr><tr><td><code>ch22-shortest-paths</code></td><td>Single-Source Shortest Paths</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch22-shortest-paths.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch22-shortest-paths.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch22-shortest-paths.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch22-shortest-paths.ipynb" download="ch22-shortest-paths.ipynb">Download</a></td></tr><tr><td><code>ch22a-dijkstra</code></td><td>Dijkstra&#x27;s Shortest Path Algorithm</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch22a-dijkstra.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch22a-dijkstra.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch22a-dijkstra.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch22a-dijkstra.ipynb" download="ch22a-dijkstra.ipynb">Download</a></td></tr><tr><td><code>ch23-all-pairs-shortest-paths</code></td><td>All-Pairs Shortest Paths</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch23-all-pairs-shortest-paths.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch23-all-pairs-shortest-paths.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch23-all-pairs-shortest-paths.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch23-all-pairs-shortest-paths.ipynb" download="ch23-all-pairs-shortest-paths.ipynb">Download</a></td></tr><tr><td><code>ch24-maximum-flow</code></td><td>Maximum Flow</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch24-maximum-flow.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch24-maximum-flow.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch24-maximum-flow.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch24-maximum-flow.ipynb" download="ch24-maximum-flow.ipynb">Download</a></td></tr><tr><td><code>ch25-bipartite-matching</code></td><td>Matchings in Bipartite Graphs</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch25-bipartite-matching.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch25-bipartite-matching.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch25-bipartite-matching.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch25-bipartite-matching.ipynb" download="ch25-bipartite-matching.ipynb">Download</a></td></tr><tr><td><code>ch26-parallel-algorithms</code></td><td>Parallel Algorithms</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch26-parallel-algorithms.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch26-parallel-algorithms.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch26-parallel-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch26-parallel-algorithms.ipynb" download="ch26-parallel-algorithms.ipynb">Download</a></td></tr><tr><td><code>ch27-online-algorithms</code></td><td>Online Algorithms</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch27-online-algorithms.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch27-online-algorithms.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch27-online-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch27-online-algorithms.ipynb" download="ch27-online-algorithms.ipynb">Download</a></td></tr><tr><td><code>ch28-matrix-operations</code></td><td>Matrix Operations: Solving Linear Systems, LUP Decomposition and Least Squares</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch28-matrix-operations.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch28-matrix-operations.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch28-matrix-operations.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch28-matrix-operations.ipynb" download="ch28-matrix-operations.ipynb">Download</a></td></tr><tr><td><code>ch29-linear-programming</code></td><td>Linear Programming</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch29-linear-programming.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch29-linear-programming.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch29-linear-programming.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch29-linear-programming.ipynb" download="ch29-linear-programming.ipynb">Download</a></td></tr><tr><td><code>ch30-fft</code></td><td>Polynomials and the Fast Fourier Transform (FFT)</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch30-fft.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch30-fft.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch30-fft.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch30-fft.ipynb" download="ch30-fft.ipynb">Download</a></td></tr><tr><td><code>ch31-number-theory</code></td><td>Number-Theoretic Algorithms</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch31-number-theory.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch31-number-theory.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch31-number-theory.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch31-number-theory.ipynb" download="ch31-number-theory.ipynb">Download</a></td></tr><tr><td><code>ch32-string-matching</code></td><td>String Matching</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch32-string-matching.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch32-string-matching.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch32-string-matching.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch32-string-matching.ipynb" download="ch32-string-matching.ipynb">Download</a></td></tr><tr><td><code>ch33-machine-learning</code></td><td>Machine-Learning Algorithms</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch33-machine-learning.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch33-machine-learning.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch33-machine-learning.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch33-machine-learning.ipynb" download="ch33-machine-learning.ipynb">Download</a></td></tr><tr><td><code>ch34-np-completeness</code></td><td>NP-Completeness</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch34-np-completeness.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch34-np-completeness.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch34-np-completeness.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch34-np-completeness.ipynb" download="ch34-np-completeness.ipynb">Download</a></td></tr><tr><td><code>ch35-approximation</code></td><td>Approximation Algorithms</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch35-approximation.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch35-approximation.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch35-approximation.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch35-approximation.ipynb" download="ch35-approximation.ipynb">Download</a></td></tr><tr><td><code>ext-computational-geometry</code></td><td>Computational Geometry</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ext-computational-geometry.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ext-computational-geometry.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ext-computational-geometry.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ext-computational-geometry.ipynb" download="ext-computational-geometry.ipynb">Download</a></td></tr><tr><td><code>ext-fibonacci-heaps</code></td><td>Fibonacci Heaps</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ext-fibonacci-heaps.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ext-fibonacci-heaps.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ext-fibonacci-heaps.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ext-fibonacci-heaps.ipynb" download="ext-fibonacci-heaps.ipynb">Download</a></td></tr><tr><td><code>ext-van-emde-boas</code></td><td>van Emde Boas Trees</td><td class="nb-links"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ext-van-emde-boas.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ext-van-emde-boas.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ext-van-emde-boas.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ext-van-emde-boas.ipynb" download="ext-van-emde-boas.ipynb">Download</a></td></tr></tbody></table></div>
+
+<h2 id="cpe">CPE (UVa) solutions</h2>
+<p>CPE, the Collegiate Programming Examination, is a programming proficiency exam for university students in Taiwan, and most of its problems come from the UVa Online Judge. Each solution here is a complete program: it reads data from standard input and prints the answer to standard output, and the top of each file describes the problem and the idea behind the solution in our own words (in Traditional Chinese). Every problem also comes with test data we wrote ourselves, which you can use to test on your own computer like this:</p>
+<figure class="codeblock" data-lang="bash"><figcaption><span class="cb-title">Terminal</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-bash">cd code/problems/cpe
+python3 uva10810_ultra_quicksort.py &lt; tests/uva10810_ultra_quicksort/1.in</code></pre></figure>
+<p>For each problem's full statement, input and output format, and official samples, please visit the UVa or CPE official website.</p>
+<h3>Insertion sort <a class="more" href="../../en/sorting/insertion-sort/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/101/10107.pdf">UVa 10107 - What is the Median?</a><span class="p-algo">The insertion sort idea (bisect.insort puts each new number into a list that always stays sorted)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10107_what_is_the_median.py">Solution →</a></li>
+</ul>
+<h3>Merge sort <a class="more" href="../../en/sorting/merge-sort/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/108/10810.pdf">UVa 10810 - Ultra-QuickSort</a><span class="p-algo">Merge sort (counting inversions while merging), written as a bottom-up loop</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10810_ultra_quicksort.py">Solution →</a></li>
+</ul>
+<h3>Bubble sort <a class="more" href="../../en/sorting/bubble-sort/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/2/299.pdf">UVa 299 - Train Swapping</a><span class="p-algo">Bubble sort (counting adjacent swaps)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva299_train_swapping.py">Solution →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/103/10327.pdf">UVa 10327 - Flip Sort</a><span class="p-algo">Bubble sort (the number of adjacent swaps, which is the number of inversions)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10327_flip_sort.py">Solution →</a></li>
+</ul>
+<h3>Binary search <a class="more" href="../../en/searching/binary-search/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/104/10474.pdf">UVa 10474 - Where is the Marble?</a><span class="p-algo">Sort first, then binary search for &quot;the first position greater than or equal to x&quot; (lower_bound)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10474_where_is_the_marble.py">Solution →</a></li>
+</ul>
+<h3>Quicksort <a class="more" href="../../en/sorting/quick-sort/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10041.pdf">UVa 10041 - Vito&#x27;s Family</a><span class="p-algo">Quickselect (borrowing quicksort&#x27;s &quot;pick a pivot, split into two sides&quot; idea to find the median)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10041_vitos_family.py">Solution →</a></li>
+</ul>
+<h3>Linear-time sorting <a class="more" href="../../en/sorting/linear-time-sorting/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/114/11462.pdf">UVa 11462 - Age Sort</a><span class="p-algo">Counting sort (the values fall in a small range, so just count how often each value appears)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva11462_age_sort.py">Solution →</a></li>
+</ul>
+<h3>Elementary data structures <a class="more" href="../../en/data-structures/elementary/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/514.pdf">UVa 514 - Rails</a><span class="p-algo">Stack simulation</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva514_rails.py">Solution →</a></li>
+</ul>
+<h3>Dynamic programming <a class="more" href="../../en/techniques/dynamic-programming/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/6/674.pdf">UVa 674 - Coin Change</a><span class="p-algo">Dynamic programming (counting combinations: add the coin denominations one at a time, so different orders of the same coins are not counted twice)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva674_coin_change.py">Solution →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/104/10405.pdf">UVa 10405 - Longest Common Subsequence</a><span class="p-algo">Dynamic programming (longest common subsequence, keeping only two rows of the table)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10405_longest_common_subsequence.py">Solution →</a></li>
+</ul>
+<h3>Disjoint sets <a class="more" href="../../en/advanced-ds/disjoint-sets/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/105/10583.pdf">UVa 10583 - Ubiquitous Religions</a><span class="p-algo">Disjoint sets (Union-Find with union by rank + path compression)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10583_ubiquitous_religions.py">Solution →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/106/10608.pdf">UVa 10608 - Friends</a><span class="p-algo">Disjoint sets (Union-Find with union by size + path compression), also tracking how many people are in each group</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10608_friends.py">Solution →</a></li>
+</ul>
+<h3>Elementary graph algorithms <a class="more" href="../../en/graph/elementary/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/572.pdf">UVa 572 - Oil Deposits</a><span class="p-algo">Graph search (DFS with an explicit stack), connected components</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva572_oil_deposits.py">Solution →</a></li>
+</ul>
+<h3>Breadth-first search <a class="more" href="../../en/graph/bfs/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/439.pdf">UVa 439 - Knight Moves</a><span class="p-algo">Breadth-first search (BFS) to find the fewest moves on an 8 × 8 board</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva439_knight_moves.py">Solution →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/532.pdf">UVa 532 - Dungeon Master</a><span class="p-algo">Breadth-first search (BFS) in three dimensions</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva532_dungeon_master.py">Solution →</a></li>
+</ul>
+<h3>Minimum spanning trees <a class="more" href="../../en/graph/minimum-spanning-trees/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10034.pdf">UVa 10034 - Freckles</a><span class="p-algo">Minimum spanning tree (O(V²) Prim&#x27;s algorithm on a dense graph)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10034_freckles.py">Solution →</a></li>
+</ul>
+<h3>Single-source shortest paths <a class="more" href="../../en/graph/shortest-paths/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/558.pdf">UVa 558 - Wormholes</a><span class="p-algo">Bellman–Ford negative-cycle detection</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva558_wormholes.py">Solution →</a></li>
+</ul>
+<h3>Dijkstra&#x27;s algorithm <a class="more" href="../../en/graph/dijkstra/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/109/10986.pdf">UVa 10986 - Sending email</a><span class="p-algo">Dijkstra&#x27;s shortest-path algorithm (heapq as the priority queue)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10986_sending_email.py">Solution →</a></li>
+</ul>
+<h3>All-pairs shortest paths <a class="more" href="../../en/graph/all-pairs-shortest-paths/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/101/10171.pdf">UVa 10171 - Meeting Prof. Miguel...</a><span class="p-algo">Floyd–Warshall all-pairs shortest paths (run once on each of the two graphs)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10171_meeting_prof_miguel.py">Solution →</a></li>
+</ul>
+<h3>Maximum flow <a class="more" href="../../en/graph/maximum-flow/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/8/820.pdf">UVa 820 - Internet Bandwidth</a><span class="p-algo">Maximum flow (Edmonds–Karp: BFS finds augmenting paths in the residual network)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva820_internet_bandwidth.py">Solution →</a></li>
+</ul>
+<h3>Bipartite matching <a class="more" href="../../en/graph/bipartite-matching/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10080.pdf">UVa 10080 - Gopher II</a><span class="p-algo">Maximum bipartite matching (augmenting paths)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10080_gopher_ii.py">Solution →</a></li>
+</ul>
+<h3>Number theory <a class="more" href="../../en/topics/number-theory/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/3/374.pdf">UVa 374 - Big Mod</a><span class="p-algo">Modular exponentiation by repeated squaring</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva374_big_mod.py">Solution →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/102/10235.pdf">UVa 10235 - Simply Emirp</a><span class="p-algo">Sieve of Eratosthenes (build the prime table once, then each query is O(1))</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10235_simply_emirp.py">Solution →</a></li>
+</ul>
+<h3>String matching <a class="more" href="../../en/topics/string-matching/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/455.pdf">UVa 455 - Periodic Strings</a><span class="p-algo">KMP prefix function π (the longest prefix that is also a suffix gives the smallest period)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva455_periodic_strings.py">Solution →</a></li>
+</ul>
+
+<h2 id="leetcode">LeetCode solutions</h2>
+<p>Each LeetCode solution contains a <code>class Solution</code> and a short test meant only for your own computer. When you submit to LeetCode, copy just the <code>class Solution</code> part; when you run the file on your own computer, seeing "全部測試通過 ✓" ("all tests passed") means the solution is correct.</p>
+<figure class="codeblock" data-lang="bash"><figcaption><span class="cb-title">Terminal</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-bash">python3 code/problems/leetcode/0743_network_delay_time.py</code></pre></figure>
+<h3>Insertion sort <a class="more" href="../../en/sorting/insertion-sort/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/insertion-sort-list/">147. Insertion Sort List</a><span class="p-algo">Insertion sort</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0147_insertion_sort_list.py">Solution →</a></li>
+</ul>
+<h3>Merge sort <a class="more" href="../../en/sorting/merge-sort/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/merge-sorted-array/">88. Merge Sorted Array</a><span class="p-algo">The merge step of merge sort (filling from the back)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0088_merge_sorted_array.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-list/">148. Sort List</a><span class="p-algo">Merge sort (bottom-up, non-recursive version)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0148_sort_list.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/reverse-pairs/">493. Reverse Pairs</a><span class="p-algo">Merge sort (counting along the way, just before each merge)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0493_reverse_pairs.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-an-array/">912. Sort an Array</a><span class="p-algo">Merge sort</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0912_sort_an_array.py">Solution →</a></li>
+</ul>
+<h3>Binary search <a class="more" href="../../en/searching/binary-search/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/search-in-rotated-sorted-array/">33. Search in Rotated Sorted Array</a><span class="p-algo">Binary search</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0033_search_in_rotated_sorted_array.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/">34. Find First and Last Position of Element in Sorted Array</a><span class="p-algo">Binary search (lower_bound / upper_bound)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0034_find_first_and_last_position_of_element_in_sorted_array.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/search-insert-position/">35. Search Insert Position</a><span class="p-algo">Binary search</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0035_search_insert_position.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sqrtx/">69. Sqrt(x)</a><span class="p-algo">Binary search (binary search on the answer)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0069_sqrtx.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/first-bad-version/">278. First Bad Version</a><span class="p-algo">Binary search (finding the boundary)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0278_first_bad_version.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/binary-search/">704. Binary Search</a><span class="p-algo">Binary search</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0704_binary_search.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/koko-eating-bananas/">875. Koko Eating Bananas</a><span class="p-algo">Binary search (binary search on the answer)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0875_koko_eating_bananas.py">Solution →</a></li>
+</ul>
+<h3>Divide-and-conquer <a class="more" href="../../en/basics/divide-and-conquer/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/powx-n/">50. Pow(x, n)</a><span class="p-algo">Divide and conquer (fast exponentiation by repeated squaring)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0050_powx_n.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/maximum-subarray/">53. Maximum Subarray</a><span class="p-algo">Kadane&#x27;s algorithm (plus an O(n log n) divide-and-conquer version for comparison)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0053_maximum_subarray.py">Solution →</a></li>
+</ul>
+<h3>Probability and randomization <a class="more" href="../../en/basics/probabilistic-analysis/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/linked-list-random-node/">382. Linked List Random Node</a><span class="p-algo">Reservoir sampling</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0382_linked_list_random_node.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shuffle-an-array/">384. Shuffle an Array</a><span class="p-algo">Fisher–Yates shuffle</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0384_shuffle_an_array.py">Solution →</a></li>
+</ul>
+<h3>Heapsort <a class="more" href="../../en/sorting/heapsort/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/top-k-frequent-elements/">347. Top K Frequent Elements</a><span class="p-algo">Counting with a hash table + a min-heap of size k (the top k)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0347_top_k_frequent_elements.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/">703. Kth Largest Element in a Stream</a><span class="p-algo">A min-heap of size k (always holding the current top k)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0703_kth_largest_element_in_a_stream.py">Solution →</a></li>
+</ul>
+<h3>Quicksort <a class="more" href="../../en/sorting/quick-sort/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-colors/">75. Sort Colors</a><span class="p-algo">Three-way partitioning from quicksort</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0075_sort_colors.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-an-array/">215. Kth Largest Element in an Array</a><span class="p-algo">Quickselect (random pivot + three-way partitioning)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0215_kth_largest_element_in_an_array.py">Solution →</a></li>
+</ul>
+<h3>Linear-time sorting <a class="more" href="../../en/sorting/linear-time-sorting/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/maximum-gap/">164. Maximum Gap</a><span class="p-algo">The bucket sort idea + the pigeonhole principle (keeping only each bucket&#x27;s minimum and maximum)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0164_maximum_gap.py">Solution →</a></li>
+</ul>
+<h3>Medians and order statistics <a class="more" href="../../en/sorting/order-statistics/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/k-closest-points-to-origin/">973. K Closest Points to Origin</a><span class="p-algo">Quickselect (keyed on the squared distance; partition only, no full sort)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0973_k_closest_points_to_origin.py">Solution →</a></li>
+</ul>
+<h3>Elementary data structures <a class="more" href="../../en/data-structures/elementary/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/valid-parentheses/">20. Valid Parentheses</a><span class="p-algo">Stack</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0020_valid_parentheses.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/implement-queue-using-stacks/">232. Implement Queue using Stacks</a><span class="p-algo">A queue built from two stacks (amortized analysis)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0232_implement_queue_using_stacks.py">Solution →</a></li>
+</ul>
+<h3>Hash tables <a class="more" href="../../en/data-structures/hash-tables/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/two-sum/">1. Two Sum</a><span class="p-algo">Hash table (Python dict)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0001_two_sum.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/lru-cache/">146. LRU Cache</a><span class="p-algo">Hash table + doubly linked list with a sentinel</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0146_lru_cache.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/design-hashset/">705. Design HashSet</a><span class="p-algo">Hash table (chaining), doubling the table when the load factor gets too high</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0705_design_hashset.py">Solution →</a></li>
+</ul>
+<h3>Binary search trees <a class="more" href="../../en/data-structures/binary-search-trees/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/validate-binary-search-tree/">98. Validate Binary Search Tree</a><span class="p-algo">Inorder traversal of a binary search tree (iterative version with a stack)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0098_validate_binary_search_tree.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/">230. Kth Smallest Element in a BST</a><span class="p-algo">Inorder traversal of a binary search tree (stopping at the k-th node)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0230_kth_smallest_element_in_a_bst.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/delete-node-in-a-bst/">450. Delete Node in a BST</a><span class="p-algo">Deletion from a binary search tree (three cases + letting the successor take over)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0450_delete_node_in_a_bst.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/insert-into-a-binary-search-tree/">701. Insert into a Binary Search Tree</a><span class="p-algo">Insertion into a binary search tree (search down until you reach an empty spot)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0701_insert_into_a_binary_search_tree.py">Solution →</a></li>
+</ul>
+<h3>Dynamic programming <a class="more" href="../../en/techniques/dynamic-programming/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/edit-distance/">72. Edit Distance</a><span class="p-algo">Dynamic programming (2D table, keeping only two rows to save space)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0072_edit_distance.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/longest-increasing-subsequence/">300. Longest Increasing Subsequence</a><span class="p-algo">The dynamic programming idea, sped up with binary search (&quot;how small can the last element be for each length?&quot;)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0300_longest_increasing_subsequence.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/coin-change/">322. Coin Change</a><span class="p-algo">Dynamic programming (filling the table bottom-up: the fewest coins needed to make each amount)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0322_coin_change.py">Solution →</a></li>
+</ul>
+<h3>Greedy algorithms <a class="more" href="../../en/techniques/greedy/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/non-overlapping-intervals/">435. Non-overlapping Intervals</a><span class="p-algo">Greedy algorithm (activity selection: sort by end time and always keep the interval that ends first)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0435_non_overlapping_intervals.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/assign-cookies/">455. Assign Cookies</a><span class="p-algo">Greedy algorithm (sort, then two pointers: each cookie goes to the child with the smallest appetite it can satisfy)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0455_assign_cookies.py">Solution →</a></li>
+</ul>
+<h3>Augmenting data structures <a class="more" href="../../en/advanced-ds/augmenting/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/my-calendar-i/">729. My Calendar I</a><span class="p-algo">Overlap search in an interval tree (each search-tree node also stores the latest end time in its subtree)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0729_my_calendar_i.py">Solution →</a></li>
+</ul>
+<h3>Disjoint sets <a class="more" href="../../en/advanced-ds/disjoint-sets/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/number-of-provinces/">547. Number of Provinces</a><span class="p-algo">Disjoint sets (Union-Find with union by rank + path compression)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0547_number_of_provinces.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/redundant-connection/">684. Redundant Connection</a><span class="p-algo">Disjoint sets (Union-Find) to detect &quot;would adding this edge create a cycle?&quot;</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0684_redundant_connection.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/accounts-merge/">721. Accounts Merge</a><span class="p-algo">Disjoint sets (Union-Find) with each email as an element; emails in the same account are merged together</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0721_accounts_merge.py">Solution →</a></li>
+</ul>
+<h3>Elementary graph algorithms <a class="more" href="../../en/graph/elementary/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule/">207. Course Schedule</a><span class="p-algo">Topological sort (Kahn&#x27;s algorithm: in-degrees + a queue), cycle detection in a directed graph</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0207_course_schedule.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule-ii/">210. Course Schedule II</a><span class="p-algo">Topological sort (DFS, ordered by decreasing finish time)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0210_course_schedule_ii.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/all-paths-from-source-to-target/">797. All Paths From Source to Target</a><span class="p-algo">Depth-first search (DFS) + backtracking, directed acyclic graph</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0797_all_paths_from_source_to_target.py">Solution →</a></li>
+</ul>
+<h3>Breadth-first search <a class="more" href="../../en/graph/bfs/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/binary-tree-level-order-traversal/">102. Binary Tree Level Order Traversal</a><span class="p-algo">Breadth-first search (BFS, one whole level at a time)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0102_binary_tree_level_order_traversal.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/word-ladder/">127. Word Ladder</a><span class="p-algo">Breadth-first search (BFS)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0127_word_ladder.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/number-of-islands/">200. Number of Islands</a><span class="p-algo">Breadth-first search (BFS)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0200_number_of_islands.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/rotting-oranges/">994. Rotting Oranges</a><span class="p-algo">Multi-source breadth-first search (multi-source BFS)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0994_rotting_oranges.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-path-in-binary-matrix/">1091. Shortest Path in Binary Matrix</a><span class="p-algo">Breadth-first search (BFS, 8 directions)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1091_shortest_path_in_binary_matrix.py">Solution →</a></li>
+</ul>
+<h3>Minimum spanning trees <a class="more" href="../../en/graph/minimum-spanning-trees/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/min-cost-to-connect-all-points/">1584. Min Cost to Connect All Points</a><span class="p-algo">Minimum spanning tree (O(V²) Prim&#x27;s algorithm on a dense graph)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1584_min_cost_to_connect_all_points.py">Solution →</a></li>
+</ul>
+<h3>Single-source shortest paths <a class="more" href="../../en/graph/shortest-paths/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">787. Cheapest Flights Within K Stops</a><span class="p-algo">Bellman–Ford (with a limited number of rounds)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0787_cheapest_flights_within_k_stops.py">Solution →</a></li>
+</ul>
+<h3>Dijkstra&#x27;s algorithm <a class="more" href="../../en/graph/dijkstra/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/network-delay-time/">743. Network Delay Time</a><span class="p-algo">Dijkstra&#x27;s shortest-path algorithm</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0743_network_delay_time.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/path-with-maximum-probability/">1514. Path with Maximum Probability</a><span class="p-algo">Dijkstra&#x27;s shortest-path algorithm (adapted to find the path with the highest success probability)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1514_path_with_maximum_probability.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/path-with-minimum-effort/">1631. Path With Minimum Effort</a><span class="p-algo">Dijkstra&#x27;s shortest-path algorithm (a path&#x27;s cost becomes &quot;the largest height difference along the way&quot;)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1631_path_with_minimum_effort.py">Solution →</a></li>
+</ul>
+<h3>All-pairs shortest paths <a class="more" href="../../en/graph/all-pairs-shortest-paths/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/">1334. Find the City With the Smallest Number of Neighbors at a Threshold Distance</a><span class="p-algo">Floyd–Warshall all-pairs shortest paths</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1334_find_the_city_with_the_smallest_number_of_neighbors_at_a_threshold_distance.py">Solution →</a></li>
+</ul>
+<h3>Parallel algorithms <a class="more" href="../../en/topics/parallel-algorithms/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/print-in-order/">1114. Print in Order</a><span class="p-algo">The fork-join parallel model, ordering in a computation DAG (synchronized with threading.Event)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1114_print_in_order.py">Solution →</a></li>
+</ul>
+<h3>Polynomials and FFT <a class="more" href="../../en/topics/fft/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/multiply-strings/">43. Multiply Strings</a><span class="p-algo">Grade-school long multiplication (treat the digits as coefficients, multiply the polynomials, then carry); for very long inputs, the FFT can be used instead</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0043_multiply_strings.py">Solution →</a></li>
+</ul>
+<h3>Number theory <a class="more" href="../../en/topics/number-theory/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/count-primes/">204. Count Primes</a><span class="p-algo">Sieve of Eratosthenes</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0204_count_primes.py">Solution →</a></li>
+</ul>
+<h3>String matching <a class="more" href="../../en/topics/string-matching/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/">28. Find the Index of the First Occurrence in a String</a><span class="p-algo">KMP string matching (prefix function π)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0028_find_the_index_of_the_first_occurrence_in_a_string.py">Solution →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-palindrome/">214. Shortest Palindrome</a><span class="p-algo">KMP prefix function π (finding the longest palindromic prefix)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0214_shortest_palindrome.py">Solution →</a></li>
+</ul>
+<h3>NP-completeness <a class="more" href="../../en/topics/np-completeness/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/partition-to-k-equal-sum-subsets/">698. Partition to K Equal Sum Subsets</a><span class="p-algo">Bitmask dynamic programming (bitmask DP); an NP-complete problem in the subset-sum family</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0698_partition_to_k_equal_sum_subsets.py">Solution →</a></li>
+</ul>
+<h3>Approximation <a class="more" href="../../en/topics/approximation/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-shortest-superstring/">943. Find the Shortest Superstring</a><span class="p-algo">Bitmask dynamic programming (similar to Held–Karp for the traveling salesman problem); greedy merging is a common approximation algorithm</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0943_find_the_shortest_superstring.py">Solution →</a></li>
+</ul>
+<h3>Computational geometry <a class="more" href="../../en/topics/computational-geometry/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/erect-the-fence/">587. Erect the Fence</a><span class="p-algo">Convex hull (Andrew&#x27;s monotone chain), keeping collinear points on the edges</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0587_erect_the_fence.py">Solution →</a></li>
+</ul>
+<h3>Matrices <a class="more" href="../../en/math/matrices/">Back to the lesson →</a></h3>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/rotate-image/">48. Rotate Image</a><span class="p-algo">Matrix transpose + reversing each row (in place, O(1) extra space)</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0048_rotate_image.py">Solution →</a></li>
+</ul>
+
+<h2 id="s1">Tips for solving problems</h2>
+<ul>
+  <li><strong>Think it through before you type.</strong> Work a small example by hand on paper, and make sure you know "what each step does" before you start typing. This habit saves an enormous amount of debugging time.</li>
+  <li><strong>Estimate the complexity first.</strong> Check how much data there is: a hundred thousand items usually call for O(<var>n</var> log <var>n</var>) or better, while a few thousand might be fine with O(<var>n</var><sup>2</sup>).</li>
+  <li><strong>Watch the edge cases.</strong> Empty input, a single element, everything the same size, answers that don't fit in a 32-bit integer: many bugs hide in places like these.</li>
+  <li><strong>Getting it wrong is good, too.</strong> Every Wrong Answer is telling you something you hadn't thought of yet. Write it down, and you won't make that mistake again.</li>
+</ul>
+<p>For code skeletons you can use directly, take a look at the <a href="../../en/practice/templates/">solution templates</a>.</p>
+</article>
+
+
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#setup">Running the notebooks on your own computer</a></li><li><a href="#notebooks">All the Python notebooks</a></li><li><a href="#cpe">CPE (UVa) solutions</a></li><li><a href="#leetcode">LeetCode solutions</a></li><li><a href="#s1">Tips for solving problems</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

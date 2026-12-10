@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B-Trees Visualized: Disk Blocks, Minimum Degree t, Node Splits and B+ Trees | Algorithms, Gently</title>
+<meta name="description" content="See with interactive animations why B-trees suit disks and databases: what the minimum degree t means, why the height stays below log_t((n+1)/2), how many blocks a search reads, insertion that splits full nodes on the way down, borrowing and merging during deletion, and how B+ trees power indexes and file systems.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/advanced-ds/b-trees/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/advanced-ds/b-trees/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/advanced-ds/b-trees/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/advanced-ds/b-trees/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="B-Trees">
+<meta property="og:description" content="See with interactive animations why B-trees suit disks and databases: what the minimum degree t means, why the height stays below log_t((n+1)/2), how many blocks a search reads, insertion that splits full nodes on the way down, borrowing and merging during deletion, and how B+ trees power indexes and file systems.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/advanced-ds/b-trees/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/btree.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "B-Trees",
+   "description": "See with interactive animations why B-trees suit disks and databases: what the minimum degree t means, why the height stays below log_t((n+1)/2), how many blocks a search reads, insertion that splits full nodes on the way down, borrowing and merging during deletion, and how B+ trees power indexes and file systems.",
+   "url": "https://algorithm.sectools.tw/en/advanced-ds/b-trees/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "B-trees",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "B-trees",
+     "item": "https://algorithm.sectools.tw/en/advanced-ds/b-trees/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch18" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../advanced-ds/b-trees/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/advanced-ds/b-trees/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18" aria-current="page"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-V">Part V: Advanced Data Structures</a></li><li aria-current="page">B-trees</li></ol></nav>
+<p class="eyebrow">Chapter 18 · Part V Advanced Data Structures</p>
+<h1>B-Trees</h1>
+
+<ul class="chips"><li>About 23 min</li><li>3 interactive visualizations</li><li>Python notebook</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">So far, all the search trees you've met have lived in memory, where comparing once and stepping down a level are so fast you barely notice them. But when there's too much data to fit in memory and it has to live on disk, "stepping down a level" turns into "reading the disk once," which can be thousands or even a hundred thousand times slower than a comparison in memory. The B-tree is a search tree designed for that world: it grows wide and short, so that every disk read rules out a huge chunk of the data.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine you're looking for a book in an enormous library. This library has an unusual rule: every time you want to know "which direction is my book," you have to walk over to an information desk and ask, and every trip takes several minutes.</p>
+<p>If each desk can only say "call numbers smaller than this go left, larger ones go right," you might have to visit twenty or thirty desks before you find your book, and there goes your whole afternoon. But if every desk has a big directory posted on it, saying "call numbers 0 to 999, second floor; 1000 to 1999, third floor; …," then each visit narrows the range down to a few hundredth of what it was, and three or four questions might be all you need.</p>
+<p>The difference between those two kinds of desks is the difference between a binary search tree and a B-tree. Walking (reading the disk) is expensive; reading the directory (comparing in memory) is cheap. If every trip costs that much, you might as well bring back as much information as possible from each one. Every node of a B-tree is one of those big directories packed with dividing lines.</p>
+
+<h2 id="s2">Why disks love wide, short trees</h2>
+<p>A computer's memory (RAM) is fast, but its capacity is limited, and its contents vanish when the power goes off. Data that's truly large and needs to be kept long term lives on a hard disk drive (HDD) or a solid-state drive (SSD). These storage devices share one trait: they don't read one byte at a time, but a whole <strong>block</strong> at once, usually 4 KB to 16 KB.</p>
+<p>On a hard drive, the read head first has to move to the right track and then wait for the platter to spin to the right spot, and that waiting alone takes several milliseconds. Once reading starts, finishing the whole block takes only a little longer. In other words, <strong>reading 1 byte takes almost the same time as reading 8000 bytes</strong>. An SSD has no moving parts and is much faster, but a random read still takes tens to hundreds of microseconds, hundreds of times slower than memory.</p>
+<p>So in the world of disks, the most important measure of a data structure is "how many blocks does it read," not "how many comparisons does it make." Suppose you have a billion records:</p>
+<ul>
+  <li>With a perfectly balanced binary search tree, each node holds just one key, and the tree is about 30 levels tall. One lookup may read up to 30 blocks, about 0.3 seconds on a hard drive. Your website's users would have lost patience long ago.</li>
+  <li>If each node packs in a thousand keys with a thousand and one children, the height drops to about 2, and reading 3 blocks per lookup is enough. On top of that, the root usually stays in memory the whole time, so in practice you might only read once or twice.</li>
+</ul>
+<p>The calculator below lets you get a feel for this yourself. Choose an amount of data, then adjust the B-tree's minimum degree t (we'll define it properly in a moment; for now, think of it as "roughly half the number of keys a node can hold"), and see how many disk reads it takes.</p>
+
+<figure class="viz" data-viz="ch18-btree-height">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Pick an amount of data and a value of t, and see how many disk reads a binary tree and a B-tree each need.</p>
+  <noscript><p>This interactive tool needs JavaScript to work, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>You'll notice that once t reaches a few hundred, the height falls to a single digit, and growing the data from a billion to a trillion adds only one level. That's the power of a bigger logarithm base: log<sub>2</sub> of a billion is about 30, while log<sub>1000</sub> of a billion is only 3.</p>
+
+<h2 id="s3">The rules of a B-tree</h2>
+<p>A B-tree uses an integer <var>t</var> (<var>t</var> ≥ 2) to describe how "wide" it is. This number is called the <strong>minimum degree</strong>, and every rule revolves around it.</p>
+
+<aside class="callout def"><p class="callout-title">Definition: a B-tree with minimum degree t</p>
+<p>1. Each node stores a list of keys <strong>sorted from smallest to largest</strong>. If a node has <var>k</var> keys and isn't a leaf, it has exactly <var>k</var> + 1 children.<br>
+2. The keys are dividing lines between the children: every key under the <var>i</var>-th child lies between the (<var>i</var> − 1)-th key and the <var>i</var>-th key (the leftmost child has no lower limit, and the rightmost has no upper limit).<br>
+3. All the leaves are on the same level.<br>
+4. Each node has at most 2<var>t</var> − 1 keys (and so at most 2<var>t</var> children). A node with exactly 2<var>t</var> − 1 keys is called "full."<br>
+5. Every node except the root must have at least <var>t</var> − 1 keys (and, if it isn't a leaf, at least <var>t</var> children). As long as the tree isn't empty, the root has at least 1 key.</p>
+</aside>
+
+<figure class="diagram"><svg viewBox="0 0 520 175" role="img" aria-label="A B-tree node holding the three keys 20, 40 and 60, with four children below it covering keys smaller than 20, from 20 to 40, from 40 to 60, and larger than 60">
+  <rect x="110" y="18" width="300" height="46" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+  <line x1="210" y1="18" x2="210" y2="64" stroke="var(--line)" stroke-width="2"/>
+  <line x1="310" y1="18" x2="310" y2="64" stroke="var(--line)" stroke-width="2"/>
+  <text x="160" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">20</text>
+  <text x="260" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">40</text>
+  <text x="360" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">60</text>
+  <line x1="114" y1="64" x2="60" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="210" y1="64" x2="200" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="310" y1="64" x2="320" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="406" y1="64" x2="460" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <rect x="14" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="154" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="274" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="414" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="60" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">below 20</text>
+  <text x="200" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">20 to 40</text>
+  <text x="320" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">40 to 60</text>
+  <text x="460" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">above 60</text>
+</svg><figcaption>A node with 3 keys has 4 children; the keys act like signposts that tell you which child to head for.</figcaption></figure>
+
+<p>Each rule is there to protect something:</p>
+<ul>
+  <li><strong>Sorted keys that act as dividing lines</strong> let you decide which child to visit while looking at a single node. It's the same spirit as "smaller left, larger right" in a binary search tree, just with many directions to choose from at once.</li>
+  <li><strong>All leaves on the same level</strong> means the tree is always perfectly balanced: walking from the root to any leaf passes through the same number of nodes, so no path is ever unusually long.</li>
+  <li><strong>At most 2<var>t</var> − 1 keys</strong> lets one node fit neatly into one disk block. In practice, you decide the block size first and then work backward to find <var>t</var>.</li>
+  <li><strong>At least <var>t</var> − 1 keys</strong> keeps the tree from becoming "tall and skinny." With every node at least half full, the tree branches enough to stay short, and not too much disk space goes to waste.</li>
+</ul>
+<p>When <var>t</var> = 2, each node has 1 to 3 keys and 2 to 4 children. A tree like that has its own name: the <strong>2-3-4 tree</strong>. It's really the other side of the same coin as a <a href="../../../en/data-structures/red-black-trees/">red-black tree</a>: split each node of a 2-3-4 tree into one black node plus a few red nodes, and you get a red-black tree. So if the red-black rotation rules feel hard to remember, looking at them again from the B-tree side often makes everything click.</p>
+<div class="note">What the "B" in "B-tree" stands for has never been officially explained, not even by its inventors. Some guess "balanced," some guess "broad," and some guess it's the company where the inventors worked. Think of it as a little historical puzzle.</div>
+
+<h2 id="s4">Just how short is it?</h2>
+<p>The B-tree's most important guarantee is its height. Intuitively, the number of nodes at least multiplies by <var>t</var> at each level, so the height is roughly log<sub><var>t</var></sub> <var>n</var>. Stated precisely:</p>
+<aside class="callout key"><p class="callout-title">Key point: the height limit</p>
+<p>A B-tree with <var>n</var> keys (<var>n</var> ≥ 1) and minimum degree <var>t</var> has a height <var>h</var> (the number of edges from the root to a leaf) that satisfies</p>
+<div class="formula"><var>h</var> ≤ log<sub><var>t</var></sub>((<var>n</var> + 1) / 2)</div>
+</aside>
+<p>Why? The derivation isn't hard, but on a first read you can skip it and just remember the result. Let's ask: what is the <em>fewest</em> keys a B-tree of height <var>h</var> can have? To keep the number of keys as small as possible, give every node only the minimum:</p>
+<ul>
+  <li>Level 0 is just the root, with at least 1 key, so at least 2 children.</li>
+  <li>Level 1 has at least 2 nodes, each with at least <var>t</var> children, so level 2 has at least 2<var>t</var> nodes.</li>
+  <li>Continuing the same way, level <var>i</var> (<var>i</var> ≥ 1) has at least 2<var>t</var><sup><var>i</var>−1</sup> nodes, each with at least <var>t</var> − 1 keys.</li>
+</ul>
+<p>Adding them up:</p>
+<div class="formula"><var>n</var> ≥ 1 + (<var>t</var> − 1) · (2 + 2<var>t</var> + 2<var>t</var><sup>2</sup> + … + 2<var>t</var><sup><var>h</var>−1</sup>) = 1 + 2(<var>t</var><sup><var>h</var></sup> − 1) = 2<var>t</var><sup><var>h</var></sup> − 1</div>
+<p>The middle step uses the sum of a geometric series: (<var>t</var> − 1)(1 + <var>t</var> + … + <var>t</var><sup><var>h</var>−1</sup>) = <var>t</var><sup><var>h</var></sup> − 1. Rearranging gives <var>t</var><sup><var>h</var></sup> ≤ (<var>n</var> + 1) / 2, and taking the base-<var>t</var> logarithm of both sides gives the result above.</p>
+<p>Plug in some numbers to get a feel for it: with <var>t</var> = 512 and <var>n</var> = a billion, (<var>n</var> + 1) / 2 is about 500 million, while 512<sup>3</sup> is about 134 million and 512<sup>4</sup> is about 68.7 billion, so the height is at most 3. In other words, <strong>going from the root to a leaf reads at most 4 nodes</strong>. And that's the worst case, where every node is only half full; real trees are usually fuller and shorter.</p>
+
+<h2 id="s5">Searching: every node you read rules out a huge chunk</h2>
+<p>Finding a key <var>k</var> in a B-tree works in the same spirit as searching a binary search tree, except that each node has several keys to look at:</p>
+<ol>
+  <li>Start at the root, and read this node from disk into memory.</li>
+  <li>Scan the node from left to right for the first key that is "not smaller than <var>k</var>." If it equals <var>k</var>, you've found it.</li>
+  <li>Otherwise, if this node is a leaf, <var>k</var> isn't in the tree.</li>
+  <li>If it isn't a leaf, <var>k</var> can only be under the child that matches the spot where you stopped, and you can ignore every other child entirely. Read that child and go back to step 2.</li>
+</ol>
+<p>The demo below marks every "read one node." Try searching for a number that's there and one that isn't, and count the reads. Then switch <var>t</var> from 2 to 3 and see whether the tree gets shorter with the same number of keys.</p>
+
+<figure class="viz" data-viz="ch18-btree-search">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for searching a B-tree"><li><span class="tok-k">def</span> <span class="tok-f">search</span>(x, k):</li><li>    i = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:</li><li>        i += <span class="tok-n">1</span></li><li>    <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> x.keys[i] == k:</li><li>        <span class="tok-k">return</span> x, i        <span class="tok-c"># found it</span></li><li>    <span class="tok-k">if</span> x.leaf:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>        <span class="tok-c"># reached a leaf, still not here</span></li><li>    child = x.children[i]  <span class="tok-c"># read one block from disk</span></li><li>    <span class="tok-k">return</span> search(child, k)</li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>How long does it take? Let's look at two kinds of cost:</p>
+<ul>
+  <li><strong>Disk reads</strong>: one node per level, for O(<var>h</var>) = O(log<sub><var>t</var></sub> <var>n</var>) reads in total. This is the part that really decides the speed.</li>
+  <li><strong>Comparisons in memory</strong>: at most 2<var>t</var> − 1 per node, for O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>) in total. If you use <a href="../../../en/searching/binary-search/">binary search</a> inside each node instead, each node needs only O(log <var>t</var>) comparisons, for a total of O(log <var>t</var> · log<sub><var>t</var></sub> <var>n</var>) = O(log <var>n</var>), the same as a balanced binary search tree.</li>
+</ul>
+<p>In other words, a B-tree gives up nothing in comparisons while pulling far ahead in disk reads. That's exactly why it rules the database world.</p>
+
+<h2 id="s6">Insertion: split first, then go down</h2>
+<p>A new key always ends up in some leaf, just as in a binary search tree. The trouble is that the leaf might already be full (with 2<var>t</var> − 1 keys) and have no room for it. A B-tree handles this with a <strong>split</strong>:</p>
+<aside class="callout def"><p class="callout-title">Splitting a full node</p>
+<p>A full node has 2<var>t</var> − 1 keys. Move the one in the exact middle (the <var>t</var>-th key) up into the parent. The <var>t</var> − 1 keys on its left stay where they are, and the <var>t</var> − 1 keys on its right move into a new node, which becomes the parent's child just to the right of the median. If the node being split isn't a leaf, its 2<var>t</var> children are divided half and half too.</p>
+</aside>
+<p>After a split, the left and right halves each have exactly <var>t</var> − 1 keys, which meets the "at least <var>t</var> − 1" rule. The median moves up and becomes the dividing line between the two halves, so the ordering rule isn't broken either. There's just one catch: <strong>the parent must still have room</strong> to take in the median.</p>
+<p>What if the parent is full too? One approach is to insert first and, once the leaf overflows, split upward, all the way to the root if necessary. That works, but it means "walking down and then walking back up." Here's another, very elegant approach that finishes in a single trip from top to bottom:</p>
+<aside class="callout key"><p class="callout-title">Key point: on the way down, split anything full</p>
+<p>As you walk from the root toward a leaf, whenever you're about to step into a child that's already full, split it first and then continue down. This guarantees that whenever you arrive at a node, its parent is not full, so the median from a split always has somewhere to go. And when you reach the leaf, it's sure to have room too.</p>
+</aside>
+<p>It's a bit like packing your bag before a trip: rather than scrambling when you pick up a souvenir along the way and discover it won't fit, you check that there's still space at every stop.</p>
+<p>The root needs special handling, because it has no parent. If the root is already full, first make a new, empty root, make the old root its only child, and then split the old root. This is <strong>the only way a B-tree grows taller</strong>: it doesn't grow downward from the leaves, but upward from the root. That's exactly why all the leaves always stay on the same level.</p>
+
+<figure class="viz" data-viz="ch18-btree-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for inserting into a B-tree"><li><span class="tok-k">def</span> <span class="tok-f">insert</span>(tree, k):</li><li>    t = tree.t</li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(tree.root.keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:  <span class="tok-c"># the root is full</span></li><li>        old, tree.root = tree.root, Node(leaf=<span class="tok-k">False</span>)</li><li>        tree.root.children.append(old)</li><li>        split_child(tree, tree.root, <span class="tok-n">0</span>)   <span class="tok-c"># the tree grows a level</span></li><li>    x = tree.root</li><li>    <span class="tok-k">while</span> <span class="tok-k">not</span> x.leaf:</li><li>        i = bisect.bisect(x.keys, k)      <span class="tok-c"># which child to visit</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(x.children[i].keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:</li><li>            split_child(tree, x, i)       <span class="tok-c"># the median moves into x</span></li><li>            <span class="tok-k">if</span> k &gt; x.keys[i]:</li><li>                i += <span class="tok-n">1</span></li><li>        x = x.children[i]</li><li>    bisect.insort(x.keys, k)              <span class="tok-c"># put it in the leaf</span></li></ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<p>In the code alongside, <code>bisect.bisect(x.keys, k)</code> returns the position of "the first key larger than <var>k</var>," which is the number of the child <var>k</var> should step into; <code>bisect.insort(x.keys, k)</code> inserts <var>k</var> into the leaf's list in sorted order. The full code for <code>split_child</code> is in the "Try it in Python" section below.</p>
+<p>The demo plays a tree with <var>t</var> = 2 by default. Once you've watched it, try switching to <var>t</var> = 3 and watching again: the nodes get wider, there are noticeably fewer splits, and the tree grows more slowly. Also try "Insert in increasing order." For a binary search tree that's the worst possible input, turning the tree into a long chain, but in a B-tree all the leaves still sit neatly on the same level.</p>
+
+<h3>Walking through it step by step</h3>
+<p>Let's use a B-tree with <var>t</var> = 3 (at most 5 keys and at least 2 keys per node) and insert 10, 20, 30, 40, 50, 60, 70, 80, 90 in order.</p>
+<ol>
+  <li>Insert 10 through 50: the tree has only a root node, which is also a leaf. The keys go in one by one, giving "10 · 20 · 30 · 40 · 50," which is exactly full.</li>
+  <li>Insert 60: the root is full, so the tree grows taller first. The median 30 becomes the new root, with the left half "10 · 20" and the right half "40 · 50" as its children. Then 60 is larger than 30, so it goes right and lands in "40 · 50 · 60."</li>
+  <li>Insert 70 and 80: both go to the right child, and that leaf becomes "40 · 50 · 60 · 70 · 80," full again. Notice that nothing happens at this point; being full doesn't break any rule.</li>
+  <li>Insert 90: the root "30" isn't full, so we can go down. 90 belongs in the right child, but it's full, so split it first: the median 60 moves into the root, which becomes "30 · 60," with the left half "40 · 50" and the right half "70 · 80." 90 is larger than 60, so it goes into "70 · 80," which becomes "70 · 80 · 90."</li>
+</ol>
+<p>The final tree has the root "30 · 60" with three leaves below it: "10 · 20," "40 · 50" and "70 · 80 · 90." In the demo, you can choose <var>t</var> = 3, press "Clear," and type in these numbers one by one to compare.</p>
+
+<h3>Why this works</h3>
+<p>All we need to check is that no step breaks a B-tree rule:</p>
+<ul>
+  <li><strong>A split</strong> keeps the ordering (the median is exactly the dividing line between the halves), keeps the key counts within limits (each half has <var>t</var> − 1, and the parent gains one key but wasn't full), and doesn't change the depth of any leaf.</li>
+  <li><strong>Splitting the root</strong> adds 1 to the depth of every node at once, so the leaves are still all on the same level.</li>
+  <li><strong>Putting a key into a leaf</strong> only happens when the leaf isn't full, and "split on the way down" guarantees that.</li>
+</ul>
+<p>As for time: there's a single trip from the root to a leaf, at most one split per level, and each split reads and writes only a constant number of nodes. So insertion needs only O(<var>h</var>) = O(log<sub><var>t</var></sub> <var>n</var>) disk reads and writes, while the work in memory is O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>) (a split moves about <var>t</var> keys).</p>
+
+<h2 id="s7">Deletion: borrow one, or merge</h2>
+<p>Deletion is the fussiest operation in a B-tree, with lots of details, but its core idea mirrors insertion, so we'll just look at the outline.</p>
+<p>Insertion worries about nodes getting "too full," so it splits before going down. Deletion worries about nodes getting "too empty," dropping below <var>t</var> − 1 keys after one is removed. So deletion also uses a "fix it before going down" strategy:</p>
+<aside class="callout key"><p class="callout-title">Key point: before going down, make sure the child has at least t keys</p>
+<p>Whenever you're about to step into a child, first make sure it has at least <var>t</var> keys, one more than the minimum. That way, whatever gets deleted beneath it later, it can never become too empty.</p>
+</aside>
+<p>If that child has only <var>t</var> − 1 keys, there are two ways to fix it:</p>
+<ul>
+  <li><strong>Borrow one from a sibling.</strong> If a neighboring sibling has at least <var>t</var> keys, do a "transfer through the parent": the parent's dividing key moves down to this child, and the sibling's key closest to this side moves up into the parent to fill the dividing line's spot (if the sibling isn't a leaf, its child pointer on that side comes along too). This is a lot like a red-black tree rotation.</li>
+  <li><strong>Merge with a sibling.</strong> If the siblings on both sides also have only <var>t</var> − 1 keys, combine the child, a sibling, and the parent's dividing key between them into a single node: (<var>t</var> − 1) + 1 + (<var>t</var> − 1) = 2<var>t</var> − 1 keys, exactly full. The parent loses one key, but since we made sure it had at least <var>t</var> keys before arriving there, that's no problem.</li>
+</ul>
+<p>Where the key being deleted lives also splits into two cases:</p>
+<ul>
+  <li><strong>In a leaf</strong>: just remove it. Thanks to the guarantee above, the leaf still follows the rules after losing one key.</li>
+  <li><strong>In an internal node</strong>: you can't simply remove it, or the two children around it would lose their dividing line. The approach is a lot like deleting from a binary search tree: replace it with its "predecessor" (the largest key in the left subtree) or its "successor" (the smallest key in the right subtree), then go into that subtree and delete the replacement. If the children on both sides have only <var>t</var> − 1 keys and there's nothing easy to borrow, first merge them together with this key into one node, then keep deleting inside the merged node.</li>
+</ul>
+<p>One last small detail: if the root has only one key left and its two children merge, the root becomes empty. In that case the merged child becomes the new root, and the tree's height goes down by 1. This is <strong>the only way a B-tree gets shorter</strong>, a perfect mirror of insertion, where the tree "only grows taller at the root."</p>
+<p>Here's a small example. In a <var>t</var> = 2 tree with root "15 · 35" and three leaves "5," "25" and "45 · 55," we want to delete 5. 5 is in the leftmost leaf, but that leaf has only 1 key (<var>t</var> − 1), and its only sibling "25" also has just 1 key, so there's nothing to borrow. Merge: "5," the dividing key 15 and "25" combine into "5 · 15 · 25," and the root is left with "35." Then step into the merged leaf and delete 5, giving "15 · 25." The final tree has root "35" with "15 · 25" and "45 · 55" below it.</p>
+<p>Deletion also needs only one trip down from the root (occasionally going back to deal with a key in an internal node), so it too takes O(<var>h</var>) disk reads and writes.</p>
+
+<h2 id="s8">B+ trees and the real world</h2>
+<p>In real databases and file systems, the most common structure is actually a variant of the B-tree called the <strong>B+ tree</strong>. It makes two important changes:</p>
+<ul>
+  <li><strong>The actual data lives only in the leaves.</strong> Internal nodes hold only the keys used for finding the way (sometimes copies of keys in the leaves), not the data itself. That keeps internal nodes lean, so one block can hold more dividing lines and the tree is shorter.</li>
+  <li><strong>The leaves are linked into a chain with pointers.</strong> To find "all the data in some range" (say, every order from this month), you only need to find the leaf where the range starts and then keep reading rightward along the chain of leaves, with no need to go back up to the nodes above.</li>
+</ul>
+<p>These two features make B+ trees a great fit for the most common database jobs: looking up a record by its primary key, and range queries. Most relational databases use B+ trees or variants of them for their indexes. MySQL's InnoDB, for example, stores an entire table as one B+ tree ordered by the primary key, and the indexes in PostgreSQL and SQLite are also built on structures from the B-tree family. Many file systems, such as NTFS, XFS, Btrfs and APFS, use the B-tree family to manage directories or the locations of file blocks as well.</p>
+<p>In these systems, one node is usually a 4 KB to 16 KB page that holds hundreds of keys, so <var>t</var> is often in the hundreds. The root and the top one or two levels almost always sit in the memory cache, so a lookup often touches the disk only for the last level or two.</p>
+<p>Of course, the B-tree family isn't the only option. For systems with especially heavy writes, there's a structure called the LSM tree (Log-Structured Merge-tree), which gathers writes in memory first and then writes them to disk in batches; it's common in some distributed databases and key-value stores. But when it comes to reads and range queries, the B+ tree is still the most dependable old friend around.</p>
+
+<h2 id="s9">Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Operation</th><th>Disk reads and writes</th><th>Work in memory</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Search</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>), or O(log <var>n</var>) with binary search inside nodes</td><td>One node read per level</td></tr>
+    <tr><td>Insert</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)</td><td>Split on the way down; done in one trip</td></tr>
+    <tr><td>Delete</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)</td><td>Make sure each child is full enough before going down: borrow or merge</td></tr>
+    <tr><td>Range query (B+ tree)</td><td>O(log<sub><var>t</var></sub> <var>n</var> + <var>k</var> / <var>t</var>)</td><td>O(log <var>n</var> + <var>k</var>)</td><td><var>k</var> is the number of results; read rightward along the chain of leaves</td></tr>
+    <tr><td>Height</td><td colspan="2"><var>h</var> ≤ log<sub><var>t</var></sub>((<var>n</var> + 1) / 2)</td><td>Guaranteed because every node is at least half full</td></tr>
+    <tr><td>Space</td><td colspan="2">O(<var>n</var>)</td><td>Every node is at least half full, so at most half is wasted</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch18-b-trees.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">search</span>(tree, k):
+    <span class="tok-s">&quot;&quot;&quot;Look for k in the B-tree and return (True or False, number of nodes read).&quot;&quot;&quot;</span>
+    x, reads = tree.root, <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        reads += <span class="tok-n">1</span>                      <span class="tok-c"># read one node (one disk read)</span>
+        i = <span class="tok-n">0</span>
+        <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> x.keys[i] == k:
+            <span class="tok-k">return</span> <span class="tok-k">True</span>, reads
+        <span class="tok-k">if</span> x.leaf:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>, reads
+        x = x.children[i]               <span class="tok-c"># only this child can hold k</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">split_child</span>(tree, x, i):
+    <span class="tok-s">&quot;&quot;&quot;x.children[i] is full: split it into two halves and move the median up into x.&quot;&quot;&quot;</span>
+    t = tree.t
+    y = x.children[i]
+    z = Node(leaf=y.leaf)
+    median = y.keys[t - <span class="tok-n">1</span>]
+    z.keys = y.keys[t:]                 <span class="tok-c"># the right half&#x27;s t − 1 keys</span>
+    y.keys = y.keys[:t - <span class="tok-n">1</span>]             <span class="tok-c"># the left half&#x27;s t − 1 keys</span>
+    <span class="tok-k">if</span> <span class="tok-k">not</span> y.leaf:
+        z.children = y.children[t:]     <span class="tok-c"># the children are divided half and half too</span>
+        y.children = y.children[:t]
+    x.keys.insert(i, median)            <span class="tok-c"># the median moves up</span>
+    x.children.insert(i + <span class="tok-n">1</span>, z)
+
+
+<span class="tok-k">def</span> <span class="tok-f">insert</span>(tree, k):
+    <span class="tok-s">&quot;&quot;&quot;Insert k into the B-tree (k isn&#x27;t in the tree yet).&quot;&quot;&quot;</span>
+    t = tree.t
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(tree.root.keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:     <span class="tok-c"># the root is full: the tree grows a level</span>
+        old = tree.root
+        tree.root = Node(leaf=<span class="tok-k">False</span>)
+        tree.root.children.append(old)
+        split_child(tree, tree.root, <span class="tok-n">0</span>)
+    x = tree.root
+    <span class="tok-k">while</span> <span class="tok-k">not</span> x.leaf:
+        i = <span class="tok-n">0</span>
+        <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> <span class="tok-b">len</span>(x.children[i].keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:
+            split_child(tree, x, i)          <span class="tok-c"># split first, then go down</span>
+            <span class="tok-k">if</span> k &gt; x.keys[i]:
+                i += <span class="tok-n">1</span>
+        x = x.children[i]
+    i = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+        i += <span class="tok-n">1</span>
+    x.keys.insert(i, k)                      <span class="tok-c"># the leaf is sure to have room</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>B-Trees</strong><span>ch18-b-trees.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch18-b-trees.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch18-b-trees.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch18-b-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch18-b-trees.ipynb" download="ch18-b-trees.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s10">Practice questions</h2>
+<details class="exercise">
+  <summary>In a B-tree with <var>t</var> = 3, what are the fewest and the most keys a non-root node can have? If it isn't a leaf, what are the fewest and the most children it can have?</summary>
+  <p>The number of keys is between <var>t</var> − 1 = 2 and 2<var>t</var> − 1 = 5. If it isn't a leaf, it always has one more child than it has keys, so between 3 and 6 children. The root is special: it needs as few as 1 key (and then 2 children if it isn't a leaf), while its upper limit is the same 5 keys.</p>
+</details>
+<details class="exercise">
+  <summary>Insert 5, 15, 25, 35, 45, 55 in order into an empty B-tree with <var>t</var> = 2 (using the "split on the way down" approach). What does the final tree look like?</summary>
+  <p>After inserting 5, 15 and 25, the root is a single leaf "5 · 15 · 25," which is full.</p>
+  <p>Insert 35: the root is full, so split it first. The median 15 becomes the new root, with children "5" and "25." 35 is larger than 15, so go right; the leaf becomes "25 · 35."</p>
+  <p>Insert 45: the root "15" isn't full. Head to the right child "25 · 35," which isn't full either, so put it straight in: "25 · 35 · 45."</p>
+  <p>Insert 55: going right, you find "25 · 35 · 45" is full, so split it first. The median 35 moves into the root, which becomes "15 · 35," with children "5," "25" and "45." 55 is larger than 35, so it goes into "45," which becomes "45 · 55."</p>
+  <p>The final tree has root "15 · 35" with three leaves below it: "5," "25" and "45 · 55." You can type these numbers into the demo above to check.</p>
+</details>
+<details class="exercise">
+  <summary>With <var>t</var> = 1000, how tall can a B-tree holding a billion keys be? How many nodes does a single search read at most?</summary>
+  <p>Use the height limit: <var>h</var> ≤ log<sub>1000</sub>((10<sup>9</sup> + 1) / 2) ≈ log<sub>1000</sub>(5 × 10<sup>8</sup>). Since 1000<sup>2</sup> = 10<sup>6</sup> is smaller than 5 × 10<sup>8</sup> and 1000<sup>3</sup> = 10<sup>9</sup> is larger, the logarithm is between 2 and 3, so the height is at most 2.</p>
+  <p>The path from the root to a leaf passes through 3 nodes, so a search reads at most 3 nodes. If the root stays in memory, only 2 of those actually touch the disk.</p>
+</details>
+<details class="exercise">
+  <summary>Why must a B-tree have <var>t</var> ≥ 2? What would happen if <var>t</var> = 1 were allowed?</summary>
+  <p>With <var>t</var> = 1, "at least <var>t</var> − 1 keys" becomes "at least 0 keys," and "at most 2<var>t</var> − 1 keys" becomes "at most 1 key." A node with no keys can't serve as a dividing line, yet it could still have children, so the tree could end up with a long string of nodes that "store nothing and just point downward," and the height would no longer be under control.</p>
+  <p>Also, splitting a full node means dividing its 2<var>t</var> − 1 keys into three parts: <var>t</var> − 1, the median, and <var>t</var> − 1. With <var>t</var> = 1 that's "0, 1, 0," so both halves would be empty, and splitting would lose its point. That's why <var>t</var> has to be at least 2, and the smallest B-tree is the 2-3-4 tree.</p>
+</details>
+<details class="exercise">
+  <summary>Continuing with the tree from question 2 (root "15 · 35," leaves "5," "25" and "45 · 55"), delete 25. Following the "before going down, make sure the child has at least <var>t</var> keys" approach, how does it go?</summary>
+  <p>25 isn't in the root; it should be under the middle child "25." But that child has only 1 key (<var>t</var> − 1), so it needs fixing before you go down.</p>
+  <p>Look at the siblings: the left one, "5," also has just 1 key, so you can't borrow from it. The right one, "45 · 55," has 2 keys (equal to <var>t</var>), so you can borrow. Do a transfer: the root's dividing key 35 moves down to the middle child, which becomes "25 · 35"; the right sibling's leftmost key 45 moves up into the root to fill the dividing line, so the root becomes "15 · 45"; and the right sibling is left with "55."</p>
+  <p>Next, step into "25 · 35." It's a leaf, so delete 25 directly, leaving "35." The final tree has root "15 · 45" with leaves "5," "35" and "55." A quick check: every node has at least 1 key, the leaves are all on the same level, and 5 &lt; 15 &lt; 35 &lt; 45 &lt; 55, so the ordering is correct too.</p>
+</details>
+
+
+
+<h2 id="s11">What's next</h2>
+<p>B-trees teach an important lesson: under a different "cost model," the best answer to the same problem can be completely different. In memory, a binary search tree is already great; on disk, the wide, short B-tree is the winner.</p>
+<p>The next chapter, <a href="../../../en/advanced-ds/disjoint-sets/">disjoint sets</a>, turns to a completely different need: we don't care about order at all, only about "are these two things in the same group?" You'll see how a simple forest plus two small tricks can bring each operation down to almost constant time.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch18"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/advanced-ds/augmenting/"><small>Previous · Chapter 17</small><span>Augmenting data structures</span></a><a class="next" href="../../../en/advanced-ds/disjoint-sets/"><small>Next · Chapter 19</small><span>Disjoint sets</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">Why disks love wide, short trees</a></li><li><a href="#s3">The rules of a B-tree</a></li><li><a href="#s4">Just how short is it?</a></li><li><a href="#s5">Searching: every node you read rules out a huge chunk</a></li><li><a href="#s6">Insertion: split first, then go down</a></li><li><a href="#s7">Deletion: borrow one, or merge</a></li><li><a href="#s8">B+ trees and the real world</a></li><li><a href="#s9">Complexity summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s10">Practice questions</a></li><li><a href="#s11">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

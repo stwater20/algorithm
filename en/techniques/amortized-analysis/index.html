@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amortized Analysis Explained Visually: Aggregate Analysis, the Accounting Method, the Potential Method and Dynamic Tables | Algorithms, Gently</title>
+<meta name="description" content="Understand amortized analysis with interactive visualizations: why occasionally expensive operations are still cheap on average. Using a multipop stack, a binary counter and dynamic tables, learn aggregate analysis, the accounting method and the potential method, and why tables double and shrink at a quarter.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/techniques/amortized-analysis/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/techniques/amortized-analysis/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/techniques/amortized-analysis/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/techniques/amortized-analysis/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Amortized Analysis">
+<meta property="og:description" content="Understand amortized analysis with interactive visualizations: why occasionally expensive operations are still cheap on average. Using a multipop stack, a binary counter and dynamic tables, learn aggregate analysis, the accounting method and the potential method, and why tables double and shrink at a quarter.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/techniques/amortized-analysis/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/amortized.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Amortized Analysis",
+   "description": "Understand amortized analysis with interactive visualizations: why occasionally expensive operations are still cheap on average. Using a multipop stack, a binary counter and dynamic tables, learn aggregate analysis, the accounting method and the potential method, and why tables double and shrink at a quarter.",
+   "url": "https://algorithm.sectools.tw/en/techniques/amortized-analysis/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Amortized analysis",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Amortized analysis",
+     "item": "https://algorithm.sectools.tw/en/techniques/amortized-analysis/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch16" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../techniques/amortized-analysis/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/techniques/amortized-analysis/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16" aria-current="page"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-IV">Part IV: Advanced Design and Analysis Techniques</a></li><li aria-current="page">Amortized analysis</li></ol></nav>
+<p class="eyebrow">Chapter 16 · Part IV Advanced Design and Analysis Techniques</p>
+<h1>Amortized Analysis</h1>
+
+<ul class="chips"><li>About 23 min</li><li>2 interactive visualizations</li><li>Python notebook</li><li>Chapter 17 in the 3rd edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Some operations are usually quick but every so often shockingly slow. If you always estimate with the slowest case, you get an absurdly pessimistic answer. Amortized analysis looks at it from a different angle: instead of a single operation, it asks how much a whole sequence of operations costs in total, and then shares that total out among them. You'll find that many data structures that seem occasionally expensive actually take only constant time per operation.</p>
+
+<h2 id="s1">Let's start with a picture</h2>
+<p>Imagine you have a bookshelf. Every time you buy a new book, you put it on the shelf, which takes 1 minute. When the shelf is full, you buy a new shelf twice as big, move the books over from the old shelf one at a time, and then put the new book on. Moving day is exhausting: if the old shelf held 64 books, that day takes 65 minutes.</p>
+<p>If someone asks, "What's the longest it can take to shelve one book?", the answer is a long time, and it gets longer as you own more books. But if they ask, "How long did it take to shelve 100 books in total?", the answer isn't so scary. Every time you move, the new shelf has half its space free, so for a long stretch afterward each book takes just 1 minute. Those few tiring moving days get "spread out" over the long run of easy days that follow.</p>
+<p>That's what amortized analysis is about: <strong>an operation that is occasionally expensive, as long as it happens rarely enough, can still cost very little when averaged over every operation.</strong> The word "amortize" comes from accounting, where one big expense can be spread over many months.</p>
+
+<h2 id="s2">What amortized analysis says</h2>
+<p>Suppose we perform <var>n</var> operations on some data structure. If we can prove that, whatever those <var>n</var> operations are and in whatever order, the total cost is at most <var>T</var>(<var>n</var>), then we say the <strong>amortized cost</strong> of each operation is <var>T</var>(<var>n</var>) / <var>n</var>.</p>
+<aside class="callout def"><p class="callout-title">Definition</p><p>The <strong>amortized cost</strong> is a promise about a whole sequence of operations: for <em>any</em> sequence of <var>n</var> operations, the total cost never exceeds the sum of their amortized costs. It's a worst-case guarantee, not an average that only holds when you're lucky.</p></aside>
+<aside class="callout warn"><p class="callout-title">Common misunderstanding</p><p>Amortized cost is not the same as <strong>average-case analysis</strong> (like the expected time of <a href="../../../en/sorting/quick-sort/">quicksort</a>). Average-case analysis assumes the input is random, and with bad luck things can still be slow. Amortized analysis uses no probability at all. It guarantees that, no matter what order you perform the operations in, the total cost stays under the bound. It's just that one particular operation might cost much more than the amortized cost.</p></aside>
+<p>This chapter introduces three ways to do amortized analysis: <strong>aggregate analysis</strong>, the <strong>accounting method</strong> and the <strong>potential method</strong>. They reach the same answers; they just look at things from different angles. Aggregate analysis adds up the total cost directly. The accounting method imagines each operation paying a little extra and saving it. The potential method uses a mathematical function to describe "how much energy is stored in the data structure." We'll run the same few examples through all three methods so you can compare how each one feels.</p>
+
+<h2 id="s3">Two warm-up examples</h2>
+
+<h3>A stack that can pop many at once</h3>
+<p>An ordinary <a href="../../../en/data-structures/elementary/">stack</a> has two operations: push an element and pop the top element, each costing 1. Now add one more operation, <code>multipop(stack, k)</code>: it pops the top <var>k</var> elements at once, or empties the stack if it holds fewer than <var>k</var>. Its cost is the number of elements actually popped.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">multipop.py</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">multipop</span>(stack, k):
+    <span class="tok-s">&quot;&quot;&quot;Pop up to k elements off the top of the stack and return them.&quot;&quot;&quot;</span>
+    popped = []
+    <span class="tok-k">while</span> stack <span class="tok-k">and</span> k &gt; <span class="tok-n">0</span>:
+        popped.append(stack.pop())
+        k -= <span class="tok-n">1</span>
+    <span class="tok-k">return</span> popped
+
+
+stack = []
+<span class="tok-k">for</span> x <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-n">6</span>):
+    stack.append(x)          <span class="tok-c"># push 1 through 5</span>
+<span class="tok-b">print</span>(multipop(stack, <span class="tok-n">3</span>))    <span class="tok-c"># [5, 4, 3]</span>
+<span class="tok-b">print</span>(stack)                 <span class="tok-c"># [1, 2]</span></code></pre></figure>
+<p>Starting from an empty stack and doing <var>n</var> operations, what's the most the total cost can be? A rough argument: the stack holds at most <var>n</var> elements, so one <code>multipop</code> can cost <var>n</var> in the worst case, making <var>n</var> operations O(<var>n</var><sup>2</sup>). That bound is correct but far too loose. For one <code>multipop</code> to pop many elements, that many must have been pushed first; and once an element is popped it's gone, so it can never be popped twice.</p>
+
+<h3>A binary counter</h3>
+<p>The second example is a <var>k</var>-bit binary counter, stored in an array <code>bits</code> where <code>bits[0]</code> is the lowest bit. It has just one operation: add one. Adding one works the way you'd do it by hand: start from the lowest bit; each 1 you meet flips to 0 and carries, until you reach the first 0, which flips to 1, and you're done. If every bit is 1, they all flip to 0 (an overflow that wraps around to 0). Each bit flipped costs 1.</p>
+<p>For example, adding one to 0111 flips the three lowest 1s to 0 and then flips the 0 in bit 3 to 1, giving 1000: four bits flipped. But adding one to 1000 only flips bit 0, for a cost of 1. In the worst case one increment flips <var>k</var> bits, so the rough bound for <var>n</var> increments is O(<var>nk</var>). Is it really that much?</p>
+<p>The visualization below adds one, again and again. The top shows the counter's bits (bit 0 is on the far right), and the bar chart below shows the actual cost of each operation. The orange line is "the average cost so far," and the dashed line is the amortized cost of 2 that we're about to prove. Notice that even though a tall bar pops up now and then, the orange line never rises above the dashed line.</p>
+
+<figure class="viz" data-viz="ch16-counter">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for incrementing a binary counter"><li><span class="tok-k">def</span> <span class="tok-f">increment</span>(bits):                <span class="tok-c"># bits[0] is the lowest bit</span></li><li>    i = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(bits) <span class="tok-k">and</span> bits[i] == <span class="tok-n">1</span>:</li><li>        bits[i] = <span class="tok-n">0</span>                     <span class="tok-c"># flip 1 to 0 and carry</span></li><li>        i += <span class="tok-n">1</span></li><li>    <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(bits):</li><li>        bits[i] = <span class="tok-n">1</span>                     <span class="tok-c"># flip the first 0 to 1</span></li><li>        <span class="tok-k">return</span> i + <span class="tok-n">1</span>                    <span class="tok-c"># flipped i + 1 bits</span></li><li>    <span class="tok-k">return</span> i                            <span class="tok-c"># all 1s: overflow, wrap to 0</span></li></ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>Try "Close to overflow" and watch how the average gets pulled back down after an increment that flips several bits at once. Finally, press "Alternate +1 and −1." This is an important counterexample: if the counter also allows subtracting one, we can bounce back and forth between 0111 1111 and 1000 0000, flipping 8 bits every single time, and the average cost doesn't get any smaller. <strong>An amortized guarantee depends closely on which operations are allowed.</strong></p>
+
+<h2 id="s4">Method one: aggregate analysis</h2>
+<p><strong>Aggregate analysis</strong> is the most direct method: work out the total cost <var>T</var>(<var>n</var>) of <var>n</var> operations and divide by <var>n</var>. The key is usually to count from a different angle. Instead of counting operation by operation, count how many times "each element" or "each bit" gets touched.</p>
+<p><strong>Stack:</strong> each element is pushed at most once and popped at most once (whether by <code>pop</code> or by <code>multipop</code>). Among <var>n</var> operations at most <var>n</var> elements are pushed, so the total number popped can't exceed <var>n</var> either. Pushes and pops together cost at most 2<var>n</var>, so the amortized cost per operation is O(1).</p>
+<p><strong>Counter:</strong> count "how many times each bit flips" instead. Adding one <var>n</var> times starting from 0: bit 0 flips every time, <var>n</var> times; bit 1 flips every other time, ⌊<var>n</var> / 2⌋ times; bit 2 flips once every four times, ⌊<var>n</var> / 4⌋ times; and in general bit <var>i</var> flips ⌊<var>n</var> / 2<sup><var>i</var></sup>⌋ times. Adding it all up:</p>
+<div class="formula">total flips = <var>n</var> + <var>n</var>/2 + <var>n</var>/4 + … &lt; 2<var>n</var></div>
+<p>So the amortized cost of each increment is O(1), regardless of the number of bits <var>k</var>. Take the visualization's default of 16 increments: bit 0 flips 16 times, bit 1 flips 8 times, bit 2 flips 4 times, bit 3 flips 2 times and bit 4 flips once, for 31 flips in total, an average of less than 2.</p>
+<p>The nice thing about aggregate analysis is that it's intuitive and the numbers it gives are concrete. The downside is that it gives every operation the same amortized cost, so it's less handy when a data structure has several kinds of operations with very different costs.</p>
+
+<h2 id="s5">Method two: the accounting method</h2>
+<p>The <strong>accounting method</strong> imagines that every operation has to pay. We set a "price" for each kind of operation (its amortized cost), and that price may be higher or lower than the actual cost:</p>
+<ul>
+  <li>When an operation pays more than its actual cost, the extra becomes <strong>credit</strong>, stored on some particular element of the data structure.</li>
+  <li>When an operation pays less than its actual cost, the difference has to come out of credit saved earlier.</li>
+</ul>
+<p>The only rule is: <strong>the credit must never go negative.</strong> As long as that holds, the total paid by all operations is never less than the total actual cost, so the sum of the amortized costs is an upper bound on the total cost.</p>
+<p><strong>Stack:</strong> charge $2 for a push and $0 for <code>pop</code> and <code>multipop</code>. When pushing, $1 pays for this push and the other $1 is stored on the new element. Later, when that element is popped, the $1 stored on it pays for the pop. Every element in the stack always has exactly $1 stored on it, so the credit never goes negative, and <var>n</var> operations cost at most 2<var>n</var> in total.</p>
+<p><strong>Counter:</strong> charge $2 to flip a bit from 0 to 1: $1 pays for this flip, and $1 is stored on that bit. Later, when that bit flips back from 1 to 0, the money stored on it pays. Each increment flips at most one bit from 0 to 1, so each increment pays at most $2; all the bits that flip to 0 during a carry pay for themselves out of their own credit. The "$1" under each 1 in the visualization is that saved credit.</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>The trick of the accounting method is to store money on "the things that will cause expensive operations later." In the stack, what will be popped later are the elements, so the money is stored on the elements. In the counter, what will be flipped back to 0 by a carry later are the 1s, so the money is stored on each 1.</p></aside>
+
+<h2 id="s6">Method three: the potential method</h2>
+<p>The <strong>potential method</strong> is a lot like the accounting method, except that instead of storing money on individual elements, it uses a function Φ to describe "how much energy the whole data structure is holding right now." This function is called a <strong>potential function</strong>. It's like carrying a rock up high to store potential energy, which can be released to do work when the rock falls back down.</p>
+<p>This part has more notation. On a first read, just hold on to the intuition: cheap operations raise the potential a little, and expensive operations release a lot of potential to cancel out their cost. Define the amortized cost of the <var>i</var>-th operation as:</p>
+<div class="formula">amortized cost<sub><var>i</var></sub> = actual cost<sub><var>i</var></sub> + Φ(after) − Φ(before)</div>
+<p>When you add up the amortized costs of <var>n</var> operations, the potentials in the middle cancel out one by one, leaving only the first and last:</p>
+<div class="formula">sum of amortized costs = sum of actual costs + Φ(end) − Φ(start)</div>
+<p>So as long as the potential function starts at 0 and never becomes negative, the sum of the amortized costs is never less than the sum of the actual costs, which makes it an upper bound on the total cost.</p>
+<p><strong>Stack:</strong> let Φ = the number of elements in the stack. Push: actual cost 1, potential up by 1, amortized cost 2. <code>pop</code>: actual cost 1, potential down by 1, amortized cost 0. <code>multipop</code> popping <var>k</var>′ elements: actual cost <var>k</var>′, potential down by <var>k</var>′, amortized cost 0. All three operations have constant amortized cost.</p>
+<p><strong>Counter:</strong> let Φ = the number of 1s in the counter. Suppose an increment flips the lowest <var>t</var> 1s to 0 and then one 0 to 1: the actual cost is <var>t</var> + 1, the number of 1s changes by 1 − <var>t</var>, and the amortized cost is (<var>t</var> + 1) + (1 − <var>t</var>) = 2. An overflow flips <var>k</var> 1s, the potential drops by <var>k</var>, and the amortized cost is 0. However large <var>t</var> is, the amortized cost is never more than 2.</p>
+<div class="note">If the counter doesn't start at 0 but begins with <var>b</var> 1s, then Φ(start) = <var>b</var>, and the bound on the total cost has to add <var>b</var>, becoming 2<var>n</var> + <var>b</var>. If you enter a nonzero starting value in the visualization, its messages count this "prepaid money" too. Once <var>n</var> is large enough, the extra <var>b</var> hardly matters.</div>
+<p>The potential method is the most flexible of the three, and it's the tool used most often for analyzing advanced data structures later on (such as <a href="../../../en/advanced-ds/disjoint-sets/">disjoint sets</a>). The hard part is that you have to come up with the potential function yourself. A useful rule of thumb: <strong>ask yourself, "What builds up until it causes one expensive operation?"</strong> and make the potential grow along with it.</p>
+
+<h2 id="s7">Dynamic tables</h2>
+<p>Now back to the bookshelf from the beginning. Programs often need an array you can "keep adding to at the end," but you don't know in advance how many elements there will be. The usual approach is a <strong>dynamic table</strong>: allocate a block of fixed size first, and when it's full, allocate a bigger block and move all the old elements over. Python's <code>list</code>, C++'s <code>vector</code>, Java's <code>ArrayList</code>, and a <a href="../../../en/data-structures/hash-tables/">hash table</a> that reallocates when it gets too full all follow this idea.</p>
+<p>We'll count costs like this: putting in an element costs 1, and moving an element costs 1. The table's capacity is called size, and how many it currently holds is called num. The visualization below defaults to "double when full": each box is a slot in the table, and the bar chart underneath again shows the actual cost of each operation.</p>
+
+<figure class="viz" data-viz="ch16-dynamic-table">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for inserting into and deleting from a dynamic table"><li><span class="tok-k">class</span> <span class="tok-f">DynamicArray</span>:</li><li>    <span class="tok-k">def</span> <span class="tok-f">push</span>(self, x):</li><li>        <span class="tok-k">if</span> self.num == self.capacity:       <span class="tok-c"># full, so move first</span></li><li>            self._move_to(<span class="tok-b">max</span>(<span class="tok-n">1</span>, <span class="tok-n">2</span> * self.capacity))</li><li>        self.slots[self.num] = x            <span class="tok-c"># put it in, cost 1</span></li><li>        self.num += <span class="tok-n">1</span></li><li></li><li>    <span class="tok-k">def</span> <span class="tok-f">pop</span>(self):</li><li>        self.num -= <span class="tok-n">1</span>                       <span class="tok-c"># remove the last one</span></li><li>        x = self.slots[self.num]</li><li>        <span class="tok-k">if</span> self.capacity &gt; <span class="tok-n">1</span> <span class="tok-k">and</span> <span class="tok-n">4</span> * self.num &lt;= self.capacity:</li><li>            self._move_to(self.capacity // <span class="tok-n">2</span>)  <span class="tok-c"># shrink to half</span></li><li>        <span class="tok-k">return</span> x</li><li></li><li>    <span class="tok-k">def</span> <span class="tok-f">_move_to</span>(self, new_capacity):       <span class="tok-c"># moves num elements</span></li><li>        new_slots = [<span class="tok-k">None</span>] * new_capacity</li><li>        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(self.num):</li><li>            new_slots[i] = self.slots[i]</li><li>        self.slots, self.capacity = new_slots, new_capacity</li></ol>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>The code next to the visualization is the core of the <code>DynamicArray</code> class from the notebook: when the table is full, <code>push</code> first uses <code>_move_to</code> to move into a table twice as big; when only a quarter is left, <code>pop</code> moves into a table half as big. The other rules in the menu amount to changing the new capacity on line 4 or the shrinking condition on line 11.</p>
+
+<h3>Analyzing doubling</h3>
+<p>Start with an empty table and insert 16 elements in a row. The actual costs, in order, are: 1, 2, 3, 1, 5, 1, 1, 1, 9, 1, 1, 1, 1, 1, 1, 1. The 1st insert first has to allocate a table of capacity 1; the 2nd, 3rd, 5th and 9th happen to find the table full, so they first move 1, 2, 4 and 8 elements. The total cost is 16 + (1 + 2 + 4 + 8) = 31, an average of less than 2.</p>
+<p><strong>Aggregate analysis:</strong> over <var>n</var> inserts, putting the elements in costs <var>n</var>. Moves happen when the capacity is 1, 2, 4, 8 and so on, so the number moved is 1 + 2 + 4 + … up to the largest power of 2 that doesn't exceed <var>n</var>, and this geometric series is less than 2<var>n</var>. So the total cost is less than 3<var>n</var>, and the amortized cost per insert is 3.</p>
+<p><strong>Accounting method:</strong> charge $3 for each insert. $1 pays for putting the element in, $1 is saved "to move this element later," and the other $1 is saved "to help move an older element later." Why pay for an older element? Right after the table doubles to capacity 2<var>m</var>, it holds <var>m</var> elements, and their credit has just been used up by this move. The table won't be full again until <var>m</var> more elements arrive; each of those <var>m</var> new elements saves $2, for $2<var>m</var> in total, which is exactly enough to move all 2<var>m</var> elements next time.</p>
+<p><strong>Potential method:</strong> let Φ = 2 · num − size. Right after a move, the table is exactly half full, num = size / 2, and the potential is 0. Each insert after that raises the potential by 2, and when the table is full the potential equals size, exactly enough to pay for moving size elements. You can check it: an insert without a move has actual cost 1 and raises the potential by 2, so the amortized cost is 3; an insert with a move (moving <var>s</var> elements as the capacity goes from <var>s</var> to 2<var>s</var>) has actual cost <var>s</var> + 1, and the potential goes from <var>s</var> to 2, so the amortized cost is (<var>s</var> + 1) + (2 − <var>s</var>) = 3.</p>
+
+<h3>Why one more slot isn't enough</h3>
+<p>Switch the menu to "Add one slot when full" and try it. This time every insert has to move: the <var>i</var>-th insert moves <var>i</var> − 1 elements, so <var>n</var> inserts cost 1 + 2 + … + <var>n</var>, about <var>n</var><sup>2</sup> / 2 in total, and the amortized cost is Θ(<var>n</var>). Even adding 100 slots each time is no different; it just divides the total by 100, and it's still Θ(<var>n</var><sup>2</sup>).</p>
+<p>The key is: <strong>the new capacity must be some multiple of the old capacity</strong> (anything greater than 1 works, not necessarily 2). That way, moves get sparser and sparser, and the total amount moved is a converging geometric series. In CPython, for example, a <code>list</code> reserves roughly an extra eighth or so of space each time. The multiplier is smaller than 2, so it moves more often but wastes less memory, and the amortized cost is still constant.</p>
+
+<h3>Deleting and shrinking: why a quarter?</h3>
+<p>If the table also supports deletion, we'd like to shrink it when there are fewer elements, so memory isn't wasted. The most natural rule is "the reverse of doubling": when the number of elements drops to half, shrink to half. Unfortunately, that rule has a trap.</p>
+<p>Imagine a table of capacity 8 holding 5 elements. Delete one, leaving 4, exactly half, so shrink to capacity 4 by moving 4 elements, for a cost of 5, and the new table is full. Now insert one: the table is full, so it has to double back to capacity 8, moving 4 elements, for a cost of 5. Delete one again, and it's exactly half again, so it shrinks again… Inserting and deleting back and forth around this boundary makes every single operation move, and <var>n</var> operations cost Θ(<var>n</var><sup>2</sup>) in total. This is called <strong>thrashing</strong>.</p>
+<p>The fix is: <strong>double only when full, but wait until only a quarter is left before shrinking to half.</strong> That way, whether it doubled or shrank, the table is exactly half full right after a move. You need size / 2 more inserts before the next doubling, and size / 4 deletes before the next shrink, and that long stretch of cheap operations in between is enough to save up for the next move. In the visualization, switch the menu to "Double + shrink at half" and then "Double + shrink at a quarter." Both use exactly the same sequence of operations, and on desktop their total costs are 58 and 14, more than four times apart.</p>
+<p>When proving this with the potential method, the potential function needs two pieces: when the table is at least half full, use Φ = 2 · num − size (saving up for doubling); when it's less than half full, use Φ = size / 2 − num (saving up for shrinking). Right after a move, num = size / 2 and both pieces equal 0. Checking carefully shows that inserts and deletes both have amortized cost at most a constant. This part has quite a few details, and on a first read knowing the conclusion is enough.</p>
+
+<h2 id="s8">Comparing the three methods</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>How it works</th><th>When it fits best</th></tr></thead>
+  <tbody>
+    <tr><td>Aggregate analysis</td><td>Work out the total cost of <var>n</var> operations directly, then divide by <var>n</var></td><td>There's only one main operation, or the total is easy to count from another angle</td></tr>
+    <tr><td>Accounting method</td><td>Set a price for each operation; extra payments are stored on particular elements, and the credit can't go negative</td><td>You can clearly point to "who will cause expensive operations later"</td></tr>
+    <tr><td>Potential method</td><td>Define a potential Φ for the whole data structure; amortized cost = actual cost + change in potential</td><td>The state is complicated and hard to split the money among individual elements</td></tr>
+  </tbody>
+</table></div>
+<p>Here's a summary of the three examples in this chapter:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Data structure and operation</th><th>Single worst case</th><th>Amortized cost</th><th>Potential function</th></tr></thead>
+  <tbody>
+    <tr><td>Stack push, pop, <code>multipop</code></td><td>O(<var>n</var>)</td><td>O(1) (push 2, pop 0)</td><td>Number of elements in the stack</td></tr>
+    <tr><td>Binary counter increment</td><td>O(<var>k</var>)</td><td>O(1) (2)</td><td>Number of 1s</td></tr>
+    <tr><td>Dynamic table insert (doubling)</td><td>O(<var>n</var>)</td><td>O(1) (3)</td><td>2 · num − size</td></tr>
+    <tr><td>Dynamic table insert and delete (shrink at a quarter)</td><td>O(<var>n</var>)</td><td>O(1)</td><td>Two pieces: at least half full, and less than half full</td></tr>
+    <tr><td>Dynamic table insert (one more slot)</td><td>O(<var>n</var>)</td><td>Θ(<var>n</var>)</td><td>—</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s9">Amortization in problem solving</h2>
+<p>Amortized analysis quietly shows up all the time in programming contests and coding interviews. Many solutions look like they have two nested loops, as if they were O(<var>n</var><sup>2</sup>), yet they're really O(<var>n</var>), for exactly the reason from this chapter's aggregate analysis: "each element goes in and out at most once."</p>
+<ul>
+  <li><strong>Monotonic stack:</strong> for problems like "how many days until a warmer day." You scan the array left to right; each element is pushed onto the stack once and popped at most once. Even though a <code>while</code> loop hides inside the <code>for</code> loop, the total time is still O(<var>n</var>). The notebook's challenge is this kind of problem.</li>
+  <li><strong>A queue built from two stacks:</strong> new elements are pushed onto an "in" stack. To take one out, if the "out" stack is empty, pour the whole in stack over into it. That pour is expensive, but each element is poured at most once in its lifetime, so every operation has O(1) amortized cost. In the notebook you'll actually count how many moves it makes.</li>
+  <li><strong>Two pointers and sliding windows:</strong> the left and right pointers only ever move right, so together they move at most 2<var>n</var> times. Even if there's an inner loop that "keeps moving the left pointer right," the total time is still O(<var>n</var>).</li>
+  <li><strong>Python's <code>list.append</code>:</strong> its amortized cost is O(1), so calling <code>append</code> over and over in a loop is safe. But <code>list.insert(0, x)</code> shifts every element back each time and is a genuine O(<var>n</var>). When you need to add elements at the front, use <code>collections.deque</code> instead.</li>
+</ul>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>What's the practical difference between amortized O(1) and "O(1) every time"? For most programs there's none, because what we care about is the total time. But in systems that must respond in real time (such as redrawing a game's screen, or a pacemaker), an occasional slow move might cause a stutter. In those cases you need further techniques, such as spreading the moving work out gradually over the operations that follow.</p></aside>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch16-amortized-analysis.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">increment</span>(bits):
+    <span class="tok-s">&quot;&quot;&quot;Add one to the number represented by bits (bits[0] is the lowest bit) and return how many bits flipped.&quot;&quot;&quot;</span>
+    i = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(bits) <span class="tok-k">and</span> bits[i] == <span class="tok-n">1</span>:
+        bits[i] = <span class="tok-n">0</span>                     <span class="tok-c"># flip 1 to 0 and carry to the next bit</span>
+        i += <span class="tok-n">1</span>
+    <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(bits):
+        bits[i] = <span class="tok-n">1</span>                     <span class="tok-c"># flip the first 0 to 1 and stop</span>
+        <span class="tok-k">return</span> i + <span class="tok-n">1</span>
+    <span class="tok-k">return</span> i                            <span class="tok-c"># all 1s: overflow, wrap around to 0</span>
+
+
+<span class="tok-k">class</span> <span class="tok-f">DynamicArray</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self):
+        self.capacity = <span class="tok-n">0</span>
+        self.slots = []          <span class="tok-c"># always as long as capacity; unused slots hold None</span>
+        self.num = <span class="tok-n">0</span>             <span class="tok-c"># how many elements it holds right now</span>
+        self.cost = <span class="tok-n">0</span>            <span class="tok-c"># running total of the actual cost</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">_move_to</span>(self, new_capacity):
+        <span class="tok-s">&quot;&quot;&quot;Switch to a table with a new capacity and move the current elements over (cost 1 per element moved).&quot;&quot;&quot;</span>
+        new_slots = [<span class="tok-k">None</span>] * new_capacity
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(self.num):
+            new_slots[i] = self.slots[i]
+        self.cost += self.num
+        self.slots, self.capacity = new_slots, new_capacity
+
+    <span class="tok-k">def</span> <span class="tok-f">push</span>(self, x):
+        <span class="tok-k">if</span> self.num == self.capacity:                 <span class="tok-c"># full: move into a table twice as big</span>
+            self._move_to(<span class="tok-b">max</span>(<span class="tok-n">1</span>, <span class="tok-n">2</span> * self.capacity))
+        self.slots[self.num] = x
+        self.num += <span class="tok-n">1</span>
+        self.cost += <span class="tok-n">1</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">pop</span>(self):
+        self.num -= <span class="tok-n">1</span>
+        x = self.slots[self.num]
+        self.slots[self.num] = <span class="tok-k">None</span>
+        self.cost += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> self.capacity &gt; <span class="tok-n">1</span> <span class="tok-k">and</span> <span class="tok-n">4</span> * self.num &lt;= self.capacity:   <span class="tok-c"># only a quarter left: shrink to half</span>
+            self._move_to(self.capacity // <span class="tok-n">2</span>)
+        <span class="tok-k">return</span> x</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Amortized Analysis</strong><span>ch16-amortized-analysis.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch16-amortized-analysis.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch16-amortized-analysis.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch16-amortized-analysis.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch16-amortized-analysis.ipynb" download="ch16-amortized-analysis.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s10">Practice</h2>
+<details class="exercise">
+  <summary>An 8-bit counter starts at 0 and is incremented 100 times in a row. How many bits are flipped in total? Is it more than 2 × 100?</summary>
+  <p>Use aggregate analysis and count bit by bit. Bit <var>i</var> flips ⌊100 / 2<sup><var>i</var></sup>⌋ times: bit 0 flips 100 times, bit 1 50 times, bit 2 25 times, bit 3 12 times, bit 4 6 times, bit 5 3 times, bit 6 once and bit 7 zero times.</p>
+  <p>That adds up to 100 + 50 + 25 + 12 + 6 + 3 + 1 = 197, which doesn't exceed 200. On average each increment flips 1.97 bits.</p>
+</details>
+<details class="exercise">
+  <summary>Starting from an empty stack, do these in order: push 6 elements, multipop(4), push 2 elements, multipop(10). What's the total cost? Compare it with "twice the number of pushes."</summary>
+  <p>Pushing 6 costs 6; multipop(4) pops 4 for a cost of 4, leaving 2; pushing 2 costs 2, leaving 4; multipop(10) can only pop 4, for a cost of 4. The total is 6 + 4 + 2 + 4 = 16.</p>
+  <p>8 elements were pushed in total, and 2 × 8 = 16, exactly equal, because every element ended up being popped. In accounting-method terms: each push paid $2, and the $16 in credit was used up entirely on pops, with nothing left over.</p>
+</details>
+<details class="exercise">
+  <summary>If a dynamic table switches to a new table "three times as big" when it's full, roughly what is the amortized cost of n inserts?</summary>
+  <p>Putting the elements in costs <var>n</var>. Moves happen when the capacity is 1, 3, 9, 27 and so on. The last move moves fewer than <var>n</var> elements, the one before it fewer than <var>n</var> / 3, the one before that fewer than <var>n</var> / 9, and so on. That's a geometric series with ratio 1/3, whose sum is less than <var>n</var> · 1 / (1 − 1/3) = 1.5<var>n</var>.</p>
+  <p>So the total cost is less than 2.5<var>n</var>, and the amortized cost is about 2.5, a bit less than the 3 for doubling. The price is that the table may be nearly two-thirds empty, which wastes more memory. The bigger the multiplier, the fewer the moves and the more space wasted: it's a trade-off between time and space.</p>
+</details>
+<details class="exercise">
+  <summary>If a dynamic table always allocates exactly 10 more slots when it's full, roughly what is the total cost of n inserts? And the amortized cost?</summary>
+  <p>Moves happen when the capacity is 10, 20, 30 and so on, and the numbers moved are 10 + 20 + 30 + … up to about <var>n</var>. That's about <var>n</var> / 10 terms, which add up to about <var>n</var><sup>2</sup> / 20.</p>
+  <p>So the total cost is Θ(<var>n</var><sup>2</sup>), and the amortized cost per insert is Θ(<var>n</var>). It's about ten times faster than adding one slot, but it still grows quadratically, so it's still slow when <var>n</var> is large. As long as the number of extra slots is fixed, you can't escape this result.</p>
+</details>
+<details class="exercise">
+  <summary>Build a queue from two stacks: to put an element in, push it onto the in stack; to take one out, if the out stack is empty, first pop every element off the in stack and push it onto the out stack, then pop from the out stack. Use the accounting method to explain why every operation has constant amortized cost.</summary>
+  <p>Count each push or pop as cost 1. In its lifetime, each element goes through at most four things: pushed onto the in stack, popped off the in stack, pushed onto the out stack, popped off the out stack.</p>
+  <p>Charge $3 for putting an element in: $1 pays for pushing it onto the in stack, and the other $2 are stored on the element, saved for "pop off the in stack, push onto the out stack" when it's moved later. Charge $1 for taking an element out, to pay for the final pop off the out stack. During a move, each element being moved pays with the $2 stored on it, so the credit never goes negative. So putting in has amortized cost 3 and taking out has amortized cost 1, both constants.</p>
+</details>
+<details class="exercise">
+  <summary>A table of capacity 8 holds 5 elements. Do these in order: delete, insert, delete, insert. Compute the total cost under each rule: "shrink at half" and "shrink only at a quarter."</summary>
+  <p>Shrink at half: after the delete, 4 remain, exactly half, so it shrinks to capacity 4 by moving 4, for a cost of 1 + 4 = 5. On the insert the table is full, so it doubles to capacity 8 by moving 4, for a cost of 4 + 1 = 5. The next delete and insert repeat the same thing, 5 each. The total is 20.</p>
+  <p>Shrink only at a quarter: after the delete, 4 remain, which hasn't dropped to 8 / 4 = 2, so there's no shrinking and the cost is 1. The insert finds a free slot, for a cost of 1. The next delete and insert also cost 1 each. The total is 4. The same four operations, and the costs differ by a factor of five.</p>
+</details>
+
+
+
+<h2 id="s11">What's next</h2>
+<p>That completes the three advanced techniques of Part IV: <a href="../../../en/techniques/dynamic-programming/">dynamic programming</a> and <a href="../../../en/techniques/greedy/">greedy algorithms</a> are ways to design algorithms, and amortized analysis is a tool for analyzing data structures.</p>
+<p>The next part introduces several advanced data structures, starting with <a href="../../../en/advanced-ds/augmenting/">augmenting data structures</a>: by storing a bit more information in a balanced binary search tree, you can quickly answer questions like "which element is the <var>k</var>-th smallest?" Later on, <a href="../../../en/advanced-ds/disjoint-sets/">disjoint sets</a> use this chapter's amortized analysis again, with a truly astonishing result: the amortized cost per operation never exceeds a very small constant for any realistic amount of data.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch16"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/techniques/greedy/"><small>Previous · Chapter 15</small><span>Greedy algorithms</span></a><a class="next" href="../../../en/advanced-ds/augmenting/"><small>Next · Chapter 17</small><span>Augmenting data structures</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Let&#x27;s start with a picture</a></li><li><a href="#s2">What amortized analysis says</a></li><li><a href="#s3">Two warm-up examples</a></li><li><a href="#s4">Method one: aggregate analysis</a></li><li><a href="#s5">Method two: the accounting method</a></li><li><a href="#s6">Method three: the potential method</a></li><li><a href="#s7">Dynamic tables</a></li><li><a href="#s8">Comparing the three methods</a></li><li><a href="#s9">Amortization in problem solving</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s10">Practice</a></li><li><a href="#s11">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>

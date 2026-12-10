@@ -6,14 +6,18 @@
 <title>合併排序 Merge Sort 視覺化教學：分治法與 O(n log n)｜演算法，慢慢來</title>
 <meta name="description" content="從「先拆開、再合起來」的分治想法出發，用互動動畫看懂合併排序的遞迴與合併過程，並理解它為什麼在任何情況下都是 O(n log n)。">
 <link rel="canonical" href="https://algorithm.sectools.tw/sorting/merge-sort/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/sorting/merge-sort/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/sorting/merge-sort/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/sorting/merge-sort/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
 <meta property="og:title" content="合併排序（Merge Sort）">
 <meta property="og:description" content="從「先拆開、再合起來」的分治想法出發，用互動動畫看懂合併排序的遞迴與合併過程，並理解它為什麼在任何情況下都是 O(n log n)。">
 <meta property="og:url" content="https://algorithm.sectools.tw/sorting/merge-sort/">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -30,7 +34,7 @@
    "description": "從「先拆開、再合起來」的分治想法出發，用互動動畫看懂合併排序的遞迴與合併過程，並理解它為什麼在任何情況下都是 O(n log n)。",
    "url": "https://algorithm.sectools.tw/sorting/merge-sort/",
    "inLanguage": "zh-Hant-TW",
-   "dateModified": "2026-12-09",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://algorithm.sectools.tw/#website"
    },
@@ -100,7 +104,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../sorting/merge-sort/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/sorting/merge-sort/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -235,7 +239,7 @@
 <p class="eyebrow">第 2 章「開始入門」的小節</p>
 <h1>合併排序（Merge Sort）</h1>
 
-<ul class="chips"><li>約 5 分鐘</li><li>互動圖解 × 1</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+<ul class="chips"><li>約 5 分鐘</li><li>互動圖解 × 1</li><li>Python 筆記本</li><li>更新於 2026-12-10</li></ul>
 </header>
 <article class="prose">
 <p class="lede">合併排序是我們遇到的第一個「分治法」演算法。它的想法聽起來幾乎有點偷懶：一大堆東西不好排，那就先分成兩小堆，各自排好之後，再合在一起。神奇的是，這個想法正是它如此有效率的原因。</p>
@@ -334,7 +338,7 @@
 </ul>
 
 <h2 id="s7">接下來</h2>
-<p>合併排序把功夫花在「合」的時候。下一篇的<a href="../quick-sort/">快速排序</a>則反過來，把功夫花在「分」的時候：只要分得好，合起來時就什麼事都不用做。它也是實務上最常被使用的排序方法之一。</p>
+<p>合併排序把功夫花在「合」的時候。第 7 章的<a href="../../sorting/quick-sort/">快速排序</a>則反過來，把功夫花在「分」的時候：只要分得好，合起來時就什麼事都不用做。它也是實務上最常被使用的排序方法之一。</p>
 </article>
 <section class="finish-card" aria-label="閱讀完成">
 <div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>

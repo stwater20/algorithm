@@ -1,0 +1,288 @@
+<!--
+{
+  "id": "ch02",
+  "kind": "chapter",
+  "chapter": "ch02",
+  "notebooks": [
+    "ch02-getting-started"
+  ],
+  "slug": "basics/getting-started/",
+  "title": "Getting Started with Algorithms: Loop Invariants, the RAM Model, Running Time Analysis and Divide and Conquer",
+  "h1": "Getting Started: Prove It Right, Count How Fast",
+  "nav": "Getting started",
+  "desc": "Prove algorithms correct with loop invariants, count insertion sort's running time line by line in the RAM model, compare best, worst and average cases, meet order of growth, and see divide and conquer and recurrences for the first time through merge sort and a recursion tree.",
+  "card": "Loop invariants, running time analysis and divide and conquer: your first toolkit for analyzing algorithms."
+}
+-->
+<p class="lede">Chapter 1 said that a good algorithm has to be both "correct" and "efficient." This chapter turns those two words into tools you can actually use. How can you convince yourself that a loop will always give the right answer? How can you work out how long an algorithm takes without a stopwatch? And why does "divide and conquer," splitting a big problem into small ones, make sorting faster by several orders of magnitude?</p>
+
+<p>This chapter has four sections, each introducing one concrete algorithm with an animation you can play step by step. This page gathers the ideas they share: loop invariants, the RAM model, best and worst cases, order of growth, divide and conquer, and recurrences. We suggest reading the insertion sort section first; once its moves feel familiar, come back here to see "how to analyze it." You can read the merge sort section either before or after the divide-and-conquer part of this page; both orders work nicely.</p>
+
+{{sections}}
+
+<h2>Let's start by tidying up comics</h2>
+<p>Suppose your bookshelf holds a whole comic book series, with the volumes all jumbled up. You might tidy it like this: start at the left and look at the books one by one, moving right. Each time you pick up a volume, slide it to the left past every volume with a higher number, until the one on its left has a smaller number, and slip it in there. By the time you reach the right end, the whole row is in order.</p>
+<p>This method is <a href="{{link:ch02-insertion-sort}}">insertion sort</a>. The idea is very natural, but if someone asked you two questions about it, how clearly could you answer?</p>
+<ul>
+  <li><strong>Will it always end up sorted?</strong> No matter how jumbled things are at the start? It worked on the few cases you tried, but does it work on "every" case?</li>
+  <li><strong>How long will it take?</strong> How much longer does a library of 100,000 books take than a series of 10 volumes? Is it 10,000 times longer, or 100 million times?</li>
+</ul>
+<p>The first half of this chapter answers the first question with a tool called the <strong>loop invariant</strong>. The second half answers the second question with the <strong>RAM model</strong> and <strong>order of growth</strong>. At the end, we will meet a completely different way of designing algorithms: divide and conquer.</p>
+
+<h2>Loop invariants</h2>
+<p>Let's step away from code for a moment and take a stroll through a night market. Every evening, when a stall owner opens up, she puts 2,000 dollars of change in the cash box. After that, every time she sells something, the customer's money goes in and the change comes out, so the cash box grows by exactly the price of that sale. Whenever you open the cash box, this sentence is true:</p>
+<div class="formula">Money in the cash box = 2,000 dollars + the total of every sale so far</div>
+<p>This sentence has three wonderful properties. First, it is true the moment the stall opens (nothing has been sold yet, and the box holds exactly 2,000). Second, it stays true after every sale (both sides grow by the same amount). Third, when the stall closes, you can put it to use to find the day's takings: the money in the box minus 2,000. If the numbers do not match up, some step along the way went wrong.</p>
+<p>In algorithms, a "sentence that holds in every round" like this is called a <strong>loop invariant</strong>. To use one to prove that a loop is correct, you need to show three things:</p>
+
+<aside class="callout def"><p class="callout-title">The three steps of a loop invariant</p><p><strong>Initialization</strong>: the sentence is true before the first round begins.<br><strong>Maintenance</strong>: if it is true before some round begins, then it is still true after that round, before the next one begins.<br><strong>Termination</strong>: the loop is sure to stop; when it does, putting the sentence together with "why the loop stopped" gives the conclusion we want.</p></aside>
+
+<p>The first two steps are a lot like toppling a row of dominoes: the first one falls, and each falling domino knocks over the next, so every domino falls. If you have studied mathematical induction, you will recognize them as the "base case" and the "inductive step." But induction usually goes on forever, while a loop invariant stops where the loop stops and trades the state at that moment for the correctness we want. That third step is where it differs most from ordinary induction.</p>
+
+<h3>First example: finding the largest number</h3>
+<p>Let's start with a tiny algorithm: find the largest number in a list. We let a variable <var>best</var> remember "the largest value seen so far," and look through the list from left to right. Its loop invariant is:</p>
+<div class="formula">Before each round, <var>best</var> is the largest number in <var>A</var>[0..<var>i</var> − 1]</div>
+<p>Here <var>A</var>[0..<var>i</var> − 1] means "the stretch from position 0 to position <var>i</var> − 1," that is, the part we have already seen. The visualization below checks this sentence at every step and shows, at the top, which of the three steps is happening right now.</p>
+
+<figure class="viz" data-viz="ch02-invariant-max">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for finding the largest value">
+<li>def find_max(a):</li>
+<li>    best = a[0]</li>
+<li>    # invariant: before each round, best is the largest in a[0..i−1]</li>
+<li>    for i in range(1, len(a)):</li>
+<li>        if a[i] &gt; best:</li>
+<li>            best = a[i]</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<p>Here are the three steps written out in full:</p>
+<ul>
+  <li><strong>Initialization</strong>: before the first round, <var>i</var> = 1, and the only number we have seen is <var>A</var>[0]. Since <var>best</var> = <var>A</var>[0], it is of course the largest of that one number.</li>
+  <li><strong>Maintenance</strong>: suppose that before round <var>i</var>, <var>best</var> is the largest value in <var>A</var>[0..<var>i</var> − 1]. This round looks at just one more number, <var>A</var>[<var>i</var>]: if it is bigger than <var>best</var>, <var>best</var> becomes that number; otherwise nothing changes. Either way, <var>best</var> is now the largest value in <var>A</var>[0..<var>i</var>], which is exactly what the invariant says should be true before the next round (<var>i</var> + 1).</li>
+  <li><strong>Termination</strong>: <var>i</var> goes up by one every round, so the loop must stop when <var>i</var> = <var>n</var>. Plugging <var>i</var> = <var>n</var> into the invariant gives "<var>best</var> is the largest number in <var>A</var>[0..<var>n</var> − 1]," and that is every number we have.</li>
+</ul>
+
+<h3>Second example: insertion sort</h3>
+<p>Back to sorting comics with insertion sort. Each round of its outer loop handles one "newly picked-up book," and its loop invariant is:</p>
+<div class="formula">Before each round, <var>A</var>[0..<var>i</var> − 1] is exactly the original first <var>i</var> numbers, already sorted from smallest to largest</div>
+<p>Notice that this sentence contains <strong>two</strong> conditions: "sorted" and "exactly the original first <var>i</var> numbers." As Chapter 1 explained, a sorting output must satisfy both. If the invariant only said "the left part is sorted," we could not conclude at the end that "the whole array is the original numbers in sorted order."</p>
+
+<figure class="viz" data-viz="ch02-insertion-invariant">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for insertion sort with its loop invariant">
+<li>def insertion_sort(a):</li>
+<li>    for i in range(1, len(a)):</li>
+<li>        # invariant: a[0..i−1] is the original first i numbers, sorted</li>
+<li>        key, j = a[i], i - 1</li>
+<li>        while j &gt;= 0 and a[j] &gt; key:</li>
+<li>            a[j + 1] = a[j]  # numbers bigger than key shift right</li>
+<li>            j -= 1</li>
+<li>        # when we stop: j &lt; 0, or a[j] &lt;= key</li>
+<li>        a[j + 1] = key</li>
+<li>    return a  # invariant + i has run to the end ⇒ all sorted</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<ul>
+  <li><strong>Initialization</strong>: when <var>i</var> = 1, the left part holds just one number, <var>A</var>[0]. It is the original first number, and a stretch of a single number already counts as sorted.</li>
+  <li><strong>Maintenance</strong>: round <var>i</var> picks up <var>key</var> = <var>A</var>[<var>i</var>] and shifts the bigger numbers on its left one step right, one at a time, until it meets a number that is not bigger (or reaches the front), and then puts <var>key</var> into the gap. After that, nothing to the left of <var>key</var> is bigger than it, and everything to its right is bigger, so <var>A</var>[0..<var>i</var>] is sorted. The numbers were only moved, never added or lost, so it is exactly the original first <var>i</var> + 1 numbers.</li>
+  <li><strong>Termination</strong>: the outer loop stops when <var>i</var> = <var>n</var>. Plugging that into the invariant gives "<var>A</var>[0..<var>n</var> − 1] is all <var>n</var> original numbers in sorted order."</li>
+</ul>
+<p>The visualization has a phase labeled "Shifting": while the inner loop moves numbers, the left part is briefly out of order (one number appears twice for a moment). That is fine, because a loop invariant only has to hold <strong>before each round begins</strong>, not at every instant. It is just like the cash box: for a split second while you are making change, the total does not match either.</p>
+<p>Strictly speaking, the "maintenance" step hides an inner <code>while</code> loop, and if you wanted to be fully rigorous, you could give it an invariant of its own (for example, "every number in <var>A</var>[<var>j</var> + 2..<var>i</var>] is bigger than <var>key</var>"). In this chapter, a description in words is enough. Once you are comfortable with the idea, coming back to fill this in will feel much more natural.</p>
+
+<aside class="callout warn"><p class="callout-title">Choose an invariant that is strong enough</p><p>"<var>best</var> is one of the numbers in the array" is also a sentence that holds in every round, but at termination it tells you nothing useful. When choosing an invariant, ask yourself: "Halfway through the loop, what has already been accomplished?" The answer is usually a good invariant. It has to be weak enough to be true at the start, yet strong enough to give you the conclusion at the end.</p></aside>
+
+<h2>The RAM model</h2>
+<p>Now let's talk about efficiency. If you simply time a program with a stopwatch, the result depends on far too many things: the computer model, the programming language, the compiler, whether other programs happen to be running. We want a way of measuring that does not depend on those details, so that "algorithm A is faster than algorithm B" means something on any computer.</p>
+<p>To do that, we first agree on an imaginary computer, called the <strong>random-access machine (RAM)</strong> model. Its rules are simple:</p>
+<ul>
+  <li>There is only one processor, and instructions run one after another; it never does two things at once.</li>
+  <li>Every <strong>basic instruction</strong> takes a fixed amount of time: addition, subtraction, multiplication, division, remainder, rounding down or up, comparing two values, copying data from one place to another, reading or writing one cell of an array, branching on a condition, calling a function, and returning.</li>
+  <li>The data types it handles are integers, floating-point numbers and characters. An integer has a fixed number of bits, about <var>c</var> log<sub>2</sub> <var>n</var> bits (where <var>c</var> is some constant of at least 1). There must be at least log<sub>2</sub> <var>n</var> bits so that we can number <var>n</var> items; but the size cannot be unlimited either, or someone could squeeze an entire array into one integer and process it with a single instruction, which would not be fair.</li>
+</ul>
+<p>The RAM model deliberately ignores some details of real computers, such as caches and virtual memory. On a real machine, reading neighboring data one after another is often much faster than jumping around; these effects matter, but they make the analysis far more complicated. For most algorithms, the RAM model already predicts "which one is faster" very accurately, so it serves as our common language for analyzing algorithms.</p>
+<p>There are some gray areas to be careful about. For example, does "compute 2 to the power <var>k</var>" count as one basic instruction? General exponentiation does not, because it takes many multiplications. But as long as <var>k</var> is no larger than the number of bits in an integer, 2<sup><var>k</var></sup> can be produced with a single "left shift," so it can usually be treated as one instruction.</p>
+
+<h3>Input size and running time</h3>
+<p>Before we count any steps, we need to agree on two more terms.</p>
+<p><strong>Input size</strong> depends on the problem. For sorting, the most natural choice is the number of items <var>n</var>. For multiplying two huge integers, the total number of bits is a better fit. For graphs such as maps, we usually need two numbers: how many points there are and how many edges. Every analysis should begin by saying clearly what input size means.</p>
+<p><strong>Running time</strong> is the total number of basic steps the RAM model performs on a given input. We assume each line of code takes a fixed amount of time, and that line <var>k</var> costs <var>c</var><sub><var>k</var></sub> each time it runs. Different lines can cost different amounts, but the same line always costs the same. If a line calls another function, the call itself takes fixed time, and the time spent inside the called function is counted separately.</p>
+
+<h2>Counting the cost line by line</h2>
+<p>Now let's count how many steps insertion sort actually performs. To make the line numbers easy to follow, this time the code is written out in more detail, with each line doing one thing. Suppose that in round <var>i</var>, the <code>while</code> check on line 5 runs <var>t</var><sub><var>i</var></sub> times in total. It runs at least once (when the very first check fails) and at most <var>i</var> + 1 times (when <var>key</var> travels all the way to the front, plus one final check that fails).</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Line</th><th>Code</th><th>Cost each time</th><th>Times run</th></tr></thead>
+  <tbody>
+    <tr><td>2</td><td><code>for i in range(1, len(a)):</code></td><td><var>c</var><sub>2</sub></td><td><var>n</var></td></tr>
+    <tr><td>3</td><td><code>key = a[i]</code></td><td><var>c</var><sub>3</sub></td><td><var>n</var> − 1</td></tr>
+    <tr><td>4</td><td><code>j = i - 1</code></td><td><var>c</var><sub>4</sub></td><td><var>n</var> − 1</td></tr>
+    <tr><td>5</td><td><code>while j &gt;= 0 and a[j] &gt; key:</code></td><td><var>c</var><sub>5</sub></td><td>Σ <var>t</var><sub><var>i</var></sub></td></tr>
+    <tr><td>6</td><td><code>a[j + 1] = a[j]</code></td><td><var>c</var><sub>6</sub></td><td>Σ (<var>t</var><sub><var>i</var></sub> − 1)</td></tr>
+    <tr><td>7</td><td><code>j -= 1</code></td><td><var>c</var><sub>7</sub></td><td>Σ (<var>t</var><sub><var>i</var></sub> − 1)</td></tr>
+    <tr><td>8</td><td><code>a[j + 1] = key</code></td><td><var>c</var><sub>8</sub></td><td><var>n</var> − 1</td></tr>
+  </tbody>
+</table></div>
+<p>Every Σ in the table sums over <var>i</var> from 1 to <var>n</var> − 1. Line 2 runs <var>n</var> times rather than <var>n</var> − 1 times because, before each round, the <code>for</code> loop checks "is there another <var>i</var>?", and there is one last check that finds "no more." Lines 6 and 7 run one time fewer per round than line 5 for the same reason: after the final check fails, nothing more is shifted. Adding up "cost × times run" for every line gives the running time:</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>c</var><sub>2</sub><var>n</var> + (<var>c</var><sub>3</sub> + <var>c</var><sub>4</sub> + <var>c</var><sub>8</sub>)(<var>n</var> − 1) + <var>c</var><sub>5</sub> Σ <var>t</var><sub><var>i</var></sub> + (<var>c</var><sub>6</sub> + <var>c</var><sub>7</sub>) Σ (<var>t</var><sub><var>i</var></sub> − 1)</div>
+<p>The visualization below actually runs insertion sort and records, in the table, how many times each line has run so far. To keep the numbers easy to read, every line's cost is taken to be 1 here, so the "Total" is simply how many lines were executed in all.</p>
+
+<figure class="viz" data-viz="ch02-cost-count">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for insertion sort, used to count how many times each line runs">
+<li>def insertion_sort(a):</li>
+<li>    for i in range(1, len(a)):</li>
+<li>        key = a[i]</li>
+<li>        j = i - 1</li>
+<li>        while j &gt;= 0 and a[j] &gt; key:</li>
+<li>            a[j + 1] = a[j]</li>
+<li>            j -= 1</li>
+<li>        a[j + 1] = key</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<p>The default instance [24, 9, 37, 15, 8, 42, 30] executes 58 lines in total. Press the "best case" and "worst case" buttons, and you will see that with the same 7 numbers, the totals are 31 and 94. Running time depends not only on <var>n</var> but also on what the input looks like.</p>
+
+<h2>Best, worst and average cases</h2>
+<h3>Best case: already sorted</h3>
+<p>If the array starts out sorted from smallest to largest, no <var>key</var> is ever smaller than the number to its left, so the first check on line 5 fails right away. Every <var>t</var><sub><var>i</var></sub> = 1, and lines 6 and 7 never run. Substituting:</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>c</var><sub>2</sub><var>n</var> + (<var>c</var><sub>3</sub> + <var>c</var><sub>4</sub> + <var>c</var><sub>5</sub> + <var>c</var><sub>8</sub>)(<var>n</var> − 1)</div>
+<p>Tidied up, it has the form <var>an</var> + <var>b</var>, where <var>a</var> and <var>b</var> are constants that depend on the <var>c</var><sub><var>k</var></sub>. We call this a <strong>linear function</strong> of <var>n</var>. When every line costs 1, it is <var>n</var> + 4(<var>n</var> − 1) = 5<var>n</var> − 4; with <var>n</var> = 7 that is exactly the 31 from the visualization.</p>
+
+<h3>Worst case: completely reversed</h3>
+<p>If the array starts out sorted from largest to smallest, every <var>key</var> is smaller than everything on its left and has to travel all the way to the front, so <var>t</var><sub><var>i</var></sub> = <var>i</var> + 1. We need two sums:</p>
+<div class="formula">Σ<sub><var>i</var> = 1..<var>n</var> − 1</sub> (<var>i</var> + 1) = <var>n</var>(<var>n</var> + 1) / 2 − 1　　　Σ<sub><var>i</var> = 1..<var>n</var> − 1</sub> <var>i</var> = <var>n</var>(<var>n</var> − 1) / 2</div>
+<p>After substituting, <var>T</var>(<var>n</var>) has the form <var>an</var><sup>2</sup> + <var>bn</var> + <var>c</var>, a <strong>quadratic function</strong> of <var>n</var>. When every line costs 1:</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>n</var> + 3(<var>n</var> − 1) + (<var>n</var>(<var>n</var> + 1) / 2 − 1) + 2 · <var>n</var>(<var>n</var> − 1) / 2 = (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4</div>
+<p>With <var>n</var> = 7 this is 73.5 + 24.5 − 4 = 94, matching the visualization.</p>
+
+<h3>Why we care most about the worst case</h3>
+<p>For a single <var>n</var> there are many possible inputs. The most common measure in analysis is the <strong>worst-case running time</strong>: the longest time taken by any input of size <var>n</var>. There are three reasons for this:</p>
+<ul>
+  <li><strong>It is a guarantee.</strong> Once you know the worst case, you know that no input will ever be slower than that. For ticketing systems or medical equipment, that kind of guarantee is especially important.</li>
+  <li><strong>The worst case is actually common.</strong> For example, when you look up a record that is not in a database, the search often has to take the longest route, and "not found" happens every day in real life.</li>
+  <li><strong>The average case is often about as bad as the worst case.</strong> For insertion sort, if the data is in random order, each <var>key</var> passes about half of the numbers on its left on average, so <var>t</var><sub><var>i</var></sub> is about <var>i</var> / 2 + 1. That still works out to a quadratic function of <var>n</var>, just with a smaller coefficient.</li>
+</ul>
+<p>Analyzing the <strong>average case</strong> requires first agreeing on "how the input is chosen at random," for example "every ordering is equally likely." Chapter 5, <a href="{{link:ch05}}">Probabilistic Analysis and Randomized Algorithms</a>, introduces these tools; there you will see that the average number of shifts for a random ordering is exactly <var>n</var>(<var>n</var> − 1) / 4.</p>
+
+<h2>Order of growth</h2>
+<p>The formulas above are full of constants <var>c</var><sub><var>k</var></sub>, but what we really care about is "how the time grows as <var>n</var> gets larger." So analysis makes two more simplifications:</p>
+<ul>
+  <li><strong>Keep only the highest-order term.</strong> When <var>n</var> is large, <var>an</var><sup>2</sup> leaves <var>bn</var> + <var>c</var> far behind. Take (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4: at <var>n</var> = 1,000, the squared term is 1,500,000, while the other two terms together are under 3,500, only about 0.23%.</li>
+  <li><strong>Ignore even the coefficient of that term.</strong> The coefficient depends on the cost of each line, and the cost depends on the computer and the programming language. It changes "how many times faster," but not "the shape of the growth."</li>
+</ul>
+<p>What is left after these simplifications is called the <strong>order of growth</strong>. We say that insertion sort's worst-case running time is Θ(<var>n</var><sup>2</sup>), read "theta of n squared," and that its best case is Θ(<var>n</var>). For now, you can think of Θ as "roughly this class, ignoring constant factors and minor terms." The next chapter, <a href="{{link:ch03}}">Characterizing Running Times</a>, gives the precise definition.</p>
+<p>If algorithm A's worst-case order of growth is lower than B's, we usually say A is more efficient. Be careful about how far that statement reaches: when <var>n</var> is small, constants and minor terms can make B faster after all, just like in Chapter 1's race, where the gaming PC won on one class's 35 records. But once <var>n</var> is large enough, the side with the lower order of growth always wins in the end.</p>
+
+<h2>Divide and conquer</h2>
+<p>Insertion sort "builds up" its answer a little at a time: each round makes the sorted part one item longer. This is called the <strong>incremental method</strong>. Next we introduce another very important way of designing algorithms: <strong>divide and conquer</strong>. At each level of recursion it does three things:</p>
+<ul>
+  <li><strong>Divide</strong>: split the problem into a few smaller subproblems of the same shape.</li>
+  <li><strong>Conquer</strong>: solve each subproblem recursively; once a subproblem is small enough, handle it directly.</li>
+  <li><strong>Combine</strong>: put the subproblems' answers together into the answer to the original problem.</li>
+</ul>
+<p>Applied to sorting, this is <a href="{{link:ch02-merge-sort}}">merge sort</a>: split the array into a left half and a right half, sort each half, then merge the two sorted halves into one.</p>
+
+<h3>Merging two sorted stacks of exam papers</h3>
+<p>The key to divide and conquer is that the "combine" step has to be fast. Imagine a teacher holding two stacks of exam papers, each already sorted by student number from smallest to largest, that need to become one stack. The method is straightforward: each time, look only at the top paper of each stack, take the one with the smaller student number, and put it on the new stack. Once one stack runs out, place whatever is left of the other stack on top, all at once.</p>
+<pre data-title="merge.py"><code class="language-python">def merge(left, right):
+    out, i, j = [], 0, 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:      # on a tie, take from the left to stay stable
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    return out + left[i:] + right[j:]  # one stack ran out; attach the rest of the other
+
+
+print(merge([3, 15, 24], [8, 9, 30, 37]))  # [3, 8, 9, 15, 24, 30, 37]</code></pre>
+
+<p>Each look removes one paper, so when the two stacks hold <var>n</var> papers in total, there are at most <var>n</var> comparisons and moves, and merging takes only Θ(<var>n</var>) time. Its correctness can also be explained with a loop invariant: "Before each step, the new stack holds exactly the smallest papers from the two stacks, in sorted order, and the top paper of each stack is the smallest one left in that stack."</p>
+
+<h2>Recurrences and recursion trees</h2>
+<p>Merge sort calls itself, so its running time is also described in terms of itself. Let <var>T</var>(<var>n</var>) be the time to sort <var>n</var> numbers. With only 1 number there is nothing to do; otherwise we sort two subarrays of about half the size and then spend about <var>n</var> steps merging:</p>
+<div class="formula"><var>T</var>(1) = 1　　　<var>T</var>(<var>n</var>) = <var>T</var>(⌈<var>n</var>/2⌉) + <var>T</var>(⌊<var>n</var>/2⌋) + <var>n</var>　(<var>n</var> ≥ 2)</div>
+<p>An equation like this, which "describes itself in terms of smaller inputs," is called a <strong>recurrence</strong>. A very intuitive way to solve it is to draw a <strong>recursion tree</strong>: the root is the original problem, its two children are the two subproblems, and we keep expanding down until the size is 1. We label each node with the steps spent "at that level itself," and then add everything up.</p>
+
+<figure class="viz" data-viz="ch02-recursion-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you are ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for merge sort">
+<li>def merge_sort(a):  # sort a, costing T(n)</li>
+<li>    if len(a) &lt;= 1:  # only 1 left: T(1) = 1</li>
+<li>        return a</li>
+<li>    mid = (len(a) + 1) // 2</li>
+<li>    left = merge_sort(a[:mid])  # T(⌈n/2⌉)</li>
+<li>    right = merge_sort(a[mid:])  # T(⌊n/2⌋)</li>
+<li>    return merge(left, right)  # merge, about n steps</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<p>When <var>n</var> is a power of 2, the pattern is especially clear. Level 0 is one problem of size <var>n</var>, costing <var>n</var>; level 1 is two problems of size <var>n</var>/2, which still add up to <var>n</var>; level 2 is four problems of size <var>n</var>/4, again adding up to <var>n</var>… Every level adds up to <var>n</var>. The size halves at each level down, and going from <var>n</var> to 1 takes log<sub>2</sub> <var>n</var> halvings, so there are log<sub>2</sub> <var>n</var> + 1 levels in all:</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>n</var> · (log<sub>2</sub> <var>n</var> + 1) = <var>n</var> log<sub>2</sub> <var>n</var> + <var>n</var></div>
+<p>For example, with <var>n</var> = 8 there are 4 levels of 8 each, 32 in total, just as in the visualization. The order of growth is Θ(<var>n</var> log <var>n</var>). When <var>n</var> is not a power of 2, each level adds up to at most <var>n</var> and there are ⌈log<sub>2</sub> <var>n</var>⌉ + 1 levels, so the order stays the same.</p>
+<p>How big is the gap between Θ(<var>n</var> log <var>n</var>) and Θ(<var>n</var><sup>2</sup>)? To sort a million random items, insertion sort makes about <var>n</var><sup>2</sup>/4 = 2.5 × 10<sup>11</sup> shifts on average, while merge sort takes about <var>n</var> log<sub>2</sub> <var>n</var> ≈ 2 × 10<sup>7</sup> steps: a difference of more than ten thousand times. That is the math behind Chapter 1's race. Chapter 4, <a href="{{link:ch04}}">Divide and Conquer</a>, introduces more ways to solve recurrences, including the "master theorem," which you can apply directly.</p>
+
+<h2>Chapter summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Tool</th><th>The question it answers</th><th>Example from this chapter</th></tr></thead>
+  <tbody>
+    <tr><td>Loop invariant</td><td>Is the answer guaranteed to be right when the loop ends? (Initialization, maintenance, termination)</td><td>Finding the maximum, insertion sort, merging two stacks of papers</td></tr>
+    <tr><td>RAM model</td><td>How can we measure time without a stopwatch? Each basic instruction takes fixed time</td><td>Cost <var>c</var><sub><var>k</var></sub> per line, run counts <var>t</var><sub><var>i</var></sub></td></tr>
+    <tr><td>Best / worst / average case</td><td>For inputs of the same size, how much can the time differ?</td><td>Insertion sort: from 5<var>n</var> − 4 to (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4</td></tr>
+    <tr><td>Order of growth</td><td>What does the time look like when <var>n</var> is large?</td><td>Insertion sort: worst case Θ(<var>n</var><sup>2</sup>), best case Θ(<var>n</var>)</td></tr>
+    <tr><td>Divide and conquer</td><td>Can we split a big problem into small ones?</td><td>Merge sort: split in half, sort each half, merge</td></tr>
+    <tr><td>Recurrences and recursion trees</td><td>How long does a recursive algorithm take?</td><td><var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + <var>n</var> gives Θ(<var>n</var> log <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>"Linear search" checks <var>A</var>[<var>i</var>] from left to right to see whether it equals <var>x</var>, returns <var>i</var> as soon as it finds it, and returns −1 if it looks at everything without finding it. Write down its loop invariant and explain initialization, maintenance and termination.</summary>
+  <p>Invariant: "Before each round, <var>x</var> does not appear in <var>A</var>[0..<var>i</var> − 1]."</p>
+  <p><strong>Initialization</strong>: when <var>i</var> = 0, <var>A</var>[0..−1] is an empty stretch, so of course <var>x</var> is not in it.</p>
+  <p><strong>Maintenance</strong>: round <var>i</var> checks <var>A</var>[<var>i</var>]. If it is <var>x</var>, the algorithm returns <var>i</var>; since the invariant guarantees that <var>x</var> did not appear earlier, this <var>i</var> is exactly its first occurrence, so the answer is right. If not, then <var>x</var> still does not appear in <var>A</var>[0..<var>i</var>], and the invariant holds before the next round.</p>
+  <p><strong>Termination</strong>: if the loop runs all the way to <var>i</var> = <var>n</var> before stopping, plugging that into the invariant gives "<var>x</var> does not appear in <var>A</var>[0..<var>n</var> − 1]," so returning −1 is right too.</p>
+</details>
+<details class="exercise">
+  <summary>If every line costs 1, how many lines does insertion sort execute for <var>n</var> = 5 in the best case and in the worst case? What about on [3, 1, 2, 5, 4]?</summary>
+  <p>Best case: 5<var>n</var> − 4 = 21. Worst case: (3/2) × 25 + (7/2) × 5 − 4 = 37.5 + 17.5 − 4 = 51.</p>
+  <p>[3, 1, 2, 5, 4]: the four rounds have <var>t</var><sub><var>i</var></sub> = 2 (1 passes 3), 2 (2 passes 3), 1 (5 stays put) and 2 (4 passes 5), so Σ <var>t</var><sub><var>i</var></sub> = 7 and Σ (<var>t</var><sub><var>i</var></sub> − 1) = 3. The total is <var>n</var> + 3(<var>n</var> − 1) + 7 + 2 × 3 = 5 + 12 + 7 + 6 = 30, which falls between 21 and 51. You can check this by entering the numbers into the visualization above.</p>
+</details>
+<details class="exercise">
+  <summary>An algorithm takes 0.002<var>n</var><sup>3</sup> + 500<var>n</var><sup>2</sup> + 10<sup>6</sup><var>n</var> steps. Write its order of growth with Θ. How large must <var>n</var> be before the cubic term is the largest of the three?</summary>
+  <p>Keep only the highest-order term and drop its coefficient: Θ(<var>n</var><sup>3</sup>).</p>
+  <p>For the cubic term to beat the squared term: 0.002<var>n</var><sup>3</sup> &gt; 500<var>n</var><sup>2</sup>, that is, <var>n</var> &gt; 250,000. For it to beat the linear term: 0.002<var>n</var><sup>3</sup> &gt; 10<sup>6</sup><var>n</var>, that is, <var>n</var><sup>2</sup> &gt; 5 × 10<sup>8</sup>, or <var>n</var> &gt; about 22,361. Both must hold, so the cubic term is the largest only once <var>n</var> passes 250,000. This example is a reminder that order of growth describes what happens "once <var>n</var> is large enough," and when the coefficients are very lopsided, "large enough" can be very large indeed.</p>
+</details>
+<details class="exercise">
+  <summary>Suppose we change merge sort to "split into three parts, sort each part, then merge the three stacks," and merging three stacks of <var>n</var> numbers in total takes <var>n</var> steps. Write its recurrence and use a recursion tree to estimate its order of growth.</summary>
+  <p>The recurrence is <var>T</var>(<var>n</var>) = 3<var>T</var>(<var>n</var>/3) + <var>n</var>, with <var>T</var>(1) = 1 (assuming <var>n</var> is a power of 3).</p>
+  <p>Level <var>k</var> of the recursion tree has 3<sup><var>k</var></sup> subproblems of size <var>n</var>/3<sup><var>k</var></sup>, which still add up to <var>n</var>. The size shrinks to a third at each level, so there are log<sub>3</sub> <var>n</var> + 1 levels, for a total of <var>n</var>(log<sub>3</sub> <var>n</var> + 1). Since log<sub>3</sub> <var>n</var> = log<sub>2</sub> <var>n</var> / log<sub>2</sub> 3, which differs only by a constant factor, the order of growth is still Θ(<var>n</var> log <var>n</var>). Splitting into three makes the tree shorter, but the work per level does not shrink, so the order does not change.</p>
+</details>
+<details class="exercise">
+  <summary>A real merge sort does more work per step. Suppose it takes 10(<var>n</var> log<sub>2</sub> <var>n</var> + <var>n</var>) steps, while insertion sort takes (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4 steps in the worst case. For <var>n</var> = 8, 32 and 64, which one is faster?</summary>
+  <p><var>n</var> = 8: insertion sort 96 + 28 − 4 = 120; merge sort 10 × (24 + 8) = 320. Insertion sort is faster.</p>
+  <p><var>n</var> = 32: insertion sort 1,536 + 112 − 4 = 1,644; merge sort 10 × (160 + 32) = 1,920. Insertion sort is still faster.</p>
+  <p><var>n</var> = 64: insertion sort 6,144 + 224 − 4 = 6,364; merge sort 10 × (384 + 64) = 4,480. This time merge sort is faster.</p>
+  <p>The crossover lies between 32 and 64. That is also why real-world sorting functions often switch to insertion sort for very small subarrays: order of growth decides who wins on large data, but on small data, the constants are what count.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>This chapter used the symbol Θ but only explained it intuitively. The next chapter, <a href="{{link:ch03}}">Characterizing Running Times</a>, makes O, Ω and Θ precise and surveys how common functions grow. If you would like more divide-and-conquer examples first, you can jump straight to Chapter 4, <a href="{{link:ch04}}">Divide and Conquer</a>, which covers matrix multiplication and the master theorem for solving recurrences.</p>
+<p>This chapter's Jupyter notebook asks you to write code with built-in loop invariant checks, count how many times each line of insertion sort runs, and verify merge sort's recurrence yourself.</p>

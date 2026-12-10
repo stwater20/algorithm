@@ -1,0 +1,278 @@
+<!--
+{
+  "id": "ch28",
+  "kind": "chapter",
+  "chapter": "ch28",
+  "slug": "topics/matrix-operations/",
+  "title": "Matrix Operations Visualized: Gaussian Elimination, LU and LUP Decomposition, Matrix Inverse and Least Squares",
+  "h1": "Matrix Operations",
+  "nav": "Matrix operations",
+  "desc": "Interactive, step-by-step visuals for solving systems of linear equations: why Gaussian elimination is really LU decomposition, why we swap rows (partial pivoting and LUP decomposition), forward and back substitution, inverting a matrix, symmetric positive-definite matrices and least-squares line fitting.",
+  "card": "Solving linear systems as four steady moves: swap rows, eliminate, substitute forward, substitute back.",
+  "notebooks": ["ch28-matrix-operations"]
+}
+-->
+<p class="lede">"Solving a system of equations" sounds like middle-school math, but once the unknowns grow from 3 to 3,000, solving them quickly and reliably becomes a genuinely interesting algorithm problem. In this chapter we take the elimination method you already know and reorganize it into four steady moves: swap rows, eliminate, substitute forward, substitute back. Then we'll see how the same toolkit computes a matrix inverse, and how it finds the line that best fits a cloud of noisy data.</p>
+
+<p>If words like matrix multiplication, transpose and inverse still feel a little unfamiliar, warm up first with <a href="{{link:appD}}">Appendix D: Matrices</a> and then come back. This chapter will feel much easier.</p>
+
+<h2>Start with a picture</h2>
+<p>The breakfast shop on the corner has no price list on the wall. All you have are three receipts from other customers:</p>
+<ul>
+  <li>Customer A bought 1 black tea, 2 egg crepes and 1 rice ball, and paid 115 dollars.</li>
+  <li>Customer B bought 2 black teas, 1 egg crepe and 2 rice balls, and paid 140 dollars.</li>
+  <li>Customer C bought 3 black teas, 1 egg crepe and 1 rice ball, and paid 125 dollars.</li>
+</ul>
+<p>How much does each item cost? You'd probably reason like this. First use A's receipt to remove the "black tea" from B's and C's receipts (subtract 2 copies of A from B, and 3 copies of A from C). Now the two new receipts mention only egg crepes and rice balls. Then use one of them to remove the egg crepes from the other, so the last receipt mentions only rice balls, and its price is right there in front of you. Once you know the rice ball, work backward, and the egg crepe and the black tea come out one at a time: black tea 20, egg crepe 30, rice ball 35.</p>
+<p>This "eliminate layer by layer, then substitute back layer by layer" method is called Gaussian elimination. In this chapter we'll look at it more closely. The elimination quietly produces two "triangular" matrices, and if we write them down, then the next time a new set of receipt totals shows up, we won't have to eliminate all over again. We'll also see that if elimination picks the wrong "equation to eliminate the others with," the computer's answer can be wildly wrong, and that the fix is a small habit: always pick the biggest one.</p>
+
+<div class="note">A note on words: a matrix has horizontal <strong>rows</strong> and vertical <strong>columns</strong>. To match Python, rows and columns are <strong>numbered from 0</strong>: row 0 is the top row, column 0 is the leftmost column, and <var>A</var>[<var>i</var>][<var>j</var>] is the number in row <var>i</var>, column <var>j</var>.</div>
+
+<h2>Systems of equations and matrices</h2>
+<p>Write the three receipts as equations, with the prices of black tea, egg crepe and rice ball called <var>x</var><sub>0</sub>, <var>x</var><sub>1</sub> and <var>x</var><sub>2</sub>:</p>
+<div class="formula">1·<var>x</var><sub>0</sub> + 2·<var>x</var><sub>1</sub> + 1·<var>x</var><sub>2</sub> = 115　　2·<var>x</var><sub>0</sub> + 1·<var>x</var><sub>1</sub> + 2·<var>x</var><sub>2</sub> = 140　　3·<var>x</var><sub>0</sub> + 1·<var>x</var><sub>1</sub> + 1·<var>x</var><sub>2</sub> = 125</div>
+<p>Arrange the coefficients into a 3 × 3 matrix <var>A</var>, the unknowns into a vector <var>x</var>, and the totals on the right into a vector <var>b</var>, and the three equations shrink to a single line: <var>A</var><var>x</var> = <var>b</var>. Multiplying row <var>i</var> of the matrix by <var>x</var> entry by entry and adding up must give <var>b</var>[<var>i</var>], which is exactly what receipt <var>i</var> is telling us.</p>
+<p>When is there exactly one answer? When <var>A</var> is <strong>nonsingular</strong>, which is the same as being <strong>invertible</strong>. Intuitively, each of the three receipts has to bring "new information." If C's receipt happened to be exactly A's plus B's, it would tell us nothing new, and then the prices could have infinitely many possibilities (or the receipts could contradict each other and allow none at all). Such an <var>A</var> is called a <strong>singular</strong> matrix. For most of this chapter we assume <var>A</var> is a nonsingular <var>n</var> × <var>n</var> square matrix.</p>
+<p>You might think: if <var>A</var> is invertible, why not just compute the inverse <var>A</var><sup>−1</sup> and then <var>x</var> = <var>A</var><sup>−1</sup><var>b</var>? That gives the right answer, but in practice it doesn't pay off. Computing the inverse takes more work than solving the system directly, and the extra steps pile up more rounding error. A better plan is to split <var>A</var> into a product of two triangular matrices and then solve two "triangular systems." So let's first see why triangular systems are especially easy to solve.</p>
+
+<h2>Triangular systems are the easiest</h2>
+<p>A lower-triangular matrix has only zeros above and to the right of the diagonal; an upper-triangular matrix has only zeros below and to the left of it. Here are two examples. In a moment you'll see they weren't picked at random:</p>
+<pre data-title="triangles.py"><code class="language-python">L = [[ 1, 0, 0],
+     [ 2, 1, 0],
+     [-1, 2, 1]]
+U = [[ 2, 1, -1],
+     [ 0, 3, -1],
+     [ 0, 0,  3]]</code></pre>
+<h3>Forward substitution: top to bottom</h3>
+<p>Say we want to solve <var>L</var><var>y</var> = (1, 5, 14). Row 0 of L has only one nonzero number, so the first equation simply says <var>y</var>[0] = 1. Equation 1 is 2·<var>y</var>[0] + <var>y</var>[1] = 5, and since we already know <var>y</var>[0], plugging it in gives <var>y</var>[1] = 5 − 2 = 3. Equation 2 is −<var>y</var>[0] + 2·<var>y</var>[1] + <var>y</var>[2] = 14; plug in the first two answers and <var>y</var>[2] = 14 − (−1 + 6) = 9.</p>
+<p>Each step brings in only one new unknown; everything else was "already solved above." Plugging values in from top to bottom like this is called <strong>forward substitution</strong>.</p>
+<h3>Back substitution: bottom to top</h3>
+<p>Next, solve <var>U</var><var>x</var> = (1, 3, 9). This time we go the other way: the last row of U has only one nonzero number, so 3·<var>x</var>[2] = 9 and <var>x</var>[2] = 3. One row up: 3·<var>x</var>[1] − <var>x</var>[2] = 3, so <var>x</var>[1] = (3 + 3) ÷ 3 = 2. The top row: 2·<var>x</var>[0] + <var>x</var>[1] − <var>x</var>[2] = 1, so <var>x</var>[0] = (1 − 2 + 3) ÷ 2 = 1. This is called <strong>back substitution</strong>. The only difference from forward substitution is that each step ends with a division by the diagonal entry, so U must not have a 0 on its diagonal.</p>
+<h3>How long it takes</h3>
+<p>To find unknown number <var>i</var>, we multiply the values already found before it (or after it) by their coefficients and subtract them, which is about <var>i</var> multiplications and subtractions. Adding these up gives 0 + 1 + … + (<var>n</var> − 1) = <var>n</var>(<var>n</var> − 1)/2, so forward and back substitution both take Θ(<var>n</var><sup>2</sup>). For an <var>n</var> × <var>n</var> matrix, just reading all the numbers once costs <var>n</var><sup>2</sup>, so this is already as fast as it can possibly be.</p>
+
+<h2>Elimination is LU decomposition</h2>
+<p>Now let's look at a general system. Here is the matrix:</p>
+<pre data-title="example.py"><code class="language-python">A = [[ 2, 1, -1],
+     [ 4, 5, -3],
+     [-2, 5,  2]]
+b = [1, 5, 14]</code></pre>
+<p>Eliminate just as we did with the receipts. In round 0, use <var>A</var>[0][0] = 2 as the <strong>pivot</strong>, meaning "the one we use to eliminate the others":</p>
+<ul>
+  <li>The first number in row 1 is 4, and 4 ÷ 2 = 2, so subtract 2 times row 0 from row 1: [4, 5, −3] − 2 × [2, 1, −1] = [0, 3, −1].</li>
+  <li>The first number in row 2 is −2, and (−2) ÷ 2 = −1, so subtract −1 times row 0 from row 2 (that is, add row 0): [−2, 5, 2] + [2, 1, −1] = [0, 6, 1].</li>
+</ul>
+<p>In round 1, the 3 in the new row 1 is the pivot. Row 2 has a 6 in that position, and 6 ÷ 3 = 2, so subtract 2 times row 1 from row 2: [0, 6, 1] − 2 × [0, 3, −1] = [0, 0, 3].</p>
+<p>What's left after elimination is exactly the <var>U</var> from the previous section. The three "factors" we just used, 2, −1 and 2, have a name of their own: <strong>multipliers</strong>. Put each multiplier in the position it eliminated (2 in row 1, column 0; −1 in row 2, column 0; 2 in row 2, column 1), fill the diagonal with 1s, and you get exactly the <var>L</var> from the previous section.</p>
+<aside class="callout key"><p class="callout-title">Key idea</p><p>Gaussian elimination is secretly a matrix factorization: <var>A</var> = <var>L</var><var>U</var>. U is the upper-triangular matrix left over after elimination, and L is the lower-triangular matrix with 1s on its diagonal that records the multipliers. This is called <strong>LU decomposition</strong>.</p></aside>
+<p>Why does <var>L</var><var>U</var> come out to exactly <var>A</var>? Think about it in reverse and it becomes clear. Where did row 2 of U come from? It is row 2 of A after "subtracting −1 times row 0" and then "subtracting 2 times row 1," where row 0 and row 1 are already rows of U. Move the subtractions to the other side:</p>
+<div class="formula">row 2 of <var>A</var> = (−1) × (row 0 of <var>U</var>) + 2 × (row 1 of <var>U</var>) + 1 × (row 2 of <var>U</var>)</div>
+<p>The coefficients on the right, (−1, 2, 1), are exactly row 2 of L, and "using a row of L as coefficients to combine the rows of U" is precisely row 2 of the matrix product <var>L</var><var>U</var>. Every row works the same way, so <var>L</var><var>U</var> = <var>A</var>.</p>
+<p>With the factorization in hand, solving <var>A</var><var>x</var> = <var>b</var> takes two steps: first solve <var>L</var><var>y</var> = <var>b</var> by forward substitution, then solve <var>U</var><var>x</var> = <var>y</var> by back substitution. That works because <var>A</var><var>x</var> = <var>L</var>(<var>U</var><var>x</var>) = <var>L</var><var>y</var> = <var>b</var>. We already did both in the previous section: <var>y</var> = (1, 3, 9) and <var>x</var> = (1, 2, 3). You can plug them back into the original equations to check: 2 + 2 − 3 = 1, 4 + 10 − 9 = 5, −2 + 10 + 6 = 14. All three hold.</p>
+<h3>How long the factorization takes</h3>
+<p>Round <var>k</var> handles the <var>n</var> − 1 − <var>k</var> rows below the pivot, and each of those rows updates about <var>n</var> − <var>k</var> numbers. Altogether that is about 1<sup>2</sup> + 2<sup>2</sup> + … + <var>n</var><sup>2</sup> ≈ <var>n</var><sup>3</sup>/3 multiplications, so LU decomposition takes Θ(<var>n</var><sup>3</sup>). That's much more expensive than the Θ(<var>n</var><sup>2</sup>) of forward and back substitution, but you only do it once: if the same <var>A</var> has to be paired with many different <var>b</var>'s (say, the same shop with many different sets of receipt totals), each one after that costs only Θ(<var>n</var><sup>2</sup>).</p>
+<p>There's a hole in the method above, though: what if some round's pivot happens to be 0? You can't divide by 0. And even if it isn't 0 but merely very small, trouble follows. The next visualization is the complete version that deals with this.</p>
+
+<h2>Interactive: LUP decomposition</h2>
+<p>This visualization walks through the whole process, "find the pivot, swap rows, eliminate, substitute forward, substitute back," with the matching Python code alongside. The table on the left is the matrix being eliminated (it starts as <var>A</var> and ends up as <var>U</var>), the middle table holds the recorded multipliers <var>L</var>, and the table on the right tracks <code>perm</code> (which original row each row came from), the vector <var>b</var> that gets swapped along with the rows, and finally the solved <var>y</var> and <var>x</var>. Every number is an exact fraction, so a −1/2 you see really is negative one half.</p>
+<p>Purple cells are this round's pivot, yellow cells are numbers being compared, red marks rows that were just swapped, pale yellow marks numbers that were just updated, and blue marks a multiplier that was just recorded. Besides the default example, try "Zero in the top-left corner" and "Singular matrix" too.</p>
+
+<figure class="viz" data-viz="ch28-lup">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play," or use "Next" to go one step at a time.</p>
+  <ol class="code" aria-label="Python code for LUP decomposition and solving the system">
+<li>def lup_solve(A, b):</li>
+<li>    n = len(A)</li>
+<li>    U = [[Fraction(v) for v in row] for row in A]</li>
+<li>    L = [[0] * n for _ in range(n)]  # the diagonal 1s are not stored</li>
+<li>    perm = list(range(n))            # which original row each row is</li>
+<li>    for k in range(n):</li>
+<li>        r = max(range(k, n), key=lambda i: abs(U[i][k]))</li>
+<li>        if U[r][k] == 0:</li>
+<li>            raise ValueError('singular matrix: no unique solution')</li>
+<li>        for M in (U, L, perm):       # swap whole rows</li>
+<li>            M[k], M[r] = M[r], M[k]</li>
+<li>        for i in range(k + 1, n):</li>
+<li>            L[i][k] = U[i][k] / U[k][k]      # multiplier</li>
+<li>            for j in range(k, n):</li>
+<li>                U[i][j] -= L[i][k] * U[k][j]</li>
+<li>    y = [0] * n                      # forward: solve L y = Pb</li>
+<li>    for i in range(n):</li>
+<li>        s = sum(L[i][j] * y[j] for j in range(i))</li>
+<li>        y[i] = b[perm[i]] - s</li>
+<li>    x = [0] * n                      # back: solve U x = y</li>
+<li>    for i in reversed(range(n)):</li>
+<li>        s = sum(U[i][j] * x[j] for j in range(i + 1, n))</li>
+<li>        x[i] = (y[i] - s) / U[i][i]</li>
+<li>    return x</li>
+  </ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>The default example is <var>A</var> = [[1, −1, −1], [−2, 5, 5], [−2, 2, 4]] and <var>b</var> = (1, 4, 0). Here's how it goes:</p>
+<ol>
+  <li>Reading down column 0 gives 1, −2, −2. The largest absolute value is −2 (first appearing in row 1), so rows 0 and 1 swap and <code>perm</code> becomes [1, 0, 2]. Then row 1's multiplier is 1 ÷ (−2) = −1/2 and row 2's is (−2) ÷ (−2) = 1, and after elimination the two rows become [0, 3/2, 3/2] and [0, −3, −1].</li>
+  <li>Column 1 has 3/2 and −3 left, and −3 has the larger absolute value, so rows 1 and 2 swap. This time the multipliers already recorded in L have to move along with them, and <code>perm</code> becomes [1, 2, 0]. The last multiplier is (3/2) ÷ (−3) = −1/2, and after elimination row 2 becomes [0, 0, 1].</li>
+  <li>The factorization is <var>U</var> = [[−2, 5, 5], [0, −3, −1], [0, 0, 1]] and <var>L</var> = [[1, 0, 0], [1, 1, 0], [−1/2, −1/2, 1]]. Forward substitution gives <var>y</var> = (4, −4, 1), and back substitution gives <var>x</var> = (3, 1, 1).</li>
+</ol>
+<p>There's a neat little trick in the code: the diagonal of <var>L</var> isn't stored, because it is always 1. That way, when whole rows of <var>L</var> are swapped, only the multipliers already computed move, and the 1s on the diagonal never get scrambled. To keep things easy to follow, the code on this page does everything in one function; the notebook splits it into three small functions, <code>lup_decompose</code>, <code>forward_substitution</code> and <code>back_substitution</code>, so you can practice them one at a time.</p>
+
+<h2>Why swap rows</h2>
+<p>First, the case where the pivot is 0. The system 0·<var>x</var> + <var>y</var> = 1, <var>x</var> + <var>y</var> = 2 has an obvious answer (<var>x</var> = 1, <var>y</var> = 1), but if you insist on using the 0 in the top-left corner as the pivot, the very first step divides by 0 and the whole method is stuck. Just swap the order of the two equations and there's no problem at all.</p>
+<p>The sneakier case is "a pivot that is tiny but not 0." Replace the 0 above with a very small number ε:</p>
+<div class="formula">ε·<var>x</var> + <var>y</var> = 1　　<var>x</var> + <var>y</var> = 2</div>
+<p>The answer is still very close to <var>x</var> = 1, <var>y</var> = 1. If you use ε directly as the pivot, the multiplier is 1/ε, which is huge; after elimination the bottom-right entry becomes 1 − 1/ε and the right-hand side becomes 2 − 1/ε. The trouble comes from the computer's floating-point numbers: an ordinary <code>float</code> only remembers about 16 significant digits. When ε = 10<sup>−17</sup>, 1/ε = 10<sup>17</sup>, and once 1 − 10<sup>17</sup> and 2 − 10<sup>17</sup> are stored in the computer, both turn into the same number, −10<sup>17</sup>. The information that "1 and 2 are different" is simply gone. Next we compute <var>y</var> = 1, plug it back into the first equation to find <var>x</var>, and get <var>x</var> = 0, which is completely wrong.</p>
+<p>If you swap the two equations first, the pivot becomes 1 and the multiplier is just ε. All the numbers stay close to 1, and the answer comes out right. In the little experiment below, drag the slider and watch for yourself how the two approaches drift apart as ε gets smaller and smaller.</p>
+
+<figure class="viz" data-viz="ch28-pivot-error">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Drag the slider to change the size of ε and compare the answers with and without a row swap.</p>
+  <noscript><p>This interactive visualization needs JavaScript, but the text explanation above is just as complete.</p></noscript>
+</figure>
+
+<p>You can run the same experiment directly in Python, and the results match the visualization exactly, because the browser and Python use the same kind of floating-point number:</p>
+<pre data-title="pivot_demo.py"><code class="language-python">def solve_without_pivot(eps):
+    m = 1 / eps                  # use eps as the pivot: huge multiplier
+    y = (2 - m) / (1 - m)
+    x = (1 - y) / eps
+    return x, y
+
+
+def solve_with_pivot(eps):
+    m = eps                      # swap rows first: multiplier is only eps
+    y = (1 - 2 * eps) / (1 - m)
+    x = 2 - y
+    return x, y
+
+
+for k in (8, 16, 17, 20):
+    eps = 10.0 ** -k
+    print(k, solve_without_pivot(eps)[0], solve_with_pivot(eps)[0])</code></pre>
+
+<h3>Partial pivoting: always pick the biggest</h3>
+<p>The fix is called <strong>partial pivoting</strong>: in round <var>k</var>, look at all the numbers in column <var>k</var> from row <var>k</var> down, pick the one with the <strong>largest absolute value</strong> as the pivot, swap its whole row up to row <var>k</var>, and only then eliminate. That way no multiplier has an absolute value greater than 1 (the numerator is never bigger than the denominator), elimination never blows a row up by a large factor, and errors have a hard time growing. It isn't a 100% guarantee, but in practice it is very reliable, and nearly every numerical library does it.</p>
+<p>Once rows have been swapped, the factorization is no longer <var>A</var> = <var>L</var><var>U</var> but <strong><var>P</var><var>A</var> = <var>L</var><var>U</var></strong>, where <var>P</var> is a <strong>permutation matrix</strong>: every row and every column has exactly one 1 and zeros everywhere else, and multiplying by <var>P</var> on the left just reorders the rows of <var>A</var>. This is called <strong>LUP decomposition</strong>. The program doesn't need to store an actual <var>n</var> × <var>n</var> matrix <var>P</var>; a single list <code>perm</code> is enough, where <code>perm[i]</code> records "which original row the current row <var>i</var> came from."</p>
+<p>When solving, since <var>P</var><var>A</var><var>x</var> = <var>P</var><var>b</var>, the right-hand side has to be reordered the same way: entry <var>i</var> of <var>P</var><var>b</var> is just <code>b[perm[i]]</code>. After that, forward and back substitution work as before. That's exactly what the line <code>y[i] = b[perm[i]] - s</code> in the visualization's code means.</p>
+<div class="note">If you're using perfectly exact fractions like <code>Fraction</code>, there's no rounding error, and in theory any nonzero pivot will do. But real-world numerical computing almost always uses floating point, so "pick the pivot with the largest absolute value" is a habit well worth building.</div>
+
+<h2>Why PA = LU is correct</h2>
+<p>This section is more abstract, so we'll take it slowly. On a first read, feel free to skip ahead to the next section.</p>
+<p>We want to be sure of two things. First, as long as <var>A</var> is nonsingular, every round can always find a nonzero pivot. Second, the <var>L</var>, <var>U</var> and <code>perm</code> we end up with really satisfy "row <var>i</var> of <var>L</var><var>U</var> = row <code>perm[i]</code> of <var>A</var>."</p>
+<h3>A pivot can always be found</h3>
+<p>Elimination and row swaps are both moves you can "take back": subtract a multiple of a row, and you can add it back later; swap two rows, and swapping them again undoes it. So no matter how many rounds have gone by, the matrix in hand is nonsingular, just like <var>A</var>. Suppose that in round <var>k</var>, column <var>k</var> is all zeros from row <var>k</var> down. Then the <var>k</var> + 1 column vectors in columns 0 through <var>k</var> are all zero from row <var>k</var> down (the earlier columns were cleared to 0 long ago), which means they can only be nonzero in the top <var>k</var> positions. Squeezing <var>k</var> + 1 vectors into a space with only <var>k</var> free positions forces them to be linearly dependent, so the matrix is singular, which is a contradiction. So for a nonsingular <var>A</var>, a pivot can always be found; and turning that around, if one really can't be found, you can confidently report "this is a singular matrix."</p>
+<h3>The factorization is always correct</h3>
+<p>We track a property that holds at the start of every round (a loop invariant):</p>
+<aside class="callout def"><p class="callout-title">Loop invariant</p><p>At the start of round <var>k</var>, for every row <var>i</var>: "row <code>perm[i]</code> of <var>A</var>" equals "the current row <var>i</var>" plus ∑ <code>L[i][j]</code> × (row <var>j</var> of <var>U</var>), where <var>j</var> runs from 0 to min(<var>i</var>, <var>k</var>) − 1.</p></aside>
+<ul>
+  <li><strong>At the start</strong> (<var>k</var> = 0): <code>perm</code> is [0, 1, …] and the sum is empty, so the equation just says "row <var>i</var> of <var>A</var> = the current row <var>i</var>." We haven't done anything yet, so the two sides are the very same row, and it holds.</li>
+  <li><strong>Swapping rows</strong>: when rows <var>k</var> and <var>r</var> swap, all three things the equation uses (the current rows, <code>perm</code>, and the multipliers already recorded in <var>L</var>) swap together, so the two equations just trade places and still hold. That's why the code swaps <code>U</code>, <code>L</code> and <code>perm</code> together in the same loop.</li>
+  <li><strong>Eliminating</strong>: row <var>i</var> (with <var>i</var> &gt; <var>k</var>) becomes "the old row <var>i</var> − <code>L[i][k]</code> × row <var>k</var>," and row <var>k</var> never changes again from here on: it is row <var>k</var> of <var>U</var>. Move the subtracted part into the sum, which gains the term <var>j</var> = <var>k</var>, and the equation still holds.</li>
+</ul>
+<p>When everything is done, the current row <var>i</var> is row <var>i</var> of <var>U</var>, and the equation becomes "row <code>perm[i]</code> of <var>A</var> = ∑<sub><var>j</var> &lt; <var>i</var></sub> <code>L[i][j]</code> × <var>U</var><sub><var>j</var></sub> + 1 × <var>U</var><sub><var>i</var></sub>." The right-hand side is exactly row <var>i</var> of <var>L</var><var>U</var>. That proves <var>P</var><var>A</var> = <var>L</var><var>U</var>.</p>
+
+<h2>Inverting a matrix with LUP</h2>
+<p>Sometimes we really do need the inverse itself. <var>A</var><sup>−1</sup> is the matrix <var>X</var> with <var>A</var><var>X</var> = <var>I</var>. Split <var>X</var> and the identity matrix <var>I</var> into columns: column <var>j</var> of <var>X</var> is the solution of the system <var>A</var><var>x</var> = <var>e</var><sub><var>j</var></sub>, where <var>e</var><sub><var>j</var></sub> is the vector with a 1 in position <var>j</var> and 0 everywhere else.</p>
+<p>So to invert a matrix, do the LUP decomposition <strong>once</strong> (Θ(<var>n</var><sup>3</sup>)), then solve <var>n</var> systems with forward and back substitution (Θ(<var>n</var><sup>2</sup>) each, Θ(<var>n</var><sup>3</sup>) in all), for a total of Θ(<var>n</var><sup>3</sup>). For the example from the main text, <var>A</var> = [[2, 1, −1], [4, 5, −3], [−2, 5, 2]], the notebook computes:</p>
+<pre data-title="inverse_result.py"><code class="language-python">from fractions import Fraction as F
+
+A_inv = [[F(25, 18), F(-7, 18), F(1, 9)],
+         [F(-1, 9),  F(1, 9),   F(1, 9)],
+         [F(5, 3),   F(-2, 3),  F(1, 3)]]</code></pre>
+<p>You can spot-check one entry: row 0 of <var>A</var> times column 0 of <var>A</var><sup>−1</sup> is 2 × 25/18 + 1 × (−1/9) + (−1) × 5/3 = 50/18 − 2/18 − 30/18 = 1, exactly the 1 in the top-left corner of the identity matrix.</p>
+<h3>Inverting is as hard as multiplying</h3>
+<p>Here's a fun fact: asymptotically, "inverting a matrix" and "multiplying matrices" are equally hard. One direction is easy to feel: if you had a really fast way to invert matrices, you could use it to multiply. Arrange <var>A</var>, <var>B</var> and identity matrices into one big 3<var>n</var> × 3<var>n</var> matrix: the first block row is [<var>I</var>, <var>A</var>, 0], the second is [0, <var>I</var>, <var>B</var>], and the third is [0, 0, <var>I</var>]. Its inverse is [[<var>I</var>, −<var>A</var>, <var>A</var><var>B</var>], [0, <var>I</var>, −<var>B</var>], [0, 0, <var>I</var>]] (multiply the two block matrices to check), and the top-right block is exactly the <var>A</var><var>B</var> we wanted. The other direction (using fast multiplication to invert) also holds; it requires cutting the matrix into four blocks and recursing, and the proof is longer, so we won't go through it here. What this result tells us is that a multiplication method faster than Θ(<var>n</var><sup>3</sup>), like Strassen's algorithm from the <a href="{{link:ch04}}">divide-and-conquer</a> chapter, makes inversion just as fast.</p>
+<aside class="callout warn"><p class="callout-title">Common mistake</p><p>If all you need is to solve <var>A</var><var>x</var> = <var>b</var>, please don't compute the inverse first and then multiply. Using LUP decomposition with forward and back substitution directly is less work and gives smaller errors.</p></aside>
+
+<h2>Symmetric positive-definite matrices</h2>
+<p>One family of matrices is especially "well behaved," and it shows up especially often in practice: <strong>symmetric positive-definite matrices</strong>. Symmetric means <var>A</var> = <var>A</var><sup>T</sup>, that is, <var>A</var>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>]. Positive-definite means that for every nonzero vector <var>x</var>,</p>
+<div class="formula"><var>x</var><sup>T</sup><var>A</var><var>x</var> &gt; 0</div>
+<p>Intuitively, you can picture <var>f</var>(<var>x</var>) = <var>x</var><sup>T</sup><var>A</var><var>x</var> as a bowl opening upward, with its bottom sitting right at the origin: walk in any direction and you climb. Take <var>A</var> = [[4, 2], [2, 3]]:</p>
+<div class="formula"><var>x</var><sup>T</sup><var>A</var><var>x</var> = 4<var>x</var><sub>0</sub><sup>2</sup> + 4<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 3<var>x</var><sub>1</sub><sup>2</sup> = (2<var>x</var><sub>0</sub> + <var>x</var><sub>1</sub>)<sup>2</sup> + 2<var>x</var><sub>1</sub><sup>2</sup></div>
+<p>A sum of two squares is 0 only when <var>x</var><sub>0</sub> = <var>x</var><sub>1</sub> = 0, so this matrix is positive-definite. On the other hand, [[1, 2], [2, 1]] is not: take <var>x</var> = (1, −1) and you get 1 − 4 + 1 = −2.</p>
+<p>Symmetric positive-definite matrices have several handy properties:</p>
+<ul>
+  <li><strong>They are always invertible.</strong> If some nonzero <var>x</var> had <var>A</var><var>x</var> = 0, then <var>x</var><sup>T</sup><var>A</var><var>x</var> would be 0, breaking the definition of positive-definite.</li>
+  <li><strong>Every diagonal entry is positive.</strong> Take <var>x</var> to be the vector with a 1 in position <var>i</var>; then <var>x</var><sup>T</sup><var>A</var><var>x</var> is exactly <var>A</var>[<var>i</var>][<var>i</var>].</li>
+  <li><strong>LU decomposition is safe without any row swaps, and every pivot is positive.</strong> The reason is that every <var>k</var> × <var>k</var> block in the top-left corner is positive-definite too (just look at vectors <var>x</var> that are nonzero only in the first <var>k</var> positions), so each one is invertible. And pivot number <var>k</var> equals "the determinant of the top-left (<var>k</var> + 1) × (<var>k</var> + 1) block" divided by "the determinant of the top-left <var>k</var> × <var>k</var> block," and both are positive. For [[4, 2], [2, 3]], the pivots are 4 and 3 − (2/4) × 2 = 2.</li>
+  <li>Thanks to symmetry, the factorization can save another half of the work and be written as <var>A</var> = <var>R</var><sup>T</sup><var>R</var> (with <var>R</var> upper-triangular). This is called the Cholesky decomposition, and it's used all the time in scientific computing.</li>
+</ul>
+<p>The most common source of symmetric positive-definite matrices is the shape <var>A</var><sup>T</sup><var>A</var>. As long as the columns of <var>A</var> are linearly independent, <var>x</var><sup>T</sup>(<var>A</var><sup>T</sup><var>A</var>)<var>x</var> = (<var>A</var><var>x</var>)<sup>T</sup>(<var>A</var><var>x</var>) is the squared length of the vector <var>A</var><var>x</var>, and <var>A</var><var>x</var> isn't the zero vector when <var>x</var> isn't zero, so it is always greater than 0. The least-squares method in the next section relies on exactly this fact.</p>
+
+<h2>Least squares: drawing a line through data</h2>
+<p>Yun wants to know how "time spent practicing typing each day" relates to "how many more words per minute she types a week later." She recorded four data points: 1 hour of practice gave an improvement of 2 words, 2 hours gave 3 words, 3 hours gave 5 words, and 4 hours gave 6 words. Plotted on a graph, the four points line up roughly along a slanted line, but not exactly on one. She wants the straight line <var>y</var> = <var>m</var><var>x</var> + <var>c</var> that "best represents this data," to predict how improvement depends on practice time.</p>
+<p>Asking the line to pass exactly through every point means solving a system of 4 equations in 2 unknowns (<var>m</var> and <var>c</var>). With more equations than unknowns, there's usually no solution at all. So we step back and ask the line to get "as close as possible" to every point.</p>
+<h3>Residuals and the sum of squares</h3>
+<p>For each data point (<var>x</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>), the line's height at the same <var>x</var> is <var>m</var><var>x</var><sub><var>i</var></sub> + <var>c</var>, and the difference <var>r</var><sub><var>i</var></sub> = <var>y</var><sub><var>i</var></sub> − (<var>m</var><var>x</var><sub><var>i</var></sub> + <var>c</var>) is called the <strong>residual</strong>. The <strong>least-squares method</strong> looks for the <var>m</var> and <var>c</var> that make the sum of squared residuals ∑ <var>r</var><sub><var>i</var></sub><sup>2</sup> as small as possible.</p>
+<p>Why squares? A square is never negative, so positive and negative errors can't cancel each other out; large errors are penalized more heavily; and most importantly, the sum of squares is a smooth "bowl" as a function of <var>m</var> and <var>c</var>, and finding the bottom of the bowl only takes solving one linear system, which is very efficient.</p>
+<h3>The normal equations</h3>
+<p>Write the problem with matrices: let row <var>i</var> of <var>A</var> be [1, <var>x</var><sub><var>i</var></sub>], the coefficient vector be (<var>c</var>, <var>m</var>), and the data vector be <var>y</var>. We want <var>A</var>·(<var>c</var>, <var>m</var>) to be as close to <var>y</var> as possible.</p>
+<p>There's a lovely geometric intuition here. However you choose <var>c</var> and <var>m</var>, <var>A</var>·(<var>c</var>, <var>m</var>) is a combination of the two column vectors of <var>A</var>, so all such vectors lie on a "plane" inside four-dimensional space. The point on a plane nearest to <var>y</var> is found by dropping a <strong>perpendicular</strong> line from <var>y</var> to the plane, just as, standing on a playground, the closest spot on a wall is the one you reach by walking straight at it. Perpendicular means the residual vector <var>r</var> is perpendicular to every column vector of <var>A</var>, that is, <var>A</var><sup>T</sup><var>r</var> = 0. Substitute <var>r</var> = <var>y</var> − <var>A</var>·(<var>c</var>, <var>m</var>) and you get the <strong>normal equations</strong>:</p>
+<div class="formula"><var>A</var><sup>T</sup><var>A</var> · (<var>c</var>, <var>m</var>) = <var>A</var><sup>T</sup><var>y</var></div>
+<p>Written out, this is a small 2 × 2 system:</p>
+<div class="formula"><var>n</var>·<var>c</var> + (∑<var>x</var><sub><var>i</var></sub>)·<var>m</var> = ∑<var>y</var><sub><var>i</var></sub>　　(∑<var>x</var><sub><var>i</var></sub>)·<var>c</var> + (∑<var>x</var><sub><var>i</var></sub><sup>2</sup>)·<var>m</var> = ∑<var>x</var><sub><var>i</var></sub><var>y</var><sub><var>i</var></sub></div>
+<p>As long as the data points don't all share the same <var>x</var>, the two columns of <var>A</var> are linearly independent, <var>A</var><sup>T</sup><var>A</var> is symmetric positive-definite, and the answer exists and is unique.</p>
+<h3>Let's compute it</h3>
+<p>Yun's four points give <var>n</var> = 4, ∑<var>x</var> = 1 + 2 + 3 + 4 = 10, ∑<var>x</var><sup>2</sup> = 1 + 4 + 9 + 16 = 30, ∑<var>y</var> = 2 + 3 + 5 + 6 = 16 and ∑<var>x</var><var>y</var> = 2 + 6 + 15 + 24 = 47. The normal equations are:</p>
+<div class="formula">4<var>c</var> + 10<var>m</var> = 16　　10<var>c</var> + 30<var>m</var> = 47</div>
+<p>Multiply the first by 2.5 and subtract it from the second to get 5<var>m</var> = 7, so <var>m</var> = 1.4; plug back into the first, 4<var>c</var> = 16 − 14 = 2, so <var>c</var> = 0.5. The best-fitting line is <var>y</var> = 1.4<var>x</var> + 0.5: roughly, each extra hour of practice adds 1.4 words per minute. The four residuals are 0.1, −0.3, 0.3 and −0.1, and the sum of their squares is 0.01 + 0.09 + 0.09 + 0.01 = 0.2. Notice that the residuals add up to exactly 0. That's no coincidence: the first normal equation says precisely that "the residuals sum to 0."</p>
+
+<figure class="viz" data-viz="ch28-least-squares">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Click on the grid to add a data point, or press and hold a point to drag it, and watch how the best-fitting line follows along.</p>
+  <noscript><p>This interactive visualization needs JavaScript, but the text explanation above is just as complete.</p></noscript>
+</figure>
+
+<p>The visualization starts with Yun's four points. Blue dots are the data, the indigo line is the best-fitting line, and the red dashed lines are each point's residual. The table below shows the normal equations for the current points and the coefficients solved from them. Try these:</p>
+<ul>
+  <li>Check "Draw the squared residuals," and each residual turns into an actual square. What least squares does is make the total area of these squares as small as possible. Drag a point and see which squares grow and which shrink.</li>
+  <li>Press "Add an outlier" to place a point far away from everyone else in the bottom-right corner. You'll see it tug the whole line noticeably off course. Because errors are squared, faraway points have an outsized influence, which is something to watch out for with least squares.</li>
+  <li>Switch the model to the parabola. Although <var>y</var> = <var>a</var><var>x</var><sup>2</sup> + <var>b</var><var>x</var> + <var>c</var> is a curve, it is still linear in the unknowns <var>a</var>, <var>b</var> and <var>c</var>. Just make each row of <var>A</var> into [1, <var>x</var><sub><var>i</var></sub>, <var>x</var><sub><var>i</var></sub><sup>2</sup>], and the same normal equations still apply; they just become 3 × 3.</li>
+</ul>
+<div class="note">A practical tip: forming <var>A</var><sup>T</sup><var>A</var> amplifies numerical errors even more, so professional numerical libraries usually solve least-squares problems with a different method called QR decomposition instead. Both find the same answer, though, and the normal equations are the most direct way into understanding least squares.</div>
+
+<h2>Complexity at a glance</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Task</th><th>Time</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Forward and back substitution</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Triangular systems; unknown number <var>i</var> takes about <var>i</var> multiplications</td></tr>
+    <tr><td>LU or LUP decomposition</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>About <var>n</var><sup>3</sup>/3 multiplications; finding pivots and swapping rows adds only Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>Already factored, solve for a new <var>b</var></td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Reorder, forward substitution, back substitution</td></tr>
+    <tr><td>Matrix inverse</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Factor once, then solve <var>n</var> systems; as hard as matrix multiplication</td></tr>
+    <tr><td>Determinant</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>(−1)<sup>number of row swaps</sup> × product of U's diagonal; expanding by the definition takes Θ(<var>n</var> · <var>n</var>!)</td></tr>
+    <tr><td>Least squares (<var>N</var> points, <var>k</var> coefficients)</td><td>Θ(<var>N</var><var>k</var><sup>2</sup> + <var>k</var><sup>3</sup>)</td><td>Computing <var>A</var><sup>T</sup><var>A</var> takes Θ(<var>N</var><var>k</var><sup>2</sup>), then solve a <var>k</var> × <var>k</var> system</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice</h2>
+<details class="exercise">
+  <summary>Use LU decomposition to solve 3<var>x</var><sub>0</sub> + <var>x</var><sub>1</sub> = 5, 6<var>x</var><sub>0</sub> + 4<var>x</var><sub>1</sub> = 14 (no row swaps needed).</summary>
+  <p>The pivot is 3, and row 1's multiplier is 6 ÷ 3 = 2. Subtract 2 times row 0 from row 1: [6, 4] − 2 × [3, 1] = [0, 2]. So <var>U</var> = [[3, 1], [0, 2]] and <var>L</var> = [[1, 0], [2, 1]].</p>
+  <p>Forward substitution solves <var>L</var><var>y</var> = (5, 14): <var>y</var>[0] = 5 and <var>y</var>[1] = 14 − 2 × 5 = 4. Back substitution solves <var>U</var><var>x</var> = <var>y</var>: <var>x</var>[1] = 4 ÷ 2 = 2 and <var>x</var>[0] = (5 − 1 × 2) ÷ 3 = 1. Plug back in: 3 + 2 = 5 and 6 + 8 = 14. Both check out.</p>
+</details>
+<details class="exercise">
+  <summary>The matrix [[0, 1], [1, 1]] is nonsingular. Why doesn't it have an LU decomposition "without row swaps"? What about after swapping rows?</summary>
+  <p>Suppose <var>L</var> = [[1, 0], [<var>l</var>, 1]] and <var>U</var> = [[<var>u</var><sub>00</sub>, <var>u</var><sub>01</sub>], [0, <var>u</var><sub>11</sub>]]. The top-left entry of the product is <var>u</var><sub>00</sub>, which must equal 0; the bottom-left entry is <var>l</var> × <var>u</var><sub>00</sub>, which must equal 1. But when <var>u</var><sub>00</sub> = 0, <var>l</var> × 0 is always 0 and can never equal 1, so no such <var>L</var> and <var>U</var> exist.</p>
+  <p>After swapping the two rows, the matrix becomes [[1, 1], [0, 1]], which is already upper-triangular, so <var>L</var> = <var>I</var>, <var>U</var> = [[1, 1], [0, 1]] and <code>perm</code> = [1, 0]. This example shows that swapping rows isn't only about numerical stability; sometimes it's flat-out necessary.</p>
+</details>
+<details class="exercise">
+  <summary>You need to solve systems with a 1000 × 1000 matrix <var>A</var> paired with 100 different vectors <var>b</var>. Roughly how many multiplications do "eliminating from scratch every time" and "doing one LUP decomposition first" each take?</summary>
+  <p>One factorization is about <var>n</var><sup>3</sup>/3 ≈ 3.3 × 10<sup>8</sup> multiplications; forward plus back substitution is about <var>n</var><sup>2</sup>/2 + <var>n</var><sup>2</sup>/2 = <var>n</var><sup>2</sup> = 10<sup>6</sup>.</p>
+  <p>Eliminating from scratch every time: 100 × (3.3 × 10<sup>8</sup> + 10<sup>6</sup>) ≈ 3.3 × 10<sup>10</sup>. Factoring once first: 3.3 × 10<sup>8</sup> + 100 × 10<sup>6</sup> ≈ 4.3 × 10<sup>8</sup>. That's a difference of about 77 times. You pay for the factorization only once, and after that every <var>b</var> is cheap. That's the payoff of "writing down" the elimination.</p>
+</details>
+<details class="exercise">
+  <summary>Use least squares to find the best-fitting line through the three points (0, 1), (1, 1) and (2, 4), and check that the residuals are perpendicular to <var>x</var>.</summary>
+  <p><var>n</var> = 3, ∑<var>x</var> = 3, ∑<var>x</var><sup>2</sup> = 0 + 1 + 4 = 5, ∑<var>y</var> = 6 and ∑<var>x</var><var>y</var> = 0 + 1 + 8 = 9. The normal equations are 3<var>c</var> + 3<var>m</var> = 6 and 3<var>c</var> + 5<var>m</var> = 9. Subtracting the first from the second gives 2<var>m</var> = 3, so <var>m</var> = 1.5; plugging back into the first, <var>c</var> = (6 − 4.5) ÷ 3 = 0.5. The line is <var>y</var> = 1.5<var>x</var> + 0.5.</p>
+  <p>The residuals are 1 − 0.5 = 0.5, 1 − 2 = −1 and 4 − 3.5 = 0.5. They add up to 0, and their dot product with <var>x</var> is 0 × 0.5 + 1 × (−1) + 2 × 0.5 = 0, so they are perpendicular to both columns, exactly what the normal equations say. The sum of squared residuals is 0.25 + 1 + 0.25 = 1.5.</p>
+</details>
+<details class="exercise">
+  <summary>Is [[2, −1], [−1, 2]] symmetric positive-definite? Confirm it in two ways.</summary>
+  <p>Method one, look straight at <var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> − 2<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 2<var>x</var><sub>1</sub><sup>2</sup> = <var>x</var><sub>0</sub><sup>2</sup> + <var>x</var><sub>1</sub><sup>2</sup> + (<var>x</var><sub>0</sub> − <var>x</var><sub>1</sub>)<sup>2</sup>. A sum of three squares is 0 only when <var>x</var> is the zero vector, so it is positive-definite.</p>
+  <p>Method two, eliminate without row swaps: the first pivot is 2; row 1's multiplier is −1/2, and after elimination the bottom-right entry becomes 2 − (−1/2) × (−1) = 3/2. Both pivots, 2 and 3/2, are positive, so it is positive-definite. This matrix comes up all the time when simulating "a row of springs" or "a vibrating string."</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>This chapter dealt with "equalities": every receipt adds up to exactly some amount. What if the conditions become inequalities like "no more than" or "at least," and we want to pick the best answer out of all the feasible ones? That's what the next chapter, <a href="{{link:ch29}}">linear programming</a>, is about, and you'll see this chapter's "pivoting" and "elimination" come back in a new guise. If you'd like to shore up the matrix basics first, look back at <a href="{{link:appD}}">Appendix D: Matrices</a>. And when you reach <a href="{{link:ch30}}">polynomials and the fast Fourier transform</a>, you'll find that "turning coefficients into point values" is also a matrix times a vector; it's just that the matrix is especially beautiful, and the product can be computed far faster than Θ(<var>n</var><sup>2</sup>).</p>

@@ -1,0 +1,224 @@
+<!--
+{
+  "id": "ch08",
+  "kind": "chapter",
+  "chapter": "ch08",
+  "slug": "sorting/linear-time-sorting/",
+  "title": "Sorting in Linear Time, Visually: The Comparison Lower Bound, Counting Sort, Radix Sort and Bucket Sort",
+  "h1": "Sorting in Linear Time",
+  "nav": "Linear-time sorting",
+  "desc": "Why can't comparison sorts beat O(n log n)? See the lower bound with an interactive decision tree, then step through counting sort, radix sort and bucket sort to learn how they sort in O(n) time without comparing values at all.",
+  "card": "Comparison sorts have a speed limit; skip the comparisons and you can go faster.",
+  "notebooks": ["ch08-linear-time-sorting"]
+}
+-->
+<p class="lede">Insertion sort, merge sort, heapsort, quicksort… We've met quite a few sorting methods by now, and even the fastest ones stop at O(<var>n</var> log <var>n</var>). Is that because we just haven't been clever enough? This chapter starts by gently proving that <strong>if you sort only by "comparing which of two numbers is bigger", you can never beat O(<var>n</var> log <var>n</var>)</strong>. Then comes the good news: if you know just a little more about your data, for example that it consists of small integers, you can sort in linear time, O(<var>n</var>), without comparing sizes at all.</p>
+
+<h2>Start with a picture</h2>
+<h3>A guessing game</h3>
+<p>A friend places three face-down cards with numbers on the table and calls them a, b and c. You can't see the numbers. You can only ask questions like "Is a smaller than b?", and your friend will only answer "yes" or "no". What's the fewest number of questions that guarantees you can name the order of the three cards from smallest to largest?</p>
+<p>Three cards can be ordered in 3! = 6 possible ways. Each question has only two possible answers, so even at best it can cut the remaining possibilities in half. One question can tell apart at most 2 cases; two questions can tell apart at most 4, which is still fewer than 6. So no matter how clever you are, in the worst case you need at least 3 questions.</p>
+<p>That little game holds the whole idea of "comparison sorting has a limit". In a moment we'll draw it as a tree and then extend it to <var>n</var> cards.</p>
+<h3>The mail carrier's sorting rack</h3>
+<p>Now imagine a mail carrier who needs to sort a big stack of letters by ZIP code. They don't pick up two letters and compare "whose ZIP code is smaller". Instead, they set up a row of slots, one per ZIP code, pick up a letter, glance at its code, and drop it straight into the matching slot. When every letter is in a slot, they collect the slots from left to right, and the letters are sorted.</p>
+<p>The mail carrier didn't make a single comparison! They took advantage of the fact that "a ZIP code is a not-too-big integer that can be used directly as a slot number". The three sorting methods in the second half of this chapter are all variations on that idea.</p>
+
+<h2>The limit of comparison sorting</h2>
+<h3>What is a comparison sort?</h3>
+<p>If the <strong>only</strong> way a sorting algorithm learns about the sizes of its data is by comparing two elements ("is <var>x</var> ≤ <var>y</var>?"), we call it a <strong>comparison sort</strong>. Every sorting method we've studied so far is a comparison sort: they never look at the fact "this number is 37" itself; they only ask "which is bigger, 37 or 52?"</p>
+<h3>Drawing an algorithm as a decision tree</h3>
+<p>Fix a comparison sort and a number of items <var>n</var>. We can draw every possible way the algorithm might run as a <strong>decision tree</strong>:</p>
+<ul>
+  <li>Each internal node is one comparison, such as "a : b".</li>
+  <li>If the result is "≤", go left; if it's "&gt;", go right.</li>
+  <li>Each leaf is the order the algorithm finally outputs; for example, "b a c" means b ≤ a ≤ c.</li>
+</ul>
+<p>Running the algorithm on a particular input is a path from the root down to some leaf, and the number of nodes along that path is the number of comparisons made. So the algorithm's <strong>worst-case</strong> number of comparisons is exactly the <strong>height</strong> of the tree.</p>
+<p>The animation below shows the decision trees of insertion sort and selection sort on 3 numbers. Pick an input and watch which path it follows to which leaf. Then switch to selection sort and notice the two leaves labeled "impossible".</p>
+
+<figure class="viz" data-viz="ch08-decision-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why at least log<sub>2</sub>(<var>n</var>!) comparisons</h3>
+<p>The reasoning takes just three steps. Let's go slowly.</p>
+<ol>
+  <li><strong>There must be at least <var>n</var>! leaves.</strong> <var>n</var> distinct numbers can be in <var>n</var>! possible orders. If two different orders reached the same leaf, the algorithm would rearrange them in exactly the same way, so one of them would come out wrong. Every order therefore needs a leaf of its own.</li>
+  <li><strong>A binary tree of height <var>h</var> has at most 2<sup><var>h</var></sup> leaves.</strong> Each level down can at most double the number of leaves.</li>
+  <li><strong>Put the two together.</strong> 2<sup><var>h</var></sup> ≥ <var>n</var>!, so <var>h</var> ≥ log<sub>2</sub>(<var>n</var>!).</li>
+</ol>
+<p>So how big is log<sub>2</sub>(<var>n</var>!)? <var>n</var>! = 1 × 2 × … × <var>n</var>, and each factor in the larger half (from <var>n</var>/2 to <var>n</var>) is at least <var>n</var>/2, so <var>n</var>! ≥ (<var>n</var>/2)<sup><var>n</var>/2</sup>. Taking logarithms gives log<sub>2</sub>(<var>n</var>!) ≥ (<var>n</var>/2) log<sub>2</sub>(<var>n</var>/2), which is already Ω(<var>n</var> log <var>n</var>). More precisely, log<sub>2</sub>(<var>n</var>!) is about <var>n</var> log<sub>2</sub> <var>n</var> − 1.44<var>n</var>:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>n</var></th><th><var>n</var>!</th><th>Minimum comparisons ⌈log<sub>2</sub>(<var>n</var>!)⌉</th><th>For comparison: <var>n</var> log<sub>2</sub> <var>n</var></th></tr></thead>
+  <tbody>
+    <tr><td>3</td><td>6</td><td>3</td><td>4.8</td></tr>
+    <tr><td>4</td><td>24</td><td>5</td><td>8</td></tr>
+    <tr><td>10</td><td>3,628,800</td><td>22</td><td>33.2</td></tr>
+    <tr><td>1,000</td><td>(a 2568-digit number)</td><td>8,530</td><td>9,966</td></tr>
+    <tr><td>1,000,000</td><td>(too big to write down)</td><td>18,488,885</td><td>19,931,569</td></tr>
+  </tbody>
+</table></div>
+<aside class="callout key"><p class="callout-title">Key point</p><p>Every comparison sort needs Ω(<var>n</var> log <var>n</var>) comparisons in the worst case. So merge sort and heapsort (worst case O(<var>n</var> log <var>n</var>)) are already <strong>the best</strong> among comparison sorts; no comparison sort can be fundamentally faster. The same conclusion holds for the average case too: even on random inputs, the average number of comparisons can't escape Ω(<var>n</var> log <var>n</var>).</p></aside>
+<p>This lower bound rests on one important assumption: "only comparisons are allowed". If an algorithm can look at the number itself, for instance by using 37 as an array index and jumping straight to slot 37, the decision-tree argument no longer applies, because a single such step can branch into many cases rather than just two. That's the "loophole" the next three sorting methods slip through.</p>
+
+<h2>Counting sort</h2>
+<h3>Intuition: count first, then assign seats</h3>
+<p>Suppose all the numbers are integers between 0 and <var>k</var>, and <var>k</var> is not large: exam scores (0 to 100), ages (0 to 120), dice rolls. Then there's a very direct idea: prepare a counting array <code>count</code> of length <var>k</var> + 1 and count how many times each value appears. Once you know "there are 2 zeros, 1 one, and 3 twos", the answer practically writes itself: write 2 zeros, then 1 one, then 3 twos.</p>
+<p>If the data really is just plain integers, that's enough. In practice, though, we often sort records by a "key", like sorting students by score, where each student also carries a name and an ID number. We can't just "write out a few 87s"; we have to move each record to its correct position. So counting sort takes one more step: <strong>it turns the counts into a seating chart</strong>.</p>
+<h3>Running totals: turning counts into positions</h3>
+<p>Add up <code>count</code> from left to right, so that <code>count[v]</code> becomes "how many numbers are less than or equal to <var>v</var>". For example, if 6 numbers are less than or equal to 2, the last 2 should sit in the 6th seat, which is position 5 (counting from 0).</p>
+<p>Then place the records one by one, <strong>starting from the end of the input and moving toward the front</strong>: for a record with value <var>v</var>, first decrease <code>count[v]</code> by 1, then put it at <code>out[count[v]]</code>. The next record with value <var>v</var> will sit one seat to its left. Why go from back to front? Because among records with the same value, the first one we place is the one that came last in the original order, and it gets the rightmost seat; records that came earlier get seats further left. So equal records keep exactly the order they had in the input. This property is called being <strong>stable</strong>, and radix sort, coming up shortly, depends on it heavily.</p>
+
+<figure class="viz" data-viz="ch08-counting-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for counting sort">
+<li>def counting_sort(a, k):  # every number in a is in 0..k</li>
+<li>    count = [0] * (k + 1)</li>
+<li>    for x in a:</li>
+<li>        count[x] += 1  # count how many times each value appears</li>
+<li>    for v in range(1, k + 1):</li>
+<li>        count[v] += count[v - 1]  # count[v]: how many are ≤ v</li>
+<li>    out = [None] * len(a)</li>
+<li>    for x in reversed(a):  # place from back to front to stay stable</li>
+<li>        count[x] -= 1</li>
+<li>        out[count[x]] = x</li>
+<li>    return out</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>A small example, step by step</h3>
+<p>Sort a = [2<sub>a</sub>, 0<sub>a</sub>, 2<sub>b</sub>, 1, 0<sub>b</sub>] with <var>k</var> = 2. The subscripts are only there to tell equal numbers apart.</p>
+<ol>
+  <li>Count: there are 2 zeros, 1 one and 2 twos, so count = [2, 1, 2].</li>
+  <li>Running totals: count = [2, 3, 5]. That means "2 numbers are ≤ 0, 3 are ≤ 1, and 5 are ≤ 2".</li>
+  <li>Place from back to front: 0<sub>b</sub> turns count[0] into 1 and goes to out[1]; 1 turns count[1] into 2 and goes to out[2]; 2<sub>b</sub> turns count[2] into 4 and goes to out[4]; 0<sub>a</sub> turns count[0] into 0 and goes to out[0]; 2<sub>a</sub> turns count[2] into 3 and goes to out[3].</li>
+</ol>
+<p>The result is out = [0<sub>a</sub>, 0<sub>b</sub>, 1, 2<sub>a</sub>, 2<sub>b</sub>]. Equal numbers all keep their original order, with a before b.</p>
+<aside class="callout think"><p class="callout-title">Think about it</p><p>What happens if the third loop places records from front to back instead, with nothing else changed? The first record of each value would grab the rightmost seat, and equal records would end up completely reversed, so the sort would no longer be stable. Placing from front to back can be stable too, but then you first compute the "first seat" for each value and move rightward from there.</p></aside>
+<h3>Time and space</h3>
+<p>The first loop looks at <var>n</var> items, the second at <var>k</var>, and the third at <var>n</var> again, for a total of O(<var>n</var> + <var>k</var>). The extra space is the counting array <code>count</code> (O(<var>k</var>)) and the output array <code>out</code> (O(<var>n</var>)).</p>
+<p>When <var>k</var> is about as big as <var>n</var> or smaller (say, sorting a million exam scores with <var>k</var> = 100), counting sort is O(<var>n</var>), faster than any comparison sort. But if <var>k</var> is huge, for example when sorting arbitrary 32-bit integers where <var>k</var> is about four billion, even the counting array won't fit in memory. That's where radix sort comes in.</p>
+
+<h2>Radix sort</h2>
+<h3>Intuition: one digit at a time, starting from the last</h3>
+<p>Numbers too big to give every value its own slot? Then break them apart and look at one digit at a time. A single digit has only ten possibilities, 0 to 9, and handling one digit with counting sort (or 10 buckets) couldn't be easier.</p>
+<p>The surprising part is the order. The most common form of radix sort <strong>starts with the least significant digit, the ones place</strong>, then moves on to the tens, the hundreds, and so on. This is called LSD (least significant digit first) radix sort. At first glance it feels a bit backwards, so let's first watch it in the animation and then explain why it works.</p>
+
+<figure class="viz" data-viz="ch08-radix-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for radix sort">
+<li>def radix_sort(a, d):  # every number has at most d digits</li>
+<li>    place = 1  # start with the ones digit</li>
+<li>    for _ in range(d):</li>
+<li>        buckets = [[] for _ in range(10)]  # buckets 0 to 9</li>
+<li>        for x in a:  # left to right, to stay stable</li>
+<li>            buckets[x // place % 10].append(x)</li>
+<li>        a = [x for b in buckets for x in b]  # collect them back in order</li>
+<li>        place *= 10  # move to the next digit</li>
+<li>    return a</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why is starting from the ones digit correct?</h3>
+<aside class="callout key"><p class="callout-title">Invariant</p><p>After round <var>t</var>, if you look only at the "last <var>t</var> digits" of each number, the whole row is already sorted from small to large.</p></aside>
+<p>At the end of round 1 the numbers are sorted by their ones digit, so it holds. Suppose it holds after round <var>t</var> − 1, and look at any two numbers <var>x</var> and <var>y</var> in round <var>t</var>:</p>
+<ul>
+  <li>If their <var>t</var>-th digits differ, this round puts the one with the smaller <var>t</var>-th digit first. When comparing "the last <var>t</var> digits", the <var>t</var>-th digit is exactly the most significant one, so the order is right.</li>
+  <li>If their <var>t</var>-th digits are the same, this round puts them in the same bucket and <strong>keeps their previous order</strong> (stable!). By our assumption, that previous order was already sorted by the last <var>t</var> − 1 digits, so the order is right here too.</li>
+</ul>
+<p>After all <var>d</var> rounds, "the last <var>d</var> digits" are the whole number, so everything is sorted. This explanation also shows that <strong>the sort used in each round must be stable</strong>. If some round scrambled the order within a bucket, all the hard work of sorting the lower digits in earlier rounds would be undone.</p>
+<p>Starting from the most significant digit (MSD) also works, but differently: after splitting into buckets by the highest digit, each bucket has to be handled recursively on the next digit. You can't just collect them all back and split again, or the order of the higher digits gets scrambled. Looking up a word in a dictionary is a lot like MSD: first find the right first letter, then look at the second letter.</p>
+<h3>Time, space, and how to slice the digits</h3>
+<p>Each round is one O(<var>n</var> + <var>b</var>) counting sort (where <var>b</var> is how many values one digit can take; for decimal that's 10). With <var>d</var> rounds, the total time is O(<var>d</var> · (<var>n</var> + <var>b</var>)). When <var>d</var> is a fixed constant and <var>b</var> is no more than <var>n</var>, that's O(<var>n</var>).</p>
+<p>A "digit" doesn't have to be one decimal digit. Integers inside a computer are binary, and a common choice is to look at 8 bits at a time (<var>b</var> = 256): a 32-bit integer then takes just 4 rounds. Looking at 16 bits at a time (<var>b</var> = 65,536) takes only 2 rounds, but each round's counting array gets bigger. As a rule of thumb, with <var>n</var> records, looking at about log<sub>2</sub> <var>n</var> bits per round makes the counting array roughly as big as <var>n</var>, which is a nicely balanced choice.</p>
+<p>Radix sort also works well for strings of equal length or for compound keys, like sorting dates by "year, month, day": sort by day, then by month, then by year, using a stable sort each round, and the result is sorted by the full date.</p>
+
+<h2>Bucket sort</h2>
+<h3>Intuition: with an even spread, every bucket stays nearly empty</h3>
+<p>Counting sort and radix sort both require integers. What if the data consists of decimals between 0 and 1, and we know they are <strong>spread roughly evenly</strong> across that range? Randomly generated numbers or normalized sensor readings are good examples.</p>
+<p>Bucket sort works like a teacher collecting exam papers who first sorts them into piles for "0–9 points", "10–19 points", …, "90–100 points", tidies each pile separately, and finally stacks the piles. Concretely: split [0, 1) into <var>n</var> intervals of equal width, one bucket per interval; put the number <var>x</var> into bucket number ⌊<var>n</var> · <var>x</var>⌋; sort each bucket with insertion sort; and finally join the buckets in order.</p>
+
+<figure class="viz" data-viz="ch08-bucket-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press "Play", or use "Next" to go through it one step at a time.</p>
+  <ol class="code" aria-label="Python code for bucket sort">
+<li>def bucket_sort(a):  # every number in a is in [0, 1)</li>
+<li>    n = len(a)</li>
+<li>    buckets = [[] for _ in range(n)]</li>
+<li>    for x in a:</li>
+<li>        buckets[int(n * x)].append(x)  # bucket number ⌊n·x⌋</li>
+<li>    for b in buckets:</li>
+<li>        b.sort()  # buckets are tiny, so even insertion sort is fast</li>
+<li>    return [x for b in buckets for x in b]</li>
+  </ol>
+  <noscript><p>This interactive animation needs JavaScript to play, but the text below explains everything just as completely.</p></noscript>
+</figure>
+
+<h3>Why is the expected time O(<var>n</var>)?</h3>
+<p>Distributing into buckets and joining them back are both O(<var>n</var>). The only worry is "the insertion sort inside each bucket". A bucket holding <var>m</var> numbers takes at most O(<var>m</var><sup>2</sup>) with insertion sort. If one bucket gets stuffed with lots of numbers, this term becomes large.</p>
+<p>When the data is evenly spread, each number has a 1/<var>n</var> chance of landing in any given bucket, so each bucket holds just 1 number on average. But what we need is the average of <var>m</var><sup>2</sup>, not the average of <var>m</var>. This part is a bit abstract, so let's go slowly. <var>m</var><sup>2</sup> actually counts "ordered pairs of numbers (<var>x</var>, <var>y</var>) that both land in this bucket" (including <var>x</var> paired with itself). There are <var>n</var> pairs of a number with itself, each landing in this bucket with probability 1/<var>n</var>, contributing 1 in total. There are <var>n</var>(<var>n</var> − 1) pairs of two different numbers, each landing together in this bucket with probability 1/<var>n</var><sup>2</sup>, contributing 1 − 1/<var>n</var>. So each bucket's <var>m</var><sup>2</sup> averages less than 2, all <var>n</var> buckets together add up to less than 2<var>n</var>, and the overall expected time is O(<var>n</var>).</p>
+<aside class="callout warn"><p class="callout-title">Watch out for the worst case</p><p>"Expected O(<var>n</var>)" depends on the assumption that the data is evenly spread. If all the data is crowded into the small stretch [0.5, 0.6), nearly every number lands in the same bucket, and insertion sort becomes O(<var>n</var><sup>2</sup>). Press "All bunched together" in the animation to see this happen. There are two remedies: use an O(<var>m</var> log <var>m</var>) sort inside each bucket, so the worst case is at least O(<var>n</var> log <var>n</var>), or slice the buckets according to the data's actual minimum and maximum (or even its distribution).</p></aside>
+<p>The bucket idea shows up often in problem solving, too. For example, to find "the largest gap between neighboring numbers after sorting", you can split the range between the minimum and maximum into <var>n</var> − 1 buckets. Using the fact that "at least one bucket must be empty", you only need to compare the edges of neighboring non-empty buckets, and you find the answer in O(<var>n</var>).</p>
+
+<h2>Which one should you use?</h2>
+<p>None of the three linear-time sorts is a magic bullet. They're fast because they make extra assumptions about the data. When choosing, you can think like this:</p>
+<ul>
+  <li><strong>Integers with a small range <var>k</var></strong> (scores, ages, letters, days of the week): counting sort. Simple, stable, O(<var>n</var> + <var>k</var>).</li>
+  <li><strong>Integers or fixed-length keys with a large range</strong> (phone numbers, IP addresses, 32-bit integers, dates): radix sort, with counting sort in each round.</li>
+  <li><strong>Real numbers spread roughly evenly</strong>: bucket sort.</li>
+  <li><strong>You know nothing about the data, or need to compare by complicated rules</strong> (dictionary order of strings, a custom comparison function): go back to a comparison sort. Python's built-in <code>sorted</code> is a comparison sort, and it's very mature; most of the time it's the best choice.</li>
+</ul>
+<p>One more thing that's often overlooked: linear-time sorts usually need O(<var>n</var>) or even O(<var>n</var> + <var>k</var>) extra memory, and every round moves all the data once. When <var>n</var> isn't large, a comparison sort with smaller constant factors is often just as fast in practice, or even faster.</p>
+
+<h2>Complexity summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Time</th><th>Extra space</th><th>Stable</th><th>Assumption needed</th></tr></thead>
+  <tbody>
+    <tr><td>Any comparison sort</td><td>At least Ω(<var>n</var> log <var>n</var>) in the worst case (and on average)</td><td>—</td><td>—</td><td>Information comes only from comparisons</td></tr>
+    <tr><td>Counting sort</td><td>O(<var>n</var> + <var>k</var>)</td><td>O(<var>n</var> + <var>k</var>)</td><td>Yes</td><td>Integers in the range 0..<var>k</var></td></tr>
+    <tr><td>Radix sort</td><td>O(<var>d</var> · (<var>n</var> + <var>b</var>))</td><td>O(<var>n</var> + <var>b</var>)</td><td>Yes</td><td>Keys split into <var>d</var> digits, each with <var>b</var> possible values</td></tr>
+    <tr><td>Bucket sort</td><td>Expected O(<var>n</var>), worst case O(<var>n</var><sup>2</sup>)</td><td>O(<var>n</var>)</td><td>Yes (if each bucket uses a stable sort)</td><td>Data spread roughly evenly</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>When sorting 4 numbers, how many comparisons does any comparison sort need in the worst case, at minimum? Can merge sort achieve that?</summary>
+  <p>4 numbers have 4! = 24 orders, so the decision tree needs at least 24 leaves. 2<sup>4</sup> = 16 isn't enough and 2<sup>5</sup> = 32 is, so the worst case needs at least 5 comparisons.</p>
+  <p>Merge sort achieves exactly that: compare each of the two pairs once (2 comparisons) to get two sorted runs of length 2, then merge the two runs with at most 3 comparisons. That's at most 5 in total, which meets the lower bound.</p>
+</details>
+<details class="exercise">
+  <summary>Sort [4, 1, 3, 4, 3] with counting sort (<var>k</var> = 4). Write down count after counting, count after the running totals, and the final result.</summary>
+  <p>Count: there are 0 zeros, 1 one, 0 twos, 2 threes and 2 fours, so count = [0, 1, 0, 2, 2].</p>
+  <p>Running totals: count = [0, 1, 1, 3, 5]. For example, count[3] = 3 means 3 numbers are less than or equal to 3, so the last 3 should sit at position 2.</p>
+  <p>Place from back to front: the last 3 turns count[3] into 2 and goes to out[2]; the later 4 turns count[4] into 4 and goes to out[4]; the first 3 turns count[3] into 1 and goes to out[1]; the 1 turns count[1] into 0 and goes to out[0]; the first 4 turns count[4] into 3 and goes to out[3]. The result is [1, 3, 3, 4, 4].</p>
+</details>
+<details class="exercise">
+  <summary>What goes wrong if some round of radix sort uses an "unstable" sort? Give an example with just two numbers.</summary>
+  <p>Take [13, 11]. Round 1 sorts by the ones digit: 1 is smaller than 3, giving [11, 13], which is correct so far. Round 2 sorts by the tens digit: both numbers have a tens digit of 1, so they tie. If this round's sort is stable, it keeps [11, 13], which is correct. But if it's unstable, it might swap them into [13, 11], wiping out the work of round 1 and producing a wrong result.</p>
+  <p>So the correctness of radix sort rests entirely on "every round is stable". That's also why counting sort is so careful to place records from back to front.</p>
+</details>
+<details class="exercise">
+  <summary>You need to sort a million integers of up to 9 digits (0 to 999,999,999). With radix sort, how many rounds does it take if you look at one decimal digit at a time? Three at a time? Roughly how many basic steps does each take, and how does that compare with a comparison sort?</summary>
+  <p>One digit at a time (<var>b</var> = 10): 9 rounds, each about <var>n</var> + 10 steps, for a total of about 9 × 1,000,010 ≈ 9 million steps.</p>
+  <p>Three digits at a time (<var>b</var> = 1000, treating each number as a 3-digit number in base 1000): only 3 rounds, each about <var>n</var> + 1000 steps, for a total of about 3 million steps. The counting array has just 1000 slots, tiny compared with a million records, so this is the better choice.</p>
+  <p>A comparison sort needs at least log<sub>2</sub>(<var>n</var>!) ≈ 18.5 million comparisons. Radix sort really is faster here, but every round moves the whole array and needs extra memory, so the real-world gap is somewhat smaller than these numbers suggest.</p>
+</details>
+<details class="exercise">
+  <summary>Counting sort makes no comparisons at all and finishes in O(<var>n</var>) time. Does that contradict "comparison sorts need at least Ω(<var>n</var> log <var>n</var>)"?</summary>
+  <p>No. The lower bound only applies to algorithms that "learn only through comparisons", whose decision trees have just two branches at each node. Counting sort uses the number directly as an array index, so a single step can split into <var>k</var> + 1 cases by value. It's outside that model.</p>
+  <p>Looked at another way, counting sort is fast because it knows one extra thing: "every number is an integer from 0 to <var>k</var>". Comparison sorts don't need that assumption and can sort anything whose sizes can be compared. The price of that generality is the log <var>n</var> factor.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>That wraps up the story of sorting. The next chapter, <a href="{{link:ch09}}">Medians and Order Statistics</a>, asks a related but less demanding question: if you only want to know "who is the <var>k</var>-th smallest", such as the median, do you really need to sort the whole array first? The answer is no, and you can find it in O(<var>n</var>) time, even in the worst case. If you'd like to look back and compare the personalities of the comparison sorts, revisit <a href="{{link:ch06}}">heapsort</a> and <a href="{{link:ch07}}">quicksort</a>.</p>

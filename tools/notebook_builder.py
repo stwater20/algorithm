@@ -27,25 +27,14 @@ import re
 
 REPO_BLOB = "https://github.com/stwater20/algorithm/blob/main/code/notebooks"
 
-PLACEHOLDER = [
-    "# ✏️ 在這裡寫下你的程式碼。寫好之後，執行下面的測試格子看看結果。",
-    "raise NotImplementedError('還沒寫好也沒關係，慢慢來')",
-]
+import sys as _sys
+_sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from i18n import NOTEBOOK, lang_of_path  # noqa: E402
 
-INTRO = {
-    "exercise": (
-        "**這是練習版。** 看到 ✏️ 的地方，就是請你動手寫的程式碼；寫好之後，執行它下面的測試格子，就會知道對不對。\n"
-        "\n"
-        "- 從上到下，一格一格按 `Shift + Enter` 執行。\n"
-        "- 每一格都可以自由修改、重新執行；弄亂了也沒關係，重新下載一份就好。\n"
-        "- 卡住的時候，先回去看看網站上的動畫，再試一次。真的想不出來，也可以打開[解答版]({solution})對照看看。"
-    ),
-    "solution": (
-        "**這是解答版。** 所有程式碼都已經完成，可以直接從頭執行到尾。\n"
-        "\n"
-        "建議先試著自己完成[練習版]({exercise})，再回來對照；就算寫法和這裡不一樣，只要測試都通過，就是很好的答案。"
-    ),
-}
+# 相容舊的寫法：中文版的提示文字
+PLACEHOLDER = NOTEBOOK["zh"]["placeholder"]
+INTRO = {"exercise": NOTEBOOK["zh"]["exercise"], "solution": NOTEBOOK["zh"]["solution"]}
+
 
 MARK = re.compile(r"^(\s*)### (BEGIN|END) (SOLUTION|EXERCISE)\s*$")
 
@@ -54,19 +43,20 @@ def parse(path: pathlib.Path) -> list[dict]:
     """讀取 percent 格式的原始檔，回傳格子清單。"""
     cells: list[dict] = []
     current = None
+    lang = lang_of_path(path)
     for raw in path.read_text("utf-8").splitlines():
         if raw.startswith("# %%"):
             header = raw[4:].strip()
             if header.startswith("[markdown]"):
-                current = {"kind": "markdown", "lines": [], "tags": []}
+                current = {"kind": "markdown", "lines": [], "tags": [], "lang": lang}
             elif header.startswith("[include]"):
                 name = header[len("[include]"):].strip()
                 text = (path.parent / name).read_text("utf-8")
-                cells.append({"kind": "code", "lines": text.splitlines(), "tags": []})
+                cells.append({"kind": "code", "lines": text.splitlines(), "tags": [], "lang": lang})
                 current = None
                 continue
             else:
-                current = {"kind": "code", "lines": [], "tags": header.split()}
+                current = {"kind": "code", "lines": [], "tags": header.split(), "lang": lang}
             cells.append(current)
             continue
         if current is None:
@@ -116,7 +106,7 @@ def edition_lines(cell: dict, edition: str) -> list[str]:
                 and segs[i + 2]["kind"] == "EXERCISE"
             )
             if not explicit and cell["kind"] == "code":
-                out += [seg["indent"] + p for p in PLACEHOLDER]
+                out += [seg["indent"] + p for p in NOTEBOOK[cell.get("lang", "zh")]["placeholder"]]
     while out and not out[0].strip():
         out.pop(0)
     while out and not out[-1].strip():
@@ -127,17 +117,20 @@ def edition_lines(cell: dict, edition: str) -> list[str]:
 def notebook(path: pathlib.Path, edition: str) -> dict:
     stem = path.stem
     cells = parse(path)
+    lang = lang_of_path(path)
+    base = REPO_BLOB if lang == "zh" else f"{REPO_BLOB}/{lang}"
     links = {
-        "exercise": f"{REPO_BLOB}/{stem}.ipynb",
-        "solution": f"{REPO_BLOB}/solutions/{stem}.ipynb",
+        "exercise": f"{base}/{stem}.ipynb",
+        "solution": f"{base}/solutions/{stem}.ipynb",
     }
+    intro = NOTEBOOK[lang]
     rendered: list[tuple[str, list[str]]] = []
     for idx, cell in enumerate(cells):
         lines = edition_lines(cell, edition)
         if lines:
             rendered.append((cell["kind"], lines))
         if idx == 0:  # 標題格子之後，放上「怎麼使用」的說明
-            rendered.append(("markdown", INTRO[edition].format(**links).splitlines()))
+            rendered.append(("markdown", intro[edition].format(**links).splitlines()))
 
     nb_cells = []
     for i, (kind, lines) in enumerate(rendered):

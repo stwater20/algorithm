@@ -1,0 +1,206 @@
+<!--
+{
+  "id": "appA",
+  "kind": "chapter",
+  "chapter": "appA",
+  "slug": "math/summations/",
+  "title": "Summations Explained Visually: Arithmetic, Geometric and Harmonic Series, and How to Bound a Sum",
+  "h1": "Summations",
+  "nav": "Summations",
+  "desc": "An interactive, beginner-friendly guide to the sums that show up in algorithm analysis: arithmetic, geometric and harmonic series, telescoping sums, and how to trap a sum between bounds with induction, splitting and integrals when there's no exact formula.",
+  "card": "How often a loop runs, how much work each level of recursion does: in the end, it all comes down to adding up a list of numbers.",
+  "notebooks": ["appA-summations"]
+}
+-->
+<p class="lede">When you analyze an algorithm, counting how many times a loop runs or how much work each level of a recursion does almost always ends in the same place: adding up a list of numbers. This appendix gathers the sums you'll meet most often and shows why they look the way they do. It also shows you how to "trap" a sum between two easy numbers when you can't find an exact answer, which is usually all you need to pin down its order of growth.</p>
+
+<h2>Start with a picture</h2>
+<p>It's a supermarket's anniversary sale, and a clerk is stacking a pyramid of cans at the entrance: 1 can on top, each layer down has one more can than the layer above, 20 layers in all. How many cans need to come out of the stockroom? You could add them layer by layer: 1 + 2 + 3 + … + 20. But if the manager says "make it 200 layers," adding one at a time gets tiring fast. We need a formula.</p>
+<p>Algorithms are full of pyramids like this. Take <a href="{{link:ch02-insertion-sort}}">insertion sort</a>: in the worst case, element 1 needs 1 comparison, element 2 needs 2, …, element <var>n</var> − 1 needs <var>n</var> − 1, so the total number of comparisons is 1 + 2 + … + (<var>n</var> − 1). Or take a pair of nested loops:</p>
+<pre data-title="nested.py"><code class="language-python">def count_inner_steps(n):
+    steps = 0
+    for i in range(n):
+        for j in range(i, n):   # round i runs n − i times
+            steps += 1
+    return steps
+
+print(count_inner_steps(10))    # 10 + 9 + … + 1 = 55
+</code></pre>
+<p>In round <var>i</var> of the outer loop, the inner loop runs <var>n</var> − <var>i</var> times, so the total is <var>n</var> + (<var>n</var> − 1) + … + 1. Once you can work out that sum, you know how long the code takes. This appendix gets those tools ready for you.</p>
+
+<h2>The Σ symbol: writing "add them up" precisely</h2>
+<p>"Add up term 1 through term <var>n</var>" comes up so often that mathematicians invented a shorthand for it:</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>a</var><sub><var>k</var></sub> = <var>a</var><sub>1</sub> + <var>a</var><sub>2</sub> + … + <var>a</var><sub><var>n</var></sub></div>
+<p>Σ is the Greek letter sigma, the counterpart of the letter S (for sum). The <var>k</var> = 1 underneath says where to start, and the <var>n</var> on top says where to stop. <var>k</var> is called the index; it's just a name for counting, and you could swap it for <var>i</var> or <var>j</var> without changing the meaning at all. If the upper limit is smaller than the lower one, as in Σ<sub><var>k</var>=1</sub><sup>0</sup>, there are no terms at all, and by agreement such an "empty sum" equals 0.</p>
+<p>It translates straight into Python. Just remember that <code>range</code> leaves out its right endpoint, so "1 to <var>n</var>" becomes <code>range(1, n + 1)</code>:</p>
+<pre data-title="sigma.py"><code class="language-python">n = 20
+cans = sum(k for k in range(1, n + 1))       # Σ k, k = 1..n
+squares = sum(k * k for k in range(1, n + 1))  # Σ k²
+print(cans, squares)                          # 210 2870
+</code></pre>
+<p>The handiest property of sums is called <strong>linearity</strong>: you can pull constants outside, and you can split a sum of two things into two separate sums.</p>
+<div class="formula">Σ (<var>c</var> · <var>a</var><sub><var>k</var></sub> + <var>b</var><sub><var>k</var></sub>) = <var>c</var> · Σ <var>a</var><sub><var>k</var></sub> + Σ <var>b</var><sub><var>k</var></sub></div>
+<p>It's the distributive law, just with more terms. Linearity also works together with asymptotic notation when you analyze algorithms: if every term is Θ(<var>f</var>(<var>k</var>)), and the constants hidden inside the Θ are the same pair for every <var>k</var>, then the whole sum is Θ(Σ <var>f</var>(<var>k</var>)). For example, round <var>k</var> of insertion sort does Θ(<var>k</var>) work, so the total is Θ(Σ <var>k</var>) = Θ(<var>n</var><sup>2</sup>).</p>
+
+<h2>Arithmetic series: pair the ends</h2>
+<p>Back to the can pyramid. Write 1 + 2 + … + <var>n</var> forward once, then backward once, and line them up:</p>
+<div class="formula">1 + 2 + … + <var>n</var><br><var>n</var> + (<var>n</var> − 1) + … + 1</div>
+<p>Every column adds up to <var>n</var> + 1, and there are <var>n</var> columns, so the two rows together come to <var>n</var>(<var>n</var> + 1). We counted the same sum twice, so:</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var> = <var>n</var>(<var>n</var> + 1) / 2</div>
+<p>A 20-layer pyramid needs 20 × 21 ÷ 2 = 210 cans, and a 200-layer one needs 20,100. The interactive diagram below turns this "write it twice" trick into blocks: column <var>k</var> has <var>k</var> blocks, and when you copy the whole thing, turn the copy halfway around and set it on top, the two fit together into a perfect rectangle.</p>
+
+<figure class="viz" data-viz="appA-staircase">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">When you're ready, press Play, or use Next to go through it one step at a time.</p>
+  <noscript><p>This interactive diagram needs JavaScript to play, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p>In the lower right of the diagram, you can switch the "Sum to build" to 1 + 3 + 5 + … + (2<var>n</var> − 1). This time each odd number is laid out as an L shape and wrapped around the square one layer at a time, ending as an <var>n</var> × <var>n</var> square. So the sum of the first <var>n</var> odd numbers is <var>n</var><sup>2</sup>.</p>
+<p>The same pairing trick works for any <strong>arithmetic series</strong>, meaning a sequence where neighboring terms always differ by the same amount. The first term plus the last, the second plus the second-to-last, and so on: every pair has the same total, so:</p>
+<div class="formula">Sum of an arithmetic series = (first term + last term) × number of terms ÷ 2</div>
+<p><strong>Try an example:</strong> 5 + 8 + 11 + … + 65. The common difference is 3, and the number of terms is (65 − 5) ÷ 3 + 1 = 21. (Don't forget the + 1: going from 5 to 65 takes 20 steps, but there are 21 stops.) The total is (5 + 65) × 21 ÷ 2 = 735. Check it with <code>sum(range(5, 66, 3))</code> and you'll get the same answer.</p>
+<p>Sums of higher powers have formulas too, and they come up in algorithm analysis now and then:</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var><sup>2</sup> = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1) / 6　　　Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var><sup>3</sup> = (<var>n</var>(<var>n</var> + 1) / 2)<sup>2</sup></div>
+<p>Check them with <var>n</var> = 3: 1 + 4 + 9 = 14 = 3 × 4 × 7 ÷ 6, and 1 + 8 + 27 = 36 = 6<sup>2</sup>. The second formula is especially pretty: the sum of the first <var>n</var> cubes is exactly the square of the sum of the first <var>n</var> integers. You can prove the formula for squares by induction: assuming it holds for <var>n</var> − 1,</p>
+<div class="formula">(<var>n</var> − 1)<var>n</var>(2<var>n</var> − 1)/6 + <var>n</var><sup>2</sup> = <var>n</var>(2<var>n</var><sup>2</sup> − 3<var>n</var> + 1 + 6<var>n</var>)/6 = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/6</div>
+<p>For analysis, remembering the order of growth is usually enough: Σ <var>k</var> = Θ(<var>n</var><sup>2</sup>), Σ <var>k</var><sup>2</sup> = Θ(<var>n</var><sup>3</sup>), Σ <var>k</var><sup>3</sup> = Θ(<var>n</var><sup>4</sup>). In general, Σ <var>k</var><sup><var>d</var></sup> = Θ(<var>n</var><sup><var>d</var>+1</sup>), and you'll see why when we get to integrals.</p>
+
+<h2>Geometric series: multiply, then subtract</h2>
+<p>A sequence where neighboring terms always have the same <em>ratio</em> is called geometric, like 1, 2, 4, 8, … or 1, 1/3, 1/9, …. Suppose <var>x</var> ≠ 1, and let S = 1 + <var>x</var> + <var>x</var><sup>2</sup> + … + <var>x</var><sup><var>n</var></sup>. Multiply S by <var>x</var>, and every term slides over one place:</p>
+<div class="formula"><var>x</var>S = <var>x</var> + <var>x</var><sup>2</sup> + … + <var>x</var><sup><var>n</var></sup> + <var>x</var><sup><var>n</var>+1</sup></div>
+<p>Subtract the two, and everything in the middle cancels, leaving <var>x</var>S − S = <var>x</var><sup><var>n</var>+1</sup> − 1. So</p>
+<div class="formula">Σ<sub><var>k</var>=0</sub><sup><var>n</var></sup> <var>x</var><sup><var>k</var></sup> = (<var>x</var><sup><var>n</var>+1</sup> − 1) / (<var>x</var> − 1)</div>
+<p>When <var>x</var> = 1 the denominator is 0 and the formula breaks down; but then every term is 1, so the total is simply <var>n</var> + 1. The first exercise in the notebook is to write both cases as a function, <code>geometric_sum(x, n)</code>.</p>
+<p>If 0 &lt; <var>x</var> &lt; 1, then <var>x</var><sup><var>n</var>+1</sup> shrinks toward 0 as <var>n</var> grows, which gives the infinite geometric series:</p>
+<div class="formula">Σ<sub><var>k</var>=0</sub><sup>∞</sup> <var>x</var><sup><var>k</var></sup> = 1 / (1 − <var>x</var>)　(|<var>x</var>| &lt; 1)</div>
+<p>Here's one way to feel it: there are 2 slices of cake on the table. You eat 1, then half of what's left, then half of what's left again, and so on. However many times you go, 1 + 1/2 + 1/4 + … never gets past the 2 slices you started with.</p>
+<aside class="callout key"><p class="callout-title">Key idea: a geometric series is ruled by its biggest term</p><p>When the ratio is greater than 1, the last term is the biggest, and the whole sum is at most a constant times that last term. For example, 1 + 2 + 4 + … + 2<sup><var>n</var></sup> = 2<sup><var>n</var>+1</sup> − 1 &lt; 2 · 2<sup><var>n</var></sup>: all the earlier terms put together are still less than the last one. When the ratio is less than 1 it's the other way around: the first term is the biggest, and the whole sum is just a constant times the first term. This is the heart of recursion-tree analysis: if the work per level changes geometrically, the total is decided by the heaviest level (the root or the leaves).</p></aside>
+<p>A real-world example is an array that grows itself: when it runs out of room, it grabs a new block twice as big and moves all the old data over. (Python's <code>list</code> uses the same idea, just with a smaller growth factor each time.) While you insert <var>n</var> elements, the total amount of moving is 1 + 2 + 4 + … + <var>n</var> &lt; 2<var>n</var>, so on average each insertion causes fewer than 2 moves. This "cheap on average" argument gets a proper introduction in <a href="{{link:ch16}}">amortized analysis</a>.</p>
+<p>There's one more useful variation on the geometric series. Differentiate both sides of the infinite series with respect to <var>x</var>, then multiply by <var>x</var>, and you get</p>
+<div class="formula">Σ<sub><var>k</var>=0</sub><sup>∞</sup> <var>k</var> <var>x</var><sup><var>k</var></sup> = <var>x</var> / (1 − <var>x</var>)<sup>2</sup>　(|<var>x</var>| &lt; 1)</div>
+<p>Plug in <var>x</var> = 1/2: 1/2 + 2/4 + 3/8 + 4/16 + … = (1/2) / (1/4) = 2. You'll use this in <a href="{{link:ch06}}">heapsort</a>: when you build a heap, there are about <var>n</var>/2<sup><var>h</var>+1</sup> nodes at height <var>h</var>, each needing O(<var>h</var>) work, so the total is <var>n</var> times Σ <var>h</var>/2<sup><var>h</var>+1</sup>. That sum is at most 1, so building a heap takes only O(<var>n</var>).</p>
+
+<h2>The harmonic series: grows slowly, but never stops</h2>
+<p>Add up 1, 1/2, 1/3, … and you get the <var>n</var>th <strong>harmonic number</strong>:</p>
+<div class="formula">H<sub><var>n</var></sub> = 1 + 1/2 + 1/3 + … + 1/<var>n</var></div>
+<p>Each term is smaller than the one before, yet together they eventually pass any number you name. They just grow very slowly: H<sub>10</sub> ≈ 2.93, H<sub>1000</sub> ≈ 7.49, H<sub>1000000</sub> ≈ 14.39. We'll prove below that</p>
+<div class="formula">ln(<var>n</var> + 1) ≤ H<sub><var>n</var></sub> ≤ 1 + ln <var>n</var></div>
+<p>so H<sub><var>n</var></sub> = ln <var>n</var> + O(1) = Θ(log <var>n</var>). Harmonic numbers show up all over algorithms: in <a href="{{link:ch05}}">probabilistic analysis</a>, the expected number of moves when you view houses in random order is H<sub><var>n</var></sub>, and <a href="{{link:ch07}}">quicksort</a>'s average number of comparisons is about 2<var>n</var> ln <var>n</var>. Harmonic numbers are behind both.</p>
+<p>Here's a fun way to feel that it "never stops": stack identical blocks one at a time at the edge of a table, pushing each one out as far as it'll go without the stack tipping over. You can prove that with <var>n</var> blocks, the top block can stick out at most H<sub><var>n</var></sub>/2 block lengths past the edge. Since H<sub><var>n</var></sub> has no ceiling, with enough blocks the top one can hang completely clear of the table. It takes about 4 blocks to stick out one full block length, though, and 31 blocks to stick out two.</p>
+
+<h2>Telescoping sums: everything in the middle cancels</h2>
+<p>When you climb stairs, each step might be a different height, but the total height you've climbed depends only on where you started and where you ended. As a formula:</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> (<var>a</var><sub><var>k</var></sub> − <var>a</var><sub><var>k</var>−1</sub>) = <var>a</var><sub><var>n</var></sub> − <var>a</var><sub>0</sub></div>
+<p>Write it out and you'll see −<var>a</var><sub>1</sub> cancel the +<var>a</var><sub>1</sub> in the next term, −<var>a</var><sub>2</sub> cancel +<var>a</var><sub>2</sub>, and so on. Like a telescope folding up section by section, only the two ends remain, which is why it's called a <strong>telescoping sum</strong>. The key to using one is rewriting each term as "the difference of something."</p>
+<p><strong>Example 1:</strong> 1/(1·2) + 1/(2·3) + … + 1/(<var>n</var>(<var>n</var> + 1)). Since 1/(<var>k</var>(<var>k</var> + 1)) = 1/<var>k</var> − 1/(<var>k</var> + 1), the whole sum equals 1 − 1/(<var>n</var> + 1) = <var>n</var>/(<var>n</var> + 1). After 99 terms it's 99/100, and no matter how far you go, it never reaches 1.</p>
+<p><strong>Example 2:</strong> getting the arithmetic series formula again, this time by telescoping. Since <var>k</var><sup>2</sup> − (<var>k</var> − 1)<sup>2</sup> = 2<var>k</var> − 1,</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> (2<var>k</var> − 1) = <var>n</var><sup>2</sup> − 0<sup>2</sup> = <var>n</var><sup>2</sup></div>
+<p>This is the algebra version of the L shapes forming a square in the diagram above. Split it with linearity: 2 Σ <var>k</var> − <var>n</var> = <var>n</var><sup>2</sup>, and rearranging gives Σ <var>k</var> = <var>n</var>(<var>n</var> + 1)/2. That's a third proof of the same formula.</p>
+
+<h3>Products can become sums</h3>
+<p>A product is written Π<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>a</var><sub><var>k</var></sub> = <var>a</var><sub>1</sub> · <var>a</var><sub>2</sub> ⋯ <var>a</var><sub><var>n</var></sub>. Take a logarithm and multiplication turns into addition: lg Π <var>a</var><sub><var>k</var></sub> = Σ lg <var>a</var><sub><var>k</var></sub>. The most important example is lg <var>n</var>! = lg 1 + lg 2 + … + lg <var>n</var>, which shows up in the <a href="{{link:ch08}}">lower bound for sorting</a>. So once you can estimate sums, you can estimate products too.</p>
+
+<h2>Techniques for estimating a sum</h2>
+<p>Many sums have no neat formula (harmonic numbers, for instance), or the formula is messy and we only care about the order of growth. Then the goal is to find an upper bound and a lower bound that are easy to work out; if they have the same order of growth, you've got Θ. The four techniques below can handle nearly every sum you'll meet in algorithm analysis.</p>
+
+<h3>Technique 1: induction</h3>
+<p>If you've already guessed the answer, you can prove it by induction. For example, let's prove Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> 1/<var>k</var><sup>2</sup> ≤ 2 − 1/<var>n</var>. When <var>n</var> = 1 the left side is 1 and so is the right, so it holds. Assuming it holds for <var>n</var> − 1,</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> 1/<var>k</var><sup>2</sup> ≤ 2 − 1/(<var>n</var> − 1) + 1/<var>n</var><sup>2</sup></div>
+<p>To show the right side is ≤ 2 − 1/<var>n</var>, we need 1/<var>n</var><sup>2</sup> ≤ 1/(<var>n</var> − 1) − 1/<var>n</var> = 1/(<var>n</var>(<var>n</var> − 1)). Since <var>n</var>(<var>n</var> − 1) &lt; <var>n</var><sup>2</sup>, that inequality holds, and the induction is complete. As a bonus, you learn that no matter how many terms you add, 1 + 1/4 + 1/9 + … never goes over 2.</p>
+<aside class="callout warn"><p class="callout-title">Careful: don't mix induction with big O</p><p>Look at this "proof": "2<sup>0</sup> = 1 = O(1). Assume 2<sup><var>n</var>−1</sup> = O(1). Then 2<sup><var>n</var></sup> = 2 · 2<sup><var>n</var>−1</sup> = 2 · O(1) = O(1). So 2<sup><var>n</var></sup> = O(1)." The conclusion is wildly wrong, so where's the mistake? O(1) means "at most some fixed constant <var>c</var>," but at every step of this proof the constant quietly doubles. After <var>n</var> steps it has become 2<sup><var>n</var></sup>, which is not fixed at all. When you use induction, always write the constant out explicitly (say, "≤ <var>c</var> · <var>f</var>(<var>n</var>)") and show that every step uses <strong>the same</strong> <var>c</var>.</p></aside>
+
+<h3>Technique 2: bound by the biggest term</h3>
+<p>Here's the crudest upper bound, yet often good enough: a sum of <var>n</var> terms is at most <var>n</var> × the biggest term. For example, Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var> ≤ <var>n</var> · <var>n</var> = <var>n</var><sup>2</sup>. It overcounts by a factor of two, but the order of growth is right.</p>
+<p>If each term is smaller than the one before by at least a fixed ratio, you can use a geometric series to get a better upper bound: if <var>a</var><sub><var>k</var>+1</sub> / <var>a</var><sub><var>k</var></sub> ≤ <var>r</var> for every <var>k</var>, with <var>r</var> &lt; 1, then <var>a</var><sub><var>k</var></sub> ≤ <var>a</var><sub>0</sub><var>r</var><sup><var>k</var></sup>, so the whole sum is at most <var>a</var><sub>0</sub> / (1 − <var>r</var>).</p>
+<p><strong>Try an example:</strong> estimate Σ<sub><var>k</var>=1</sub><sup>∞</sup> <var>k</var>/4<sup><var>k</var></sup>. The ratio of neighboring terms is (<var>k</var> + 1)/(4<var>k</var>), which for <var>k</var> ≥ 1 is at most 2/4 = 1/2. The first term is 1/4, so the sum is at most (1/4) / (1 − 1/2) = 1/2. Computing it exactly with the earlier formula <var>x</var>/(1 − <var>x</var>)<sup>2</sup> at <var>x</var> = 1/4 gives 4/9 ≈ 0.444, which is indeed within the bound.</p>
+<p>Watch out, though: "each term is smaller than the one before" isn't enough. The ratio has to stay below a <strong>fixed</strong> <var>r</var> &lt; 1. In the harmonic series the ratio is <var>k</var>/(<var>k</var> + 1): each one is less than 1, but they creep closer and closer to 1, so no fixed <var>r</var> works, and indeed that sum grows without limit.</p>
+
+<h3>Technique 3: split it up</h3>
+<p>Lower bounds often come from "throw part of it away, then bound the rest by its smallest term." Take Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var>: throw away the first half, and the remaining <var>n</var>/2 or so terms are each at least <var>n</var>/2, so the sum is at least (<var>n</var>/2)<sup>2</sup> = <var>n</var><sup>2</sup>/4. That gives Ω(<var>n</var><sup>2</sup>). The upper bound <var>n</var><sup>2</sup> and the lower bound <var>n</var><sup>2</sup>/4 have the same order of growth, so the answer is Θ(<var>n</var><sup>2</sup>), no exact formula needed.</p>
+<p>Another way to split is to group terms by size. To get an upper bound on harmonic numbers, group the terms as [1], [1/2, 1/3], [1/4, …, 1/7], [1/8, …, 1/15], and so on. Group <var>i</var> has 2<sup><var>i</var></sup> terms, each at most 1/2<sup><var>i</var></sup>, so each group adds up to at most 1. Up to 1/<var>n</var> there are about ⌊lg <var>n</var>⌋ + 1 groups, so H<sub><var>n</var></sub> ≤ lg <var>n</var> + 1. Use the same grouping for a lower bound (each group is at least 1/2) and you can see that H<sub><var>n</var></sub> grows without limit.</p>
+
+<h3>Technique 4: trap it with integrals</h3>
+<p>Draw each term <var>f</var>(<var>k</var>) as a bar of width 1 and height <var>f</var>(<var>k</var>), and the sum is the total area of the bars. The area under the curve <var>y</var> = <var>f</var>(<var>x</var>) is something an integral can compute. If <var>f</var> is increasing, then placing the bars on the left or right side of each step makes them either completely cover the curve or hide completely beneath it:</p>
+<div class="formula">∫<sub><var>m</var>−1</sub><sup><var>n</var></sup> <var>f</var>(<var>x</var>) d<var>x</var> ≤ Σ<sub><var>k</var>=<var>m</var></sub><sup><var>n</var></sup> <var>f</var>(<var>k</var>) ≤ ∫<sub><var>m</var></sub><sup><var>n</var>+1</sup> <var>f</var>(<var>x</var>) d<var>x</var></div>
+<p>For a decreasing <var>f</var> (like 1/<var>x</var>), the directions flip. Rather than memorizing the formula, see it for yourself in the diagram below: pick a function, switch between "Lower bound" and "Upper bound," and watch whether the bars cover the curve or hide underneath it.</p>
+
+<figure class="viz" data-viz="appA-integral">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Pick a function and a number of terms, and see which is bigger: the bars or the area under the curve.</p>
+  <noscript><p>This interactive diagram needs JavaScript to work, but the explanation below is just as complete.</p></noscript>
+</figure>
+
+<p><strong>Harmonic numbers:</strong> 1/<var>x</var> is decreasing. Put bar <var>k</var> between <var>k</var> and <var>k</var> + 1, and the bars cover the curve, giving H<sub><var>n</var></sub> ≥ ∫<sub>1</sub><sup><var>n</var>+1</sup> d<var>x</var>/<var>x</var> = ln(<var>n</var> + 1). Shift the bars one step to the left and count the first term separately, and you get H<sub><var>n</var></sub> ≤ 1 + ∫<sub>1</sub><sup><var>n</var></sup> d<var>x</var>/<var>x</var> = 1 + ln <var>n</var>. That's where the bounds from earlier come from.</p>
+<p><strong>ln <var>n</var>!:</strong> ln <var>x</var> is increasing, so <var>n</var> ln <var>n</var> − <var>n</var> + 1 ≤ ln <var>n</var>! ≤ (<var>n</var> + 1) ln(<var>n</var> + 1) − <var>n</var>. Both bounds are <var>n</var> ln <var>n</var> plus smaller terms, so lg <var>n</var>! = Θ(<var>n</var> log <var>n</var>). This tells us something important: any sorting algorithm that works only by comparing items needs at least lg <var>n</var>! comparisons in the worst case, which is Ω(<var>n</var> log <var>n</var>).</p>
+<p><strong>Sums of powers:</strong> <var>x</var><sup><var>d</var></sup> is increasing, so the lower bound is ∫<sub>0</sub><sup><var>n</var></sup> <var>x</var><sup><var>d</var></sup> d<var>x</var> = <var>n</var><sup><var>d</var>+1</sup>/(<var>d</var> + 1) and the upper bound is ((<var>n</var> + 1)<sup><var>d</var>+1</sup> − 1)/(<var>d</var> + 1), both Θ(<var>n</var><sup><var>d</var>+1</sup>). That's why we said earlier that Σ <var>k</var><sup><var>d</var></sup> = Θ(<var>n</var><sup><var>d</var>+1</sup>), and it holds even when <var>d</var> is a fraction (as with √<var>k</var>).</p>
+<p>If you'd like to check this with your own hands, the code below prints the harmonic numbers alongside their bounds:</p>
+<pre data-title="harmonic_bounds.py"><code class="language-python">import math
+
+for n in [10, 1000, 1000000]:
+    h = sum(1 / k for k in range(1, n + 1))
+    low, high = math.log(n + 1), 1 + math.log(n)
+    print(f"n = {n}: {low:.3f} &lt;= H = {h:.3f} &lt;= {high:.3f}")
+</code></pre>
+
+<h2>Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Sum</th><th>Result</th><th>Order of growth</th></tr></thead>
+  <tbody>
+    <tr><td>Arithmetic series</td><td>1 + 2 + … + <var>n</var></td><td><var>n</var>(<var>n</var> + 1)/2</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>Sum of odd numbers</td><td>1 + 3 + … + (2<var>n</var> − 1)</td><td><var>n</var><sup>2</sup></td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>Sum of squares</td><td>1<sup>2</sup> + 2<sup>2</sup> + … + <var>n</var><sup>2</sup></td><td><var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/6</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td>Sum of cubes</td><td>1<sup>3</sup> + 2<sup>3</sup> + … + <var>n</var><sup>3</sup></td><td>(<var>n</var>(<var>n</var> + 1)/2)<sup>2</sup></td><td>Θ(<var>n</var><sup>4</sup>)</td></tr>
+    <tr><td>Geometric series (<var>x</var> ≠ 1)</td><td>1 + <var>x</var> + … + <var>x</var><sup><var>n</var></sup></td><td>(<var>x</var><sup><var>n</var>+1</sup> − 1)/(<var>x</var> − 1)</td><td>Θ(<var>x</var><sup><var>n</var></sup>) when <var>x</var> &gt; 1</td></tr>
+    <tr><td>Infinite geometric series</td><td>1 + <var>x</var> + <var>x</var><sup>2</sup> + … (|<var>x</var>| &lt; 1)</td><td>1/(1 − <var>x</var>)</td><td>Constant</td></tr>
+    <tr><td>Differentiated geometric series</td><td><var>x</var> + 2<var>x</var><sup>2</sup> + 3<var>x</var><sup>3</sup> + … (|<var>x</var>| &lt; 1)</td><td><var>x</var>/(1 − <var>x</var>)<sup>2</sup></td><td>Constant</td></tr>
+    <tr><td>Harmonic numbers</td><td>1 + 1/2 + … + 1/<var>n</var></td><td>Between ln(<var>n</var> + 1) and 1 + ln <var>n</var></td><td>Θ(log <var>n</var>)</td></tr>
+    <tr><td>Telescoping sum</td><td>Σ (<var>a</var><sub><var>k</var></sub> − <var>a</var><sub><var>k</var>−1</sub>)</td><td><var>a</var><sub><var>n</var></sub> − <var>a</var><sub>0</sub></td><td>—</td></tr>
+    <tr><td>Sum of logarithms</td><td>lg 1 + lg 2 + … + lg <var>n</var> = lg <var>n</var>!</td><td>Trap it with integrals</td><td>Θ(<var>n</var> log <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Estimation technique</th><th>When to use it</th><th>What to watch out for</th></tr></thead>
+  <tbody>
+    <tr><td>Induction</td><td>You've guessed the answer and want a rigorous proof</td><td>Write the constant out; it must not quietly grow at each step</td></tr>
+    <tr><td>Bound by the biggest term</td><td>A quick upper bound: number of terms times the biggest term</td><td>The ratio method needs a fixed <var>r</var> &lt; 1</td></tr>
+    <tr><td>Split it up</td><td>Lower bounds, or upper bounds by grouping terms by size</td><td>Make sure the part you throw away is nonnegative</td></tr>
+    <tr><td>Trap it with integrals</td><td>Sums of monotonic functions, such as 1/<var>k</var>, ln <var>k</var>, √<var>k</var></td><td>Know whether it's increasing or decreasing; the integration limits shift by one</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>Practice questions</h2>
+<details class="exercise">
+  <summary>Compute 3 + 7 + 11 + … + 99.</summary>
+  <p>This is an arithmetic series with common difference 4. The number of terms is (99 − 3) ÷ 4 + 1 = 25, and the total is (first term + last term) × number of terms ÷ 2 = (3 + 99) × 25 ÷ 2 = 1275. You can check it with <code>sum(range(3, 100, 4))</code>.</p>
+</details>
+<details class="exercise">
+  <summary>Compute 1 + 2/3 + (2/3)<sup>2</sup> + … (infinitely many terms), and also 1 + 2 + 4 + … + 2<sup>10</sup>.</summary>
+  <p>The first is an infinite geometric series with ratio <var>x</var> = 2/3. Since |<var>x</var>| &lt; 1, the total is 1/(1 − 2/3) = 3.</p>
+  <p>The second is a geometric series with ratio 2 and 11 terms, so the total is (2<sup>11</sup> − 1)/(2 − 1) = 2047. It's even clearer in binary: eleven 1s in a row, 11111111111, and adding 1 turns it into 2<sup>11</sup> = 2048.</p>
+</details>
+<details class="exercise">
+  <summary>Use (<var>k</var> + 1)<sup>3</sup> − <var>k</var><sup>3</sup> = 3<var>k</var><sup>2</sup> + 3<var>k</var> + 1 and a telescoping sum to derive the formula for Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var><sup>2</sup>.</summary>
+  <p>Add the identity up from <var>k</var> = 1 to <var>n</var>. The left side telescopes to (<var>n</var> + 1)<sup>3</sup> − 1. Split the right side with linearity, and it equals 3 Σ <var>k</var><sup>2</sup> + 3 · <var>n</var>(<var>n</var> + 1)/2 + <var>n</var>.</p>
+  <p>Rearranging gives 3 Σ <var>k</var><sup>2</sup> = (<var>n</var> + 1)<sup>3</sup> − (<var>n</var> + 1) − 3<var>n</var>(<var>n</var> + 1)/2. Factor (<var>n</var> + 1) out of the right side: (<var>n</var> + 1)[(<var>n</var> + 1)<sup>2</sup> − 1 − 3<var>n</var>/2] = (<var>n</var> + 1)(<var>n</var><sup>2</sup> + <var>n</var>/2) = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/2. Divide by 3 to get Σ <var>k</var><sup>2</sup> = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/6. The same method with (<var>k</var> + 1)<sup>4</sup> − <var>k</var><sup>4</sup> gives you the sum of cubes.</p>
+</details>
+<details class="exercise">
+  <summary>Prove that Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> √<var>k</var> = Θ(<var>n</var><sup>1.5</sup>). Try it two ways: once with integrals and once without.</summary>
+  <p><strong>With integrals:</strong> √<var>x</var> is increasing, so the sum is at least ∫<sub>0</sub><sup><var>n</var></sup> √<var>x</var> d<var>x</var> = (2/3)<var>n</var><sup>1.5</sup> and at most ∫<sub>1</sub><sup><var>n</var>+1</sup> √<var>x</var> d<var>x</var> = (2/3)((<var>n</var> + 1)<sup>1.5</sup> − 1). Both are Θ(<var>n</var><sup>1.5</sup>).</p>
+  <p><strong>Without integrals:</strong> for the upper bound, use the biggest term: <var>n</var> terms, each at most √<var>n</var>, so the sum is at most <var>n</var><sup>1.5</sup>. For the lower bound, split it up: keep only the second half, about <var>n</var>/2 terms, each at least √(<var>n</var>/2), so the sum is at least (<var>n</var>/2)<sup>1.5</sup> = <var>n</var><sup>1.5</sup>/(2√2). The two bounds differ only by a constant factor, so the sum is Θ(<var>n</var><sup>1.5</sup>).</p>
+</details>
+<details class="exercise">
+  <summary>Three loops nested one inside another: the outer one is <code>for i in range(n)</code>, the middle one is <code>for j in range(i, n)</code>, the inner one is <code>for k in range(j, n)</code>, and the innermost body runs <code>count += 1</code>. What is <code>count</code> at the end? Write it as a formula in <var>n</var>.</summary>
+  <p>With <var>i</var> and <var>j</var> fixed, the innermost loop runs <var>n</var> − <var>j</var> times. Fix <var>i</var> and let <var>j</var> run from <var>i</var> to <var>n</var> − 1, and you get (<var>n</var> − <var>i</var>) + … + 2 + 1 = <var>m</var>(<var>m</var> + 1)/2, where <var>m</var> = <var>n</var> − <var>i</var>. As <var>i</var> runs from 0 to <var>n</var> − 1, <var>m</var> runs from <var>n</var> down to 1, so the total is Σ<sub><var>m</var>=1</sub><sup><var>n</var></sup> <var>m</var>(<var>m</var> + 1)/2 = (Σ <var>m</var><sup>2</sup> + Σ <var>m</var>)/2.</p>
+  <p>Plug in the formulas: <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/6 + <var>n</var>(<var>n</var> + 1)/2 = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 4)/6, then divide by 2 to get <var>n</var>(<var>n</var> + 1)(<var>n</var> + 2)/6. Check <var>n</var> = 2: (0,0,0), (0,0,1), (0,1,1), (1,1,1) make 4 in all, and the formula gives 2 · 3 · 4 / 6 = 4. Seen another way, it counts the triples with 0 ≤ <var>i</var> ≤ <var>j</var> ≤ <var>k</var> ≤ <var>n</var> − 1, which you can count directly with combinations in <a href="{{link:appC}}">Appendix C: Counting and Probability</a>.</p>
+</details>
+<details class="exercise">
+  <summary>Prove that 1 · 1! + 2 · 2! + … + <var>n</var> · <var>n</var>! = (<var>n</var> + 1)! − 1.</summary>
+  <p>The key is to write each term as a difference: <var>k</var> · <var>k</var>! = (<var>k</var> + 1) · <var>k</var>! − <var>k</var>! = (<var>k</var> + 1)! − <var>k</var>!. Then the whole sum telescopes to (<var>n</var> + 1)! − 1! = (<var>n</var> + 1)! − 1. Check <var>n</var> = 3: 1 + 4 + 18 = 23 = 4! − 1.</p>
+</details>
+
+{{practice}}
+
+<h2>What's next</h2>
+<p>The tools in this appendix come back again and again throughout the book: <a href="{{link:ch04}}">divide and conquer</a> uses geometric series to solve recursion trees, <a href="{{link:ch05}}">probabilistic analysis</a> uses harmonic numbers to compute expected values, and <a href="{{link:ch06}}">heapsort</a> uses the differentiated geometric series to show that building a heap takes only linear time. The next appendix, <a href="{{link:appB}}">Sets, Relations, Functions, Graphs and Trees</a>, gathers another set of basic vocabulary. If you'd like to see how sums team up with counting, read on to <a href="{{link:appC}}">Appendix C: Counting and Probability</a>.</p>

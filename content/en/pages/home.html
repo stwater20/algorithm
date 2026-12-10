@@ -1,0 +1,98 @@
+<!--
+{
+  "id": "home",
+  "kind": "home",
+  "slug": "",
+  "title": "Algorithms, Gently | A Friendly Guide to All of CLRS Introduction to Algorithms: Interactive Visualizations, Python Notebooks and Solution Templates",
+  "desc": "Work through all of CLRS Introduction to Algorithms one chapter at a time, in plain, friendly English with interactive visualizations: sorting, data structures, dynamic programming, graphs, number theory and NP-completeness, each with a Python notebook and CPE and LeetCode solutions."
+}
+-->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <span class="hero-pill"><b>Free</b>A guide to all 35 chapters and the appendices of CLRS, 4th edition</span>
+    <h1 id="hero-title">Understand Algorithms, <br><span class="grad">One Chapter at a Time.</span></h1>
+    <p class="lede">Algorithms aren't just for geniuses. They are ways of getting things done well, like organizing a bookshelf, looking up a word in a dictionary, or finding your way around a new city. This site keeps you company as you watch, click and go at your own pace, turning that thick Introduction to Algorithms, page by page, into intuition of your own.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="{{link:ch01}}">Start with Chapter 1</a>
+      <a class="button" href="#contents">Browse all chapters</a>
+    </div>
+    <p class="hero-meta">Interactive visualizations · Python notebooks (exercises + solutions) · CPE and LeetCode solutions · No sign-up, no ads</p>
+  </div>
+  <div class="hero-visual">
+    <figure class="viz" data-viz="merge-sort">
+      <div class="viz-stage"></div>
+      <p class="viz-msg" aria-live="polite">Press "Play" to watch merge sort take a jumbled row of numbers apart and then put it back together in order.</p>
+    </figure>
+  </div>
+</section>
+
+{{stats}}
+
+<section aria-labelledby="quick-title">
+  <div class="section-head"><div><span class="kicker">START HERE</span><h2 id="quick-title">Where would you like to start?</h2></div><p>Everyone comes here for a different reason. Just pick the door closest to yours; you can wander through the rest later.</p></div>
+  <div class="quick">
+    <a class="quick-card" href="{{link:ch01}}"><span class="quick-icon" aria-hidden="true">✦</span><strong>New to algorithms</strong><span>Start with "what is an algorithm?", build a feel for fast and slow, and then take it one step at a time.</span></a>
+    <a class="quick-card" href="{{root}}practice/#cpe"><span class="quick-icon" aria-hidden="true">✓</span><strong>Preparing for the CPE exam</strong><span>UVa problems from Taiwan's Collegiate Programming Examination, grouped by chapter, each with a runnable Python solution (comments in Chinese).</span></a>
+    <a class="quick-card" href="{{root}}practice/templates/"><span class="quick-icon" aria-hidden="true">⌘</span><strong>LeetCode and interview prep</strong><span>Binary search, BFS, Dijkstra, union-find, dynamic programming and more: Python templates you can copy and use right away.</span></a>
+    <a class="quick-card" href="{{root}}practice/#notebooks"><span class="quick-icon" aria-hidden="true">▶</span><strong>Code along on your own computer</strong><span>Every chapter has a Jupyter notebook: the exercise edition leaves blanks for you to fill in and checks your answers, and the solution edition has everything for comparison.</span></a>
+  </div>
+</section>
+
+<section aria-labelledby="paths-title">
+  <div class="section-head"><div><span class="kicker">LEARNING PATHS</span><h2 id="paths-title">Three learning paths</h2></div><p>You don't have to read in the book's order. These three paths were picked and arranged for different goals. When you finish a page, press "Mark as read" and your progress updates automatically.</p></div>
+  {{paths}}
+</section>
+
+<section id="contents" aria-labelledby="contents-title">
+  <div class="section-head"><div><span class="kicker">TABLE OF CONTENTS</span><h2 id="contents-title">All chapters</h2></div><p>Chapter numbers follow the fourth edition of <cite>Introduction to Algorithms</cite>. Fibonacci heaps, van Emde Boas trees and computational geometry, which appear only in the third edition, are placed in their matching parts and marked "3rd ed." This site is an independently written guide with entirely original content, and it has no connection with the book's authors or publisher (<a href="{{link:about}}">more about this</a>).</p></div>
+  {{contents}}
+</section>
+
+<section class="record glass" aria-labelledby="record-title">
+  <div>
+    <span class="kicker">MY PROGRESS</span>
+    <h2 id="record-title">My reading record</h2>
+    <p>When you finish a page, press "Mark as read" at the end and it's recorded here. The record lives only in your own browser and is never uploaded anywhere; before switching computers, you can back it up as a small file.</p>
+    <div class="progress"><div class="progress-head"><span>Pages read</span><b data-read-count data-total="{{readable}}">0</b></div><div class="meter"><i></i></div></div>
+    <div class="badges" aria-label="Milestones">
+      <span class="badge" data-badge="1">First step</span>
+      <span class="badge" data-badge="5">5 pages read</span>
+      <span class="badge" data-badge="15">15 pages read</span>
+      <span class="badge" data-badge="30">30 pages read</span>
+      <span class="badge" data-badge="{{readable}}">Whole book read</span>
+    </div>
+  </div>
+  <div class="record-actions">
+    <button class="button" type="button" data-export>Back up my record</button>
+    <button class="button" type="button" data-import>Restore from a backup</button>
+    <button class="button ghost" type="button" data-reset>Clear my record</button>
+  </div>
+</section>
+
+<section class="tips glass" aria-labelledby="tips-title">
+  <span class="kicker">HOW TO USE</span>
+  <h2 id="tips-title">How to get the most out of it</h2>
+  <ol>
+    <li><strong>Read the story first, then watch the animation.</strong> The everyday picture at the start of each chapter is the key to the whole algorithm. Once you have that picture in mind, the animation becomes much easier to follow.</li>
+    <li><strong>Press "Next" more and "Play" less.</strong> Before each press, guess what will happen next. It's fine to guess wrong; that's exactly when you learn the most.</li>
+    <li><strong>Give the algorithm a hard time.</strong> Hand it data that's already sorted, block the path, search for a number that isn't there. Watching how it reacts to special cases is the best way to understand its personality.</li>
+    <li><strong>Finally, write it yourself once.</strong> Open the exercise edition of the chapter's Jupyter notebook, write the few key lines, and run the tests until you see a green ✓. Then the knowledge is truly yours.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="sisters-title">
+  <div class="section-head"><div><span class="kicker">SECTOOLS.TW</span><h2 id="sisters-title">More resources</h2></div><p>Once you've learned algorithms, you might start evaluating machine learning models, organizing research data, or putting your programming skills to work in information security. These sister sites are free too; they are written in Traditional Chinese.</p></div>
+  <ul class="sisters">
+    <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools (in Chinese)</span><span class="d">A free research toolbox for graduate students and researchers: a confusion matrix calculator, dataset splitting and data leakage checks, LaTeX table and BibTeX generators, and Overleaf tutorials.</span><span class="u">research.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw (in Chinese)</span><span class="d">An information security site in Traditional Chinese: tutorials on open-source security tools, security news, research paper roundups, and a few lighthearted web tools.</span><span class="u">sectools.tw</span></a></li>
+    <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI Hands-On Handbook (in Chinese)</span><span class="d">From installing with Docker and the STIX data model to automating threat intelligence analysis with Python and the GraphQL API.</span><span class="u">octi-zh.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP Hands-On Handbook (in Chinese)</span><span class="d">Deploying the MISP threat intelligence sharing platform, modeling events, and automating with its REST API from Python.</span><span class="u">misp-zh.sectools.tw</span></a></li>
+  </ul>
+</section>
+
+<section class="closing" aria-label="Keep exploring">
+  <p class="closing-eyebrow">KEEP YOUR CURIOSITY ALIVE</p>
+  <p class="closing-title">Going slowly is actually faster.</p>
+  <p>Getting stuck is a completely normal part of learning. If something is still fuzzy after two or three reads, take a break and come back the next day; it often clicks all of a sudden. This site will still be here, waiting for you to come back.</p>
+  <a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>

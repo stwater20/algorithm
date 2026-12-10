@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Machine Learning Algorithms Visualized: k-means Clustering, Weighted Majority and Gradient Descent | Algorithms, Gently</title>
+<meta name="description" content="Interactive visuals for three core machine-learning algorithms: how k-means clustering shrinks the sum of squared distances round by round, how weighted majority learns from experts with a bounded number of mistakes, and how to pick a learning rate for gradient descent and why convex functions are easier.">
+<link rel="canonical" href="https://algorithm.sectools.tw/en/topics/machine-learning/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/machine-learning/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/machine-learning/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/machine-learning/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algorithms, Gently">
+<meta property="og:title" content="Machine-Learning Algorithms">
+<meta property="og:description" content="Interactive visuals for three core machine-learning algorithms: how k-means clustering shrinks the sum of squared distances round by round, how weighted majority learns from experts with a bounded number of mistakes, and how to pick a learning rate for gradient descent and why convex functions are easier.">
+<meta property="og:url" content="https://algorithm.sectools.tw/en/topics/machine-learning/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/ml.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Machine-Learning Algorithms",
+   "description": "Interactive visuals for three core machine-learning algorithms: how k-means clustering shrinks the sum of squared distances round by round, how weighted majority learns from experts with a bounded number of mistakes, and how to pick a learning rate for gradient descent and why convex functions are easier.",
+   "url": "https://algorithm.sectools.tw/en/topics/machine-learning/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/en/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "Machine learning",
+   "learningResourceType": "Interactive tutorial",
+   "timeRequired": "PT30M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://algorithm.sectools.tw/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Machine learning",
+     "item": "https://algorithm.sectools.tw/en/topics/machine-learning/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/en/#website",
+   "name": "Algorithms, Gently",
+   "description": "Read Introduction to Algorithms chapter by chapter, with interactive visualizations, Python notebooks and solution templates",
+   "url": "https://algorithm.sectools.tw/en/",
+   "inLanguage": "en",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch33" class="kind-chapter">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open the table of contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../en/" aria-label="Algorithms, Gently home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>Algorithms, Gently</strong><small>A gentle guide to CLRS</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="../../../en/#contents">Contents</a>
+      <a href="../../../en/practice/">Practice</a>
+      <a href="../../../en/practice/templates/">Templates</a>
+      <a href="../../../en/about/">About</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="Language"><a href="../../../topics/machine-learning/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/machine-learning/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">Explore SecTools.tw</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="Star this project on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>Star</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+<div class="side-card">
+<p class="side-eyebrow">A gentle CLRS guide</p>
+<p class="side-tag">35 chapters and the appendices, one at a time. When you finish a chapter, press “Mark as read” at the end.</p>
+<div class="progress"><div class="progress-head"><span>My progress</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">Part I</span><span class="part-name">Foundations</span></summary><ol>
+<li><a href="../../../en/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>The Role of Algorithms in Computing</span></a>
+</li>
+<li><a href="../../../en/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>Getting Started</span></a>
+<ol class="secs">
+<li><a href="../../../en/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">Insertion sort</a></li>
+<li><a href="../../../en/sorting/merge-sort/" data-page-id="ch02-merge-sort">Merge sort</a></li>
+<li><a href="../../../en/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">Bubble sort</a></li>
+<li><a href="../../../en/searching/binary-search/" data-page-id="ch02-binary-search">Binary search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>Characterizing Running Times</span></a>
+</li>
+<li><a href="../../../en/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>Divide-and-Conquer</span></a>
+</li>
+<li><a href="../../../en/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>Probabilistic Analysis and Randomized Algorithms</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part II</span><span class="part-name">Sorting and Order Statistics</span></summary><ol>
+<li><a href="../../../en/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>Heapsort</span></a>
+</li>
+<li><a href="../../../en/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>Quicksort</span></a>
+</li>
+<li><a href="../../../en/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>Sorting in Linear Time</span></a>
+</li>
+<li><a href="../../../en/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>Medians and Order Statistics</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part III</span><span class="part-name">Data Structures</span></summary><ol>
+<li><a href="../../../en/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>Elementary Data Structures</span></a>
+</li>
+<li><a href="../../../en/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>Hash Tables</span></a>
+</li>
+<li><a href="../../../en/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>Binary Search Trees</span></a>
+</li>
+<li><a href="../../../en/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>Red-Black Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part IV</span><span class="part-name">Advanced Design and Analysis Techniques</span></summary><ol>
+<li><a href="../../../en/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>Dynamic Programming</span></a>
+</li>
+<li><a href="../../../en/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>Greedy Algorithms</span></a>
+</li>
+<li><a href="../../../en/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>Amortized Analysis</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part V</span><span class="part-name">Advanced Data Structures</span></summary><ol>
+<li><a href="../../../en/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>Augmenting Data Structures</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B-Trees</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>Data Structures for Disjoint Sets</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">+</span><span>Fibonacci Heaps</span></a>
+</li>
+<li><a href="../../../en/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">+</span><span>van Emde Boas Trees</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Part VI</span><span class="part-name">Graph Algorithms</span></summary><ol>
+<li><a href="../../../en/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>Elementary Graph Algorithms</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/bfs/" data-page-id="ch20-bfs">Breadth-first search</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>Minimum Spanning Trees</span></a>
+</li>
+<li><a href="../../../en/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>Single-Source Shortest Paths</span></a>
+<ol class="secs">
+<li><a href="../../../en/graph/dijkstra/" data-page-id="ch22-dijkstra">Dijkstra&#x27;s algorithm</a></li>
+</ol>
+</li>
+<li><a href="../../../en/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>All-Pairs Shortest Paths</span></a>
+</li>
+<li><a href="../../../en/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>Maximum Flow</span></a>
+</li>
+<li><a href="../../../en/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>Matchings in Bipartite Graphs</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">Part VII</span><span class="part-name">Selected Topics</span></summary><ol>
+<li><a href="../../../en/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>Parallel Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>Online Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>Matrix Operations</span></a>
+</li>
+<li><a href="../../../en/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>Linear Programming</span></a>
+</li>
+<li><a href="../../../en/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>Polynomials and the FFT</span></a>
+</li>
+<li><a href="../../../en/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>Number-Theoretic Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>String Matching</span></a>
+</li>
+<li><a href="../../../en/topics/machine-learning/" data-page-id="ch33" aria-current="page"><span class="no">33</span><span>Machine-Learning Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP-Completeness</span></a>
+</li>
+<li><a href="../../../en/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>Approximation Algorithms</span></a>
+</li>
+<li><a href="../../../en/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">+</span><span>Computational Geometry</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">Appendix</span><span class="part-name">Mathematical Background</span></summary><ol>
+<li><a href="../../../en/math/summations/" data-page-id="appA"><span class="no">A</span><span>Summations</span></a>
+</li>
+<li><a href="../../../en/math/sets/" data-page-id="appB"><span class="no">B</span><span>Sets, Etc.</span></a>
+</li>
+<li><a href="../../../en/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>Counting and Probability</span></a>
+</li>
+<li><a href="../../../en/math/matrices/" data-page-id="appD"><span class="no">D</span><span>Matrices</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../en/practice/">Practice and notebooks</a><a href="../../../en/practice/templates/">Solution templates</a><a href="../../../en/about/">About this site</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="You are here"><ol><li><a href="../../../en/">Home</a></li><li><a href="../../../en/#part-VII">Part VII: Selected Topics</a></li><li aria-current="page">Machine learning</li></ol></nav>
+<p class="eyebrow">Chapter 33 · Part VII Selected Topics</p>
+<h1>Machine-Learning Algorithms</h1>
+
+<ul class="chips"><li>About 30 min</li><li>3 interactive visualizations</li><li>Python notebook</li><li>New in the 4th edition</li><li>Updated 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">"Machine learning" sounds mysterious, as if the computer somehow grew a mind of its own. Take it apart, though, and you'll find a family of very down-to-earth algorithms: first say clearly what "good" means, then improve the result one step at a time. This chapter picks three of the most classic examples, and the easiest ones to get a feel for by hand: k-means, which sorts data into groups; the weighted-majority algorithm, which learns from a panel of experts; and gradient descent, which holds up nearly all of deep learning.</p>
+
+<h2 id="s1">Start with a picture</h2>
+<p>Imagine you've just moved to a new city, and every morning you have to decide whether to take an umbrella. You have several "sources" to go on: the weather app on your phone, the old-timer at the diner downstairs, your own slightly achy knee, and even the neighbor's cat, which hides under the bed before every rainstorm. At first you don't know whom to believe, so you listen to all of them. After a few weeks you naturally notice that the weather app seems more accurate, while the cat often hides for no reason. So you start trusting the app more and paying less attention to the cat.</p>
+<p>That process is "learning." Nobody taught you the answer, yet you slowly adjusted your judgment from everyday experience. And the way you adjusted it followed a clear rule: whoever is wrong gets trusted a little less. Write that rule down as precise steps, and you get the weighted-majority algorithm this chapter introduces.</p>
+<p>Now picture something else: you're on a hillside in thick fog and want to reach the lowest point of the valley, but the fog is so dense you can't see anything. All you can do is feel with your feet which way the ground slopes, then take a small step downhill; feel again, take another small step. As long as the terrain isn't too tricky, you'll end up at the bottom. This "walking downhill in the fog" method is gradient descent.</p>
+<p>The two pictures have something in common: each has a "measure of how good things are" (how many wrong guesses, how high up you are) and a step that "makes it a little better each time." Nearly every machine-learning algorithm looks like this.</p>
+
+<h2 id="s2">What does learning mean?</h2>
+<p>From an algorithmic point of view, "learning" usually involves three parts:</p>
+<ul>
+  <li><strong>Data.</strong> A pile of examples, such as a group of customers' purchase histories, a stack of photos, or the weather each day.</li>
+  <li><strong>A model.</strong> The kind of thing we plan to use to describe the data, such as "the data falls into <var>k</var> groups, each with a center," or "<var>y</var> is roughly <var>w</var>·<var>x</var> + <var>b</var>." A model contains some numbers that haven't been decided yet, called <strong>parameters</strong>.</li>
+  <li><strong>An objective function.</strong> A formula that hands out scores: given a set of parameters, it tells us "how bad" those parameters are, for example how far each point is from its center, or how far the predictions are from the true answers. Learning means finding parameters that make this score as small as possible.</li>
+</ul>
+<p>Depending on what the data looks like, learning comes in a few broad kinds. If every example comes with the "right answer" (say, every photo is labeled cat or dog), it's called <strong>supervised learning</strong>. If there's only data and no answers, and you have to find the structure in it yourself (say, automatically sorting customers into a few types), it's called <strong>unsupervised learning</strong>. There's also the situation where data arrives one item at a time, you must decide right away as each one comes in, and you only find out afterward whether you were right; that's very close in spirit to <a href="../../../en/topics/online-algorithms/">online algorithms</a>.</p>
+<p>The three stars of this chapter each represent one kind: k-means is unsupervised clustering, weighted majority is online learning one item at a time, and gradient descent is a general-purpose tool for making an objective function smaller, used most often in supervised learning.</p>
+
+<h2 id="s3">k-means clustering</h2>
+<p>Let's start with clustering. Suppose there's a bunch of points in the plane, and at a glance you can tell they seem to gather into a few clumps. But how do you get a computer to "see" that too? First we have to say clearly what it means to "group them well."</p>
+
+<h3>The goal: keep every point close to its center</h3>
+<p>The idea behind k-means goes like this: split the points into <var>k</var> groups, and give each group one representative position, called its <strong>center</strong> (or <strong>centroid</strong>). A good grouping should keep every point close to its own group's center. To make the math convenient, we measure with "squared distance" and add up the squared distance from every point to its own center:</p>
+<div class="formula">objective = ∑ (distance from each point to its group's center)<sup>2</sup></div>
+<p>The smaller this number, the tighter every group is. The job of k-means is to find a grouping and <var>k</var> centers that make the objective as small as possible. Using squared distance instead of plain distance not only saves us from square roots, it also has a lovely benefit that the proof will use in a moment.</p>
+<p>Unfortunately, finding the grouping that is "truly the smallest" is hard: even for points in the plane, this problem has been proven NP-hard (the next chapter explains what that means). So we settle for second best and use a neat, practical method that makes the objective smaller step by step.</p>
+
+<h3>Lloyd's algorithm: assign, then update</h3>
+<p>The most common way to do k-means is called <strong>Lloyd's algorithm</strong>. It first picks any <var>k</var> positions as starting centers, then repeats two steps:</p>
+<ol>
+  <li><strong>Assignment.</strong> With the centers held still, each point finds the center closest to it and joins that group.</li>
+  <li><strong>Update.</strong> With the groups held still, each center moves to the average position of all the points in its group.</li>
+</ol>
+<p>When an assignment step leaves every single point in the same group, the algorithm stops. In the visualization below, each color is one group, and the diamonds with black outlines are the centers. In the "assignment" step, thin lines connect each point to the center it chose; in the "update" step, dashed lines trace the paths the centers move along. Each step's explanation tells you what the objective has become, and you'll notice it only ever goes down, never up.</p>
+<p>You can also <strong>click the picture to add new points</strong>, or switch to a different <var>k</var>. Be sure to try the "bad starting centers" button: there are clearly three clumps, yet two centers are squeezed into the same clump, and Lloyd's algorithm obediently stops at a not-very-good grouping.</p>
+
+<figure class="viz" data-viz="ch33-kmeans">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for k-means (Lloyd's algorithm)"><li><span class="tok-k">def</span> <span class="tok-f">lloyd_kmeans</span>(points, centers):</li><li>    labels = <span class="tok-k">None</span></li><li>    <span class="tok-k">while</span> <span class="tok-k">True</span>:</li><li>        new = []                    <span class="tok-c"># assign: each point finds its nearest center</span></li><li>        <span class="tok-k">for</span> p <span class="tok-k">in</span> points:</li><li>            d = [dist2(p, c) <span class="tok-k">for</span> c <span class="tok-k">in</span> centers]</li><li>            new.append(d.index(<span class="tok-b">min</span>(d)))</li><li>        <span class="tok-k">if</span> new == labels:           <span class="tok-c"># no point switched groups: stop</span></li><li>            <span class="tok-k">return</span> labels, centers</li><li>        labels = new</li><li>        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(centers)):   <span class="tok-c"># update: move to the average</span></li><li>            group = [p <span class="tok-k">for</span> p, g <span class="tok-k">in</span> <span class="tok-b">zip</span>(points, new) <span class="tok-k">if</span> g == j]</li><li>            <span class="tok-k">if</span> group:               <span class="tok-c"># an empty group stays put</span></li><li>                centers[j] = mean_point(group)</li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+  <figcaption>Click an empty spot in the picture to add a new point. "New random starting centers" changes only the starting centers, not the data, so you can compare how much the starting point matters.</figcaption>
+</figure>
+
+<h3>Step by step: six points on a number line</h3>
+<p>To keep the arithmetic easy, let's put the points on a number line: 1, 2, 4, 9, 10, 12, to be split into <var>k</var> = 2 groups. We'll deliberately choose poor starting centers: 1 and 2.</p>
+<ol>
+  <li><strong>Round 1, assignment.</strong> 1 is closest to center 1; 2, 4, 9, 10 and 12 are all closer to center 2. The groups are {1} and {2, 4, 9, 10, 12}. The objective is 0 + (0 + 4 + 49 + 64 + 100) = 217.</li>
+  <li><strong>Round 1, update.</strong> The first group's average is still 1; the second group's average is (2 + 4 + 9 + 10 + 12) ÷ 5 = 7.4. Once that center moves to 7.4, the second group's sum of squared distances becomes 29.16 + 11.56 + 2.56 + 6.76 + 21.16 = 71.2, and the objective drops from 217 to 71.2.</li>
+  <li><strong>Round 2, assignment.</strong> Now the centers are 1 and 7.4. Point 2 is just 1 away from center 1 but 5.4 away from 7.4, so it moves to the first group; point 4 is 3 away from 1 and 3.4 away from 7.4, so it moves too. The groups become {1, 2, 4} and {9, 10, 12}, and the objective is (0 + 1 + 9) + (2.56 + 6.76 + 21.16) = 40.48.</li>
+  <li><strong>Round 2, update.</strong> The two groups' averages are 7/3 ≈ 2.33 and 31/3 ≈ 10.33, each group's sum of squared distances is 14/3 ≈ 4.67, and the objective drops to about 9.33.</li>
+  <li><strong>Round 3, assignment.</strong> Every point looks for its nearest center again, nobody switches groups, and the algorithm stops.</li>
+</ol>
+<p>The objective goes 217 → 71.2 → 40.48 → 9.33, dropping at every step. That's no coincidence, and next we'll see why.</p>
+
+<h3>Why it always stops</h3>
+<p>On a first read you can skip the proof and just remember the conclusion: <strong>neither the assignment step nor the update step can make the objective bigger</strong>, and there are only finitely many possible groupings, so the algorithm must stop within a finite number of rounds.</p>
+<p>Look at assignment first. With the centers fixed, each point picks its nearest center on its own, so its own squared-distance term can only shrink or stay the same. If no term grows, their sum can't grow either.</p>
+<p>Now look at the update. With the groups fixed, where should a group's center go to make that group's sum of squared distances smallest? The answer is the average position. Here's a very handy identity: if a group has <var>m</var> points and their average position is μ, then for a center placed at any position <var>c</var>,</p>
+<div class="formula">∑ ‖<var>p</var> − <var>c</var>‖<sup>2</sup> = ∑ ‖<var>p</var> − μ‖<sup>2</sup> + <var>m</var> · ‖μ − <var>c</var>‖<sup>2</sup></div>
+<p>The second term on the right is never negative, and it's 0 only when <var>c</var> = μ, so putting the center at the average is best. This identity works precisely because we use the "square" of the distance. You can think of it like a "center of mass" in physics: the average position is the balance point of the group.</p>
+<p>Finally, splitting <var>n</var> points into <var>k</var> groups can be done in at most <var>k</var><sup><var>n</var></sup> ways. As long as we agree that "on a tie, a point doesn't switch groups," then every round in which some point switches makes the objective strictly smaller, so the same grouping can never show up twice. Finitely many groupings, and no repeats: the algorithm has to stop.</p>
+<aside class="callout warn"><p class="callout-title">Common misunderstanding</p><p>"Always stops" doesn't mean "always finds the best grouping." Where Lloyd's algorithm stops is only a <strong>local optimum</strong>: a place that "can't be improved by another assignment or update." The "bad starting centers" in the visualization are an example: two centers crowd into the same clump and split it between them, the other two clumps are forced to share one center, and the objective is several times larger than the best grouping's, yet the algorithm can't budge.</p></aside>
+
+<h3>The start matters: multiple runs and k-means++</h3>
+<p>Since the result depends on where you start, the most direct fix is to <strong>run it several times</strong>: rerun from different random starts and keep the run with the smallest objective. The explanation in the visualization's last step does exactly this, comparing what you see against 20 sets of starting centers.</p>
+<p>Another very clever improvement is called <strong>k-means++</strong>. Instead of picking the starting centers completely at random, first pick one data point at random; then each time you choose a new center, points farther from "the centers already chosen" are more likely to be picked (with probability proportional to the squared distance). That way the centers naturally spread out into different clumps, and two centers rarely end up crowded together. It also comes with a theoretical guarantee: once the starting centers are chosen, the expected objective is at most O(log <var>k</var>) times the best possible. Try the "Pick starts with k-means++" button in the visualization.</p>
+
+<h3>How should you choose k?</h3>
+<p>k-means needs you to tell it in advance how many groups to make, but with real data there's often no textbook answer. One thing to watch out for: the larger <var>k</var> is, the smaller the objective is guaranteed to get. In the extreme, every point is its own group and the objective is 0, but that kind of "clustering" is no use at all. A common approach is to plot the best objective for <var>k</var> = 1, 2, 3, … as a curve and look for the bend where "adding another group doesn't help much anymore," which people fondly call the "elbow." More important still is to go back to the problem itself: what are you grouping for? If marketing needs three customer plans, then <var>k</var> is 3.</p>
+
+<h3>How long does it take?</h3>
+<p>Each assignment step computes the distance from every point to every center: with <var>n</var> points, <var>k</var> centers and <var>d</var> coordinates per point, that's O(<var>nkd</var>). The update only adds each point into its group, which is O(<var>nd</var>). So each round costs O(<var>nkd</var>). As for how many rounds it takes, in theory there are tricky examples that need a huge number of rounds, but on real data it usually stops after a few to a few dozen. That's a big reason it's still so popular today.</p>
+
+<h2 id="s4">Learning from experts: weighted majority</h2>
+<p>Now for a completely different scene. Every day, <var>n</var> "experts" each predict something with only two possible outcomes (will it rain tomorrow, will a stock go up or down). After seeing everyone's predictions, you have to make your own; then the answer comes in and you find out who was right. Day after day, you'd like your number of wrong guesses not to be much more than that of "whichever expert turns out, looking back, to be the most accurate."</p>
+<p>The most fascinating part of this problem is that we make no assumptions at all about the weather or the experts. The experts might be very accurate, or they might talk nonsense on purpose; the weather might even be decided by a "spiteful opponent" who always picks whatever direction makes us wrong. Even in a situation this unfavorable, we can still give a guarantee.</p>
+
+<h3>Warm-up: if one expert is never wrong</h3>
+<p>Let's look at an easier situation first: suppose we know that at least one of the experts is always right, we just don't know who. Then there's a lovely method called the <strong>halving algorithm</strong>: each day, follow the majority opinion among "the experts who haven't been wrong yet," and then eliminate everyone who was wrong.</p>
+<p>Whenever we guess wrong, at least half of the remaining experts were wrong, and they all get eliminated, so the number of candidates is at least cut in half. It starts at <var>n</var> and is at least halved with each mistake of ours, while the always-right expert is never eliminated, so we make at most log<sub>2</sub> <var>n</var> mistakes. With a thousand experts, that's at most 10 mistakes!</p>
+
+<h3>The weighted-majority algorithm</h3>
+<p>Sadly, in the real world hardly anyone is never wrong. If one mistake meant elimination, even the best expert could be knocked out quickly. The <strong>weighted-majority algorithm</strong> makes a gentle improvement: a mistake doesn't mean elimination, just "trust them a little less."</p>
+<ul>
+  <li>At the start, every expert's weight is 1.</li>
+  <li>Each day, add up the weights of the experts who say "rain" and the weights of those who say "sun," and go with the heavier side.</li>
+  <li>Once the answer is in, multiply the weight of every expert who was wrong by a number β between 0 and 1 (for example 1/2).</li>
+</ul>
+<p>This style of update, "multiply the weight by a factor," is called <strong>multiplicative weights</strong>. The visualization below has five experts with distinct personalities: the very accurate weather app, the pretty good diner old-timer, the hit-or-miss achy knee, a pure coin flip, and the neighbor's cat, who often gets it backward. Green means right and red means wrong; the two rightmost columns show how many mistakes each expert has made and their current weight, and in our own row the weight column shows <var>W</var>, the total weight of all the experts.</p>
+
+<figure class="viz" data-viz="ch33-weighted-majority">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for the weighted-majority algorithm"><li><span class="tok-k">def</span> <span class="tok-f">weighted_majority</span>(predictions, outcomes, beta):</li><li>    weights = [<span class="tok-n">1.0</span>] * <span class="tok-b">len</span>(predictions)  <span class="tok-c"># everyone starts at 1</span></li><li>    mistakes = <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> t, truth <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(outcomes):</li><li>        vote = [<span class="tok-n">0.0</span>, <span class="tok-n">0.0</span>]           <span class="tok-c"># total weight saying sun (0) and rain (1)</span></li><li>        <span class="tok-k">for</span> w, p <span class="tok-k">in</span> <span class="tok-b">zip</span>(weights, predictions):</li><li>            vote[p[t]] += w</li><li>        guess = <span class="tok-n">1</span> <span class="tok-k">if</span> vote[<span class="tok-n">1</span>] &gt;= vote[<span class="tok-n">0</span>] <span class="tok-k">else</span> <span class="tok-n">0</span></li><li>        <span class="tok-k">if</span> guess != truth:</li><li>            mistakes += <span class="tok-n">1</span></li><li>        <span class="tok-k">for</span> i, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(predictions):</li><li>            <span class="tok-k">if</span> p[t] != truth:       <span class="tok-c"># wrong means discounted</span></li><li>                weights[i] *= beta</li><li>    <span class="tok-k">return</span> mistakes, weights</li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+</figure>
+
+<p>Play it a few times and you'll see the cat's and the coin flip's weights shrink quickly, while the weather app's weight stays relatively large. The algorithm has no idea what anyone's accuracy is, yet it learns it from "who is often wrong."</p>
+
+<h3>Why the number of mistakes is bounded</h3>
+<p>This argument is the most beautiful part of the chapter. On a first read you can skip it and just remember the conclusion: with β = 1/2, if the most accurate expert made <var>m</var>* mistakes in total, then our number of mistakes <var>m</var> always satisfies</p>
+<div class="formula"><var>m</var> ≤ (<var>m</var>* + log<sub>2</sub> <var>n</var>) ÷ log<sub>2</sub>(4/3) ≈ 2.41 · (<var>m</var>* + log<sub>2</sub> <var>n</var>)</div>
+<p>The key to the proof is to keep an eye on <var>W</var>, "the total weight of all the experts." At the start, <var>W</var> = <var>n</var>.</p>
+<ol>
+  <li><strong>Every time we guess wrong, <var>W</var> shrinks to at most 3/4 of what it was.</strong> We followed the heavier side, so guessing wrong means at least half the weight was on the wrong side. All of that weight gets halved, which removes at least (<var>W</var>/2) × (1/2) = <var>W</var>/4 from <var>W</var>, leaving at most 3<var>W</var>/4. (On days we guess right, <var>W</var> may shrink too, but it never grows.)</li>
+  <li><strong>So after <var>m</var> mistakes, <var>W</var> ≤ <var>n</var> · (3/4)<sup><var>m</var></sup>.</strong></li>
+  <li><strong>On the other hand, <var>W</var> is at least as large as the best expert's weight.</strong> That expert was wrong <var>m</var>* times, so their weight is (1/2)<sup><var>m</var>*</sup>, which gives (1/2)<sup><var>m</var>*</sup> ≤ <var>W</var>.</li>
+  <li>Put the two together: (1/2)<sup><var>m</var>*</sup> ≤ <var>n</var> · (3/4)<sup><var>m</var></sup>. Take base-2 logarithms of both sides, rearrange a little, and you get the inequality above.</li>
+</ol>
+<p>This argument has a special flavor: we never track "why" any particular expert was wrong. We just squeeze a single total <var>W</var> from both sides, saying on one side "every time we're wrong, it falls a lot," and on the other "it can't fall below the best expert." This trick of "find a quantity and pin it in from both sides" is very common in algorithm analysis (the potential method in <a href="../../../en/techniques/amortized-analysis/">amortized analysis</a> has a similar spirit).</p>
+<p>Other values of β come with a similar guarantee: the number of mistakes is at most (<var>m</var>* · ln(1/β) + ln <var>n</var>) ÷ ln(2/(1 + β)). The explanation in the visualization's last step uses this formula to compute the bound, so you can try different values of β and compare.</p>
+
+<h3>The randomized version and "regret"</h3>
+<p>Can that factor of 2.41 get any smaller? As long as the algorithm is "deterministic" (the same situation always leads to the same decision), the answer is that it can't beat a factor of 2. Imagine just two experts, one who always says "rain" and one who always says "sun," and a spiteful opponent who every day picks the weather opposite to our prediction: we're wrong every single day, but whichever of the two experts is wrong less often is wrong on at most half the days.</p>
+<p>The way out is to add a bit of randomness: instead of following the majority, <strong>pick one expert at random in proportion to the weights, and predict whatever they say</strong>. Experts with larger weights get picked more often, but the opponent can't know in advance whom we'll choose. Setting β to 1 − ε (where ε is a small positive number), one can prove that the expected number of mistakes is roughly at most</p>
+<div class="formula">(1 + ε) · <var>m</var>* + (ln <var>n</var>) ÷ ε</div>
+<p>Our number of mistakes minus the best expert's number of mistakes has a very fitting name: <strong>regret</strong>. Looking back, "if only I'd listened to that expert all along." If there are <var>T</var> days in total and we choose ε to be about √(ln <var>n</var> / <var>T</var>), the regret grows only about as fast as √(<var>T</var> ln <var>n</var>); averaged per day, the regret gets closer and closer to 0. In other words, given enough days, we do almost as well as the best expert in hindsight, without ever needing to know in advance who that is.</p>
+<p>Multiplicative weights is a remarkably versatile tool: boosting in machine learning, solving two-player zero-sum games, and approximately solving <a href="../../../en/topics/linear-programming/">linear programs</a> all have it working behind the scenes.</p>
+
+<h2 id="s5">Gradient descent</h2>
+<p>The last star is the most important tool in modern machine learning. Most learning problems end up becoming "find parameters that make some function as small as possible." Gradient descent is the person walking downhill in the fog, one step at a time.</p>
+
+<h3>The slope tells you which way is downhill</h3>
+<p>Start with a function of a single variable, <var>f</var>(<var>x</var>). Its <strong>derivative</strong> <var>f</var>′(<var>x</var>) at a point is the slope there: if it's positive, the ground rises to the right, so going left is downhill; if it's negative, going right is downhill. So "take a small step downhill" fits on one line:</p>
+<div class="formula"><var>x</var> ← <var>x</var> − η · <var>f</var>′(<var>x</var>)</div>
+<p>Here η (pronounced "eta") is a small positive number called the <strong>learning rate</strong> or step size, which controls how far each step goes. The steeper the slope, the farther the step automatically goes; nearer the bottom the slope flattens out, and your steps slow down with it.</p>
+<p>When there are many variables, such as <var>f</var>(<var>w</var>, <var>b</var>), take the derivative with respect to each variable separately (the partial derivatives) and line them up as a vector called the <strong>gradient</strong>, written ∇<var>f</var>. The gradient points in the direction of "steepest uphill," so the negative gradient is the direction of steepest downhill. The update rule is exactly the same: every parameter subtracts η times its own partial derivative.</p>
+
+<figure class="viz" data-viz="ch33-gradient-descent">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">Whenever you're ready, press "Play," or use "Next" to go through it one step at a time.</p>
+  <ol class="code py" aria-label="Python code for gradient descent"><li><span class="tok-k">def</span> <span class="tok-f">gradient_descent</span>(df, x, eta, steps=<span class="tok-n">30</span>):</li><li>    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(steps):</li><li>        g = df(x)                   <span class="tok-c"># the slope under your feet</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">abs</span>(g) &lt; <span class="tok-n">0.001</span>:         <span class="tok-c"># flat enough: we&#x27;re at the bottom</span></li><li>            <span class="tok-k">return</span> x</li><li>        x = x - eta * g             <span class="tok-c"># take a small step downhill</span></li><li>    <span class="tok-k">return</span> x</li></ol>
+  <noscript><p>This interactive visualization needs JavaScript to play, but the text below explains everything just as fully.</p></noscript>
+  <figcaption>When you drag the learning-rate slider, the visualization jumps straight to the last step so you can see the whole path at a glance; press "Restart" to go through it from the beginning, step by step.</figcaption>
+</figure>
+
+<h3>How big should a step be?</h3>
+<p>The learning rate is where gradient descent needs the most care, and the four buttons in the visualization demonstrate four situations. Let's work it out with <var>f</var>(<var>x</var>) = (<var>x</var> − 3)<sup>2</sup> + 1, whose bottom is at <var>x</var> = 3 and whose derivative is <var>f</var>′(<var>x</var>) = 2(<var>x</var> − 3). Plug it into the update rule:</p>
+<div class="formula"><var>x</var><sub>new</sub> − 3 = (1 − 2η) · (<var>x</var> − 3)</div>
+<p>In other words, with every step, "the distance from the bottom" gets multiplied by (1 − 2η). Starting from <var>x</var> = 0:</p>
+<ul>
+  <li><strong>η = 0.25:</strong> the factor is 0.5, so the distance halves each step: 0 → 1.5 → 2.25 → 2.625 → 2.8125 → …, closing in on 3 steadily.</li>
+  <li><strong>η = 0.5:</strong> the factor is 0, so it jumps to 3 in a single step. That's a lucky coincidence that only happens with quadratics; ordinary functions won't line up so neatly.</li>
+  <li><strong>η = 0.75:</strong> the factor is −0.5, so every step overshoots the bottom to the other side, but the distance still keeps halving: 0 → 4.5 → 2.25 → 3.375 → …, converging as it zigzags.</li>
+  <li><strong>η = 1:</strong> the factor is −1, so it bounces between 0 and 6 forever and never settles down.</li>
+  <li><strong>η &gt; 1:</strong> the factor's absolute value is greater than 1, so every step jumps farther than the last. This is called <strong>diverging</strong>.</li>
+  <li><strong>A very small η, such as 0.01:</strong> the factor is 0.98. The direction is exactly right, but each step only closes 2% of the gap, so it takes hundreds of steps to arrive.</li>
+</ul>
+<p>In general, the more sharply a function curves (the larger its second derivative), the smaller the learning rate you can use: for a bowl whose "curvature is <var>a</var> everywhere," η has to be smaller than 2/<var>a</var> to converge. The "narrow, steep bowl" in the visualization is there to let you feel this: a learning rate that works fine on the wide bowl may diverge on the steep one. In practice, people often try a few orders of magnitude first (0.1, 0.01, 0.001, …) and then fine-tune.</p>
+
+<h3>Convex functions: a local minimum is the global minimum</h3>
+<p>Gradient descent can only feel the slope under its feet, so what it fears most is terrain with several valleys: once it falls into a shallower valley and everything around is uphill, it thinks it has reached the bottom. The "two valleys" function in the visualization is like this. Starting from <var>x</var> = 0.5, it stops at the shallower bottom on the right; only starting from −0.5 does it reach the truly lowest spot on the left.</p>
+<p>There's a class of functions that never has this headache, called <strong>convex functions</strong>. Intuitively, the graph looks like a bowl: pick any two points on the graph and join them with a segment, and that segment always lies above the graph (or touches it). As a formula, for any <var>x</var>, <var>y</var> and 0 ≤ λ ≤ 1,</p>
+<div class="formula"><var>f</var>(λ<var>x</var> + (1 − λ)<var>y</var>) ≤ λ<var>f</var>(<var>x</var>) + (1 − λ)<var>f</var>(<var>y</var>)</div>
+<p>Convex functions have a very precious property: <strong>every local minimum is a global minimum</strong>. Here's why (feel free to skip this on a first read). Suppose <var>x</var> is a local minimum, but some <var>y</var> has a lower value. Take a tiny step from <var>x</var> toward <var>y</var>. Because the segment lies above the graph, the function's value at the new position is no more than "a weighted average of <var>f</var>(<var>x</var>) and <var>f</var>(<var>y</var>)," and that average is less than <var>f</var>(<var>x</var>). So no matter how close to <var>x</var> you look, you can find a lower point, which contradicts "<var>x</var> is a local minimum."</p>
+<p>So for a convex function, as long as the learning rate is small enough, gradient descent is sure to head toward the true minimum. More precise theory tells us that for a smooth enough convex function, after <var>t</var> steps the gap to the minimum shrinks roughly like 1/<var>t</var>; and if the function also "curves noticeably enough" (is strongly convex), the gap vanishes geometrically, just like the halving example above.</p>
+
+<h3>Fitting a line with gradient descent</h3>
+<p>Let's look at a genuine learning problem: <strong>linear regression</strong>. You're given some data points (<var>x</var><sub>i</sub>, <var>y</var><sub>i</sub>) and want a line <var>y</var> = <var>w</var>·<var>x</var> + <var>b</var> that hugs them as closely as possible. "Closely" is measured with the mean squared error:</p>
+<div class="formula"><var>L</var>(<var>w</var>, <var>b</var>) = (1/<var>n</var>) · ∑ (<var>w</var>·<var>x</var><sub>i</sub> + <var>b</var> − <var>y</var><sub>i</sub>)<sup>2</sup></div>
+<p>Take the partial derivatives with respect to <var>w</var> and <var>b</var>:</p>
+<div class="formula">∂<var>L</var>/∂<var>w</var> = (2/<var>n</var>) · ∑ (<var>w</var>·<var>x</var><sub>i</sub> + <var>b</var> − <var>y</var><sub>i</sub>) · <var>x</var><sub>i</sub>&emsp;&emsp;∂<var>L</var>/∂<var>b</var> = (2/<var>n</var>) · ∑ (<var>w</var>·<var>x</var><sub>i</sub> + <var>b</var> − <var>y</var><sub>i</sub>)</div>
+<p>The quantity in parentheses, <var>w</var>·<var>x</var><sub>i</sub> + <var>b</var> − <var>y</var><sub>i</sub>, is "how far off" the line's prediction is at point <var>i</var>. The gradient's meaning is intuitive: if the predictions are mostly too low (the differences are negative), both partial derivatives are negative, so subtracting them makes <var>w</var> and <var>b</var> bigger, and the line lifts up.</p>
+<p>Let's take one step with the three points (1, 2), (2, 3) and (3, 5). Starting from <var>w</var> = <var>b</var> = 0, the mean squared error is (4 + 9 + 25) ÷ 3 ≈ 12.67. The three differences are −2, −3 and −5, so</p>
+<ul>
+  <li>∂<var>L</var>/∂<var>w</var> = (2/3) × (−2×1 − 3×2 − 5×3) = −46/3 ≈ −15.33</li>
+  <li>∂<var>L</var>/∂<var>b</var> = (2/3) × (−2 − 3 − 5) = −20/3 ≈ −6.67</li>
+</ul>
+<p>With learning rate η = 0.1, the new parameters are <var>w</var> ≈ 1.53 and <var>b</var> ≈ 0.67. The three predictions become 2.2, 3.73 and 5.27, and the mean squared error drops in one go to about 0.22. Keep going and it slowly closes in on the best line, <var>y</var> = 1.5<var>x</var> + 1/3.</p>
+<p>The error function for linear regression is convex (it's a sum of "squares of linear functions"), so gradient descent is sure to find the global best. This problem actually has a closed-form answer, so you could get it without gradient descent; but gradient descent's strength is that it's extremely general: switch to a neural network with millions of parameters and no closed-form answer, and the same update rule still works. The notebook has you write it yourself and check it against the closed-form answer.</p>
+
+<h3>Stochastic gradient descent</h3>
+<p>When there are hundreds of millions of data items, sweeping through all of them to compute the gradient for every single step is just too slow. <strong>Stochastic gradient descent (SGD)</strong> instead picks one item (or a small batch) at random each step, uses it to compute an "approximate gradient," and moves on. Any single step may point a little off, but on average the direction is right, like a slightly tipsy hiker who roughly knows the way and stumbles down into the valley anyway. Because each step is so much cheaper, you can take a great many steps in the same amount of time, and that's the basic way modern deep learning is trained.</p>
+
+<h2 id="s6">What the three methods have in common</h2>
+<p>Look back at these three algorithms and you'll see they share a very similar skeleton:</p>
+<ul>
+  <li><strong>Each has a clear goal.</strong> For k-means it's the sum of squared distances, for weighted majority it's the number of wrong guesses, and for gradient descent it's the function we want to make small.</li>
+  <li><strong>Each improves by repetition.</strong> None tries to get there in one move; instead, each round makes a small adjustment that is "guaranteed not to make things worse" or "makes things better on average."</li>
+  <li><strong>They're analyzed in similar ways, too.</strong> Find a quantity that changes in one direction (the objective, the total weight <var>W</var>, the function value), prove that every step moves it the right way, then see how far it can possibly move.</li>
+</ul>
+<p>So machine learning isn't some separate magic outside the world of algorithms: behind these methods is the very same way of thinking we've been using throughout this site.</p>
+
+<h2 id="s7">Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Problem it solves</th><th>Time per round</th><th>Guarantee</th></tr></thead>
+  <tbody>
+    <tr><td>k-means (Lloyd's algorithm)</td><td>Split <var>n</var> points in <var>d</var> dimensions into <var>k</var> groups</td><td>O(<var>nkd</var>)</td><td>The objective never grows, and it stops within finitely many rounds; only a local optimum is guaranteed, and the result depends on the start</td></tr>
+    <tr><td>k-means++ starting centers</td><td>Pick good starting centers for Lloyd's algorithm</td><td>O(<var>nkd</var>) (done once)</td><td>The expected objective is at most O(log <var>k</var>) times the best</td></tr>
+    <tr><td>Halving algorithm</td><td>Learn from <var>n</var> experts when someone is known to be always right</td><td>O(<var>n</var>)</td><td>At most log<sub>2</sub> <var>n</var> mistakes</td></tr>
+    <tr><td>Weighted majority (β = 1/2)</td><td>Learn from <var>n</var> experts with no assumptions at all</td><td>O(<var>n</var>)</td><td>Mistakes ≤ 2.41 · (<var>m</var>* + log<sub>2</sub> <var>n</var>)</td></tr>
+    <tr><td>Randomized weighted majority (β = 1 − ε)</td><td>Same as above</td><td>O(<var>n</var>)</td><td>Expected mistakes roughly ≤ (1 + ε)<var>m</var>* + (ln <var>n</var>)/ε; the average regret tends to 0</td></tr>
+    <tr><td>Gradient descent</td><td>Make a differentiable function small</td><td>One gradient computation (O(<var>nd</var>) for linear regression)</td><td>Heads to the global minimum for convex functions with a small enough learning rate; may stop at a local minimum otherwise</td></tr>
+    <tr><td>Stochastic gradient descent</td><td>Same as above, when there's a lot of data</td><td>Looks at just one item or a small batch</td><td>Each step is noisy, but the average direction is right</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Try it in Python</h2>
+<p>The Python below comes from this page&#x27;s Jupyter notebook, and you can run it on your own computer. Try the exercise edition first: the key parts are left blank for you to write, and running the test cell tells you whether your answer is right. If you get stuck, open the solution edition and compare.</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch33-machine-learning.py · excerpt from the notebook</span><span class="cb-actions"><button type="button" class="cb-copy">Copy</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">lloyd_kmeans</span>(points, centers):
+    <span class="tok-s">&quot;&quot;&quot;Lloyd&#x27;s algorithm: repeat &quot;assign, update&quot; until no point switches groups, then return (labels, centers).&quot;&quot;&quot;</span>
+    centers = [<span class="tok-b">tuple</span>(c) <span class="tok-k">for</span> c <span class="tok-k">in</span> centers]
+    labels = <span class="tok-k">None</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1000</span>):                       <span class="tok-c"># a safety cap; in practice it stops quickly</span>
+        <span class="tok-c"># assign: each point finds its nearest center (on a tie, the smaller index)</span>
+        new_labels = []
+        <span class="tok-k">for</span> p <span class="tok-k">in</span> points:
+            best = <span class="tok-n">0</span>
+            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(centers)):
+                <span class="tok-k">if</span> dist2(p, centers[j]) &lt; dist2(p, centers[best]):
+                    best = j
+            new_labels.append(best)
+        <span class="tok-k">if</span> new_labels == labels:                <span class="tok-c"># no point switched groups: stop</span>
+            <span class="tok-k">break</span>
+        labels = new_labels
+        <span class="tok-c"># update: move each center to the average of its group (an empty group stays put)</span>
+        new_centers = []
+        <span class="tok-k">for</span> j, c <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(centers):
+            group = [p <span class="tok-k">for</span> p, lab <span class="tok-k">in</span> <span class="tok-b">zip</span>(points, labels) <span class="tok-k">if</span> lab == j]
+            new_centers.append(mean_point(group) <span class="tok-k">if</span> group <span class="tok-k">else</span> c)
+        centers = new_centers
+    <span class="tok-k">return</span> labels, centers
+
+
+<span class="tok-k">def</span> <span class="tok-f">weighted_majority</span>(predictions, outcomes, beta):
+    <span class="tok-s">&quot;&quot;&quot;The weighted-majority algorithm. Returns (our number of mistakes, the list of final weights).&quot;&quot;&quot;</span>
+    weights = [<span class="tok-n">1.0</span>] * <span class="tok-b">len</span>(predictions)
+    mistakes = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> t, truth <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(outcomes):
+        vote_one = <span class="tok-b">sum</span>(w <span class="tok-k">for</span> w, pred <span class="tok-k">in</span> <span class="tok-b">zip</span>(weights, predictions) <span class="tok-k">if</span> pred[t] == <span class="tok-n">1</span>)
+        vote_zero = <span class="tok-b">sum</span>(w <span class="tok-k">for</span> w, pred <span class="tok-k">in</span> <span class="tok-b">zip</span>(weights, predictions) <span class="tok-k">if</span> pred[t] == <span class="tok-n">0</span>)
+        guess = <span class="tok-n">1</span> <span class="tok-k">if</span> vote_one &gt;= vote_zero <span class="tok-k">else</span> <span class="tok-n">0</span>      <span class="tok-c"># say 1 on a tie</span>
+        <span class="tok-k">if</span> guess != truth:
+            mistakes += <span class="tok-n">1</span>
+        <span class="tok-k">for</span> i, pred <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(predictions):
+            <span class="tok-k">if</span> pred[t] != truth:
+                weights[i] *= beta                      <span class="tok-c"># wrong means discounted</span>
+    <span class="tok-k">return</span> mistakes, weights
+
+
+<span class="tok-k">def</span> <span class="tok-f">fit_line_gd</span>(xs, ys, eta=<span class="tok-n">0.1</span>, steps=<span class="tok-n">2000</span>):
+    <span class="tok-s">&quot;&quot;&quot;Use gradient descent to find the line y = w·x + b with the smallest mean squared error; returns (w, b).&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(xs)
+    w = b = <span class="tok-n">0.0</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(steps):
+        grad_w = grad_b = <span class="tok-n">0.0</span>
+        <span class="tok-k">for</span> x, y <span class="tok-k">in</span> <span class="tok-b">zip</span>(xs, ys):
+            err = w * x + b - y                 <span class="tok-c"># how far off the prediction is for this point</span>
+            grad_w += <span class="tok-n">2</span> * err * x / n
+            grad_b += <span class="tok-n">2</span> * err / n
+        w -= eta * grad_w                       <span class="tok-c"># take a small step downhill</span>
+        b -= eta * grad_b
+    <span class="tok-k">return</span> w, b</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>Machine-Learning Algorithms</strong><span>ch33-machine-learning.ipynb · the exercise edition checks your answers; the solution edition is a complete reference</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/ch33-machine-learning.ipynb">Exercises</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/en/solutions/ch33-machine-learning.ipynb">Solutions</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/en/ch33-machine-learning.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/en/ch33-machine-learning.ipynb" download="ch33-machine-learning.ipynb">Download</a></div></div>
+<p class="fine">Running Jupyter on your own computer for the first time? <a href="../../../en/practice/#setup">Here is a step-by-step setup guide</a>.</p>
+
+<h2 id="s8">Exercises</h2>
+<details class="exercise">
+  <summary>There are five points on a number line: 0, 1, 5, 6, 7. Use k-means to split them into two groups, with starting centers 0 and 1. Write out the groups, centers and objective round by round.</summary>
+  <p><strong>Round 1, assignment:</strong> 0 goes with center 0; 1, 5, 6 and 7 are all closer to center 1. The groups are {0} and {1, 5, 6, 7}, and the objective is 0 + (0 + 16 + 25 + 36) = 77.</p>
+  <p><strong>Round 1, update:</strong> the centers become 0 and (1 + 5 + 6 + 7) ÷ 4 = 4.75. The objective becomes 0 + (14.0625 + 0.0625 + 1.5625 + 5.0625) = 20.75.</p>
+  <p><strong>Round 2, assignment:</strong> point 1 is just 1 away from 0 but 3.75 away from 4.75, so it moves to the first group. The groups are {0, 1} and {5, 6, 7}, and the objective is (0 + 1) + (0.0625 + 1.5625 + 5.0625) = 7.6875.</p>
+  <p><strong>Round 2, update:</strong> the centers become 0.5 and 6, and the objective is (0.25 + 0.25) + (1 + 0 + 1) = 2.5.</p>
+  <p><strong>Round 3, assignment:</strong> no point switches groups, so it stops. The objective went 77 → 20.75 → 7.6875 → 2.5, getting smaller at every step.</p>
+</details>
+<details class="exercise">
+  <summary>Why do we agree that "on a tie, a point doesn't switch groups"? What could go wrong if we changed it to "on a tie, pick either one"?</summary>
+  <p>The "always stops" proof relies on this: whenever some point switches groups, the objective gets strictly smaller, so the same grouping can't appear a second time. If a point is equally close to two centers, switching doesn't make the objective any smaller; if we "pick either one" every round, it might flip back and forth between the two groups while the objective stays exactly the same, and the algorithm might never stop (or keep being fooled into thinking "some point is still switching"). Once we agree to "stay put on a tie" (or always choose the center with the smaller index), switching always means getting strictly closer, and the proof goes through.</p>
+</details>
+<details class="exercise">
+  <summary>There are 16 experts, and one of them is always right. At most how many wrong guesses does the halving algorithm make? If you use the weighted-majority algorithm with β = 1/2 instead, and the best expert was actually wrong 3 times, what is the bound on the number of mistakes?</summary>
+  <p>Each time the halving algorithm guesses wrong, the candidate experts drop by at least half: 16 → 8 → 4 → 2 → 1. When only one is left, it must be the always-right expert, and there are no more mistakes after that, so there are at most log<sub>2</sub> 16 = 4 wrong guesses.</p>
+  <p>Weighted majority guarantees <var>m</var> ≤ 2.41 × (<var>m</var>* + log<sub>2</sub> <var>n</var>) = 2.41 × (3 + 4) ≈ 16.9. The number of mistakes is a whole number, so it's at most 16. This bound looks a bit loose, but remember that it holds for "any" weather and "any" experts, including ones that deliberately work against us.</p>
+</details>
+<details class="exercise">
+  <summary>Run gradient descent on <var>f</var>(<var>x</var>) = 5<var>x</var><sup>2</sup>. For which learning rates η does it converge? When does it arrive in a single step, and when does it zigzag?</summary>
+  <p><var>f</var>′(<var>x</var>) = 10<var>x</var>, so the update is <var>x</var> ← <var>x</var> − η · 10<var>x</var> = (1 − 10η)<var>x</var>. Each step multiplies <var>x</var> by (1 − 10η), and to converge to 0 we need |1 − 10η| &lt; 1, that is, 0 &lt; η &lt; 0.2.</p>
+  <p>At η = 0.1 the factor is 0, so it reaches 0 in one step. For 0 &lt; η &lt; 0.1 the factor is positive, and it closes in slowly from the same side; for 0.1 &lt; η &lt; 0.2 the factor is negative, so every step crosses to the other side and it converges while zigzagging. At η = 0.2 the factor is −1, and it bounces between <var>x</var> and −<var>x</var> forever; for η &gt; 0.2 it diverges. This matches "η must be smaller than 2/<var>a</var>" from the text: here the second derivative is 10, and 2/10 = 0.2.</p>
+</details>
+<details class="exercise">
+  <summary>Is <var>f</var>(<var>x</var>) = <var>x</var><sup>4</sup> − 2<var>x</var><sup>2</sup> a convex function? What happens if gradient descent happens to start at <var>x</var> = 0?</summary>
+  <p>It isn't convex. Its second derivative is 12<var>x</var><sup>2</sup> − 4, which is negative near 0, meaning the graph bends downward there like a small hill rather than a bowl. It has two lowest points, <var>x</var> = ±1 (both with value −1), and in between, <var>x</var> = 0 is a local maximum (with value 0).</p>
+  <p>At <var>x</var> = 0 the derivative 4<var>x</var><sup>3</sup> − 4<var>x</var> is exactly 0, so gradient descent doesn't move at all. It thinks it has reached the bottom, when it's actually standing on a hilltop. This is a reminder that "the gradient is 0" only means the ground is flat there, not necessarily that it's the lowest point. In practice, a random starting point, or the bit of noise that stochastic gradient descent brings, is usually enough to push it off spots like this.</p>
+</details>
+<details class="exercise">
+  <summary>In the linear-regression example, if every <var>x</var> is multiplied by 10 (becoming 10, 20, 30), does the learning rate η = 0.1 that worked well before still work?</summary>
+  <p>No, it diverges. ∂<var>L</var>/∂<var>w</var> contains a factor of <var>x</var><sub>i</sub>, and how sharply <var>L</var> curves in <var>w</var> is roughly proportional to the average of <var>x</var><sub>i</sub><sup>2</sup>. Make <var>x</var> 10 times larger and the curvature grows about 100 times, so the usable learning rate has to shrink about 100 times. That's why in practice people often "rescale" every feature to a similar range first (for example, subtract the mean and divide by the standard deviation) before running gradient descent: the terrain becomes rounder, and a single learning rate works in every direction.</p>
+</details>
+
+
+
+<h2 id="s9">What's next</h2>
+<p>The three algorithms in this chapter share one thing: they don't necessarily find the "perfect" answer, but they find a good-enough answer in a reasonable amount of time, and we can say clearly "how good" it is. Why not just find the perfect answer? For k-means, it's because the problem itself is extremely hard. The next chapter, <a href="../../../en/topics/np-completeness/">NP-completeness</a>, introduces you to a large family of problems that "nobody currently knows how to solve quickly," and to how we prove just how hard a problem is.</p>
+</article>
+<section class="finish-card" aria-label="Finished reading">
+<div><p class="finish-title">Finished this page?</p><p>No need to remember everything at once. Once you mark it, the home page and the table of contents will remember how far you have read (it is stored only in your own browser).</p></div>
+<button class="button primary" type="button" data-mark-read="ch33"><span class="when-unread">Mark as read</span><span class="when-read">Read ✓ Press again to undo</span></button>
+</section>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../../en/topics/string-matching/"><small>Previous · Chapter 32</small><span>String matching</span></a><a class="next" href="../../../en/topics/np-completeness/"><small>Next · Chapter 34</small><span>NP-completeness</span></a></nav>
+<section class="closing" aria-label="Keep exploring">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">Going slowly is the fastest way.</p>
+<p>Algorithms are a way of thinking you will use for life. If you are curious about information security too, SecTools.tw has many more free learning resources.</p>
+<a class="button primary" href="https://sectools.tw/">Explore SecTools.tw</a>
+</section>
+</main>
+<aside class="toc" aria-label="On this page">
+<div class="toc-card">
+<p class="toc-title">On this page</p>
+<ol><li><a href="#s1">Start with a picture</a></li><li><a href="#s2">What does learning mean?</a></li><li><a href="#s3">k-means clustering</a></li><li><a href="#s4">Learning from experts: weighted majority</a></li><li><a href="#s5">Gradient descent</a></li><li><a href="#s6">What the three methods have in common</a></li><li><a href="#s7">Summary</a></li><li><a href="#python">Try it in Python</a></li><li><a href="#s8">Exercises</a></li><li><a href="#s9">What&#x27;s next</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>Reading progress</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p>Maintained by <a href="https://sectools.tw/">SecTools.tw</a></p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">Site planning: Dr. Sheng-Shan Chen (陳勝舢)</a></p>
+</footer>
+</body>
+</html>
