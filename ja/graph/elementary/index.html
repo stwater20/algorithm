@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>基本的なグラフアルゴリズムをわかりやすく図解：隣接リスト・深さ優先探索（DFS）・トポロジカルソート・強連結成分｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="グラフの 2 つの表し方（隣接リストと隣接行列）をインタラクティブな図解で学び、深さ優先探索（DFS）の発見時刻と終了時刻、括弧構造、4 種類の辺を一歩ずつ確かめます。そのうえで、DFS を使ったトポロジカルソートと、Kosaraju のアルゴリズムで強連結成分を求める方法をやさしく解説します。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/graph/elementary/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/elementary/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/elementary/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/elementary/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/elementary/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="基本的なグラフアルゴリズム（Elementary Graph Algorithms）">
+<meta property="og:description" content="グラフの 2 つの表し方（隣接リストと隣接行列）をインタラクティブな図解で学び、深さ優先探索（DFS）の発見時刻と終了時刻、括弧構造、4 種類の辺を一歩ずつ確かめます。そのうえで、DFS を使ったトポロジカルソートと、Kosaraju のアルゴリズムで強連結成分を求める方法をやさしく解説します。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/graph/elementary/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/graph-basic.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "基本的なグラフアルゴリズム（Elementary Graph Algorithms）",
+   "description": "グラフの 2 つの表し方（隣接リストと隣接行列）をインタラクティブな図解で学び、深さ優先探索（DFS）の発見時刻と終了時刻、括弧構造、4 種類の辺を一歩ずつ確かめます。そのうえで、DFS を使ったトポロジカルソートと、Kosaraju のアルゴリズムで強連結成分を求める方法をやさしく解説します。",
+   "url": "https://algorithm.sectools.tw/ja/graph/elementary/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "基本的なグラフアルゴリズム",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT38M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "基本的なグラフアルゴリズム",
+     "item": "https://algorithm.sectools.tw/ja/graph/elementary/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch20" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../graph/elementary/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/elementary/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/graph/elementary/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20" aria-current="page"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VI">第 VI 部　グラフアルゴリズム</a></li><li aria-current="page">基本的なグラフアルゴリズム</li></ol></nav>
+<p class="eyebrow">第 20 章 · 第 VI 部 グラフアルゴリズム</p>
+<h1>基本的なグラフアルゴリズム（Elementary Graph Algorithms）</h1>
+<p class="en" lang="en">Elementary Graph Algorithms</p>
+<ul class="chips"><li>約 38 分</li><li>インタラクティブ図解 × 5</li><li>Python ノートブック</li><li>第 3 版では第 22 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">地下鉄の路線図、友だち関係、科目の履修条件、Web ページどうしのリンク。まったく別のものに見えますが、どれも同じ形の絵に描けます。いくつかの点と、それらを結ぶ線です。この章で学ぶのは、そんな「グラフ」をコンピュータにどう記録するか、そしてどうやって順序よく、漏れなくたどるかです。ここをしっかり押さえておけば、このあとの最小全域木、最短経路、最大フローは、どれもこの土台の上に一段ずつ積み上がっていきます。</p>
+
+<p>この章は内容が多いので、「幅優先探索」は独立した節に分けました。そちらには、自分で壁を置ける迷路のアニメーションがあります。このページでは、グラフの表し方と深さ優先探索、そして深さ優先探索のいちばん大事な 2 つの応用であるトポロジカルソートと強連結成分に集中します。2 つの記事は、どちらから読んでもかまいません。</p>
+
+<ul class="card-grid sections-grid"><li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs"><span class="t">幅優先探索</span><span class="d">波紋のように一周ずつ外へ広がって、迷路のいちばん短い道を見つけます。</span></a></li></ul>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>路地の入り組んだ古い町に、引っ越してきたばかりだと想像してください。町の様子をつかむために、白い紙を 1 枚用意して、交差点を 1 つずつ小さな丸で描きます。2 つの交差点の間を 1 本の路地が直接つないでいたら、その 2 つの丸を線で結びます。一方通行の路地には矢印をつけて、その向きにしか進めないことがわかるようにしておきます。</p>
+<p>描き終えた紙には、もう家も看板も街路樹もありません。残っているのは丸と線だけです。それでも、あなたが本当に知りたかったこと、つまり「どこからどこへ行けるか」はちゃんと残っています。これが「グラフ」の考え方です。<strong>ものを点に、ものどうしの関係を線にして</strong>、それ以外の細かいことはいったん脇に置くのです。</p>
+<p>この絵があれば、いろいろな問題を言いかえられます。「家から商店街まで歩いて行けるか？」は「2 つの点の間に経路があるか？」に、「どの順番で科目を取ればよいか？」は「矢印のついたグラフの点を一列に並べて、矢印がすべて同じ向きを向くようにできるか？」に、「どの交差点どうしなら行ったり来たりできるか？」は「グラフの中で、互いに行き来できるグループを見つける」に変わります。この章では、こうした問いに答えていきます。</p>
+
+<h2 id="s2">グラフの基本用語</h2>
+<p>アルゴリズムを書き始める前に、このあと何度も出てくる言葉をまとめておきましょう。一度で全部覚える必要はありません。出てきたときに、ここへ戻って確かめれば十分です。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p><strong>グラフ（graph）</strong>は、<strong>頂点（vertex）</strong>の集まりと<strong>辺（edge）</strong>の集まりからできています。頂点の集合を <var>V</var>、辺の集合を <var>E</var> と書きます。辺はどれも 2 つの頂点を結びます。辺に向きがあって <var>u</var> から <var>v</var> へしか進めないとき、そのグラフを<strong>有向グラフ（directed graph）</strong>といい、辺を <var>u</var> → <var>v</var> と書きます。どちら向きにも進めるときは<strong>無向グラフ（undirected graph）</strong>といいます。</p></aside>
+<ul>
+  <li><strong>隣接（adjacent）</strong>：1 本の辺で直接結ばれている 2 つの頂点は、隣接しているといいます。有向グラフで <var>u</var> → <var>v</var> があるとき、<var>v</var> は <var>u</var> に隣接していて、<var>v</var> は <var>u</var> の「隣接頂点」です。</li>
+  <li><strong>次数（degree）</strong>：無向グラフでは、1 つの頂点につながっている辺の本数です。有向グラフでは分けて数えます。出ていく辺の本数を<strong>出次数（out-degree）</strong>、入ってくる辺の本数を<strong>入次数（in-degree）</strong>といいます。</li>
+  <li><strong>経路（path）</strong>：辺に沿って一歩ずつ進んでできる、頂点の並びです。<var>u</var> から <var>v</var> への経路があるとき、<var>v</var> は <var>u</var> から<strong>到達可能（reachable）</strong>であるといいます。</li>
+  <li><strong>閉路（cycle）</strong>：始点と終点が同じ頂点で、辺を 1 本以上含む経路です。閉路を 1 つももたない有向グラフを<strong>有向非巡回グラフ（directed acyclic graph, DAG）</strong>といいます。この章の後半でよく使います。</li>
+  <li><strong>連結（connected）</strong>：無向グラフで、どの 2 頂点の間にも経路があることです。連結でないグラフはいくつかのかたまりに分かれ、その 1 つひとつを<strong>連結成分（connected component）</strong>といいます。</li>
+</ul>
+<p>最後に、小さな約束ごとを 1 つ。計算量では O(<var>V</var> + <var>E</var>) のように書きますが、これは O(|<var>V</var>| + |<var>E</var>|)、つまり「頂点の数と辺の数の和」という意味です。頂点が <var>V</var> 個のグラフには、辺はおよそ <var>V</var><sup>2</sup> 本までしか引けません。辺の数が <var>V</var><sup>2</sup> よりずっと少ないグラフを<strong>疎なグラフ（sparse graph）</strong>といいます。道路地図がその例で、1 つの交差点につながる道はふつう 3、4 本です。辺の数が <var>V</var><sup>2</sup> に近いグラフは<strong>密なグラフ（dense graph）</strong>といい、「どの 2 都市の間にも直行便がある」ような場合がそうです。疎か密かによって、グラフをどう記録するのがよいかが変わってきます。</p>
+
+<h2 id="s3">2 つの表し方</h2>
+<p>コンピュータは丸や線を見ても何のことかわかりません。コンピュータが扱えるデータ構造に置きかえる必要があります。よく使われる方法は 2 つです。</p>
+<p>1 つめは<strong>隣接リスト（adjacency list）</strong>です。頂点ごとにリストを 1 枚用意して、その頂点の隣接頂点をすべて書いておきます。スマホの連絡先に、自分の知り合いだけを登録しておくのと似ています。2 つめは<strong>隣接行列（adjacency matrix）</strong>です。<var>V</var> × <var>V</var> の大きな表を用意して、<var>u</var> 行 <var>v</var> 列が 1 なら <var>u</var> から <var>v</var> への辺がある、0 なら辺がない、と書きます。教室の座席表の横に「だれとだれが知り合いか」を書き込む大きな方眼紙を貼って、どの 2 人の組にも 1 マスずつ用意しておくようなイメージです。</p>
+<p>下の図解では、辺を 1 本ずつ記録してグラフを書き写し、最後に、よくある 2 つの問い「この 2 頂点の間に辺はあるか？」と「この頂点の隣接頂点はどれか？」を実際に試します。上のメニューで「隣接リスト／隣接行列」と「無向グラフ／有向グラフ」を切り替えて、同じグラフが 2 つの表し方でどう見えるかを比べてみましょう。</p>
+
+<figure class="viz" data-viz="ch20-graph-repr">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>それぞれ何が得意？</h3>
+<p>隣接リストは「あるもの」だけを記録するので、必要な領域は全部で <var>V</var> + <var>E</var> に比例します。<var>V</var> 枚のリストと、リストに書かれた名前の分です。無向グラフでは各辺を両端で 1 回ずつ書くので名前は全部で 2<var>E</var> 個、有向グラフならちょうど <var>E</var> 個です。いちばん得意なのは「ある頂点の隣接頂点をすべて挙げる」ことで、リストを取り出すだけで済み、かかる時間は隣接頂点の数に比例します。そして BFS や DFS のような探索アルゴリズムがいちばんよく行うのが、まさにこの操作です。</p>
+<p>隣接行列は、辺が何本あっても、いつも <var>V</var><sup>2</sup> マスを使います。いちばん得意なのは「<var>u</var> と <var>v</var> の間に辺はあるか？」という問いで、1 マス見ればわかるので O(1) です。弱点は、ある頂点の隣接頂点を挙げたいときに、その行の <var>V</var> マスをすべて見なければならないことです。隣接頂点が 1 つしかなくても同じです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>隣接リスト</th><th>隣接行列</th></tr></thead>
+  <tbody>
+    <tr><td>必要な領域</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td><var>u</var> と <var>v</var> の間に辺があるかの判定</td><td>O(<var>u</var> の隣接頂点の数)</td><td>O(1)</td></tr>
+    <tr><td><var>u</var> の隣接頂点をすべて挙げる</td><td>O(<var>u</var> の隣接頂点の数)</td><td>Θ(<var>V</var>)</td></tr>
+    <tr><td>グラフ全体をたどる（BFS、DFS）</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>向いている場面</td><td>疎なグラフ（実際のデータのほとんど）</td><td>密なグラフ、頂点がとても少ないとき、「辺があるか」を何度も調べるとき</td></tr>
+  </tbody>
+</table></div>
+<p>Python では、隣接リストはふつう <code>dict</code> で書き、各頂点を隣接頂点の <code>list</code> に対応させます。頂点に 0 から <var>n</var> − 1 の番号をつけるなら、list の中に list を入れる形でもかまいません。隣接行列は 2 次元の list です。下は、図解の最初に出てくる無向グラフを 2 通りに書いたものです。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">two_ways.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-c"># 隣接リスト：各頂点を、その隣接頂点のリストに対応させる</span>
+graph = {
+    <span class="tok-s">&#x27;A&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>],
+    <span class="tok-s">&#x27;B&#x27;</span>: [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+    <span class="tok-s">&#x27;C&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>],
+    <span class="tok-s">&#x27;D&#x27;</span>: [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+    <span class="tok-s">&#x27;E&#x27;</span>: [<span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>],
+    <span class="tok-s">&#x27;F&#x27;</span>: [<span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>],
+}
+
+<span class="tok-c"># 隣接行列：matrix[i][j] == 1 なら、i 番目の頂点と j 番目の頂点の間に辺がある</span>
+names = [<span class="tok-s">&#x27;A&#x27;</span>, <span class="tok-s">&#x27;B&#x27;</span>, <span class="tok-s">&#x27;C&#x27;</span>, <span class="tok-s">&#x27;D&#x27;</span>, <span class="tok-s">&#x27;E&#x27;</span>, <span class="tok-s">&#x27;F&#x27;</span>]
+index = {name: i <span class="tok-k">for</span> i, name <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(names)}
+matrix = [[<span class="tok-n">0</span>] * <span class="tok-b">len</span>(names) <span class="tok-k">for</span> _ <span class="tok-k">in</span> names]
+<span class="tok-k">for</span> u, neighbors <span class="tok-k">in</span> graph.items():
+    <span class="tok-k">for</span> v <span class="tok-k">in</span> neighbors:
+        matrix[index[u]][index[v]] = <span class="tok-n">1</span></code></pre></figure>
+<p>辺に数字（距離、コスト、時間など）がついているグラフは<strong>重み付きグラフ（weighted graph）</strong>といいます。隣接リストなら、隣接頂点の代わりに「(隣接頂点, 重み)」の組を入れるだけです。隣接行列なら 1 の代わりに重みを書き、辺のないマスには ∞ や <code>None</code> を入れます。次の章の最小全域木や、そのあとの最短経路では、重み付きグラフを使います。</p>
+<div class="note">競技プログラミングの問題に出てくるグラフは、ほとんどがとても疎です。たとえば頂点が 10 万個、辺が 30 万本といった具合です。このとき隣接行列は 100 億マスも必要になり、とてもメモリに収まりません。ですから<strong>まずは隣接リストを使いましょう</strong>。隣接行列を考えるのは、頂点がとても少ないとき（たとえば数百個以内）や、問題そのものが表の形でグラフを与えてくるときだけです。</div>
+
+<h2 id="s4">幅優先探索のおさらい</h2>
+<p>グラフをたどるいちばん基本的な方法は 2 つあり、その 1 つめが<strong>幅優先探索（breadth-first search, BFS）</strong>です。くわしい説明と迷路のアニメーションは<a href="../../../ja/graph/bfs/">幅優先探索の節</a>にあるので、ここでは、このあと深さ優先探索と比べるために、いちばん大事な 3 点だけをまとめておきます。</p>
+<p>1 つめ。BFS は始点 <var>s</var> から出発し、<strong>キュー（queue）</strong>を使って一周ずつ外へ広がっていきます。まず 1 歩で行ける頂点をすべて見つけ、次に 2 歩で行ける頂点をすべて見つけ、という具合です。頂点をはじめて発見したときには、どの頂点から来たか（<code>parent</code>）を記録します。この <code>parent</code> をつなぐと、<var>s</var> を根とする木ができます。これを<strong>幅優先木（breadth-first tree）</strong>といいます。</p>
+<p>2 つめ。どの辺も長さが同じグラフでは、幅優先木の上で <var>s</var> からある頂点までたどる道が、そのまま最短経路になります。そして、その頂点を発見したときに記録した段数が、<var>s</var> からの最短距離です。キューは先入れ先出しなので、頂点が取り出される順番は距離の近いものから遠いものへと進み、逆戻りしないからです。</p>
+<p>3 つめ。どの頂点もキューに出入りするのは多くて 1 回ずつ、どの辺も両端から多くて 1 回ずつ見られるだけなので、BFS の時間は <strong>O(<var>V</var> + <var>E</var>)</strong> です。まだあちらの記事を読んでいなければ、先にアニメーションを見てから戻ってくるのがおすすめです。BFS の合言葉が「近いところから先に見る」なら、次に学ぶ深さ優先探索の合言葉は「まずは行けるところまで行ってみる」です。</p>
+
+<h2 id="s5">深さ優先探索</h2>
+<p>もう一度、あの古い町に戻りましょう。今度は一周ずつ調べるのではなく、ちょっとした冒険をします。家の前から出発し、交差点に着くたびに、まだ通っていない路地を 1 本選んで、どんどん先へ進みます。ある交差点で路地を全部通り終えたら、来た道を 1 つ前の交差点まで戻り、そこにまだ通っていない路地が残っていないか確かめます。迷子にならないように、毛糸玉を 1 つ持っていきましょう。進みながら毛糸を伸ばしておけば、戻るときは毛糸を巻き取るだけです。</p>
+<p>これが<strong>深さ優先探索（depth-first search, DFS）</strong>です。毛糸玉は、プログラムでいえば再帰呼び出しのスタック（stack）にあたります。スタックは「ここまでどうやって来たか」を覚えているので、いつでも 1 つ前に戻れるのです。</p>
+<h3>3 つの色と 2 つの時刻</h3>
+<p>DFS の進み具合をはっきりさせるために、頂点に色を塗ります。<strong>白</strong>は、まだ訪れていない頂点です。<strong>灰色</strong>は、発見済みだけれど、まだ探索し終えていない頂点です（まだ毛糸の上にあって、あとでここへ戻ってきます）。<strong>黒</strong>は、出ている辺をすべて見終えて、終了した頂点です。</p>
+<p>さらに時計 <code>time</code> を 1 つ用意して、何かが起きるたびに 1 進めます。そして各頂点に 2 つの時刻を記録します。白から灰色になった瞬間の<strong>発見時刻</strong> <var>u</var>.<var>d</var> と、灰色から黒になった瞬間の<strong>終了時刻</strong> <var>u</var>.<var>f</var> です。頂点は <var>V</var> 個あり、それぞれ 1 回発見されて 1 回終了するので、時刻は 1 から 2<var>V</var> まで進みます。地味な数字に見えますが、この章の後半に出てくるアルゴリズムは、すべてこの 2 つの時刻が鍵になります。</p>
+<p>下の図解は、頂点が 8 個の有向グラフです。各頂点のそばの小さな文字は「発見時刻 / 終了時刻」で、まだ終了していないものは「?」になっています。下のタイムラインには、各時刻に何が起きたかが記録されます。「(A」はその時刻に A を発見したこと、「A)」はその時刻に A が終了したことを表します。辺の上の小さな文字はその辺の種類で、あとでくわしく説明します。「グラフ」のメニューで「有向非巡回グラフ（後退辺なし）」や「無向グラフ（木辺と後退辺だけ）」に切り替えたり、「開始する頂点」を変えたりもしてみましょう。</p>
+<p>横の Python コード <code>dfs_classify</code> は、色を実際には記録していません。2 つの時刻があれば十分だからです。<code>d</code> にまだ入っていない頂点は白、<code>d</code> には入っているけれど <code>f</code> にはまだ入っていない頂点は灰色、<code>f</code> に入っている頂点は黒です。<code>graph</code> は隣接リスト（dict）で、メインループは key の順番で始点を選びます。コードは有向グラフ用です。無向グラフに切り替えたときは、各辺をはじめて見たときにだけ分類し、反対側の端からもう一度見たときはそのまま飛ばします。</p>
+
+<figure class="viz" data-viz="ch20-dfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="深さ優先探索の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">dfs_classify</span>(graph):</li><li>    d, f, kind = {}, {}, {}</li><li>    time = <span class="tok-n">0</span></li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):</li><li>        <span class="tok-k">nonlocal</span> time</li><li>        time += <span class="tok-n">1</span></li><li>        d[u] = time                 <span class="tok-c"># u を発見：灰色になる</span></li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> d:          <span class="tok-c"># v は白：木辺</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;木辺&#x27;</span></li><li>                visit(v)</li><li>            <span class="tok-k">elif</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> f:        <span class="tok-c"># v は灰色：後退辺</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;後退辺&#x27;</span></li><li>            <span class="tok-k">elif</span> d[u] &lt; d[v]:     <span class="tok-c"># 黒で、u より後に発見された</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;前進辺&#x27;</span></li><li>            <span class="tok-k">else</span>:                   <span class="tok-c"># 黒で、u より前に発見された</span></li><li>                kind[u, v] = <span class="tok-s">&#x27;横断辺&#x27;</span></li><li>        time += <span class="tok-n">1</span></li><li>        f[u] = time                 <span class="tok-c"># u が終了：黒になる</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:                 <span class="tok-c"># メインループ。順番に始点を選ぶ</span></li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> d:</li><li>            visit(u)</li><li>    <span class="tok-k">return</span> d, f, kind</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>例を順に追ってみよう</h3>
+<p>最初の例は A から始め、隣接頂点はいつもアルファベット順に見ます。時刻 1 に A を発見します。A の最初の隣接頂点 B は白なので、A はいったん置いておき、B へ深く進みます（時刻 2）。B の最初の隣接頂点 C も白なので、さらに C へ進みます（時刻 3）。C から出ている辺は A へ戻る 1 本だけですが、A は灰色で、まだ毛糸の上にあります。つまりこの辺は「祖先へ戻る」辺です。C にはほかに行ける道がないので、時刻 4 に終了します。</p>
+<p>B に戻ると、B にはまだ E へ向かう辺が残っています。E は時刻 5 に発見されます。E から出ている唯一の辺は、すでに終了した C を指しているので、それを見終えたら時刻 6 に終了します。続いて B も時刻 7 に終了します。A に戻ると、A には C を直接指す辺もありますが、C はとっくに終了しているので、もう入っていく必要はありません。A の最後の隣接頂点 D は白です。時刻 8 から D → F → G と一気に進み、そこから順に戻ってきます。G が 11、F が 12、D が 13 に終了し、最後に A が 14 に終了します。</p>
+<p>ここで 1 本目の木ができあがりました。でも H はまだ白のままです（H を指す辺はなく、A からはどうやっても行けません）。そこでメインループが H から改めて出発し、2 本目の木を作ります。H は時刻 15 に発見され、16 に終了します。最終的な各頂点の時刻は、A 1/14、B 2/7、C 3/4、E 5/6、D 8/13、F 9/12、G 10/11、H 15/16 です。こうしてできた木をすべて合わせたものを<strong>深さ優先森（depth-first forest）</strong>といいます。</p>
+<h3>どれくらい時間がかかる？</h3>
+<p>メインループは各頂点を 1 回ずつ見ます。各頂点について <code>visit</code> が呼ばれるのは 1 回だけです（呼ばれた瞬間に白から灰色になり、二度と白には戻らないからです）。そして <code>visit(u)</code> の中のループは、<var>u</var> から出ている辺を 1 回ずつ見ます。全部合わせると、頂点の分が O(<var>V</var>)、辺の分が O(<var>E</var>) で、合計 <strong>O(<var>V</var> + <var>E</var>)</strong> です。BFS と同じく、グラフの大きさに比例します。ただし、これは隣接リストを使う場合の話です。隣接行列だと、隣接頂点を挙げるたびに Θ(<var>V</var>) かかるので、全体では O(<var>V</var><sup>2</sup>) になります。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>Python の再帰の深さの上限は、標準ではおよそ 1000 段です。グラフが長い一本の鎖になっていて、たとえば 10 万個の頂点が一列に並んでいると、再帰版の DFS はそのままエラーで止まってしまいます。問題を解くときは、<code>sys.setrecursionlimit</code> で上限を引き上げる（システムのスタックの大きさにも気をつけてください）か、スタックを自分で管理するループ版に書き直しましょう。ノートブックには、両方の書き方が並べてあります。</p></aside>
+
+<h2 id="s6">括弧構造</h2>
+<p>さっきのタイムラインを一行に書き出すと、こうなります。</p>
+<div class="formula">(A (B (C C) (E E) B) (D (F (G G) F) D) A) (H H)</div>
+<p>まるで括弧がきれいに対応した数式のようです。どの「(」にも対応する「)」があり、しかも 2 組の括弧は、一方が他方をすっぽり包むか、まったく離れているかのどちらかです。「(B (D B) D)」のように食い違うことは決してありません。各頂点の時間の区間 [<var>d</var>, <var>f</var>] を横長の帯にして段ごとに重ねると、もっとよくわかります。</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 196" role="img" aria-label="深さ優先探索の例で、各頂点が発見されてから終了するまでの時間の区間：A は 1 から 14 で、B（2 から 7）と D（8 から 13）を包む。B は C（3 から 4）と E（5 から 6）を包む。D は F（9 から 12）を包み、F は G（10 から 11）を包む。H は 15 から 16 で、A とは完全に離れている">
+<rect x="28.0" y="22.0" width="466.0" height="24" rx="12" style="fill:var(--c-key, #0a84ff);fill-opacity:0.16;stroke:var(--c-key, #0a84ff);stroke-width:2"/>
+<text x="40.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(A</text>
+<text x="482.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">A)</text>
+<rect x="62.0" y="56.0" width="194.0" height="24" rx="12" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.16;stroke:var(--c-pivot, #b05de0);stroke-width:2"/>
+<text x="74.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(B</text>
+<text x="244.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">B)</text>
+<rect x="96.0" y="90.0" width="58.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="108.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(C</text>
+<text x="142.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">C)</text>
+<rect x="164.0" y="90.0" width="58.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="176.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(E</text>
+<text x="210.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">E)</text>
+<rect x="266.0" y="56.0" width="194.0" height="24" rx="12" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.16;stroke:var(--c-pivot, #b05de0);stroke-width:2"/>
+<text x="278.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(D</text>
+<text x="448.0" y="68.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">D)</text>
+<rect x="300.0" y="90.0" width="126.0" height="24" rx="12" style="fill:var(--c-found, #00bfb3);fill-opacity:0.16;stroke:var(--c-found, #00bfb3);stroke-width:2"/>
+<text x="312.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(F</text>
+<text x="414.0" y="102.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">F)</text>
+<rect x="334.0" y="124.0" width="58.0" height="24" rx="12" style="fill:var(--c-current, #ff9500);fill-opacity:0.16;stroke:var(--c-current, #ff9500);stroke-width:2"/>
+<text x="346.0" y="136.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(G</text>
+<text x="380.0" y="136.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">G)</text>
+<rect x="504.0" y="22.0" width="58.0" height="24" rx="12" style="fill:var(--c-key, #0a84ff);fill-opacity:0.16;stroke:var(--c-key, #0a84ff);stroke-width:2"/>
+<text x="516.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">(H</text>
+<text x="550.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">H)</text>
+<line x1="26" y1="164" x2="564" y2="164" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<line x1="40" y1="160" x2="40" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="40.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">1</text>
+<line x1="74" y1="160" x2="74" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="74.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">2</text>
+<line x1="108" y1="160" x2="108" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="108.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">3</text>
+<line x1="142" y1="160" x2="142" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="142.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">4</text>
+<line x1="176" y1="160" x2="176" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="176.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">5</text>
+<line x1="210" y1="160" x2="210" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="210.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">6</text>
+<line x1="244" y1="160" x2="244" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="244.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">7</text>
+<line x1="278" y1="160" x2="278" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="278.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">8</text>
+<line x1="312" y1="160" x2="312" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="312.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">9</text>
+<line x1="346" y1="160" x2="346" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="346.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">10</text>
+<line x1="380" y1="160" x2="380" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="380.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">11</text>
+<line x1="414" y1="160" x2="414" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="414.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">12</text>
+<line x1="448" y1="160" x2="448" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="448.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">13</text>
+<line x1="482" y1="160" x2="482" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="482.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">14</text>
+<line x1="516" y1="160" x2="516" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="516.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">15</text>
+<line x1="550" y1="160" x2="550" y2="168" style="stroke:var(--muted, #7d6e63);stroke-width:1.5"/>
+<text x="550.0" y="180.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">16</text>
+</svg>
+<figcaption>各頂点が発見されてから終了するまでの時間の区間です。A の区間は B と D の区間を包み、B の区間はさらに C と E の区間を包んでいます。H と A は完全に離れています。どの 2 つの区間も「半分だけ重なる」ことはありません。</figcaption>
+</figure>
+<aside class="callout key"><p class="callout-title">括弧構造の性質</p><p>DFS を終えたあと、どの 2 頂点 <var>u</var>、<var>v</var> を選んでも、時間の区間 [<var>u</var>.<var>d</var>, <var>u</var>.<var>f</var>] と [<var>v</var>.<var>d</var>, <var>v</var>.<var>f</var>] の関係は 2 通りしかありません。完全に離れているか、一方が他方をすっぽり包んでいるかです。しかも「<var>u</var> の区間が <var>v</var> の区間を包む」のは、ちょうど「深さ優先森の中で <var>v</var> が <var>u</var> の子孫である」ときです。</p></aside>
+<p>なぜそうなるのでしょうか。毛糸のことを思い出せばわかります。<var>u</var> のほうが <var>v</var> より先に発見されたとしましょう。<var>u</var> がまだ灰色のうちに <var>v</var> が発見されたなら、<var>v</var> は <var>u</var> から毛糸を伸ばしながら進んだ先で見つかったはずなので、<var>u</var> の子孫です。スタックは後入れ先出しなので、<var>v</var> は必ず <var>u</var> より先に終了し、<var>v</var> の区間は <var>u</var> の区間の内側にすっぽり収まります。反対に、<var>v</var> が発見されたときに <var>u</var> がもう終了していたなら、<var>u</var>.<var>f</var> &lt; <var>v</var>.<var>d</var> なので、2 つの区間は完全に離れます。3 つめの可能性はありません。</p>
+<p>この性質から、とても便利な道具が手に入ります。<strong><var>v</var> が <var>u</var> の子孫であるのは、<var>u</var>.<var>d</var> &lt; <var>v</var>.<var>d</var> &lt; <var>v</var>.<var>f</var> &lt; <var>u</var>.<var>f</var> のとき、そしてそのときに限ります</strong>。4 つの数字を見るだけで、森の中での 2 頂点の関係がわかります。実際に木をたどる必要はありません。</p>
+
+<h2 id="s7">白い道の考え方</h2>
+<p>もう 1 つ、考えてみる価値のある問いがあります。DFS が <var>u</var> の探索を始めた瞬間に、最終的に <var>u</var> の子孫になる頂点はどれでしょうか。答えは驚くほどすっきりしています。</p>
+<aside class="callout key"><p class="callout-title">ポイント</p><p><var>u</var> が発見された瞬間（時刻 <var>u</var>.<var>d</var>）の様子を思い浮かべてください。そのとき、白い頂点だけを踏んで <var>u</var> から行ける頂点は、最後にはすべて深さ優先森の中で <var>u</var> の子孫になります。それ以外の頂点が <var>u</var> の子孫になることはありません。</p></aside>
+<p>直感的にはこうです。<var>u</var> を出発するときに、<var>v</var> まで真っ白な小道が 1 本でも通じていれば、DFS は <var>u</var> が終了する前に、なんとかして <var>v</var> までたどり着きます。あなたが思い描いた道を通るとは限らず、別のところから回り込むかもしれません。それでも、どう回り込んだとしても、<var>v</var> は <var>u</var> の毛糸が巻き取られる前に発見されるので、<var>u</var> の子孫になります。反対に、<var>v</var> へ向かうどの道の途中にも、すでに灰色か黒の頂点が立ちはだかっているなら、<var>v</var> が <var>u</var> の下にぶら下がるとは限りません。</p>
+<p>ここは少し抽象的なので、ゆっくり進みましょう。初めて読むときは、下の証明は飛ばしてかまいません。</p>
+<p>まず「白い道があれば子孫になる」ほうです。時刻 <var>u</var>.<var>d</var> に白い経路 <var>u</var> = <var>x</var><sub>0</sub>, <var>x</var><sub>1</sub>, …, <var>x</var><sub><var>k</var></sub> = <var>v</var> があるのに、<var>v</var> が <var>u</var> の子孫にならなかったとします。この経路の上で、<var>u</var> の子孫にならなかった最初の頂点を <var>x</var><sub><var>i</var></sub>（<var>i</var> ≥ 1）とします。1 つ手前の <var>x</var><sub><var>i</var>−1</sub> は <var>u</var> 自身か <var>u</var> の子孫なので、<var>x</var><sub><var>i</var>−1</sub>.<var>f</var> ≤ <var>u</var>.<var>f</var> です。<var>x</var><sub><var>i</var></sub> は <var>u</var>.<var>d</var> の時点で白だったので、発見されるのは <var>u</var>.<var>d</var> より後です。一方、<var>x</var><sub><var>i</var>−1</sub> は終了する前に必ず辺 (<var>x</var><sub><var>i</var>−1</sub>, <var>x</var><sub><var>i</var></sub>) を見ます。そのとき <var>x</var><sub><var>i</var></sub> がまだ白なら、そこで発見されます。ですから <var>x</var><sub><var>i</var></sub>.<var>d</var> &lt; <var>x</var><sub><var>i</var>−1</sub>.<var>f</var> ≤ <var>u</var>.<var>f</var> です。こうして <var>u</var>.<var>d</var> &lt; <var>x</var><sub><var>i</var></sub>.<var>d</var> &lt; <var>u</var>.<var>f</var> となり、括弧構造の性質から、<var>x</var><sub><var>i</var></sub> の区間は <var>u</var> の区間の中に収まります。つまり <var>x</var><sub><var>i</var></sub> は <var>u</var> の子孫で、仮定と矛盾します。</p>
+<p>逆の「子孫なら白い道がある」ほうは、もっと素直です。<var>v</var> が <var>u</var> の子孫なら、森の中で <var>u</var> から <var>v</var> へ下りていく木の経路の上の頂点は、どれも <var>u</var> の子孫で、<var>u</var> より後に発見されます。ですから <var>u</var>.<var>d</var> の瞬間には、それらはすべてまだ白です。</p>
+
+<h2 id="s8">4 種類の辺</h2>
+<p>DFS が終わると、グラフのどの辺も、「深さ優先森とどういう関係にあるか」によって 4 種類に分けられます。図解では、それぞれ違う色と「木・後・前・横」の 1 文字で示しています。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>種類</th><th>意味</th><th>辺 (<var>u</var>, <var>v</var>) を見た瞬間の見分け方</th><th>最初の例での辺</th></tr></thead>
+  <tbody>
+    <tr><td>木辺（tree edge）</td><td>DFS が実際にたどって進んだ辺。これが森を形づくる</td><td><var>v</var> が白</td><td>A→B、B→C、B→E、A→D、D→F、F→G</td></tr>
+    <tr><td>後退辺（back edge）</td><td>子孫から祖先へ戻る辺（自分自身を指す辺も含む）</td><td><var>v</var> が灰色</td><td>C→A、F→D</td></tr>
+    <tr><td>前進辺（forward edge）</td><td>祖先から子孫を指すが、木辺ではない辺</td><td><var>v</var> が黒で、<var>u</var>.<var>d</var> &lt; <var>v</var>.<var>d</var></td><td>A→C</td></tr>
+    <tr><td>横断辺（cross edge）</td><td>それ以外のすべての辺。両端のどちらも相手の祖先ではない</td><td><var>v</var> が黒で、<var>u</var>.<var>d</var> &gt; <var>v</var>.<var>d</var></td><td>E→C、D→C、H→E、H→G</td></tr>
+  </tbody>
+</table></div>
+<p>見分け方は、どれも括弧構造の性質から出てきます。<var>v</var> が灰色なら、<var>v</var> はまだ毛糸の上にあって <var>u</var> の祖先なので、後退辺です。<var>v</var> が黒で、<var>u</var> より後に発見されているなら、<var>v</var> は <var>u</var> を探索している途中で発見され、すでに終了しているので、<var>u</var> の子孫です。<var>v</var> が黒で、<var>u</var> より前に発見されているなら、<var>v</var> は <var>u</var> が現れる前に終了しているので、2 つの区間は完全に離れていて、どちらも相手の祖先ではありません。</p>
+<h3>無向グラフでは 2 種類だけ</h3>
+<p>無向グラフなら、話はずっと簡単です。<strong>どの辺も、木辺か後退辺のどちらかになります</strong>。図解で無向グラフに切り替えて、確かめてみましょう。理由はこうです。どの辺 {<var>u</var>, <var>v</var>} についても、<var>u</var> のほうが先に発見されたとします。<var>u</var> は終了する前に、必ずこの辺を見ます。そのとき <var>v</var> がまだ白なら、この辺は木辺になります。<var>v</var> がもう白でないなら、<var>v</var> は <var>u</var> の探索の途中で発見された <var>u</var> の子孫で、この辺は先に <var>v</var> の側から見られています（<var>v</var> が <var>u</var> を見たとき、<var>u</var> は灰色です）。だから後退辺です。前進辺や横断辺が現れることはありません。</p>
+<h3>後退辺で閉路を見つける</h3>
+<aside class="callout key"><p class="callout-title">ポイント</p><p>有向グラフに閉路があるのは、DFS をしたときに後退辺が現れるとき、そしてそのときに限ります。</p></aside>
+<p>後退辺 <var>u</var> → <var>v</var> が現れたとしましょう。<var>v</var> は <var>u</var> の祖先なので、森の中には <var>v</var> から <var>u</var> へ下りていく木の経路があります。そこにこの後退辺を加えれば、ぐるっと一周する閉路になります。逆に、グラフに閉路があるとしましょう。その閉路の上で最初に発見される頂点を <var>v</var>、閉路の上で <var>v</var> を指している頂点を <var>u</var> とします。<var>v</var> が発見された瞬間、閉路の上のほかの頂点はまだすべて白なので、閉路に沿って <var>v</var> から <var>u</var> まで行く道は白い道です。先ほどの白い道の考え方から、<var>u</var> は <var>v</var> の子孫になります。<var>u</var> が辺 <var>u</var> → <var>v</var> を見るとき、<var>v</var> は <var>u</var> の祖先なのでまだ終了しておらず、灰色です。したがって、これは後退辺です。</p>
+<p>これで、閉路があるかどうかを O(<var>V</var> + <var>E</var>) で判定する方法が手に入りました。DFS を 1 回して、「灰色の頂点を指す辺」に出会ったら閉路あり、です。この方法は、次のトポロジカルソートですぐに活躍します。</p>
+
+<h2 id="s9">トポロジカルソート</h2>
+<p>大学の授業には、よく履修の前提条件があります。たとえば、情報科学入門を取ってからでないとプログラミング実習は取れず、プログラミング実習を取ってからでないとデータ構造は取れません。アルゴリズムは、データ構造・離散数学・確率論をすべて取り終えてからでないと履修できません。科目を 1 つずつ頂点にして、「X が Y の前提科目」なら X → Y の矢印を引くと、有向グラフができます。そこで問題です。<strong>すべての科目を、どの科目もその前提科目より後ろに来るように一列に並べるには、どうすればよいでしょうか。</strong></p>
+<p>このような並べ方を<strong>トポロジカルソート（topological sort）</strong>といいます。有向グラフのすべての頂点を一列に並べて、どの辺 <var>u</var> → <var>v</var> についても <var>u</var> が <var>v</var> より前に来るようにするのです。すべての頂点を 1 本の横線の上に並べたとき、矢印がすべて右を向いている、と想像してください。</p>
+<p>まず簡単な場合を考えましょう。グラフに A → B → C → A のような閉路があると、並べることはできません。A は B より前、B は C より前、そして C は A より前でなければならず、ぐるっと一周して矛盾してしまうからです。ですから、トポロジカルソートが意味をもつのは<strong>有向非巡回グラフ（DAG）</strong>だけです。うれしいことに、逆も成り立ちます。どんな DAG にも少なくとも 1 つはトポロジカル順序があり、しかもそれを O(<var>V</var> + <var>E</var>) 時間で見つけるきれいな方法が 2 つあります。</p>
+
+<h3>方法 1：終了時刻の大きい順に並べる</h3>
+<p>1 つめの方法は、驚くほど短いものです。<strong>グラフ全体に DFS を行い、頂点が終了するたびに、その頂点をリストの先頭に置きます。</strong>終わったとき、リストはそのままトポロジカル順序になっています。言いかえると、トポロジカル順序とは「終了時刻 <var>f</var> の大きい順」に並べたものです。</p>
+<p>下の図解では履修の例を使っています。小さな丸に収まるように、科目名は略して書いています。入門＝情報科学入門、実習＝プログラミング実習、構造＝データ構造、離散＝離散数学、算法＝アルゴリズム、卒研＝卒業研究、微積＝微分積分、確率＝確率論です。横の Python は、ノートブックにある <code>topological_sort</code> です。頂点が終了するたびに <code>finished</code> の末尾に加え、全部終わってからまとめて逆順にします。これは「毎回先頭に置く」のとまったく同じ効果なので、下のマスは右から左へ埋まっていきます。灰色（<code>GRAY</code>）を使えば後退辺を捕まえられます。見つけたらすぐに <code>False</code> を返し、それがメインループまで伝わって、最後に「閉路あり」を表す <code>None</code> が返ります。「例」のメニューで「タピオカミルクティーを作る」の手順に切り替えたり、「履修、ただし閉路を作る辺を 1 本追加」を選んだりして、DFS が並べられないことにどう気づくかも見てみましょう。</p>
+
+<figure class="viz" data-viz="ch20-topo-dfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="DFS によるトポロジカルソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">topological_sort</span>(graph):</li><li>    WHITE, GRAY, BLACK = <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span></li><li>    color = {u: WHITE <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}</li><li>    finished = []                   <span class="tok-c"># 終了した順番</span></li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):</li><li>        color[u] = GRAY</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> color[v] == GRAY:    <span class="tok-c"># 後退辺：閉路あり</span></li><li>                <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>            <span class="tok-k">if</span> color[v] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(v):</li><li>                <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>        color[u] = BLACK</li><li>        finished.append(u)          <span class="tok-c"># u が終了した</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">if</span> color[u] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(u):</li><li>            <span class="tok-k">return</span> <span class="tok-k">None</span>             <span class="tok-c"># 閉路があるので並べられない</span></li><li>    finished.reverse()              <span class="tok-c"># 終了時刻の大きい順</span></li><li>    <span class="tok-k">return</span> finished</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<p>この並べ方は、なぜ正しいのでしょうか。確かめることは 1 つだけです。どの辺 <var>u</var> → <var>v</var> についても <var>v</var>.<var>f</var> &lt; <var>u</var>.<var>f</var>、つまり <var>v</var> が <var>u</var> より先に終了し、そのため <var>u</var> より後ろに並ぶことです。DFS が <var>u</var> の中でこの辺を調べる瞬間に、<var>v</var> が何色でありうるかを見てみましょう。</p>
+<ul>
+  <li><var>v</var> が灰色：これは後退辺で、グラフに閉路があることになります。「グラフは DAG である」という前提に反するので、起こりません。</li>
+  <li><var>v</var> が白：<var>v</var> はこのとき探索されて、<var>u</var> の子孫になります。括弧構造の性質から、<var>u</var> より先に終了します。</li>
+  <li><var>v</var> が黒：<var>v</var> はもう終了していて、<var>u</var> はまだなので、当然 <var>v</var>.<var>f</var> のほうが <var>u</var>.<var>f</var> より小さくなります。</li>
+</ul>
+<p>3 つの場合のどれでも成り立つので、どの矢印も、終了が遅い頂点から終了が早い頂点へ向かっています。<var>f</var> の大きい順に並べれば、矢印はすべて右を向きます。時間は DFS 1 回分の O(<var>V</var> + <var>E</var>) です。「先頭に置く」のは連結リストの先頭への挿入でも、最後に終了した順番を 1 回逆にするのでもよく、どちらも O(<var>V</var>) しか増えません。</p>
+
+<h3>方法 2：何も待っていない頂点から取り出していく（Kahn）</h3>
+<p>2 つめの方法は、ふだん予定を立てるときの考え方に近いものです。まず「前提条件がまったくない」科目、つまり<strong>入次数が 0</strong> の頂点をすべて探します。これらは今すぐ履修できます。1 つ履修し終えたら、そこから出ている矢印をすべて取り除きます。すると、いくつかの科目の入次数が 0 に下がります。前提条件がすべて満たされて、並べてよくなったということです。これを、取り出せる頂点がなくなるまでくり返します。この方法はよく <strong>Kahn のアルゴリズム</strong>と呼ばれ、「いつ並べてもよい」頂点をキューに入れておきます。横のコードでは、<code>collections.deque</code> をキューとして使っています。</p>
+
+<figure class="viz" data-viz="ch20-topo-kahn">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="Kahn のアルゴリズムによるトポロジカルソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">kahn_order</span>(graph):</li><li>    indeg = {u: <span class="tok-n">0</span> <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}</li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            indeg[v] += <span class="tok-n">1</span>           <span class="tok-c"># 入次数を数える</span></li><li>    queue = deque(u <span class="tok-k">for</span> u <span class="tok-k">in</span> graph <span class="tok-k">if</span> indeg[u] == <span class="tok-n">0</span>)</li><li>    order = []</li><li>    <span class="tok-k">while</span> queue:</li><li>        u = queue.popleft()</li><li>        order.append(u)             <span class="tok-c"># 順番に加える</span></li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            indeg[v] -= <span class="tok-n">1</span>           <span class="tok-c"># u → v を取り除く</span></li><li>            <span class="tok-k">if</span> indeg[v] == <span class="tok-n">0</span>:</li><li>                queue.append(v)     <span class="tok-c"># v を並べられるようになった</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(order) &lt; <span class="tok-b">len</span>(graph):</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>                 <span class="tok-c"># 閉路あり</span></li><li>    <span class="tok-k">return</span> order</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<p>同じ履修のグラフでも、2 つの方法で得られる順番は違います。DFS では「微積 → 確率 → 離散 → 入門 → 実習 → 構造 → 算法 → 卒研」、Kahn では「入門 → 離散 → 微積 → 実習 → 確率 → 構造 → 算法 → 卒研」です。どちらも正解です。トポロジカル順序はふつう 1 通りではなく、すべての矢印が右を向いてさえいればよいのです。</p>
+<p>Kahn の方法で、DAG を必ず最後まで並べきれるのはなぜでしょうか。鍵は、<strong>（空でない）DAG には、入次数が 0 の頂点が必ず 1 つはある</strong>ことです。どこか 1 つの頂点から出発して、「入ってくる矢印」を逆向きにずっとたどっていくところを想像してください。どの頂点にも入ってくる矢印があるなら、いつまでもたどり続けられます。でも頂点の数は有限なので、たどり続ければいつか通ったことのある頂点に戻ってきて、閉路ができてしまいます。これは DAG であることに反します。ですから、どこかで入次数 0 の頂点に行き止まるはずです。1 つ取り除いても、残りのグラフはやはり DAG なので、また次の入次数 0 の頂点が見つかります。こうして、全部取り除き終えるまで続けられます。</p>
+<p>逆に、グラフに閉路があると、閉路の上のどの頂点にも、閉路で 1 つ手前の頂点から来る矢印があります。この矢印は決して取り除かれません（手前の頂点もまた待っているからです）。そのため、閉路の上の頂点の入次数はいつまでも 0 にならず、最後に並んだ頂点は <var>V</var> 個より少なくなります。おかげで Kahn の方法は、「閉路があるかどうか」を判定する便利な道具にもなります。</p>
+<p>時間については、入次数を数えるのに各辺を 1 回ずつ見て、そのあと各頂点がキューに 1 回ずつ出入りし、各辺が 1 回ずつ取り除かれるので、合計でやはり O(<var>V</var> + <var>E</var>) です。</p>
+<div class="note">問題によっては、「辞書順で最小」のトポロジカル順序を求められることがあります。たとえば、取れる科目がいくつもあるときは、いつも番号のいちばん小さいものから取る、という場合です。それには、Kahn のアルゴリズムのキューを最小ヒープ（Python の <code>heapq</code>）に取り替えて、毎回いま取れる頂点のうち最小のものを取り出すだけです。時間は O(<var>V</var> log <var>V</var> + <var>E</var>) になります。DFS の方法では、これをここまで素直には実現できません。</div>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>DFS（終了時刻の大きい順）</th><th>Kahn（入次数 0 の頂点を取り除いていく）</th></tr></thead>
+  <tbody>
+    <tr><td>時間</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var> + <var>E</var>)</td></tr>
+    <tr><td>閉路の見つけ方</td><td>灰色の頂点を指す後退辺に出会う</td><td>最後に並んだ頂点が <var>V</var> 個より少ない</td></tr>
+    <tr><td>書き方</td><td>再帰で書けて、コードがとても短い。再帰の深さに注意</td><td>ループとキューで書けるので、再帰の深さを気にしなくてよい</td></tr>
+    <tr><td>やりやすい応用</td><td>ついでに終了時刻が得られるので、そのまま強連結成分に進める</td><td>辞書順で最小の順序、「最短で何学期かかるか」のように段ごとに分ける問題</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s10">強連結成分</h2>
+<p>古い町に戻って、路地のいくつかが一方通行だとしましょう。すると、いくつかの交差点が小さな輪をつくっていることに気づきます。その交差点どうしなら、どこから出発してもほかのどこへでも行けて、また戻ってこられます。ところが、いったんその輪を出て別の地区に入ると、もう戻ってこられないかもしれません。このように「互いに行き来できる」頂点の集まりが、<strong>強連結成分（strongly connected component, SCC）</strong>です。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p>有向グラフで、<var>u</var> から <var>v</var> に到達でき、<var>v</var> からも <var>u</var> に到達できるとき、<var>u</var> と <var>v</var> は互いに到達可能であるといいます。この関係を使うと、すべての頂点をいくつかのグループに分けられます。どのグループの中でも、2 頂点は互いに到達可能で、しかもそれ以上ほかの頂点を加えることはできません。この 1 つひとつのグループが強連結成分です。1 つの頂点だけで 1 つの成分になることもあります。</p></aside>
+<p>「互いに到達可能」には便利な性質があります。<var>u</var> と <var>v</var> が互いに到達可能で、<var>v</var> と <var>w</var> も互いに到達可能なら、<var>u</var> と <var>w</var> も必ず互いに到達可能です（<var>u</var> から <var>v</var> を経由して <var>w</var> へ行き、また <var>v</var> を経由して戻ればよいのです）。ですから、分けたグループどうしが重なることはなく、どの頂点もちょうど 1 つの成分に属します。</p>
+<h3>成分を 1 つの頂点に縮める</h3>
+<p>強連結成分をすべて見つけたら、各成分を 1 つの大きな頂点に縮め、成分と成分の間の辺だけを残します。こうしてできるのが<strong>成分グラフ（component graph）</strong>で、「縮約したグラフ」と呼ぶこともあります。下は、このあとの図解に出てくるグラフの成分グラフです。</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 140" role="img" aria-label="3 つの強連結成分をそれぞれ 1 つの頂点に縮めたもの：{A, B, C} が {D, E} を指し、{D, E} がさらに {F, G, H} を指して、閉路のない 1 本の鎖になっている">
+<rect x="30" y="40" width="150" height="56" rx="28" style="fill:var(--c-found, #00bfb3);fill-opacity:0.18;stroke:var(--c-found, #00bfb3);stroke-width:2.5"/>
+<text x="105.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{A, B, C}</text>
+<rect x="225" y="40" width="150" height="56" rx="28" style="fill:var(--c-pivot, #b05de0);fill-opacity:0.18;stroke:var(--c-pivot, #b05de0);stroke-width:2.5"/>
+<text x="300.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{D, E}</text>
+<rect x="420" y="40" width="150" height="56" rx="28" style="fill:var(--c-compare, #ffc21a);fill-opacity:0.18;stroke:var(--c-compare, #ffc21a);stroke-width:2.5"/>
+<text x="495.0" y="68.0" font-size="16" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">{F, G, H}</text>
+<line x1="182.0" y1="68.0" x2="214.0" y2="68.0" style="stroke:currentColor;stroke-width:2"/><polygon points="223.0,68.0 214.0,73.0 214.0,63.0" style="fill:currentColor"/>
+<line x1="377.0" y1="68.0" x2="409.0" y2="68.0" style="stroke:currentColor;stroke-width:2"/><polygon points="418.0,68.0 409.0,73.0 409.0,63.0" style="fill:currentColor"/>
+<text x="202.0" y="26.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">B→D、C→E</text>
+<text x="397.0" y="26.0" font-size="12" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">D→G、E→F</text>
+<text x="300.0" y="124.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)">成分の中では互いに行き来でき、成分の間の矢印は一方向にしか向かない</text>
+</svg>
+<figcaption>図解の 8 個の頂点は、3 つの強連結成分に分かれます。3 つの頂点に縮めると、矢印は左から右へ向かうものだけになり、閉路はありません。</figcaption>
+</figure>
+<p>成分グラフには、とても大事な性質があります。<strong>成分グラフは必ず DAG になる</strong>のです。理由は短く言えます。もし成分グラフに、たとえば成分 <var>C</var><sub>1</sub> → <var>C</var><sub>2</sub> → <var>C</var><sub>1</sub> という閉路があったら、<var>C</var><sub>1</sub> の頂点から <var>C</var><sub>2</sub> の頂点へ行けて、戻ってくることもできます。それなら両者は互いに到達可能で、同じ成分に属しているはずです。「2 つの別々の成分」であることと矛盾します。</p>
+<p>この性質のおかげで、強連結成分は強力な道具になります。あちこちに閉路のある込み入った有向グラフも、成分グラフに縮めれば、すっきりした DAG になります。そうすれば、トポロジカルソートをしたり、DAG の上で動的計画法を使ったりでき、もともと難しかった多くの問題がすんなり解けるようになります。</p>
+
+<h3>Kosaraju のアルゴリズム：2 回の DFS</h3>
+<p>強連結成分をすべて見つけるには、どうすればよいでしょうか。DFS を 2 回するだけの方法があり、ふつう <strong>Kosaraju のアルゴリズム</strong>と呼ばれます。手順はたった 3 つです。</p>
+<ol>
+  <li>もとのグラフ <var>G</var> に DFS を最後まで 1 回行い、各頂点の終了時刻 <var>f</var> を記録する。</li>
+  <li><var>G</var> のすべての辺の向きを逆にして、<strong>転置グラフ（transpose）</strong> <var>G</var><sup>T</sup> を作る。</li>
+  <li><var>G</var><sup>T</sup> でもう一度 DFS を行う。ただし、メインループは<strong>終了時刻の大きい順</strong>に始点を選ぶ。この DFS でできる木の 1 本 1 本が、ちょうど 1 つずつの強連結成分になる。</li>
+</ol>
+<p>まずは図解で流れをつかみましょう。前半では、画面にもとのグラフが表示され、下には頂点が終了した順に並んでいきます。後半に入ると、画面はすべての矢印が逆向きになった <var>G</var><sup>T</sup> に切り替わり、下のリストも終了時刻の大きい順に並べ替えられます。成分が 1 つ見つかるたびに、その成分を 1 つの色で塗ります。</p>
+
+<figure class="viz" data-viz="ch20-scc">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="Kosaraju の強連結成分アルゴリズムの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">strongly_connected_components</span>(graph):</li><li>    seen, finished = <span class="tok-b">set</span>(), []</li><li>    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):                   <span class="tok-c"># 1 回目の DFS（もとのグラフ）</span></li><li>        seen.add(u)</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> seen:</li><li>                visit(v)</li><li>        finished.append(u)          <span class="tok-c"># 終了した順番を記録する</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> seen:</li><li>            visit(u)</li><li>    reverse = {u: [] <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}  <span class="tok-c"># 転置グラフ</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:</li><li>            reverse[v].append(u)</li><li>    owner = {}</li><li>    <span class="tok-k">def</span> <span class="tok-f">collect</span>(u, members):        <span class="tok-c"># 転置グラフで DFS</span></li><li>        owner[u] = <span class="tok-k">True</span></li><li>        members.append(u)</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> reverse[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> owner:</li><li>                collect(v, members)</li><li>    components = []</li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">reversed</span>(finished):    <span class="tok-c"># f の大きい順</span></li><li>        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> owner:</li><li>            members = []</li><li>            collect(u, members)</li><li>            components.append(<span class="tok-b">sorted</span>(members))</li><li>    <span class="tok-k">return</span> <span class="tok-b">sorted</span>(components)</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>なぜ逆向きにして、大きい順なのか</h3>
+<p>ここが、この章でいちばん頭を使うところです。まずは直感から話しましょう。辺の向きを逆にすると、2 つのことが起きます。同じ成分の頂点どうしは、もともと互いに到達可能なので、逆向きにしてもやはり互いに到達可能です。つまり、成分はまったく変わりません。一方、成分グラフの矢印は、すべて向きが反対になります。</p>
+<p>もし <var>G</var><sup>T</sup> の中で、まず「外へ向かう矢印をもたない」成分から DFS を始められたら、DFS はその成分の中をぐるぐる回るだけで外へは出られず、ちょうど成分 1 つ分をまるごと集めることになります。集め終えたら、それを訪問済みとして扱い、次は「外へ向かう矢印が、すでに集め終えた成分にしか届かない」成分を選びます。あとはこのくり返しです。残る問題は、そんな始点をどうやって見つけるかだけです。その答えが、1 回目の DFS で記録した終了時刻です。</p>
+<aside class="callout key"><p class="callout-title">鍵となる観察</p><p>もとのグラフ <var>G</var> に、成分 <var>C</var> から成分 <var>C</var>′ へ向かう辺があるなら、<var>C</var> の中で最大の終了時刻は、<var>C</var>′ の中で最大の終了時刻より必ず大きくなります。</p></aside>
+<p>初めて読むときは、この証明は飛ばしてかまいません。<var>C</var> と <var>C</var>′ の頂点のうち、いちばん最初に発見されたのがどれかを考えます。それが <var>C</var> の頂点 <var>z</var> だった場合、<var>z</var> が発見された瞬間、<var>C</var> と <var>C</var>′ の頂点はすべて白です。そして <var>z</var> からは、白い道を通ってそのどれにでも行けます（まず <var>C</var> の中を進み、あの辺を通って <var>C</var>′ に入ればよいのです）。白い道の考え方から、それらはすべて <var>z</var> の子孫になり、<var>z</var> より先に終了します。ですから <var>z</var>.<var>f</var> が 2 つの成分の中で最大です。いちばん最初に発見されたのが <var>C</var>′ の頂点 <var>w</var> だった場合、<var>w</var> は <var>C</var>′ をすべて探索し終えてから終了します。けれども、<var>w</var> から <var>C</var> へは行けません（行けるなら <var>C</var> と <var>C</var>′ が互いに到達可能になり、同じ成分になってしまいます）。そのため、<var>C</var>′ がすべて終了した時点でも <var>C</var> の頂点はまだ白のままで、そのあとで発見され、終了します。つまり <var>C</var> の頂点の終了時刻は、どれも <var>C</var>′ のどの頂点よりも大きくなります。どちらの場合でも、結論は成り立ちます。</p>
+<p>この観察があれば、2 回目の DFS がうまくいく理由も説明できます。終了時刻が最大の頂点 <var>x</var> を含む成分 <var>C</var> には、もとのグラフで、ほかの成分から入ってくる矢印はありえません（もしあれば、その成分の最大の終了時刻が <var>x</var>.<var>f</var> より大きくなってしまいます）。<var>G</var><sup>T</sup> に移ると、これは「<var>C</var> から外へ向かう矢印が 1 本もない」ということになり、<var>x</var> から出発した DFS は <var>C</var> 自身しか集められません。次に、残った頂点の中で終了時刻が最大のものを選びます。同じ理屈で、その頂点の成分から <var>G</var><sup>T</sup> で外へ向かう矢印は、終了時刻がもっと大きい、すでに集め終えた成分にしか届かないので、DFS はやはり外へ出られません。図解で「別の成分にぶつかる」として特別に示される辺がこれで、コードでいえば <code>if v not in owner</code> が成り立たない場合です。</p>
+<p>順番を「小さい順」に変えると、間違った答えになります。練習問題に、頂点 2 個だけの反例があります。時間については、2 回の DFS がそれぞれ O(<var>V</var> + <var>E</var>)、転置グラフを作るのも O(<var>V</var> + <var>E</var>) なので、全体で <strong>O(<var>V</var> + <var>E</var>)</strong> です。グラフを 1 回たどるのと同じくらいの速さです。</p>
+<div class="note">もう 1 つよく使われる方法に、Tarjan のアルゴリズムがあります。DFS は 1 回だけで、「各頂点から、さかのぼってどこまで古い頂点につながれるか」を記録することで、成分の境目を見分けます。時間はどちらも同じで、Kosaraju のほうが考え方をつかみやすく、Tarjan はグラフをたどる回数が 1 回少なくて済みます。興味があれば、この章を学び終えてから調べてみてください。</div>
+<h3>どこで使えるの？</h3>
+<ul>
+  <li><strong>一方通行の設計を確かめる。</strong>ある街の道路網が 1 つの強連結成分になっていれば、どこからでも車でどこへでも行けて、また戻ってこられます。成分が 2 つ以上あるなら、「入れるけれど出られない」場所があるということです。</li>
+  <li><strong>依存関係を整理する。</strong>ソフトウェアのパッケージ、表計算ソフトのセルの数式、モジュールどうしの参照などは、互いに依存し合うことがよくあります。互いに依存し合うグループを 1 つの成分に縮めれば、残りはトポロジカルソートできる DAG になります。</li>
+  <li><strong>SNS の中の仲良しグループ。</strong>「だれがだれの投稿をシェアするか」という向きのある関係では、強連結成分は、互いの間で情報が行き来できる人たちのまとまりです。</li>
+  <li><strong>論理パズルの判定。</strong>「どの変数にも真か偽を選び、しかも 2 つずつの変数の間の条件をたくさん満たさなければならない」というタイプの問題は、有向グラフに描けます。そのうえで、同じ変数の「真」と「偽」が同じ強連結成分に入っていないかを見れば、解があるかどうかを判定できます。</li>
+</ul>
+
+<h2 id="s11">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>アルゴリズム</th><th>隣接リスト</th><th>隣接行列</th><th>ひとことで</th></tr></thead>
+  <tbody>
+    <tr><td>表し方の構築（領域）</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>疎なグラフには隣接リストを使う</td></tr>
+    <tr><td>幅優先探索 BFS</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td><td>一周ずつ広がり、重みなしグラフの最短距離がわかる</td></tr>
+    <tr><td>深さ優先探索 DFS</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>行けるところまで進み、発見時刻と終了時刻を記録する</td></tr>
+    <tr><td>有向グラフの閉路判定</td><td>O(<var>V</var> + <var>E</var>)</td><td>O(<var>V</var><sup>2</sup>)</td><td>DFS で後退辺が現れたら閉路あり</td></tr>
+    <tr><td>トポロジカルソート（DFS または Kahn）</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>終了時刻の大きい順、または入次数 0 の頂点を取り除いていく</td></tr>
+    <tr><td>強連結成分（Kosaraju）</td><td>Θ(<var>V</var> + <var>E</var>)</td><td>Θ(<var>V</var><sup>2</sup>)</td><td>DFS、転置、終了時刻の大きい順にもう一度 DFS</td></tr>
+  </tbody>
+</table></div>
+<p>見てのとおり、この章のアルゴリズムは、時間がすべて O(<var>V</var> + <var>E</var>) です。どれも本質的には「グラフを 1 回（または 2 回）たどり、その途中でついでに情報を記録する」だけだからです。BFS と DFS がグラフアルゴリズムの基本技と呼ばれるのはこのためで、このあとのほとんどすべてのグラフアルゴリズムに、その姿を見ることができます。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch20-elementary-graph-algorithms.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">dfs_times</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;(d, f) を返す：各頂点の発見時刻と終了時刻（時刻は 1 から）。&quot;&quot;&quot;</span>
+    d, f = {}, {}
+    time = <span class="tok-n">0</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        <span class="tok-k">nonlocal</span> time
+        time += <span class="tok-n">1</span>
+        d[u] = time                     <span class="tok-c"># u を発見：白から灰色へ</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> d:              <span class="tok-c"># v はまだ白：木辺をたどって進む</span>
+                visit(v)
+        time += <span class="tok-n">1</span>
+        f[u] = time                     <span class="tok-c"># u の辺をすべて見終わった：黒へ</span>
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:                     <span class="tok-c"># メインループ：深さ優先木それぞれの根</span>
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> d:
+            visit(u)
+    <span class="tok-k">return</span> d, f
+
+
+<span class="tok-k">def</span> <span class="tok-f">topological_sort</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;graph が DAG ならトポロジカル順序を一つ（list）返す。閉路があれば None を返す。&quot;&quot;&quot;</span>
+    WHITE, GRAY, BLACK = <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>
+    color = {u: WHITE <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}
+    finished = []
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        color[u] = GRAY
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> color[v] == GRAY:            <span class="tok-c"># 後退辺：v はまだいまの経路の上にある。閉路あり</span>
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+            <span class="tok-k">if</span> color[v] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(v):
+                <span class="tok-k">return</span> <span class="tok-k">False</span>
+        color[u] = BLACK
+        finished.append(u)                  <span class="tok-c"># 終了した順番</span>
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">if</span> color[u] == WHITE <span class="tok-k">and</span> <span class="tok-k">not</span> visit(u):
+            <span class="tok-k">return</span> <span class="tok-k">None</span>
+    finished.reverse()                      <span class="tok-c"># 終了時刻の大きい順</span>
+    <span class="tok-k">return</span> finished
+
+
+<span class="tok-k">def</span> <span class="tok-f">strongly_connected_components</span>(graph):
+    <span class="tok-s">&quot;&quot;&quot;Kosaraju：強連結成分の list を返す。各成分は並べ替えた list で、全体も並べ替える。&quot;&quot;&quot;</span>
+    <span class="tok-c"># ステップ 1：元のグラフで DFS を行い、終了した順番を記録する</span>
+    seen, finished = <span class="tok-b">set</span>(), []
+
+    <span class="tok-k">def</span> <span class="tok-f">visit</span>(u):
+        seen.add(u)
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> seen:
+                visit(v)
+        finished.append(u)
+
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> seen:
+            visit(u)
+
+    <span class="tok-c"># ステップ 2：転置グラフ</span>
+    reverse = {u: [] <span class="tok-k">for</span> u <span class="tok-k">in</span> graph}
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> graph:
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph[u]:
+            reverse[v].append(u)
+
+    <span class="tok-c"># ステップ 3：終了時刻の大きい順に、転置グラフで成分を集める</span>
+    owner = {}
+
+    <span class="tok-k">def</span> <span class="tok-f">collect</span>(u, members):
+        owner[u] = <span class="tok-k">True</span>
+        members.append(u)
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> reverse[u]:
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> owner:
+                collect(v, members)
+
+    components = []
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">reversed</span>(finished):
+        <span class="tok-k">if</span> u <span class="tok-k">not</span> <span class="tok-k">in</span> owner:
+            members = []
+            collect(u, members)
+            components.append(<span class="tok-b">sorted</span>(members))
+    <span class="tok-k">return</span> <span class="tok-b">sorted</span>(components)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>グラフの基本アルゴリズム：DFS、トポロジカルソート、強連結成分</strong><span>ch20-elementary-graph-algorithms.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch20-elementary-graph-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch20-elementary-graph-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch20-elementary-graph-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch20-elementary-graph-algorithms.ipynb" download="ch20-elementary-graph-algorithms.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s12">練習問題</h2>
+<details class="exercise">
+  <summary>有向グラフに 5 つの頂点 P、Q、R、S、T があり、辺は P→Q、P→R、P→S、Q→R、R→P、S→R、S→T、T→Q です。P から DFS を行う（隣接頂点はアルファベット順に見る）とき、各頂点の発見時刻／終了時刻を書き、すべての辺を分類してください。</summary>
+  <p>時刻 1 に P を発見します。P → Q は木辺で、時刻 2 に Q を発見します。Q → R も木辺で、時刻 3 に R を発見します。R → P は灰色の P を指しているので後退辺です。R は時刻 4 に、Q は時刻 5 に終了します。</p>
+  <p>P に戻って P → R を見ます。R は黒で、P.d = 1 &lt; R.d = 3 なので、R は P の子孫であり、これは前進辺です。P → S は木辺で、時刻 6 に S を発見します。S → R は、R が黒で R.d = 3 &lt; S.d = 6 なので横断辺です。S → T は木辺で、時刻 7 に T を発見します。T → Q も、Q が黒で Q.d = 2 &lt; T.d = 7 なので横断辺です。T は 8 に、S は 9 に、P は 10 に終了します。</p>
+  <p>結果は P 1/10、Q 2/5、R 3/4、S 6/9、T 7/8 です。木辺は P→Q、Q→R、P→S、S→T、後退辺は R→P、前進辺は P→R、横断辺は S→R と T→Q です。タイムラインは (P (Q (R R) Q) (S (T T) S) P) で、括弧がきちんと対応しています。後退辺があるので、このグラフには閉路があります（P → Q → R → P）。</p>
+</details>
+<details class="exercise">
+  <summary>無向グラフに DFS を行うと、横断辺が決して現れないのはなぜでしょう？</summary>
+  <p>辺 {u, v} が横断辺だったとすると、u と v はどちらも相手の祖先ではなく、時間の区間は完全に離れています。u のほうが先に発見されたとしてよいので、u は v が発見される前に終了していることになります。ところが u は終了する前に、必ず辺 {u, v} を見ています（無向の辺は、どちらの端からも見えます）。そのとき v はまだ白なので、DFS はこの辺をたどって v を探索し、v は u の子孫になります。すると、u が v の発見より前に終了することはありえません。この矛盾から、横断辺は現れないとわかります。同じ考え方で、前進辺も現れないことがわかります。そのような辺は必ず先に子孫の側から見られて、後退辺として扱われるからです。</p>
+</details>
+<details class="exercise">
+  <summary>DAG があり、辺は C→A、C→B、A→D、B→D、E→B です。Kahn の方法で、ただし毎回「いま並べられる頂点」のうちアルファベットがいちばん小さいものを取り出すと、どんな順番になるでしょう？ それが辞書順で最小のトポロジカル順序になるのはなぜでしょう？</summary>
+  <p>最初に入次数が 0 なのは C と E なので、小さいほうの C を取り出します。C→A と C→B を取り除くと、A の入次数は 0 になりますが、B にはまだ E→B が残っていて、入次数は 1 です。いま並べられるのは A と E なので、A を取り出します。A→D を取り除くと、D の入次数は 1 になります。いま並べられるのは E だけなので E を取り出すと、B の入次数が 0 になります。B を取り出すと D の入次数が 0 になり、最後に D を取り出します。順番は C、A、E、B、D です。</p>
+  <p>なぜ辞書順で最小なのでしょうか。トポロジカル順序の先頭は必ず入次数 0 の頂点なので、先頭になりうる頂点の中で最小のものを選べば、1 番目の位置をできるだけ小さくできます。1 番目を決めたあとの残りは、また同じ形の問題です。2 番目の位置も「そのとき並べられる頂点」の中で最小のものを選び……と続けます。毎回その時点で最小のものを選び、しかもどの選択もその先を行き止まりにはしません（DAG には必ず入次数 0 の頂点があります）。だから、最後に得られるのが辞書順で最小の順序になるのです。</p>
+</details>
+<details class="exercise">
+  <summary>Kosaraju のアルゴリズムの 2 回目の DFS で、「終了時刻の小さい順」に始点を選ぶと、どんな問題が起きるでしょう？ いちばん小さな反例を挙げてください。</summary>
+  <p>頂点 2 つで十分です。辺は A → B の 1 本だけ。B から A へは戻れないので、A と B はそれぞれ別々の成分になるはずです。1 回目の DFS は A から始めます。A は時刻 1 に発見され、B は時刻 2 に発見されて 3 に終了し、A は 4 に終了します。</p>
+  <p>転置グラフには B → A しかありません。終了時刻の小さい順だと、まず B（f = 3）から出発し、転置グラフで B → A をたどって A に着き、A と B を同じ成分としてまとめてしまいます。これは間違いです。正しくは大きい順なので、まず A（f = 4）から出発します。転置グラフで A から出る辺はないので、集まるのは A だけです。次に B から出発して、B だけが集まります。</p>
+</details>
+<details class="exercise">
+  <summary>頂点が n 個の DAG には、辺は最大で何本あるでしょう？</summary>
+  <p>最大で n(n − 1) / 2 本です。まずトポロジカル順序に並べると、どの辺も前の頂点から後ろの頂点へ向かわなければなりません。ですから、どの 2 頂点の組にも辺は多くて 1 本（向きも決まっています）で、組は全部で n(n − 1) / 2 個です。この上限は実際に達成できます。頂点に 1 から n の番号をつけて、i &lt; j となるすべての組に i → j を引けば、辺が n(n − 1) / 2 本あって閉路のないグラフになります。</p>
+</details>
+<details class="exercise">
+  <summary>ある道路地図には、交差点が 10 万個、双方向の道路が 30 万本あります。隣接行列を使い、1 マスを 1 バイトで表すと、メモリはどれだけ必要でしょう？ 隣接リストならどうでしょう？</summary>
+  <p>隣接行列は 10<sup>5</sup> × 10<sup>5</sup> = 10<sup>10</sup> マス、つまりおよそ 10 GB 必要です。しかもその中で 1 になっているのは 60 万マスだけ（双方向の道路 1 本につき 2 マス）で、残りはすべて 0 です。とてももったいないですね。隣接リストなら、10 万枚のリストと、2 × 30 万 = 60 万個の隣接頂点の名前だけで済みます。名前 1 つに 8 バイト使っても、数 MB 程度です。疎なグラフにほぼ必ず隣接リストを使うのは、このためです。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/572.pdf">UVa 572 - Oil Deposits</a><span class="p-algo">グラフ探索（自前のスタックを使った DFS）、連結成分</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva572_oil_deposits.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule/">207. Course Schedule</a><span class="p-algo">トポロジカルソート（Kahn のアルゴリズム、入次数 + キュー）、有向グラフの閉路検出</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0207_course_schedule.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/course-schedule-ii/">210. Course Schedule II</a><span class="p-algo">トポロジカルソート（DFS の終了時刻の降順に並べる）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0210_course_schedule_ii.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/all-paths-from-source-to-target/">797. All Paths From Source to Target</a><span class="p-algo">深さ優先探索（DFS）+ バックトラッキング、有向非巡回グラフ</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0797_all_paths_from_source_to_target.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s13">次に学ぶこと</h2>
+<p>この章のグラフでは、辺に長い・短いの区別がありませんでした。次の章の<a href="../../../ja/graph/minimum-spanning-trees/">最小全域木</a>では、辺にコストをつけます。総コストができるだけ小さくなるように、すべての頂点をつなぐ問題です。そこでは、この章の「閉路」と「連結」の考え方を使い、<a href="../../../ja/advanced-ds/disjoint-sets/">素集合データ構造</a>も活躍します。さらにその先の<a href="../../../ja/graph/shortest-paths/">単一始点最短路</a>では、BFS の考え方を長さのある辺へと広げます。そしてこの章のトポロジカルソートが、DAG の上の最短経路をいちばん速く求めるのに役立ちます。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch20"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/advanced-ds/van-emde-boas/"><small>前へ · 補章</small><span>van Emde Boas 木</span></a><a class="next" href="../../../ja/graph/bfs/"><small>次へ · 節</small><span>幅優先探索</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">グラフの基本用語</a></li><li><a href="#s3">2 つの表し方</a></li><li><a href="#s4">幅優先探索のおさらい</a></li><li><a href="#s5">深さ優先探索</a></li><li><a href="#s6">括弧構造</a></li><li><a href="#s7">白い道の考え方</a></li><li><a href="#s8">4 種類の辺</a></li><li><a href="#s9">トポロジカルソート</a></li><li><a href="#s10">強連結成分</a></li><li><a href="#s11">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s12">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s13">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

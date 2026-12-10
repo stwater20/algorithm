@@ -1,0 +1,267 @@
+<!--
+{
+  "id": "ch04",
+  "kind": "chapter",
+  "chapter": "ch04",
+  "slug": "basics/divide-and-conquer/",
+  "title": "分割統治法をわかりやすく図解：最大部分配列・Strassen の行列積・マスター定理",
+  "h1": "分割統治法（Divide-and-Conquer）",
+  "nav": "分割統治法",
+  "desc": "分割統治法をインタラクティブな図解で学びます。大きな問題を小さく分けて解き、答えを組み合わせる考え方を、最大部分配列と Kadane のアルゴリズム、Strassen の行列積、再帰木とマスター定理による漸化式の解き方まで、一歩ずつ身につけましょう。",
+  "card": "小さな問題に分けてそれぞれ解き、答えを組み立て直す。かかる時間の見積もり方も身につけます。",
+  "notebooks": ["ch04-divide-and-conquer"]
+}
+-->
+<p class="lede">一見とても大きな問題も、同じ形をした小さな問題いくつかに分けてみると、急に扱いやすくなることがよくあります。この考え方を分割統治法といいます。まず「分け」、次に「解き」、最後に「まとめる」。この章ではいくつかの例を通してこの考え方に慣れていきます。そして同じくらい大切なこと、つまりこうしたアルゴリズムが実際にどれくらいの時間がかかるのかを計算する方法も学びます。</p>
+
+<h2>まずはイメージから</h2>
+<p>学期末に、学校が全校 1200 枚の授業アンケートの平均点を集計することになったとしましょう。一人で 1 枚目から最後まで計算することもできますが、とても疲れますし、まちがいも起きやすくなります。もっと賢いやり方があります。教務課がアンケートを学年ごとに分け、各学年はそれをクラスごとに分けます。各クラスの係は、自分のクラスの 30 枚あまりを計算するだけです。終わったらクラスは小計を学年へ、学年は小計を教務課へ渡し、教務課がいくつかの学年の数字をまとめれば、全校の答えが出ます。</p>
+<p>この流れには三つの動きがあります。一つ目は<strong>分ける</strong>こと。大きな束を小さな束に分けます。小さな束が抱える「問題」は元とまったく同じで、規模が小さいだけです。二つ目は<strong>解く</strong>こと。小さな束をそれぞれ片づけます。まだ多すぎる束があれば、同じやり方でさらに分け、直接計算できるほど小さくなるまで続けます。三つ目は<strong>まとめる</strong>こと。小さな束の答えを組み合わせて、大きな束の答えにします。</p>
+<p>実はこの三つの動きは、<a href="{{link:ch02-merge-sort}}">マージソート</a>ですでに見ています。配列を半分に分け（分ける）、それぞれの半分を整列し（解く）、整列済みの二つの半分を併合する（まとめる）。この章でやりたいのは、この考え方を持ち歩ける道具にすることです。新しい問題に出会ったら、「同じ種類のもっと小さな問題に分けられないか？分けたあと、答えはどうまとめればいいか？」と自分に問いかけてみてください。</p>
+
+<h2>分割統治法の三つのステップ</h2>
+<p>もう少し正確にいうと、分割統治法（divide-and-conquer）は大きさ <var>n</var> の問題に対して、次の三つのことを行います。</p>
+<ol>
+  <li><strong>分割（divide）：</strong>問題を <var>a</var> 個の部分問題（subproblem）に分けます。それぞれの大きさは元のおよそ 1/<var>b</var> です。</li>
+  <li><strong>統治（conquer）：</strong>それぞれの部分問題を再帰で解きます。部分問題が十分小さくなったら（たとえば数が一つだけになったら）、答えを直接求めます。これを<strong>基底ケース（base case）</strong>といいます。</li>
+  <li><strong>結合（combine）：</strong>部分問題の答えを組み合わせて、元の問題の答えにします。</li>
+</ol>
+<p>「分割」と「結合」を合わせて <var>f</var>(<var>n</var>) の時間がかかるとすると、アルゴリズム全体の実行時間 T(<var>n</var>) は「自分自身を使って自分を表す」式を満たします。これを<strong>漸化式（recurrence）</strong>といいます。</p>
+<div class="formula">T(<var>n</var>) = <var>a</var> · T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>)</div>
+<p>たとえばマージソートは半分の大きさの 2 つに分け、併合に <var>n</var> に比例する時間がかかるので、T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>) です。二分探索は毎回半分だけを残し、比較は 1 回で済むので、T(<var>n</var>) = T(<var>n</var>/2) + Θ(1) です。この章の後半では、漸化式を「解いて」Θ の答えを出す方法を三つ紹介します。</p>
+<aside class="callout key"><p class="callout-title">ポイント</p><p>分割統治法の部分問題どうしは<strong>重なりません</strong>。左半分と右半分は別々の仕事です。もし分けてできた部分問題が何度もくり返し現れるなら（たとえばフィボナッチ数を計算するとき、同じ小さな問題が何度も計算されます）、一度求めた答えを記録して使い回す<a href="{{link:ch14}}">動的計画法</a>のほうが向いています。</p></aside>
+
+<h2>ウォーミングアップ：最大部分配列</h2>
+<p>まずは具体的な問題から見てみましょう。あるタピオカドリンクのお店が、何日か続けて損益を記録しています。もうかった日は正の数、損をした日は負の数で、たとえば次のようになります。</p>
+<div class="formula">2, −4, 3, −1, 2, −3, 4, −6</div>
+<p>店長は「連続した何日間を合計すると、いちばんもうかっているだろう？」と知りたがっています。その期間にどんなうまいことをしたのか探りたいのです。アルゴリズムの言葉でいえば、正の数と負の数がまじった配列の中から、<strong>合計が最大になる連続した部分配列</strong>を見つける問題で、<strong>最大部分配列問題（maximum subarray）</strong>と呼ばれます。数がすべて正なら、答えはもちろん配列全体です。やっかいなのは負の数です。負の数はせっかくの区間を分断してしまい、「少し負の数をがまんして、その先のもっと大きな正の数を取りにいくべきか」がわからなくなります。</p>
+<p>いちばん素直な方法は、すべての区間を足してみることです。始点が <var>n</var> 通り、終点が <var>n</var> 通りで、区間はおよそ <var>n</var><sup>2</sup>/2 個あります。区間ごとに毎回最初から足し直すと Θ(<var>n</var><sup>3</sup>)、始点を固定して終点を伸ばしながら足していけば Θ(<var>n</var><sup>2</sup>) まで減らせます。もっと速くできないでしょうか？</p>
+
+<h3>分割統治法で考えてみる</h3>
+<p>配列を真ん中で左右の半分に分けます。合計が最大になる区間の位置は、次の三通りしかありません。</p>
+<ul>
+  <li><strong>左半分にすっぽり入っている。</strong>これは「左半分の最大部分配列」そのものなので、再帰に任せます。</li>
+  <li><strong>右半分にすっぽり入っている。</strong>これも再帰に任せます。</li>
+  <li><strong>真ん中をまたいでいる。</strong>この場合、区切り線のすぐ左の A[mid] と、すぐ右の A[mid + 1] を必ず両方含みます。</li>
+</ul>
+<p>はじめの二つは、元の問題を半分にしたものなので、分割統治法が自動的に処理してくれます。本当に頭を使う必要があるのは三つ目だけで、しかもこれは元の問題よりずっと簡単です。真ん中をまたぐ区間は、必ず「A[mid] で終わる左半分の一部」と「A[mid + 1] から始まる右半分の一部」をつなげたものです。左右は<strong>別々に選べる</strong>ので、それぞれでいちばんよいものを選べば済みます。「A[mid] で終わり、合計が最大の区間」を見つけるには、A[mid] から 1 マスずつ左へ足していき、途中で現れた最大値を覚えておくだけです。右側も同じように、A[mid + 1] から右へ足していきます。左右で見るマスの数を合わせると、ちょうどその範囲の長さになるので、線形時間で済みます。</p>
+<p>三つの候補がそろったら、合計がいちばん大きいものを選びます。それがこの範囲の答えです。これが「結合」のステップです。</p>
+
+<h3>インタラクティブ図解：分割統治法で最大部分配列を探す</h3>
+<p>上の木は再帰の構造です。各ノードは一つの部分問題を表し、ラベルは担当する範囲です（たとえば <code>0–7</code> は A[0..7] を表します）。答えが出ると、ノードの下にその範囲の最大の和が書き込まれます。下は配列そのものです。灰色のマスはいま扱っていない範囲、青は「真ん中をまたぐ」候補区間、マスの下の小さな数字は真ん中から外側へ足していく途中経過、緑はその範囲で最終的に選ばれた答えです。数を入れ替えたり、「すべて負の数」の場合を試したり、入力欄に自分で数を打ち込んだりもできます。</p>
+<figure class="viz" data-viz="ch04-max-subarray">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code" aria-label="分割統治法で最大部分配列を求める Python コード">
+<li>def max_subarray_dc(a, lo, hi):</li>
+<li>    if lo == hi:                  # 数が一つだけ</li>
+<li>        return a[lo]</li>
+<li>    mid = (lo + hi) // 2</li>
+<li>    left = max_subarray_dc(a, lo, mid)        # 左半分</li>
+<li>    right = max_subarray_dc(a, mid + 1, hi)   # 右半分</li>
+<li>    cross = max_crossing(a, lo, mid, hi)      # 真ん中をまたぐ</li>
+<li>    return max(left, right, cross)</li>
+<li>def max_crossing(a, lo, mid, hi):</li>
+<li>    total, best_left = 0, float("-inf")</li>
+<li>    for i in range(mid, lo - 1, -1):   # 真ん中から左へ</li>
+<li>        total += a[i]</li>
+<li>        best_left = max(best_left, total)</li>
+<li>    total, best_right = 0, float("-inf")</li>
+<li>    for j in range(mid + 1, hi + 1):   # 真ん中から右へ</li>
+<li>        total += a[j]</li>
+<li>        best_right = max(best_right, total)</li>
+<li>    return best_left + best_right</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>一度通しでたどってみる</h3>
+<p>お店のデータ A = [2, −4, 3, −1, 2, −3, 4, −6] で、いちばん上の段をたどってみましょう。真ん中の位置は 3 なので、左半分は A[0..3] = [2, −4, 3, −1]、右半分は A[4..7] = [2, −3, 4, −6] です。</p>
+<p>再帰が教えてくれるのは、左半分のいちばんよい区間は [3]（合計 3）、右半分のいちばんよい区間は [4]（合計 4）ということです。次に、真ん中をまたぐ候補を探します。A[3] = −1 から左へ足していくと −1、2、−2、0 となり、最大は 2（A[2] から始まる区間）です。A[4] = 2 から右へ足していくと 2、−1、3、−3 となり、最大は 3（A[6] までの区間）です。したがって真ん中をまたぐいちばんよい区間は A[2..6] = [3, −1, 2, −3, 4] で、合計は 2 + 3 = 5 です。三つの候補 3、4、5 のうち最大は 5 なので、答えは A[2..6] です。</p>
+<p>この答えの中には −1 と −3 という二つの負の数がはさまっていることに注目してください。左半分だけ、右半分だけを見ていては見つかりません。「真ん中をまたいで」はじめて見えてきます。これこそが三つ目の候補が必要な理由です。</p>
+
+<h3>なぜ正しいのか？</h3>
+<p>配列の長さについての数学的帰納法で確かめられます。長さが 1 のとき、連続した区間はその数ひとつだけで、アルゴリズムはそれをそのまま返すので正しいです。長さがもっと長いときは、短い配列に対しては再帰が必ず正しい答えを返すと仮定します。本当に最もよい区間は、三つの位置のどれかにあります。左半分にすっぽり入っているなら、その合計は左半分の最大値に等しくなります（帰納法の仮定により left は正しい）。右半分の場合も同じです。真ん中をまたいでいるなら、「A[mid] で終わる区間」と「A[mid + 1] から始まる区間」に分けられ、それぞれ best_left、best_right よりよくなることはないので、合計は cross を超えません。そして cross 自体も、実在するある連続区間の合計です。三つの場合がすべてカバーされているので、最大値をとれば必ず正しい答えになります。</p>
+
+<h3>どれくらい時間がかかる？</h3>
+<p>半分の大きさの部分問題二つに分け、真ん中をまたぐ計算では範囲全体を一度なめるので、</p>
+<div class="formula">T(<var>n</var>) = 2T(<var>n</var>/2) + Θ(<var>n</var>)</div>
+<p>となります。これはマージソートの漸化式とまったく同じで、答えは Θ(<var>n</var> log <var>n</var>) です。直感的には、再帰木はおよそ log<sub>2</sub> <var>n</var> 段あり、各段ではすべての部分問題の「真ん中をまたぐ」計算を合わせると、どの数もちょうど 1 回ずつ見ることになるので、1 段あたり Θ(<var>n</var>) かかります。総当たりの Θ(<var>n</var><sup>2</sup>) と比べると、<var>n</var> が 100 万のとき、およそ 5 万倍速くなります。</p>
+
+<h3>線形時間のもう一つの道：Kadane のアルゴリズム</h3>
+<p>分割統治法はとても役に立つ考え方の道具ですが、いつも最速とは限りません。最大部分配列は、実は配列を 1 回なめるだけで解けます。この方法はふつう Kadane のアルゴリズムと呼ばれます。</p>
+<p>コツは、問いを変えることです。各位置 <var>i</var> について、「<strong>必ず A[<var>i</var>] で終わる</strong>」連続区間の中で、合計の最大はいくつでしょうか？これを cur と呼びます。A[<var>i</var>] で終わる区間は二種類しかありません。A[<var>i</var>] ひとつだけのものか、「A[<var>i</var> − 1] で終わるどこかの区間」に A[<var>i</var>] をつなげたものです。後者でいちばんよいのは、一つ前のマスの cur に A[<var>i</var>] をつなげたものです。したがって</p>
+<div class="formula">cur<sub><var>i</var></sub> = max(A[<var>i</var>], cur<sub><var>i</var>−1</sub> + A[<var>i</var>])</div>
+<p>となります。平たくいえば、それまでためてきた cur が負なら、背負っていても足を引っぱるだけなので、自分から新しく始めます。そうでなければつなげていきます。途中で見た最大の cur を覚えておけば、それが答えです。どの数も 1 回しか見ないので時間は Θ(<var>n</var>)、追加の領域は変数二つだけです。</p>
+<figure class="viz" data-viz="ch04-kadane">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code" aria-label="Kadane のアルゴリズムの Python コード">
+<li>def kadane(a):</li>
+<li>    cur = best = a[0]</li>
+<li>    for x in a[1:]:</li>
+<li>        cur = max(x, cur + x)    # つなげるか、新しく始めるか</li>
+<li>        best = max(best, cur)</li>
+<li>    return best</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+<p>では、なぜ分割統治法を学ぶ価値があるのでしょうか。「分けて、それぞれ解き、境界をまたぐ部分を処理する」というパターンには、Kadane のような近道が見つからない問題がたくさんあるからです。たとえば平面上で最も近い 2 点を探す問題、転倒数を数える問題、巨大な整数のかけ算などです。一方で Kadane の「このマスで終わる最良の答え」は、<a href="{{link:ch14}}">動的計画法</a>の典型的な考え方で、あとでまた出会います。同じ問題をまったく違う二つの角度から解けること自体が、とてもよい学びです。</p>
+
+<h2>行列の積と Strassen のひらめき</h2>
+<p>次は、分割統治法が大活躍する例です。<var>n</var> × <var>n</var> の行列 A と B をかけるとき、答え C の各成分 C[<var>i</var>][<var>j</var>] は、A の第 <var>i</var> 行と B の第 <var>j</var> 列を「対応する成分どうしかけて足し合わせた」ものです。C には <var>n</var><sup>2</sup> 個の成分があり、それぞれに <var>n</var> 回のかけ算が必要なので、定義どおりに計算すると Θ(<var>n</var><sup>3</sup>) です。行列の積は画像処理、機械学習、物理シミュレーションなど、いたるところに登場します。<var>n</var><sup>3</sup> より速くできるかどうかは、とても実用的な問題です。</p>
+
+<h3>そのまま 4 つに分けても速くならない</h3>
+<p>それぞれの行列を <var>n</var>/2 × <var>n</var>/2 の小さなブロック 4 つに分けます（<var>n</var> は 2 のべき乗とします）。</p>
+<div class="formula">A = [ A<sub>11</sub> A<sub>12</sub> ; A<sub>21</sub> A<sub>22</sub> ]、B = [ B<sub>11</sub> B<sub>12</sub> ; B<sub>21</sub> B<sub>22</sub> ]</div>
+<p>行列の積の規則は「ブロック」に対しても成り立ちます。たとえば C<sub>11</sub> = A<sub>11</sub>B<sub>11</sub> + A<sub>12</sub>B<sub>21</sub> です。C のブロック 4 つそれぞれに小さな行列の積が 2 回ずつ必要で、全部で 8 回の再帰的な積と、Θ(<var>n</var><sup>2</sup>) 分の足し算がかかります。漸化式は</p>
+<div class="formula">T(<var>n</var>) = 8T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</div>
+<p>です。このあとマスター定理を学ぶと、答えはやはり Θ(<var>n</var><sup>3</sup>) だとわかります。直感的にも納得できます。同じ回数のかけ算を、順番を変えてやっているだけだからです。（ちなみに「ブロックに分ける」ためにデータを実際にコピーする必要はありません。各ブロックが何行目・何列目から始まるかを覚えておくだけなので、Θ(1) の時間で済みます。）</p>
+
+<h3>まずは小さな手品から：3 回のかけ算で複素数の積</h3>
+<p>Strassen のアイデアは一見とても不思議なので、小さな例で直感をつかみましょう。二つの複素数をかけます。</p>
+<div class="formula">(<var>a</var> + <var>b</var>i)(<var>c</var> + <var>d</var>i) = (<var>ac</var> − <var>bd</var>) + (<var>ad</var> + <var>bc</var>)i</div>
+<p>このまま計算すると、<var>ac</var>、<var>bd</var>、<var>ad</var>、<var>bc</var> の 4 回のかけ算が必要です。でも実は 3 回で足ります。まず <var>k</var><sub>1</sub> = <var>c</var>(<var>a</var> + <var>b</var>)、<var>k</var><sub>2</sub> = <var>a</var>(<var>d</var> − <var>c</var>)、<var>k</var><sub>3</sub> = <var>b</var>(<var>c</var> + <var>d</var>) を計算すると、実部は <var>k</var><sub>1</sub> − <var>k</var><sub>3</sub>、虚部は <var>k</var><sub>1</sub> + <var>k</var><sub>2</sub> になります。式を展開して確かめてみてください。余分な項がちょうど打ち消し合います。</p>
+<p>かけ算 1 回を、足し算・引き算数回と引き換えにしたわけです。ふつうの数どうしなら、かけ算も足し算も同じくらい速いので、あまり得な取引ではありません。ところが <var>a</var>、<var>b</var>、<var>c</var>、<var>d</var> がそれぞれ<strong>大きな行列</strong>だったら、話はまったく変わります。「かけ算」1 回は再帰呼び出しまるごと 1 回分で、そのコストは Θ(<var>n</var><sup>2</sup>) の足し算よりはるかに大きいのです。かけ算が 1 回減れば、部分問題がまるごと一つ減ります。</p>
+
+<h3>Strassen：7 回で足りる</h3>
+<p>1969 年、Volker Strassen は、小さな行列の積を 7 回使うだけで C を組み立てられる巧みな組み合わせを見つけました。よく使われる書き方の一つを下に示します（覚える必要はありません。「できる」ということが大事です）。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>まず 7 つの積を計算</th><th>足し算・引き算で答えを組み立てる</th></tr></thead>
+  <tbody>
+    <tr><td>M<sub>1</sub> = (A<sub>11</sub> + A<sub>22</sub>)(B<sub>11</sub> + B<sub>22</sub>)</td><td>C<sub>11</sub> = M<sub>1</sub> + M<sub>4</sub> − M<sub>5</sub> + M<sub>7</sub></td></tr>
+    <tr><td>M<sub>2</sub> = (A<sub>21</sub> + A<sub>22</sub>) B<sub>11</sub></td><td>C<sub>12</sub> = M<sub>3</sub> + M<sub>5</sub></td></tr>
+    <tr><td>M<sub>3</sub> = A<sub>11</sub> (B<sub>12</sub> − B<sub>22</sub>)</td><td>C<sub>21</sub> = M<sub>2</sub> + M<sub>4</sub></td></tr>
+    <tr><td>M<sub>4</sub> = A<sub>22</sub> (B<sub>21</sub> − B<sub>11</sub>)</td><td>C<sub>22</sub> = M<sub>1</sub> − M<sub>2</sub> + M<sub>3</sub> + M<sub>6</sub></td></tr>
+    <tr><td>M<sub>5</sub> = (A<sub>11</sub> + A<sub>12</sub>) B<sub>22</sub></td><td></td></tr>
+    <tr><td>M<sub>6</sub> = (A<sub>21</sub> − A<sub>11</sub>)(B<sub>11</sub> + B<sub>12</sub>)</td><td></td></tr>
+    <tr><td>M<sub>7</sub> = (A<sub>12</sub> − A<sub>22</sub>)(B<sub>21</sub> + B<sub>22</sub>)</td><td></td></tr>
+  </tbody>
+</table></div>
+<p>一つだけ確かめてみましょう。C<sub>12</sub> = M<sub>3</sub> + M<sub>5</sub> = A<sub>11</sub>B<sub>12</sub> − A<sub>11</sub>B<sub>22</sub> + A<sub>11</sub>B<sub>22</sub> + A<sub>12</sub>B<sub>22</sub> = A<sub>11</sub>B<sub>12</sub> + A<sub>12</sub>B<sub>22</sub> となり、まさに求めたいものです。ほかの 3 つも同じように展開して確かめられます（少し面倒なので、ノートブックではプログラムで確かめます）。行列の積には交換法則が成り立たないので、展開するときは各項の左右の順番を入れ替えないように注意してください。</p>
+<p>こうして漸化式は次のようになります。</p>
+<div class="formula">T(<var>n</var>) = 7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>) = Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>) ≈ Θ(<var>n</var><sup>2.81</sup>)</div>
+<p>8 が 7 になっただけで、指数は 3 から 2.81 に下がりました。<var>n</var> = 1000 のとき、<var>n</var><sup>3</sup> と <var>n</var><sup>2.81</sup> はおよそ 3.8 倍ちがい、<var>n</var> が大きくなるほど差は広がります。<var>n</var><sup>3</sup> は破れないと思われていた当時、この結果は大きな衝撃でした。その後の研究者たちは似た路線で改良を重ね、現在知られている理論上の最良の上界はおよそ <var>n</var><sup>2.37</sup> です。</p>
+<div class="note">実際には、Strassen のアルゴリズムで増える足し算・引き算には無視できない定数がかかり、数値誤差も大きくなりがちです。そのため、行列がとても大きいときだけ使い、小さなブロックではふつうのかけ算に戻すのが一般的です。「漸近的に速い」ことと「あなたのコンピュータで速い」ことは別の話で、ノートブックではそれを自分の目で確かめられる小さな実験を用意しています。</div>
+<p>同じ手品は巨大な整数のかけ算にも使えます。<var>n</var> 桁の数二つをそれぞれ前半と後半に分けると、本来は半分の長さのかけ算が 4 回必要ですが、複素数と似たテクニックで 3 回に減らせます。すると T(<var>n</var>) = 3T(<var>n</var>/2) + Θ(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>) ≈ Θ(<var>n</var><sup>1.58</sup>) となります。これが Karatsuba のかけ算です。</p>
+
+<h2>漸化式を解く三つの道具</h2>
+<p>分割統治法のアルゴリズムを書くと、手もとには T(<var>n</var>) = 7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>) のような漸化式が残ります。これは「私は小さな自分を使って自分を表しています。さて、私はいったいどれくらい大きいでしょう？」というなぞなぞのようなものです。この節では三つの解き方を紹介します。それぞれ得意なことがちがいます。</p>
+<ul>
+  <li><strong>再帰木</strong>：再帰を木として描き、1 段ずつ足し合わせます。答えを「予想」したり、直感をつかんだりするのに最適です。</li>
+  <li><strong>マスター定理</strong>：T(<var>n</var>) = <var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>) という形にそのまま当てはめられる、できあいの公式です。いちばん手っ取り早い方法です。</li>
+  <li><strong>代入法</strong>：まず答えを予想し、それを数学的帰納法で証明します。いちばん厳密で、どんな形にも使えますが、よい予想が先に必要です。</li>
+</ul>
+<p>始める前に、小さな心配ごとを一つ片づけておきましょう。実際の漸化式は、<var>n</var> がいつも偶数とは限らないので、T(⌊<var>n</var>/2⌋) + T(⌈<var>n</var>/2⌉) のような形になりがちです。アルゴリズムで出会うほとんどの場合、床関数・天井関数の記号を外して単に <var>n</var>/2 と書いても、Θ の答えは変わりません。これは厳密に証明できるので、以降は安心して省略し、式をすっきりさせます。また、<var>n</var> が十分小さいときは T(<var>n</var>) = Θ(1) だと常に仮定するので、基底ケースはよく省略します。</p>
+
+<h3>再帰木：1 段ずつ足し合わせる</h3>
+<p>再帰木（recursion tree）は、いちばん絵が浮かびやすい方法です。根は元の問題を表し、それ自身が <var>f</var>(<var>n</var>) の仕事（分割と結合）をします。根には <var>a</var> 個の子があり、それぞれが大きさ <var>n</var>/<var>b</var> の部分問題を表して、<var>f</var>(<var>n</var>/<var>b</var>) の仕事をします。子にもまた子があり……と続き、大きさ 1 の葉に行き着きます。アルゴリズム全体の仕事量は、木のすべてのノードの仕事量を足したものです。</p>
+<p>足し算の順番は「1 段ずつ」がいちばん便利です。第 <var>i</var> 段には <var>a</var><sup><var>i</var></sup> 個のノードがあり、それぞれの大きさは <var>n</var>/<var>b</var><sup><var>i</var></sup> なので、この段の仕事量の合計は <var>a</var><sup><var>i</var></sup> · <var>f</var>(<var>n</var>/<var>b</var><sup><var>i</var></sup>) です。木はおよそ log<sub><var>b</var></sub> <var>n</var> 段あり、いちばん下の葉は全部で <var>a</var><sup>log<sub><var>b</var></sub> <var>n</var></sup> = <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup> 枚あります（この等式は両辺の対数をとれば確かめられます）。</p>
+<p>Karatsuba の T(<var>n</var>) = 3T(<var>n</var>/2) + <var>n</var> を例にとりましょう。第 0 段は <var>n</var>、第 1 段は大きさ <var>n</var>/2 のノードが 3 つで合計 (3/2)<var>n</var>、第 2 段は合計 (3/2)<sup>2</sup><var>n</var>……と、1 段下がるごとに仕事量は 1.5 倍になります。これはだんだん大きくなる等比数列なので、合計は最後の項、つまり葉の段で決まります。葉は <var>n</var><sup>log<sub>2</sub> 3</sup> 枚で、それぞれ Θ(1) です。したがって T(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>) です。</p>
+<p>再帰木は、分け方が均等でない場合にも使えます。たとえば T(<var>n</var>) = T(<var>n</var>/4) + T(3<var>n</var>/4) + <var>n</var> では、どの段でも部分問題の大きさを足すと <var>n</var> のままなので、各段の仕事量は（まだどの枝も底に着いていなければ）<var>n</var> です。いちばん短い道は毎回 1/4 に縮むので、およそ log<sub>4</sub> <var>n</var> 段で底に着きます。いちばん長い道は毎回 3/4 にしか縮まないので、およそ log<sub>4/3</sub> <var>n</var> 段かかります。したがって仕事量の合計は <var>n</var> log<sub>4</sub> <var>n</var> と <var>n</var> log<sub>4/3</sub> <var>n</var> のあいだにあり、どちらも Θ(<var>n</var> log <var>n</var>) です。</p>
+
+<h3>インタラクティブ図解：再帰木エクスプローラー</h3>
+<p><var>a</var>、<var>b</var>、<var>f</var>(<var>n</var>) を選び、「次へ」を押すと、木が 1 段ずつ描かれていきます。左の円は部分問題（数字は大きさ。部分問題が多すぎるときは一部だけ描きます）、右の棒はその段の仕事量の合計です。最後のステップでは、どの段がいちばん重いか、合計はいくつか、そしてマスター定理のどのケースにあたるかを教えてくれます。上のボタンをいろいろ試してみてください。特に「素朴な行列の積」と「Strassen」を比べてみましょう。<var>a</var> が 1 ちがうだけで、葉の数は何倍も変わります。</p>
+<figure class="viz" data-viz="ch04-recursion-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 段ずつ見ていきましょう。</p>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>マスター定理：重いのは根か、葉か？</h3>
+<p>エクスプローラーで遊んでみると、ある規則に気づいたかもしれません。1 段下がるごとに、その段の仕事量の合計はだいたい一定の倍率でかけ算されていきます。<var>f</var>(<var>n</var>) = <var>n</var><sup><var>d</var></sup> を例にとると、第 <var>i</var> 段は <var>a</var><sup><var>i</var></sup> (<var>n</var>/<var>b</var><sup><var>i</var></sup>)<sup><var>d</var></sup> = <var>n</var><sup><var>d</var></sup> · (<var>a</var>/<var>b</var><sup><var>d</var></sup>)<sup><var>i</var></sup> となり、倍率は <var>r</var> = <var>a</var>/<var>b</var><sup><var>d</var></sup> です。木全体の合計は等比数列で、等比数列の運命は三通りしかありません。</p>
+<ul>
+  <li><var>r</var> &gt; 1：下へ行くほど重くなり、合計は最後の項（葉）で決まります。</li>
+  <li><var>r</var> = 1：どの段も同じ重さで、合計は「1 段分 × 段数」となり、log <var>n</var> の因子が一つ増えます。</li>
+  <li><var>r</var> &lt; 1：下へ行くほど軽くなり、合計は最初の項（根）で決まります。</li>
+</ul>
+<p>マスター定理（master theorem）は、この観察を一般的な形で書いたものです。比べるのは二つの量、つまり根の仕事量 <var>f</var>(<var>n</var>) と、葉の総数 <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup> です。</p>
+<aside class="callout def"><p class="callout-title">マスター定理</p><p><var>a</var> ≥ 1、<var>b</var> &gt; 1 を定数、<var>f</var>(<var>n</var>) を非負の関数とし、T(<var>n</var>) = <var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>) とします。<var>c</var> = log<sub><var>b</var></sub> <var>a</var> とおきます。</p><p><strong>ケース 1（葉が支配する）：</strong><var>f</var>(<var>n</var>) が <var>n</var><sup><var>c</var></sup> より「多項式の差だけ」小さいとき、つまりある ε &gt; 0 があって <var>f</var>(<var>n</var>) = O(<var>n</var><sup><var>c</var> − ε</sup>) となるとき、T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup>) です。</p><p><strong>ケース 2（同じ重さ）：</strong>ある <var>k</var> ≥ 0 について <var>f</var>(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log<sup><var>k</var></sup> <var>n</var>) なら、T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log<sup><var>k</var>+1</sup> <var>n</var>) です。いちばんよく出てくるのは <var>k</var> = 0 の場合で、T(<var>n</var>) = Θ(<var>n</var><sup><var>c</var></sup> log <var>n</var>) です。</p><p><strong>ケース 3（根が支配する）：</strong><var>f</var>(<var>n</var>) = Ω(<var>n</var><sup><var>c</var> + ε</sup>)（多項式の差だけ大きい）であり、さらに「規則性の条件」、つまりある定数 <var>q</var> &lt; 1 があって、<var>n</var> が十分大きいとき <var>a</var> · <var>f</var>(<var>n</var>/<var>b</var>) ≤ <var>q</var> · <var>f</var>(<var>n</var>) が成り立つなら、T(<var>n</var>) = Θ(<var>f</var>(<var>n</var>)) です。</p></aside>
+<p>規則性の条件は抽象的に聞こえますが、言っているのは「次の段の合計は、この段より一定の割合で確かに小さい」ということ、つまり再帰木が本当に下へ行くほど軽くなる、ということだけです。<var>n</var><sup><var>d</var></sup> や <var>n</var><sup><var>d</var></sup> log <var>n</var> のようなよくある関数なら、ケース 3 の範囲に入っていればこの条件は自動的に成り立つので、実際に使うときはふつう気にしなくて大丈夫です。</p>
+<p>この章の例で練習してみましょう。</p>
+<ul>
+  <li>マージソート、最大部分配列：<var>a</var> = 2、<var>b</var> = 2、<var>c</var> = 1 で、<var>f</var>(<var>n</var>) = Θ(<var>n</var>) はちょうど <var>n</var><sup>1</sup> と同じ。ケース 2 で Θ(<var>n</var> log <var>n</var>)。</li>
+  <li>二分探索：<var>a</var> = 1、<var>b</var> = 2、<var>c</var> = 0 で、<var>f</var>(<var>n</var>) = Θ(1) = Θ(<var>n</var><sup>0</sup>)。ケース 2 で Θ(log <var>n</var>)。</li>
+  <li>素朴な分割統治による行列の積：<var>a</var> = 8、<var>b</var> = 2、<var>c</var> = 3 で、<var>f</var>(<var>n</var>) = Θ(<var>n</var><sup>2</sup>) は <var>n</var><sup>3</sup> より小さい。ケース 1 で Θ(<var>n</var><sup>3</sup>)。</li>
+  <li>Strassen：<var>a</var> = 7、<var>b</var> = 2、<var>c</var> = log<sub>2</sub> 7 ≈ 2.81 で、<var>f</var>(<var>n</var>) = Θ(<var>n</var><sup>2</sup>) のほうが小さい。ケース 1 で Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>)。</li>
+  <li>T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var><sup>2</sup>：<var>c</var> = 1 で、<var>f</var>(<var>n</var>) = <var>n</var><sup>2</sup> のほうが大きく、さらに 2(<var>n</var>/2)<sup>2</sup> = <var>n</var><sup>2</sup>/2 ≤ (1/2)<var>n</var><sup>2</sup> なので規則性の条件も成り立ちます。ケース 3 で Θ(<var>n</var><sup>2</sup>)。</li>
+</ul>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>マスター定理の三つのケースのあいだには「すき間」があります。たとえば T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var>/log <var>n</var> では、<var>f</var>(<var>n</var>) は <var>n</var> より小さいものの、log 一つ分しか小さくなく、多項式の差ではないのでケース 1 には入りません。<var>n</var> log<sup><var>k</var></sup> <var>n</var>（<var>k</var> ≥ 0）の形でもないので、ケース 2 にも入りません。こういうときマスター定理は使えないので、再帰木か代入法に戻ります（答えは Θ(<var>n</var> log log <var>n</var>) です）。当てはめる前に、形が本当に合っているかを確かめましょう。</p></aside>
+
+<h3>代入法：まず予想して、それから証明する</h3>
+<div class="note">この小節では数学的帰納法を使うので、少し抽象的です。はじめて読むときは飛ばしてもかまいません。厳密な証明が必要になったときに戻ってきてください。</div>
+<p>代入法（substitution method）は二段階です。まず答えの形を予想し、次にそれを数学的帰納法で証明しながら、定数がいくつであればよいかを見つけます。予想のよりどころは、再帰木でも、マスター定理でも、すでに知っている漸化式との似かたでもかまいません。</p>
+<p>たとえば T(<var>n</var>) = 3T(⌊<var>n</var>/3⌋) + <var>n</var>、T(1) = T(2) = 1 を考えます。マージソートとよく似ているので、T(<var>n</var>) ≤ <var>k</var> · <var>n</var> log<sub>3</sub> <var>n</var> と予想します。<var>k</var> はまだ決めていない定数で、<var>n</var> ≥ 3 のときだけ成り立てばよいことにします（log<sub>3</sub> 1 = 0 なので、<var>n</var> = 1 ではこの上界が 0 になり、成り立ちようがありません。これはよくある小さなやっかいごとです）。</p>
+<p><strong>帰納ステップ：</strong><var>n</var> より小さく、かつ 3 以上のすべての数で成り立つと仮定します。<var>n</var> ≥ 9 のときは ⌊<var>n</var>/3⌋ ≥ 3 なので、仮定が使えます。</p>
+<div class="formula">T(<var>n</var>) ≤ 3 · <var>k</var>⌊<var>n</var>/3⌋ log<sub>3</sub>⌊<var>n</var>/3⌋ + <var>n</var> ≤ <var>k</var><var>n</var>(log<sub>3</sub> <var>n</var> − 1) + <var>n</var> = <var>k</var><var>n</var> log<sub>3</sub> <var>n</var> − (<var>k</var> − 1)<var>n</var></div>
+<p><var>k</var> ≥ 1 なら最後の項は「非負のものを引いている」だけなので、T(<var>n</var>) ≤ <var>k</var><var>n</var> log<sub>3</sub> <var>n</var> となり、帰納法が成り立ちます。</p>
+<p><strong>基底ケース：</strong><var>n</var> = 3 から 8 までの六つの数では、再帰がすぐ T(1) か T(2) にぶつかるので、帰納法の仮定が使えません。でも有限個しかないので、実際に値を計算し（たとえば T(3) = 6、T(8) = 3T(2) + 8 = 11）、六つすべてが不等式を満たすように <var>k</var> を十分大きくとれば済みます（<var>k</var> = 2 で十分です）。二つを合わせて、T(<var>n</var>) = O(<var>n</var> log <var>n</var>) が証明できました。</p>
+<p>代入法にはよくある落とし穴があります。T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var> が O(<var>n</var><sup>2</sup>) であることを示したいとして、そのまま T(<var>n</var>) ≤ <var>k</var><var>n</var><sup>2</sup> と予想して代入すると、T(<var>n</var>) ≤ 4<var>k</var>(<var>n</var>/2)<sup>2</sup> + <var>n</var> = <var>k</var><var>n</var><sup>2</sup> + <var>n</var> となります。これは ≤ <var>k</var><var>n</var><sup>2</sup> では<strong>ありません</strong>。<var>n</var> だけはみ出しています。ここで「<var>k</var><var>n</var><sup>2</sup> + <var>n</var> = O(<var>n</var><sup>2</sup>) だから証明終わり」と書いてはいけません。帰納法で証明すべきなのは<strong>まったく同じ不等式</strong>で、定数 <var>k</var> がステップごとにこっそり大きくなってはいけないのです。解決策は意外にも、「もっと強い」答えを予想することです。T(<var>n</var>) ≤ <var>k</var><var>n</var><sup>2</sup> − <var>d</var><var>n</var> と予想して代入すると、4(<var>k</var>(<var>n</var>/2)<sup>2</sup> − <var>d</var><var>n</var>/2) + <var>n</var> = <var>k</var><var>n</var><sup>2</sup> − 2<var>d</var><var>n</var> + <var>n</var> となり、<var>d</var> ≥ 1 なら ≤ <var>k</var><var>n</var><sup>2</sup> − <var>d</var><var>n</var> です。低次の項を一つ余分に引いて帰納法の仮定を強くすると、かえって証明がすんなり通ります。これは代入法でとても役に立つ小技です。</p>
+
+<h3>もっと一般的な場合：Akra–Bazzi</h3>
+<p>マスター定理は、部分問題がすべて同じ大きさであることを求めます。T(<var>n</var>) = T(<var>n</var>/4) + T(3<var>n</var>/4) + <var>n</var> のように大きさがちがう場合は、より一般的な Akra–Bazzi の方法が使えます。まず、「各部分問題の係数 × 縮小率の <var>p</var> 乗」を足すとちょうど 1 になる数 <var>p</var> を見つけます。この例では (1/4)<sup><var>p</var></sup> + (3/4)<sup><var>p</var></sup> = 1 なので <var>p</var> = 1 です。すると答えは、<var>n</var><sup><var>p</var></sup> に「1 + （<var>f</var>(<var>u</var>)/<var>u</var><sup><var>p</var>+1</sup> を 1 から <var>n</var> まで積分したもの）」をかけたものになり、ここでは <var>n</var> · (1 + ln <var>n</var>) = Θ(<var>n</var> log <var>n</var>) です。再帰木で得た結論と一致しますね。<var>p</var> は「葉の実質的な数が <var>n</var><sup><var>p</var></sup>」だと考えるとよく、マスター定理の log<sub><var>b</var></sub> <var>a</var> と同じ役割を果たしています。強力な方法ですが計算は面倒なので、存在を知っていて、必要なときに調べられれば十分です。</p>
+
+<h2>まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題と方法</th><th>漸化式</th><th>時間計算量</th><th>マスター定理</th></tr></thead>
+  <tbody>
+    <tr><td>二分探索</td><td>T(<var>n</var>/2) + Θ(1)</td><td>Θ(log <var>n</var>)</td><td>ケース 2</td></tr>
+    <tr><td>高速べき乗（<var>x</var><sup><var>n</var></sup>）</td><td>T(<var>n</var>/2) + Θ(1)</td><td>Θ(log <var>n</var>)</td><td>ケース 2</td></tr>
+    <tr><td>マージソート</td><td>2T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>ケース 2</td></tr>
+    <tr><td>最大部分配列（分割統治法）</td><td>2T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>ケース 2</td></tr>
+    <tr><td>最大部分配列（Kadane）</td><td>再帰は不要</td><td>Θ(<var>n</var>)</td><td>—</td></tr>
+    <tr><td>Karatsuba の巨大整数のかけ算</td><td>3T(<var>n</var>/2) + Θ(<var>n</var>)</td><td>Θ(<var>n</var><sup>log<sub>2</sub> 3</sup>) ≈ Θ(<var>n</var><sup>1.58</sup>)</td><td>ケース 1</td></tr>
+    <tr><td>行列の積（定義どおり、または素朴な分割統治）</td><td>8T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>ケース 1</td></tr>
+    <tr><td>Strassen の行列積</td><td>7T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var><sup>log<sub>2</sub> 7</sup>) ≈ Θ(<var>n</var><sup>2.81</sup>)</td><td>ケース 1</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>漸化式の解き方</th><th>得意なこと</th><th>気をつけること</th></tr></thead>
+  <tbody>
+    <tr><td>再帰木</td><td>直感をつかむ、答えを予想する、不均等な分け方を扱う</td><td>合計するとき、最後の段（葉）の数に注意する</td></tr>
+    <tr><td>マスター定理</td><td><var>a</var>T(<var>n</var>/<var>b</var>) + <var>f</var>(<var>n</var>) にそのまま当てはめられ、いちばん手っ取り早い</td><td>三つのケースのあいだにすき間がある。ケース 3 には規則性の条件が必要</td></tr>
+    <tr><td>代入法</td><td>いちばん厳密で、どんな形でも証明できる</td><td>先に正しく予想する必要がある。帰納法の途中で定数をこっそり大きくしない</td></tr>
+    <tr><td>Akra–Bazzi</td><td>部分問題の大きさがちがっても使える</td><td>計算が面倒で、<var>p</var> を求める必要がある</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary>マスター定理を使って、T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var>、T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var><sup>2</sup>、T(<var>n</var>) = 4T(<var>n</var>/2) + <var>n</var><sup>3</sup> の三つの漸化式を解いてください。</summary>
+  <p>三つとも <var>a</var> = 4、<var>b</var> = 2 なので、葉の総数は <var>n</var><sup>log<sub>2</sub> 4</sup> = <var>n</var><sup>2</sup> で、1 段下がるごとに仕事量は 4/2<sup><var>d</var></sup> 倍になります。</p>
+  <p>一つ目は <var>f</var>(<var>n</var>) = <var>n</var> で、倍率は 4/2 = 2 &gt; 1、下へ行くほど重くなります。<var>n</var> は <var>n</var><sup>2</sup> より多項式の差（ε = 1）だけ小さいので、ケース 1 で T(<var>n</var>) = Θ(<var>n</var><sup>2</sup>) です。</p>
+  <p>二つ目は <var>f</var>(<var>n</var>) = <var>n</var><sup>2</sup> で、倍率は 4/4 = 1、どの段も同じ重さです。ケース 2 で T(<var>n</var>) = Θ(<var>n</var><sup>2</sup> log <var>n</var>) です。</p>
+  <p>三つ目は <var>f</var>(<var>n</var>) = <var>n</var><sup>3</sup> で、倍率は 4/8 = 1/2 &lt; 1、下へ行くほど軽くなります。規則性の条件を確かめると、4 · (<var>n</var>/2)<sup>3</sup> = <var>n</var><sup>3</sup>/2 ≤ (1/2) · <var>n</var><sup>3</sup> なので <var>q</var> = 1/2 で成り立ちます。したがってケース 3 で T(<var>n</var>) = Θ(<var>n</var><sup>3</sup>) です。三つを並べてみると、<var>f</var>(<var>n</var>) が「葉に負ける」から「葉と互角」、そして「葉に勝つ」へと移っていくのがわかります。</p>
+</details>
+<details class="exercise">
+  <summary>[−1, 3, −2, 4, −6, 1] の最大部分配列を、分割統治法と Kadane のアルゴリズムでそれぞれ求めてください。</summary>
+  <p><strong>分割統治法（いちばん上の段）：</strong>真ん中の位置は 2 で、左半分は [−1, 3, −2]、右半分は [4, −6, 1] です。左半分のいちばんよい区間は [3] で合計 3、右半分のいちばんよい区間は [4] で合計 4 です。真ん中をまたぐ区間は、A[2] = −2 から左へ足すと −2、1、0 で最大は 1（A[1] から始まる区間）、A[3] = 4 から右へ足すと 4、−2、−1 で最大は 4（A[3] までの区間）です。真ん中をまたぐいちばんよい区間は A[1..3] = [3, −2, 4] で合計 5。三つのうち最大は 5 です。</p>
+  <p><strong>Kadane：</strong>cur は順に −1、3（前の −1 は負なので新しく始める）、1、5、−1、1、best は順に −1、3、3、5、5、5 です。答えはやはり 5 です。まったく別の角度から見ているのに答えが一致するので、よい検算になります。</p>
+</details>
+<details class="exercise">
+  <summary>T(<var>n</var>) = 2T(<var>n</var>/2) + <var>n</var><sup>2</sup> の再帰木を描き、各段の仕事量を求めて、答えが Θ(<var>n</var><sup>2</sup>) になる理由を説明してください。</summary>
+  <p>第 0 段は根だけで、仕事量は <var>n</var><sup>2</sup> です。第 1 段には大きさ <var>n</var>/2 のノードが 2 つあり、それぞれ (<var>n</var>/2)<sup>2</sup> = <var>n</var><sup>2</sup>/4 なので合計 <var>n</var><sup>2</sup>/2。第 2 段には大きさ <var>n</var>/4 のノードが 4 つあり、合計 4 · <var>n</var><sup>2</sup>/16 = <var>n</var><sup>2</sup>/4。1 段下がるごとに仕事量は半分になります。</p>
+  <p>合計は <var>n</var><sup>2</sup>(1 + 1/2 + 1/4 + …) で、かっこの中の等比級数は何項足しても 2 を超えません（<a href="{{link:appA}}">付録 A：数列の和</a>を参照）。葉の段は <var>n</var> 枚でそれぞれ Θ(1) なので、<var>n</var><sup>2</sup> よりずっと小さくなります。したがって合計は <var>n</var><sup>2</sup> と 2<var>n</var><sup>2</sup> + O(<var>n</var>) のあいだにあり、T(<var>n</var>) = Θ(<var>n</var><sup>2</sup>) です。根ひとりで全体の半分以上の仕事を引き受けている、これが「根が支配する」ということです。</p>
+</details>
+<details class="exercise">
+  <summary>代入法で T(<var>n</var>) = 3T(<var>n</var>/3) + 1 が O(<var>n</var>) であることを証明してください。そのまま T(<var>n</var>) ≤ <var>k</var><var>n</var> と予想すると何が起こるでしょうか？どう直せばよいでしょうか？</summary>
+  <p>そのまま T(<var>n</var>) ≤ <var>k</var><var>n</var> と予想して代入すると、T(<var>n</var>) ≤ 3 · <var>k</var>(<var>n</var>/3) + 1 = <var>k</var><var>n</var> + 1 となり、目標の <var>k</var><var>n</var> より 1 多くなって帰納法が成り立ちません。答えがまちがっているわけではなく、予想が「弱すぎて」帰納法を支えきれないのです。</p>
+  <p>直し方は、定数をもう一つ引くことです。T(<var>n</var>) ≤ <var>k</var><var>n</var> − <var>d</var> と予想して代入すると、3(<var>k</var><var>n</var>/3 − <var>d</var>) + 1 = <var>k</var><var>n</var> − 3<var>d</var> + 1 となります。これが ≤ <var>k</var><var>n</var> − <var>d</var> となるには −3<var>d</var> + 1 ≤ −<var>d</var>、つまり <var>d</var> ≥ 1/2 が必要です。<var>d</var> = 1 とし、基底ケースが成り立つように <var>k</var> を十分大きくとれば（たとえば T(1) = 1 ≤ <var>k</var> − 1 なので <var>k</var> = 2）、T(<var>n</var>) ≤ 2<var>n</var> − 1 = O(<var>n</var>) が証明できます。</p>
+</details>
+<details class="exercise">
+  <summary>もし誰かが、2 × 2 のブロック行列の積をかけ算 6 回だけで計算する方法を見つけたら、行列の積の時間計算量はどうなるでしょうか？</summary>
+  <p>漸化式は T(<var>n</var>) = 6T(<var>n</var>/2) + Θ(<var>n</var><sup>2</sup>) になります。葉の数は <var>n</var><sup>log<sub>2</sub> 6</sup> ≈ <var>n</var><sup>2.585</sup> で、<var>n</var><sup>2</sup> より多項式の差だけ大きいので、マスター定理のケース 1 にあたり、T(<var>n</var>) = Θ(<var>n</var><sup>log<sub>2</sub> 6</sup>) ≈ Θ(<var>n</var><sup>2.585</sup>) です。</p>
+  <p>残念ながら、これは起こりません。「2 × 2 のブロックに分け、積の線形結合で答えを組み立てる」という枠組みでは、7 回が最少だと数学者によって証明されています。その後のもっと速いアルゴリズムは、どれもより多くのブロックに分けるか、より複雑な代数的構造を使っています。</p>
+</details>
+<details class="exercise">
+  <summary>T(<var>n</var>) = T(<var>n</var>/2) + T(<var>n</var>/3) + <var>n</var> は部分問題の大きさがちがうので、マスター定理をそのままは使えません。再帰木の考え方で、その増え方の程度を見積もってください。</summary>
+  <p>根の仕事量は <var>n</var> です。第 1 段には大きさ <var>n</var>/2 と <var>n</var>/3 の部分問題が二つあり、仕事量の合計は (1/2 + 1/3)<var>n</var> = (5/6)<var>n</var>。第 2 段の四つの部分問題の大きさを足すと (5/6)<sup>2</sup><var>n</var>……と、1 段下がるごとに仕事量は多くても上の段の 5/6 になります（途中で終わる枝もあるので、さらに少なくなるだけです）。</p>
+  <p>したがって合計は <var>n</var>(1 + 5/6 + (5/6)<sup>2</sup> + …) = 6<var>n</var> を超えず、少なくとも根の <var>n</var> はあるので、T(<var>n</var>) = Θ(<var>n</var>) です。これは Akra–Bazzi の結論とも一致します。(1/2)<sup><var>p</var></sup> + (1/3)<sup><var>p</var></sup> = 1 の解 <var>p</var> は 1 より小さいので、根の <var>f</var>(<var>n</var>) = <var>n</var> がすべてを支配するのです。</p>
+</details>
+
+{{practice}}
+
+<h2>次に学ぶこと</h2>
+<p>この章のアルゴリズムは、入力がどんな形でも同じことをします。次の章<a href="{{link:ch05}}">確率的解析と乱択アルゴリズム</a>では見方を変えます。入力がランダムなら、アルゴリズムは「平均して」どれくらいの時間がかかるのでしょうか？さらに一歩進んで、アルゴリズム自身にサイコロを振らせたら、不運が狙ったようにやってくるのを防げるでしょうか？そこでは確率の基本を少し使います。先にウォーミングアップしたいなら<a href="{{link:appC}}">付録 C：場合の数と確率</a>を、この章で使った等比級数や和のテクニックは<a href="{{link:appA}}">付録 A：数列の和</a>にまとめてあります。</p>

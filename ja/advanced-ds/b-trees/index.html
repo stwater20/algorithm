@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B 木（B-Tree）をわかりやすく図解：ディスクブロック・最小次数 t・ノードの分割と B+ 木｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="B 木がディスクやデータベースに向いている理由を図解でやさしく解説します。最小次数 t の定義、高さの上限 log_t((n+1)/2)、探索で読むブロックの数、下りながら先に分割する挿入、削除のときの借りと併合、そしてデータベースの索引やファイルシステムで B+ 木が果たす役割まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/advanced-ds/b-trees/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/advanced-ds/b-trees/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/advanced-ds/b-trees/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/advanced-ds/b-trees/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/advanced-ds/b-trees/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="B 木（B-Trees）">
+<meta property="og:description" content="B 木がディスクやデータベースに向いている理由を図解でやさしく解説します。最小次数 t の定義、高さの上限 log_t((n+1)/2)、探索で読むブロックの数、下りながら先に分割する挿入、削除のときの借りと併合、そしてデータベースの索引やファイルシステムで B+ 木が果たす役割まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/advanced-ds/b-trees/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/btree.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "B 木（B-Trees）",
+   "description": "B 木がディスクやデータベースに向いている理由を図解でやさしく解説します。最小次数 t の定義、高さの上限 log_t((n+1)/2)、探索で読むブロックの数、下りながら先に分割する挿入、削除のときの借りと併合、そしてデータベースの索引やファイルシステムで B+ 木が果たす役割まで。",
+   "url": "https://algorithm.sectools.tw/ja/advanced-ds/b-trees/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "B 木",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT22M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "B 木",
+     "item": "https://algorithm.sectools.tw/ja/advanced-ds/b-trees/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch18" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../advanced-ds/b-trees/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/advanced-ds/b-trees/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/advanced-ds/b-trees/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18" aria-current="page"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-V">第 V 部　高度なデータ構造</a></li><li aria-current="page">B 木</li></ol></nav>
+<p class="eyebrow">第 18 章 · 第 V 部 高度なデータ構造</p>
+<h1>B 木（B-Trees）</h1>
+<p class="en" lang="en">B-Trees</p>
+<ul class="chips"><li>約 22 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">これまでに学んだ探索木はどれもメモリの中に住んでいて、1 回比べるのも 1 段下りるのも、ほとんど感じられないほど一瞬でした。けれどもデータが多すぎてメモリに入りきらず、ディスクに保存するしかなくなると、「1 段下りる」は「ディスクを 1 回読む」ことになります。これはメモリの中で 1 回比べるより数千倍、場合によっては 10 万倍も遅いのです。B 木は、そんな世界のために設計された探索木です。横に広くて背が低く、ディスクを 1 回読むたびに、データの大部分を候補から外せるようになっています。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>とても大きな図書館で 1 冊の本を探しているところを想像してください。この図書館には少し変わった決まりがあります。「本はどちら側にある？」と知りたくなるたびに、どこかのカウンターまで歩いて聞きに行かなければならず、1 往復に数分かかるのです。</p>
+<p>どのカウンターも「この請求番号より小さければ左へ、大きければ右へ」としか答えてくれないなら、本にたどり着くまでに 20〜30 か所のカウンターを回ることになり、午後がまるごとつぶれてしまいます。でも、どのカウンターにも大きなフロア案内が貼ってあって、「請求番号 0〜999 は 2 階へ、1000〜1999 は 3 階へ、……」と書かれていれば、1 回で範囲を数百分の 1 に絞れるので、3、4 回聞くだけで着くかもしれません。</p>
+<p>この 2 種類のカウンターの違いが、二分探索木と B 木の違いです。歩くこと（ディスクを読むこと）は高くつき、案内表を見ること（メモリの中で比べること）は安上がりです。1 往復がそれほど高くつくのなら、1 回でできるだけたくさんの情報を持ち帰ったほうがよいでしょう。B 木の各ノードは、境界線がびっしり書かれた大きなフロア案内なのです。</p>
+
+<h2 id="s2">ディスクが横に広くて背の低い木を好む理由</h2>
+<p>コンピューターのメモリ（RAM）は速いのですが、容量に限りがあり、電源を切ると中身が消えてしまいます。大量のデータや長く保存したいデータは、ハードディスク（HDD）や SSD に置かれます。こうした記憶装置には共通の性質があります。1 バイトずつ読むのではなく、<strong>ブロック（block）</strong>と呼ばれるかたまりを一度にまるごと読むのです。ブロックの大きさはふつう 4 KB から 16 KB です。</p>
+<p>ハードディスクの場合、まずヘッドを正しいトラックまで動かし、さらに円盤が正しい位置まで回ってくるのを待たなければなりません。この待ち時間だけで数ミリ秒かかります。いったん読み始めれば、ブロック全体を読み終えるのにかかる追加の時間はほんのわずかです。言いかえると、<strong>1 バイト読むのも 8000 バイト読むのも、かかる時間はほとんど同じ</strong>なのです。SSD は動く部品がないのでずっと速いのですが、それでもランダムな読み込み 1 回に数十〜百数十マイクロ秒かかり、メモリより数百倍遅いのです。</p>
+<p>ですからディスクの世界では、データ構造のよしあしを測るいちばん大事なものさしは「何回比べたか」ではなく「いくつのブロックを読んだか」です。10 億件のデータがあるとしましょう。</p>
+<ul>
+  <li>完全にバランスのとれた二分探索木なら、各ノードにはキーが 1 つしかなく、木の高さはおよそ 30 です。1 回の検索で最大 30 個のブロックを読むことになり、ハードディスクでは約 0.3 秒。ウェブサイトの利用者はとっくにしびれを切らしています。</li>
+  <li>各ノードに 1000 個のキーを詰め込み、子を 1001 個持たせれば、木の高さはおよそ 2 になり、1 回の検索で 3 個のブロックを読めば十分です。さらに根はたいていずっとメモリに置かれているので、実際には 1、2 回読むだけで済むかもしれません。</li>
+</ul>
+<p>下の計算機で実感してみましょう。データ量を選び、B 木の最小次数 t（このあときちんと定義しますが、いまは「1 つのノードに入るキーの数のだいたい半分」と考えておいてください）を変えて、ディスクを何回読むかを見てみましょう。</p>
+
+<figure class="viz" data-viz="ch18-btree-height">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">データ量と t を選んで、二分木と B 木がそれぞれディスクを何回読むかを見てみましょう。</p>
+  <noscript><p>このインタラクティブ図解を操作するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>t が数百もあれば木の高さは 1 桁まで下がり、しかもデータ量が 10 億から 1 兆に増えても、高さは 1 段しか増えないことに気づくでしょう。これが対数の底を大きくする威力です。log<sub>2</sub> 10 億はおよそ 30 ですが、log<sub>1000</sub> 10 億はたった 3 です。</p>
+
+<h2 id="s3">B 木の規則</h2>
+<p>B 木は、どれくらい「横に広い」かを 1 つの整数 <var>t</var>（<var>t</var> ≥ 2）で表します。この数を<strong>最小次数（minimum degree）</strong>と呼びます。規則はすべて、この数を中心に回っています。</p>
+
+<aside class="callout def"><p class="callout-title">定義：最小次数 t の B 木</p>
+<p>1. 各ノードは<strong>小さい順に並んだ</strong>キーの列を持つ。ノードのキーが <var>k</var> 個で、葉でなければ、子はちょうど <var>k</var> + 1 個ある。<br>
+2. キーは子どうしの境界線である。<var>i</var> 番目の子の下にあるキーはどれも、<var>i</var> − 1 番目のキーと <var>i</var> 番目のキーの間にある（いちばん左の子には下限がなく、いちばん右の子には上限がない）。<br>
+3. すべての葉は同じ段にある。<br>
+4. どのノードもキーは多くても 2<var>t</var> − 1 個（つまり子は多くても 2<var>t</var> 個）。キーがちょうど 2<var>t</var> − 1 個のノードを「満杯」と呼ぶ。<br>
+5. 根を除くどのノードも、キーを少なくとも <var>t</var> − 1 個持つ（葉でなければ、子を少なくとも <var>t</var> 個持つ）。根は、木が空でなければキーを少なくとも 1 個持つ。</p>
+</aside>
+
+<figure class="diagram"><svg viewBox="0 0 520 175" role="img" aria-label="20、40、60 の 3 つのキーを持つ B 木のノード。下には 4 つの子があり、それぞれ 20 より小さいキー、20〜40 のキー、40〜60 のキー、60 より大きいキーを受け持ちます">
+  <rect x="110" y="18" width="300" height="46" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+  <line x1="210" y1="18" x2="210" y2="64" stroke="var(--line)" stroke-width="2"/>
+  <line x1="310" y1="18" x2="310" y2="64" stroke="var(--line)" stroke-width="2"/>
+  <text x="160" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">20</text>
+  <text x="260" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">40</text>
+  <text x="360" y="47" text-anchor="middle" fill="currentColor" font-size="18" font-weight="700">60</text>
+  <line x1="114" y1="64" x2="60" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="210" y1="64" x2="200" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="310" y1="64" x2="320" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <line x1="406" y1="64" x2="460" y2="118" stroke="var(--c-key)" stroke-width="2.5"/>
+  <rect x="14" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="154" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="274" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="414" y="118" width="92" height="38" rx="10" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="60" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">20 より小さい</text>
+  <text x="200" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">20〜40</text>
+  <text x="320" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">40〜60</text>
+  <text x="460" y="142" text-anchor="middle" fill="var(--muted)" font-size="14">60 より大きい</text>
+</svg><figcaption>キーが 3 個のノードには、子が 4 個あります。キーは道しるべのように、どの子へ進めばよいかを教えてくれます。</figcaption></figure>
+
+<p>どの規則にも、守りたいものがあります。</p>
+<ul>
+  <li><strong>キーが並んでいて境界線になっている</strong>ので、1 つのノードの中でどの子へ進むかを決められます。二分探索木の「小さければ左、大きければ右」と同じ考え方で、ただ一度に選べる方向がたくさんあるだけです。</li>
+  <li><strong>すべての葉が同じ段にある</strong>ということは、この木がいつも完全にバランスがとれているということです。根からどの葉へ向かっても、通るノードの数は同じで、特別に長い道はありません。</li>
+  <li><strong>キーは多くても 2<var>t</var> − 1 個</strong>なので、1 つのノードがちょうど 1 つのディスクブロックに収まります。実際には、先にブロックの大きさを決めて、そこから逆算して <var>t</var> を決めます。</li>
+  <li><strong>キーは少なくとも <var>t</var> − 1 個</strong>という決まりは、木が「ひょろ長く」ならないようにするためです。どのノードも少なくとも半分は埋まっているので、枝分かれが十分に多く、高さも十分に低く、ディスクの空間もあまり無駄になりません。</li>
+</ul>
+<p><var>t</var> = 2 のとき、各ノードのキーは 1〜3 個、子は 2〜4 個で、この木には <strong>2-3-4 木</strong>という特別な名前があります。実はこれは<a href="../../../ja/data-structures/red-black-trees/">赤黒木</a>と表裏一体です。2-3-4 木の各ノードを、黒いノード 1 つと赤いノードいくつかに分ければ、赤黒木になります。ですから赤黒木の回転の規則が覚えにくいと感じたら、B 木の視点から見直してみると、すっきり分かることがよくあります。</p>
+<div class="note">「B 木」の B がいったい何を表すのかは、考案した人たちでさえ正式には説明していません。balanced（バランスのとれた）だという人もいれば、broad（広い）だという人も、考案者が勤めていた会社の名前だという人もいます。ちょっとした歴史のなぞとして楽しんでください。</div>
+
+<h2 id="s4">どれくらい背が低いのか</h2>
+<p>B 木のいちばん大切な保証は、その高さです。直感的には、1 段下りるごとにノードの数が少なくとも <var>t</var> 倍になるので、高さはおよそ log<sub><var>t</var></sub> <var>n</var> です。正確に言うと次のようになります。</p>
+<aside class="callout key"><p class="callout-title">ポイント：高さの上限</p>
+<p>キーが <var>n</var> 個（<var>n</var> ≥ 1）で最小次数が <var>t</var> の B 木の高さ <var>h</var>（根から葉までに通る辺の数）は、次を満たします。</p>
+<div class="formula"><var>h</var> ≤ log<sub><var>t</var></sub>((<var>n</var> + 1) / 2)</div>
+</aside>
+<p>なぜでしょう？ ここの導き方は難しくありませんが、最初に読むときは飛ばして結論だけ覚えてもかまいません。高さ <var>h</var> の B 木には、キーが「最低でも」いくつ必要かを考えます。キーをできるだけ少なくするには、どのノードにも最低限のキーしか入れないようにします。</p>
+<ul>
+  <li>0 段目は根だけで、キーは少なくとも 1 個なので、子は少なくとも 2 個です。</li>
+  <li>1 段目には少なくとも 2 個のノードがあり、それぞれ子を少なくとも <var>t</var> 個持つので、2 段目には少なくとも 2<var>t</var> 個のノードがあります。</li>
+  <li>同じように続けると、<var>i</var> 段目（<var>i</var> ≥ 1）には少なくとも 2<var>t</var><sup><var>i</var>−1</sup> 個のノードがあり、それぞれキーを少なくとも <var>t</var> − 1 個持ちます。</li>
+</ul>
+<p>これらを全部足すと、次のようになります。</p>
+<div class="formula"><var>n</var> ≥ 1 + (<var>t</var> − 1) · (2 + 2<var>t</var> + 2<var>t</var><sup>2</sup> + … + 2<var>t</var><sup><var>h</var>−1</sup>) = 1 + 2(<var>t</var><sup><var>h</var></sup> − 1) = 2<var>t</var><sup><var>h</var></sup> − 1</div>
+<p>途中の変形では、等比数列の和 (<var>t</var> − 1)(1 + <var>t</var> + … + <var>t</var><sup><var>h</var>−1</sup>) = <var>t</var><sup><var>h</var></sup> − 1 を使っています。整理すると <var>t</var><sup><var>h</var></sup> ≤ (<var>n</var> + 1) / 2 となり、両辺で <var>t</var> を底とする対数をとれば、上の結論が得られます。</p>
+<p>数を当てはめて実感してみましょう。<var>t</var> = 512、<var>n</var> = 10 億のとき、(<var>n</var> + 1) / 2 はおよそ 5 億です。512<sup>3</sup> はおよそ 1 億 3 千万、512<sup>4</sup> はおよそ 680 億なので、高さは多くても 3 です。つまり<strong>根から葉まで、読むノードは多くても 4 個</strong>です。しかもこれは「どのノードも半分しか埋まっていない」最悪の場合で、実際の木はたいていもっと詰まっていて、もっと低くなります。</p>
+
+<h2 id="s5">探索：ノードを 1 つ読むごとに、大部分を候補から外す</h2>
+<p>B 木でキー <var>k</var> を探すのは、二分探索木で探すのと同じ考え方です。ただ、各ノードの中で見るキーがいくつかあるだけです。</p>
+<ol>
+  <li>根から始めて、そのノードをディスクからメモリへ読み込みます。</li>
+  <li>ノードの中を左から右へ見ていき、「<var>k</var> より小さくない」最初のキーを見つけます。それがちょうど <var>k</var> なら、見つかりました。</li>
+  <li>そうでなく、しかもこのノードが葉なら、<var>k</var> は木の中にありません。</li>
+  <li>葉でなければ、<var>k</var> がありうるのは、いま止まった位置に対応する子の下だけで、ほかの子は丸ごと見なくてかまいません。その子を読み込んで、手順 2 に戻ります。</li>
+</ol>
+<p>下の図解では、「ノードを 1 つ読み込む」たびに印をつけています。木にある数とない数をそれぞれ探して、何回読んだか数えてみましょう。さらに <var>t</var> を 2 から 3 に変えて、同じ数のキーでも木が低くなるかどうか見てみてください。</p>
+
+<figure class="viz" data-viz="ch18-btree-search">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="B 木の探索の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">search</span>(x, k):</li><li>    i = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:</li><li>        i += <span class="tok-n">1</span></li><li>    <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> x.keys[i] == k:</li><li>        <span class="tok-k">return</span> x, i        <span class="tok-c"># 見つかった</span></li><li>    <span class="tok-k">if</span> x.leaf:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>        <span class="tok-c"># 葉まで来てもない</span></li><li>    child = x.children[i]  <span class="tok-c"># ディスクからブロックを 1 つ読み込む</span></li><li>    <span class="tok-k">return</span> search(child, k)</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>どれくらい時間がかかるのでしょう？ 2 種類のコストに分けて見てみます。</p>
+<ul>
+  <li><strong>ディスクを読む回数</strong>：1 段ごとにノードを 1 つ読むので、全部で O(<var>h</var>) = O(log<sub><var>t</var></sub> <var>n</var>) 回です。本当に速さを決めるのはこちらです。</li>
+  <li><strong>メモリの中で比べる回数</strong>：各ノードで多くても 2<var>t</var> − 1 回比べるので、全部で O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>) です。ノードの中で<a href="../../../ja/searching/binary-search/">二分探索</a>を使えば、各ノードは O(log <var>t</var>) 回の比較で済み、全部で O(log <var>t</var> · log<sub><var>t</var></sub> <var>n</var>) = O(log <var>n</var>)、バランスのとれた二分探索木と同じになります。</li>
+</ul>
+<p>つまり B 木は「比べる回数」で損をせず、「ディスクを読む回数」で大きくリードしているのです。これこそが、B 木がデータベースの世界を制した理由です。</p>
+
+<h2 id="s6">挿入：先に分割してから下りる</h2>
+<p>新しいキーは最終的には必ずどれかの葉に入ります。ここは二分探索木と同じです。やっかいなのは、葉がすでに満杯（キーが 2<var>t</var> − 1 個）で、新しいキーを入れる余地がないかもしれないことです。B 木はこれを<strong>分割（split）</strong>という方法で処理します。</p>
+<aside class="callout def"><p class="callout-title">満杯のノードを分割する</p>
+<p>満杯のノードにはキーが 2<var>t</var> − 1 個あります。ちょうど真ん中のキー（<var>t</var> 番目）を親ノードへ移し、左側の <var>t</var> − 1 個のキーはその場に残し、右側の <var>t</var> − 1 個のキーは新しいノードへ移して、親の中で中央値のすぐ右にある子にします。分割するノードが葉でなければ、2<var>t</var> 個の子も半分ずつに分けます。</p>
+</aside>
+<p>分割のあと、左右どちらの半分もキーがちょうど <var>t</var> − 1 個になり、「少なくとも <var>t</var> − 1 個」の決まりを満たします。上へ移った中央値は、ちょうど 2 つの半分の境界線になるので、並びの規則も壊れません。ただ 1 つの問題は、中央値を受け取るために<strong>親ノードにまだ空きがなければならない</strong>ことです。</p>
+<p>親も満杯だったらどうしましょう？ 1 つのやり方は、まず挿入して、葉があふれたら上へ向かって分割し、必要なら根まで分割し続けることです。これも間違いではありませんが、「いったん下りてから、また上る」必要があります。ここでは別の、とてもきれいなやり方を紹介します。上から下へ 1 回たどるだけで完了します。</p>
+<aside class="callout key"><p class="callout-title">ポイント：下りる途中で満杯のノードを見たら、先に分割する</p>
+<p>根から葉へ下りるとき、満杯の子に入ろうとするたびに、先にその子を分割してから下ります。こうすると、どのノードに着いたときも、その親は必ず満杯ではないので、分割のときに中央値を必ず上へ移せます。葉に着いたときも、葉には必ず空きがあります。</p>
+</aside>
+<p>旅行に出かける前に荷物を整理するのに少し似ています。途中でおみやげを手に入れてから入りきらないと気づいてあわてるよりも、駅を通るたびにかばんにまだ余裕があるか確かめておくほうがよいのです。</p>
+<p>根には親がいないので、特別な扱いが必要です。根がすでに満杯なら、まず新しい空の根を作って古い根をその唯一の子にし、それから古い根を分割します。これが <strong>B 木が高くなる唯一の方法</strong>です。葉から下へ伸びるのではなく、根から上へ伸びるのです。だからこそ、すべての葉がいつも同じ段にそろっているのです。</p>
+
+<figure class="viz" data-viz="ch18-btree-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="B 木の挿入の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">insert</span>(tree, k):</li><li>    t = tree.t</li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(tree.root.keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:  <span class="tok-c"># 根が満杯</span></li><li>        old, tree.root = tree.root, Node(leaf=<span class="tok-k">False</span>)</li><li>        tree.root.children.append(old)</li><li>        split_child(tree, tree.root, <span class="tok-n">0</span>)   <span class="tok-c"># 木が 1 段高くなる</span></li><li>    x = tree.root</li><li>    <span class="tok-k">while</span> <span class="tok-k">not</span> x.leaf:</li><li>        i = bisect.bisect(x.keys, k)      <span class="tok-c"># どの子へ進むか</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(x.children[i].keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:</li><li>            split_child(tree, x, i)       <span class="tok-c"># 中央値が x に移る</span></li><li>            <span class="tok-k">if</span> k &gt; x.keys[i]:</li><li>                i += <span class="tok-n">1</span></li><li>        x = x.children[i]</li><li>    bisect.insort(x.keys, k)              <span class="tok-c"># 葉に入れる</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>横のコードの <code>bisect.bisect(x.keys, k)</code> は「<var>k</var> より大きい最初のキー」の位置、つまり <var>k</var> が進むべき子の番号を返します。<code>bisect.insort(x.keys, k)</code> は <var>k</var> を大きさの順に葉の list に差し込みます。<code>split_child</code> のコード全体は、このあとの「Python で書いてみよう」の節にあります。</p>
+<p>図解は最初、<var>t</var> = 2 の木を再生します。見終わったら <var>t</var> = 3 に切り替えて、もう一度見てみるのがおすすめです。ノードが広くなり、分割の回数がはっきり減って、木の伸び方もゆっくりになります。「小さい順に挿入」も試してみましょう。二分探索木ではこれが最悪の入力で、木が長い鎖になってしまいますが、B 木ではすべての葉が相変わらずきちんと同じ段にそろっています。</p>
+
+<h3>一歩ずつたどってみよう</h3>
+<p><var>t</var> = 3（各ノードのキーは最大 5 個、最小 2 個）の B 木に、10、20、30、40、50、60、70、80、90 を順に挿入します。</p>
+<ol>
+  <li>10〜50 の挿入：木には根ノードが 1 つだけで、それが葉も兼ねています。キーが順に入って「10 · 20 · 30 · 40 · 50」となり、ちょうど満杯になります。</li>
+  <li>60 の挿入：根がすでに満杯なので、まず木を高くします。中央値の 30 が新しい根になり、左半分「10 · 20」と右半分「40 · 50」がその子になります。続いて 60 は 30 より大きいので右へ進み、「40 · 50 · 60」に入ります。</li>
+  <li>70、80 の挿入：どちらも右の子へ進み、その葉は「40 · 50 · 60 · 70 · 80」となって、また満杯になります。ここでは何もしないことに注意してください。満杯であること自体は規則違反ではありません。</li>
+  <li>90 の挿入：根「30」は満杯ではないので、下りていけます。90 は右の子へ行くべきですが、そこが満杯なので先に分割します。中央値 60 が根に移って根は「30 · 60」になり、左半分は「40 · 50」、右半分は「70 · 80」です。90 は 60 より大きいので「70 · 80」に入り、「70 · 80 · 90」になります。</li>
+</ol>
+<p>最後の木は、根が「30 · 60」で、その下に 3 枚の葉「10 · 20」「40 · 50」「70 · 80 · 90」がある形です。図解で <var>t</var> = 3 を選んで「空にする」を押し、これらの数を順に入力して見比べてみてください。</p>
+
+<h3>これで正しいのはなぜ？</h3>
+<p>どの操作も B 木の規則を壊さないことを確かめれば十分です。</p>
+<ul>
+  <li><strong>分割</strong>は並びを保ち（中央値はちょうど左右の半分の境界）、キーの数の上限と下限も保ち（2 つの半分はそれぞれ <var>t</var> − 1 個、親は 1 個増えるが元は満杯ではなかった）、しかもどの葉の深さも変えません。</li>
+  <li><strong>根の分割</strong>はすべてのノードの深さを同時に 1 増やすので、葉は相変わらず同じ段にあります。</li>
+  <li><strong>葉に入れる</strong>のは、葉がまだ満杯でないときだけです。「下りる途中で先に分割する」ことが、それを保証しています。</li>
+</ul>
+<p>時間については、根から葉まで 1 回たどるだけで、各段で分割は多くても 1 回、分割 1 回に必要なのは定数個のノードの読み書きだけです。ですから挿入に必要なディスクの読み書きは O(<var>h</var>) = O(log<sub><var>t</var></sub> <var>n</var>) 回で、メモリの中の仕事は O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>) です（分割のときに約 <var>t</var> 個のキーを動かすためです）。</p>
+
+<h2 id="s7">削除：1 つ借りるか、併合するか</h2>
+<p>削除は B 木でいちばん手間のかかる操作で、細かい点がたくさんあります。けれども中心となる考え方は挿入と対称なので、ここでは大まかな流れだけを見ていきます。</p>
+<p>挿入で困るのはノードが「満杯すぎる」ことだったので、下りる前に分割しました。削除で困るのはノードが「空きすぎる」こと、つまりキーを 1 つ消したら <var>t</var> − 1 個より少なくなってしまうことです。そこで削除でも「下りる前に手を打つ」作戦をとります。</p>
+<aside class="callout key"><p class="callout-title">ポイント：下りる前に、子のキーが少なくとも t 個あるようにする</p>
+<p>ある子に入ろうとするたびに、その子のキーが少なくとも <var>t</var> 個、つまり最低限より 1 個多いことを先に確かめます。こうしておけば、そのあとその下で何を消しても、空きすぎることはありません。</p>
+</aside>
+<p>その子のキーが <var>t</var> − 1 個しかなければ、手当ての方法は 2 つあります。</p>
+<ul>
+  <li><strong>きょうだいから 1 つ借りる。</strong>となりのきょうだいノードのキーが少なくとも <var>t</var> 個あれば、「親を経由した移動」を 1 回します。親の中の境界のキーをこの子へ下ろし、きょうだいのいちばんこちら寄りのキーを親へ上げて、境界線の位置を埋めます（きょうだいが葉でなければ、こちら寄りの子へのポインタも一緒に移ります）。これは赤黒木の回転によく似ています。</li>
+  <li><strong>きょうだいと併合する。</strong>左右のきょうだいもキーが <var>t</var> − 1 個しかなければ、その子、きょうだい、そして親の中で両者の間にある境界のキーの 3 つを 1 つのノードにまとめます。(<var>t</var> − 1) + 1 + (<var>t</var> − 1) = 2<var>t</var> − 1 個のキーで、ちょうど満杯です。親はキーが 1 つ減りますが、親に着く前に親のキーが少なくとも <var>t</var> 個あるようにしてあるので、問題は起きません。</li>
+</ul>
+<p>消したいキーそのものがどこにあるかについても、2 つの場合に分かれます。</p>
+<ul>
+  <li><strong>葉にある場合</strong>：そのまま取り除きます。さきほどの保証があるので、葉からキーを 1 つ取り除いても規則は守られます。</li>
+  <li><strong>内部ノードにある場合</strong>：そのまま取り除くと、2 つの子の間の境界線がなくなってしまうので、それはできません。やり方は二分探索木の削除とよく似ていて、その「1 つ前」（左の部分木の最大のキー）か「1 つ後」（右の部分木の最小のキー）で置き換え、その部分木へ行って置き換えに使ったキーを削除します。左右の子のキーがどちらも <var>t</var> − 1 個で借りにくいときは、先にそれらとこのキーを 1 つのノードに併合し、併合したノードの中で削除を続けます。</li>
+</ul>
+<p>最後にもう 1 つ細かい点があります。根のキーが 1 つだけになっていて、その 2 つの子が併合されると、根は空になります。このときは併合した子を新しい根にして、木の高さが 1 減ります。これが <strong>B 木が低くなる唯一の方法</strong>で、挿入のときの「根からしか高くならない」とちょうど対称になっています。</p>
+<p>小さな例を 1 つ挙げましょう。<var>t</var> = 2 の木で、根「15 · 35」の下に 3 枚の葉「5」「25」「45 · 55」があり、5 を削除したいとします。5 はいちばん左の葉にありますが、その葉のキーは 1 個（<var>t</var> − 1）だけで、ただ 1 人のきょうだい「25」もキーが 1 個しかなく借りられないので、併合します。「5」、境界のキー 15、「25」をまとめて「5 · 15 · 25」とし、根には「35」が残ります。続いて併合した葉に入って 5 を消すと、「15 · 25」になります。最後の木は、根「35」の下に「15 · 25」と「45 · 55」がある形です。</p>
+<p>削除も根から 1 回下りるだけ（ときどき内部ノードのキーの処理のために戻ることがあります）なので、やはり O(<var>h</var>) 回のディスクの読み書きで済みます。</p>
+
+<h2 id="s8">B+ 木と現実の世界</h2>
+<p>実際のデータベースやファイルシステムでいちばんよく使われているのは、B 木の変形の 1 つで、<strong>B+ 木</strong>と呼ばれるものです。大事な変更が 2 つあります。</p>
+<ul>
+  <li><strong>本当のデータは葉にだけ置く。</strong>内部ノードには道案内のためのキー（葉にあるキーのコピーのこともあります）だけを置き、データそのものは置きません。こうすると内部ノードがもっとコンパクトになり、1 つのブロックにもっと多くの境界線を詰め込めるので、木がさらに低くなります。</li>
+  <li><strong>葉どうしをポインタで 1 本の鎖につなぐ。</strong>「ある範囲のデータを全部」（たとえば今月の注文すべて）探したいときは、範囲の始まりがある葉を見つけたら、あとは葉どうしの鎖に沿って右へ読み進めるだけで、上のノードに戻る必要がありません。</li>
+</ul>
+<p>この 2 つの特徴のおかげで、B+ 木はデータベースのいちばんよくある仕事、つまり主キーで 1 件を検索することと、範囲検索にとても向いています。ほとんどのリレーショナルデータベースの索引は B+ 木かその変形です。たとえば MySQL の InnoDB は、テーブル全体を主キーの順に 1 本の B+ 木としてそのまま保存しますし、PostgreSQL や SQLite の索引も B 木ファミリーの構造の上に作られています。NTFS、XFS、Btrfs、APFS など多くのファイルシステムも、ディレクトリやファイルのブロックの位置を管理するのに B 木ファミリーを使っています。</p>
+<p>こうしたシステムでは、1 つのノードはふつう 4 KB〜16 KB のページ（page）1 枚で、キーを数百個入れられるので、<var>t</var> は数百になるのがふつうです。根とその下の 1、2 段はほとんどいつもメモリのキャッシュに載っているので、1 回の検索で本当にディスクに触れるのは、最後の 1、2 段だけということがよくあります。</p>
+<p>もちろん、B 木ファミリーだけが選択肢というわけではありません。書き込みがとりわけ多いシステムには、LSM 木（Log-Structured Merge-tree）という構造があります。書き込みをまずメモリにためておき、まとめてディスクに書き出すもので、分散データベースやキーバリューストアでよく見かけます。それでも「読み込み」と「範囲検索」に関しては、B+ 木はいまでもいちばん頼りになる古い友人です。</p>
+
+<h2 id="s9">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>ディスクの読み書きの回数</th><th>メモリの中の仕事</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>探索</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)、ノード内で二分探索を使えば O(log <var>n</var>)</td><td>1 段ごとにノードを 1 つ読む</td></tr>
+    <tr><td>挿入</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)</td><td>下りる途中で先に分割し、1 回で完了</td></tr>
+    <tr><td>削除</td><td>O(log<sub><var>t</var></sub> <var>n</var>)</td><td>O(<var>t</var> log<sub><var>t</var></sub> <var>n</var>)</td><td>下りる前に子を十分に満たしておく：借りるか併合する</td></tr>
+    <tr><td>範囲検索（B+ 木）</td><td>O(log<sub><var>t</var></sub> <var>n</var> + <var>k</var> / <var>t</var>)</td><td>O(log <var>n</var> + <var>k</var>)</td><td><var>k</var> は答えの件数。葉の鎖に沿って右へ読む</td></tr>
+    <tr><td>木の高さ</td><td colspan="2"><var>h</var> ≤ log<sub><var>t</var></sub>((<var>n</var> + 1) / 2)</td><td>どのノードも少なくとも半分埋まっていることが、これを保証する</td></tr>
+    <tr><td>空間</td><td colspan="2">O(<var>n</var>)</td><td>どのノードも少なくとも半分埋まっているので、無駄は多くても半分</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch18-b-trees.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">search</span>(tree, k):
+    <span class="tok-s">&quot;&quot;&quot;B 木の中で k を探し、(True か False, 読んだノードの数) を返します。&quot;&quot;&quot;</span>
+    x, reads = tree.root, <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        reads += <span class="tok-n">1</span>                      <span class="tok-c"># ノードを 1 つ読み込む（ディスクの読み込み 1 回）</span>
+        i = <span class="tok-n">0</span>
+        <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> x.keys[i] == k:
+            <span class="tok-k">return</span> <span class="tok-k">True</span>, reads
+        <span class="tok-k">if</span> x.leaf:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>, reads
+        x = x.children[i]               <span class="tok-c"># k がありうるのはこの子だけ</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">split_child</span>(tree, x, i):
+    <span class="tok-s">&quot;&quot;&quot;x.children[i] は満杯です。それを 2 つに分け、中央値を x に移します。&quot;&quot;&quot;</span>
+    t = tree.t
+    y = x.children[i]
+    z = Node(leaf=y.leaf)
+    median = y.keys[t - <span class="tok-n">1</span>]
+    z.keys = y.keys[t:]                 <span class="tok-c"># 右半分の t − 1 個のキー</span>
+    y.keys = y.keys[:t - <span class="tok-n">1</span>]             <span class="tok-c"># 左半分の t − 1 個のキー</span>
+    <span class="tok-k">if</span> <span class="tok-k">not</span> y.leaf:
+        z.children = y.children[t:]     <span class="tok-c"># 子も半分ずつに分ける</span>
+        y.children = y.children[:t]
+    x.keys.insert(i, median)            <span class="tok-c"># 中央値を上へ移す</span>
+    x.children.insert(i + <span class="tok-n">1</span>, z)
+
+
+<span class="tok-k">def</span> <span class="tok-f">insert</span>(tree, k):
+    <span class="tok-s">&quot;&quot;&quot;k を B 木に挿入します（k はまだ木の中にありません）。&quot;&quot;&quot;</span>
+    t = tree.t
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(tree.root.keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:     <span class="tok-c"># 根が満杯：木が 1 段高くなる</span>
+        old = tree.root
+        tree.root = Node(leaf=<span class="tok-k">False</span>)
+        tree.root.children.append(old)
+        split_child(tree, tree.root, <span class="tok-n">0</span>)
+    x = tree.root
+    <span class="tok-k">while</span> <span class="tok-k">not</span> x.leaf:
+        i = <span class="tok-n">0</span>
+        <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> <span class="tok-b">len</span>(x.children[i].keys) == <span class="tok-n">2</span> * t - <span class="tok-n">1</span>:
+            split_child(tree, x, i)          <span class="tok-c"># 先に分割してから下りる</span>
+            <span class="tok-k">if</span> k &gt; x.keys[i]:
+                i += <span class="tok-n">1</span>
+        x = x.children[i]
+    i = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(x.keys) <span class="tok-k">and</span> k &gt; x.keys[i]:
+        i += <span class="tok-n">1</span>
+    x.keys.insert(i, k)                      <span class="tok-c"># 葉には必ず空きがある</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>B 木（B-Trees）</strong><span>ch18-b-trees.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch18-b-trees.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch18-b-trees.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch18-b-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch18-b-trees.ipynb" download="ch18-b-trees.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s10">練習問題</h2>
+<details class="exercise">
+  <summary><var>t</var> = 3 の B 木で、根ではないノードのキーは最少で何個、最多で何個ですか？ 葉でなければ、子は最少で何個、最多で何個ですか？</summary>
+  <p>キーの数は <var>t</var> − 1 = 2 個から 2<var>t</var> − 1 = 5 個の間です。葉でなければ、子の数はいつもキーより 1 個多いので、3 個から 6 個の間です。根は特別で、最少ではキーが 1 個あればよく（葉でなければ子は 2 個）、上限は同じくキー 5 個です。</p>
+</details>
+<details class="exercise">
+  <summary>空の、<var>t</var> = 2 の B 木に、5、15、25、35、45、55 をこの順に挿入します（「下りる途中で先に分割する」やり方を使います）。最後の木はどんな形になりますか？</summary>
+  <p>5、15、25 を挿入すると、根は 1 枚の葉「5 · 15 · 25」で、満杯になります。</p>
+  <p>35 の挿入：根が満杯なので、先に分割します。中央値 15 が新しい根になり、子は「5」と「25」です。35 は 15 より大きいので右へ進み、葉は「25 · 35」になります。</p>
+  <p>45 の挿入：根「15」は満杯ではありません。右の子「25 · 35」へ進むと、こちらも満杯ではないので、そのまま入れて「25 · 35 · 45」になります。</p>
+  <p>55 の挿入：右へ進むとき、「25 · 35 · 45」が満杯だと分かるので、先に分割します。中央値 35 が根に移って根は「15 · 35」になり、子は「5」「25」「45」です。55 は 35 より大きいので「45」に入り、「45 · 55」になります。</p>
+  <p>最後の木は、根が「15 · 35」で、その下に 3 枚の葉「5」「25」「45 · 55」がある形です。上の図解にこれらの数を入力して確かめてみてください。</p>
+</details>
+<details class="exercise">
+  <summary><var>t</var> = 1000 で、キーを 10 億個入れた B 木の高さは最大でいくつですか？ 1 回の探索で読むノードは最大で何個ですか？</summary>
+  <p>高さの上限を使います。<var>h</var> ≤ log<sub>1000</sub>((10<sup>9</sup> + 1) / 2) ≈ log<sub>1000</sub>(5 × 10<sup>8</sup>) です。1000<sup>2</sup> = 10<sup>6</sup> は 5 × 10<sup>8</sup> より小さく、1000<sup>3</sup> = 10<sup>9</sup> はそれより大きいので、この対数は 2 と 3 の間にあり、高さは最大で 2 です。</p>
+  <p>根から葉まで 3 個のノードを通るので、1 回の探索で読むノードは最大で 3 個です。根がずっとメモリにあるなら、本当にディスクに触れるのは 2 回だけです。</p>
+</details>
+<details class="exercise">
+  <summary>B 木が <var>t</var> ≥ 2 を要求するのはなぜでしょう？ <var>t</var> = 1 を許したら、どうなるでしょう？</summary>
+  <p><var>t</var> = 1 だと、「キーは少なくとも <var>t</var> − 1 個」が「少なくとも 0 個」に、「多くても 2<var>t</var> − 1 個」が「多くても 1 個」になります。キーを 1 つも持たないノードは境界線の役目を果たせないのに、子を持つことはできるので、「何も保存せず、ただ下を指しているだけ」のノードが長く連なることがあり、高さが抑えられなくなります。</p>
+  <p>さらに、満杯のノードを分割するときは、2<var>t</var> − 1 個のキーを「<var>t</var> − 1 個、中央値、<var>t</var> − 1 個」の 3 つに分けます。<var>t</var> = 1 なら「0 個、1 個、0 個」で、分けた 2 つの半分はどちらも空になり、分割という操作も意味を失ってしまいます。ですから <var>t</var> は少なくとも 2 でなければならず、いちばん小さい B 木が 2-3-4 木なのです。</p>
+</details>
+<details class="exercise">
+  <summary>2 問目の木（根「15 · 35」、葉「5」「25」「45 · 55」）から続けて、25 を削除します。「下りる前に、子のキーが少なくとも <var>t</var> 個あるようにする」やり方では、どんな流れになりますか？</summary>
+  <p>25 は根にはないので、真ん中の子「25」の下にあるはずです。けれどもこの子のキーは 1 個（<var>t</var> − 1）しかないので、下りる前に手当てが必要です。</p>
+  <p>きょうだいを見てみます。左の「5」もキーが 1 個だけなので借りられません。右の「45 · 55」はキーが 2 個（<var>t</var> と同じ）なので借りられます。そこで移動を 1 回します。根の中の境界のキー 35 を真ん中の子へ下ろすと、子は「25 · 35」になります。右のきょうだいのいちばん左の 45 を根へ上げて境界線を埋めると、根は「15 · 45」になり、右のきょうだいには「55」が残ります。</p>
+  <p>続いて「25 · 35」に入ります。これは葉なので、25 をそのまま消すと「35」が残ります。最後の木は、根が「15 · 45」、葉が「5」「35」「55」です。確かめてみましょう。どのノードにもキーが少なくとも 1 個あり、葉はすべて同じ段にあり、5 &lt; 15 &lt; 35 &lt; 45 &lt; 55 なので並びも正しくなっています。</p>
+</details>
+
+
+
+<h2 id="s11">次に学ぶこと</h2>
+<p>B 木はとても大切なことを教えてくれます。同じ問題でも、「コストのモデル」が違えば、最善の答えがまったく違うことがあるのです。メモリの中なら二分探索木で十分ですが、ディスクの上では、横に広くて背の低い B 木が勝者になります。</p>
+<p>次の章の<a href="../../../ja/advanced-ds/disjoint-sets/">素集合データ構造</a>では、まったく違う要求に取り組みます。並び順は気にせず、「この 2 つは同じグループ？」だけを気にするのです。シンプルな森と 2 つの小さな工夫だけで、1 回の操作をほぼ定数時間にまで抑えられることが分かるでしょう。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch18"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/advanced-ds/augmenting/"><small>前へ · 第 17 章</small><span>データ構造の拡張</span></a><a class="next" href="../../../ja/advanced-ds/disjoint-sets/"><small>次へ · 第 19 章</small><span>素集合データ構造</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">ディスクが横に広くて背の低い木を好む理由</a></li><li><a href="#s3">B 木の規則</a></li><li><a href="#s4">どれくらい背が低いのか</a></li><li><a href="#s5">探索：ノードを 1 つ読むごとに、大部分を候補から外す</a></li><li><a href="#s6">挿入：先に分割してから下りる</a></li><li><a href="#s7">削除：1 つ借りるか、併合するか</a></li><li><a href="#s8">B+ 木と現実の世界</a></li><li><a href="#s9">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s10">練習問題</a></li><li><a href="#s11">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アルゴリズム入門をやさしく図解：ループ不変条件・RAM モデル・実行時間の解析・分割統治法｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="ループ不変条件でアルゴリズムの正しさを証明し、RAM モデルで挿入ソートの実行時間を 1 行ずつ数えます。最良・最悪・平均の場合、増加のオーダー、そしてマージソートと再帰木で分割統治法と漸化式に初めて出会う章です。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/basics/getting-started/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/basics/getting-started/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/basics/getting-started/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/basics/getting-started/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/basics/getting-started/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="アルゴリズム入門：正しさを証明し、速さを数える">
+<meta property="og:description" content="ループ不変条件でアルゴリズムの正しさを証明し、RAM モデルで挿入ソートの実行時間を 1 行ずつ数えます。最良・最悪・平均の場合、増加のオーダー、そしてマージソートと再帰木で分割統治法と漸化式に初めて出会う章です。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/basics/getting-started/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/foundations.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "アルゴリズム入門：正しさを証明し、速さを数える",
+   "description": "ループ不変条件でアルゴリズムの正しさを証明し、RAM モデルで挿入ソートの実行時間を 1 行ずつ数えます。最良・最悪・平均の場合、増加のオーダー、そしてマージソートと再帰木で分割統治法と漸化式に初めて出会う章です。",
+   "url": "https://algorithm.sectools.tw/ja/basics/getting-started/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "アルゴリズム入門",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT22M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "アルゴリズム入門",
+     "item": "https://algorithm.sectools.tw/ja/basics/getting-started/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch02" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../basics/getting-started/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/basics/getting-started/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/basics/getting-started/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02" aria-current="page"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-I">第 I 部　基礎</a></li><li aria-current="page">アルゴリズム入門</li></ol></nav>
+<p class="eyebrow">第 2 章 · 第 I 部 基礎</p>
+<h1>アルゴリズム入門：正しさを証明し、速さを数える</h1>
+<p class="en" lang="en">Getting Started</p>
+<ul class="chips"><li>約 22 分</li><li>インタラクティブ図解 × 4</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">第 1 章では、よいアルゴリズムは「正しく」て「効率的」でなければならないと話しました。この章では、この二つの言葉を実際に使える道具に変えていきます。あるループが必ず正しい答えを出すと、どうすれば自分を納得させられるでしょうか？ストップウォッチなしで、アルゴリズムにかかる時間をどう見積もればいいでしょうか？そして、大きな問題を小さく分ける「分割統治法」は、なぜソートを何桁も速くできるのでしょうか？</p>
+
+<p>この章には四つの節があり、それぞれ具体的なアルゴリズムを一つずつ、一歩ずつ再生できるアニメーションつきで紹介します。このページでは、それらに共通する考え方をまとめます。ループ不変条件、RAM モデル、最良の場合と最悪の場合、増加のオーダー、分割統治法、そして漸化式です。おすすめは、まず挿入ソートの節を読んで動きに慣れてから、ここに戻って「どう分析するか」を見ることです。マージソートの節は、このページの分割統治法の部分の前に読んでも後に読んでも、どちらでも楽しめます。</p>
+
+<ul class="card-grid sections-grid"><li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort"><span class="t">挿入ソート</span><span class="d">手札のトランプを整えるように、1 枚ずつあるべき位置に差しこんでいきます。</span></a></li><li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort"><span class="t">マージソート</span><span class="d">小さく分けてから 2 つずつマージする、安定で頼れる分割統治法。</span></a></li><li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort"><span class="t">バブルソート</span><span class="d">隣り合う二つの数だけを見て、大きい数をゆっくり最後へ浮かべていきます。</span></a></li><li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search"><span class="t">二分探索</span><span class="d">並んだデータなら、1 回当てるたびに可能性を半分に減らせます。</span></a></li></ul>
+
+<h2 id="s1">漫画の整理から始めよう</h2>
+<p>本棚に漫画のシリーズが全巻そろっているのに、巻の順番がばらばらになっているとします。あなたはこんなふうに整理するかもしれません。左端から始めて、1 冊ずつ右へ見ていきます。1 冊手に取るたびに、それより巻数の大きい本をすべて越えるように左へずらし、左隣の巻数が自分より小さくなったところで差しこみます。右端まで来たら、全体がきれいに並んでいます。</p>
+<p>この方法が<a href="../../../ja/sorting/insertion-sort/">挿入ソート</a>です。考え方はとても自然ですが、誰かに次の二つを聞かれたら、どれくらいはっきり答えられるでしょうか？</p>
+<ul>
+  <li><strong>必ず並ぶのか？</strong>最初がどんなにばらばらでも？試したいくつかの例ではうまくいきましたが、「すべての」場合でうまくいくのでしょうか？</li>
+  <li><strong>どれくらい時間がかかるのか？</strong>10 冊のシリーズに比べて、10 万冊の図書館はどれだけ長くかかるでしょう？1 万倍でしょうか、それとも 1 億倍でしょうか？</li>
+</ul>
+<p>この章の前半では、<strong>ループ不変条件</strong>という道具で一つ目の問いに答えます。後半では、<strong>RAM モデル</strong>と<strong>増加のオーダー</strong>で二つ目の問いに答えます。最後に、まったく違うアルゴリズムの設計方法、分割統治法に出会います。</p>
+
+<h2 id="s2">ループ不変条件</h2>
+<p>いったんコードから離れて、夜市を散歩してみましょう。ある屋台の店主は、毎晩店を開けるときに 2,000 台湾ドルのおつりをレジ箱に入れます。そのあとは、何かが売れるたびにお客さんのお金が入っておつりが出ていくので、レジ箱はちょうどその売上の分だけ増えます。いつレジ箱を開けても、次の文が成り立っています。</p>
+<div class="formula">レジ箱のお金 = 2,000 台湾ドル + これまでの売上の合計</div>
+<p>この文には素敵な性質が三つあります。1 つ目に、開店した瞬間から成り立っています（まだ何も売れておらず、箱にはちょうど 2,000 台湾ドル）。2 つ目に、売れるたびに成り立ち続けます（両辺が同じだけ増えます）。3 つ目に、閉店のときにこれを使えば、その日の売上がわかります。箱のお金から 2,000 を引けばよいのです。数字が合わなければ、途中のどこかの手順で何かを間違えたことになります。</p>
+<p>アルゴリズムでは、このような「どの回でも成り立つ文」を<strong>ループ不変条件</strong>と呼びます。これを使ってループが正しいことを証明するには、次の三つを示す必要があります。</p>
+
+<aside class="callout def"><p class="callout-title">ループ不変条件の三つのステップ</p><p><strong>初期化</strong>：1 回目が始まる前に、その文が成り立っている。<br><strong>維持</strong>：ある回の始まりに成り立っていれば、その回が終わったあと、次の回の始まりにもまだ成り立っている。<br><strong>終了</strong>：ループは必ず止まる。止まったとき、その文と「ループが止まった理由」を合わせると、ほしい結論が得られる。</p></aside>
+
+<p>最初の二つは、ドミノ倒しによく似ています。最初の一枚が倒れ、どの一枚も倒れると次を倒すので、すべてのドミノが倒れます。数学的帰納法を学んだことがあれば、「基底」と「帰納ステップ」だと気づくでしょう。ただ、帰納法はふつう永遠に続きますが、ループ不変条件はループが止まるところで止まり、そのときの状態を、ほしい正しさに交換します。この三つ目のステップが、ふつうの帰納法といちばん違うところです。</p>
+
+<h3>最初の例：最大の数を見つける</h3>
+<p>まずは小さなアルゴリズムから始めましょう。数の並びのなかで最大の数を見つけます。変数 <var>best</var> に「ここまでに見た最大の値」を覚えさせて、左から右へ見ていきます。ループ不変条件はこうです。</p>
+<div class="formula">各回の始まりに、<var>best</var> は <var>A</var>[0..<var>i</var> − 1] のなかで最大の数である</div>
+<p>ここで <var>A</var>[0..<var>i</var> − 1] は「位置 0 から位置 <var>i</var> − 1 までの区間」、つまりもう見た部分のことです。下の図解は、この文を一歩ごとに確かめ、今が三つのステップのどれなのかを上に表示します。</p>
+
+<figure class="viz" data-viz="ch02-invariant-max">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="最大値を見つける Python コード"><li><span class="tok-k">def</span> <span class="tok-f">find_max</span>(a):</li><li>    best = a[<span class="tok-n">0</span>]</li><li>    <span class="tok-c"># 不変条件：各回の始まりに、best は a[0..i−1] の最大値</span></li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(a)):</li><li>        <span class="tok-k">if</span> a[i] &gt; best:</li><li>            best = a[i]</li><li>    <span class="tok-k">return</span> best</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>三つのステップをきちんと書くと、次のようになります。</p>
+<ul>
+  <li><strong>初期化</strong>：1 回目の前は <var>i</var> = 1 で、見たのは <var>A</var>[0] だけです。<var>best</var> = <var>A</var>[0] なので、その一つのなかで最大なのは当然です。</li>
+  <li><strong>維持</strong>：<var>i</var> 回目の始まりに、<var>best</var> が <var>A</var>[0..<var>i</var> − 1] の最大値だとします。この回で新しく見るのは <var>A</var>[<var>i</var>] の一つだけです。それが <var>best</var> より大きければ <var>best</var> をその数にし、そうでなければ何も変えません。どちらにしても、<var>best</var> は <var>A</var>[0..<var>i</var>] の最大値になり、これはまさに次の回（<var>i</var> + 1）の始まりに不変条件が言うべきことです。</li>
+  <li><strong>終了</strong>：<var>i</var> は毎回 1 ずつ増えるので、<var>i</var> = <var>n</var> になったところでループは必ず止まります。不変条件に <var>i</var> = <var>n</var> を代入すると「<var>best</var> は <var>A</var>[0..<var>n</var> − 1] のなかで最大の数である」となり、それはすべての数のことです。</li>
+</ul>
+
+<h3>二つ目の例：挿入ソート</h3>
+<p>漫画を挿入ソートで整理する話に戻りましょう。外側のループの 1 回ごとに「新しく手に取った 1 冊」を扱い、ループ不変条件は次のとおりです。</p>
+<div class="formula">各回の始まりに、<var>A</var>[0..<var>i</var> − 1] はちょうどもとの先頭 <var>i</var> 個の数で、もう小さい順に並んでいる</div>
+<p>この文には「並んでいる」と「ちょうどもとの先頭 <var>i</var> 個の数」という<strong>二つ</strong>の条件が入っていることに注意してください。第 1 章で話したとおり、ソートの出力は両方を満たさなければなりません。不変条件が「左側は並んでいる」だけだったら、最後に「配列全体がもとの数を並べたものだ」とは結論できません。</p>
+
+<figure class="viz" data-viz="ch02-insertion-invariant">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="ループ不変条件つきの挿入ソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">insertion_sort</span>(a):</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(a)):</li><li>        <span class="tok-c"># 不変条件：a[0..i−1] はもとの先頭 i 個で、並んでいる</span></li><li>        key, j = a[i], i - <span class="tok-n">1</span></li><li>        <span class="tok-k">while</span> j &gt;= <span class="tok-n">0</span> <span class="tok-k">and</span> a[j] &gt; key:</li><li>            a[j + <span class="tok-n">1</span>] = a[j]  <span class="tok-c"># key より大きい数は右へずれる</span></li><li>            j -= <span class="tok-n">1</span></li><li>        <span class="tok-c"># 止まったとき：j &lt; 0、または a[j] &lt;= key</span></li><li>        a[j + <span class="tok-n">1</span>] = key</li><li>    <span class="tok-k">return</span> a  <span class="tok-c"># 不変条件 + i が最後まで進んだ ⇒ 全体が並んでいる</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<ul>
+  <li><strong>初期化</strong>：<var>i</var> = 1 のとき、左側は <var>A</var>[0] の一つだけです。それはもとの最初の数で、数一つの区間はそれだけで並んでいると言えます。</li>
+  <li><strong>維持</strong>：<var>i</var> 回目では <var>key</var> = <var>A</var>[<var>i</var>] を手に取り、左側の大きい数を一つずつ右へずらしていきます。大きくない数に出会うか先頭に着いたら、空いたすき間に <var>key</var> を入れます。すると <var>key</var> の左にはそれより大きい数がなく、右にはそれより大きい数だけがあるので、<var>A</var>[0..<var>i</var>] は並んでいます。数は動かしただけで増えも減りもしていないので、ちょうどもとの先頭 <var>i</var> + 1 個の数です。</li>
+  <li><strong>終了</strong>：外側のループは <var>i</var> = <var>n</var> で止まります。これを不変条件に代入すると「<var>A</var>[0..<var>n</var> − 1] は、もとの <var>n</var> 個すべてを並べたもの」になります。</li>
+</ul>
+<p>図解には「移動中」という段階があります。内側のループが数を動かしている間は、左側が一時的に乱れます（ある数が一瞬だけ 2 回現れます）。それでかまいません。ループ不変条件が成り立つ必要があるのは<strong>各回の始まり</strong>だけで、いつの瞬間でもというわけではないからです。レジ箱と同じで、おつりを渡している一瞬は合計が合わないものです。</p>
+<p>厳密に言うと、「維持」のステップには内側の <code>while</code> ループが隠れていて、完全に厳密にしたければ、それにも不変条件を立てることができます（たとえば「<var>A</var>[<var>j</var> + 2..<var>i</var>] の数はどれも <var>key</var> より大きい」）。この章では言葉での説明で十分です。考え方に慣れてから戻って補うと、ずっと自然に感じられるはずです。</p>
+
+<aside class="callout warn"><p class="callout-title">十分に強い不変条件を選ぼう</p><p>「<var>best</var> は配列のどれかの数である」も、どの回でも成り立つ文です。でも、終了のときに何の役にも立ちません。不変条件を選ぶときは「ループの途中で、もう何が達成できているか？」と自分に聞いてみてください。その答えが、たいていよい不変条件になります。最初に成り立つくらい弱く、それでいて最後に結論を導けるくらい強くなければなりません。</p></aside>
+
+<h2 id="s3">RAM モデル</h2>
+<p>次は効率の話です。プログラムをストップウォッチで測るだけだと、結果はあまりにも多くのことに左右されます。コンピュータの機種、プログラミング言語、コンパイラ、たまたまほかのプログラムが動いていたかどうか。私たちがほしいのは、そうした細部に左右されない測り方です。そうすれば「アルゴリズム A は B より速い」という言葉が、どのコンピュータでも意味を持ちます。</p>
+<p>そのために、まず想像上のコンピュータを決めておきます。<strong>ランダムアクセスマシン（RAM）</strong>モデルと呼ばれるものです。ルールはシンプルです。</p>
+<ul>
+  <li>プロセッサは 1 つだけで、命令は 1 つずつ順に実行されます。二つのことを同時にはしません。</li>
+  <li><strong>基本命令</strong>はどれも一定の時間で済みます。足し算・引き算・かけ算・割り算・余り、切り捨てと切り上げ、二つの値の比較、データをある場所から別の場所へ写すこと、配列の 1 マスの読み書き、条件による分岐、関数の呼び出しと戻りです。</li>
+  <li>扱うデータの種類は整数、浮動小数点数、文字です。整数のビット数は決まっていて、およそ <var>c</var> log<sub>2</sub> <var>n</var> ビットです（<var>c</var> は 1 以上のある定数）。<var>n</var> 件のデータに番号をつけられるよう、少なくとも log<sub>2</sub> <var>n</var> ビットは必要です。でも、いくらでも大きくはできません。そうしないと、配列全体を一つの整数に詰めこんで、1 回の命令で処理するという、ずるいことができてしまうからです。</li>
+</ul>
+<p>RAM モデルは、キャッシュや仮想メモリなど、実際のコンピュータの細部をわざと無視しています。実際のマシンでは、隣り合ったデータを順に読むほうが、あちこち飛ぶよりずっと速いことがよくあります。こうした効果は大切ですが、分析をずっと複雑にしてしまいます。ほとんどのアルゴリズムについて、RAM モデルは「どれが速いか」をすでにかなり正確に予測できるので、アルゴリズムを分析するための共通の言葉として使われています。</p>
+<p>注意すべきグレーゾーンもあります。たとえば「2 の <var>k</var> 乗を計算する」は基本命令 1 回と数えてよいでしょうか？一般のべき乗はだめです。何回もかけ算が必要だからです。でも <var>k</var> が整数のビット数以下なら、2<sup><var>k</var></sup> は 1 回の「左シフト」で作れるので、ふつうは 1 命令として扱えます。</p>
+
+<h3>入力サイズと実行時間</h3>
+<p>ステップを数える前に、もう二つ言葉を決めておきましょう。</p>
+<p><strong>入力サイズ</strong>は問題によって違います。ソートなら、データの件数 <var>n</var> がいちばん自然です。巨大な整数二つのかけ算なら、ビット数の合計のほうが合っています。地図のようなグラフでは、ふつう二つの数が必要です。点がいくつあるかと、辺がいくつあるかです。どんな分析も、入力サイズが何を意味するかをはっきりさせるところから始めます。</p>
+<p><strong>実行時間</strong>は、ある入力に対して RAM モデルが実行する基本ステップの合計です。コードの各行は一定の時間がかかるとして、<var>k</var> 行目は 1 回実行されるたびに <var>c</var><sub><var>k</var></sub> かかるとします。行が違えばコストも違ってかまいませんが、同じ行ならいつも同じです。ある行がほかの関数を呼ぶなら、呼び出しそのものは一定時間で、呼ばれた関数のなかでかかる時間は別に数えます。</p>
+
+<h2 id="s4">1 行ずつコストを数える</h2>
+<p>では、挿入ソートが実際に何ステップ実行するかを数えてみましょう。行番号を追いやすいよう、今回は 1 行で一つのことだけをするように、少し細かく書いています。<var>i</var> 回目に 5 行目の <code>while</code> の判定が全部で <var>t</var><sub><var>i</var></sub> 回実行されるとします。少なくとも 1 回（最初の判定でいきなり成り立たないとき）、多くても <var>i</var> + 1 回（<var>key</var> が先頭まで進み、さらに最後に成り立たない判定が 1 回）です。</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>行</th><th>コード</th><th>1 回のコスト</th><th>実行回数</th></tr></thead>
+  <tbody>
+    <tr><td>2</td><td><code>for i in range(1, len(a)):</code></td><td><var>c</var><sub>2</sub></td><td><var>n</var></td></tr>
+    <tr><td>3</td><td><code>key = a[i]</code></td><td><var>c</var><sub>3</sub></td><td><var>n</var> − 1</td></tr>
+    <tr><td>4</td><td><code>j = i - 1</code></td><td><var>c</var><sub>4</sub></td><td><var>n</var> − 1</td></tr>
+    <tr><td>5</td><td><code>while j &gt;= 0 and a[j] &gt; key:</code></td><td><var>c</var><sub>5</sub></td><td>Σ <var>t</var><sub><var>i</var></sub></td></tr>
+    <tr><td>6</td><td><code>a[j + 1] = a[j]</code></td><td><var>c</var><sub>6</sub></td><td>Σ (<var>t</var><sub><var>i</var></sub> − 1)</td></tr>
+    <tr><td>7</td><td><code>j -= 1</code></td><td><var>c</var><sub>7</sub></td><td>Σ (<var>t</var><sub><var>i</var></sub> − 1)</td></tr>
+    <tr><td>8</td><td><code>a[j + 1] = key</code></td><td><var>c</var><sub>8</sub></td><td><var>n</var> − 1</td></tr>
+  </tbody>
+</table></div>
+<p>表の Σ はどれも <var>i</var> = 1 から <var>n</var> − 1 までの和です。2 行目が <var>n</var> − 1 回ではなく <var>n</var> 回なのは、<code>for</code> ループが各回の前に「次の <var>i</var> はあるか？」を判定し、最後に「もうない」とわかる判定が 1 回あるからです。6 行目と 7 行目が 5 行目より各回 1 回少ないのも同じ理由で、最後の判定が成り立たなかったあとは、もう何もずらさないからです。各行の「コスト × 実行回数」をすべて足すと、実行時間になります。</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>c</var><sub>2</sub><var>n</var> + (<var>c</var><sub>3</sub> + <var>c</var><sub>4</sub> + <var>c</var><sub>8</sub>)(<var>n</var> − 1) + <var>c</var><sub>5</sub> Σ <var>t</var><sub><var>i</var></sub> + (<var>c</var><sub>6</sub> + <var>c</var><sub>7</sub>) Σ (<var>t</var><sub><var>i</var></sub> − 1)</div>
+<p>下の図解は、実際に挿入ソートを動かしながら、各行がここまでに何回実行されたかを表に記録します。数字を読みやすくするため、ここでは各行のコストをすべて 1 としているので、「合計」は実行された行の総数そのものです。</p>
+
+<figure class="viz" data-viz="ch02-cost-count">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="各行の実行回数を数えるための挿入ソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">insertion_sort</span>(a):</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(a)):</li><li>        key = a[i]</li><li>        j = i - <span class="tok-n">1</span></li><li>        <span class="tok-k">while</span> j &gt;= <span class="tok-n">0</span> <span class="tok-k">and</span> a[j] &gt; key:</li><li>            a[j + <span class="tok-n">1</span>] = a[j]</li><li>            j -= <span class="tok-n">1</span></li><li>        a[j + <span class="tok-n">1</span>] = key</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>最初のインスタンス [24, 9, 37, 15, 8, 42, 30] では、全部で 58 行が実行されます。「最良の場合」と「最悪の場合」のボタンを押すと、同じ 7 個の数でも、合計がそれぞれ 31 と 94 になるのがわかります。実行時間は <var>n</var> だけでなく、入力の形にも左右されるのです。</p>
+
+<h2 id="s5">最良・最悪・平均の場合</h2>
+<h3>最良の場合：もう並んでいる</h3>
+<p>配列が最初から小さい順に並んでいれば、どの <var>key</var> も左隣より小さくないので、5 行目の最初の判定ですぐに成り立たなくなります。<var>t</var><sub><var>i</var></sub> はすべて 1 で、6 行目と 7 行目は一度も実行されません。代入すると次のようになります。</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>c</var><sub>2</sub><var>n</var> + (<var>c</var><sub>3</sub> + <var>c</var><sub>4</sub> + <var>c</var><sub>5</sub> + <var>c</var><sub>8</sub>)(<var>n</var> − 1)</div>
+<p>整理すると <var>an</var> + <var>b</var> の形になり、<var>a</var> と <var>b</var> は <var>c</var><sub><var>k</var></sub> で決まる定数です。これを <var>n</var> の<strong>1 次関数</strong>と呼びます。各行のコストが 1 なら <var>n</var> + 4(<var>n</var> − 1) = 5<var>n</var> − 4 で、<var>n</var> = 7 ならちょうど図解の 31 になります。</p>
+
+<h3>最悪の場合：完全に逆順</h3>
+<p>配列が最初に大きい順に並んでいれば、どの <var>key</var> も左側のすべてより小さく、先頭まで進まなければならないので、<var>t</var><sub><var>i</var></sub> = <var>i</var> + 1 です。二つの和が必要になります。</p>
+<div class="formula">Σ<sub><var>i</var> = 1..<var>n</var> − 1</sub> (<var>i</var> + 1) = <var>n</var>(<var>n</var> + 1) / 2 − 1　　　Σ<sub><var>i</var> = 1..<var>n</var> − 1</sub> <var>i</var> = <var>n</var>(<var>n</var> − 1) / 2</div>
+<p>代入すると、<var>T</var>(<var>n</var>) は <var>an</var><sup>2</sup> + <var>bn</var> + <var>c</var> の形、つまり <var>n</var> の<strong>2 次関数</strong>になります。各行のコストが 1 なら次のとおりです。</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>n</var> + 3(<var>n</var> − 1) + (<var>n</var>(<var>n</var> + 1) / 2 − 1) + 2 · <var>n</var>(<var>n</var> − 1) / 2 = (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4</div>
+<p><var>n</var> = 7 なら 73.5 + 24.5 − 4 = 94 で、図解と一致します。</p>
+
+<h3>なぜ最悪の場合をいちばん気にするのか</h3>
+<p>同じ <var>n</var> でも、入力はたくさん考えられます。分析でいちばんよく使う尺度は<strong>最悪実行時間</strong>、つまり大きさ <var>n</var> のどの入力で最も長くかかるかです。理由は三つあります。</p>
+<ul>
+  <li><strong>保証になる。</strong>最悪の場合がわかれば、どんな入力もそれより遅くならないとわかります。チケット予約システムや医療機器では、こうした保証が特に大切です。</li>
+  <li><strong>最悪の場合は意外とよく起こる。</strong>たとえばデータベースにないレコードを探すとき、検索はいちばん長い道のりをたどることが多く、「見つからない」は現実では毎日のように起こります。</li>
+  <li><strong>平均の場合も、最悪の場合と同じくらい悪いことが多い。</strong>挿入ソートなら、データがランダムな順番のとき、各 <var>key</var> は平均して左側の半分くらいを越えていくので、<var>t</var><sub><var>i</var></sub> は約 <var>i</var> / 2 + 1 です。それでも結局は <var>n</var> の 2 次関数になり、係数が小さくなるだけです。</li>
+</ul>
+<p><strong>平均の場合</strong>を分析するには、まず「入力をどうランダムに選ぶか」を決める必要があります。たとえば「どの並び順も同じ確率で起こる」とします。第 5 章<a href="../../../ja/basics/probabilistic-analysis/">「確率的解析と乱択アルゴリズム」</a>でその道具を紹介します。そこでは、ランダムな並び順でのずらす回数の平均が、ちょうど <var>n</var>(<var>n</var> − 1) / 4 になることがわかります。</p>
+
+<h2 id="s6">増加のオーダー</h2>
+<p>上の式は定数 <var>c</var><sub><var>k</var></sub> だらけですが、本当に知りたいのは「<var>n</var> が大きくなると時間がどう増えるか」です。そこで分析では、さらに二つの単純化をします。</p>
+<ul>
+  <li><strong>最高次の項だけを残す。</strong><var>n</var> が大きいと、<var>an</var><sup>2</sup> は <var>bn</var> + <var>c</var> をはるかに引き離します。(3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4 なら、<var>n</var> = 1,000 のとき 2 乗の項は 1,500,000、ほかの二つの項は合わせても 3,500 未満で、約 0.23% にすぎません。</li>
+  <li><strong>その項の係数も無視する。</strong>係数は各行のコストで決まり、コストはコンピュータやプログラミング言語で決まります。係数は「何倍速いか」を変えますが、「増え方の形」は変えません。</li>
+</ul>
+<p>こうして単純化したあとに残るものを<strong>増加のオーダー</strong>と呼びます。挿入ソートの最悪実行時間は Θ(<var>n</var><sup>2</sup>)（「シータ n の 2 乗」と読みます）で、最良の場合は Θ(<var>n</var>) だと言います。今のところ Θ は「定数倍と小さい項を無視すれば、だいたいこのクラス」と思っておいてください。次の章<a href="../../../ja/basics/big-o/">「実行時間の特徴づけ」</a>で正確な定義を紹介します。</p>
+<p>アルゴリズム A の最悪の場合のオーダーが B より低ければ、ふつうは A のほうが効率的だと言います。ただ、この言葉がどこまで通用するかには注意してください。<var>n</var> が小さいときは、定数や小さい項のせいで B のほうが速いこともあります。第 1 章の競争で、1 クラス 35 人分のデータではゲーミング PC が勝ったのと同じです。でも <var>n</var> が十分大きくなれば、最後に勝つのは必ずオーダーの低いほうです。</p>
+
+<h2 id="s7">分割統治法</h2>
+<p>挿入ソートは、答えを少しずつ「積み上げて」いきます。1 回ごとに、並んだ部分が 1 つ長くなります。これを<strong>逐次添加法</strong>と呼びます。次に、もう一つのとても大切なアルゴリズムの設計方法、<strong>分割統治法</strong>を紹介します。再帰の各段階で三つのことをします。</p>
+<ul>
+  <li><strong>分割</strong>：問題を、同じ形をした小さな部分問題いくつかに分ける。</li>
+  <li><strong>統治</strong>：それぞれの部分問題を再帰的に解く。部分問題が十分小さくなったら、直接処理する。</li>
+  <li><strong>結合</strong>：部分問題の答えを組み合わせて、もとの問題の答えにする。</li>
+</ul>
+<p>これをソートに使ったのが<a href="../../../ja/sorting/merge-sort/">マージソート</a>です。配列を左半分と右半分に分け、それぞれを並べてから、並んだ二つの半分を一つにマージします。</p>
+
+<h3>並んだ答案の束を二つマージする</h3>
+<p>分割統治法のかなめは、「結合」のステップが速くなければならないことです。先生が答案の束を二つ持っていて、どちらもすでに出席番号の小さい順に並んでいて、それを一つの束にしたいとします。やり方は素直です。毎回それぞれの束のいちばん上の 1 枚だけを見て、出席番号が小さいほうを取り、新しい束に置きます。一方の束がなくなったら、もう一方の残りをまとめて上に重ねます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">merge.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">merge</span>(left, right):
+    out, i, j = [], <span class="tok-n">0</span>, <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(left) <span class="tok-k">and</span> j &lt; <span class="tok-b">len</span>(right):
+        <span class="tok-k">if</span> left[i] &lt;= right[j]:      <span class="tok-c"># 同じなら左から取って、安定を保つ</span>
+            out.append(left[i])
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">else</span>:
+            out.append(right[j])
+            j += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> out + left[i:] + right[j:]  <span class="tok-c"># 一方がなくなったら、もう一方の残りをつなげる</span>
+
+
+<span class="tok-b">print</span>(merge([<span class="tok-n">3</span>, <span class="tok-n">15</span>, <span class="tok-n">24</span>], [<span class="tok-n">8</span>, <span class="tok-n">9</span>, <span class="tok-n">30</span>, <span class="tok-n">37</span>]))  <span class="tok-c"># [3, 8, 9, 15, 24, 30, 37]</span></code></pre></figure>
+
+<p>1 回見るたびに 1 枚取り出すので、二つの束が合わせて <var>n</var> 枚なら、比較と移動は多くても <var>n</var> 回で、マージは Θ(<var>n</var>) の時間で済みます。その正しさもループ不変条件で説明できます。「各ステップの前に、新しい束には二つの束のうち小さいほうの答案がちょうど入っていて並んでおり、それぞれの束のいちばん上は、その束に残っている最小の 1 枚である」。</p>
+
+<h2 id="s8">漸化式と再帰木</h2>
+<p>マージソートは自分自身を呼ぶので、その実行時間も自分自身を使って表されます。<var>T</var>(<var>n</var>) を <var>n</var> 個の数を並べる時間とします。数が 1 個だけならすることはありません。そうでなければ、約半分の大きさの部分配列を二つ並べ、それから約 <var>n</var> ステップかけてマージします。</p>
+<div class="formula"><var>T</var>(1) = 1　　　<var>T</var>(<var>n</var>) = <var>T</var>(⌈<var>n</var>/2⌉) + <var>T</var>(⌊<var>n</var>/2⌋) + <var>n</var>　(<var>n</var> ≥ 2)</div>
+<p>このように「小さい入力の自分自身で自分を表す」式を<strong>漸化式</strong>と呼びます。これを解くとても直感的な方法が、<strong>再帰木</strong>を描くことです。根がもとの問題、その二つの子が二つの部分問題で、大きさが 1 になるまで下へ展開していきます。各節点に「その段階そのもの」でかかるステップ数を書き、最後に全部を足します。</p>
+
+<figure class="viz" data-viz="ch02-recursion-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="マージソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">merge_sort</span>(a):  <span class="tok-c"># a を並べる。コストは T(n)</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt;= <span class="tok-n">1</span>:  <span class="tok-c"># 1 個だけ：T(1) = 1</span></li><li>        <span class="tok-k">return</span> a</li><li>    mid = (<span class="tok-b">len</span>(a) + <span class="tok-n">1</span>) // <span class="tok-n">2</span></li><li>    left = merge_sort(a[:mid])  <span class="tok-c"># T(⌈n/2⌉)</span></li><li>    right = merge_sort(a[mid:])  <span class="tok-c"># T(⌊n/2⌋)</span></li><li>    <span class="tok-k">return</span> merge(left, right)  <span class="tok-c"># マージ、約 n ステップ</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p><var>n</var> が 2 のべき乗なら、規則がとくによく見えます。第 0 層は大きさ <var>n</var> の問題 1 つでコストは <var>n</var>。第 1 層は大きさ <var>n</var>/2 の問題 2 つで、合計はやはり <var>n</var>。第 2 層は大きさ <var>n</var>/4 の問題 4 つで、これも合計 <var>n</var>……。どの層も合計は <var>n</var> です。1 層下がるごとに大きさは半分になり、<var>n</var> から 1 まで半分にするには log<sub>2</sub> <var>n</var> 回かかるので、層は全部で log<sub>2</sub> <var>n</var> + 1 個あります。</p>
+<div class="formula"><var>T</var>(<var>n</var>) = <var>n</var> · (log<sub>2</sub> <var>n</var> + 1) = <var>n</var> log<sub>2</sub> <var>n</var> + <var>n</var></div>
+<p>たとえば <var>n</var> = 8 なら、8 ずつの層が 4 つで合計 32、図解のとおりです。オーダーは Θ(<var>n</var> log <var>n</var>) です。<var>n</var> が 2 のべき乗でないときは、各層の合計は多くても <var>n</var>、層の数は ⌈log<sub>2</sub> <var>n</var>⌉ + 1 なので、オーダーは変わりません。</p>
+<p>Θ(<var>n</var> log <var>n</var>) と Θ(<var>n</var><sup>2</sup>) の差はどれくらいでしょうか？ランダムなデータ 100 万件を並べるとき、挿入ソートは平均で約 <var>n</var><sup>2</sup>/4 = 2.5 × 10<sup>11</sup> 回ずらしますが、マージソートは約 <var>n</var> log<sub>2</sub> <var>n</var> ≈ 2 × 10<sup>7</sup> ステップで済みます。1 万倍以上の差です。これが第 1 章の競争の裏にある数学です。第 4 章<a href="../../../ja/basics/divide-and-conquer/">「分割統治法」</a>では、漸化式を解くほかの方法も紹介します。そのまま当てはめられる「マスター定理」もそのひとつです。</p>
+
+<h2 id="s9">この章のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>道具</th><th>答えてくれる問い</th><th>この章の例</th></tr></thead>
+  <tbody>
+    <tr><td>ループ不変条件</td><td>ループが終わったとき、答えは必ず正しいか？（初期化・維持・終了）</td><td>最大値を見つける、挿入ソート、答案の束のマージ</td></tr>
+    <tr><td>RAM モデル</td><td>ストップウォッチなしで時間をどう測るか？基本命令はどれも一定時間</td><td>各行のコスト <var>c</var><sub><var>k</var></sub>、実行回数 <var>t</var><sub><var>i</var></sub></td></tr>
+    <tr><td>最良・最悪・平均の場合</td><td>同じ大きさの入力で、時間はどれだけ違いうるか？</td><td>挿入ソート：5<var>n</var> − 4 から (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4 まで</td></tr>
+    <tr><td>増加のオーダー</td><td><var>n</var> が大きいとき、時間はどんな姿になるか？</td><td>挿入ソート：最悪 Θ(<var>n</var><sup>2</sup>)、最良 Θ(<var>n</var>)</td></tr>
+    <tr><td>分割統治法</td><td>大きな問題を小さく分けられるか？</td><td>マージソート：半分に分け、それぞれ並べ、マージする</td></tr>
+    <tr><td>漸化式と再帰木</td><td>再帰的なアルゴリズムはどれくらい時間がかかるか？</td><td><var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + <var>n</var> から Θ(<var>n</var> log <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch02-getting-started.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">insertion_sort</span>(a):
+    original = <span class="tok-b">list</span>(a)
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(a)):
+        <span class="tok-c"># 不変条件：a[0..i−1] はもとの先頭 i 個を並べたもの</span>
+        <span class="tok-k">assert</span> a[:i] == <span class="tok-b">sorted</span>(original[:i])
+        key, j = a[i], i - <span class="tok-n">1</span>
+        <span class="tok-k">while</span> j &gt;= <span class="tok-n">0</span> <span class="tok-k">and</span> a[j] &gt; key:
+            a[j + <span class="tok-n">1</span>] = a[j]          <span class="tok-c"># key より大きいものは右へ一つずれる</span>
+            j -= <span class="tok-n">1</span>
+        a[j + <span class="tok-n">1</span>] = key
+    <span class="tok-k">assert</span> a == <span class="tok-b">sorted</span>(original)     <span class="tok-c"># 終了：配列全体が並んだ</span>
+    <span class="tok-k">return</span> a
+
+
+<span class="tok-b">print</span>(insertion_sort([<span class="tok-n">31</span>, <span class="tok-n">12</span>, <span class="tok-n">45</span>, <span class="tok-n">7</span>, <span class="tok-n">26</span>, <span class="tok-n">50</span>, <span class="tok-n">19</span>]))
+
+
+<span class="tok-k">def</span> <span class="tok-f">merge</span>(left, right):
+    out, i, j = [], <span class="tok-n">0</span>, <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(left) <span class="tok-k">and</span> j &lt; <span class="tok-b">len</span>(right):
+        <span class="tok-k">if</span> left[i] &lt;= right[j]:      <span class="tok-c"># 等しいときは左を取って、安定を保つ</span>
+            out.append(left[i])
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">else</span>:
+            out.append(right[j])
+            j += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> out + left[i:] + right[j:]  <span class="tok-c"># 片方の束がなくなったら、もう片方をそのままつなげる</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">merge_sort</span>(a):
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt;= <span class="tok-n">1</span>:                  <span class="tok-c"># 1 つだけ：もう切らなくてよい</span>
+        <span class="tok-k">return</span> a
+    mid = (<span class="tok-b">len</span>(a) + <span class="tok-n">1</span>) // <span class="tok-n">2</span>          <span class="tok-c"># 左半分は ⌈n/2⌉ 個</span>
+    left = merge_sort(a[:mid])
+    right = merge_sort(a[mid:])
+    <span class="tok-k">return</span> merge(left, right)
+
+
+<span class="tok-b">print</span>(merge([<span class="tok-n">3</span>, <span class="tok-n">15</span>, <span class="tok-n">24</span>], [<span class="tok-n">8</span>, <span class="tok-n">9</span>, <span class="tok-n">30</span>, <span class="tok-n">37</span>]))
+<span class="tok-b">print</span>(merge_sort([<span class="tok-n">24</span>, <span class="tok-n">9</span>, <span class="tok-n">37</span>, <span class="tok-n">15</span>, <span class="tok-n">8</span>, <span class="tok-n">42</span>, <span class="tok-n">30</span>]))</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>アルゴリズム入門：正しさを証明し、速さを数える</strong><span>ch02-getting-started.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch02-getting-started.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch02-getting-started.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch02-getting-started.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch02-getting-started.ipynb" download="ch02-getting-started.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s10">練習問題</h2>
+<details class="exercise">
+  <summary>「線形探索」は、左から右へ <var>A</var>[<var>i</var>] が <var>x</var> と等しいかを確かめ、見つかったらすぐに <var>i</var> を返し、全部見ても見つからなければ −1 を返します。そのループ不変条件を書き、初期化・維持・終了を説明してください。</summary>
+  <p>不変条件：「各回の始まりに、<var>x</var> は <var>A</var>[0..<var>i</var> − 1] のなかに現れない」。</p>
+  <p><strong>初期化</strong>：<var>i</var> = 0 のとき、<var>A</var>[0..−1] は空の区間なので、もちろん <var>x</var> は入っていません。</p>
+  <p><strong>維持</strong>：<var>i</var> 回目では <var>A</var>[<var>i</var>] を確かめます。それが <var>x</var> なら <var>i</var> を返します。不変条件から <var>x</var> はそれより前に現れていないので、この <var>i</var> はちょうど最初に現れる位置で、答えは正しいです。そうでなければ、<var>x</var> は <var>A</var>[0..<var>i</var>] にも現れず、次の回の始まりにも不変条件が成り立ちます。</p>
+  <p><strong>終了</strong>：ループが <var>i</var> = <var>n</var> まで進んで止まったなら、不変条件に代入して「<var>x</var> は <var>A</var>[0..<var>n</var> − 1] に現れない」となるので、−1 を返すのも正しいです。</p>
+</details>
+<details class="exercise">
+  <summary>各行のコストを 1 とすると、<var>n</var> = 5 のとき挿入ソートは最良の場合と最悪の場合でそれぞれ何行実行するでしょう？[3, 1, 2, 5, 4] ではどうでしょう？</summary>
+  <p>最良の場合：5<var>n</var> − 4 = 21。最悪の場合：(3/2) × 25 + (7/2) × 5 − 4 = 37.5 + 17.5 − 4 = 51。</p>
+  <p>[3, 1, 2, 5, 4]：4 回の <var>t</var><sub><var>i</var></sub> はそれぞれ 2（1 が 3 を越える）、2（2 が 3 を越える）、1（5 は動かない）、2（4 が 5 を越える）なので、Σ <var>t</var><sub><var>i</var></sub> = 7、Σ (<var>t</var><sub><var>i</var></sub> − 1) = 3 です。合計は <var>n</var> + 3(<var>n</var> − 1) + 7 + 2 × 3 = 5 + 12 + 7 + 6 = 30 で、21 と 51 の間に入ります。上の図解にこの数を入れて確かめられます。</p>
+</details>
+<details class="exercise">
+  <summary>あるアルゴリズムは 0.002<var>n</var><sup>3</sup> + 500<var>n</var><sup>2</sup> + 10<sup>6</sup><var>n</var> ステップかかります。そのオーダーを Θ で書いてください。3 乗の項が三つのなかでいちばん大きくなるのは、<var>n</var> がどれくらい大きくなってからでしょう？</summary>
+  <p>最高次の項だけを残し、係数を落として Θ(<var>n</var><sup>3</sup>)。</p>
+  <p>3 乗の項が 2 乗の項に勝つには 0.002<var>n</var><sup>3</sup> &gt; 500<var>n</var><sup>2</sup>、つまり <var>n</var> &gt; 250,000。1 次の項に勝つには 0.002<var>n</var><sup>3</sup> &gt; 10<sup>6</sup><var>n</var>、つまり <var>n</var><sup>2</sup> &gt; 5 × 10<sup>8</sup>、<var>n</var> &gt; 約 22,361。両方が必要なので、3 乗の項がいちばん大きくなるのは <var>n</var> が 250,000 を超えてからです。この例は、オーダーが「<var>n</var> が十分大きくなってから」の話であり、係数がとても偏っていると、その「十分大きい」が本当に大きくなりうることを思い出させてくれます。</p>
+</details>
+<details class="exercise">
+  <summary>マージソートを「三つに分けて、それぞれ並べ、三つの束をマージする」ように変え、合わせて <var>n</var> 個の数の三つの束をマージするのに <var>n</var> ステップかかるとします。漸化式を書き、再帰木でオーダーを見積もってください。</summary>
+  <p>漸化式は <var>T</var>(<var>n</var>) = 3<var>T</var>(<var>n</var>/3) + <var>n</var>、<var>T</var>(1) = 1 です（<var>n</var> は 3 のべき乗とします）。</p>
+  <p>再帰木の第 <var>k</var> 層には大きさ <var>n</var>/3<sup><var>k</var></sup> の部分問題が 3<sup><var>k</var></sup> 個あり、合計はやはり <var>n</var> です。1 層ごとに大きさは 3 分の 1 になるので層は log<sub>3</sub> <var>n</var> + 1 個、合計は <var>n</var>(log<sub>3</sub> <var>n</var> + 1) です。log<sub>3</sub> <var>n</var> = log<sub>2</sub> <var>n</var> / log<sub>2</sub> 3 で定数倍しか違わないので、オーダーはやはり Θ(<var>n</var> log <var>n</var>) です。三つに分けると木は低くなりますが、1 層あたりの仕事は減らないので、オーダーは変わりません。</p>
+</details>
+<details class="exercise">
+  <summary>実際のマージソートは 1 ステップあたりの仕事が多めです。10(<var>n</var> log<sub>2</sub> <var>n</var> + <var>n</var>) ステップかかるとし、挿入ソートは最悪の場合 (3/2)<var>n</var><sup>2</sup> + (7/2)<var>n</var> − 4 ステップかかるとします。<var>n</var> = 8、32、64 では、それぞれどちらが速いでしょう？</summary>
+  <p><var>n</var> = 8：挿入ソート 96 + 28 − 4 = 120、マージソート 10 × (24 + 8) = 320。挿入ソートが速い。</p>
+  <p><var>n</var> = 32：挿入ソート 1,536 + 112 − 4 = 1,644、マージソート 10 × (160 + 32) = 1,920。まだ挿入ソートが速い。</p>
+  <p><var>n</var> = 64：挿入ソート 6,144 + 224 − 4 = 6,364、マージソート 10 × (384 + 64) = 4,480。今度はマージソートが速い。</p>
+  <p>逆転は 32 と 64 の間で起こります。実際のソート関数が、とても小さい部分配列では挿入ソートに切りかえることが多いのもこのためです。大きなデータでの勝ち負けはオーダーで決まりますが、小さなデータでは定数がものを言います。</p>
+</details>
+
+
+
+<h2 id="s11">次に学ぶこと</h2>
+<p>この章では Θ という記号を使いましたが、直感的に説明しただけでした。次の章<a href="../../../ja/basics/big-o/">「実行時間の特徴づけ」</a>では、O・Ω・Θ を正確に定義し、よく出てくる関数の増え方を見渡します。先に分割統治法の例をもっと見たいなら、第 4 章<a href="../../../ja/basics/divide-and-conquer/">「分割統治法」</a>へ進んでもかまいません。行列のかけ算や、漸化式を解くマスター定理を扱います。</p>
+<p>この章の Jupyter ノートブックでは、ループ不変条件のチェックを組みこんだコードを書き、挿入ソートの各行の実行回数を数え、マージソートの漸化式を自分で確かめます。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch02"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/basics/role-of-algorithms/"><small>前へ · 第 1 章</small><span>アルゴリズムの役割</span></a><a class="next" href="../../../ja/sorting/insertion-sort/"><small>次へ · 節</small><span>挿入ソート</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">漫画の整理から始めよう</a></li><li><a href="#s2">ループ不変条件</a></li><li><a href="#s3">RAM モデル</a></li><li><a href="#s4">1 行ずつコストを数える</a></li><li><a href="#s5">最良・最悪・平均の場合</a></li><li><a href="#s6">増加のオーダー</a></li><li><a href="#s7">分割統治法</a></li><li><a href="#s8">漸化式と再帰木</a></li><li><a href="#s9">この章のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s10">練習問題</a></li><li><a href="#s11">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

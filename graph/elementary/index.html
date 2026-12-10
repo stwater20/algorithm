@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://algorithm.sectools.tw/graph/elementary/">
 <link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/elementary/">
 <link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/elementary/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/elementary/">
 <link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/elementary/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
@@ -16,6 +17,7 @@
 <meta property="og:url" content="https://algorithm.sectools.tw/graph/elementary/">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary">
 <meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
@@ -99,7 +101,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <nav class="lang-switch" aria-label="語言"><a href="../../graph/elementary/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/graph/elementary/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../graph/elementary/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/graph/elementary/" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/graph/elementary/" hreflang="ja" lang="ja" title="日本語">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -527,7 +529,7 @@ matrix = [[<span class="tok-n">0</span>] * <span class="tok-b">len</span>(names)
 <p>如果我們能在 <var>G</var><sup>T</sup> 裡，先從某個「沒有箭頭往外指」的分量開始做 DFS，那 DFS 就只能在這個分量裡打轉，跑不出去，剛好收集到一整個分量。收完之後，把它當作已經走過，再挑下一個「往外指的箭頭只會碰到已經收好的分量」的分量，以此類推。問題只剩下：要怎麼找到這樣的起點？答案就是第一次 DFS 記下的結束時間。</p>
 <aside class="callout key"><p class="callout-title">關鍵觀察</p><p>如果原圖 <var>G</var> 裡有一條從分量 <var>C</var> 指向分量 <var>C</var>′ 的邊，那麼 <var>C</var> 裡最大的結束時間，一定比 <var>C</var>′ 裡最大的結束時間還要大。</p></aside>
 <p>第一次讀可以先跳過這段證明。看 <var>C</var> 和 <var>C</var>′ 裡最先被發現的點是誰。如果是 <var>C</var> 裡的某個點 <var>z</var>，在 <var>z</var> 被發現的那一刻，<var>C</var> 和 <var>C</var>′ 的點全都是白色，而 <var>z</var> 可以沿著白色路徑走到它們每一個（先在 <var>C</var> 裡走，再經過那條邊進入 <var>C</var>′），由白色路徑定理，它們全部是 <var>z</var> 的子孫，都比 <var>z</var> 早結束，所以 <var>z</var>.<var>f</var> 就是兩個分量裡最大的。如果最先被發現的是 <var>C</var>′ 裡的某個點 <var>w</var>，<var>w</var> 會把整個 <var>C</var>′ 探索完再結束；可是 <var>w</var> 走不到 <var>C</var>（否則 <var>C</var> 和 <var>C</var>′ 就互相可達，會是同一個分量），所以在 <var>C</var>′ 全部結束的時候，<var>C</var> 裡的點都還是白色，之後才會被發現、結束，它們的結束時間全都比 <var>C</var>′ 的大。兩種情況，結論都成立。</p>
-<p>有了這個觀察，第二步就說得通了。結束時間最大的那個點 <var>x</var>，所在的分量 <var>C</var> 在原圖裡不可能有箭頭從別的分量指進來（否則那個分量的最大結束時間會比 <var>x</var>.<var>f</var> 還大）。換到 <var>G</var><sup>T</sup>，就變成 <var>C</var> 沒有任何箭頭往外指，DFS 從 <var>x</var> 出發只能收到 <var>C</var> 自己。接下來，在剩下的點裡挑結束時間最大的，同樣的道理，它在 <var>G</var><sup>T</sup> 裡往外指的箭頭，只會通往結束時間更大、已經收好的分量，DFS 也跑不出去。在圖解裡，這就是那些被特別標出、「碰到別的分量就不走過去」的邊，也就是程式碼裡 <code>if v not in owner</code> 不成立的情況。</p>
+<p>有了這個觀察，第三步（第二次 DFS）就說得通了。結束時間最大的那個點 <var>x</var>，所在的分量 <var>C</var> 在原圖裡不可能有箭頭從別的分量指進來（否則那個分量的最大結束時間會比 <var>x</var>.<var>f</var> 還大）。換到 <var>G</var><sup>T</sup>，就變成 <var>C</var> 沒有任何箭頭往外指，DFS 從 <var>x</var> 出發只能收到 <var>C</var> 自己。接下來，在剩下的點裡挑結束時間最大的，同樣的道理，它在 <var>G</var><sup>T</sup> 裡往外指的箭頭，只會通往結束時間更大、已經收好的分量，DFS 也跑不出去。在圖解裡，這就是那些被特別標出、「碰到別的分量就不走過去」的邊，也就是程式碼裡 <code>if v not in owner</code> 不成立的情況。</p>
 <p>如果把順序改成「由小到大」，就會出錯，小練習裡有一個只要兩個點的反例。至於時間，兩次 DFS 各是 O(<var>V</var> + <var>E</var>)，建轉置圖也是 O(<var>V</var> + <var>E</var>)，所以整體是 <strong>O(<var>V</var> + <var>E</var>)</strong>，和走一次圖一樣快。</p>
 <div class="note">還有另一個常見的方法叫做 Tarjan 演算法，只需要一次 DFS，靠著記錄「每個點往回最遠能連到哪裡」來判斷分量的邊界。兩種方法的時間一樣，Kosaraju 的想法比較容易理解，Tarjan 則少走一次圖。有興趣的話，可以在學會這一章之後再去認識它。</div>
 <h3>它可以用在哪裡？</h3>
@@ -658,7 +660,7 @@ matrix = [[<span class="tok-n">0</span>] * <span class="tok-b">len</span>(names)
   <p>為什麼是字典序最小？拓撲順序的第一個點一定是入度 0 的點，在所有可能的第一個點裡挑最小的，就讓第一個位置盡量小；固定第一個點之後，剩下的問題又是同一種問題，第二個位置也在「當時可以排的點」裡挑最小的……每一步都做出當下最小的選擇，而每個選擇都不會讓之後無路可走（DAG 永遠有入度 0 的點），所以最後得到的就是字典序最小的那一個。</p>
 </details>
 <details class="exercise">
-  <summary>Kosaraju 演算法的第二步，如果改成「依結束時間由小到大」挑起點，會出什麼問題？請舉一個最小的反例。</summary>
+  <summary>Kosaraju 演算法的第二次 DFS，如果改成「依結束時間由小到大」挑起點，會出什麼問題？請舉一個最小的反例。</summary>
   <p>只要兩個點就夠了：A → B 一條邊。A 和 B 互相到不了對方的「回程」，所以它們應該是兩個各自獨立的分量。第一次 DFS 從 A 開始：A 在時間 1 被發現，B 在時間 2 被發現、3 結束，A 在 4 結束。</p>
   <p>轉置圖裡只有 B → A。如果依結束時間由小到大，會先從 B（f = 3）出發，在轉置圖裡沿著 B → A 走到 A，把 A、B 收成同一個分量，這就錯了。正確的做法是由大到小，先從 A（f = 4）出發，轉置圖裡 A 沒有往外的邊，只收到 A 自己；再從 B 出發，只收到 B。</p>
 </details>

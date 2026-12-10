@@ -1,0 +1,269 @@
+<!--
+{
+  "id": "ext-fib",
+  "kind": "chapter",
+  "chapter": "ext-fib",
+  "slug": "advanced-ds/fibonacci-heaps/",
+  "title": "フィボナッチヒープをわかりやすく図解：なまけ者の根リスト・整理（consolidate）・連鎖的切り取り",
+  "h1": "フィボナッチヒープ（Fibonacci Heap）",
+  "nav": "フィボナッチヒープ",
+  "desc": "フィボナッチヒープをインタラクティブな図解でやさしく解説します。insert・union・decrease-key が償却 O(1) で済む理由、extract-min が次数の表で根リストを整理する仕組み、印と連鎖的切り取りの役割、ポテンシャル t(H) + 2m(H) による解析、次数の上限とフィボナッチ数列の関係まで。",
+  "card": "後回しにできることは後回しにするヒープ。ふだんは放り込むだけで、最小値が本当に必要になったときにまとめて片づけます。",
+  "notebooks": ["ext-fibonacci-heaps"]
+}
+-->
+<p class="lede">二分ヒープだけでも十分便利なのに、なぜ別のヒープを学ぶのでしょうか。それは、ある種のアルゴリズム（たとえばダイクストラ法の最短経路やプリム法の最小全域木）が「ある値を小さくする」操作をものすごくたくさん行い、二分ヒープではそのたびに O(log <var>n</var>) かかってしまうからです。フィボナッチヒープは「後回しにできることは後回しにする」作戦で、挿入・併合・値を小さくする操作の 3 つをすべて償却 O(1) に抑え、最小値を取り出すときにだけまとめて片づけます。このページの内容は CLRS 第 3 版で扱われていたもので、第 4 版では外されましたが、その考え方はぜひ学ぶ価値があります。</p>
+
+<h2>まずはイメージから</h2>
+<p>期末試験の 1 週間前、先生や TA、部活の先輩から次々に仕事が回ってきます。ある人は、プリントを受け取るたびにすぐ締め切り順にファイルへ綴じていきます。ファイルはいつもきれいですが、1 枚受け取るたびに差し込む場所を探す手間がかかります。別の人は、受け取ったら机の上にぽいっと置くだけで、まったく整理しません。「さあ、どれからやろう」と本当に決めなければならないときになって初めて、机の上のプリントをまとめて片づけ、ついでに同じ種類のものを重ねておきます。</p>
+<p>2 人目はいいかげんに見えますが、よく考えてみてください。手をつける前に締め切りが変わったり、取り消されたりするプリントもたくさんあるかもしれません。それなら早めに整理するのはまったくの無駄骨です。しかも「まとめて片づける」ときには同じものを重ねられるので、一度片づければ、机の上はしばらくすっきりしたままです。</p>
+<p>フィボナッチヒープは、まさにこの 2 人目です。ふだんは何も整理せず、extract-min のときにだけ帳尻をまとめて合わせます。<a href="{{link:ch16}}">償却解析</a>の目で見ると、このなまけ方は十分に元が取れるのです。</p>
+
+<h2>併合可能ヒープに必要な操作</h2>
+<p>フィボナッチヒープは<strong>併合可能ヒープ（mergeable heap）</strong>の一種で、次の操作ができます（ここでは最小ヒープで説明します）。</p>
+<ul>
+  <li><strong>insert(H, x)</strong>：新しい要素を入れる。</li>
+  <li><strong>minimum(H)</strong>：最小の要素が何かを見る。</li>
+  <li><strong>extract_min(H)</strong>：最小の要素を取り出して削除する。</li>
+  <li><strong>union(H1, H2)</strong>：2 つのヒープを 1 つにまとめる。</li>
+  <li><strong>decrease_key(H, x, k)</strong>：要素 <var>x</var> のキーを、より小さい <var>k</var> に変える。</li>
+  <li><strong>delete(H, x)</strong>：要素 <var>x</var> を削除する。まずキーをマイナス無限大に変えてから、extract_min を 1 回行います。</li>
+</ul>
+<p><a href="{{link:ch06}}">ヒープソート</a>の章で学んだ二分ヒープでは、union は 2 つの配列をつないでヒープを作り直す必要があり、Θ(<var>n</var>) かかります。ほかの操作はたいてい O(log <var>n</var>) です。フィボナッチヒープの目標は、extract_min と delete 以外の操作をすべて償却 O(1) にすることです。</p>
+
+<h2>構造：ゆるく並んだ木たち</h2>
+<p>フィボナッチヒープは、いくつかの木の集まりです。どの木も<strong>最小ヒープのルール</strong>を守っています。親のキーは子のキーより大きくないので、各木の根はその木の中で最小です。すべての木の根は 1 本の<strong>根リスト（root list）</strong>につながっていて、<code>min</code> ポインタが根リストの中で最小の根を指しています。これがヒープ全体の最小値です。</p>
+<p>各節点は、キーのほかに次のものを覚えています。</p>
+<ul>
+  <li><code>parent</code> と <code>children</code>：親と子たち。</li>
+  <li><code>degree</code>（次数）：子の数。</li>
+  <li><code>mark</code>（印）：真偽値で、「この節点が誰かの子になってから、すでに子を 1 つ失ったことがあるか」を記録します。あとで decrease_key を紹介するときに使います。</li>
+</ul>
+<p>読みやすくするため、ここでは根リストと子たちを Python の list で持ちます。本物の実装では<strong>循環双方向連結リスト</strong>を使うので、2 本のリストをつないだり、途中から節点を 1 つ取り除いたりするのがどれも O(1) で済みます。以下の解析はすべて連結リストを前提にしています。</p>
+
+<h2>なまけ者の insert と union</h2>
+<p>insert がすることはただ一つです。点が 1 つだけの木を作って根リストにそのまま入れ、必要なら <code>min</code> を更新します。比較も、上へ浮かせることも、整理もしません。O(1) で終わりです。union も同じくらいなまけ者で、2 本の根リストをつなぎ、<code>min</code> は 2 つのうち小さいほうを取るだけです。どの木にもまったく手を触れません。</p>
+<pre data-title="fib_insert.py"><code class="language-python">class FibNode:
+    def __init__(self, key):
+        self.key = key
+        self.parent = None
+        self.children = []
+        self.mark = False
+
+    @property
+    def degree(self):
+        return len(self.children)
+
+
+class FibHeap:
+    def __init__(self):
+        self.roots = []        # 根リスト
+        self.min = None        # 最小の根を指す
+        self.n = 0             # 節点の総数
+
+
+def insert(heap, key):
+    x = FibNode(key)
+    heap.roots.append(x)       # 根リストにそのまま入れて、何も整理しない
+    heap.n += 1
+    if heap.min is None or key &lt; heap.min.key:
+        heap.min = x
+    return x
+
+
+def union(h1, h2):
+    h = FibHeap()
+    h.roots = h1.roots + h2.roots          # 2 本の根リストをつなぐ
+    h.n = h1.n + h2.n
+    mins = [m for m in (h1.min, h2.min) if m is not None]
+    h.min = min(mins, key=lambda m: m.key, default=None)
+    return h
+
+
+a, b = FibHeap(), FibHeap()
+for k in (7, 3, 9):
+    insert(a, k)
+for k in (8, 1):
+    insert(b, k)
+h = union(a, b)
+print(len(h.roots), h.min.key)   # 5 1：点が 1 つだけの木が 5 本</code></pre>
+<p>insert ばかりして extract_min を一度もしなければ、根リストはどんどん長くなり、ぽつんと 1 点だけの木がずらりと並びます。それでかまいません。どうせ誰も見ていないのです。最小値が本当に必要になったときに片づければよいのです。</p>
+
+<h2>extract-min：帳尻をまとめて合わせる</h2>
+<p>最小値を取り出す手順は 2 段階に分かれます。1 段階目は素直です。</p>
+<ol>
+  <li><code>min</code> が指す根 <var>z</var> を取り出します。これが答えです。</li>
+  <li><var>z</var> の子たちを全部根リストに移し、それぞれ独立した木にします（ついでに印も消します）。</li>
+  <li><var>z</var> を根リストから取り除きます。</li>
+</ol>
+<p>さて、ここからが面倒です。根リストにはたくさんの木があるかもしれず、新しい最小値が誰なのかも分かりません。最小値を探して一度見渡すだけにすると、次の extract_min でもまた見渡すことになり、それまでなまけてきたツケをいつまでも払い終えられません。そこで 2 段階目では<strong>整理（consolidate）</strong>をします。<strong>次数が同じ</strong> 2 本の木を 1 本にまとめる（キーの大きい根を、小さい根の下につなぐ）ことを繰り返し、根リストの木がどの次数についても多くて 1 本になるまで続けます。</p>
+<p>整理には表 <var>A</var> を使います。<var>A</var>[<var>d</var>] には「これまでに見た木のうち、次数がちょうど <var>d</var> の木」を記録します。根リストの木を 1 本ずつ見ていき、<var>A</var>[<var>d</var>] が空ならそこに登録します。次数 <var>d</var> の木がすでにあれば、2 本をまとめて次数 <var>d</var> + 1 の木にし、続けて <var>A</var>[<var>d</var> + 1] を見ます。ちょうど 2 進数の足し算の繰り上がりと同じです。</p>
+
+<figure class="viz" data-viz="ext-fib-extract">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">「再生」を押して、extract-min が最小値を取り出したあと、残った 9 本の小さな木をどうやって 2 本に整理するか見てみましょう。自分でいくつか数を insert してから試すこともできます。</p>
+  <ol class="code" aria-label="extract-min の Python コード">
+<li>def extract_min(heap):</li>
+<li>    z = heap.min                 # 最小の根</li>
+<li>    for c in z.children:         # 子たちを根リストへ</li>
+<li>        c.parent, c.mark = None, False</li>
+<li>        heap.roots.append(c)</li>
+<li>    heap.roots.remove(z)</li>
+<li>    A = {}                       # 次数 → 木の根</li>
+<li>    for w in list(heap.roots):</li>
+<li>        x = w</li>
+<li>        while x.degree in A:</li>
+<li>            y = A.pop(x.degree)  # 次数が同じもう 1 本</li>
+<li>            if y.key &lt; x.key:</li>
+<li>                x, y = y, x      # x が小さいほうの根</li>
+<li>            link(y, x)           # y を x の下につなぐ</li>
+<li>        A[x.degree] = x</li>
+<li>    heap.roots = list(A.values())</li>
+<li>    heap.min = min(heap.roots, key=lambda r: r.key, default=None)</li>
+<li>    return z</li>
+  </ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>コードの <code>link(y, x)</code> は、根 <var>y</var> を <var>x</var> の子としてつなぎ、<var>y</var> の印を消します。これで <var>x</var> の次数が 1 増えるので、<code>while</code> ループで新しい次数をもう一度調べる必要があります。ノートブックでは 7 行目以降を <code>consolidate</code> という独立した関数に分け、節点の総数 <code>n</code> もきちんと管理しています。</p>
+<p>図解の例で一度たどってみましょう。14、6、21、9、3、17、11、25、8、19 の順に insert すると、根リストには点が 1 つだけの木が 10 本並びます。extract_min が 3 を取り出すと 9 本が残り、整理が始まります。</p>
+<ul>
+  <li>14 を <var>A</var>[0] に登録します。6 も次数 0 なので 14 と比べると、6 のほうが小さいので 14 を 6 の下につなぎます。6 は次数 1 になり、<var>A</var>[1] に登録します。</li>
+  <li>21 を <var>A</var>[0] に登録します。9 が来ると、まず 21 とまとまって「9 の下に 21」という次数 1 の木になります。<var>A</var>[1] にはすでに 6 があるので、もう一度まとめます。6 のほうが 9 より小さく、次数 2 の木になって <var>A</var>[2] に登録します。</li>
+  <li>17 と 11 は次数 1 の「11」にまとまります。25 と 8 は次数 1 の「8」にまとまり、さらに <var>A</var>[1] の 11 とまとまって次数 2 の「8」になり、さらに <var>A</var>[2] の 6 とまとまって、6 を根とする次数 3、点が全部で 8 個の大きな木になります。</li>
+  <li>最後に 19 を <var>A</var>[0] に登録します。</li>
+</ul>
+<p>整理が終わると、残る木は 2 本だけ、6（次数 3）と 19（次数 0）で、新しい最小値は 6 です。点が 8 個のあの木は、ちょうど「点が 4 個の木を 2 本つないだもの」で、その 4 個の木もまた「点が 2 個の木を 2 本つないだもの」になっていて、とても整った形をしていることに注目してください。</p>
+
+<h2>なまけても損しない理由：ポテンシャルによる解析</h2>
+<p>この整理ではたくさん仕事をしましたが、それはすべて、それまでなまけてきたことで「つけにしておいた」ものです。ポテンシャル法で帳簿をつけましょう。ヒープに次の<strong>ポテンシャル</strong>を定めます。</p>
+<div class="formula">Φ(<var>H</var>) = <var>t</var>(<var>H</var>) + 2 <var>m</var>(<var>H</var>)</div>
+<p>ここで <var>t</var>(<var>H</var>) は根リストにある木の本数、<var>m</var>(<var>H</var>) は印のついた節点の数です。それぞれの根にはコインが 1 枚、印のついた節点にはコインが 2 枚貯金してある、と考えてもかまいません。ある操作の<strong>償却コスト</strong>は「実際のコスト ＋ ポテンシャルの変化」です。ポテンシャルが最初 0 で、決して負にならなければ、償却コストの合計は実際のコストの合計の上界になります。</p>
+<p><var>D</var>(<var>n</var>) を「節点が <var>n</var> 個のフィボナッチヒープで、どの節点の次数も超えない上限」とします。<var>D</var>(<var>n</var>) = O(log <var>n</var>) であることは、このあと証明します。</p>
+<ul>
+  <li><strong>insert</strong>：実際のコストは O(1)。根が 1 本増えるので、ポテンシャルは 1 増えます。償却 O(1) です。</li>
+  <li><strong>union</strong>：実際のコストは O(1)。根の数も印の数も合計は変わらないので、ポテンシャルは変わりません。償却 O(1) です。</li>
+  <li><strong>extract_min</strong>：移す子は多くても <var>D</var>(<var>n</var>) 個です。整理で見る根は多くても <var>t</var>(<var>H</var>) + <var>D</var>(<var>n</var>) 本で、1 回まとめるたびに根が 1 本減るので、整理の実際のコストは O(<var>t</var>(<var>H</var>) + <var>D</var>(<var>n</var>)) です。整理が終わると各次数の木は多くて 1 本なので、根は多くても <var>D</var>(<var>n</var>) + 1 本しか残らず、印は増えていません。ポテンシャルの変化は多くても (<var>D</var>(<var>n</var>) + 1) − <var>t</var>(<var>H</var>) です。2 つを足すと <var>t</var>(<var>H</var>) が打ち消し合い（コイン 1 枚の額を、木 1 本の整理代を払える大きさにしておけばよいのです）、償却コストは O(<var>D</var>(<var>n</var>)) = O(log <var>n</var>) になります。</li>
+</ul>
+<p>直感的にはこういうことです。根リストに木が 1 本増えるたびに、insert のときにコインを 1 枚貯金してあります。整理で木を 1 本扱うたびに、その木が持っているコインを使います。だから根リストがどれほど長くなっても、整理の代金はとっくに誰かが払ってくれているのです。</p>
+
+<h2>decrease-key：切り取ってしまえばいい</h2>
+<p>節点 <var>x</var> のキーを小さくしたあとも、それが親より小さくなっていなければ、ヒープのルールは破られていないので何もする必要はありません。面倒なのは、親より小さくなってしまった場合です。二分ヒープなら上へ上へと交換していくので O(log <var>n</var>) かかりますが、フィボナッチヒープのやり方はずっと思い切っています。<strong><var>x</var> をその下の部分木ごと切り取って、根リストに放り込む</strong>のです。ひと切りで O(1)、最小ヒープのルールはすぐに元どおりです。</p>
+<p>でも切り取ってばかりいると、木がすかすかになってしまうかもしれません。根には子がたくさんいるのに、どの子の下にも何もない、という状態です。このあとすぐ見るように、次数の上限 <var>D</var>(<var>n</var>) = O(log <var>n</var>) は「次数の大きい木は必ず大きい」ことに支えられているので、木がすかすかになりすぎるのは困ります。そこで登場するのが<strong>印</strong>と<strong>連鎖的切り取り（cascading cut）</strong>です。</p>
+<ul>
+  <li>ある節点が誰かの子になったあと、初めて子を失ったら、その節点に印をつけて「すでに子を 1 つ失った」ことを覚えておきます。</li>
+  <li>すでに印のある節点がもう 1 つ子を失ったら、その節点自身も切り取って根リストに入れ（印は消します）、もとの親についても同じことを調べます。印のない節点か根に着くまで、上へ上へと続けます。</li>
+</ul>
+<p>下の図解には、あらかじめヒープが用意してあります。根リストには 5、2、26 の 3 本の木があり、濃い色の 12 と 18 にはすでに印がついています。まず 14 を 11 に変えてみてください（ルールを破らないので何も起きません）。次に「連鎖的切り取りの実演」で、30 を 1 に変えてみましょう。</p>
+
+<figure class="viz" data-viz="ext-fib-decrease">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">節点を 1 つ選び、それより小さい新しい値を入れて、decrease-key を押してください。</p>
+  <ol class="code" aria-label="decrease-key と連鎖的切り取りの Python コード">
+<li>def decrease_key(heap, x, k):</li>
+<li>    x.key = k</li>
+<li>    y = x.parent</li>
+<li>    if y is not None and x.key &lt; y.key:  # ヒープのルール違反</li>
+<li>        cut(heap, x)                     # 切り取って根リストへ</li>
+<li>        cascading_cut(heap, y)</li>
+<li>    if x.key &lt; heap.min.key:</li>
+<li>        heap.min = x</li>
+<li>def cascading_cut(heap, y):</li>
+<li>    while y.parent is not None:          # 根に着いたら止まる</li>
+<li>        if not y.mark:</li>
+<li>            y.mark = True                # 1 回目：印をつける</li>
+<li>            return</li>
+<li>        z = y.parent</li>
+<li>        cut(heap, y)                     # 2 回目：これも切り取る</li>
+<li>        y = z</li>
+  </ol>
+  <noscript><p>このインタラクティブな図解を操作するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>コードの中の <code>cut</code> はとても短く、節点を親の下から外し、印を消して、根リストに入れるだけです。</p>
+<pre data-title="fib_cut.py"><code class="language-python">def cut(heap, x):
+    y = x.parent
+    y.children.remove(x)       # 親の下から外す
+    x.parent = None
+    x.mark = False             # 根になったので印を消す
+    heap.roots.append(x)</code></pre>
+<p>連鎖的切り取りの実演で起きていることは、こうです。30 を 1 に変えると親の 18 より小さくなるので、切り取ります。18 にはもともと印があり、いままた子を 1 つ失ったので、18 も切り取ります。その親の 12 にも印があるので、これも切り取ります。12 の親の 5 は根なので、連鎖はここで止まります。最後に新しい最小値は 1 になり、この 1 回の decrease_key で全部で 3 回切り取ったことになります。</p>
+<p>ポテンシャルで帳簿をつけてみましょう。1 回の decrease_key で全部で <var>c</var> 回切り取ったとします（<var>x</var> 自身の分も含みます）。実際のコストは O(<var>c</var>) です。根は <var>c</var> 本増えます。<var>x</var> 以外に切り取られた <var>c</var> − 1 個の節点にはどれも印があり、いまはすべて消えています。最後に印が増えるのは多くても 1 個です。したがって</p>
+<div class="formula">ΔΦ ≤ <var>c</var> + 2 · (−(<var>c</var> − 1) + 1) = 4 − <var>c</var></div>
+<p>実際のコスト O(<var>c</var>) に 4 − <var>c</var> を足すと、定数しか残りません。decrease_key の償却コストは O(1) です。ここから、印がコイン 2 枚分である理由も分かります。印のある節点を 1 つ切り取るたびに、根になるのにコインを 1 枚貯金する必要があり、印を消すとコインが 2 枚戻ってきます。差し引き 1 枚の黒字が、ちょうどその 1 回の切り取りの手間賃になるのです。</p>
+
+<h2>なぜ「フィボナッチ」なのか：次数の上限</h2>
+<p>ここまでの解析は、ある 1 つの主張に頼ってきました。<var>D</var>(<var>n</var>) = O(log <var>n</var>) です。これはこの構造でいちばん美しいところであり、名前の由来でもあります。</p>
+<p>ある節点 <var>x</var> を考え、その子を「<var>x</var> の下につながれた順」に <var>y</var><sub>1</sub>、<var>y</var><sub>2</sub>、…、<var>y</var><sub><var>k</var></sub> と並べます。<var>y</var><sub><var>i</var></sub> がつながれた瞬間を考えてみましょう。そのとき <var>x</var> にはすでに <var>y</var><sub>1</sub> から <var>y</var><sub><var>i</var>−1</sub> までの子がいたので、次数は少なくとも <var>i</var> − 1 です。そして整理では次数が同じ 2 本の木しかまとめないので、そのときの <var>y</var><sub><var>i</var></sub> の次数も少なくとも <var>i</var> − 1 です。それ以降、<var>y</var><sub><var>i</var></sub> が失える子は多くても 1 つです（2 つ目を失うと連鎖的切り取りで切り取られてしまいます）。したがって</p>
+<aside class="callout key"><p class="callout-title">ポイント：i 番目の子の次数は少なくとも i − 2</p>
+<p>どの節点でも、<var>i</var> 番目の子（<var>i</var> ≥ 2）の次数は少なくとも <var>i</var> − 2 です。ここから、次数 <var>k</var> の節点の部分木には少なくとも <var>F</var><sub><var>k</var>+2</sub> 個の点があることが導けます。<var>F</var> はフィボナッチ数列です（<var>F</var><sub>1</sub> = <var>F</var><sub>2</sub> = 1、<var>F</var><sub><var>i</var></sub> = <var>F</var><sub><var>i</var>−1</sub> + <var>F</var><sub><var>i</var>−2</sub>）。</p>
+</aside>
+<p><var>s</var><sub><var>k</var></sub> を「次数 <var>k</var> の節点の部分木に、最低でも何個の点があるか」とします。数えてみましょう。自分自身で 1 個、1 番目の子で少なくとも 1 個、<var>i</var> 番目の子（<var>i</var> ≥ 2）は次数が少なくとも <var>i</var> − 2 なので、その部分木には少なくとも <var>s</var><sub><var>i</var>−2</sub> 個の点があります。したがって</p>
+<div class="formula"><var>s</var><sub><var>k</var></sub> ≥ 2 + <var>s</var><sub>0</sub> + <var>s</var><sub>1</sub> + … + <var>s</var><sub><var>k</var>−2</sub></div>
+<p><var>s</var><sub>0</sub> = 1、<var>s</var><sub>1</sub> = 2 から計算していくと、1、2、3、5、8、13、21……となり、まさにフィボナッチ数列です！ 帰納法で <var>s</var><sub><var>k</var></sub> ≥ <var>F</var><sub><var>k</var>+2</sub> が示せます。そしてフィボナッチ数列は、黄金比 φ = (1 + √5) / 2 ≈ 1.618 のべき乗と同じ速さで増えていきます。<var>F</var><sub><var>k</var>+2</sub> ≥ φ<sup><var>k</var></sup> です。</p>
+<p>部分木の点は多くても <var>n</var> 個なので、φ<sup><var>k</var></sup> ≤ <var>n</var>、つまり <var>k</var> ≤ log<sub>φ</sub> <var>n</var> ≈ 1.44 log<sub>2</sub> <var>n</var> です。これで <var>D</var>(<var>n</var>) = O(log <var>n</var>) が証明できました。図解の表 <var>A</var> が ⌊log<sub>φ</sub> <var>n</var>⌋ + 1 マスで足りる理由も、これで説明がつきます。</p>
+<div class="note">decrease_key をまったく行わなければ、フィボナッチヒープのどの木も「同じ形の木を 2 本つなぐ」ことで育つので、次数 <var>k</var> の木にはちょうど 2<sup><var>k</var></sup> 個の点があります。切り取ると木はやせていきますが、連鎖的切り取りのおかげで、フィボナッチ数列より速くやせることはありません。</div>
+
+<h2>実際のところは？</h2>
+<p>理論上、フィボナッチヒープを使うと、<a href="{{link:ch22-dijkstra}}">ダイクストラ法</a>は二分ヒープでの O((<var>V</var> + <var>E</var>) log <var>V</var>) から O(<var>E</var> + <var>V</var> log <var>V</var>) に改善され、<a href="{{link:ch21}}">プリム法による最小全域木</a>も同じように速くなります。グラフが密なとき（<var>E</var> が <var>V</var> よりずっと大きいとき）には、これは本物の改善です。</p>
+<p>ただし実際のプログラムでは、フィボナッチヒープは二分ヒープより遅いこともよくあります。理由はいくつかあります。各節点がポインタをいくつも持つのでメモリを多く使うこと、節点がメモリのあちこちに散らばるのでキャッシュと相性が悪いこと、そして定数倍も大きいことです。実務でよく使われる代わりの方法は次のとおりです。</p>
+<ul>
+  <li><strong>二分ヒープ＋「遅延削除」</strong>：decrease_key をせず、新しい（距離, 頂点）をもう一度 push しておき、取り出したときに古くなったものは飛ばします。Python の <code>heapq</code> で書くダイクストラ法は、ほとんどがこのやり方です。</li>
+  <li><strong>ペアリングヒープ（pairing heap）</strong>：構造がもっと単純で実際にとても速く、理論上の decrease_key がほんの少しだけ劣ります。</li>
+</ul>
+<p>ノートブックの最後の実験で、自分で比べてみることができます。結果に驚くかもしれません。それでもフィボナッチヒープは、「償却解析がどれほど強力か」を理解するための代表的な例です。しかもダイクストラ法の理論的な上界を示してくれるのは、二分ヒープにはできないことです。</p>
+
+<h2>計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>二分ヒープ（最悪の場合）</th><th>フィボナッチヒープ（償却）</th><th>フィボナッチヒープでのやり方</th></tr></thead>
+  <tbody>
+    <tr><td>insert</td><td>Θ(log <var>n</var>)</td><td>Θ(1)</td><td>根リストにそのまま入れる</td></tr>
+    <tr><td>minimum</td><td>Θ(1)</td><td>Θ(1)</td><td>min ポインタを見る</td></tr>
+    <tr><td>extract_min</td><td>Θ(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>子を根リストに移し、次数ごとに 1 本になるよう整理する</td></tr>
+    <tr><td>union</td><td>Θ(<var>n</var>)</td><td>Θ(1)</td><td>2 本の根リストをつなぐ</td></tr>
+    <tr><td>decrease_key</td><td>Θ(log <var>n</var>)</td><td>Θ(1)</td><td>切り取って、連鎖的切り取りを加える</td></tr>
+    <tr><td>delete</td><td>Θ(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>マイナス無限大まで decrease_key してから extract_min</td></tr>
+    <tr><td>次数の上限</td><td colspan="2"><var>D</var>(<var>n</var>) ≤ ⌊log<sub>φ</sub> <var>n</var>⌋ ≈ 1.44 log<sub>2</sub> <var>n</var></td><td>次数 <var>k</var> の部分木には少なくとも <var>F</var><sub><var>k</var>+2</sub> 個の点がある</td></tr>
+  </tbody>
+</table></div>
+<p>注意してほしいのは、フィボナッチヒープの時間はすべて<strong>償却</strong>だということです。1 回だけの extract_min が、とても長い根リストを整理して Θ(<var>n</var>) かかることもあります。どの操作も毎回速くなければ困るプログラム（たとえばリアルタイムシステム）では、二分ヒープの最悪の場合の保証のほうが、むしろ頼りになります。</p>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary>空のフィボナッチヒープに 7、3、9、1、5 をこの順に insert してから、extract_min を 1 回行います（根リストは挿入した順に整理します）。最後のヒープはどんな形になるでしょうか。ポテンシャルはいくつからいくつに変わりますか。</summary>
+  <p>insert が終わると点が 1 つだけの木が 5 本あり、ポテンシャルは 5 です。extract_min が 1 を取り出すと、根リストには 7、3、9、5 が残り、整理が始まります。7 を <var>A</var>[0] に登録します。3 は 7 と出会い、3 のほうが小さいので 7 を 3 の下につなぎます。3 の次数は 1 になり、<var>A</var>[1] に登録します。9 を <var>A</var>[0] に登録します。5 は 9 と出会って「5 の下に 9」という次数 1 の木になり、さらに <var>A</var>[1] の 3 と出会います。3 のほうが小さいので、5 を 3 の下につなぎます。</p>
+  <p>残る木は 1 本だけです。根は 3、子は 7 と 5 で、5 の下にさらに 9 があります。新しい最小値は 3 で、ポテンシャルは 1（木が 1 本、印はなし）になります。</p>
+</details>
+<details class="exercise">
+  <summary>図解の例のヒープでは、根リストに 5、2、26 の 3 本の木があり、12 と 18 に印がついています。30 を 1 に変えると、ポテンシャルはいくつからいくつに変わるでしょうか。この decrease_key の償却コストは何単位ですか。</summary>
+  <p>変える前は <var>t</var> = 3、<var>m</var> = 2 なので、Φ = 3 + 2 × 2 = 7 です。変えたあとは、根リストに 5、2、26、1、18、12 の 6 本の木があり、12 と 18 は切り取られたときに印が消えているので <var>m</var> = 0、Φ = 6 です。</p>
+  <p>今回は全部で <var>c</var> = 3 回切り取ったので実際のコストは 3 単位、ポテンシャルの変化は −1 で、償却コストは 3 + (−1) = 2 単位です。公式 ΔΦ ≤ 4 − <var>c</var> = 1 と照らし合わせると、たしかに成り立っています（今回は連鎖が根で止まり、新しい印がつかなかったので、上限より 2 少なくなっています）。</p>
+</details>
+<details class="exercise">
+  <summary>ポテンシャルを Φ = <var>t</var>(<var>H</var>) + <var>m</var>(<var>H</var>)（印をコイン 1 枚分とする）に変えると、decrease_key の解析ではどんな問題が起きるでしょうか。</summary>
+  <p>連鎖的切り取りで印のある節点を 1 つ切り取るたびに、根が 1 本増え（+1）、印が 1 つ減る（−1）ので、ポテンシャルはまったく変わりません。この 1 回の切り取りの手間賃を払うコインがどこにもないのです。すると <var>c</var> 回切り取る decrease_key の償却コストは O(<var>c</var>) になり、<var>c</var> は木の高さと同じくらい大きくなり得るので、decrease_key はもう O(1) ではなくなります。</p>
+  <p>印をコイン 2 枚分にしておけば、印を消したときに 2 枚戻ってきて、1 枚は新しい根に貯金し（あとで extract_min が整理するときに使います）、もう 1 枚でちょうどこの切り取りの代金を払えます。係数 2 はここから来ています。</p>
+</details>
+<details class="exercise">
+  <summary>節点が 100 個のフィボナッチヒープで、どの節点の次数も最大でいくつまででしょうか。フィボナッチ数列で計算してから、log<sub>φ</sub> 100 と比べてみてください。</summary>
+  <p>次数 <var>k</var> の節点の部分木には、少なくとも <var>F</var><sub><var>k</var>+2</sub> 個の点があります。フィボナッチ数列は 1、1、2、3、5、8、13、21、34、55、89、144……で、<var>F</var><sub>11</sub> = 89 ≤ 100、<var>F</var><sub>12</sub> = 144 &gt; 100 なので、<var>k</var> + 2 ≤ 11、次数は最大で 9 です。</p>
+  <p>一方、log<sub>φ</sub> 100 = ln 100 / ln 1.618 ≈ 4.605 / 0.481 ≈ 9.57 で、整数に切り捨てるとやはり 9 になり、2 つの計算は一致します。整理に使う表 <var>A</var> は 10 マスあれば足ります。</p>
+</details>
+<details class="exercise">
+  <summary>decrease_key が <var>x</var> を切り取るだけで、連鎖的切り取りをまったくしなかったら、どの保証が崩れるでしょうか。それはなぜですか。</summary>
+  <p>崩れるのは次数の上限 <var>D</var>(<var>n</var>) = O(log <var>n</var>) です。連鎖的切り取りがなければ、ある節点が子を全部残したまま、孫をすべて切り取られることがあり得ます。次数は <var>k</var> なのに、部分木の点は <var>k</var> + 1 個しかない、という状態です。こうした「やせた木」をまとめては切り取ることを繰り返すと、次数は log <var>n</var> をはるかに超えて大きくなれます。</p>
+  <p>次数の上限が守れなくなると、extract_min で子を移したり整理したりするコスト O(<var>D</var>(<var>n</var>)) が O(log <var>n</var>) ではなくなり、構造全体の保証もいっしょに崩れます。連鎖的切り取りは、どの節点も子を多くて 1 つしか失わないことを保証し、「次数の大きい木は必ず大きい」を成り立たせ続けているのです。</p>
+</details>
+<details class="exercise">
+  <summary><var>V</var> = 10<sup>4</sup> 個の頂点と <var>E</var> = 10<sup>7</sup> 本の辺をもつ密なグラフで、ダイクストラ法を二分ヒープで行う場合とフィボナッチヒープで行う場合、基本操作はそれぞれおよそ何回必要でしょうか。</summary>
+  <p>ダイクストラ法は extract_min を <var>V</var> 回、decrease_key を多くて <var>E</var> 回行います。log<sub>2</sub> 10<sup>4</sup> ≈ 14 です。</p>
+  <p>二分ヒープでは、どの操作も O(log <var>V</var>) かかるので、およそ (10<sup>4</sup> + 10<sup>7</sup>) × 14 ≈ 1.4 × 10<sup>8</sup> 回です。フィボナッチヒープでは decrease_key が O(1) なので、およそ 10<sup>7</sup> + 10<sup>4</sup> × 14 ≈ 1.0 × 10<sup>7</sup> 回で、1 桁以上少なくなります。ただし実際に動かすと、フィボナッチヒープは定数倍が大きいので、差はかなり縮まります。グラフが密であるほど、フィボナッチヒープの強みがはっきり表れます。</p>
+</details>
+
+{{practice}}
+
+<h2>次に学ぶこと</h2>
+<p>フィボナッチヒープが教えてくれるのは、帳簿さえきちんとつけておけば、なまけることはとても効率のよい作戦になり得る、ということです。同じ考え方は、素集合データ構造の経路圧縮や、動的配列を 2 倍に広げるやり方にも見られます。ノートブックのチャレンジ問題では、自分で書いたフィボナッチヒープでダイクストラ法を実装します。LeetCode 743 と同じ考え方です。</p>
+<p>次の補足章は <a href="{{link:ext-veb}}">van Emde Boas 木</a>です。こちらは別の角度から考えます。キーがどれも範囲の狭い整数なら、O(log <var>n</var>) より速くできないだろうか、という問いです。それを読み終えたら、第 VI 部の<a href="{{link:ch20}}">基本的なグラフアルゴリズム</a>に進みましょう。そこでは、このページで学んだ extract_min と decrease_key が、最短経路で大活躍します。</p>

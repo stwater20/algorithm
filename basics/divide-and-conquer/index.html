@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://algorithm.sectools.tw/basics/divide-and-conquer/">
 <link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/basics/divide-and-conquer/">
 <link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/basics/divide-and-conquer/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/basics/divide-and-conquer/">
 <link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/basics/divide-and-conquer/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
@@ -16,8 +17,9 @@
 <meta property="og:url" content="https://algorithm.sectools.tw/basics/divide-and-conquer/">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary">
-<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -35,7 +37,7 @@
    "description": "用互動圖解學會分治法：把大問題切成小問題、各自解決、再把答案合起來。從最大子陣列與 Kadane 演算法、Strassen 矩陣乘法，到用代入法、遞迴樹與主定理解遞迴式，一步一步建立直覺。",
    "url": "https://algorithm.sectools.tw/basics/divide-and-conquer/",
    "inLanguage": "zh-Hant-TW",
-   "dateModified": "2026-12-09",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://algorithm.sectools.tw/#website"
    },
@@ -99,7 +101,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <nav class="lang-switch" aria-label="語言"><a href="../../basics/divide-and-conquer/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/basics/divide-and-conquer/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../basics/divide-and-conquer/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/basics/divide-and-conquer/" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/basics/divide-and-conquer/" hreflang="ja" lang="ja" title="日本語">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -234,7 +236,7 @@
 <p class="eyebrow">第 4 章 · 第一部 基礎</p>
 <h1>分治法（Divide-and-Conquer）</h1>
 <p class="en" lang="en">Divide-and-Conquer</p>
-<ul class="chips"><li>約 22 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+<ul class="chips"><li>約 22 分鐘</li><li>互動圖解 × 3</li><li>Python 筆記本</li><li>更新於 2026-12-10</li></ul>
 </header>
 <article class="prose">
 <p class="lede">很多看起來很大的問題，只要切成幾個一樣形狀、但比較小的問題，就突然變得好處理了。這個想法叫做分治法：先「分」、再「治」、最後「合」。這一章會用幾個例子帶你熟悉這種思考方式，並且學會一件同樣重要的事——怎麼算出這種演算法到底要花多少時間。</p>
@@ -287,7 +289,7 @@
 <p>注意這個答案裡夾著 −1 和 −3 兩個負數。單看左半或右半都找不到它，必須「跨過中間」才看得見——這正是第三位候選人存在的理由。</p>
 
 <h3>為什麼它是對的？</h3>
-<p>我們可以對陣列的長度做數學歸納。長度是 1 的時候，唯一的連續段就是那個數字本身，演算法直接回傳它，正確。長度比較長的時候，假設遞迴對比較短的陣列都會回傳正確答案。真正的最佳段落一定落在三種位置之一：如果完全在左半，它的總和就等於左半的最大值（歸納假設保證 left 是對的）；完全在右半也一樣；如果跨過中間，它可以拆成「以 A[mid] 結尾的一段」加上「以 A[mid + 1] 開頭的一段」，而這兩段各自不會比 sL 和 sR 好，所以它的總和不會超過 cross，而 cross 本身也是某一段真的存在的連續段的總和。三種情況都被照顧到了，取最大值就一定是正確答案。</p>
+<p>我們可以對陣列的長度做數學歸納。長度是 1 的時候，唯一的連續段就是那個數字本身，演算法直接回傳它，正確。長度比較長的時候，假設遞迴對比較短的陣列都會回傳正確答案。真正的最佳段落一定落在三種位置之一：如果完全在左半，它的總和就等於左半的最大值（歸納假設保證 left 是對的）；完全在右半也一樣；如果跨過中間，它可以拆成「以 A[mid] 結尾的一段」加上「以 A[mid + 1] 開頭的一段」，而這兩段各自不會比程式裡的 <code>best_left</code> 和 <code>best_right</code> 好，所以它的總和不會超過 cross，而 cross 本身也是某一段真的存在的連續段的總和。三種情況都被照顧到了，取最大值就一定是正確答案。</p>
 
 <h3>它需要多少時間？</h3>
 <p>切成兩個一半大小的子問題，跨過中間的計算要掃過整段一次，所以</p>

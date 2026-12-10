@@ -1,0 +1,295 @@
+<!--
+{
+  "id": "ch10",
+  "kind": "chapter",
+  "chapter": "ch10",
+  "slug": "data-structures/elementary/",
+  "title": "基本的なデータ構造をわかりやすく図解：配列・スタック・キュー・連結リスト・根付き木",
+  "h1": "基本的なデータ構造（Elementary Data Structures）",
+  "nav": "基本的なデータ構造",
+  "desc": "いちばん基本のデータ構造を図解で動かしながら理解します。配列や行列がメモリにどう並ぶか、スタックの後入れ先出し、環状配列で作るキュー、番兵つきの双方向連結リスト、子の数が決まっていない根付き木を表す「左の子・右の兄弟」まで、Python の実装と練習問題つきでわかりやすく解説します。",
+  "card": "スタック、キュー、連結リスト、木：すべてのデータ構造の基礎です。",
+  "notebooks": ["ch10-elementary-data-structures"]
+}
+-->
+<p class="lede">ここまでの章では、ずっと数を「並べる」ことと「選ぶ」ことを考えてきました。使った入れ物は、ほとんどが配列です。この章からは、入れ物そのものに目を向けます。データをどう置いておけば、あとで素早く探し、素早く加え、素早く取り除けるでしょうか？この章で紹介するスタック、キュー、連結リスト、根付き木は、ほとんどすべてのプログラムで使われる基礎です。どれも複雑ではありませんが、それぞれに覚えておきたい小さな工夫が隠れています。このあと出てくるもっと強力なデータ構造は、どれもこれらの部品を組み合わせて作られています。</p>
+
+<h2>まずはイメージから</h2>
+<p>小さなレストランの厨房を片づける手伝いをしていると想像してください。洗い終わったお皿は 1 枚ずつ重ねていき、使うときはいちばん上から取ります。ホールからの注文票は 1 枚ずつ棚に挟まれ、料理人はいちばん古い 1 枚から作っていきます。冷蔵庫の食材にはラベルが貼られ、1 枚のリストでつながっていて、使い切ったらリストから消します。3 種類のものに 3 通りの置き方があり、どの置き方も「いちばんよくする動作」を速くするためのものです。</p>
+<p>データ構造がしていることも同じです。プログラムの中のデータは、たいてい絶えず変わっていく集まりです。何かが加わり、何かが取り出され、ときには「あるものが中にあるか」を尋ねられます。このように変わっていく集まりを<strong>動的集合（dynamic set）</strong>と呼びます。各要素にはふつう、それを見分けるための<strong>キー（key）</strong>があり、ほかの付属データを持っていることもあります。私たちが気にする操作は、だいたい 2 種類に分けられます。</p>
+<ul>
+  <li><strong>問い合わせ</strong>：あるキーを探す、最小値や最大値を見つける、ある要素の次（後者）や前（前者）を見つける。</li>
+  <li><strong>変更</strong>：新しい要素を挿入する、要素を削除する。</li>
+</ul>
+<p>すべての操作をいちばん速くできるデータ構造はありません。データ構造を選ぶとは、まず「どの操作をいちばんよくするか」をはっきりさせ、それらの操作がいちばん安くなる置き方を選ぶことです。この章のどのデータ構造も、この見方で眺めることができます。何を速くしたのか、そしてそのために何をあきらめたのか、です。</p>
+
+<h2>メモリの中の配列</h2>
+<p>まずはいちばんなじみのある<strong>配列（array）</strong>からです。コンピュータのメモリは、番号のついた小さなマスが長く 1 列に並んだものだと考えられます。それぞれのマスには自分のアドレスがあります。配列は、メモリから<strong>連続した</strong>マスをひとまとまり借りて、要素を 1 つずつ順に入れていきます。配列がアドレス <var>a</var> から始まり、各要素が <var>b</var> バイトを使うなら、<var>i</var> 番目の要素（0 から数えます）は次の場所にあります。</p>
+<div class="formula">アドレス = <var>a</var> + <var>i</var> × <var>b</var></div>
+<p>掛け算 1 回と足し算 1 回で計算でき、<var>i</var> が 3 でも 300 万でもまったく関係ありません。これが配列のいちばんの強みです。<strong>添字でどの要素にアクセスしても O(1)</strong> なのです。その代わり、どの要素も同じ大きさでなければならず、最初に何マス使うかを決めておく必要があります。途中に要素を 1 つ挿入したければ、その後ろの要素をすべて 1 マスずつずらさなければなりません。</p>
+<p>では 2 次元の行列はどうでしょう？メモリは 1 次元しかないので、行列はまず 1 列に「平らに」しなければなりません。よくある平らにし方は 2 通りです。<strong>行優先（row-major）</strong>は 1 行ずつ並べる方法で、まず第 0 行の要素を全部置き、次に第 1 行、というように続けます。C 言語や Python の NumPy は標準でこの方法です。<strong>列優先（column-major）</strong>は 1 列ずつ並べる方法で、Fortran、MATLAB、R がこちらを使います。<var>rows</var> × <var>cols</var> の行列で、第 <var>r</var> 行・第 <var>c</var> 列の要素が 1 列の中で占める位置は次のとおりです。</p>
+<div class="formula">行優先：<var>r</var> × <var>cols</var> + <var>c</var>&emsp;&emsp;&emsp;列優先：<var>c</var> × <var>rows</var> + <var>r</var></div>
+<p>下の図解で 2 つの並べ方を切り替えて、同じ行列を平らにするとどうなるかを見てみましょう。行優先のときは同じ行の要素がメモリの中でぴったり隣り合い、列優先のときは隣り合うのが同じ列の要素になることに注目してください。</p>
+
+<figure class="viz" data-viz="ch10-matrix-layout">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code" aria-label="行優先と列優先の位置の公式の Python コード">
+<li>def row_major_index(r, c, rows, cols):</li>
+<li>    return r * cols + c             # 1 行ずつ並べる</li>
+<li>def col_major_index(r, c, rows, cols):</li>
+<li>    return c * rows + r             # 1 列ずつ並べる</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>2 つの並べ方で保存しているデータはまったく同じで、違うのは「どの要素どうしがお隣さんか」です。これが速さに影響します。CPU はメモリからデータを読むとき、近くの小さなひとかたまりもついでにキャッシュへ運ぶので、メモリの順番どおりに 1 マスずつ進むほうが、あちこち飛ぶよりずっと速いのです。行優先で保存した行列なら、1 行ずつたどるほうが 1 列ずつたどるより速く、ときには何倍も違います。2 つのたどり方の時間計算量はまったく同じなのに、です。</p>
+<div class="note">Python の <code>list</code> も連続したマスの並びですが、マスに入っているのは要素そのものではなく、要素を指す「参照」です。だから 1 つの list に整数、文字列、別の list を同時に入れられ、それでも各マスの大きさは同じなのです。</div>
+
+<h2>スタック：後入れ先出し</h2>
+<p><strong>スタック（stack）</strong>は、厨房に重ねたお皿のようなものです。洗い終わったものはいちばん上に置き、使うときもいちばん上から取ります。最後に入れたものが最初に取り出されるこのルールを、<strong>後入れ先出し（last-in, first-out、LIFO）</strong>と呼びます。スタックの主な操作は 2 つだけです。要素をいちばん上に置く <code>push</code> と、いちばん上の要素を取り出す <code>pop</code> です。</p>
+<p>配列でスタックを作るのはとても自然です。配列 <code>data</code> を用意し、整数 <code>top</code> で「いちばん上の要素が何番目のマスにあるか」を覚えておきます。スタックが空のとき、<code>top</code> は −1 です。<code>push</code> は <code>top</code> を 1 増やしてそのマスに要素を書き込むこと、<code>pop</code> は <code>top</code> のマスの要素を渡して <code>top</code> を 1 減らすことです。どちらの操作も整数 1 つと配列のマス 1 つしか触らないので、どちらも O(1) です。</p>
+<p>気をつけたい状況が 2 つあります。スタックがもういっぱいなのに <code>push</code> しようとすることを<strong>オーバーフロー（overflow）</strong>、スタックが空なのに <code>pop</code> しようとすることを<strong>アンダーフロー（underflow）</strong>と呼びます。特にアンダーフローには注意が必要です。取り出された要素は実はまだ配列に残っているので、先に <code>top</code> を確かめないと、プログラムはこの「残像」を本物のデータとして渡してしまいます。これは見つけにくいバグです。</p>
+
+<figure class="viz" data-viz="ch10-stack">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code" aria-label="配列で作ったスタックの Python コード">
+<li>def push(self, x):</li>
+<li>    if self.top == len(self.data) - 1:</li>
+<li>        raise OverflowError("スタックがいっぱいです")</li>
+<li>    self.top += 1</li>
+<li>    self.data[self.top] = x</li>
+<li>def pop(self):</li>
+<li>    if self.top == -1:</li>
+<li>        raise IndexError("スタックは空です")</li>
+<li>    self.top -= 1</li>
+<li>    return self.data[self.top + 1]</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>「取り出す（pop）」を何回か押してから「入れる（push）」を押すと、薄く残った古い数がそのまま上書きされるのが見えます。スタックはマスを「きれいにする」必要がまったくありません。<code>top</code> がスタックの外だと言えば、それはスタックの一部ではないのです。</p>
+<p>Python では、組み込みの <code>list</code> そのものが便利なスタックになります。<code>append</code> も <code>pop()</code> も末尾で操作するので平均 O(1) で、いっぱいになると自動でもっと大きな配列に乗りかえるので、オーバーフローもしません。</p>
+<pre data-title="list_as_stack.py"><code class="language-python">stack = []
+stack.append(3)        # 3 を push
+stack.append(8)        # 8 を push
+print(stack[-1])       # いちばん上をのぞく：8
+print(stack.pop())     # 8 を取り出す
+print(stack.pop())     # 3 を取り出す
+print(len(stack) == 0) # 空になった：True</code></pre>
+<p>スタックはコンピュータのいたるところにあります。関数が別の関数を呼ぶとき、「戻ってきたらどこから続けるか」が呼び出しスタックに積まれ、最後に呼ばれたものから先に戻ります。エディタの「元に戻す」機能は、変更を 1 つずつ順にスタックへ積み、元に戻すときはいちばん新しいものから取り出します。かっこの対応を確かめるのも、再帰をループに書き直すのも、スタックのおかげです。問題に「最後に始めたものが最初に終わる」という気配があれば、スタックを思い出しましょう。</p>
+<p>かっこを例にしてみます。<code>{[()]}(</code> のかっこが正しく対応しているかを確かめます。左から右へ読み、開きかっこなら push、閉じかっこなら 1 つ pop して同じ種類かを見ます。<code>{</code>、<code>[</code>、<code>(</code> を読むと順に push され、スタックは下から <code>{ [ (</code> になります。次に <code>)</code> を読むと、pop されるのは <code>(</code> で、対応がとれました。続く <code>]</code> は <code>[</code> と、<code>}</code> は <code>{</code> と対応し、スタックはまた空になります。最後に <code>(</code> を読んで push したところで文字列が終わり、スタックには閉じられていない開きかっこが 1 つ残るので、この文字列は正しくありません。なぜ「いちばん上」と対応させなければならないのでしょう？最後に開いたかっこは、最初に閉じなければならないからです。<code>([)]</code> のように交差した書き方は、<code>[</code> を pop したときに <code>)</code> が来るので、その場で見つかります。</p>
+
+<h2>キュー：先入れ先出し</h2>
+<p><strong>キュー（queue）</strong>は、コンビニのレジに並ぶ列のようなものです。新しく来た人は列のいちばん後ろに並び、レジは先頭の人から順に会計します。最初に来た人が最初に出ていくこのルールを、<strong>先入れ先出し（first-in, first-out、FIFO）</strong>と呼びます。操作は 2 つで、いちばん後ろに並ぶ <code>enqueue</code> と、先頭から出ていく <code>dequeue</code> です。</p>
+<p>いちばん素直なのは配列を使い、要素を 0 番目のマスから置いていく方法です。<code>dequeue</code> では 0 番目のマスを取り、後ろの要素を全部 1 マスずつ前へずらします。これでも正しいのですが、<code>dequeue</code> のたびに O(<var>n</var>) 個の要素を動かすので、並ぶ人が増えるととても遅くなります。考え方を変えましょう。人を動かすのが大変なら、人は動かさずに「レジ」のほうを動かせばいいのです。<code>head</code> で先頭が何番目のマスにいるかを、<code>tail</code> で次の人が立つ空きマスを覚えておきます。<code>enqueue</code> では要素を <code>tail</code> に置いて <code>tail</code> を 1 つ後ろへ、<code>dequeue</code> では <code>head</code> から取って <code>head</code> を 1 つ後ろへ進めます。</p>
+<p>今度の困りごとは、<code>head</code> と <code>tail</code> が後ろへ進み続けるので、すぐに配列の端に着いてしまうのに、前のほうには大きな空きができていることです。解決策は、配列の先頭と末尾をつなげて輪にすることです。最後のマスの次は 0 番目のマスです。これを<strong>環状配列（circular array）</strong>と呼び、プログラムでは余りをとる <code>(i + 1) % len(data)</code> だけで実現できます。さらに <code>size</code> で今いくつ要素があるかを覚えておけば、空かいっぱいかの判定は数 1 つを見るだけです。<code>size == 0</code> なら空、<code>size == len(data)</code> ならいっぱいです。</p>
+
+<figure class="viz" data-viz="ch10-queue">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code" aria-label="環状配列で作ったキューの Python コード">
+<li>def enqueue(self, x):</li>
+<li>    if self.size == len(self.data):</li>
+<li>        raise OverflowError("キューがいっぱいです")</li>
+<li>    self.data[self.tail] = x</li>
+<li>    self.tail = (self.tail + 1) % len(self.data)</li>
+<li>    self.size += 1</li>
+<li>def dequeue(self):</li>
+<li>    if self.size == 0:</li>
+<li>        raise IndexError("キューは空です")</li>
+<li>    x = self.data[self.head]</li>
+<li>    self.head = (self.head + 1) % len(self.data)</li>
+<li>    self.size -= 1</li>
+<li>    return x</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>「デモ：一周してオーバーフローまで」を試して、<code>tail</code> が最後のマスから 0 番目のマスへ跳ぶ瞬間に注目してください。上の円と下の 1 列のマスは同じ配列で、描き方が違うだけです。円の上で見ると、<code>head</code> と <code>tail</code> はどちらも時計回りに進み続ける 2 本の針にすぎません。<code>tail</code> が前で人を迎え入れ、<code>head</code> が後ろで人を送り出します。どちらの操作もほかの要素をまったく動かさないので、どちらも O(1) です。</p>
+<p>環状配列は、現実の世界では<strong>リングバッファ（ring buffer）</strong>という名前でよく知られています。キーボードは押されたキーをまず小さなリングバッファに入れ、プログラムは手が空いたときに 1 つずつ取り出します。音楽を再生するときは、デコーダが前で音のデータを書き込み続け、サウンドカードが後ろで読み出して鳴らし続けます。どの場面にも共通しているのは、容量が決まっていて、入れながら取り出し、データを動かすために止まることが絶対に許されない、という点です。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう：なぜ size を余分に覚えておくのか？</p>
+<p><code>head</code> と <code>tail</code> だけだと、キューが空のときに 2 つは等しくなります。ところが、キューが満杯のときも、<code>tail</code> が 1 周して <code>head</code> に追いつくので、やはり 2 つは等しくなります。この 2 つの数だけでは、空なのか満杯なのか区別できません。<code>size</code> を余分に覚えておくのがいちばん素直な解決策です。もう 1 つよく使われる方法は、わざと 1 マスを常に使わずに残しておき、「満杯」を「<code>tail</code> があと 1 マス進むと <code>head</code> にぶつかる」状態にすることです。</p>
+</aside>
+<p>Python の <code>list</code> はキューには向いていません。<code>pop(0)</code> は後ろの要素を全部前へずらすので、まさに今避けようとした O(<var>n</var>) になります。正しい道具は標準ライブラリの <code>collections.deque</code> です。両端のどちらでも O(1) で入れたり出したりでき、<strong>両端キュー（double-ended queue）</strong>と呼ばれます。</p>
+<pre data-title="deque_queue.py"><code class="language-python">from collections import deque
+
+line = deque()
+line.append("さくら")      # いちばん後ろに並ぶ
+line.append("はると")
+line.appendleft("店長")    # 両端キューは前からも入れられる
+print(line.popleft())      # 店長
+print(line.popleft())      # さくら
+print(list(line))          # ['はると']</code></pre>
+<p>キューのいちばん大切な応用の 1 つは、あとで学ぶ<a href="{{link:ch20}}">幅優先探索</a>です。先に見つけた点から先に処理し、1 層ずつ外へ広がっていきます。オペレーティングシステムのスケジューリング、プリンタの印刷待ち、ネットワークのパケットのバッファも、みなキューです。</p>
+
+<h2>連結リスト</h2>
+<p>配列の要素は「位置が隣どうし」であることでつながっていますが、<strong>連結リスト（linked list）</strong>はポインタでつながっています。各要素は独立した<strong>ノード（node）</strong>で、ノードはキーのほかに「次は誰か」を覚えています。こうすると、ノードはメモリのどこに散らばっていてもかまいません。途中にノードを挿入したり削除したりしたければ、ポインタをいくつか変えるだけで、ほかの要素を動かす必要はありません。</p>
+<p>次だけを覚えているものを<strong>単方向連結リスト（singly linked list）</strong>、各ノードが次の <code>next</code> と前の <code>prev</code> の両方を覚えているものを<strong>双方向連結リスト（doubly linked list）</strong>と呼びます。双方向の良いところは、あるノードを手にしているとき、それを直接リストから取り除けることです。自分の前後が誰かを知っているからです。</p>
+<p>連結リストを書くときにいちばん間違えやすいのは、先頭と末尾の特別な場合です。先頭に挿入したら「先頭」を更新し、最後の 1 つを削除したら「末尾」を更新し、リストが空になればまた別の場合になります。これらの特別な場合を全部消してしまう、とても美しい技があります。データを持たないダミーのノード、<strong>番兵（sentinel）</strong>を置き、「先頭の 1 つ前」と「末尾の 1 つ後ろ」の両方の役をさせるのです。リストは輪になります。番兵の <code>next</code> が最初のノード、番兵の <code>prev</code> が最後のノードです。リストが空のときは、番兵の <code>next</code> も <code>prev</code> も自分自身を指します。</p>
+<aside class="callout key"><p class="callout-title">ポイント：番兵のおかげで、どのノードにもお隣さんがいる</p>
+<p>番兵があれば、本物のノードの前後には必ずノード（番兵かもしれません）があります。なので、「<var>p</var> の後ろに挿入する」も「<var>x</var> を取り除く」も書き方は 1 通りだけで済み、<code>None</code> を確かめる必要も、先頭・末尾・空リストを特別扱いする必要もありません。番兵はノード 1 つ分の領域を余分に使いますが、その代わりに、短くて間違えにくいコードが手に入ります。</p>
+</aside>
+<p>下の図解ではリストを 1 列に描いていて、上の弧が <code>next</code>、下の弧が <code>prev</code>、いちばん左の S が番兵です。先頭に挿入、末尾に挿入、探索、削除を試して、各ステップでどのポインタが変わったかを観察してみましょう。</p>
+
+<figure class="viz" data-viz="ch10-linked-list">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code" aria-label="番兵つき双方向連結リストの Python コード">
+<li>def insert_after(self, p, key):</li>
+<li>    x = Node(key)</li>
+<li>    x.next = p.next                 # まず新しいノードにお隣さんを教える</li>
+<li>    x.prev = p</li>
+<li>    p.next.prev = x                 # それからお隣さんが新しいノードを指すようにする</li>
+<li>    p.next = x</li>
+<li>    return x</li>
+<li>def search(self, key):</li>
+<li>    x = self.nil.next</li>
+<li>    while x is not self.nil and x.key != key:</li>
+<li>        x = x.next</li>
+<li>    return x                        # 見つからなければ番兵</li>
+<li>def delete(self, x):</li>
+<li>    x.prev.next = x.next</li>
+<li>    x.next.prev = x.prev</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>挿入で変える 4 本のポインタには、順番の決まりがあります。最初の 2 ステップは新しいノード自身のポインタだけを変えるので、もとのリストにはまったく触れません。あとの 2 ステップで、ようやくお隣さんが新しいノードを指すようにします。逆にして先に <code>p.next = x</code> をしてしまうと、<code>p</code> のもとの次のノードが見つからなくなります。それを覚えていた唯一のポインタが上書きされてしまったからです。「先に新しいものをつなぎ、それから古いものを外す」は、ポインタを変えるときの良い習慣です。</p>
+<p>削除は挿入の逆です。<var>x</var> の前のノードが <var>x</var> の次を直接指すようにし、<var>x</var> の次のノードが <var>x</var> の前を指し返すようにすれば、<var>x</var> は「迂回」されます。サイトの図解では、「削除」はまず <code>search</code> でノードを見つけてから、それを <code>delete</code> に渡します。</p>
+<p>では、代価はどこにあるのでしょう？連結リストには添字がないので、あるキーを探すにも、「<var>i</var> 番目」の要素を取るにも、先頭から <code>next</code> を 1 つずつたどるしかなく、最悪で O(<var>n</var>) かかります。なので連結リストが向いているのは「すでにノードを手にしていて、その近くで何かをしたい」場面です。たとえば次の章のハッシュ表で各スロットが持つリストや、LRU キャッシュで使われた時刻の順に並ぶノードです。</p>
+<p>実際に配列と連結リストのどちらを選ぶかを決めるときは、時間計算量のほかに 2 つのことを考える価値があります。1 つ目は領域です。各ノードはキーのほかにポインタを 2 つ余分に持つので、64 ビットのコンピュータでは 16 バイト増えます。キーそのものが小さな整数 1 つなら、ポインタのほうがデータより大きくなってしまいます。2 つ目はキャッシュです。配列の要素はメモリの中にきちんと並んでいて、CPU がひとかたまりをキャッシュに運べば、続く何個もの要素はもうメモリまで取りに行かなくて済みます。連結リストのノードはあちこちに散らばっているので、1 歩進むたびにメモリまで往復するかもしれません。だから「途中に挿入する」という操作は、配列なら O(<var>n</var>) 個の要素を動かすとしても、データが多くないうちは、連結リストの途中までたどってから挿入するより実際には速いことがよくあります。連結リストが本当に輝くのは、もともとノードを手にしているときです。たどる必要がなく、すぐに手を動かせます。</p>
+
+<h2>配列でポインタをまねる</h2>
+<p>使っている言語にポインタがない場合や、すべてのノードをぎゅっと 1 か所にまとめたい場合は、配列でポインタをまねることもできます。やり方は、「ノード」を「配列の添字」に置きかえることです。<code>key</code> と <code>nxt</code> の 2 つの配列を用意し、<var>i</var> 番目のノードのキーを <code>key[i]</code> に、次のノードの添字を <code>nxt[i]</code> に入れ、「次はない」を −1 で表します。</p>
+<p>まだ使っていないマスはどう管理すればよいでしょう？それらも 1 本のリストにつないでおきます。これを<strong>空きリスト（free list）</strong>と呼びます。新しいノードがほしければ空きリストの先頭から 1 マスもらい、使い終わったら空きリストの先頭に戻します。よく見ると空きリストは実はスタックなので、どちらの操作も O(1) です。</p>
+<pre data-title="free_list.py"><code class="language-python">key = [None] * 6
+nxt = [1, 2, 3, 4, 5, -1]     # 最初は、すべてのマスが空きリストにつながっている
+free = 0                       # 空きリストの最初のマス
+
+def allocate():
+    global free
+    if free == -1:
+        raise MemoryError("空きがありません")
+    i = free
+    free = nxt[i]              # 空きリストの先頭から 1 マスもらう
+    return i
+
+def release(i):
+    global free
+    nxt[i] = free              # 空きリストの先頭に戻す
+    free = i
+
+head = -1                      # 本物のリスト：3 → 7
+for k in (7, 3):
+    i = allocate()
+    key[i], nxt[i] = k, head   # 先頭に挿入
+    head = i
+print(key[head], key[nxt[head]])   # 3 7</code></pre>
+<p>この書き方は、競技プログラミングや組み込みシステムでよく見かけます。すべてのノードが 1 つの配列にあるので、システムに何度もメモリを頼む必要がなく、キャッシュにもやさしいのです。</p>
+
+<h2>根付き木の表し方</h2>
+<p>連結リストでは、どのノードにも「次」は 1 つしかありません。1 つのノードに「次」がいくつもあってよいことにすると、木になります。<strong>根付き木（rooted tree）</strong>には根と呼ばれる特別なノードが 1 つあり、それ以外のノードにはどれもただ 1 つの親があります。</p>
+<p>どのノードも子が 2 つまで、つまり<strong>二分木（binary tree）</strong>なら、表し方は素直です。各ノードが <code>parent</code>、<code>left</code>、<code>right</code> の 3 つのポインタを覚えておけばよいのです。でも、子の数に上限がなかったらどうでしょう？たとえば会社の組織図やファイルシステムのフォルダでは、子が 1 つのノードもあれば、100 個のノードもあります。各ノードに決まった大きさの子の配列を用意すると、小さければ入りきらず、大きければ無駄になります。</p>
+<p>まずは二分木の場合を見ましょう。Python では、ノードを小さなクラスとして書けます。3 つのポインタは最初はどれも <code>None</code> です。</p>
+<pre data-title="binary_node.py"><code class="language-python">class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.parent = None     # 親。根の親は None
+        self.left = None       # 左の子
+        self.right = None      # 右の子
+
+root = TreeNode(5)
+root.left = TreeNode(3)
+root.left.parent = root
+print(root.left.parent.key)    # 5：子から親へも戻れる</code></pre>
+<p><code>parent</code> は必須ではなく、<code>left</code> と <code>right</code> だけでも根からどのノードにもたどり着けます。それでも持っておく利点は、あるノードを手にしているとき、根から探し直さずにそのまま上へ進めることです。あとで学ぶ<a href="{{link:ch12}}">二分探索木</a>で「次に大きいキー」を探すときに、この上へ進む力を使います。</p>
+<p>子の数に上限がない場合には、とても賢い解決策があります。<strong>左の子・右の兄弟による表現（left-child, right-sibling representation）</strong>です。各ノードはやはりポインタを 2 つだけ持ちますが、意味を変えます。<code>left</code> は<strong>最初の子</strong>を、<code>right</code> は<strong>次の兄弟</strong>を指します。あるノードの子を全部挙げたいなら、まず <code>left</code> を 1 回たどり、あとは <code>right</code> をずっとたどっていけばよく、連結リストをたどるのと同じです。子がいくつあっても各ノードのポインタは 2 つだけなので、<var>n</var> 個のノードで全体 O(<var>n</var>) の領域です。</p>
+
+<figure class="viz" data-viz="ch10-lcrs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code" aria-label="根付き木を左の子・右の兄弟による表現に変換する Python コード">
+<li>def to_lcrs(children, root):</li>
+<li>    left, right = {}, {}</li>
+<li>    stack = [root]</li>
+<li>    right[root] = None              # 根には兄弟がいない</li>
+<li>    while stack:</li>
+<li>        u = stack.pop()</li>
+<li>        kids = children.get(u, [])</li>
+<li>        left[u] = kids[0] if kids else None</li>
+<li>        for i, c in enumerate(kids):</li>
+<li>            right[c] = kids[i + 1] if i + 1 &lt; len(kids) else None</li>
+<li>            stack.append(c)</li>
+<li>    return left, right</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>上半分がもとの木、下半分が変換後の二分木です。変換では、スタックで「まだ子を処理していないノード」を覚えておきます。ノードを 1 つ取り出すたびに、その <code>left</code> を設定し、子を 1 つずつ <code>right</code> でつないでスタックに入れます。もともと「親から 2 番目、3 番目の子へ伸びていた」辺がだんだん薄くなっていくのが見えるはずです。兄弟どうしの <code>right</code> に置きかわったからです。「別のランダムな木にする」で何度か見て、下半分ではどのノードの左下にも、必ずそのノードの最初の子がいることに注目してください。</p>
+<p>木にはほかにも表し方があり、それぞれ向いている場面があります。<a href="{{link:ch06}}">ヒープ</a>は配列 1 つで完全二分木をまるごと保存し、親子の関係は添字から計算します。あとで学ぶ<a href="{{link:ch19}}">素集合のためのデータ構造</a>は、各ノードの親だけを覚えます。「上へ根を探す」ことしか必要ないからです。どれを選ぶかは、この章の最初の問いに戻ります。あなたがいちばんよくする操作はどれでしょうか？</p>
+
+<h2>計算量のまとめ</h2>
+<p>この章のデータ構造を並べて比べてみます（<var>n</var> は今の要素の数です）。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>配列（添字で）</th><th>スタック</th><th>キュー（環状配列）</th><th>双方向連結リスト（番兵つき）</th></tr></thead>
+  <tbody>
+    <tr><td><var>i</var> 番目にアクセス</td><td>O(1)</td><td>いちばん上だけ見られる、O(1)</td><td>先頭だけ見られる、O(1)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>あるキーを探す</td><td>O(<var>n</var>)</td><td>対応しない</td><td>対応しない</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>挿入</td><td>末尾 O(1)、途中 O(<var>n</var>)</td><td><code>push</code> O(1)</td><td><code>enqueue</code> O(1)</td><td>わかっているノードの後ろに O(1)</td></tr>
+    <tr><td>削除</td><td>末尾 O(1)、途中 O(<var>n</var>)</td><td><code>pop</code> O(1)</td><td><code>dequeue</code> O(1)</td><td>わかっているノードを O(1)</td></tr>
+    <tr><td>余分な領域</td><td>なし</td><td>整数 1 つ</td><td>整数 3 つ</td><td>ノードごとにポインタ 2 つと、番兵 1 つ</td></tr>
+  </tbody>
+</table></div>
+<p>表の「対応しない」は欠点ではなく、設計です。スタックとキューはわざと 2 つの操作しか用意しないことで、どの操作も O(1) になり、しかも間違った使い方ができなくなります。左の子・右の兄弟による表現は、どんな形の木でも O(<var>n</var>) の領域で表せます。あるノードの <var>k</var> 番目の子を見つけるには、兄弟を O(<var>k</var>) 歩たどります。</p>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary>容量 4 の配列スタックが、最初は空です。push 3、push 8、pop、push 5、push 1、pop、pop、push 9 の順に操作します。3 回の pop でそれぞれ何が取り出されるでしょうか？最後の <code>data</code> と <code>top</code> はどうなっていますか？</summary>
+  <p>push 3 で 0 番目のマスへ、push 8 で 1 番目のマスへ入り、このとき <code>top</code> = 1 です。1 回目の pop で 8 が取り出され、<code>top</code> は 0 になります。push 5 は 1 番目のマスに書き込まれ（残っていた 8 を上書き）、push 1 は 2 番目のマスに書き込まれて <code>top</code> = 2 です。2 回目の pop で 1 が、3 回目の pop で 5 が取り出され、<code>top</code> は 0 に戻ります。最後に push 9 が 1 番目のマスに書き込まれます。</p>
+  <p>3 回の pop で取り出されるのは順に 8、1、5 です。最後は <code>data</code> = [3, 9, 1, None]、<code>top</code> = 1 で、スタックは下から 3、9 です。2 番目のマスの 1 は残っている古い値にすぎず、<code>top</code> より上にあるのでスタックの一部ではありません。</p>
+</details>
+<details class="exercise">
+  <summary>容量 5 の環状キュー（このページのコードどおり、dequeue は古い値を消しません）が、最初は空です。1、2、3、4 の順に enqueue し、dequeue を 3 回してから、5、6、7 を enqueue します。最後の <code>head</code>、<code>tail</code>、<code>size</code>、<code>data</code> はそれぞれどうなっていますか？キューには先頭から順にどの数が並んでいるでしょうか？</summary>
+  <p>1〜4 を入れると、それらは 0〜3 番目のマスにあり、<code>tail</code> = 4、<code>size</code> = 4 です。3 回の dequeue で 1、2、3 が順に取り出され、<code>head</code> は 3 に進み、<code>size</code> = 1 です。enqueue 5 は 4 番目のマスに入り、<code>tail</code> = (4 + 1) % 5 = 0 で先頭に戻ります。enqueue 6 は 0 番目のマスに、enqueue 7 は 1 番目のマスに入り、<code>tail</code> = 2、<code>size</code> = 4 です。</p>
+  <p>最後は <code>head</code> = 3、<code>tail</code> = 2、<code>size</code> = 4、<code>data</code> = [6, 7, 3, 4, 5] です。そのうち 2 番目のマスの 3 は、すでに出ていった残りの値です。<code>head</code> から輪を回って 4 個数えると 3、4、0、1 番目のマスなので、キューは先頭から順に 4、5、6、7 です。</p>
+</details>
+<details class="exercise">
+  <summary>3 × 4 の行列が、アドレス 1000 から始まるメモリに保存されていて、各要素は 8 バイトです。要素 <var>M</var>[2][1]（0 から数えます）はどのアドレスにあるでしょうか？列優先にしたらどうでしょう？</summary>
+  <p>行優先：位置は <var>r</var> × <var>cols</var> + <var>c</var> = 2 × 4 + 1 = 9 で、アドレスは 1000 + 9 × 8 = 1072 です。前には第 0 行と第 1 行が丸ごと（合わせて 8 個）あり、さらに第 2 行の中でその前にある 1 個を足すとちょうど 9 個で、公式と一致します。</p>
+  <p>列優先：位置は <var>c</var> × <var>rows</var> + <var>r</var> = 1 × 3 + 2 = 5 で、アドレスは 1000 + 5 × 8 = 1040 です。前には第 0 列が丸ごと（3 個）あり、さらに第 1 列の中でその前にある 2 個があります。</p>
+</details>
+<details class="exercise">
+  <summary>番兵つき双方向連結リストをまるごと逆向きにする <code>reverse(self)</code> を書いてください。O(<var>n</var>) 時間、O(1) の余分な領域で、新しいノードを作ってはいけません。</summary>
+  <p>鍵になる観察：逆向きにすると、どのノードももとの <code>next</code> が <code>prev</code> に、もとの <code>prev</code> が <code>next</code> になります。番兵も同じです（もとの最初のノードが最後のノードになるので、番兵の <code>prev</code> はそれを指す必要があります）。なので、番兵も含めたすべてのノードで、2 つのポインタを入れ替えるだけでよいのです。</p>
+  <pre data-title="reverse_list.py"><code class="language-python">def reverse(self):
+    x = self.nil
+    while True:
+        x.next, x.prev = x.prev, x.next   # 2 つのポインタを入れ替える
+        x = x.prev                         # 入れ替えたあと、もとの次は prev にある
+        if x is self.nil:
+            break</code></pre>
+  <p>どのノードも 1 回しか訪れず、変数は <code>x</code> 1 つしか使わないので、O(<var>n</var>) 時間、O(1) 領域です。入れ替えたあとは <code>prev</code> に沿って進むことに注意してください。もとの <code>next</code> は <code>prev</code> のほうへ移ってしまったからです。空リストのときは番兵の 2 つのポインタがどちらも自分自身を指していて、入れ替えても自分自身のままなので、ループは 1 回で終わり、結果も正しくなります。</p>
+</details>
+<details class="exercise">
+  <summary>左の子・右の兄弟による表現では、<code>left</code> と <code>right</code> の 2 つの辞書しかありません。ノード <var>u</var> の子の数はどう計算すればよいでしょうか？木全体の葉の数はどうでしょう？</summary>
+  <p><var>u</var> の子たちは、<code>left[u]</code> から出発して <code>right</code> をずっとたどったときに通るノードです。なので、この「兄弟の鎖」の長さを数えればよく、時間は子の数に比例します。</p>
+  <pre data-title="lcrs_count.py"><code class="language-python">def count_children(u, left, right):
+    count, c = 0, left[u]
+    while c is not None:
+        count += 1
+        c = right[c]
+    return count
+
+def count_leaves(left):
+    return sum(1 for u in left if left[u] is None)</code></pre>
+  <p>葉とは子のないノード、つまり <code>left[u]</code> が <code>None</code> のノードなので、<code>left</code> が空のものがいくつあるかを数えればよく、O(<var>n</var>) です。<code>right</code> が空かどうかは葉とは関係ないことに注意してください。<code>right[u]</code> が空なのは、<var>u</var> が親の最後の子だということを表すだけです。</p>
+</details>
+
+{{practice}}
+
+<h2>次に学ぶこと</h2>
+<p>この章のデータ構造では、あるキーを探すには 1 つずつ見ていくしかありませんでした。次の章の<a href="{{link:ch11}}">ハッシュ表</a>は、配列の「添字で O(1) アクセス」という強みと、連結リストの「いつでも挿入・削除できる」柔軟さを組み合わせ、探索・挿入・削除をどれも平均 O(1) にします。その次の章の<a href="{{link:ch12}}">二分探索木</a>は、この章の二分木の表し方を、自分で順番を保つ構造に変えます。このあと、スタック、キュー、連結リストがもっと大きなアルゴリズムの中に何度も何度も現れるのを目にするはずです。これらは積み木のようなもので、慣れてしまえば何でも組み立てられます。</p>

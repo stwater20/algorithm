@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>クイックソートをわかりやすく図解：ピボットの選び方と分割の仕組み｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="クイックソートがピボットを選んで配列を分割する仕組みを、アニメーションでわかりやすく解説します。Lomuto と Hoare の 2 つの分割、重複が多いときの 3 分割、ランダムなピボットで平均比較回数が約 1.39 n log n になる理由、再帰を浅く保つ工夫まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/sorting/quick-sort/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/sorting/quick-sort/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/sorting/quick-sort/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/sorting/quick-sort/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/sorting/quick-sort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="クイックソート（Quick Sort）">
+<meta property="og:description" content="クイックソートがピボットを選んで配列を分割する仕組みを、アニメーションでわかりやすく解説します。Lomuto と Hoare の 2 つの分割、重複が多いときの 3 分割、ランダムなピボットで平均比較回数が約 1.39 n log n になる理由、再帰を浅く保つ工夫まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/sorting/quick-sort/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/quick-extra.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "クイックソート（Quick Sort）",
+   "description": "クイックソートがピボットを選んで配列を分割する仕組みを、アニメーションでわかりやすく解説します。Lomuto と Hoare の 2 つの分割、重複が多いときの 3 分割、ランダムなピボットで平均比較回数が約 1.39 n log n になる理由、再帰を浅く保つ工夫まで。",
+   "url": "https://algorithm.sectools.tw/ja/sorting/quick-sort/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "クイックソート",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT20M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "クイックソート",
+     "item": "https://algorithm.sectools.tw/ja/sorting/quick-sort/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch07" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../sorting/quick-sort/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/sorting/quick-sort/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/sorting/quick-sort/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07" aria-current="page"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-II">第 II 部　ソートと順序統計量</a></li><li aria-current="page">クイックソート</li></ol></nav>
+<p class="eyebrow">第 7 章 · 第 II 部 ソートと順序統計量</p>
+<h1>クイックソート（Quick Sort）</h1>
+<p class="en" lang="en">Quicksort</p>
+<ul class="chips"><li>約 20 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">クイックソートという名前は少し自信たっぷりに聞こえますが、実際その名にふさわしいアルゴリズムです。たいていの場面で、実用上もっとも速いソートのひとつだからです。中心にある動きは「分割」ただひとつで、この記事ではそれをゆっくり読み解いていきます。続いて、交換の少ない別の分割方法や、重複した数が多いときの 3 分割を紹介し、「ピボットをランダムに選ぶ」とどうしてこれほど頼れるのかも確かめます。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>クラスのみんなが背の順に並ぶ場面を思い浮かべてください。先生がひとりの生徒を適当に選んで前に出てもらい、「基準」にします。そして「この人より背の低い人は左へ、それ以外の人は右へ並んでください」と声をかけます。</p>
+<p>みんなが移動し終わると、うれしいことが起きています。基準になった生徒は、もう最終的な位置に立っているのです。背の低い人は全員左に、低くない人は全員右にいるので、あとで左右がどう並び直しても、この生徒は二度と動く必要がありません。</p>
+<p>あとは先生が、左のグループと右のグループのそれぞれで同じことをくり返すだけです。基準をひとり選び、みんなを両側に分けます。グループをどんどん分けていき、どのグループもひとりだけになれば、列全体が並び終わっています。これがクイックソートの考え方のすべてです。</p>
+
+<h2 id="s2">インタラクティブ図解</h2>
+<p>紫の棒はこの回のピボット（基準、pivot）、黄色はピボットと比べている数、赤はいま交換した位置です。棒の下にある小さな <code>i</code> と <code>j</code> は 2 つのポインタで、役割はこのあと詳しく説明します。灰色は今は扱っていない範囲、緑は位置が確定した数です。</p>
+<p>ランダムな場合を見たら、ぜひ「ほぼ並んでいる場合」も試してください。このときクイックソートはかえって苦労するのがわかります。これが、クイックソートを理解するうえでいちばん大切なポイントです。</p>
+
+<figure class="viz" data-viz="quick-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="クイックソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">quick_sort</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span></li><li>    pivot = a[hi]  <span class="tok-c"># 右端の数をピボットにする</span></li><li>    i = lo</li><li>    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(lo, hi):</li><li>        <span class="tok-k">if</span> a[j] &lt; pivot:</li><li>            a[i], a[j] = a[j], a[i]</li><li>            i += <span class="tok-n">1</span></li><li>    a[i], a[hi] = a[hi], a[i]  <span class="tok-c"># ピボットを定位置へ</span></li><li>    quick_sort(a, lo, i - <span class="tok-n">1</span>)</li><li>    quick_sort(a, i + <span class="tok-n">1</span>, hi)</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h2 id="s3">一歩ずつ分解してみよう：分割</h2>
+<p>クイックソートの鍵は、もとの配列の中で「小さいものは左、それ以外は右」をどう実現するかです。ここでは、よく使われていて理解しやすい方法を紹介します。</p>
+<p>まず、この区間の右端の数をピボットに選びます。次に 2 つのポインタを用意します。<code>j</code> は左から右へ、数を 1 つずつ調べる係です。<code>i</code> は「ピボットより小さい次の数を置く場所」を指します。<code>i</code> より左の部分を「小さい数クラブ」だと思ってください。最初、クラブにはまだ誰もいません。</p>
+<p><code>j</code> がピボットより小さい数に出会うたびに、その数を <code>i</code> の位置の数と交換してクラブに入れ、<code>i</code> を 1 つ右へ進めます。これでクラブが少し大きくなります。出会った数がピボットより小さくなければ何もせず、<code>j</code> だけが先へ進みます。</p>
+<p><code>j</code> が最後まで進むと、<code>i</code> より左はすべてピボットより小さい数、<code>i</code> とその右（ピボットの手前まで）はすべてピボット以上の数になっています。最後にピボットを <code>i</code> の位置の数と交換すれば、ピボットはちょうど 2 つのグループの真ん中、つまり最終的な位置に立ちます。</p>
+<p>このように「1 つのポインタが前へ走り、もう 1 つがクラブの境界を覚えておく」分割は、<strong>Lomuto 方式の分割（Lomuto partition）</strong>と呼ばれることが多いです。わかりやすく書きやすいうえ、境界の条件も間違えにくいので、多くの教科書がまずこれを教えます。ただし、これが唯一の方法でも、最初の方法でもありません。</p>
+
+<h2 id="s4">もうひとつの分割：Hoare の方法</h2>
+<p>クイックソートを考案した Tony Hoare（トニー・ホーア）が最初に示した分割は、少し違う形をしています。2 人の生徒が列の両端に立ち、真ん中へ向かって歩いていくところを想像してください。左の生徒は右へ進み、「右側にいるべき人」に出会ったら止まります。右の生徒は左へ進み、「左側にいるべき人」に出会ったら止まります。2 人とも止まったら、その場違いな 2 人を入れ替えて、また真ん中へ進みます。2 人が出会うかすれ違ったら、列は分かれています。</p>
+<p>プログラムの言葉に直すと、こうなります。ピボット <var>p</var> を選び、ポインタ <code>i</code> は左から出発して <var>p</var> より小さい数を飛ばし、最初の「<var>p</var> 以上」の数で止まります。ポインタ <code>j</code> は右から出発して <var>p</var> より大きい数を飛ばし、最初の「<var>p</var> 以下」の数で止まります。<code>i</code> がまだ <code>j</code> の左にあれば 2 つを交換し、そうでなければ <code>j</code> が境界です。<code>a[lo..j]</code> はすべて <var>p</var> 以下、<code>a[j+1..hi]</code> はすべて <var>p</var> 以上です。</p>
+
+<figure class="viz" data-viz="ch07-hoare">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="Hoare 方式の分割の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">hoare_partition</span>(a, lo, hi):</li><li>    p = a[lo]  <span class="tok-c"># ここでは左端をピボットにする</span></li><li>    i, j = lo - <span class="tok-n">1</span>, hi + <span class="tok-n">1</span></li><li>    <span class="tok-k">while</span> <span class="tok-k">True</span>:</li><li>        i += <span class="tok-n">1</span></li><li>        <span class="tok-k">while</span> a[i] &lt; p:  <span class="tok-c"># 右へ進み p 以上の数を探す</span></li><li>            i += <span class="tok-n">1</span></li><li>        j -= <span class="tok-n">1</span></li><li>        <span class="tok-k">while</span> a[j] &gt; p:  <span class="tok-c"># 左へ進み p 以下の数を探す</span></li><li>            j -= <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> i &gt;= j:</li><li>            <span class="tok-k">return</span> j  <span class="tok-c"># a[lo..j] &lt;= p &lt;= a[j+1..hi]</span></li><li>        a[i], a[j] = a[j], a[i]</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>分割のあと、クイックソートは <code>a[lo..j]</code> と <code>a[j+1..hi]</code> の 2 つの区間を処理します。Lomuto 方式とのいちばんの違いは、<strong>ピボットがちょうど境界に立っているとは限らない</strong>ことです。左の区間か右の区間のどこかにまだいるかもしれないので、両方の区間がピボットも含めたまま再帰しなければならず、前のように「ピボットを飛ばす」ことはできません。</p>
+<p>2 つの方法を並べてみると、それぞれに個性があるのがわかります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>比べるところ</th><th>Lomuto 方式（この記事で最初に見た方法）</th><th>Hoare 方式</th></tr></thead>
+  <tbody>
+    <tr><td>ポインタの進み方</td><td>2 つとも左から右へ</td><td>両端から真ん中へ</td></tr>
+    <tr><td>交換の回数</td><td>小さい数に出会うたびに 1 回交換</td><td>1 回の交換で場違いな数を 2 つ同時に直す。データが多いとき、平均で Lomuto 方式のおよそ 3 分の 1</td></tr>
+    <tr><td>同じ大きさの数</td><td>すべて右に分けられる。全部同じなら 1 回に 1 つしか減らず O(<var>n</var><sup>2</sup>)</td><td><code>i</code> も <code>j</code> も同じ大きさの数で止まって交換するので、両側に均等に分かれる</td></tr>
+    <tr><td>ピボットの最後の位置</td><td>そのまま最終的な位置</td><td>そうとは限らず、再帰でいっしょに運ぶ</td></tr>
+    <tr><td>正しく書きやすいか</td><td>間違えにくい</td><td>境界の条件が細かく、記号 1 つの違いで無限再帰になりうる</td></tr>
+  </tbody>
+</table></div>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>上の書き方は左端の <code>a[lo]</code> をピボットに選び、<code>j</code> を返しています。右端の <code>a[hi]</code> を選ぶように変えて、なおかつ <code>j</code> を返すと、データによっては（たとえば [1, 2]）「左の区間が全体で、右の区間が空」になり、再帰が永遠に止まりません。ピボットを変えたいときは、選んだ数をまず <code>a[lo]</code> と交換してから、もとのコードどおりに動かすのがいちばん安全です。</p></aside>
+
+<h2 id="s5">どれくらい時間がかかる？</h2>
+<p>分割するたびに、その区間の数をすべて 1 回ずつ見る必要があります。毎回ちょうど真ん中のピボットを選べれば、配列はきれいに半分ずつに切られ、マージソートと同じく段数はおよそ log <var>n</var> で、全体は O(<var>n</var> log <var>n</var>) です。</p>
+<p>では、運が悪く毎回いちばん大きい数か小さい数をピボットに選んでしまったら？分割のたびに片側が 1 つ減るだけで、もう片側には何も残りません。すると段数は <var>n</var> になり、全体は O(<var>n</var><sup>2</sup>) です。そして「いつも右端を選ぶ」方法は、データがすでに並んでいるか、ほぼ並んでいるときに、まさにこのいちばん不運な状況にぶつかります。図解で見たのはこの現象です。</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>場合</th><th>時間計算量</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>最良の場合</td><td>O(<var>n</var> log <var>n</var>)</td><td>毎回ちょうど真ん中で切れる</td></tr>
+    <tr><td>平均の場合</td><td>O(<var>n</var> log <var>n</var>)</td><td>ランダムなデータなら、たいていそこそこ良く切れる</td></tr>
+    <tr><td>最悪の場合</td><td>O(<var>n</var><sup>2</sup>)</td><td>毎回いちばん大きい数か小さい数を選んでしまう</td></tr>
+    <tr><td>余分な領域</td><td>平均 O(log <var>n</var>)</td><td>再帰呼び出しに必要なスタック領域</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s6">最悪の場合をもう怖がらない</h2>
+<p>うれしいことに、最悪の場合はおだやかに避けることができます。いちばんよく使われるのは<strong>ピボットをランダムに選ぶ</strong>方法です。分割の前に、区間の中から数を 1 つランダムに選んで右端の数と交換し、あとはもとの方法どおりに進めます。こうすると、データがもともとどんな形であっても、最悪のピボットを何回も続けて選ぶ確率はとてもとても小さくなり、期待される時間計算量は O(<var>n</var> log <var>n</var>) になります。</p>
+<p>もうひとつよく使われるのは、区間の先頭・真ん中・末尾の 3 つの数を見て、大きさが真ん中のものをピボットにする方法です。これも並んだデータが引き起こす問題を効果的に避けられます。</p>
+<p>なお、クイックソートは<strong>安定</strong>なソートではありません。分割のときの遠くへの交換で、同じ大きさの数の前後関係が変わることがあります。</p>
+
+<h2 id="s7">ランダムなピボット：平均で何回比べる？</h2>
+<p>「ピボットをランダムに選べば、期待値は O(<var>n</var> log <var>n</var>)」という言葉の裏には、とてもきれいな理由があります。漸化式を解く必要はなく、小さな問いをひとつ立てるだけです。<strong>2 つの数は、どんなときに比べられるのでしょうか？</strong></p>
+<h3>まず直感をつかむ</h3>
+<p>わかりやすくするために、すべての数を小さい順に並べた姿を <var>z</var><sub>1</sub> &lt; <var>z</var><sub>2</sub> &lt; … &lt; <var>z</var><sub><var>n</var></sub> と呼ぶことにします（ひとまず重複はないとします）。これはあくまで「名前づけ」で、アルゴリズム自身はこの順番を知らないことに注意してください。</p>
+<p>1 つ目の観察：クイックソートでの比較は、どれも「ある数とピボットの比較」です。ピボットは分割が終わると位置が決まり、それ以降どの比較にも参加しません。なので、<strong>どの 2 つの数も、比べられるのは多くても 1 回</strong>です。</p>
+<p>2 つ目の観察：<var>z</var><sub><var>i</var></sub> と <var>z</var><sub><var>j</var></sub>（<var>i</var> &lt; <var>j</var>）、そしてそのあいだにはさまれた数すべて <var>z</var><sub><var>i</var></sub>, <var>z</var><sub><var>i</var>+1</sub>, …, <var>z</var><sub><var>j</var></sub>、合わせて <var>j</var> − <var>i</var> + 1 個に注目します。ピボットがこのグループの「外」から選ばれているかぎり、ピボットより小さいものは左、大きいものは右へ行くので、このグループはまるごと同じ側へ送られ、誰も離ればなれになりません。グループがはじめて分けられるのは、ピボットが<strong>ちょうどこのグループの中の数</strong>から選ばれたときです。</p>
+<ul>
+  <li>そのピボットが <var>z</var><sub><var>i</var></sub> か <var>z</var><sub><var>j</var></sub> 本人なら、区間のすべての数と比べられるので、もう片方とも当然比べられます。こうして 2 つは 1 回比べられます。</li>
+  <li>そのピボットがあいだにはさまれた数なら、<var>z</var><sub><var>i</var></sub> は左へ、<var>z</var><sub><var>j</var></sub> は右へ分けられ、それぞれ別の道を進むので、二度と出会うことはなく、比べられることもありません。</li>
+</ul>
+<p>ピボットはランダムに選ばれるので、このグループからはじめて選ばれる瞬間には、<var>j</var> − <var>i</var> + 1 個の数はどれも同じ確率で選ばれます。そのうち比較を起こすのは 2 つ（両端）だけなので、次のようになります。</p>
+<div class="formula">P（<var>z</var><sub><var>i</var></sub> と <var>z</var><sub><var>j</var></sub> が比べられる）= 2 / (<var>j</var> − <var>i</var> + 1)</div>
+<p>この式は直感にもよく合います。大きさが隣り合う 2 つの数（<var>j</var> = <var>i</var> + 1）は確率 1 で、必ず比べられます。あいだに入って 2 つを引き離せる数がないからです。大きさが大きく離れた 2 つの数は、あいだに「引き離し役」の候補がたくさんいるので、比べられる確率は小さくなります。たとえば 1 から 100 のうち、1 と 100 が比べられる確率はたった 2/100 です。</p>
+<h3>足し合わせる</h3>
+<p>ここでは少しだけ和の計算を使います。はじめて読むときは飛ばして、結論だけ覚えておいてもかまいません。比較回数の期待値は、すべての組の確率を足したものです。</p>
+<div class="formula">E[比較回数] = ∑<sub><var>i</var> &lt; <var>j</var></sub> 2 / (<var>j</var> − <var>i</var> + 1) &lt; 2<var>n</var> · (1/2 + 1/3 + … + 1/<var>n</var>) ≈ 2<var>n</var> ln <var>n</var></div>
+<p>途中の一歩はこうして出てきます。<var>i</var> を固定して <var>j</var> を <var>i</var> + 1 から後ろへ数えると、分母は 2, 3, 4, … と進み、多くても <var>n</var> までです。どの <var>i</var> についてもこの和を超えず、<var>i</var> は多くても <var>n</var> 個です。かっこの中の和は調和級数と呼ばれ、およそ ln <var>n</var>（自然対数）です。底を 2 に直すと 2<var>n</var> ln <var>n</var> ≈ 1.39 <var>n</var> log<sub>2</sub> <var>n</var> で、完璧に半分ずつ切る場合より 39% ほど多いだけです。</p>
+<p>4 つの数で確かめてみましょう。隣り合う 3 組（1 と 2、2 と 3、3 と 4）はそれぞれ 1、差が 2 の 2 組はそれぞれ 2/3、1 と 4 は 2/4 です。合計は 3 + 4/3 + 1/2 ≈ 4.83 回になります。最良の場合が 4 回、最悪の場合が 6 回なので、ランダムな平均はそのあいだの、良いほう寄りに落ち着いているとわかります。</p>
+<aside class="callout key"><p class="callout-title">ポイント</p><p>この期待値は「ピボットのランダムな選び方」について平均をとったもので、<strong>入力がどんな形でも成り立ちます</strong>。データがランダムだと仮定する必要はなく、誰かがわざと並んだデータを用意しても、平均は O(<var>n</var> log <var>n</var>) です。これが乱択アルゴリズムの力です。「運」をデータの手から取り戻し、自分たちの手に握るのです。</p></aside>
+
+<h2 id="s8">重複した数が多いとき：3 分割</h2>
+<p>ピボットをランダムに選べば「並んだデータ」には対応できますが、別の困りごとには対応できません。<strong>重複した数が大量にある</strong>場合です。100 万人分のテストの点数で、点数は 0 点から 100 点の 101 通りしかない場合や、まったく同じ数がずらりと並んだ場合を想像してください。Lomuto 方式で分割すると、ピボットと同じ大きさの数はすべて右へ分けられます。全部同じなら、1 回の分割で位置が決まるのはピボット自身だけで、残りの <var>n</var> − 1 個はすべて同じ側に押し込まれ、また O(<var>n</var><sup>2</sup>) に戻ってしまいます。しかもどれだけランダムに選んでも選ばれるのは同じ値なので、まったく役に立ちません。</p>
+<p>解決策は、列を 2 つではなく<strong>3 つのグループ</strong>に分けることです。ピボットより小さいもの、ピボットと同じ大きさのもの、ピボットより大きいものです。ピボットと同じ大きさのグループは、分け終わった時点でまるごと最終的な位置に立っているので、そのあと両側の再帰はもう触れなくて済みます。この問題は「オランダ国旗問題」とも呼ばれます。赤・白・青の 3 色の玉を 3 つの帯に並べるのに似ているからです。</p>
+<p>この方法では 3 つのポインタを使い、いつも次の形を保ちます。</p>
+<div class="formula">a[lo..lt−1] &lt; <var>p</var>&emsp;|&emsp;a[lt..i−1] = <var>p</var>&emsp;|&emsp;a[i..gt] まだ見ていない&emsp;|&emsp;a[gt+1..hi] &gt; <var>p</var></div>
+<p>毎回 <code>a[i]</code> を見ます。<var>p</var> より小さければ <code>lt</code> の位置の数と交換し、<code>lt</code> と <code>i</code> をどちらも 1 つ右へ進めます。<var>p</var> より大きければ <code>gt</code> の位置の数と交換して <code>gt</code> を 1 つ左へ進めますが、<code>i</code> は動かしません。交換で来た数はまだ見ていないからです。<var>p</var> と同じなら、<code>i</code> を 1 つ右へ進めるだけです。どの一歩でも「まだ見ていない」部分が 1 つ減るので、長さ <var>m</var> の区間はちょうど <var>m</var> 回見れば分け終わります。</p>
+
+<figure class="viz" data-viz="ch07-three-way">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="3 分割クイックソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">quick_sort_3way</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span></li><li>    p = a[(lo + hi) // <span class="tok-n">2</span>]  <span class="tok-c"># ここでは真ん中の数をピボットにする</span></li><li>    lt, gt = partition3(a, lo, hi, p)</li><li>    quick_sort_3way(a, lo, lt - <span class="tok-n">1</span>)  <span class="tok-c"># p より小さいグループ</span></li><li>    quick_sort_3way(a, gt + <span class="tok-n">1</span>, hi)  <span class="tok-c"># p より大きいグループ</span></li><li><span class="tok-k">def</span> <span class="tok-f">partition3</span>(a, lo, hi, p):</li><li>    lt, i, gt = lo, lo, hi</li><li>    <span class="tok-k">while</span> i &lt;= gt:</li><li>        <span class="tok-k">if</span> a[i] &lt; p:</li><li>            a[lt], a[i] = a[i], a[lt]</li><li>            lt += <span class="tok-n">1</span></li><li>            i += <span class="tok-n">1</span></li><li>        <span class="tok-k">elif</span> a[i] &gt; p:</li><li>            a[i], a[gt] = a[gt], a[i]</li><li>            gt -= <span class="tok-n">1</span>  <span class="tok-c"># 来た数はまだ見ていないので i はそのまま</span></li><li>        <span class="tok-k">else</span>:</li><li>            i += <span class="tok-n">1</span>  <span class="tok-c"># p と等しいので真ん中に残す</span></li><li>    <span class="tok-k">return</span> lt, gt  <span class="tok-c"># a[lt..gt] はすべて p で位置が確定</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>「全部同じ」を押して試してみてください。3 分割なら 1 回見るだけで終わり、O(<var>n</var>) で済みます。一般に、データに異なる値が <var>k</var> 種類しかなければ、分割のたびに「ピボットと等しい」値が 1 種類まるごと退場するので、再帰が <var>k</var> 段より深くなることはありません。ランダムなピボットと組み合わせれば、平均はおよそ O(<var>n</var> log <var>k</var>) です。<var>k</var> が <var>n</var> よりずっと小さいとき、これは O(<var>n</var> log <var>n</var>) よりずっと良い結果です。図解では観察しやすいようにピボットをいつも真ん中の位置の数にしていますが、実際にプログラムを書くときは、やはりランダムに選ぶのがおすすめです。</p>
+<p>LeetCode の「Sort Colors」は、3 分割のいちばん素直な応用です。配列には 0、1、2 の 3 種類の値しかないので、1 をピボットにして 1 回分割すれば並び終わります。</p>
+
+<h2 id="s9">再帰の深さ：短いほうを先に</h2>
+<p>クイックソートには、時間のほかに見落とされがちなコストがあります。再帰にはスタック領域が必要なのです。最悪の場合、分割のたびに 1 つしか減らないと、再帰は <var>n</var> 段まで積み重なります。Python の再帰の深さの上限は標準でおよそ 1000 段しかなく、並んだ数が 1 万個あるだけでその場でエラーになります。ほかの言語でも、深すぎる再帰はスタックのメモリを使い切ってしまうことがあります。</p>
+<p>再帰が深くなりすぎないことを保証する、賢い小技があります。<strong>分割のあと、短いほうの区間だけを再帰で処理し、長いほうの区間はループで続けて処理する</strong>のです。短いほうの区間の長さは、もとの半分以下なので、再帰で 1 段下りるたびに問題は少なくとも半分になり、再帰は多くても log<sub>2</sub> <var>n</var> 段しか積み重なりません。100 万個の数でも、せいぜい 20 段ほどです。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">quick_sort_small_first.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">quick_sort_small_first</span>(a, lo=<span class="tok-n">0</span>, hi=<span class="tok-k">None</span>):
+    <span class="tok-s">&quot;&quot;&quot;短いほうの区間を先に再帰で処理し、長いほうはループに任せる：再帰の深さは最大 log₂ n。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> hi <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        hi = <span class="tok-b">len</span>(a) - <span class="tok-n">1</span>
+    <span class="tok-k">while</span> lo &lt; hi:
+        p = partition(a, lo, hi)          <span class="tok-c"># ピボットを定位置に置く分割なら何でもよい</span>
+        <span class="tok-k">if</span> p - lo &lt; hi - p:               <span class="tok-c"># 左のほうが短い：左を再帰で処理</span>
+            quick_sort_small_first(a, lo, p - <span class="tok-n">1</span>)
+            lo = p + <span class="tok-n">1</span>                    <span class="tok-c"># 長い右側は次のループへ</span>
+        <span class="tok-k">else</span>:                             <span class="tok-c"># 右のほうが短い：右を再帰で処理</span>
+            quick_sort_small_first(a, p + <span class="tok-n">1</span>, hi)
+            hi = p - <span class="tok-n">1</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<p>この小技は、実は「末尾呼び出しの除去（tail-call elimination）」を手作業でしています。関数が最後にすることが自分自身の呼び出しなら、その呼び出しは「引数を少し変えてループの先頭に戻る」に書き換えられ、もう 1 段積む必要がありません。ここでは賢く選んで、書き換えられるのがいつも長いほうの区間になるようにしているだけです。気をつけたいのは、これが保証するのは<strong>領域</strong>だということです。最悪の場合の時間はやはり O(<var>n</var><sup>2</sup>) なので、実際にはランダムなピボットといっしょに使います。</p>
+
+<h2 id="s10">なぜ実務でこれほど使われるのか？</h2>
+<p>マージソートが O(<var>n</var> log <var>n</var>) を保証するのに、クイックソートがこれほど人気なのはなぜでしょうか？おもな理由は 2 つです。1 つ目は、もとの配列の中で直接交換するので、大きな余分の領域がいらないことです。2 つ目は、メモリへのアクセスが集中していて規則的なことです。今のコンピュータのキャッシュはこういうアクセスが大好きなので、実際に動かすと定数が小さくなりやすいのです。</p>
+<p>多くのプログラミング言語の組み込みソートは、クイックソートをもとにして、ここまでに出てきた改良を加えています。そして再帰が深くなりすぎたら O(<var>n</var> log <var>n</var>) が保証されたほかの方法（たとえば<a href="../../../ja/sorting/heapsort/">ヒープソート</a>）に切り替えたり、区間が小さくなったら挿入ソートを使ったりします。実用的なアルゴリズムとは、こうしていくつものアイデアをやさしく組み合わせたものであることが多いのです。</p>
+
+<h2 id="s11">さまざまな改良のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>解決する問題</th><th>効果</th></tr></thead>
+  <tbody>
+    <tr><td>ピボットをランダムに選ぶ</td><td>並んだ、またはほぼ並んだデータで、決まった位置のピボットが不運になる</td><td>どんな入力でも、期待比較回数は約 2<var>n</var> ln <var>n</var> ≈ 1.39 <var>n</var> log<sub>2</sub> <var>n</var></td></tr>
+    <tr><td>3 つの数の中央値</td><td>同上。しかも乱数がいらない</td><td>並んだデータにはよく効くが、わざと作られたデータには負けることもある</td></tr>
+    <tr><td>Hoare 方式の分割</td><td>Lomuto 方式は交換が多く、重複があるととても偏って切れる</td><td>交換がずっと少なく、同じ大きさの数は両側に均等に分かれる</td></tr>
+    <tr><td>3 分割</td><td>重複した数が大量にある</td><td>ピボットと等しいものが一度に全部確定。全部同じなら O(<var>n</var>)</td></tr>
+    <tr><td>短いほうを先に再帰</td><td>再帰が深すぎてスタックが足りない</td><td>最悪の場合でも余分な領域は O(log <var>n</var>)</td></tr>
+    <tr><td>小さな区間は挿入ソート</td><td>とても短い区間まで再帰すると、余分なコストが大きい</td><td>定数が小さくなり、実際に速くなる</td></tr>
+    <tr><td>深くなりすぎたらヒープソート</td><td>それでも最悪の場合にぶつかったとき</td><td>最悪でも O(<var>n</var> log <var>n</var>) を保証</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch07-quick-sort.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">partition</span>(a, lo, hi):
+    <span class="tok-s">&quot;&quot;&quot;a[hi] をピボットにして a[lo..hi] を分割し、ピボットの最後の位置を返します。&quot;&quot;&quot;</span>
+    pivot = a[hi]
+    i = lo                              <span class="tok-c"># i より左はすべて pivot より小さい</span>
+    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(lo, hi):
+        <span class="tok-k">if</span> a[j] &lt; pivot:
+            a[i], a[j] = a[j], a[i]
+            i += <span class="tok-n">1</span>
+    a[i], a[hi] = a[hi], a[i]           <span class="tok-c"># ピボットを定位置へ</span>
+    <span class="tok-k">return</span> i
+
+
+<span class="tok-k">def</span> <span class="tok-f">quick_sort</span>(a, lo=<span class="tok-n">0</span>, hi=<span class="tok-k">None</span>):
+    <span class="tok-s">&quot;&quot;&quot;クイックソートで a を小さい順に並べ（a を直接書き換え）、a を返します。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> hi <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        hi = <span class="tok-b">len</span>(a) - <span class="tok-n">1</span>
+    <span class="tok-k">if</span> lo &lt; hi:
+        p = partition(a, lo, hi)
+        quick_sort(a, lo, p - <span class="tok-n">1</span>)        <span class="tok-c"># ピボットの左</span>
+        quick_sort(a, p + <span class="tok-n">1</span>, hi)        <span class="tok-c"># ピボットの右</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>クイックソート（Quick Sort）</strong><span>ch07-quick-sort.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch07-quick-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch07-quick-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch07-quick-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch07-quick-sort.ipynb" download="ch07-quick-sort.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s12">練習問題</h2>
+<details class="exercise">
+  <summary>[4, 8, 2, 7, 5] を 1 回分割すると（右端の 5 がピボット）、結果はどうなるでしょうか？</summary>
+  <p>最初、i は位置 0 にいます。j は 4 を見ます。5 より小さく、ちょうど i の位置にあるので動かさず、i は 1 になります。8 を見て、何もしません。2 を見ます。5 より小さいので位置 1 の 8 と交換して [4, 2, 8, 7, 5] になり、i は 2 になります。7 を見て、何もしません。最後にピボットの 5 を位置 2 の 8 と交換して [4, 2, 5, 7, 8] になります。5 はもう最終的な位置にいます。</p>
+</details>
+<details class="exercise">
+  <summary>すでに小さい順に並んだ長さ <var>n</var> の配列に、「右端をピボットにする」クイックソートを使うと、比較は全部で何回になるでしょうか？</summary>
+  <p>ピボットは毎回いちばん大きい数なので、分割のたびに数が 1 つ減るだけです。比較回数は (<var>n</var> − 1) + (<var>n</var> − 2) + … + 1 = <var>n</var>(<var>n</var> − 1) / 2、つまり O(<var>n</var><sup>2</sup>) です。</p>
+</details>
+<details class="exercise">
+  <summary>Hoare 方式の分割（左端の 5 がピボット）で [5, 3, 8, 1, 9, 2] を整えると、結果はどうなるでしょうか？ピボットは最後に境界に立っているでしょうか？</summary>
+  <p>最初、i は左端の 1 つ手前、j は右端の 1 つ後ろにいます。1 回目：i は右へ 1 つ進んで 5 で止まります（5 より小さくないので）。j は左へ 1 つ進んで 2 で止まります（5 より大きくないので）。i は j の左にあるので交換し、[2, 3, 8, 1, 9, 5] になります。</p>
+  <p>2 回目：i は 3 を飛ばして 8 で止まり、j は 9 を飛ばして 1 で止まります。交換して [2, 3, 1, 8, 9, 5] になります。3 回目：i は右へ進んで 8（位置 3）で止まり、j は左へ進んで 1（位置 2）で止まります。このとき i は j を追い越しているので、境界 j = 2 を返します。</p>
+  <p>結果は左の区間 [2, 3, 1]、右の区間 [8, 9, 5] です。左はどれも 5 以下、右はどれも 5 以上で、交換は全部で 2 回だけでした。ピボットの 5 は境界には立っておらず、右の区間の最後に移っています。なので次に再帰で処理するのは [2, 3, 1] と [8, 9, 5] で、5 もいっしょに並べる必要があります。</p>
+</details>
+<details class="exercise">
+  <summary>3 分割で、1 をピボットにして [2, 0, 2, 1, 1, 0] を整えてください。各ステップのあとの配列と、最後の lt と gt の位置を書いてください。</summary>
+  <p>最初は lt = 0、i = 0、gt = 5 です。</p>
+  <ol>
+    <li>a[0] = 2 は 1 より大きい：gt の位置の 0 と交換して [0, 0, 2, 1, 1, 2]。gt は 4 になり、i はそのまま。</li>
+    <li>a[0] = 0 は 1 より小さい：lt の位置（ちょうど自分自身）と交換し、lt と i はどちらも 1 に。</li>
+    <li>a[1] = 0 は 1 より小さい：同じくその場のままで、lt と i はどちらも 2 に。</li>
+    <li>a[2] = 2 は 1 より大きい：gt の位置の 1 と交換して [0, 0, 1, 1, 2, 2]。gt は 3 に。</li>
+    <li>a[2] = 1 はピボットと等しい：i は 3 に。</li>
+    <li>a[3] = 1 はピボットと等しい：i は 4 になり、gt = 3 を超えたので終わり。</li>
+  </ol>
+  <p>最後は [0, 0, 1, 1, 2, 2] で、lt = 2、gt = 3 です。位置 0〜1 は 1 より小さく、位置 2〜3 は 1 と等しく、位置 4〜5 は 1 より大きくなっています。値が 3 種類しかないので、1 回の分割で全部並びました。</p>
+</details>
+<details class="exercise">
+  <summary>ランダムなピボットのクイックソートで 1 から 100 を並べます。1 と 100 が比べられる確率はいくつでしょうか？40 と 41 では？10 と 20 では？</summary>
+  <p>「引き離される前に、誰が先にピボットに選ばれるか」で考えます。1 から 100 まで（両端を含む）は全部で 100 個の数があり、1 か 100 が選ばれたときだけ 2 つは比べられるので、確率は 2/100 = 1/50 です。</p>
+  <p>40 と 41 のあいだには 2 つを引き離せる数がなく、グループはこの 2 つだけです。どちらが先に選ばれても比べられるので、確率は 2/2 = 1 です。</p>
+  <p>10 から 20 までは全部で 11 個の数があるので、確率は 2/11、およそ 18% です。</p>
+</details>
+<details class="exercise">
+  <summary>「短いほうの区間を先に再帰で処理する」小技を使うと、100 万個の数を並べるとき、再帰は最大で何段積み重なるでしょうか？最悪の場合の時間はこれで良くなるでしょうか？</summary>
+  <p>再帰で 1 段下りるたびに、処理する区間の長さは少なくとも半分になります。1,000,000 から始めて、半分にするのはおよそ 20 回まで（2<sup>20</sup> ≈ 1,048,576）で 1 個になるので、再帰は最大 20 段ほどで、余分な領域は O(log <var>n</var>) です。</p>
+  <p>時間は良くなりません。分割が毎回とても偏っていれば、長いほうの区間は毎回 1 つしか減らず、ループはやはり <var>n</var> 回まわるので、全体の時間は O(<var>n</var><sup>2</sup>) のままです。この小技が受け持つのは領域だけで、時間はランダムなピボットで守ります。2 つをいっしょに使うのがいちばん効果的です。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10041.pdf">UVa 10041 - Vito&#x27;s Family</a><span class="p-algo">クイックセレクト（クイックソートの「ピボットを選んで二つに分ける」考え方で中央値を求める）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10041_vitos_family.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-colors/">75. Sort Colors</a><span class="p-algo">クイックソートの三方向分割</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0075_sort_colors.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-an-array/">215. Kth Largest Element in an Array</a><span class="p-algo">クイックセレクト Quickselect（ランダムなピボット + 三方向分割）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0215_kth_largest_element_in_an_array.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s13">次に学ぶこと</h2>
+<p>ここまでに見てきたソートは、どれも「2 つの数のどちらが大きいか」を比べて判断していました。次の章の<a href="../../../ja/sorting/linear-time-sorting/">線形時間ソート</a>では、まず比較だけに頼るソートはどんなに速くても O(<var>n</var> log <var>n</var>) までしか届かないことを示します。そのうえで、大小をまったく比べずに O(<var>n</var>) で並べる方法をいくつか紹介します。「k 番目に小さいものだけを探す」近い仲間の quickselect は、<a href="../../../ja/sorting/order-statistics/">中央値と順序統計量</a>の章で正式に登場します。</p>
+<p>並べ終わったデータは何の役に立つのでしょうか？いちばんわかりやすい利点は、探し物がとても速くなることです。次の記事の<a href="../../../ja/searching/binary-search/">二分探索</a>では、並んだ 100 万個の数の中から、20 回ほど見るだけで目当ての数を見つける方法を紹介します。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch07"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/sorting/heapsort/"><small>前へ · 第 6 章</small><span>ヒープソート</span></a><a class="next" href="../../../ja/sorting/linear-time-sorting/"><small>次へ · 第 8 章</small><span>線形時間ソート</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">インタラクティブ図解</a></li><li><a href="#s3">一歩ずつ分解してみよう：分割</a></li><li><a href="#s4">もうひとつの分割：Hoare の方法</a></li><li><a href="#s5">どれくらい時間がかかる？</a></li><li><a href="#s6">最悪の場合をもう怖がらない</a></li><li><a href="#s7">ランダムなピボット：平均で何回比べる？</a></li><li><a href="#s8">重複した数が多いとき：3 分割</a></li><li><a href="#s9">再帰の深さ：短いほうを先に</a></li><li><a href="#s10">なぜ実務でこれほど使われるのか？</a></li><li><a href="#s11">さまざまな改良のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s12">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s13">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

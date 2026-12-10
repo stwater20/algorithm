@@ -440,7 +440,7 @@ for u, neighbors in graph.items():
   <p>Why is it the lexicographically smallest? The first vertex of any topological order must have in-degree 0. Choosing the smallest among all possible first vertices makes the first position as small as it can be. Once the first vertex is fixed, what's left is the same kind of problem, so the second position is also the smallest among the vertices ready at that moment, and so on. Every step makes the smallest choice available, and no choice ever leaves us stuck later (a DAG always has a vertex with in-degree 0), so the result is the lexicographically smallest order.</p>
 </details>
 <details class="exercise">
-  <summary>In the second step of Kosaraju's algorithm, what goes wrong if you pick starting vertices in order of finish time, smallest first? Give the smallest counterexample you can.</summary>
+  <summary>In the second DFS of Kosaraju's algorithm, what goes wrong if you pick starting vertices in order of finish time, smallest first? Give the smallest counterexample you can.</summary>
   <p>Two vertices are enough: a single edge A → B. Neither A nor B can make the "return trip" to the other, so they should be two separate components. The first DFS starts at A: A is discovered at time 1, B is discovered at time 2 and finishes at 3, and A finishes at 4.</p>
   <p>The transpose graph has only B → A. If we go smallest finish time first, we start from B (f = 3), follow B → A in the transpose graph to reach A, and collect A and B into the same component, which is wrong. The correct way is largest first: start from A (f = 4). In the transpose graph A has no outgoing edges, so it collects only A. Then start from B, which collects only B.</p>
 </details>

@@ -1,0 +1,63 @@
+<!--
+{
+  "id": "templates",
+  "kind": "page",
+  "slug": "practice/templates/",
+  "title": "Python の解法テンプレート：CPE の高速入出力・二分探索・BFS・ダイクストラ法・素集合データ構造・動的計画法",
+  "h1": "Python の解法テンプレート",
+  "nav": "解法テンプレート",
+  "eyebrow": "TEMPLATES",
+  "desc": "コピーしてすぐ使える Python の解法テンプレート集。CPE／UVa の高速入出力、ソート、二分探索、BFS とトポロジカルソート、ダイクストラ法と Floyd–Warshall 法、素集合データ構造、動的計画法、整数論、文字列照合。どれも説明とセルフテストつきです。",
+  "card": "コピーしてすぐ使える、CPE と LeetCode のための Python テンプレート。"
+}
+-->
+<p class="lede">競技や面接でいちばん怖いのは、解き方が思いつかないことよりも、思いついたのに細かいところでつまずくことです。二分探索の境界、ダイクストラ法での重複した頂点、入力が途中で終わってしまう……。このページでは、よく使う書き方をテンプレートとしてまとめました。どれにも説明とセルフテストがついていて、コピーしてそのまま使えます。</p>
+
+<aside class="callout warn"><p class="callout-title">使う前にひとこと</p><p>テンプレートは時間を節約するためのもので、理解の代わりになるものではありません。あるテンプレートをはじめて使う前に、対応する章に戻って、なぜそれで正しいのかを理解しておきましょう。そうすれば、問題に合わせて少し形を変える必要があるとき、どこを直せばよいかがわかります。どのファイルもそのまま実行できます：<code>python3 code/templates/ja/&lt;ファイル名&gt;.py</code>。「すべてのテストに合格しました ✓」と表示されれば、すべて正常です。</p></aside>
+
+<h2 id="cpe-io">CPE の入力と出力</h2>
+<p>UVa の問題は、たいていファイルの終わり（EOF）まで読み続ける必要があり、データ量もかなり多いことがあります。Python で <code>input()</code> を使って 1 行ずつ読むと遅すぎるので、一度に全部読み込んでから分割するのがいちばん確実な方法です。</p>
+{{template:cpe_io.py}}
+
+<h2 id="leetcode">LeetCode を自分のパソコンでテストする</h2>
+<p>LeetCode では連結リストや二分木のノードのクラスがあらかじめ用意されていますが、自分のパソコンでテストするときは自分で作る必要があります。これらの小さな道具を使えば、ふつうの list を連結リストや木に変換でき、答えを比べやすいように元に戻すこともできます。</p>
+{{template:leetcode_helpers.py}}
+
+<h2 id="sorting">ソート</h2>
+<p>たいていは組み込みの <code>sorted</code> を使えば十分です。でも、転倒数を数えさせる問題や、独自の比較ルールが必要な問題では、これらの書き方が役に立ちます。関連する章：<a href="{{link:ch02-merge-sort}}">マージソート</a>、<a href="{{link:ch07}}">クイックソート</a>、<a href="{{link:ch08}}">線形時間ソート</a>。</p>
+{{template:sorting.py}}
+
+<h2 id="binary-search">二分探索</h2>
+<p>二分探索の考え方はとても単純ですが、境界はとてもまちがえやすいところです。ここでは区間をすべて「左閉右開」にそろえ、「答えについて二分探索する」ことを汎用の関数にまとめました。関連する章：<a href="{{link:ch02-binary-search}}">二分探索</a>。</p>
+{{template:binary_search.py}}
+
+<h2 id="graph">グラフの探索</h2>
+<p>グラフの構築、BFS、DFS、トポロジカルソート、連結成分は、ほとんどすべてのグラフの問題の出発点です。関連する章：<a href="{{link:ch20-bfs}}">幅優先探索</a>、<a href="{{link:ch20}}">基本的なグラフアルゴリズム</a>。</p>
+{{template:graph_traversal.py}}
+
+<h2 id="shortest-paths">最短路</h2>
+<p>辺の重みがすべて同じなら BFS、重みが 0 と 1 だけなら 0-1 BFS、負の辺がなければダイクストラ法、負の辺があれば Bellman–Ford 法、頂点が少なくてすべての頂点の組について知りたいなら Floyd–Warshall 法を使います。関連する章：<a href="{{link:ch22-dijkstra}}">ダイクストラ法</a>、<a href="{{link:ch22}}">単一始点最短路</a>、<a href="{{link:ch23}}">全点対最短路</a>。</p>
+{{template:shortest_paths.py}}
+
+<h2 id="union-find">素集合データ構造と最小全域木</h2>
+<p>グループをまとめながら、「この二つは同じグループか」と問い合わせる必要があるとき、素集合データ構造（Union-Find）ならほぼ定数時間で答えられます。関連する章：<a href="{{link:ch19}}">素集合データ構造</a>、<a href="{{link:ch21}}">最小全域木</a>。</p>
+{{template:union_find.py}}
+
+<h2 id="dp">動的計画法</h2>
+<p>動的計画法の鍵は、「状態」と「遷移」をうまく定義することです。これらの定番の問題の書き方は、新しい問題を考えるときの参考になります。関連する章：<a href="{{link:ch14}}">動的計画法</a>。</p>
+{{template:dynamic_programming.py}}
+
+<h2 id="number-theory">整数論</h2>
+<p>最大公約数、モジュラ逆数、高速べき乗、素数のふるいは、CPE でとてもよく出てくる道具です。関連する章：<a href="{{link:ch31}}">整数論のアルゴリズム</a>。</p>
+{{template:number_theory.py}}
+
+<h2 id="strings">文字列</h2>
+<p>長い文字列の中から短い文字列を探す、周期を判定する、部分文字列を比べる。どれもこれらの道具を使えば線形時間でできます。関連する章：<a href="{{link:ch32}}">文字列照合</a>。</p>
+{{template:strings.py}}
+
+<h2 id="data-structures">よく使うデータ構造</h2>
+<p>ヒープ、単調スタック、単調キュー、累積和、フェニック木（Binary Indexed Tree）は、O(<var>n</var><sup>2</sup>) の考え方を O(<var>n</var> log <var>n</var>) に変えてくれる頼もしい助っ人です。関連する章：<a href="{{link:ch06}}">ヒープソート</a>、<a href="{{link:ch10}}">基本的なデータ構造</a>。</p>
+{{template:data_structures.py}}
+
+<h2>次に学ぶこと</h2>
+<p>テンプレートを覚えたら、<a href="{{root}}practice/">練習問題</a>で何問か試してみましょう。実際に何度か書いてみれば、これらの書き方はあなた自身のものになります。</p>

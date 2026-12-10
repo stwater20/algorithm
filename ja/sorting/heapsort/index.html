@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ヒープソートをわかりやすく図解：最大ヒープ・ヒープの構築・優先度付きキュー｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="ヒープソートを、木と配列が連動するアニメーションでわかりやすく解説します。最大ヒープのルール、下への調整（sift-down）、下からのヒープ構築が O(n) で済む理由、O(n log n) のヒープソート、優先度付きキューと Python の heapq の使い方まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/sorting/heapsort/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/sorting/heapsort/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/sorting/heapsort/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/sorting/heapsort/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/sorting/heapsort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="ヒープソート（Heapsort）">
+<meta property="og:description" content="ヒープソートを、木と配列が連動するアニメーションでわかりやすく解説します。最大ヒープのルール、下への調整（sift-down）、下からのヒープ構築が O(n) で済む理由、O(n log n) のヒープソート、優先度付きキューと Python の heapq の使い方まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/sorting/heapsort/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/heap.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "ヒープソート（Heapsort）",
+   "description": "ヒープソートを、木と配列が連動するアニメーションでわかりやすく解説します。最大ヒープのルール、下への調整（sift-down）、下からのヒープ構築が O(n) で済む理由、O(n log n) のヒープソート、優先度付きキューと Python の heapq の使い方まで。",
+   "url": "https://algorithm.sectools.tw/ja/sorting/heapsort/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "ヒープソート",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT22M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "ヒープソート",
+     "item": "https://algorithm.sectools.tw/ja/sorting/heapsort/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch06" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../sorting/heapsort/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/sorting/heapsort/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/sorting/heapsort/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06" aria-current="page"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-II">第 II 部　ソートと順序統計量</a></li><li aria-current="page">ヒープソート</li></ol></nav>
+<p class="eyebrow">第 6 章 · 第 II 部 ソートと順序統計量</p>
+<h1>ヒープソート（Heapsort）</h1>
+<p class="en" lang="en">Heapsort</p>
+<ul class="chips"><li>約 22 分</li><li>インタラクティブ図解 × 2</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">すべてをきちんと並べる必要はなく、「今いちばん大事なのはどれか」だけをいつでも知りたい、という場面があります。ヒープ（heap）は、まさにそのために生まれたデータ構造です。ゆるい秩序しか保っていないのに、新しいものを入れるのも、最大のものを取り出すのも O(log <var>n</var>) でできます。この力を <var>n</var> 回くり返すと、O(<var>n</var> log <var>n</var>) が保証され、しかも余分な領域がいらないソートが手に入ります。それがヒープソート（heapsort）です。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>ある会社の組織図を思い浮かべてください。いちばん上に社長がいて、その下に副社長が 2 人、それぞれの副社長の下に部長が 2 人ずつ、さらにその下に課長が……と続いています。この会社には、ちょっと変わった決まりがひとつあります。<strong>どの上司も、直属の部下より勤続年数が短くない</strong>、という決まりです。</p>
+<p>この決まりが気にするのは「上司と直属の部下」の関係だけなので、実はかなりゆるいものです。2 人の副社長のどちらが長く勤めているか？わかりませんし、知る必要もありません。A 部門の課長と B 部門の部長ではどちらが長いか？これも決まっていません。それでも、ひとつだけ確実に言えることがあります。<strong>会社でいちばん勤続年数が長いのは、必ず社長です</strong>。誰から上へたどっていっても、勤続年数は増えるか同じかのどちらかで、たどり着く先は社長だからです。</p>
+<p>もうひとつ考えてみましょう。社長が引退したら、誰が後を継ぐのでしょうか？全社員を比べ直す必要はありません。2 人の副社長を見て、長く勤めているほうを昇格させます。空いた席には、その下の 2 人の部長のうち長いほうが入り……と 1 段ずつ下へ進み、各段では 1 回比べるだけです。これで会社はすぐに決まりどおりの姿に戻ります。</p>
+<p>これがヒープの考え方のすべてです。<strong>「上は下より小さくない」という局所的な秩序を保つだけで、最大のものがいつでも見つかり、しかも直すのがとても速い</strong>のです。ここからは、この会社をふつうの配列に詰め込み、それを使って並べ替えたり、優先順位をつけたりしていきます。</p>
+
+<h2 id="s2">ヒープはどんな形をしているか</h2>
+<h3>すき間なく詰まった木</h3>
+<p>二分ヒープ（binary heap）は、考え方としては<strong>完全二分木（complete binary tree）</strong>です。どのノードも子は 2 つまでで、木は上の段から順に、左から右へと埋まっていきます。いちばん下の段以外はすべて満杯で、いちばん下の段も左端から続けて置かれ、途中に穴はありません。</p>
+<p>形がこれほど整っているので、ノードどうしをポインタでつなぐ必要はありません。ノードに「上の段から、左から右へ」順に番号をつけて配列に入れれば、親と子の位置は計算で求まります。0 から始まる配列の添字（Python と同じ）を使うと、次のようになります。</p>
+<div class="formula">位置 <var>k</var> の左の子 = 2<var>k</var> + 1&emsp;&emsp;右の子 = 2<var>k</var> + 2&emsp;&emsp;親 = ⌊(<var>k</var> − 1) / 2⌋</div>
+<p>例を挙げると、位置 0 が根で、その子は位置 1 と 2 です。位置 1 の子は 3 と 4、位置 2 の子は 5 と 6 です。逆に、位置 5 の親は ⌊(5 − 1) / 2⌋ = 2 です。このあとの図解で確かめてみてください。各円の下にある小さな数字が、配列の中での位置です。</p>
+<div class="note">本やプログラムによっては配列の番号を 1 から始めることがあり、そのときの式は「左の子 2<var>k</var>、右の子 2<var>k</var> + 1、親 ⌊<var>k</var> / 2⌋」と少しすっきりします。考え方はまったく同じで、1 つずれているだけです。このサイトでは Python の list に合わせて、いつも 0 から数えます。</div>
+
+<h3>最大ヒープのルール</h3>
+<aside class="callout def"><p class="callout-title">定義：最大ヒープ（max-heap）</p><p>配列 <code>a[0..n−1]</code> が、根以外のすべての位置 <var>k</var> について <code>a[親(k)] ≥ a[k]</code> を満たすとき、これを最大ヒープと呼びます。言いかえると、どのノードも自分の子より小さくありません。「≥」を「≤」に替えれば最小ヒープ（min-heap）になります。</p></aside>
+<p>このルールからは、いくつかのことがすぐに導かれます。ひとつずつゆっくり考えてみましょう。</p>
+<ul>
+  <li><strong>最大値は必ず位置 0 にあります。</strong>どのノードから根へ上っていっても、通る数は大きくなるか変わらないかなので、根より大きいものはありません。</li>
+  <li><strong>根から下へ向かうどの道でも、数は大きい順（または等しい）に並んでいます。</strong>組織図の「上司 → 部下」のつながりと同じです。</li>
+  <li><strong>ヒープは並べ終わった配列ではありません。</strong>兄弟どうしや、別の枝どうしの大小には決まりがありません。たとえば [9, 4, 7, 3, 1, 2] は最大ヒープですが、4 が 7 より前にあります。</li>
+  <li><strong>木はとても低いです。</strong>0 段目にノードが 1 個、1 段目に 2 個、2 段目に 4 個……と続き、<var>d</var> 段目には最大 2<sup><var>d</var></sup> 個入ります。<var>n</var> 個のノードを持つ完全二分木の高さは ⌊log<sub>2</sub> <var>n</var>⌋ です。100 万個の数のヒープでも、高さはたった 19 です。</li>
+</ul>
+<p>最後の点こそ、ヒープが速い理由です。このあと出てくる操作はどれも「上から下へ（または下から上へ）1 本の道をたどる」だけなので、かかる時間は高さに比例し、O(log <var>n</var>) になります。</p>
+
+<h2 id="s3">下への調整：ヒープを直す基本の動き</h2>
+<p>あるノードの下にある左の部分木と右の部分木は、それぞれもう正しい最大ヒープになっていて、そのノード自身だけが「小さすぎるかもしれない」という状況を考えます。勤続年数の足りない新社長が、本来座るべきでない席にいるようなものです。どう直せばよいでしょうか？</p>
+<p>方法は、さきほどの「社長の引退」の話と同じです。2 つの子を見て、<strong>大きいほう</strong>を選びます。自分がその子より小さくなければ、ここはもう問題ないので止まります。小さければその子と交換し、新しい位置で同じ確認を続けます。この動きを<strong>下への調整（sift-down、heapify と呼ぶこともあります）</strong>と呼びます。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう</p><p>なぜ「大きいほう」の子と交換しなければならないのでしょうか？2 つの子が 8 と 5 だとします。5 を上げて親にすると、もう一方の子 8 より小さくなり、すぐにまたルール違反になってしまいます。上に来る数は、2 つの子どちらの親としてもふさわしくなければならないので、大きいほうしかありえないのです。</p></aside>
+<p>1 段下りるごとに比較は 2 回だけ（まず 2 つの子どうし、次に大きいほうの子と自分）で、下りるのはせいぜい最下段までです。なので、下への調整にかかる時間は O(高さ) = O(log <var>n</var>) です。もっと低い位置から始めれば道はさらに短く、高さ <var>h</var> のノードから始めれば交換は多くても <var>h</var> 回です。この小さな観察が、あとでとても大事になります。</p>
+<p>調整が終わると必ず正しいヒープになるのはなぜでしょうか？交換のたびに、上がってきた子はもとの親より大きく、もう一方の子より小さくもないので、「上」の段は正しくなります。問題が残りうるのは、下へ降りた数とその新しい子のあいだだけで、そこがまさに次に確認する場所です。こうして問題は 1 段ずつ下へ押し出され、消えるか、葉に着いたところで終わります。</p>
+
+<h2 id="s4">図解：ヒープの構築とヒープソート</h2>
+<p>上半分は「配列を木として見た」姿、下半分は実際に数が入っている配列で、両方が連動して変わります。オレンジは下へ調整中の数、黄色は比べている子、赤はいま交換した 2 つの位置です。緑には 2 つの意味があり、木の中では「ここはルールを満たしているので止まってよい」、配列の中では「並べ終わってヒープから外れた数」を表します。</p>
+<p>まずは「ヒープ作りだけ」に切り替えて、「次へ」で何度かゆっくり見てみましょう。次に「小さい順」のデータを試してください。これはヒープ作りがいちばん大変な場合なので、交換が全部で何回あったか数えてみましょう。最後に「ヒープソート全体」に戻して、最大の数がひとつずつ配列の後ろへ送られていく様子を見てください。</p>
+
+<figure class="viz" data-viz="ch06-heap">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="ヒープソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">heap_sort</span>(a):</li><li>    n = <span class="tok-b">len</span>(a)</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span> - <span class="tok-n">1</span>, -<span class="tok-n">1</span>, -<span class="tok-n">1</span>):  <span class="tok-c"># 下からヒープを作る</span></li><li>        sift_down(a, i, n)</li><li>    <span class="tok-k">for</span> end <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):</li><li>        a[<span class="tok-n">0</span>], a[end] = a[end], a[<span class="tok-n">0</span>]  <span class="tok-c"># 最大の数を最後へ</span></li><li>        sift_down(a, <span class="tok-n">0</span>, end)  <span class="tok-c"># ヒープを 1 つ縮めて根を直す</span></li><li><span class="tok-k">def</span> <span class="tok-f">sift_down</span>(a, i, n):  <span class="tok-c"># a[0:n] だけを見る</span></li><li>    <span class="tok-k">while</span> <span class="tok-n">2</span> * i + <span class="tok-n">1</span> &lt; n:  <span class="tok-c"># i にまだ子がある</span></li><li>        c = <span class="tok-n">2</span> * i + <span class="tok-n">1</span>  <span class="tok-c"># まず左の子</span></li><li>        <span class="tok-k">if</span> c + <span class="tok-n">1</span> &lt; n <span class="tok-k">and</span> a[c + <span class="tok-n">1</span>] &gt; a[c]:</li><li>            c += <span class="tok-n">1</span>  <span class="tok-c"># 右の子のほうが大きい</span></li><li>        <span class="tok-k">if</span> a[c] &lt;= a[i]:</li><li>            <span class="tok-k">return</span>  <span class="tok-c"># もう最大ヒープのルールを満たしている</span></li><li>        a[i], a[c] = a[c], a[i]</li><li>        i = c</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h2 id="s5">下からヒープを作る</h2>
+<h3>やり方</h3>
+<p>ばらばらな配列を渡されたとき、どうすれば最大ヒープに整えられるでしょうか？鍵は、<strong>葉は整える必要がない</strong>と気づくことです。子を持たないノードは、それだけで正しい（とても小さな）ヒープです。<var>n</var> 個のノードを持つ完全二分木では、位置 ⌊<var>n</var>/2⌋ から <var>n</var> − 1 まではすべて葉で、全体のおよそ半分を占めます。</p>
+<p>そこで、子を持つ最後の位置 ⌊<var>n</var>/2⌋ − 1 から始めて、<strong>後ろから前へ</strong>、各位置で 1 回ずつ下への調整をします。位置 <var>i</var> の番になったとき、その 2 つの子の位置は <var>i</var> より大きいので、もう整え終わっています。これは下への調整に必要な前提「2 つの部分木はもうヒープで、自分だけが小さすぎるかもしれない」にぴったり合います。位置 0 までやり終えれば、配列全体が最大ヒープになります。</p>
+<p>この順番がとても大切です。逆に根から下へ調整を始めると、根の下の部分木はまだばらばらなので前提が成り立たず、正しい結果になる保証がありません。下から上へ進めるのは、家を建てるときにまず基礎を固めるのと同じです。どの作業も、すでに整った土台の上で行われます。</p>
+
+<h3>なぜ O(<var>n</var>) で済むのか？</h3>
+<p>ここは意外に感じる人が多いところなので、ゆっくり進みましょう。直感的には、およそ <var>n</var>/2 個の位置で 1 回ずつ下への調整をし、1 回が最大 O(log <var>n</var>) なので、合計 O(<var>n</var> log <var>n</var>) になりそうです。この見積もりは間違いではありませんが、悲観的すぎます。本当の答えは O(<var>n</var>) です。</p>
+<p>秘密は、<strong>ほとんどのノードは低いところにいて、低いところからの調整は道が短い</strong>という点にあります。ノードが 15 個で、ちょうど 4 段がすべて埋まった木で数えてみましょう。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>ノードの高さ</th><th>そのようなノードの数</th><th>1 個あたりの最大交換回数</th><th>小計</th></tr></thead>
+  <tbody>
+    <tr><td>0（葉）</td><td>8</td><td>0</td><td>0</td></tr>
+    <tr><td>1</td><td>4</td><td>1</td><td>4</td></tr>
+    <tr><td>2</td><td>2</td><td>2</td><td>4</td></tr>
+    <tr><td>3（根）</td><td>1</td><td>3</td><td>3</td></tr>
+    <tr><td colspan="3">すべて足すと、最大で</td><td>11 回。<var>n</var> = 15 より少ない</td></tr>
+  </tbody>
+</table></div>
+<p>3 段たどる必要があるのは根の 1 個だけで、8 個のノードは 1 歩も動きません。仕事の多いノードは少なく、仕事の少ないノードは多いので、ちょうど打ち消し合うのです。同じ表をノード 1023 個（10 段）に広げても、合計は 0 × 512 + 1 × 256 + 2 × 128 + 3 × 64 + … + 9 × 1 = 1013 で、やはり <var>n</var> より少なくなります。</p>
+<p>一般の <var>n</var> で書くと、高さ <var>h</var> のノードはおよそ <var>n</var> / 2<sup><var>h</var>+1</sup> 個あり、それぞれ最大 <var>h</var> 回交換するので、仕事の総量はおよそ次のとおりです。</p>
+<div class="formula"><var>n</var> · (1/4 + 2/8 + 3/16 + 4/32 + …) = <var>n</var> · ∑ <var>h</var> / 2<sup><var>h</var>+1</sup> ≤ <var>n</var></div>
+<p>かっこの中の級数を足すと、ちょうど 1 になります（はじめて読むときは、そういうものだと思っておいて大丈夫です。確かめたければ最初の何項かを足してみてください。0.25、0.5、0.6875、0.8125……と 1 に近づいていきますが、決して超えません）。つまり、下からのヒープ構築は O(<var>n</var>) で、「すべての数を 1 回ずつ見る」のと同じ程度の手間です。</p>
+<aside class="callout warn"><p class="callout-title">よくある誤解</p><p>「空のヒープに 1 つずつ Insert する」方法に変えると、最悪の場合は本当に O(<var>n</var> log <var>n</var>) になります。たとえばデータが小さい順にやって来ると、新しい数はどれも根まで浮き上がらなければならず、しかもほとんどの数は深いところにいるからです。どちらの作り方でもヒープはできますが、下から作る方法では「遠くまで動く」ノードがほんの少ししかありません。これが速さの理由です。</p></aside>
+
+<h2 id="s6">ヒープソート</h2>
+<h3>考え方</h3>
+<p>最大ヒープがあれば、ソートはとても自然にできます。最大の数は位置 0 にあり、並べ終わった配列では最後のマスにいるべき数です。だったら、最後のマスと交換してしまいましょう！交換すると最後のマスは位置が確定するので、それをヒープの外へ「出して」、ヒープの範囲を 1 つ縮めます。根に来た新しい数はたいてい小さいので、根で 1 回下への調整をすると、ヒープが元に戻り、2 番目に大きい数が根に上がってきます。それをまたヒープの最後のマスと交換して……と <var>n</var> − 1 回くり返せば、並べ替えは完成です。</p>
+<p>この間、配列は 2 つに分かれています。前はだんだん小さくなっていく最大ヒープ、後ろはだんだん長くなっていく「並べ終わった、大きいほうの数たち」です。2 つが同じ配列を共有しているので、ヒープソートは<strong>その場（in-place）</strong>で動き、余分な領域は O(1) しか使いません。</p>
+
+<h3>小さな例でたどってみる</h3>
+<p>[4, 1, 7, 3, 9, 2] で試してみましょう。<var>n</var> = 6 なので、子を持つ最後の位置は ⌊6/2⌋ − 1 = 2 です。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>ステップ</th><th>配列（| の右は並べ終わった部分）</th><th>起きたこと</th></tr></thead>
+  <tbody>
+    <tr><td>構築 i = 2</td><td>[4, 1, 7, 3, 9, 2]</td><td>7 の子は 2 だけで、7 はそれより小さくないので動かしません。</td></tr>
+    <tr><td>構築 i = 1</td><td>[4, 9, 7, 3, 1, 2]</td><td>1 の子は 3 と 9 で、大きいほうは 9。1 は 9 より小さいので交換します。</td></tr>
+    <tr><td>構築 i = 0</td><td>[9, 4, 7, 3, 1, 2]</td><td>4 の子は 9 と 7 なので 9 と交換。4 は位置 1 に来て、子の 3 と 1 とはもう交換不要です。</td></tr>
+    <tr><td>9 を取り出す</td><td>[7, 4, 2, 3, 1 | 9]</td><td>9 と 2 を交換。2 を下へ調整し、大きいほうの子 7 と交換します。</td></tr>
+    <tr><td>7 を取り出す</td><td>[4, 3, 2, 1 | 7, 9]</td><td>7 と 1 を交換。1 はまず 4 と、次に 3 と交換します。</td></tr>
+    <tr><td>4 を取り出す</td><td>[3, 1, 2 | 4, 7, 9]</td><td>4 と 1 を交換。1 は大きいほうの子 3 と交換します。</td></tr>
+    <tr><td>3 を取り出す</td><td>[2, 1 | 3, 4, 7, 9]</td><td>3 と 2 を交換。2 は子の 1 より小さくないので動かしません。</td></tr>
+    <tr><td>2 を取り出す</td><td>[1 | 2, 3, 4, 7, 9]</td><td>2 と 1 を交換。数が 1 つだけになったので完成です。</td></tr>
+  </tbody>
+</table></div>
+<p>最後に [1, 2, 3, 4, 7, 9] が得られます。図解でも似たデータでもう一度見てみてください。交換のたびに木が 1 マスずつ小さくなっていくところに注目しましょう。</p>
+
+<h3>なぜ必ず並ぶのか？</h3>
+<p>「毎回のくり返しの始めに必ず成り立つ」ことを 1 つ書いて説明します（これをループ不変条件、loop invariant と呼びます。<a href="../../../ja/sorting/insertion-sort/">挿入ソート</a>の記事でも使いました）。</p>
+<aside class="callout key"><p class="callout-title">不変条件</p><p>ソートのループの各回の始めに、<code>a[0..end]</code> は最大ヒープで、今の時点で小さいほうから end + 1 個の数が入っています。<code>a[end+1..n−1]</code> には大きいほうの数が入っていて、すでに小さい順に並んでいます。</p></aside>
+<p>最初は end = <var>n</var> − 1 で、後ろの部分は空、前は作ったばかりのヒープなので成り立ちます。各回で、ヒープの根はヒープの中で最大の数であり、しかも後ろの部分のどの数よりも大きくありません。なので、それを位置 end に置いても、後ろの部分は小さい順のままで、1 つ増えます。ヒープを 1 つ縮めたあとは根だけが小さすぎるかもしれず、下への調整を 1 回すれば直るので、次の回の始めにもやはり成り立ちます。ループが終わると end = 0 で、後ろの部分は位置 0 以外の配列全体になります。位置 0 には残った最小値があるので、配列全体が並んだことになります。</p>
+
+<h3>時間と領域</h3>
+<p>ヒープ構築が O(<var>n</var>)、続いて「交換＋下への調整」を <var>n</var> − 1 回、それぞれ O(log <var>n</var>) なので、合計は O(<var>n</var> log <var>n</var>) です。しかもこれは<strong>最悪の場合</strong>の保証で、O(<var>n</var><sup>2</sup>) に落ちることもあるクイックソートとは違います。それでいてクイックソートと同じくその場でソートでき、O(<var>n</var>) の余分な領域が必要なマージソートとも違います。</p>
+<p>こんなに良いのに、なぜふだんはあまり直接使われないのでしょうか？現実的な理由が 2 つあります。1 つ目は、下への調整で配列の中を大きく飛び回る（位置 <var>k</var> から 2<var>k</var> + 1 へ）ので、コンピュータのキャッシュと相性が悪く、実際には<a href="../../../ja/sorting/quick-sort/">クイックソート</a>より少し遅いことが多いことです。2 つ目は、<strong>安定</strong>なソートではないことです。同じ大きさの数の前後関係が入れ替わることがあります。そのため、ヒープソートは「保険」の役を担うことがよくあります。たとえば、ふだんはクイックソートを使い、再帰が深くなりすぎたらヒープソートに切り替えて、O(<var>n</var><sup>2</sup>) に陥らないことを保証する組み込みソートもあります。</p>
+
+<h2 id="s7">優先度付きキュー</h2>
+<h3>並んで待つけれど、先着順ではない</h3>
+<p>病院の救急外来では、先に来た人から診るのではなく、症状の重さに応じて順番が決まります。OS がプログラムを動かす順番を決めるときも、優先度の高い仕事が先に実行されます。このように「毎回、優先度がいちばん高いものを取り出す」データ構造を<strong>優先度付きキュー（priority queue）</strong>と呼びます。必要な操作は次のとおりです。</p>
+<ul>
+  <li><code>Insert(x)</code>：新しいものを入れます（下のプログラムでは <code>heap_push</code>）。</li>
+  <li><code>Max()</code>：今いちばん優先度の高いものを見ます（取り出しはしません）。</li>
+  <li><code>ExtractMax()</code>：いちばん優先度の高いものを取り出します（プログラムでは <code>heap_pop_max</code>）。</li>
+  <li><code>IncreaseKey(k, v)</code>：あるものの優先度を <var>v</var> に上げます（たとえば患者さんの容体が急に悪くなったときです。プログラムでは <code>increase_key</code>）。</li>
+</ul>
+<p>最大ヒープは、まさにこのために作られたような構造です。<code>Max</code> は位置 0 を見るだけなので O(1)、残りの 3 つはどれも 1 本の道をたどるだけなので O(log <var>n</var>) です。</p>
+
+<h3>上へ浮かせる：Insert と IncreaseKey</h3>
+<p>新しい数を入れるときは、木の形を保つために、まず配列の最後、つまり最下段のいちばん左の空きに置きます。形はこれで問題ありませんが、親より大きいかもしれません。直し方は下への調整のちょうど逆で、親より大きいあいだは親と交換し、<strong>上へ浮かせて（sift-up）</strong>いきます。親が自分より小さくなくなるか、根に着いたら終わりです。</p>
+<p><code>IncreaseKey</code> も同じ理屈です。数が大きくなっても子との関係は崩れません（子はもともと元の値より大きくありません）。問題が起きうるのは親との関係だけなので、同じように上へ浮かせれば大丈夫です。</p>
+
+<h3>下へ沈める：ExtractMax</h3>
+<p>根を取り出すと、位置 0 が空きます。配列の最後の数を位置 0 へ移して配列を 1 つ短くすれば、形はまた整います。あとは位置 0 で下への調整を 1 回するだけで、ヒープソートの各回でしていることとまったく同じです。</p>
+<p>下の遊び場では、自分で手を動かして試せます。「数」の欄に 1〜99 の数を書いて入れたり、最大値を取り出したりしてみましょう。「位置」の欄でマスを選んで、その値を「数」の欄の値まで上げることもできます。どの操作も自動で再生されます。ゆっくり見たいときは「前へ」を押すか、進行バーをドラッグして戻ってください。</p>
+
+<figure class="viz" data-viz="ch06-priority-queue">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">数を入れたり最大値を取り出したりして、ヒープが自分で並び直す様子を見てみましょう。</p>
+  <ol class="code py" aria-label="優先度付きキューの操作の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">heap_push</span>(h, x):</li><li>    h.append(x)  <span class="tok-c"># まず最後に置く</span></li><li>    float_up(h, <span class="tok-b">len</span>(h) - <span class="tok-n">1</span>)</li><li><span class="tok-k">def</span> <span class="tok-f">float_up</span>(h, k):</li><li>    <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> h[(k - <span class="tok-n">1</span>) // <span class="tok-n">2</span>] &lt; h[k]:</li><li>        p = (k - <span class="tok-n">1</span>) // <span class="tok-n">2</span>  <span class="tok-c"># 親の位置</span></li><li>        h[k], h[p] = h[p], h[k]  <span class="tok-c"># 親より大きいので上と交換</span></li><li>        k = p</li><li><span class="tok-k">def</span> <span class="tok-f">heap_pop_max</span>(h):</li><li>    <span class="tok-k">if</span> <span class="tok-k">not</span> h:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span></li><li>    top = h[<span class="tok-n">0</span>]  <span class="tok-c"># 最大はいつも根にある</span></li><li>    last = h.pop()</li><li>    <span class="tok-k">if</span> h:</li><li>        h[<span class="tok-n">0</span>] = last  <span class="tok-c"># 最後の要素を根へ移す</span></li><li>        sift_down(h, <span class="tok-n">0</span>, <span class="tok-b">len</span>(h))</li><li>    <span class="tok-k">return</span> top</li><li><span class="tok-k">def</span> <span class="tok-f">increase_key</span>(h, k, v):  <span class="tok-c"># v &gt;= h[k] であること</span></li><li>    h[k] = v</li><li>    float_up(h, k)</li></ol>
+  <noscript><p>このインタラクティブ図解を操作するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>ほかの方法と比べると</h3>
+<p>優先度付きキューはふつうの配列でも作れますが、どれかの操作が必ず遅くなります。ヒープのすごいところは、どの操作も「そこそこ速い」ことで、全体の足を引っぱる操作がひとつもありません。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>何で作るか</th><th>Insert</th><th>ExtractMax</th><th>Max</th></tr></thead>
+  <tbody>
+    <tr><td>並べていない配列</td><td>O(1)</td><td>O(<var>n</var>)、全部探す</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>並べた配列</td><td>O(<var>n</var>)、場所を空ける</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>二分ヒープ</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(1)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s8">ヒープが活躍する場面</h2>
+<ul>
+  <li><strong>仕事のスケジューリング。</strong>プリンタの印刷待ち、OS で実行を待つプログラム、サーバーに並ぶリクエストなど、「優先度」という考えがあるところでは、裏でヒープが働いていることがよくあります。</li>
+  <li><strong>最短経路。</strong><a href="../../../ja/graph/shortest-paths/">ダイクストラ法</a>は毎回「今いちばん距離が小さく、まだ確定していない」地点を探します。これを最小ヒープで探せば、時間は O((<var>V</var> + <var>E</var>) log <var>V</var>) まで下がります。最小全域木を求めるプリム法も同じ考え方です。</li>
+  <li><strong>上位 k 件（top-k）。</strong>大量のデータから大きいほうの <var>k</var> 個を見つけたいときは、大きさ <var>k</var> の<strong>最小</strong>ヒープを持ち続けます。ヒープにはいつも「これまでに見た上位 <var>k</var> 件」が入っていて、根はその中で最小、つまり合格ラインです。新しいデータが合格ラインより大きければ、根を追い出して新しいデータを入れます。全体で O(<var>n</var> log <var>k</var>)、メモリは O(<var>k</var>) だけなので、データがメモリに収まらないほど多くても大丈夫です。</li>
+  <li><strong>並べ終わった列をいくつも合わせる。</strong>各列の先頭の数を最小ヒープに入れ、毎回いちばん小さいものを取り出して、同じ列の次の数を補充します。<var>k</var> 本の列で合計 <var>N</var> 個なら、O(<var>N</var> log <var>k</var>) で済みます。</li>
+  <li><strong>中央値をいつでも知る。</strong>「小さいほうの半分」を最大ヒープに、「大きいほうの半分」を最小ヒープに入れておけば、2 つの根が中央値をはさみます。</li>
+  <li><strong>シミュレーション。</strong>一連の出来事を時刻の順に処理するとき（たとえば銀行の窓口の待ち行列のシミュレーション）は、出来事を起きる時刻で最小ヒープに入れ、毎回いちばん早いものを取り出します。</li>
+</ul>
+
+<h2 id="s9">Python の heapq</h2>
+<p>Python に組み込まれている <code>heapq</code> モジュールは、ふつうの list をそのままヒープとして扱います。使っているのは、まさにこの章の配列による表し方です。ただし、<strong><code>heapq</code> は最小ヒープ</strong>で、<code>h[0]</code> がいつも最小値だという点に気をつけてください。最大ヒープがほしいときは、数の符号を反転させて（−1 を掛けて）入れ、取り出すときに戻すのがいちばんよくある方法です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">heapq_demo.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> heapq
+<span class="tok-k">import</span> itertools
+
+h = []
+<span class="tok-k">for</span> x <span class="tok-k">in</span> [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>]:
+    heapq.heappush(h, x)          <span class="tok-c"># 入れる：O(log n)</span>
+<span class="tok-b">print</span>(h[<span class="tok-n">0</span>])                       <span class="tok-c"># 1：最小値はいつも h[0]</span>
+<span class="tok-b">print</span>(heapq.heappop(h))           <span class="tok-c"># 1：最小値を取り出しても、h はヒープのまま</span>
+
+data = [<span class="tok-n">7</span>, <span class="tok-n">2</span>, <span class="tok-n">9</span>, <span class="tok-n">4</span>]
+heapq.heapify(data)               <span class="tok-c"># 下からヒープを作る：O(n)、data を直接書き換える</span>
+
+<span class="tok-c"># 「最大ヒープ」がほしいとき：符号を反転して入れ、取り出すときに戻す</span>
+max_h = []
+<span class="tok-k">for</span> x <span class="tok-k">in</span> [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>]:
+    heapq.heappush(max_h, -x)
+<span class="tok-b">print</span>(-heapq.heappop(max_h))      <span class="tok-c"># 8</span>
+
+<span class="tok-c"># 上位 k 件：組み込みの nlargest は大きさ k のヒープで作られている</span>
+<span class="tok-b">print</span>(heapq.nlargest(<span class="tok-n">3</span>, [<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>]))   <span class="tok-c"># [9, 8, 5]</span>
+
+<span class="tok-c"># 優先度が同じときは、増えていく番号を添えて順番を決め、後ろのデータどうしの比較も避ける</span>
+order = itertools.count()
+tasks = []
+heapq.heappush(tasks, (<span class="tok-n">2</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;報告書を書く&quot;</span>))
+heapq.heappush(tasks, (<span class="tok-n">1</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;メールに返信&quot;</span>))
+heapq.heappush(tasks, (<span class="tok-n">2</span>, <span class="tok-b">next</span>(order), <span class="tok-s">&quot;会議に出る&quot;</span>))
+<span class="tok-k">while</span> tasks:
+    priority, _, name = heapq.heappop(tasks)
+    <span class="tok-b">print</span>(priority, name)         <span class="tok-c"># 1 メールに返信 → 2 報告書を書く → 2 会議に出る</span></code></pre></figure>
+<p><code>heapq</code> には <code>IncreaseKey</code> がありません。それぞれのものが今配列のどのマスにあるかを知らないからです。実際には<strong>遅延削除（lazy deletion）</strong>という小技がよく使われます。優先度が変わったら、古いほうを探しに行かず、新しいものをそのまま入れてしまいます。あとで取り出したときに、それが古くなったデータだとわかれば読み飛ばします。ダイクストラ法を書くときは、ほとんどこの方法です。</p>
+
+<h2 id="s10">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>時間</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>最大値を見る（Max）</td><td>O(1)</td><td>位置 0 にある</td></tr>
+    <tr><td>下への調整（SiftDown）</td><td>O(log <var>n</var>)</td><td>たどるのは最大で木の高さ分、1 段につき比較 2 回</td></tr>
+    <tr><td>Insert、IncreaseKey</td><td>O(log <var>n</var>)</td><td>上へ浮かせる。最大で根まで</td></tr>
+    <tr><td>ExtractMax</td><td>O(log <var>n</var>)</td><td>最後の要素を根へ移してから下へ調整</td></tr>
+    <tr><td>下からのヒープ構築</td><td>O(<var>n</var>)</td><td>ほとんどのノードは低いところにいて、道が短い</td></tr>
+    <tr><td>ヒープソート</td><td>O(<var>n</var> log <var>n</var>)</td><td>最良・平均・最悪すべて同じ。その場でソートし余分な領域は O(1)。安定ではない</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch06-heapsort.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">sift_down</span>(a, i, n):
+    <span class="tok-s">&quot;&quot;&quot;a[i] を a[0..n-1] の中で正しい位置まで下へ調整し（a を直接書き換え）、交換の回数を返します。&quot;&quot;&quot;</span>
+    swaps = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-n">2</span> * i + <span class="tok-n">1</span> &lt; n:                    <span class="tok-c"># i にまだ子がある</span>
+        c = <span class="tok-n">2</span> * i + <span class="tok-n">1</span>                       <span class="tok-c"># まず左の子が大きいと仮定</span>
+        <span class="tok-k">if</span> c + <span class="tok-n">1</span> &lt; n <span class="tok-k">and</span> a[c + <span class="tok-n">1</span>] &gt; a[c]:
+            c += <span class="tok-n">1</span>                          <span class="tok-c"># 右の子のほうが大きい</span>
+        <span class="tok-k">if</span> a[c] &lt;= a[i]:
+            <span class="tok-k">break</span>                           <span class="tok-c"># もう最大ヒープのルールを満たしている</span>
+        a[i], a[c] = a[c], a[i]
+        i = c
+        swaps += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> swaps
+
+
+<span class="tok-k">def</span> <span class="tok-f">build_max_heap</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;a をその場で最大ヒープに整え、a を返します。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(a)
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n // <span class="tok-n">2</span> - <span class="tok-n">1</span>, -<span class="tok-n">1</span>, -<span class="tok-n">1</span>):     <span class="tok-c"># 下から上へ</span>
+        sift_down(a, i, n)
+    <span class="tok-k">return</span> a
+
+
+<span class="tok-k">def</span> <span class="tok-f">heap_sort</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;ヒープソートで a を小さい順に並べ（その場で書き換え）、a を返します。&quot;&quot;&quot;</span>
+    build_max_heap(a)
+    <span class="tok-k">for</span> end <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(a) - <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):
+        a[<span class="tok-n">0</span>], a[end] = a[end], a[<span class="tok-n">0</span>]         <span class="tok-c"># 最大の数をヒープの最後のマスへ</span>
+        sift_down(a, <span class="tok-n">0</span>, end)                <span class="tok-c"># ヒープを 1 つ縮めて根を直す</span>
+    <span class="tok-k">return</span> a</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>ヒープソート（Heapsort）</strong><span>ch06-heapsort.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch06-heapsort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch06-heapsort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch06-heapsort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch06-heapsort.ipynb" download="ch06-heapsort.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s11">練習問題</h2>
+<details class="exercise">
+  <summary>配列 [9, 7, 8, 3, 6, 10, 4] は最大ヒープでしょうか？違うなら、どこに問題があり、どう直せばよいでしょうか？</summary>
+  <p>親と子をひと組ずつ確かめます。位置 0 の 9 の子は 7 と 8 で、問題なし。位置 1 の 7 の子は位置 3、4 の 3 と 6 で、問題なし。位置 2 の 8 の子は位置 5、6 の 10 と 4 です。ここで問題が見つかりました。10 が親の 8 より大きいのです。</p>
+  <p>「大きすぎる」のは 10 だけなので、10 を上へ浮かせれば直ります。まず親の 8 と交換して [9, 7, 10, 3, 6, 8, 4] になります。10 は位置 2 に来て、親は位置 0 の 9 です。10 のほうがまだ大きいのでもう一度交換して、[10, 7, 9, 3, 6, 8, 4] になります。これで 10 が根に来て、どの親子の組もルールを満たします。</p>
+</details>
+<details class="exercise">
+  <summary>「下からのヒープ構築」で [2, 9, 4, 7, 1, 8] を整えると、結果はどうなるでしょうか？交換は全部で何回でしょうか？</summary>
+  <p><var>n</var> = 6 なので、位置 ⌊6/2⌋ − 1 = 2 から前へ向かって進めます。</p>
+  <p>位置 2 の 4：子は位置 5 の 8 だけで、4 のほうが小さいので交換し、[2, 9, 8, 7, 1, 4] になります。位置 1 の 9：子は 7 と 1 で、9 はそれらより小さくないので動かしません。位置 0 の 2：子は 9 と 8 で、大きいほうの 9 と交換して [9, 2, 8, 7, 1, 4] になります。2 は位置 1 に来て、子は 7 と 1 なので、さらに 7 と交換して [9, 7, 8, 2, 1, 4] になります。2 は位置 3 に来て、もう子はありません。</p>
+  <p>結果は [9, 7, 8, 2, 1, 4] で、交換は全部で 3 回です。もう一度確かめると、9 ≥ 7、8、7 ≥ 2、1、8 ≥ 4 で、すべて満たしています。</p>
+</details>
+<details class="exercise">
+  <summary><var>n</var> 個の異なる数が入った最大ヒープで、最小の数がいる可能性のある位置はどこでしょうか？2 番目に大きい数はどうでしょうか？</summary>
+  <p>最小の数は子を持てません。子はそれより小さくなければならない（数はすべて異なる）のに、それ自身がもう最小だからです。なので最小の数は必ず葉、つまり位置 ⌊<var>n</var>/2⌋ から <var>n</var> − 1 のどこかにいます。このことから、最大ヒープで最小値を探すには、いちばんうまくやってもおよそ半分の数を見る必要があるとわかります。</p>
+  <p>2 番目に大きい数の親は、それより大きくなければなりません。それより大きいのは最大値だけなので、親は根です。つまり、2 番目に大きい数は必ず位置 1 か位置 2 にいます（<var>n</var> ≥ 2 であれば）。</p>
+</details>
+<details class="exercise">
+  <summary>ヒープソートは安定でしょうか？小さな例で説明してください。</summary>
+  <p>安定ではありません。同じ大きさの数を 2 つ見れば十分です。配列を [5<sub>a</sub>, 5<sub>b</sub>] とします。添字はもとの前後関係を見分けるためだけのものです。ヒープ構築では、位置 0 の 5<sub>a</sub> は子の 5<sub>b</sub> より小さくないので動きません。続いてソートで、根の 5<sub>a</sub> と最後のマスの 5<sub>b</sub> を交換すると、[5<sub>b</sub>, 5<sub>a</sub>] になります。もともと前にいた a が後ろへ行ってしまったので、ヒープソートは安定ではありません。</p>
+  <p>安定にしたいときは、「もとの位置」も比較に含めます。たとえば (値, もとの位置) の組で比べる方法で、その代わりにデータを 1 つ余分に持つことになります。</p>
+</details>
+<details class="exercise">
+  <summary>100 万件の点数が次々に流れ込んできて、あなたは「今の上位 10 件」だけをいつでも知りたいとします。最大ヒープではなく、大きさ 10 の<strong>最小</strong>ヒープを使うのはなぜでしょうか？</summary>
+  <p>知りたいのは、いつでも「新しい点数が上位 10 件に入る資格があるか」です。その合格ラインは、今の上位 10 件のうち<strong>いちばん低い</strong>点数です。この 10 件を最小ヒープに入れておけば、合格ラインは根にあるので、見るだけで O(1) です。新しい点数が合格ラインより高ければ、根を新しい点数に置き換えて下へ調整し、O(log 10) です。高くなければ、そのまま読み飛ばします。</p>
+  <p>最大ヒープを使うと、根は 1 位なので合格ラインの判定には役に立たず、最低点はどこかの葉に隠れてしまい、毎回探し直すことになります。全体として、最小ヒープを使う方法は O(<var>n</var> log <var>k</var>) で、ここでは <var>k</var> = 10 なので、データを 1 回見るのとほとんど同じ時間です。しかも覚えておくのは 10 個の数だけです。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/top-k-frequent-elements/">347. Top K Frequent Elements</a><span class="p-algo">ハッシュ表で数える + サイズ k の最小ヒープ（上位 k 件）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0347_top_k_frequent_elements.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/">703. Kth Largest Element in a Stream</a><span class="p-algo">サイズ k の最小ヒープ（上位 k 件を常に保つ）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0703_kth_largest_element_in_a_stream.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s12">次に学ぶこと</h2>
+<p>ヒープソートは「最大のものを選び出す」ことで並べ、O(<var>n</var> log <var>n</var>) を保証します。次の章の<a href="../../../ja/sorting/quick-sort/">クイックソート</a>は、まったく別の道を進みます。まず「2 つのグループに分け」、それぞれを処理するのです。最悪の場合はヒープソートより悪いのに、実際にはたいていもっと速く、ランダムさがそれを頼れるものにしてくれる様子を見ていきます。そのあとの<a href="../../../ja/sorting/order-statistics/">中央値と順序統計量</a>では、「上位 k 件」の問題にまた出会い、ヒープを使わずに平均 O(<var>n</var>) で済む方法を学びます。もっと速い優先度付きキューに興味があれば、<a href="../../../ja/advanced-ds/fibonacci-heaps/">フィボナッチヒープ</a>は IncreaseKey を償却 O(1) まで下げて、ダイクストラ法をさらに速くしてくれます。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch06"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/basics/probabilistic-analysis/"><small>前へ · 第 5 章</small><span>確率と乱択</span></a><a class="next" href="../../../ja/sorting/quick-sort/"><small>次へ · 第 7 章</small><span>クイックソート</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">ヒープはどんな形をしているか</a></li><li><a href="#s3">下への調整：ヒープを直す基本の動き</a></li><li><a href="#s4">図解：ヒープの構築とヒープソート</a></li><li><a href="#s5">下からヒープを作る</a></li><li><a href="#s6">ヒープソート</a></li><li><a href="#s7">優先度付きキュー</a></li><li><a href="#s8">ヒープが活躍する場面</a></li><li><a href="#s9">Python の heapq</a></li><li><a href="#s10">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s11">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s12">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

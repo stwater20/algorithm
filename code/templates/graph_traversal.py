@@ -102,7 +102,10 @@ def dfs_order(graph: List[List[int]], src: int) -> List[int]:
 
 
 def connected_components(graph: List[List[int]]) -> Tuple[int, List[int]]:
-    """無向圖：回傳 (元件數量, comp)，comp[v] 是 v 所在元件的編號。如果點從 1 開始編號，沒用到的點 0 會自己算成一個元件，元件數量要減 1。"""
+    """無向圖：回傳 (元件數量, comp)，comp[v] 是 v 所在元件的編號。
+
+    如果點從 1 開始編號，沒用到的點 0 會自己算成一個元件，元件數量要減 1。
+    """
     comp = [-1] * len(graph)
     count = 0
     for s in range(len(graph)):

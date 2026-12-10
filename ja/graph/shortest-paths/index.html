@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>単一始点最短路をわかりやすく図解：緩和・ベルマン–フォード法・DAG の最短経路・差分制約｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="1 つの始点から各地点まで、最短でどれだけかかる？ 最短経路問題の基本となる緩和（relax）とその性質、負の辺を扱えて負閉路も見つけるベルマン–フォード法、有向非巡回グラフ（DAG）での O(V + E) の解き方とクリティカルパス、差分制約が最短路問題になる仕組みを、インタラクティブ図解でやさしく解説します。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/graph/shortest-paths/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/shortest-paths/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/shortest-paths/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/shortest-paths/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/shortest-paths/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="単一始点最短路（Single-Source Shortest Paths）">
+<meta property="og:description" content="1 つの始点から各地点まで、最短でどれだけかかる？ 最短経路問題の基本となる緩和（relax）とその性質、負の辺を扱えて負閉路も見つけるベルマン–フォード法、有向非巡回グラフ（DAG）での O(V + E) の解き方とクリティカルパス、差分制約が最短路問題になる仕組みを、インタラクティブ図解でやさしく解説します。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/graph/shortest-paths/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/sssp.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "単一始点最短路（Single-Source Shortest Paths）",
+   "description": "1 つの始点から各地点まで、最短でどれだけかかる？ 最短経路問題の基本となる緩和（relax）とその性質、負の辺を扱えて負閉路も見つけるベルマン–フォード法、有向非巡回グラフ（DAG）での O(V + E) の解き方とクリティカルパス、差分制約が最短路問題になる仕組みを、インタラクティブ図解でやさしく解説します。",
+   "url": "https://algorithm.sectools.tw/ja/graph/shortest-paths/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "単一始点最短路",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT31M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "単一始点最短路",
+     "item": "https://algorithm.sectools.tw/ja/graph/shortest-paths/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch22" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../graph/shortest-paths/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/shortest-paths/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/graph/shortest-paths/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22" aria-current="page"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VI">第 VI 部　グラフアルゴリズム</a></li><li aria-current="page">単一始点最短路</li></ol></nav>
+<p class="eyebrow">第 22 章 · 第 VI 部 グラフアルゴリズム</p>
+<h1>単一始点最短路（Single-Source Shortest Paths）</h1>
+<p class="en" lang="en">Single-Source Shortest Paths</p>
+<ul class="chips"><li>約 31 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>第 3 版では第 24 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">1 つの出発点から、地図の上のあらゆる場所まで、最短でどれだけかかるでしょうか。カーナビや地図アプリが毎日こなしている、ありふれた問題に聞こえますが、その裏にはきれいな考え方がひとそろい隠れています。この章ではまず、すべての方法に共通する基本動作「緩和」を知り、それが 3 つの場面でどんな姿になるかを見ていきます。負の辺を扱えて、負閉路まで見つけ出せるベルマン–フォード法（Bellman–Ford）。閉路のないグラフで驚くほど速く動く、トポロジカル順序を使う方法。そして、いちばんおなじみのダイクストラ法（Dijkstra's algorithm）です。最後には、「予定を組む」という一見まったく関係のなさそうな問題まで、最短路の問題に変えられることがわかります。</p>
+
+<h2 id="s1">この章の節</h2>
+<p>ダイクストラ法には専用の節があり、一歩ずつ操作できるアニメーションが用意されています。このページではダイクストラ法を簡単に紹介するだけにして、紙面はほかの方法と、それらの裏にある共通の理屈のほうに使います。先にこのページの「緩和」と「緩和の頼もしい性質」を読んでからダイクストラ法に進むと、すべてがすんなり腑に落ちるはずです。</p>
+<ul class="card-grid sections-grid"><li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra"><span class="t">ダイクストラ法</span><span class="d">道に長い短いがあるときは、いちばん近い場所から一つずつ確定させます。</span></a></li></ul>
+
+<h2 id="s2">まずはイメージから</h2>
+<p>あなたは小さな運送会社で働いているとします。毎朝トラックが倉庫を出発して、町のあちこちへ荷物を届けます。町の道はすべて一方通行で、どの区間にも「コスト」がかかります。ガソリン代、通行料、ドライバーの時間などです。あなたの仕事は、届け先の一つひとつについて、倉庫からいちばん安く行ける道順を見つけることです。</p>
+<p>おもしろいことに、コストがマイナスになる区間もあります。たとえば、ある区間の途中にちょうど提携先のお店があって、トラックが通るついでに荷物を引き受けると、その区間のガソリン代よりも多い運賃がもらえるとします。この区間を走ると、お金がかかるどころか少し得をするわけです。</p>
+<p>こうなると、「遠くまで走るほど高くつく」という直感は通用しません。一見遠回りに見える道のほうが、合計のコストはかえって安いこともあります。さらに不思議なことに、ひと回りするたびに少しずつ得をする環状のルートがあったらどうでしょう。ドライバーはそこをぐるぐる回り続けるだけでコストをいくらでも下げられるので、「いちばん安い行き方」はそもそも存在しなくなります。</p>
+<p>こんなにいろいろな状況がありますが、最短路のアルゴリズムはどれも、実はとても素朴な 1 つの考えだけで動いています。</p>
+<aside class="callout key"><p class="callout-title">中心にある考え</p><p><var>u</var> まで行く方法はもう 1 つ知っていて、コストは <code>d[u]</code> だ。そこからさらに <var>u</var> → <var>v</var> の道を進めば、合計は <code>d[u] + w</code> になる。これが、いま知っている <var>v</var> へのいちばん良い行き方より安ければ、こちらに乗り換えよう。</p></aside>
+<p>この操作を<strong>緩和（relaxation）</strong>といいます。この章のアルゴリズムどうしの違いは、「どんな順番で、どの辺を緩和するか」だけです。この一言を心に留めておけば、このあとの内容はぐっとわかりやすくなります。</p>
+
+<h2 id="s3">どんな問題なのか</h2>
+<p>地図を 1 つの<strong>有向グラフ（directed graph）</strong> <var>G</var> = (<var>V</var>, <var>E</var>) として描きます。頂点は場所、有向辺は一方通行の道です。各辺 (<var>u</var>, <var>v</var>) には<strong>重み（weight）</strong> <var>w</var>(<var>u</var>, <var>v</var>) がついていて、これがその道を通るコストです。重みは正でも 0 でも、負でもかまいません。</p>
+<p><strong>経路（path）</strong>とは、矢印に沿ってつながった頂点の並び <var>v</var><sub>0</sub> → <var>v</var><sub>1</sub> → … → <var>v</var><sub>k</sub> のことです。経路の重みは、途中の辺の重みをすべて足したものです。</p>
+<aside class="callout def"><p class="callout-title">定義：最短路の重み</p><p><var>s</var> から <var>v</var> への<strong>最短路の重み</strong> δ(<var>s</var>, <var>v</var>) とは、<var>s</var> から <var>v</var> へ行くすべての経路のうち、重みがいちばん小さいものの値です。そもそも行けないときは δ(<var>s</var>, <var>v</var>) = ∞ とします。いくらでも小さくできてしまうとき（理由はすぐあとで見ます）は δ(<var>s</var>, <var>v</var>) = −∞ とします。重みがちょうど δ(<var>s</var>, <var>v</var>) になる経路を、<strong>最短路（shortest path）</strong>と呼びます。</p></aside>
+<p>この章で扱うのは<strong>単一始点最短路（single-source shortest paths）</strong>の問題です。始点 <var>s</var> が 1 つ与えられたとき、そこから<em>すべての</em>頂点への最短路の重みをまとめて求め、さらにその経路がどんな形なのかも覚えておきます。この問題には、いくつか親戚がいます。</p>
+<ul>
+  <li><strong>単一終点：</strong>各頂点から、決まった終点 <var>t</var> への最短路です。すべての辺の向きを逆にすれば、単一始点の問題に戻ります。</li>
+  <li><strong>2 頂点の間だけ：</strong><var>s</var> から <var>t</var> への最短路だけを知りたい場合です。簡単そうに聞こえますが、いま知られている方法は、最悪の場合には「単一始点の問題をまるごと解く」のとあまり変わらない時間がかかります。そのため、ふつうは単一始点の方法をそのまま使い、<var>t</var> の答えが出たところで早めに止めます。</li>
+  <li><strong>全点対：</strong>すべての頂点の組の間の最短路です。これは次の章<a href="../../../ja/graph/all-pairs-shortest-paths/">全点対最短路</a>のテーマです。</li>
+</ul>
+<p>どの辺も同じ長さ（重みなし）なら、「最短」は「いちばん少ない歩数」と同じなので、<a href="../../../ja/graph/bfs/">幅優先探索</a>を使えば O(<var>V</var> + <var>E</var>) で解けます。この章で向き合うのは、辺の長さがまちまちで、負の数まで混じっている場合です。</p>
+
+<h2 id="s4">最短路の構造</h2>
+<p>アルゴリズムを設計する前に、少し時間をとって、最短路そのものがもつ性質を見ておきましょう。どれもこのあと何度も出番があります。</p>
+
+<h3>最短路の一部も、やはり最短路</h3>
+<p>東京から大阪へのいちばん安いルートが、名古屋を通るとします。すると、そのルートのうち「東京から名古屋まで」の部分も、東京から名古屋へのいちばん安い行き方になっているはずです。なぜでしょうか。もし東京から名古屋へもっと安い行き方があれば、その部分を差し替えることで、東京から大阪までのルート全体がもっと安くなります。これは「もともといちばん安いルートだった」ことと矛盾してしまいます。</p>
+<p>この「切り取って、差し替える」議論が示しているのは、最短路が<strong>最適部分構造（optimal substructure）</strong>をもつということです。大きな問題の最適解が、小さな問題の最適解からできている、という性質です。動的計画法や貪欲法が使えるのはまさにこのおかげで、次の章のフロイド–ワーシャル法もこの性質の上に成り立っています。</p>
+
+<h3>負の辺はよいけれど、負閉路はだめ</h3>
+<p>負の辺そのものは、困ったことを何も起こしません。ある道を安くするだけです。本当に問題なのは<strong>負閉路（negative-weight cycle）</strong>、つまりひと回りして元の場所に戻ったとき、重みの合計が負になる閉路です。</p>
+<p><var>s</var> から負閉路に行けて、しかもその負閉路から <var>v</var> に行けるとしましょう。すると、まず閉路まで行き、そこを 1 周、10 周、100 周と回ってから <var>v</var> へ向かうことができます。1 周するたびに、合計のコストは少しずつ下がります。どんなに安い行き方を見つけても、もう 1 周すればさらに安くなるので、δ(<var>s</var>, <var>v</var>) = −∞ となり、「最短路」は存在しません。誠実なアルゴリズムなら、こういうときは「負閉路があります」と正直に報告するべきです。もっともらしく見えて、実は意味のない数字を返してはいけません。</p>
+<p>逆に、重みの合計が 0 以上の閉路は、最短路の役にはまったく立ちません。経路から取り除いても、重みは大きくならないからです。ですから負閉路さえなければ、<strong>同じ頂点を 2 回通らない</strong>最短路が必ず見つかります。同じ頂点を 2 回通らない経路には、頂点が多くても |<var>V</var>| 個しかなく、辺は多くても |<var>V</var>| − 1 本です。この「|<var>V</var>| − 1」という数をぜひ覚えておいてください。ベルマン–フォード法で使います。</p>
+
+<h3>π で経路を覚える</h3>
+<p>距離だけでなく、どう行けばよいかも知りたいことがよくあります。いちばん省スペースなのは、各頂点に<strong>先行点（predecessor）</strong> π[<var>v</var>] を 1 つ記録しておく方法です。π[<var>v</var>] は、最短路で <var>v</var> にたどり着く直前の頂点です。<var>s</var> から <var>v</var> への経路を復元したいときは、<var>v</var> から π をたどって <var>s</var> まで戻り、最後に順番を逆にすれば完成です。</p>
+<p>すべての頂点の距離が正しく求まると、π が指す辺は、<var>s</var> を根とする 1 本の<strong>最短路木（shortest-paths tree）</strong>を作ります。木の上で根から各頂点へたどる経路が、ちょうど最短路になっているのです。最短路は 1 本とは限らないので、最短路木も 1 つとは限りません。これはおかしなことではありません。</p>
+
+<h2 id="s5">緩和：すべての方法の心臓部</h2>
+<p>どのアルゴリズムも、各頂点について<strong>最短路推定値（shortest-path estimate）</strong> <code>d[v]</code> を記録しておきます。「<var>s</var> から <var>v</var> への行き方のうち、いままでに見つかったいちばん安いものは、いくらかかるか」という意味です。最初に確かなのは <code>d[s] = 0</code> だけです。ほかの頂点へはまだ行き方がわからないので ∞ と書いておき、π もすべて空にしておきます。</p>
+<p>あとは、辺を何度も緩和していきます。(<var>u</var>, <var>v</var>) を緩和するとは、「いまわかっているいちばん良い方法で <var>u</var> まで行き、そこからこの辺を通る」ことで <var>v</var> へもっと安く行けないかを調べることです。行けるなら <code>d[v]</code> を更新して、<code>π[v] = u</code> と記録します。</p>
+<p>下の小さな図解では、あなた自身がアルゴリズムになります。ボタンを押すと、その辺が緩和されます。表の 2 行目は本当の答え δ なので、いつでも見比べられます。いろいろな変な順番で、めちゃくちゃに押してみてください。そして、推定値が「行きすぎて」本当の答えより小さくなることがあるかどうか、観察してみましょう。</p>
+
+<figure class="viz" data-viz="ch22-relax">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">下のボタンで緩和する辺を選んでください。順番はあなたの自由です。「お手本：最短経路の順番で」を押すと、よい順番の例も見られます。</p>
+  <ol class="code py" aria-label="辺を 1 本緩和する Python コード"><li><span class="tok-k">def</span> <span class="tok-f">relax</span>(d, pi, u, v, w):</li><li>    <span class="tok-k">if</span> d[u] + w &lt; d[v]:</li><li>        d[v] = d[u] + w</li><li>        pi[v] = u              <span class="tok-c"># v は u から来た、と記録する</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<p>しばらく遊んでみると、たぶん 2 つのことに気づくでしょう。1 つめ、緩和は推定値を小さくするだけで、大きくすることは決してありません。2 つめ、どんなにでたらめに押しても、推定値が本当の答えより小さくなることはありません。これは偶然ではなく、次の節で紹介する性質なのです。</p>
+<div class="note">「緩和」というのは、少し不思議な名前ですね。<code>d[v]</code> を、ぴんと張った上限だと考えてみてください。「<var>v</var> までは、多くてもこれだけかかる」という上限です。よりよい道が見つかるたびに、この上限が少しゆるんで下がり、本当の答えにだんだん近づいていきます。</div>
+
+<h2 id="s6">緩和の頼もしい性質</h2>
+<p>この節の性質は、この章のすべての正しさの証明に共通する材料です。どれもまずふだんの言葉で説明し、そのあとでもう少し正確な言い方を書きます。初めて読むときは、ふだんの言葉の意味がつかめれば十分です。以下ではどれも、最初は <code>d[s] = 0</code>、ほかの頂点は ∞ で、その後は緩和によってのみ <code>d</code> を変えるものとします。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>性質</th><th>ふだんの言葉で</th><th>正確な言い方</th></tr></thead>
+  <tbody>
+    <tr><td>三角不等式</td><td><var>u</var> を経由する回り道が、最短路より短くなることはない。</td><td>各辺 (<var>u</var>, <var>v</var>) について：δ(<var>s</var>, <var>v</var>) ≤ δ(<var>s</var>, <var>u</var>) + <var>w</var>(<var>u</var>, <var>v</var>)。</td></tr>
+    <tr><td>上界の性質</td><td>推定値が本当の答えを下回ることはない。一度等しくなったら、もう変わらない。</td><td>いつでも <code>d[v]</code> ≥ δ(<var>s</var>, <var>v</var>)。<code>d[v]</code> が δ(<var>s</var>, <var>v</var>) に等しくなったら、それ以降は変わらない。</td></tr>
+    <tr><td>到達できない頂点の性質</td><td>行けない場所は、ずっと ∞ のまま。</td><td><var>s</var> から <var>v</var> へ行けないなら、<code>d[v]</code> はずっと ∞ のまま。</td></tr>
+    <tr><td>収束の性質</td><td>1 つ手前が正しければ、最後の辺を緩和すると、この頂点も正しくなる。</td><td><var>s</var> ⇝ <var>u</var> → <var>v</var> が最短路で、(<var>u</var>, <var>v</var>) を緩和する前に <code>d[u]</code> = δ(<var>s</var>, <var>u</var>) なら、緩和したあと <code>d[v]</code> = δ(<var>s</var>, <var>v</var>)。</td></tr>
+    <tr><td>経路に沿った緩和の性質</td><td>最短路上の辺を「順番どおりに」緩和すれば、終点は正しくなる。間に別の緩和が混ざってもかまわない。</td><td><var>s</var> = <var>v</var><sub>0</sub> → <var>v</var><sub>1</sub> → … → <var>v</var><sub>k</sub> が最短路で、この <var>k</var> 本の辺がこの順番でそれぞれ緩和されたなら（間にほかの緩和がいくつ挟まってもよい）、<code>d[</code><var>v</var><sub>k</sub><code>]</code> = δ(<var>s</var>, <var>v</var><sub>k</sub>)。</td></tr>
+    <tr><td>先行点グラフの性質</td><td>答えが全部正しくなったら、π は最短路木をなす。</td><td>すべての <var>v</var> で <code>d[v]</code> = δ(<var>s</var>, <var>v</var>) のとき、π でできる部分グラフは <var>s</var> を根とする最短路木である。</td></tr>
+  </tbody>
+</table></div>
+<p>ここは少し抽象的なので、ゆっくり進みましょう。いちばん大事な 2 つを選んで、なぜ成り立つのかを説明します。初めて読むときは証明を飛ばして、結論だけ読んでもかまいません。</p>
+<p><strong>上界の性質はなぜ正しいのか？</strong> ∞ でない <code>d[v]</code> はどれも、実際に存在するある行き方のコストになっています。<code>d[s] = 0</code> は「その場にとどまる」行き方に対応します。緩和で <code>d[v]</code> を <code>d[u] + w</code> に変えるのは、「<var>u</var> までのある行き方」のうしろに辺を 1 本つなげることにあたります。実在する行き方のコストなのですから、すべての行き方の中でいちばん安い δ(<var>s</var>, <var>v</var>) より小さくなることはありえません。そして緩和は <code>d[v]</code> を小さくするだけなので、下限の δ(<var>s</var>, <var>v</var>) に届いたら、もうそれ以上は動けません。</p>
+<p><strong>経路に沿った緩和の性質はなぜ正しいのか？</strong> 経路に沿って、帰納法で前へ進めていきます。最初は <code>d[</code><var>v</var><sub>0</sub><code>]</code> = <code>d[s]</code> = 0 = δ(<var>s</var>, <var>s</var>) です（ここで負閉路がないことを使っています）。<var>i</var> 本目の辺を緩和する前に、<code>d[</code><var>v</var><sub>i−1</sub><code>]</code> がすでに本当の答えに等しいとしましょう。すると収束の性質から、(<var>v</var><sub>i−1</sub>, <var>v</var><sub>i</sub>) を緩和したあとは <code>d[</code><var>v</var><sub>i</sub><code>]</code> も本当の答えに等しくなります。しかも上界の性質により、そのあとで崩れることはありません。これを <var>v</var><sub>k</sub> までくり返せば完成です。</p>
+<aside class="callout key"><p class="callout-title">ポイント：違うのは順番だけ</p><p>経路に沿った緩和の性質が教えてくれるのは、「どの最短路についても、その上の辺が順番どおりに緩和される」ことさえ保証できれば、答えは必ず正しくなる、ということです。ベルマン–フォード法は、すべての辺を |<var>V</var>| − 1 回くり返し緩和して、どんな順番でもカバーします。DAG の方法はトポロジカル順序に従い、各辺を 1 回だけ緩和します。ダイクストラ法は距離の小さい順に進み、やはり各辺を 1 回だけ緩和しますが、辺の長さが負でないことが必要です。</p></aside>
+
+<h2 id="s7">ベルマン–フォード法</h2>
+<p>どんな順番で緩和すればよいのかまったくわからないなら、いちばん愚直な方法をとりましょう。<strong>1 巡ごとに、すべての辺を 1 回ずつ緩和する</strong>のです。これがベルマン–フォード法の考え方です（図解の中では、英語名のまま Bellman–Ford と表示しています）。</p>
+<p>1 巡目が終わったとき、何が起きているか考えてみましょう。どの最短路についても、最初の辺はこの巡のうちに必ず緩和されています。ですから「辺 1 本で行ける最短路」は、もう正しく求まっています。2 巡目が終わると、経路の 2 本目の辺も必ず緩和されていて、しかもそれは 1 本目の辺よりあとです。ですから「辺 2 本以下の最短路」もすべて正しくなっています。同じように続けると、<var>k</var> 巡目が終わったときには、「辺 <var>k</var> 本以下」の最短路がすべて見つかっています。そして負閉路がなければ、最短路の辺は多くても |<var>V</var>| − 1 本なので、|<var>V</var>| − 1 巡すれば必ず足ります。</p>
+<p>下の図解では、辺を 1 本ずつ見ることもできますし、「1 ステップで 1 巡」に切り替えて、表が 1 行ずつ埋まっていく様子を見ることもできます。特に、調べる順番が違う 2 つの場面を比べてみてください。「小さな地図：運の悪い順番で調べる」では 5 巡まるまる必要ですが、「小さな地図：道なりの順番で調べる」では 1 巡目ですべて求まります。「D → A（−2）を加えて負閉路を作る」にチェックを入れて、アルゴリズムがどうやって異常に気づくのかも試してみましょう。横の Python コードでは、<code>INF</code> は <code>float('inf')</code>、<code>pi</code> は π のことです。</p>
+
+<figure class="viz" data-viz="ch22-bellman-ford">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="ベルマン–フォード法の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">bellman_ford</span>(n, edges, s):</li><li>    d = [INF] * n</li><li>    pi = [<span class="tok-k">None</span>] * n</li><li>    d[s] = <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>):</li><li>        changed = <span class="tok-k">False</span></li><li>        <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:</li><li>            <span class="tok-k">if</span> d[u] + w &lt; d[v]:</li><li>                d[v] = d[u] + w</li><li>                pi[v] = u</li><li>                changed = <span class="tok-k">True</span></li><li>        <span class="tok-k">if</span> <span class="tok-k">not</span> changed:</li><li>            <span class="tok-k">break</span>              <span class="tok-c"># 早めに終了</span></li><li>    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:      <span class="tok-c"># 最後にもう一度確認</span></li><li>        <span class="tok-k">if</span> d[u] + w &lt; d[v]:</li><li>            <span class="tok-k">return</span> <span class="tok-k">None</span>        <span class="tok-c"># 負閉路がある</span></li><li>    <span class="tok-k">return</span> d, pi</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>一歩ずつ追ってみよう</h3>
+<p>図解の小さな地図には 6 つの頂点があり、始点は <var>S</var> です。C → D の長さは −3 です。<var>E</var> への最短路は S → B → A → C → D → E で、合計は 2 + 3 + 4 + (−3) + 2 = 8、辺を 5 本使います。</p>
+<p>「運の悪い順番」では、わざと終点に近い辺から調べます。D → E、C → E、C → D、A → C……と進み、S → A、S → B は最後です。その結果、1 巡ごとに最短路は辺 1 本ぶんしか前に進めません。</p>
+<ol>
+  <li>1 巡目：前のほうの辺は、出発点の距離がどれもまだ ∞ なので、何も変えられません。最後になってようやく A を 6、B を 2 にします。</li>
+  <li>2 巡目：A → C で C が 10 に、B → D で D が 9 になります。B → A では、B を経由すれば 5 で済み、直接行く 6 より安いことがわかります。</li>
+  <li>3 巡目：D → E で E が 11 になります。C → D は負の辺を使って D を 9 から 7 に下げ、A → C は新しい A = 5 をもとに C を 10 から 9 に下げます。</li>
+  <li>4 巡目：E が 9 に、D が 6 に下がります。</li>
+  <li>5 巡目：E が 8 に下がり、ようやく本当の答えと等しくなります。</li>
+</ol>
+<p>「道なりの順番」（S → A、S → B、B → A、B → D、A → C、C → D、C → E、D → E）に変えると、最短路上の辺がちょうど順番どおりに同じ巡の中に現れるので、1 巡目ですべて求まります。2 巡目では何も変わらないので、アルゴリズムは早めに終了します。このように、<strong>答えは順番に左右されませんが、かかる巡の数は左右されます</strong>。</p>
+
+<h3>負閉路の見つけ方</h3>
+<p>|<var>V</var>| − 1 巡を終えたら、すべての辺をもう一度だけ調べます。負閉路がなければ、さきほどの理屈から、すべての距離はもう最終的な答えになっています。どの辺も <code>d[v] ≤ d[u] + w</code> を満たしているので、これ以上は緩和できません。ですから、まだ距離を小さくできる辺が 1 本でも残っていれば、始点から行ける負閉路があるということです。</p>
+<p>逆も成り立ちます。始点から行ける負閉路があれば、最後の確認で必ず見つかります。初めて読むときは、この証明は飛ばしてもかまいません。閉路を <var>c</var><sub>0</sub> → <var>c</var><sub>1</sub> → … → <var>c</var><sub>k</sub> = <var>c</var><sub>0</sub> とし、どの辺ももう緩和できない、つまりすべての <var>i</var> について <code>d[</code><var>c</var><sub>i</sub><code>]</code> ≤ <code>d[</code><var>c</var><sub>i−1</sub><code>]</code> + <var>w</var>(<var>c</var><sub>i−1</sub>, <var>c</var><sub>i</sub>) が成り立つと仮定します。この <var>k</var> 個の不等式を全部足すと、両辺の <code>d</code> はちょうど同じ頂点の集まりなので打ち消し合い、「0 ≤ 閉路の重みの合計」が残ります。これは「閉路の重みの合計が負」であることに矛盾するので、まだ緩和できる辺がどこかに必ずあります。</p>
+<p>まだ緩和できる辺を見つけたあと、負閉路そのものを取り出したいときは、まずその緩和を実行し、更新された頂点から π をたどって |<var>V</var>| 歩戻ります。この時点で、必ず閉路の中に入っています。そこからさらに π をたどり、自分に戻ってくるまでに通った頂点が、負閉路の 1 つです。図解で「D → A（−2）を加えて負閉路を作る」にチェックを入れると、この様子が見られます。</p>
+
+<h3>早めの終了と計算時間</h3>
+<p>1 巡ごとに |<var>E</var>| 本の辺をすべて調べ、それを最大 |<var>V</var>| − 1 巡くり返し、さらに最後の確認を加えるので、全体で O(<var>V</var><var>E</var>) です。ある巡で何も変わらなかったら、その先の巡も同じことをくり返すだけなので、そこで終わりにできます。運がよければ（たとえば辺がちょうどうまい順番に並んでいれば）、2 巡で終わります。</p>
+<p>プログラミングコンテストでは、SPFA という変種を耳にするかもしれません。「距離が小さくなったばかりの頂点」だけをキューに入れておき、次はそこから出る辺だけを緩和する方法です。多くのデータでは速く動きますが、最悪の場合はやはり O(<var>V</var><var>E</var>) で、意地悪く作られたテストデータでは速くなりません。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い：大きな整数で ∞ を代用する</p><p>∞ の代わりに <code>INF = 10**18</code> と書く人はたくさんいます。そのときは、<code>d[u]</code> がまだ INF のあいだはそれを使って緩和しないことを、必ず覚えておいてください。そうしないと、<code>INF + (−5)</code> は <code>INF</code> より小さいので、本当は行けない頂点が「INF − 5」のような奇妙な数に更新されてしまいます。その先に始点から行けない負閉路がつながっていると、プログラムが「負閉路がある」と誤って報告することさえあります。Python の <code>float('inf')</code> を使えば、この問題は起きません。∞ に有限の数を足しても ∞ のままだからです。</p></aside>
+
+<h2 id="s8">有向非巡回グラフ上の最短路</h2>
+<p>ベルマン–フォード法が何巡もくり返さなければならないのは、正しい緩和の順番を知らないからです。グラフに<strong>閉路がなければ</strong>、話はずっと簡単になります。有向非巡回グラフ（directed acyclic graph, DAG）なら<strong>トポロジカルソート（topological sort）</strong>ができます。すべての頂点を一列に並べて、どの辺も左から右を向くようにできるのです（トポロジカルソートのやり方は<a href="../../../ja/graph/elementary/">基本的なグラフアルゴリズム</a>を見てください）。</p>
+<p>並べ終えると、どの経路の頂点も、この列の中では左から右の順に現れます。ですから<strong>左から右へ頂点を 1 つずつ処理し、そこから出るすべての辺を緩和する</strong>だけで、どの経路の辺も順番どおりに緩和されます。経路に沿った緩和の性質により、1 回通すだけで答えはすべて正しくなります。どの頂点もどの辺も 1 回しか触らないので全体で O(<var>V</var> + <var>E</var>)、しかも辺の長さが負でもまったく問題ありません。そもそも閉路がないので、負閉路もありえないからです。下のコードの <code>topological_order</code> がトポロジカルソートで、ノートブックには Kahn のアルゴリズムで書いた版が入っています。</p>
+
+<figure class="viz" data-viz="ch22-dag">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="有向非巡回グラフの最短路の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">dag_shortest_paths</span>(n, edges, s):</li><li>    adj = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:</li><li>        adj[u].append((v, w))</li><li>    order = topological_order(n, adj)</li><li>    d = [INF] * n</li><li>    pi = [<span class="tok-k">None</span>] * n</li><li>    d[s] = <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> order:            <span class="tok-c"># 左から右へ</span></li><li>        <span class="tok-k">if</span> d[u] == INF:</li><li>            <span class="tok-k">continue</span>           <span class="tok-c"># 始点から u に行けない</span></li><li>        <span class="tok-k">for</span> v, w <span class="tok-k">in</span> adj[u]:</li><li>            <span class="tok-k">if</span> d[u] + w &lt; d[v]:    <span class="tok-c"># クリティカルパスなら &gt; にする</span></li><li>                d[v] = d[u] + w</li><li>                pi[v] = u</li><li>    <span class="tok-k">return</span> d, pi</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>一歩ずつ追ってみよう</h3>
+<p>図解の DAG には A から F までの 6 つの頂点があり、トポロジカル順序はちょうど A、B、C、D、E、F です。A から出発します。</p>
+<ol>
+  <li>A を処理：A → B で B が 3 に、A → C で C が 6 になります。</li>
+  <li>B を処理：B の答え 3 はもう確定しています。B → C は 3 + 2 = 5 で 6 より小さいので、C を 5 に変えます。B → D で D が 7 に、B → E で E が 12 になります。</li>
+  <li>C を処理：C → D は 5 + (−2) = 3 で 7 より小さいので、D を 3 に変えます。C → F で F が 13 になります。</li>
+  <li>D を処理：D → E は 3 + 1 = 4 なので、E は 12 から 4 に下がります。D → F は 8 なので、F は 13 から 8 に下がります。</li>
+  <li>E を処理：E → F は 4 + (−3) = 1 なので、F はさらに 1 に下がります。</li>
+  <li>F を処理：出ていく辺がないので、これで終わりです。最短距離は A 0、B 3、C 5、D 3、E 4、F 1 です。</li>
+</ol>
+<p>「ある頂点の番になったとき、その答えはもう確定している」のはなぜでしょうか。その頂点に入ってくる辺は、どれも列の左側にある頂点から出ていて、それらの頂点はすべて処理済みだからです。図解で「始点」を D に変えてみるのもおすすめです。D より前に並ぶ A、B、C は、すべて ∞ のままになります。D から出発して、うしろへ戻ってそこへ行くことは、もともとできないからです。</p>
+
+<h3>クリティカルパス：プロジェクトの日程を組む</h3>
+<p>DAG の最短路には、とても実用的な親戚がいます。サークルで発表会を準備するとしましょう。作業がいくつかあり、中にはほかの作業が終わるまで始められないものもあります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>作業</th><th>かかる日数</th><th>先に終わっていなければならない作業</th></tr></thead>
+  <tbody>
+    <tr><td>会場を借りる</td><td>1</td><td>（待たなくてよい）</td></tr>
+    <tr><td>テーマを決める</td><td>2</td><td>（待たなくてよい）</td></tr>
+    <tr><td>原稿を書く</td><td>4</td><td>テーマを決める</td></tr>
+    <tr><td>掲示用のポスターを作る</td><td>3</td><td>テーマを決める</td></tr>
+    <tr><td>リハーサル</td><td>2</td><td>会場を借りる、原稿を書く</td></tr>
+    <tr><td>チラシを刷る</td><td>1</td><td>掲示用のポスターを作る</td></tr>
+  </tbody>
+</table></div>
+<p>作業 1 つを頂点 1 つとし、「v は u を待つ」なら u → v の辺を引きます。辺の長さは u にかかる日数です。さらに「開始」と「終了」の 2 つの頂点を加えます。作業どうしがお互いを待ち合うことはありえないので、このグラフは必ず DAG になります。図解では、作業の名前を「会場」「テーマ」「原稿」「掲示」「リハ」「チラシ」と短く表示しています（リハはリハーサルの略です）。</p>
+<p>ある作業は、いちばん早くていつ始められるでしょうか。<em>すべての</em>前の作業が終わるまで待つ必要があるので、答えは「開始からその作業までの<strong>最長</strong>経路」です。イベント全体がいちばん早く何日で終わるかは、開始から終了までの最長経路で決まります。この道を<strong>クリティカルパス（critical path）</strong>と呼びます。図解で「プロジェクトの日程：クリティカルパスを探す」に切り替えると、アルゴリズムはまったく同じで、比べる向きを逆にして（大きいほうを取って）いるだけだとわかります。初期値も ∞ の代わりに −∞ にします。別の見方をすると、すべての辺の長さにマイナスをつけてから最短路を求めても同じことです。</p>
+<p>計算の結果は次のとおりです。会場とテーマは 0 日目に始められます。原稿と掲示は 2 日目、チラシは 5 日目です。リハは原稿が書き終わるのを待つので、6 日目にやっと始められます。イベント全体は最短 8 日で終わります。クリティカルパスは「開始 → テーマ → 原稿 → リハ → 終了」です。この道の上の作業が 1 日でも遅れると、イベント全体も 1 日遅れます。道から外れている作業には、少し余裕があります。たとえば会場を借りるのは、遅くとも 5 日目に始めれば間に合います。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう</p><p>「最長経路」は DAG ではこんなに簡単なのに、一般のグラフではとても難しいのはなぜでしょうか。閉路のあるグラフでは、「いちばん長い単純な経路（同じ頂点を 2 回通らない経路）」を求めるのは、とても難しい問題です（この種の問題は、第 34 章の<a href="../../../ja/topics/np-completeness/">NP 完全性</a>で扱います）。一方 DAG には閉路がないので、どんな経路もそもそも同じ頂点を 2 回通りません。しかもトポロジカル順序が完璧な緩和の順番を与えてくれるので、難しさはそれだけで消えてしまうのです。</p></aside>
+
+<h2 id="s9">ダイクストラ法：辺の長さが負でないとき</h2>
+<p>すべての辺の長さが 0 以上なら、ベルマン–フォード法よりずっと速い方法があります。ダイクストラ法は、<strong>距離の近い順</strong>に頂点を処理します。毎回、まだ確定していない頂点の中から <code>d</code> がいちばん小さい <var>u</var> を選んで「距離が確定した」と宣言し、そこから出るすべての辺を緩和します。</p>
+<p>なぜそんなに自信をもって「確定」と宣言できるのでしょうか。ここでは直感的な説明をします。<var>u</var> へ行く本当の最短路が、<code>d[u]</code> よりも安いと仮定しましょう。その経路は始点から出発し、はじめのうちは「確定済み」の頂点の中を進みますが、どこかで初めて外へ踏み出し、まだ確定していない頂点 <var>y</var> に入ります。<var>y</var> に入るその区間では、1 つ手前の頂点はすでに確定していて、その辺も緩和済みなので、<code>d[y]</code> は <var>y</var> への本当の距離に等しくなっています。一方、私たちが選んだのは <code>d</code> が最小の頂点なので、<code>d[y]</code> ≥ <code>d[u]</code> です。<var>y</var> から <var>u</var> までの残りの区間は、辺の長さが負でないので、合計を大きくするか、そのままにするだけです。したがって、その経路が <code>d[u]</code> より安くなることはありえず、矛盾します。この議論で「辺の長さが負でない」ことを使うのは最後のステップだけです。そしてまさにそこが、負の辺があるとダイクストラ法が間違える理由なのです。</p>
+<p>実装では、最小値を見つけるための優先度付きキューとして、二分ヒープ（binary heap）を使います。各頂点は 1 回ずつ取り出され、各辺はヒープの記録を多くても 1 件増やすだけなので、全体の計算時間は O((<var>V</var> + <var>E</var>) log <var>V</var>) です。Python の <code>heapq</code> には「ある記録のキーを小さくする」操作がないので、よく使われるのは<strong>遅延削除（lazy deletion）</strong>という書き方です。距離が小さくなったら新しい記録をそのままもう 1 件入れておき、取り出したときにその記録が古くなっていれば読み飛ばします。グラフがとても密な場合（<var>E</var> が <var>V</var><sup>2</sup> に近い場合）は、毎回すべての頂点を見渡して最小値を探す O(<var>V</var><sup>2</sup>) 版のほうが、かえって有利です。理論的には、<a href="../../../ja/advanced-ds/fibonacci-heaps/">フィボナッチヒープ</a>を使えば O(<var>E</var> + <var>V</var> log <var>V</var>) にできます。</p>
+<p>くわしい解説、始点を変えられるアニメーション、そして「負の辺があるとなぜ間違えるのか」の例は、すべて<a href="../../../ja/graph/dijkstra/">ダイクストラ法</a>の節にあります。ついでに言うと、どの辺の長さも 1 なら、ダイクストラ法のすることは BFS とまったく同じです。辺の長さが 0 と 1 の 2 種類だけなら、両端キュー（deque）を使った「0-1 BFS」で、やはり O(<var>V</var> + <var>E</var>) で解けます。</p>
+
+<h2 id="s10">差分制約：スケジュールを最短路に変える</h2>
+<p>最後の節では、最短路の意外な使い道を紹介します。サークルの発表会に戻りましょう。今回は 4 つのことの日付を決めます。会場の設営、リハーサル、ポスターの掲示、そして本番です。それぞれが何日目かを、<var>x</var><sub>設営</sub>、<var>x</var><sub>リハ</sub>、<var>x</var><sub>掲示</sub>、<var>x</var><sub>本番</sub> で表します。みんなで話し合って、いくつかのルールが決まりました。どのルールも「2 つの日付の差がどれだけか」だけに関わっています。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>みんなの言葉</th><th>不等式にすると</th><th>「差 ≤ 定数」の形に直すと</th><th>制約グラフの辺</th></tr></thead>
+  <tbody>
+    <tr><td>リハは設営の翌日以降にする</td><td><var>x</var><sub>リハ</sub> ≥ <var>x</var><sub>設営</sub> + 1</td><td><var>x</var><sub>設営</sub> − <var>x</var><sub>リハ</sub> ≤ −1</td><td>リハ → 設営、長さ −1</td></tr>
+    <tr><td>リハのあと 3 日以内に必ず本番をする</td><td><var>x</var><sub>本番</sub> ≤ <var>x</var><sub>リハ</sub> + 3</td><td><var>x</var><sub>本番</sub> − <var>x</var><sub>リハ</sub> ≤ 3</td><td>リハ → 本番、長さ 3</td></tr>
+    <tr><td>本番はリハの翌日以降にする</td><td><var>x</var><sub>本番</sub> ≥ <var>x</var><sub>リハ</sub> + 1</td><td><var>x</var><sub>リハ</sub> − <var>x</var><sub>本番</sub> ≤ −1</td><td>本番 → リハ、長さ −1</td></tr>
+    <tr><td>ポスターは本番の 4 日以上前に掲示する</td><td><var>x</var><sub>掲示</sub> ≤ <var>x</var><sub>本番</sub> − 4</td><td><var>x</var><sub>掲示</sub> − <var>x</var><sub>本番</sub> ≤ −4</td><td>本番 → 掲示、長さ −4</td></tr>
+    <tr><td>設営は、掲示より遅くても 2 日後まで</td><td><var>x</var><sub>設営</sub> ≤ <var>x</var><sub>掲示</sub> + 2</td><td><var>x</var><sub>設営</sub> − <var>x</var><sub>掲示</sub> ≤ 2</td><td>掲示 → 設営、長さ 2</td></tr>
+    <tr><td>設営から本番までは 5 日以内</td><td><var>x</var><sub>本番</sub> ≤ <var>x</var><sub>設営</sub> + 5</td><td><var>x</var><sub>本番</sub> − <var>x</var><sub>設営</sub> ≤ 5</td><td>設営 → 本番、長さ 5</td></tr>
+  </tbody>
+</table></div>
+<p>このように、どれも「<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var>」の形をした不等式の集まりを、<strong>差分制約（system of difference constraints）</strong>といいます。これは第 29 章の<a href="../../../ja/topics/linear-programming/">線形計画法</a>で扱う問題の特別な場合ですが、そこまで大がかりな道具を持ち出す必要はありません。</p>
+<h3>なぜ最短路になるのか</h3>
+<p>鍵は、三角不等式を少し書き換えることです。各辺 (<var>u</var>, <var>v</var>) について、最短距離は δ(<var>v</var>) ≤ δ(<var>u</var>) + <var>w</var>(<var>u</var>, <var>v</var>) を満たします。移項すると、次のようになります。</p>
+<div class="formula">δ(<var>v</var>) − δ(<var>u</var>) ≤ <var>w</var>(<var>u</var>, <var>v</var>)</div>
+<p>差分制約とまったく同じ形です！ そこで、次のようにします。各変数 <var>x</var><sub>i</sub> を 1 つの頂点とし、制約 <var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var> ごとに、<var>i</var> から <var>j</var> へ向かう長さ <var>b</var> の辺を引きます。さらに仮の始点 <var>v</var><sub>0</sub> を 1 つ加えて、長さ 0 の辺ですべての頂点につなぎ、どの頂点にも行けるようにします。そして <var>v</var><sub>0</sub> からベルマン–フォード法を実行します。</p>
+<ul>
+  <li><strong>負閉路がない場合：</strong><var>x</var><sub>i</sub> = δ(<var>v</var><sub>0</sub>, <var>v</var><sub>i</sub>) とおきます。三角不等式により、どの制約も自動的に満たされるので、これが解の 1 つです。</li>
+  <li><strong>負閉路がある場合：</strong>負閉路に沿ってその制約を足し合わせると、左辺の変数は 2 つずつ打ち消し合って 0 になり、右辺は負の数になります。「0 ≤ 負の数」というありえない結論になるので、この制約にはそもそも解がありません。</li>
+</ul>
+<p>上のベルマン–フォード法の図解で「差分制約：サークル発表会のスケジュール」を選ぶと、この制約グラフが見られます。求まる最短距離は、設営 −2、リハ −1、掲示 −4、本番 0 です。日付が負なのは少し妙に見えますが、差分制約が気にするのは「差がいくつか」だけなので、全部に同じ数を足しても解のままです。全部に 4 を足すと、掲示 0 日目、設営 2 日目、リハ 3 日目、本番 4 日目になります。1 つずつ確かめてみましょう。リハは設営の 1 日後、本番はリハの 1 日後、掲示は本番の 4 日前、設営は掲示の 2 日後、設営から本番までは 2 日で、すべての条件を満たしています。</p>
+<p>ここで誰かが「本番は掲示から 3 日以内にしたい」と言い出したとします。つまり <var>x</var><sub>本番</sub> − <var>x</var><sub>掲示</sub> ≤ 3 です。すると「掲示 → 本番、長さ 3」の辺が増え、もとの「本番 → 掲示、長さ −4」と合わせて、合計 −1 の負閉路ができます。ふだんの言葉に直すと、「掲示は少なくとも 4 日前でなければならないのに、多くても 3 日前までしか許されない」ということです。両方を同時に満たせないのは当然ですね。図解で「「本番 − 掲示 ≤ 3」を加えて矛盾を作る」にチェックを入れると、ベルマン–フォード法がこの矛盾を見つけ出す様子が見られます。</p>
+<div class="note">小さなコツを 2 つ紹介します。「<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≥ <var>b</var>」は <var>x</var><sub>i</sub> − <var>x</var><sub>j</sub> ≤ −<var>b</var> と書き直せます。「等しい」は「≤」と「≥」の 2 つに分けられます。また、変数がすべて整数なら、等号のない「<var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> &lt; <var>b</var>」は <var>x</var><sub>j</sub> − <var>x</var><sub>i</sub> ≤ <var>b</var> − 1 と同じです。変数が <var>n</var> 個、制約が <var>m</var> 個のとき、制約グラフには頂点が <var>n</var> + 1 個、辺が <var>m</var> + <var>n</var> 本あり、ベルマン–フォード法には O((<var>n</var> + 1)(<var>m</var> + <var>n</var>)) の時間がかかります。</div>
+
+<h2 id="s11">まとめ：どの方法を選ぶか</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>グラフの状況</th><th>方法</th><th>計算時間</th><th>メモ</th></tr></thead>
+  <tbody>
+    <tr><td>どの辺も同じ長さ</td><td>幅優先探索</td><td>O(<var>V</var> + <var>E</var>)</td><td>「最短」は「いちばん少ない歩数」</td></tr>
+    <tr><td>辺の長さが 0 と 1 だけ</td><td>0-1 BFS（両端キュー）</td><td>O(<var>V</var> + <var>E</var>)</td><td>長さ 0 の辺の先はキューの前に入れる</td></tr>
+    <tr><td>有向非巡回グラフ（負の辺があってもよい）</td><td>トポロジカル順序で緩和</td><td>O(<var>V</var> + <var>E</var>)</td><td>最長経路やクリティカルパスも求められる</td></tr>
+    <tr><td>辺の長さがすべて負でない</td><td>ダイクストラ法（二分ヒープ）</td><td>O((<var>V</var> + <var>E</var>) log <var>V</var>)</td><td>とても密なグラフなら O(<var>V</var><sup>2</sup>) の配列版も使える</td></tr>
+    <tr><td>負の辺があるかもしれず、負閉路を見つけたい</td><td>ベルマン–フォード法</td><td>O(<var>V</var><var>E</var>)</td><td>ある巡で何も変わらなければ早めに終了できる</td></tr>
+    <tr><td>差分制約</td><td>仮の始点 + ベルマン–フォード法</td><td>O((<var>n</var> + 1)(<var>m</var> + <var>n</var>))</td><td>負閉路があれば解なし</td></tr>
+  </tbody>
+</table></div>
+<p>どの方法も、追加で使う領域は O(<var>V</var>) です。各頂点に <code>d</code> と π を 1 つずつ、それにアルゴリズムが必要とするキューやヒープです（ダイクストラ法で遅延削除を使うと、ヒープの中の記録は最大で O(<var>E</var>) 件になることがあります）。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch22-shortest-paths.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">bellman_ford</span>(n, edges, s):
+    <span class="tok-s">&quot;&quot;&quot;頂点の番号は 0..n-1、edges は (u, v, w) のリストです。
+    s から各頂点への最短距離（行けない頂点は INF）を返します。始点から負閉路に行けるときは None を返します。&quot;&quot;&quot;</span>
+    d = [INF] * n
+    d[s] = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n - <span class="tok-n">1</span>):
+        changed = <span class="tok-k">False</span>
+        <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:
+            <span class="tok-k">if</span> d[u] + w &lt; d[v]:          <span class="tok-c"># d[u] が INF なら INF + w も INF なので、まちがって更新されない</span>
+                d[v] = d[u] + w
+                changed = <span class="tok-k">True</span>
+        <span class="tok-k">if</span> <span class="tok-k">not</span> changed:                  <span class="tok-c"># この巡で何も変わらなければ、この先も変わらない</span>
+            <span class="tok-k">break</span>
+    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:                <span class="tok-c"># 最後にもう一度確認</span>
+        <span class="tok-k">if</span> d[u] + w &lt; d[v]:
+            <span class="tok-k">return</span> <span class="tok-k">None</span>                  <span class="tok-c"># まだ緩和できる：始点から負閉路に行ける</span>
+    <span class="tok-k">return</span> d
+
+
+<span class="tok-k">def</span> <span class="tok-f">dag_shortest_paths</span>(n, edges, s):
+    <span class="tok-s">&quot;&quot;&quot;edges は有向非巡回グラフをなします。トポロジカル順序で緩和して、s からの最短距離（行けない頂点は INF）を返します。&quot;&quot;&quot;</span>
+    adj = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> edges:
+        adj[u].append((v, w))
+    order = topological_order(n, adj)
+    d = [INF] * n
+    d[s] = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> order:                      <span class="tok-c"># 左から右へ、各頂点を 1 回だけ処理</span>
+        <span class="tok-k">if</span> d[u] == INF:
+            <span class="tok-k">continue</span>                     <span class="tok-c"># 始点から u に行けないので、u から出る辺は見なくてよい</span>
+        <span class="tok-k">for</span> v, w <span class="tok-k">in</span> adj[u]:
+            <span class="tok-k">if</span> d[u] + w &lt; d[v]:
+                d[v] = d[u] + w
+    <span class="tok-k">return</span> d</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>単一始点最短路（Single-Source Shortest Paths）</strong><span>ch22-shortest-paths.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch22-shortest-paths.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch22-shortest-paths.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch22-shortest-paths.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch22-shortest-paths.ipynb" download="ch22-shortest-paths.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s12">練習問題</h2>
+<details class="exercise">
+  <summary>ベルマン–フォード法の図解の「運の悪い順番」では、なぜちょうど 5 巡必要なのでしょうか。「道なりの順番」では、なぜ 1 巡で足りるのでしょうか。</summary>
+  <p>E への最短路は S → B → A → C → D → E で、辺は 5 本です。運の悪い順番では、この 5 本がリストの中で逆向きに並んでいます。D → E が 1 番目、C → D が 3 番目、A → C が 4 番目、B → A が 6 番目、S → B が 8 番目です。そのため各巡では、経路上の「次の」辺だけが、1 つ手前の頂点の答えが出たあとに緩和されます。ほかの辺は調べるのが早すぎて、1 つ手前の準備がまだできていません。こうして最短路は 1 巡に辺 1 本ぶんしか進めないので、5 本の辺には 5 巡が必要になります。</p>
+  <p>道なりの順番では、この 5 本の辺がリストの前から後ろへ順番どおりに並んでいるので、経路に沿った緩和の性質が同じ巡の中で満たされます。ですから 1 巡目が終わった時点で答えはすべて正しく、2 巡目では何も変わらないので、アルゴリズムは早めに終了します。</p>
+</details>
+<details class="exercise">
+  <summary>辺が 4 本のグラフがあります：S → A（3）、A → B（1）、B → C（−2）、C → A（<var>w</var>）。<var>w</var> がいくつのとき、S から出発すると負閉路に出会うでしょうか。<var>w</var> = 2 のとき、δ(S, C) はいくつでしょうか。</summary>
+  <p>このグラフの閉路は A → B → C → A だけで、長さの合計は 1 + (−2) + <var>w</var> = <var>w</var> − 1 です。これが負になるのは、ちょうど <var>w</var> &lt; 1 のときです。たとえば <var>w</var> = 0 なら、閉路の長さは −1 です。S からは A に行けるので、この負閉路は始点から行けるものです。A、B、C の最短距離はどれも −∞ になります。</p>
+  <p><var>w</var> = 2 のときは閉路の長さが 1 で正なので、回っても遠くなるだけです。S から C へは素直に S → A → B → C と進めばよく、長さは 3 + 1 + (−2) = 2 なので、δ(S, C) = 2 です。</p>
+</details>
+<details class="exercise">
+  <summary>ある DAG のトポロジカル順序が P、Q、R、T、U で、辺は P → Q（2）、P → R（5）、Q → R（−1）、Q → T（6）、R → T（1）、R → U（7）、T → U（−2）です。P から出発して、トポロジカル順序で各頂点の最短距離を求めてください。</summary>
+  <p>最初は d[P] = 0、ほかはすべて ∞ です。</p>
+  <p>P を処理：Q が 0 + 2 = 2 に、R が 0 + 5 = 5 になります。Q を処理：Q → R は 2 + (−1) = 1 で 5 より小さいので、R を 1 に変えます。Q → T で T が 8 になります。R を処理：R → T は 1 + 1 = 2 で 8 より小さいので、T を 2 に変えます。R → U で U が 8 になります。T を処理：T → U は 2 + (−2) = 0 で 8 より小さいので、U を 0 に変えます。U を処理：出ていく辺はありません。</p>
+  <p>答えは P 0、Q 2、R 1、T 2、U 0 です。U への最短路は P → Q → R → T → U で、長さは 2 − 1 + 1 − 2 = 0 です。どの辺も 1 回しか見ておらず、負の辺も何の問題も起こしていません。</p>
+</details>
+<details class="exercise">
+  <summary>次の差分制約を解いてください：<var>x</var><sub>2</sub> − <var>x</var><sub>1</sub> ≤ 3、<var>x</var><sub>3</sub> − <var>x</var><sub>2</sub> ≤ −2、<var>x</var><sub>1</sub> − <var>x</var><sub>3</sub> ≤ 1。最後の制約を <var>x</var><sub>1</sub> − <var>x</var><sub>3</sub> ≤ −2 に変えても、解はあるでしょうか。</summary>
+  <p>制約グラフを描くと、<var>x</var><sub>1</sub> → <var>x</var><sub>2</sub>（3）、<var>x</var><sub>2</sub> → <var>x</var><sub>3</sub>（−2）、<var>x</var><sub>3</sub> → <var>x</var><sub>1</sub>（1）、それに <var>v</var><sub>0</sub> から 3 つの頂点への長さ 0 の辺になります。<var>v</var><sub>0</sub> から出発すると、最初は 3 つの頂点がどれも 0 です。<var>x</var><sub>2</sub> → <var>x</var><sub>3</sub> を緩和すると <var>x</var><sub>3</sub> = −2、<var>x</var><sub>3</sub> → <var>x</var><sub>1</sub> を緩和すると <var>x</var><sub>1</sub> = −1 になります。<var>x</var><sub>1</sub> → <var>x</var><sub>2</sub> は −1 + 3 = 2 で、0 より小さくなりません。もう一度調べても緩和できる辺はないので、解の 1 つは (<var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>, <var>x</var><sub>3</sub>) = (−1, 0, −2) です。確かめると、0 − (−1) = 1 ≤ 3、−2 − 0 = −2 ≤ −2、−1 − (−2) = 1 ≤ 1 で、すべて成り立っています。</p>
+  <p>≤ −2 に変えると、閉路 <var>x</var><sub>1</sub> → <var>x</var><sub>2</sub> → <var>x</var><sub>3</sub> → <var>x</var><sub>1</sub> の長さは 3 + (−2) + (−2) = −1 となり、負閉路なので解はありません。3 つの不等式を直接足し合わせてもわかります。左辺は (<var>x</var><sub>2</sub> − <var>x</var><sub>1</sub>) + (<var>x</var><sub>3</sub> − <var>x</var><sub>2</sub>) + (<var>x</var><sub>1</sub> − <var>x</var><sub>3</sub>) = 0、右辺は −1 なので 0 ≤ −1 となり、成り立つはずがありません。</p>
+</details>
+<details class="exercise">
+  <summary>辺が 3 本のグラフがあります：S → A（2）、S → B（3）、B → A（−2）。無理にダイクストラ法を使うと、δ(S, A) はいくつと計算されるでしょうか。正しい答えはいくつでしょうか。どのステップで間違えたのでしょうか。</summary>
+  <p>ダイクストラ法はまず S を取り出し、A を 2、B を 3 にします。次に距離が最小の A を取り出して、「A の距離は 2 で確定」と宣言します。それから B を取り出し、B → A を緩和すると 3 + (−2) = 1 になりますが、A はもう確定済みと宣言されているので、標準的なダイクストラ法は A に戻って処理し直しません（数字だけ書き換えたとしても、A から出る辺はもう緩和されません）。そのため 2 と報告します。</p>
+  <p>正しい答えは S → B → A を通る長さ 1 です。間違えたのは、まさに「確定と宣言する」ステップです。そこでは「まだ確定していない頂点を経由する回り道は、遠くなるだけだ」と仮定していますが、B → A という負の辺がこの仮定を崩しました。こういうグラフにはベルマン–フォード法を使うべきです。閉路のないグラフなら、トポロジカル順序の方法でもかまいません。</p>
+</details>
+<details class="exercise">
+  <summary><code>INF = 10**18</code> でベルマン–フォード法を書いたとき、<code>d[u] == INF</code> の場合に飛ばすのを忘れると、何が起きるでしょうか。「負閉路がある」と誤って判定してしまう例を挙げてください。</summary>
+  <p>行けない頂点 <var>u</var> から (<var>u</var>, <var>v</var>, −5) を緩和すると、<code>INF + (−5)</code> は <code>INF</code> より小さいので、行けないはずの <var>v</var> が <code>INF − 5</code> に変わってしまいます。しかも、それがさらに外へと次々に広がっていきます。</p>
+  <p>たとえば、始点 S がぽつんと 1 つだけ離れていて、それとは別に、始点から行けない閉路 X → Y（−1）、Y → X（−1）があるとします。正しい答えは「始点から行ける負閉路はない」で、ベルマン–フォード法は「問題なし」と報告するべきです。ところが INF を飛ばさないと、X と Y の <code>d</code> は INF から毎巡少しずつ減っていき、|<var>V</var>| − 1 巡を終えてもまだ変わり続けるので、最後の確認で「負閉路がある」と誤って報告してしまいます。「<code>d[u]</code> が INF なら飛ばす」を加えるか、<code>float('inf')</code> に変えれば、この問題は解決します。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/558.pdf">UVa 558 - Wormholes</a><span class="p-algo">ベルマン–フォード法による負閉路の検出</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva558_wormholes.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">787. Cheapest Flights Within K Stops</a><span class="p-algo">ベルマン–フォード法（ラウンド数を制限）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0787_cheapest_flights_within_k_stops.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s13">次に学ぶこと</h2>
+<p>この章では、いつも「1 つの始点」から出発していました。<em>すべての組</em>の頂点の間の最短距離を一度に知りたいとき、たとえば都市間の距離早見表を作りたいときは、もちろんこの章の方法を各頂点から 1 回ずつ実行してもかまいません。ですが、もっと直接的でエレガントなやり方もあります。次の章の<a href="../../../ja/graph/all-pairs-shortest-paths/">全点対最短路</a>では、3 重ループだけで書けるフロイド–ワーシャル法と、この章の主役 2 人（ベルマン–フォード法とダイクストラ法）が力を合わせる賢い方法、ジョンソン法を紹介します。ダイクストラ法のアニメーションをまだ見ていなければ、先に<a href="../../../ja/graph/dijkstra/">ダイクストラ法</a>にも寄り道してみてください。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch22"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/graph/minimum-spanning-trees/"><small>前へ · 第 21 章</small><span>最小全域木</span></a><a class="next" href="../../../ja/graph/dijkstra/"><small>次へ · 節</small><span>ダイクストラ法</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">この章の節</a></li><li><a href="#s2">まずはイメージから</a></li><li><a href="#s3">どんな問題なのか</a></li><li><a href="#s4">最短路の構造</a></li><li><a href="#s5">緩和：すべての方法の心臓部</a></li><li><a href="#s6">緩和の頼もしい性質</a></li><li><a href="#s7">ベルマン–フォード法</a></li><li><a href="#s8">有向非巡回グラフ上の最短路</a></li><li><a href="#s9">ダイクストラ法：辺の長さが負でないとき</a></li><li><a href="#s10">差分制約：スケジュールを最短路に変える</a></li><li><a href="#s11">まとめ：どの方法を選ぶか</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s12">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s13">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

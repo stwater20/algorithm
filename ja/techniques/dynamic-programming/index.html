@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>動的計画法（DP）をわかりやすく図解：メモ化・棒の切り分け・最長共通部分列（LCS）・連鎖行列積｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="動的計画法（DP）をインタラクティブな図解でわかりやすく解説します。単純な再帰がなぜ同じ計算を繰り返すのか、メモ化とボトムアップの表の埋め方、最適解の復元方法を、棒の切り分け・連鎖行列積・最長共通部分列（LCS）・最適二分探索木で順にたどり、ナップサックやコイン問題、LIS、編集距離もまとめます。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/techniques/dynamic-programming/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/techniques/dynamic-programming/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/techniques/dynamic-programming/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/techniques/dynamic-programming/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/techniques/dynamic-programming/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="動的計画法（Dynamic Programming）">
+<meta property="og:description" content="動的計画法（DP）をインタラクティブな図解でわかりやすく解説します。単純な再帰がなぜ同じ計算を繰り返すのか、メモ化とボトムアップの表の埋め方、最適解の復元方法を、棒の切り分け・連鎖行列積・最長共通部分列（LCS）・最適二分探索木で順にたどり、ナップサックやコイン問題、LIS、編集距離もまとめます。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/techniques/dynamic-programming/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/dp.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "動的計画法（Dynamic Programming）",
+   "description": "動的計画法（DP）をインタラクティブな図解でわかりやすく解説します。単純な再帰がなぜ同じ計算を繰り返すのか、メモ化とボトムアップの表の埋め方、最適解の復元方法を、棒の切り分け・連鎖行列積・最長共通部分列（LCS）・最適二分探索木で順にたどり、ナップサックやコイン問題、LIS、編集距離もまとめます。",
+   "url": "https://algorithm.sectools.tw/ja/techniques/dynamic-programming/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "動的計画法",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT30M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "動的計画法",
+     "item": "https://algorithm.sectools.tw/ja/techniques/dynamic-programming/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch14" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../techniques/dynamic-programming/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/techniques/dynamic-programming/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/techniques/dynamic-programming/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14" aria-current="page"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-IV">第 IV 部　高度な設計と解析の手法</a></li><li aria-current="page">動的計画法</li></ol></nav>
+<p class="eyebrow">第 14 章 · 第 IV 部 高度な設計と解析の手法</p>
+<h1>動的計画法（Dynamic Programming）</h1>
+<p class="en" lang="en">Dynamic Programming</p>
+<ul class="chips"><li>約 30 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>第 3 版では第 15 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">答えが無数の組み合わせの中に隠れていて、1 つずつ試していたら日が暮れてしまう問題があります。動的計画法（dynamic programming）の考え方はとても素朴です。大きな問題を小さな問題に分け、小さな問題はそれぞれ一度だけきちんと計算して答えを書き留め、あとで必要になったらそれをそのまま使います。この章ではいくつもの例を通して、この考え方をいつでも取り出せる思考の習慣にしていきます。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>小学生の算数の宿題を手伝っているところを想像してください。1 問目は「1 回に 1 段か 2 段ずつ上れるとき、5 段の階段の上り方は何通り？」。紙に長いこと書き出して、やっと 8 通りと数えました。2 問目は 6 段、3 問目は 7 段です。毎回いちから書き出していたら、すぐにくたくたになってしまいます。</p>
+<p>ところが、あることに気づきます。6 段目に着く最後の一歩は、5 段目から 1 段上がるか、4 段目から 2 段上がるかのどちらかです。だから「6 段目までの上り方」は、ちょうど「5 段目までの上り方」と「4 段目までの上り方」の和になります。前に求めた答えを付せんに書いて壁に貼っておけば、次の問題ですぐに使えます。6 段は 8 + 5 = 13 通り、7 段は 13 + 8 = 21 通りと、あっという間に求まります。</p>
+<p>これが動的計画法の精神のすべてです。<strong>大きな問題の答えは、もっと小さな問題の答えを組み合わせて作れる。しかも同じ小さな問題が何度も必要になるので、一度計算したら書き留めておく。</strong>付せんだらけの壁は、プログラムでは配列や表になります。</p>
+<div class="note">英語名の dynamic programming の programming は「プログラムを書く」という意味ではありません。少し古い用法で、「決定を表にまとめて計画を立てる」ことを指します。線形計画法（linear programming）と同じです。日本語の「計画法」という訳はこちらの意味をよく表していますね。名前に身構える必要はなく、中身は「系統立てて表を埋める」ことです。</div>
+
+<h2 id="s2">動的計画法の 4 つのステップ</h2>
+<p>動的計画法は特定の 1 つのアルゴリズムではなく、アルゴリズムを設計するための方法です。「最大・最小・最良」を求める問題に出会ったら、たいてい次の 4 つのステップで考えます。初めて読むと少し抽象的に感じるかもしれませんが、大丈夫です。このあとの例でどれも 1 つずつ当てはめていくので、例を読んでから戻ってくると、ずっと身近に感じられるはずです。</p>
+<ol class="steps">
+  <li><strong>最適解がどんな形をしているかを考える。</strong>いちばん良い答えの「最後の一手」や「最初の一手」は何でしょうか。その選択をしたあと、残りの部分は同じ種類の、もっと小さな問題になっていないでしょうか。</li>
+  <li><strong>最適解の値を再帰的に書く。</strong>「大きな問題の最適値」を、「いろいろな選択それぞれについて、小さな問題の最適値にその選択のコストを足したもの」のうちいちばん良いもの、として書きます。この式を<strong>漸化式（recurrence）</strong>と呼び、方法全体の心臓部です。</li>
+  <li><strong>すべての部分問題の値を計算する。</strong>トップダウン（再帰にメモを加える）でも、ボトムアップ（順番に表を埋める）でもかまいません。大事なのは、どの部分問題も一度しか計算しないことです。</li>
+  <li><strong>最適解そのものを復元する。</strong>「最高でいくら稼げるか」だけでなく、「どうすればよいか」も知りたいことがよくあります。表を埋めるときに「そのとき何を選んだか」も記録しておけば、最後にそれをたどって戻れます。</li>
+</ol>
+<aside class="callout def"><p class="callout-title">定義</p><p><strong>部分問題（subproblem）</strong>とは、もとの問題と同じ形で、規模がもっと小さい問題のことです。部分問題を表すいくつかの数（たとえば「長さ j」や「先頭 i 文字と先頭 j 文字」）は、よく<strong>状態（state）</strong>と呼ばれます。動的計画法を設計するときにいちばん大事なのは、状態をうまく選ぶことです。すべて書き出せるくらい小さく、それでいてもとの問題を組み立てられるくらい大きくなければなりません。</p></aside>
+
+<h2 id="s3">棒の切り分け問題</h2>
+<p>まずはイメージしやすい問題から始めましょう。長さ <var>n</var> の金属の棒があり、いくつかに切り分けて売ることができます（切ること自体にお金はかかりません）。長さによって値段が違います。このページでは次の価格表を使います。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>長さ <var>i</var></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+  <tbody><tr><td>価格 <var>p</var>[<var>i</var>]</td><td>2</td><td>5</td><td>9</td><td>10</td><td>14</td><td>17</td><td>19</td><td>22</td></tr></tbody>
+</table></div>
+<p>問題はこうです。長さ <var>n</var> の棒は、最高でいくらで売れるでしょうか。</p>
+<p>まず小さな例を見てみます。長さ 4 の棒は、そのまま 1 本で売る（10 円）、1 + 3 に切る（2 + 9 = 11 円）、2 + 2 に切る（5 + 5 = 10 円）、1 + 1 + 2 に切る（2 + 2 + 5 = 9 円）……といろいろあります。すべての切り方を並べると、いちばん良いのは 1 + 3 で、11 円で売れます。長さ <var>n</var> の棒は、隣り合う単位のあいだのそれぞれで切るか切らないかを選べるので、切り方は全部で 2<sup><var>n</var> − 1</sup> 通りあります。長さ 30 なら 5 億通りを超えます。1 つずつ試すのは現実的ではないので、もっと賢いやり方が必要です。</p>
+
+<h3>漸化式を見つける</h3>
+<p>1 つ目のステップを当てはめます。いちばん良い切り方の「最初の切れ目」はどこでしょうか。それはわかりません。でも、最初の 1 本の長さは 1 から <var>n</var> までのどれか <var>i</var> であることはわかっています（<var>i</var> = <var>n</var> は切らずにそのまま売ることを表します）。最初の 1 本を切り取ると、残りは長さ <var>n</var> − <var>i</var> の部分で、これはまた同じ問題です。ただ短くなっただけです。</p>
+<p>しかも、残りの部分は必ず「それ自身のいちばん良い売り方」で売らなければなりません。もし残りの部分にもっと良い売り方があるなら、それに取り替えれば棒全体でもっと高く売れるので、もとの切り方はいちばん良いものではなかったことになるからです。長さ <var>n</var> の棒の最高値を <var>r</var>(<var>n</var>) と書くと、次の式が得られます。</p>
+<div class="formula"><var>r</var>(0) = 0　　<var>r</var>(<var>n</var>) = max<sub>1 ≤ <var>i</var> ≤ <var>n</var></sub> ( <var>p</var>[<var>i</var>] + <var>r</var>(<var>n</var> − <var>i</var>) )</div>
+<p>言葉で言うとこうです。最初の切れ目をすべて試し、それぞれについて「最初の 1 本の値段」と「残りの部分の最適な答え」を足して、いちばん大きいものを選ぶ。棒の切り分け問題はこの式がすべてで、あとは「どう計算するか」だけの問題です。</p>
+
+<h3>そのまま再帰する：どんどん大きくなる木</h3>
+<p>いちばん素直な書き方は、漸化式をそのまま再帰関数にすることです。<var>r</var>(4) を求めるには <var>r</var>(3)、<var>r</var>(2)、<var>r</var>(1)、<var>r</var>(0) を呼び、<var>r</var>(3) を求めるにはまた <var>r</var>(2)、<var>r</var>(1)、<var>r</var>(0) を呼び……。プログラムは正しいのですが、とても遅いのです。下の図解では、呼び出しの 1 回 1 回を木の 1 つのノードとして描き、それぞれの部分問題が何回呼ばれたかを表に記録します。図解は最初はフィボナッチ数で始まります（木の形が規則的で、重複がひと目でわかるからです）。「問題」メニューで棒の切り分けに切り替えることもできます。横のコードは上半分がフィボナッチ数、下半分が棒の切り分けで、どちらもまったく同じ構造です。まずメモを確認し、いちばん小さい場合を処理し、もっと小さな答えを組み合わせ、書き留めて、返します。</p>
+<p>まず「単純な再帰」で一度再生して、下の表の「呼ばれた回数」の行に注目してください。同じ部分問題が何度も計算されています。次に「方法」を「メモ化あり」に切り替えてもう一度再生し、木の大きさを比べてみましょう。</p>
+
+<figure class="viz" data-viz="ch14-call-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="再帰とメモ化の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">fib</span>(n, memo=<span class="tok-k">None</span>):</li><li>    <span class="tok-k">if</span> memo <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> n <span class="tok-k">in</span> memo:  <span class="tok-c"># メモ化版だけが表を見る</span></li><li>        <span class="tok-k">return</span> memo[n]</li><li>    <span class="tok-k">if</span> n &lt;= <span class="tok-n">1</span>:                          <span class="tok-c"># いちばん小さい場合</span></li><li>        best = n</li><li>    <span class="tok-k">else</span>:</li><li>        best = fib(n - <span class="tok-n">1</span>, memo) + fib(n - <span class="tok-n">2</span>, memo)</li><li>    <span class="tok-k">if</span> memo <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:                <span class="tok-c"># メモ化版だけが書き留める</span></li><li>        memo[n] = best</li><li>    <span class="tok-k">return</span> best</li><li></li><li><span class="tok-k">def</span> <span class="tok-f">rod</span>(n, p, memo=<span class="tok-k">None</span>):               <span class="tok-c"># p[i]：長さ i の値段</span></li><li>    <span class="tok-k">if</span> memo <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> n <span class="tok-k">in</span> memo:</li><li>        <span class="tok-k">return</span> memo[n]</li><li>    <span class="tok-k">if</span> n == <span class="tok-n">0</span>:                          <span class="tok-c"># 長さ 0 は売れない</span></li><li>        best = <span class="tok-n">0</span></li><li>    <span class="tok-k">else</span>:                               <span class="tok-c"># 最初に切り取る i をすべて試す</span></li><li>        best = <span class="tok-b">max</span>(p[i] + rod(n - i, p, memo)</li><li>                   <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>))</li><li>    <span class="tok-k">if</span> memo <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:</li><li>        memo[n] = best</li><li>    <span class="tok-k">return</span> best</li></ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>単純な再帰で <var>r</var>(<var>n</var>) を計算すると、呼び出しは全部で 2<sup><var>n</var></sup> 回になります。<var>r</var>(<var>n</var>) は <var>r</var>(<var>n</var> − 1)、<var>r</var>(<var>n</var> − 2)……<var>r</var>(0) までを呼び、<var>r</var>(<var>n</var> − 1) 自身もまた <var>r</var>(<var>n</var> − 2) 以下をすべてもう一度呼ぶので、長さが 1 増えるたびに仕事の量が 2 倍になるのです。長さ 20 なら 100 万回あまり、長さ 30 なら 10 億回以上の呼び出しが必要です。でもよく見ると、異なる部分問題は <var>r</var>(0) から <var>r</var>(<var>n</var>) までの <var>n</var> + 1 個しかありません。仕事のほとんどは、すでに計算したものの計算し直しなのです。</p>
+
+<h3>トップダウン：メモを加える</h3>
+<p>1 つ目の改善方法は、プログラムをほとんど変えずに済みます。最初は空の辞書 <code>memo</code> を用意し、<var>r</var>(<var>k</var>) を計算する前に、まず <code>k in memo</code> を確かめます。あればそのまま <code>memo[k]</code> を返し、なければ実際に計算して、終わったら <code>memo[k]</code> に書き留めます。図解の横のコードでは、引数 <code>memo</code> が <code>None</code> なら単純な再帰、空の辞書 <code>{}</code> を渡せばメモ化版になり、ほかの部分は 1 行も変える必要がありません。このテクニックを<strong>メモ化（memoization）</strong>と呼び、この書き方を<strong>トップダウン（top-down）</strong>とも呼びます。もとの大きな問題から出発して、必要になったものだけを計算するからです。</p>
+<p>図解でメモ化すると、木の枝のほとんどが青緑色の「メモを参照」ノードに変わり、そこから下には伸びなくなります。どの部分問題 <var>r</var>(<var>k</var>) も実際に展開されるのは 1 回だけで、展開するときに <var>k</var> 通りの最初の切れ目を試すので、仕事の総量は 1 + 2 + … + <var>n</var>、つまり Θ(<var>n</var><sup>2</sup>) です。2<sup><var>n</var></sup> から <var>n</var><sup>2</sup> へ。長さ 30 の棒なら、10 億回から数百回に減ります。</p>
+
+<h3>ボトムアップ：順番に表を埋める</h3>
+<p>2 つ目の方法は、向きを変えて考えます。<var>r</var>(<var>j</var>) に必要なのは、それより短い <var>r</var>(0) から <var>r</var>(<var>j</var> − 1) だけです。それなら、いちばん短いものから計算を始めて、順にいちばん長いものまで計算すればよいのです。<var>r</var>(<var>j</var>) を計算する時点で、必要なものはすべて表に入っていることが保証されているので、再帰さえ要らず、2 重ループで片付きます。この書き方を<strong>ボトムアップ（bottom-up）</strong>と呼びます。</p>
+<p>下の図解がその過程です。1 行目が価格表、2 行目が 1 マスずつ埋まっていく <var>r</var>[<var>j</var>]、3 行目の <var>s</var>[<var>j</var>] は「最高値になるとき、最初にどれだけの長さを切り取るか」を記録します。各ステップで黄色になる 2 マスが、今回使う「最初の 1 本の値段」と「残りの部分の最適な答え」です。価格表を自分で書き換えて、答えがどう変わるかを見ることもできます。</p>
+
+<figure class="viz" data-viz="ch14-rod-cutting">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="ボトムアップで棒を切り分ける Python コード"><li><span class="tok-k">def</span> <span class="tok-f">cut_rod</span>(prices, n):</li><li>    r = [<span class="tok-n">0</span>] * (n + <span class="tok-n">1</span>)              <span class="tok-c"># r[j]：長さ j の最高値</span></li><li>    s = [<span class="tok-n">0</span>] * (n + <span class="tok-n">1</span>)              <span class="tok-c"># s[j]：いちばん良い最初の切り取りの長さ</span></li><li>    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>):      <span class="tok-c"># 短いほうから長いほうへ</span></li><li>        best = -<span class="tok-n">1</span></li><li>        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, j + <span class="tok-n">1</span>):  <span class="tok-c"># 最初に長さ i を切り取る</span></li><li>            <span class="tok-k">if</span> prices[i] + r[j - i] &gt; best:</li><li>                best = prices[i] + r[j - i]</li><li>                s[j] = i</li><li>        r[j] = best</li><li>    pieces, k = [], n              <span class="tok-c"># 「最初の切り取り」をたどって戻る</span></li><li>    <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span>:</li><li>        pieces.append(s[k])</li><li>        k -= s[k]</li><li>    <span class="tok-k">return</span> r[n], pieces</li></ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>この価格表で最後まで計算すると、結果は次のようになります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>長さ <var>j</var></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+  <tbody>
+    <tr><td>最大収益 <var>r</var>[<var>j</var>]</td><td>0</td><td>2</td><td>5</td><td>9</td><td>11</td><td>14</td><td>18</td><td>20</td><td>23</td></tr>
+    <tr><td>最初の切り取り <var>s</var>[<var>j</var>]</td><td>—</td><td>1</td><td>2</td><td>3</td><td>1</td><td>2</td><td>3</td><td>1</td><td>2</td></tr>
+  </tbody>
+</table></div>
+
+<h3>答えだけでなく、切り方も知りたい</h3>
+<p>表の 2 行目は「最高でいくらで売れるか」を教えてくれ、3 行目は切り方を復元する手がかりになります。長さ 8 を例にしましょう。<var>s</var>[8] = 2 なので、最初に長さ 2 を切り取ります。残りは長さ 6 で、<var>s</var>[6] = 3 なので、次に 3 を切り取ります。残りは長さ 3 で、<var>s</var>[3] = 3 なので、そのまま売ります。したがっていちばん良い切り方は 2 + 3 + 3 で、5 + 9 + 9 = 23 円で売れます。</p>
+<p>これが 4 つ目のステップです。表を埋めるついでに「選択」を 1 つ記録しておき、最後にその選択をたどって戻ります。記録したのは切り方全体ではなく「最初の切れ目」だけだという点に注目してください。残りの部分の最初の切れ目も表に記録されているので、順に調べていけばつながるのです。この小さなテクニックは、ほとんどすべての動的計画法の問題で使えます。</p>
+
+<h3>部分問題グラフ</h3>
+<p>部分問題を 1 つの点として描き、「<var>r</var>(<var>a</var>) が <var>r</var>(<var>b</var>) を使う」なら <var>a</var> から <var>b</var> へ矢印を引くと、この問題の<strong>部分問題グラフ（subproblem graph）</strong>ができます。下は長さ 4 の部分問題グラフです。</p>
+<figure class="diagram">
+  <svg viewBox="0 8 520 142" role="img" aria-label="長さ 4 の棒の切り分けの部分問題グラフ：r(4)、r(3)、r(2)、r(1)、r(0) の 5 つの点があり、どの点からも自分より小さいすべての点へ矢印が出ている">
+    <g fill="none" stroke="var(--muted)" stroke-width="1.6">
+      <path d="M80,118 L138,118"/><path d="M66,99 Q160,20 254,97"/><path d="M66,99 Q210,-14 354,97"/><path d="M66,99 Q260,-48 454,97"/>
+      <path d="M180,118 L238,118"/><path d="M166,99 Q260,20 354,97"/><path d="M166,99 Q310,-14 454,97"/>
+      <path d="M280,118 L338,118"/><path d="M266,99 Q360,20 454,97"/>
+      <path d="M380,118 L438,118"/>
+    </g>
+    <g fill="var(--muted)">
+      <polygon points="138.0,118.0 130.0,122.4 130.0,113.6"/><polygon points="254.0,97.0 245.0,95.3 250.6,88.5"/><polygon points="354.0,97.0 345.0,95.6 350.4,88.6"/><polygon points="454.0,97.0 445.0,95.7 450.2,88.7"/>
+      <polygon points="238.0,118.0 230.0,122.4 230.0,113.6"/><polygon points="354.0,97.0 345.0,95.3 350.6,88.5"/><polygon points="454.0,97.0 445.0,95.6 450.4,88.6"/>
+      <polygon points="338.0,118.0 330.0,122.4 330.0,113.6"/><polygon points="454.0,97.0 445.0,95.3 450.6,88.5"/>
+      <polygon points="438.0,118.0 430.0,122.4 430.0,113.6"/>
+    </g>
+    <g stroke="var(--ink)" stroke-width="1.8" fill="var(--surface)">
+      <circle cx="60" cy="118" r="20"/><circle cx="160" cy="118" r="20"/><circle cx="260" cy="118" r="20"/><circle cx="360" cy="118" r="20"/><circle cx="460" cy="118" r="20"/>
+    </g>
+    <g fill="var(--ink)" font-size="13" text-anchor="middle" dominant-baseline="central">
+      <text x="60" y="118">r(4)</text><text x="160" y="118">r(3)</text><text x="260" y="118">r(2)</text><text x="360" y="118">r(1)</text><text x="460" y="118">r(0)</text>
+    </g>
+  </svg>
+  <figcaption>1 つの点が 1 つの部分問題で、矢印は「これを計算するには、先にあれを知る必要がある」ことを表します。ボトムアップの書き方は、いちばん右の r(0) から始めて、左へ向かって 1 つずつ点を計算していくことです。</figcaption>
+</figure>
+<p>部分問題グラフには、とても役に立つ使い道が 2 つあります。1 つ目に、ボトムアップの計算順序は「矢印の先にある点を先に計算する」こと、つまりこのグラフを逆向きにたどるトポロジカルソートの 1 つです（<a href="../../../ja/graph/elementary/">グラフの基本アルゴリズム</a>でこの言葉にまた出会います）。2 つ目に、実行時間を見積もれます。どの点も 1 回ずつ計算し、どの矢印も 1 回ずつ見るので、全体の時間はおよそ「点の数と矢印の数の和」に比例します。棒の切り分けは点が <var>n</var> + 1 個、矢印がおよそ <var>n</var><sup>2</sup> / 2 本なので、Θ(<var>n</var><sup>2</sup>) です。</p>
+
+<h3>2 つの書き方の選び方</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>トップダウン（メモ化）</th><th>ボトムアップ（表を埋める）</th></tr></thead>
+  <tbody>
+    <tr><td>書き方</td><td>再帰関数＋答えを記録する配列か辞書</td><td>ループで、決まった順番に表を埋める</td></tr>
+    <tr><td>どの部分問題を計算するか</td><td>本当に必要なものだけ</td><td>表の中のものをすべて</td></tr>
+    <tr><td>計算の順番</td><td>自分で考えなくてよい。再帰が自動で処理してくれる</td><td>必要なマスが計算済みになるよう、自分で並べる</td></tr>
+    <tr><td>余分な負担</td><td>再帰呼び出しのコスト。深すぎると再帰の上限を超えることも</td><td>ほとんどない。定数倍もたいてい小さい</td></tr>
+    <tr><td>メモリの節約</td><td>やや難しい</td><td>表の最後の数行だけ残せばよいことが多い</td></tr>
+  </tbody>
+</table></div>
+<p>2 つの書き方の時間計算量は、たいてい同じです。問題を解くとき、状態が複雑で表を埋める順番を考えにくいなら、まずトップダウン版を書いてみましょう。速さを求めるときや、再帰が深すぎるとき（Python の標準設定では、再帰はおよそ 1000 段まで）は、ボトムアップに書き直します。</p>
+
+<h2 id="s4">連鎖行列積</h2>
+<p>2 つ目の例は少し数学っぽく聞こえますが、ゆっくり進めます。行列の掛け算をよく覚えていなくても大丈夫です。知っておく必要があるのは 1 つだけです。<var>p</var> × <var>q</var> の行列に <var>q</var> × <var>r</var> の行列を掛けると <var>p</var> × <var>r</var> の行列ができ、そのために数の掛け算を <var>p</var> · <var>q</var> · <var>r</var> 回行います。</p>
+<p>行列の掛け算は結合法則を満たすので、A × B × C は先に (A × B) を計算してから C を掛けても、先に (B × C) を計算してから A を掛けても、結果はまったく同じです。でも、かかる手間は大きく違うことがあります。A が 2 × 20、B が 20 × 3、C が 3 × 15 だとしましょう。</p>
+<ul>
+  <li>(A × B) × C：まず 2 · 20 · 3 = 120 回で 2 × 3 の行列を作り、次に 2 · 3 · 15 = 90 回、合計 <strong>210</strong> 回です。</li>
+  <li>A × (B × C)：まず 20 · 3 · 15 = 900 回で 20 × 15 の行列を作り、次に 2 · 20 · 15 = 600 回、合計 <strong>1500</strong> 回です。</li>
+</ul>
+<p>括弧の位置が違うだけで、仕事の量が 7 倍以上も変わります。<strong>連鎖行列積問題</strong>とは、並んだ行列の大きさが与えられたとき、掛け算の総回数がいちばん少なくなる括弧の付け方を見つける問題です。実際に行列を掛け合わせるのではなく、「掛ける順番」を決めるだけだという点に注意してください。</p>
+<p>括弧の付け方の数はすぐに増えます。4 つの行列なら 5 通り、6 つなら 42 通り、10 個なら 4862 通りで、だいたい指数的に増えていきます。そこでまた動的計画法の出番です。</p>
+
+<h3>部分問題を見つける</h3>
+<p>行列に A<sub>1</sub>、A<sub>2</sub>、…、A<sub><var>n</var></sub> と番号を付け、<var>i</var> 番目の行列の大きさを <var>d</var><sub><var>i</var>−1</sub> × <var>d</var><sub><var>i</var></sub> とします（隣り合う行列の大きさはつながっていなければなりません）。最後の掛け算について考えてみましょう。括弧をどう付けても、最後には「A<sub><var>i</var></sub> から A<sub><var>k</var></sub> までの積」と「A<sub><var>k</var>+1</sub> から A<sub><var>j</var></sub> までの積」を掛けることになります。ただ、区切り <var>k</var> がどこなのかはわかりません。</p>
+<p>そこで部分問題は「A<sub><var>i</var></sub> から A<sub><var>j</var></sub> までの連続する行列を掛け合わせるのに、最少で何回かかるか」となり、これを <var>m</var>[<var>i</var>][<var>j</var>] と書きます。行列が 1 つだけなら掛け算は要らないので <var>m</var>[<var>i</var>][<var>i</var>] = 0、そうでなければすべての区切りを試します。</p>
+<div class="formula"><var>m</var>[<var>i</var>][<var>j</var>] = min<sub><var>i</var> ≤ <var>k</var> &lt; <var>j</var></sub> ( <var>m</var>[<var>i</var>][<var>k</var>] + <var>m</var>[<var>k</var>+1][<var>j</var>] + <var>d</var><sub><var>i</var>−1</sub> · <var>d</var><sub><var>k</var></sub> · <var>d</var><sub><var>j</var></sub> )</div>
+<p>3 つの項は順に、左半分そのものの最少回数、右半分そのものの最少回数、そして最後に 2 つの結果を掛け合わせる回数です（左の結果は <var>d</var><sub><var>i</var>−1</sub> × <var>d</var><sub><var>k</var></sub>、右は <var>d</var><sub><var>k</var></sub> × <var>d</var><sub><var>j</var></sub>）。</p>
+
+<h3>表を埋める順番：短いほうから長いほうへ</h3>
+<p>今回の表は 2 次元なので、埋める順番を少し考える必要があります。<var>m</var>[<var>i</var>][<var>j</var>] に必要なのはどれも、もっと短い区間です。そこで「区間の長さ」の順に埋めていきます。まず長さ 1（すべて 0）、次に長さ 2、長さ 3……と進み、最後に全体を埋めます。4 つの行列で、大きさが順に 5 × 4、4 × 6、6 × 2、2 × 7（つまり <var>d</var> = 5, 4, 6, 2, 7）の例で見てみましょう。</p>
+<ul>
+  <li>長さ 2：<var>m</var>[1][2] = 5 · 4 · 6 = 120、<var>m</var>[2][3] = 4 · 6 · 2 = 48、<var>m</var>[3][4] = 6 · 2 · 7 = 84。</li>
+  <li>長さ 3：<var>m</var>[1][3] は A<sub>1</sub> のあとで区切る（0 + 48 + 5 · 4 · 2 = 88）か、A<sub>2</sub> のあとで区切る（120 + 0 + 5 · 6 · 2 = 180）かで、88 を選びます。同じように <var>m</var>[2][4] = min(0 + 84 + 4 · 6 · 7, 48 + 0 + 4 · 2 · 7) = min(252, 104) = 104。</li>
+  <li>長さ 4：<var>m</var>[1][4] の区切りは 3 通りあり、0 + 104 + 140 = 244、120 + 84 + 210 = 414、88 + 0 + 70 = 158 なので、<strong>158</strong> を選びます。区切りは A<sub>3</sub> のあとです。</li>
+</ul>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>m</var>[<var>i</var>][<var>j</var>]</th><th><var>j</var> = 1</th><th><var>j</var> = 2</th><th><var>j</var> = 3</th><th><var>j</var> = 4</th></tr></thead>
+  <tbody>
+    <tr><td><var>i</var> = 1</td><td>0</td><td>120</td><td>88</td><td>158</td></tr>
+    <tr><td><var>i</var> = 2</td><td></td><td>0</td><td>48</td><td>104</td></tr>
+    <tr><td><var>i</var> = 3</td><td></td><td></td><td>0</td><td>84</td></tr>
+    <tr><td><var>i</var> = 4</td><td></td><td></td><td></td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p>復元の方法は棒の切り分けと同じで、各マスのいちばん良い区切りを記録しておきます。全体は A<sub>3</sub> のあとで区切られ、左半分の A<sub>1</sub>A<sub>2</sub>A<sub>3</sub> はさらに A<sub>1</sub> のあとで区切られるので、いちばん良い順番は ((A<sub>1</sub>(A<sub>2</sub>A<sub>3</sub>))A<sub>4</sub>) で、掛け算は 158 回で済みます。いちばん悪い ((A<sub>1</sub>A<sub>2</sub>)(A<sub>3</sub>A<sub>4</sub>)) では 414 回かかります。</p>
+<p>表にはおよそ <var>n</var><sup>2</sup> / 2 個のマスがあり、各マスで最大 <var>n</var> 個の区切りを試すので、時間は Θ(<var>n</var><sup>3</sup>)、メモリは Θ(<var>n</var><sup>2</sup>) です。すべての括弧の付け方を試す指数時間と比べれば、もう雲泥の差です。このように「区間の中で区切りを 1 つ選ぶ」書き方は、競技プログラミングでは<strong>区間 DP</strong> と呼ばれます。このあとの最適二分探索木も同じ形をしています。</p>
+
+<h2 id="s5">最長共通部分列</h2>
+<p>文字列から「いくつかの文字を選び出し、前後の順番は変えない」でできる新しい文字列を<strong>部分列（subsequence）</strong>と呼びます。たとえば ONE は STONE の部分列（3、4、5 文字目を選ぶ）で、SNE もそうです。でも ENO は順番が変わっているので部分列ではありません。部分列は連続していなくてよい、という点に注意してください。これが「部分文字列」との最大の違いです。</p>
+<p><strong>最長共通部分列（longest common subsequence、略して LCS）</strong>の問題はこうです。2 つの文字列 <var>x</var> と <var>y</var> があるとき、両方の部分列になっている文字列のうち、いちばん長いのはどれでしょうか。たとえば STONE と LONGEST の LCS は ONE で、長さは 3 です。この問題はとても実用的です。2 つのファイルのどこが違うかを比べるツール（<code>diff</code> やバージョン管理システムなど）や、2 つの DNA 配列がどれくらい似ているかの比較は、どれもよく似た考え方に基づいています。</p>
+<p>総当たりなら、<var>x</var> の部分列を 1 つずつ書き出して、それが <var>y</var> の部分列かどうかを調べます。長さ <var>m</var> の文字列には 2<sup><var>m</var></sup> 個の部分列があり、長さ 50 なら 1000 兆個を超えます。とても無理です。</p>
+
+<h3>最後の文字を見る</h3>
+<p>ここでの鍵となる観察は少し抽象的なので、ゆっくり進めましょう。<var>x</var> の先頭 <var>i</var> 文字を <var>x</var> の「接頭辞」<var>x</var><sub><var>i</var></sub> と呼び、<var>x</var><sub><var>i</var></sub> と <var>y</var><sub><var>j</var></sub> の LCS の長さを <var>c</var>[<var>i</var>][<var>j</var>] と書きます。ここで、2 つの接頭辞の「最後の文字」だけに注目します。</p>
+<ul>
+  <li><strong>2 つの最後の文字が同じなら</strong>（たとえばどちらも E）：その 2 つをペアにして、共通部分列のいちばん後ろに置きます。その前の部分は、両方からこの文字を取り除いた残りの LCS です。したがって <var>c</var>[<var>i</var>][<var>j</var>] = <var>c</var>[<var>i</var> − 1][<var>j</var> − 1] + 1 です。</li>
+  <li><strong>2 つの最後の文字が違うなら</strong>：2 つが同時に共通部分列の最後の位置に来ることはありえないので、少なくとも一方は使われません。<var>x</var> の最後の文字を捨てる（答えは <var>c</var>[<var>i</var> − 1][<var>j</var>]）か、<var>y</var> の最後の文字を捨てる（答えは <var>c</var>[<var>i</var>][<var>j</var> − 1]）かのどちらかで、大きいほうを取ります。</li>
+  <li><strong>どちらか一方が空なら</strong>：共通の文字は 1 つもないので、<var>c</var>[<var>i</var>][0] = <var>c</var>[0][<var>j</var>] = 0 です。</li>
+</ul>
+<aside class="callout think"><p class="callout-title">考えてみよう</p><p>最後の文字が同じとき、「すぐにペアにする」と損をすることはないのでしょうか。損はしません。ある最長共通部分列がこのペアを使っていないとすると、その最後の文字は両方でもっと前の位置にあるはずです。その最後の文字をこのペアに取り替えても、長さは変わらず、やはり共通部分列のままです。だから、このペアを使う最良の答えが必ずあり、安心してペアにしてかまいません。このように「最適解を少し取り替えて、ある選択が損をしないことを示す」議論は、次の章の貪欲法でたくさん使います。</p></aside>
+
+<h3>インタラクティブな図解：表を埋めて復元する</h3>
+<p>左に <var>x</var>、上に <var>y</var> を書き、∅ はまだ 1 文字も取っていないことを表します。各マスの数字の前には小さな矢印があり、そのマスの答えがどこから来たかを記録しています。↖ は 2 つの文字をペアにしたこと、↑ は <var>x</var> の文字を捨てたこと、← は <var>y</var> の文字を捨てたことを表します。表が埋まったら、右下から矢印に沿って左上へ戻り、↖ に出会ったらその文字を受け取ります。最後に逆順に並べれば答えです。入力欄に自分で 2 つの文字列を入れて試すこともできます。「日本語でもできます」を押すと、ひらがなの例も見られます。</p>
+
+<figure class="viz" data-viz="ch14-lcs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="最長共通部分列の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">lcs</span>(x, y):</li><li>    m, n = <span class="tok-b">len</span>(x), <span class="tok-b">len</span>(y)</li><li>    c = [[<span class="tok-n">0</span>] * (n + <span class="tok-n">1</span>) <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(m + <span class="tok-n">1</span>)]  <span class="tok-c"># 境界はすべて 0</span></li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, m + <span class="tok-n">1</span>):</li><li>        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>):</li><li>            <span class="tok-k">if</span> x[i - <span class="tok-n">1</span>] == y[j - <span class="tok-n">1</span>]:</li><li>                c[i][j] = c[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>] + <span class="tok-n">1</span>  <span class="tok-c"># ↖ ペアにする</span></li><li>            <span class="tok-k">else</span>:                              <span class="tok-c"># ↑ または ←</span></li><li>                c[i][j] = <span class="tok-b">max</span>(c[i - <span class="tok-n">1</span>][j], c[i][j - <span class="tok-n">1</span>])</li><li>    picked, i, j = [], m, n</li><li>    <span class="tok-k">while</span> i &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> j &gt; <span class="tok-n">0</span>:          <span class="tok-c"># 右下から戻っていく</span></li><li>        <span class="tok-k">if</span> x[i - <span class="tok-n">1</span>] == y[j - <span class="tok-n">1</span>]:    <span class="tok-c"># ↖：この文字を受け取る</span></li><li>            picked.append(x[i - <span class="tok-n">1</span>])</li><li>            i, j = i - <span class="tok-n">1</span>, j - <span class="tok-n">1</span></li><li>        <span class="tok-k">elif</span> c[i - <span class="tok-n">1</span>][j] &gt;= c[i][j - <span class="tok-n">1</span>]:  <span class="tok-c"># ↑</span></li><li>            i -= <span class="tok-n">1</span></li><li>        <span class="tok-k">else</span>:                       <span class="tok-c"># ←</span></li><li>            j -= <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> <span class="tok-s">&quot;&quot;</span>.join(<span class="tok-b">reversed</span>(picked))</li></ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>コードで <code>x[i - 1]</code> と書いているのは、配列の番号が 0 から始まるからです。表の <var>i</var> 行目は「先頭 <var>i</var> 文字」を表し、その最後の文字がちょうど <code>x[i - 1]</code> になります。この「1 つずれ」は間違えやすいので、プログラムを書くときは少し気をつけてください。</p>
+<p>表は (<var>m</var> + 1) × (<var>n</var> + 1) マスで、各マスは定数時間しかかからないので、表を埋めるのは Θ(<var>mn</var>) です。復元では 1 歩ごとに上か左へ少なくとも 1 マス進むので、多くても <var>m</var> + <var>n</var> 歩です。長さだけが必要で復元が要らないなら、表を 2 行だけ残せばよく、メモリは Θ(<var>mn</var>) から Θ(min(<var>m</var>, <var>n</var>)) に減ります。とても長い 2 つの文字列を比べるときには、この点が大事になります。</p>
+<p>もう 1 つ知っておきたいことがあります。LCS は 1 つとは限りません。たとえば GARDEN と DANGER の LCS の長さは 2 ですが、AE、AN、AR、DE、DN、GE、GR のどれもが答えです。復元のときに「上と左が同じ大きさ」のマスに出会ったら、どちらへ進んでもかまいません。進み方によって別の答えが見つかりますが、どれも正解です。</p>
+
+<h2 id="s6">最適二分探索木</h2>
+<p>この節は気楽にざっと眺める程度で大丈夫です。書き方は連鎖行列積とほとんど同じです。ソート済みのいくつかのキーを<a href="../../../ja/data-structures/binary-search-trees/">二分探索木</a>に入れたいとします。しかも、それぞれのキーが何回検索されるかが前もってわかっているとします。1 つのキーを検索するコストは、木の中でのそのキーの深さ（根から数えて何回比較するか）です。どう並べれば、検索コストの合計がいちばん小さくなるでしょうか。</p>
+<p>直感的には「いちばんよく検索されるキーを根に置く」と考えたくなりますが、残念ながらそれが正しいとは限りません。3 つのキー A &lt; B &lt; C があり、検索される回数がそれぞれ 40、25、35 だとしましょう。</p>
+<ul>
+  <li>いちばんよく検索される A を根に置くと、B と C は右側にしか置けません。いちばん良くても C が 2 段目、B が 3 段目で、コストは 40 · 1 + 35 · 2 + 25 · 3 = 185 です。</li>
+  <li>検索回数がいちばん少ない B を根に置き、A と C をそれぞれ左右の子にすると、コストは 25 · 1 + 40 · 2 + 35 · 2 = 175 で、かえってこちらのほうが良くなります。</li>
+</ul>
+<p>理由は、木の形も大事だからです。B は真ん中にあるので、根に置けば両側とも 1 段だけで済みます。このように「局所的には最良に見える選択が、全体では最良ではない」状況こそ、動的計画法が必要だという合図です。</p>
+<p>部分問題は「キー <var>i</var> から <var>j</var> までで最良の探索木を作るとき、コストはいくらか」で、これを <var>e</var>[<var>i</var>][<var>j</var>] と書きます。どのキー <var>r</var> を根にするかをすべて試します。左の部分木は <var>i</var> から <var>r</var> − 1 までの最良の木、右の部分木は <var>r</var> + 1 から <var>j</var> までの最良の木です。部分木をまるごと <var>r</var> の下にぶら下げると、中のどのキーも 1 段深くなるので、この区間のすべてのキーの検索回数の合計 <var>w</var>(<var>i</var>, <var>j</var>) を足す必要があります。</p>
+<div class="formula"><var>e</var>[<var>i</var>][<var>j</var>] = min<sub><var>i</var> ≤ <var>r</var> ≤ <var>j</var></sub> ( <var>e</var>[<var>i</var>][<var>r</var> − 1] + <var>e</var>[<var>r</var> + 1][<var>j</var>] ) + <var>w</var>(<var>i</var>, <var>j</var>)</div>
+<p>空の区間のコストは 0 です。同じように区間の長さが短いほうから表を埋めれば、時間は Θ(<var>n</var><sup>3</sup>) です。完全な版では「存在しないキーを検索した」回数も計算に入れますが、考え方はまったく同じで、項がいくつか増えるだけです。興味があれば、この問題には時間を Θ(<var>n</var><sup>2</sup>) に縮める巧妙な高速化があることも知っておくとよいでしょう。ただ、それは発展的な内容です。</p>
+
+<h2 id="s7">動的計画法が使えるのはどんなときか</h2>
+<p>たくさんの例を見てきたので、ここで整理しましょう。ある問題に動的計画法が向いているのは、どんな条件を満たすときでしょうか。主に 2 つあります。</p>
+
+<h3>1 つ目の条件：最適部分構造</h3>
+<p><strong>最適部分構造（optimal substructure）</strong>とは、最適解に含まれる部分問題の解が、それ自身もその部分問題の最適解になっている、という性質です。棒の切り分けでは、いちばん良い切り方から最初の 1 本を除いた残りも、その長さでのいちばん良い切り方になっています。連鎖行列積では、いちばん良い括弧の付け方の、最後の掛け算の両側の部分も、それぞれいちばん良い括弧の付け方になっています。</p>
+<p>証明の方法はほぼいつも同じ手で、「切り貼り」と呼ばれることもあります。最適解の中のある部分問題の解がいちばん良いものではないと仮定します。するとそれを切り取って、その部分問題のもっと良い解を貼り付ければ、全体がもっと良くなり、「もとが最適解だった」ことに矛盾します。だから部分問題の解もいちばん良いものでなければなりません。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>どんな問題にも最適部分構造があるわけではありません。グラフで「最短経路」を探す問題にはあります。a から c への最短経路が b を通るなら、a から b までの部分も必ず最短です。ところが「最長の単純な経路」（同じ点を 2 度通らない経路）を探す問題にはありません。a から c への最長の単純な経路が b を通っていても、a から b までの部分が、a から b への最長の単純な経路になるとは限りません。問題は、2 つの部分経路が互いに影響し合うことです。左半分で使った点は、右半分ではもう使えません。「切り貼り」がうまくいくには、部分問題どうしが<strong>互いに独立</strong>でなければなりません。</p></aside>
+
+<h3>2 つ目の条件：重複する部分問題</h3>
+<p><strong>重複する部分問題（overlapping subproblems）</strong>とは、再帰の途中で同じ部分問題が何度も出てくることです。まさに最初の図解で何度も計算されていたノードがそれです。部分問題が一度も重複しないなら、答えを書き留めても意味がありません。そのときに使うのは<a href="../../../ja/basics/divide-and-conquer/">分割統治法</a>です。たとえば<a href="../../../ja/sorting/merge-sort/">マージソート</a>は配列を半分に分けますが、2 つの半分はまったく別のデータで重なることがないので、メモは要りません。</p>
+<p>言いかえると、分割統治法も動的計画法も「小さな問題に分けてから組み合わせる」点は同じで、違いは小さな問題が重複するかどうかです。重複するなら答えを書き留める。それが動的計画法です。</p>
+
+<h3>設計するときのちょっとしたコツ</h3>
+<ul>
+  <li><strong>まず漸化式を書き、それから計算方法を考える。</strong>漸化式が正しければ、残りはすべて技術的な問題です。行き詰まったら、「最後の一手にはどんな選択肢がある？」と自分に問い直しましょう。</li>
+  <li><strong>部分問題の数が表の大きさを決め、各部分問題の選択肢の数が各マスの仕事量を決める。</strong>この 2 つを掛けたものが、だいたいの時間計算量です。</li>
+  <li><strong>まず小さな例で表を手計算してみる。</strong>境界や 1 つずれのような多くの間違いは、3、4 マスを手で計算するだけで見えてきます。</li>
+</ul>
+
+<h2 id="s8">問題を解くときによく出るタイプ</h2>
+<p>動的計画法は、プログラミングの検定や技術面接でいちばんよく出るテーマの 1 つです。ここでは最も代表的な 4 つのタイプをまとめます。どれもこの章の考え方を少し変えただけです。そのうちいくつかはノートブックで練習でき、ページのいちばん下には解答例もそろっています。</p>
+
+<h3>0/1 ナップサック</h3>
+<p>重さ <var>W</var> まで入るナップサックと <var>n</var> 個の品物があり、それぞれに重さと価値があります。どの品物も多くても 1 回しか入れられないとき、価値の合計は最大でいくらになるでしょうか。状態は「先頭 <var>i</var> 個の品物だけを考え、容量が <var>w</var>」で、最後の品物については入れるか入れないかの 2 択しかありません。</p>
+<div class="formula">best[<var>i</var>][<var>w</var>] = max( best[<var>i</var> − 1][<var>w</var>],　best[<var>i</var> − 1][<var>w</var> − 重さ<sub><var>i</var></sub>] + 価値<sub><var>i</var></sub> )</div>
+<p>時間は Θ(<var>nW</var>) です。実装では 1 次元配列だけを使うことが多く、その場合は容量を<strong>大きいほうから小さいほうへ</strong>更新しないと、同じ品物が 2 回入ってしまいます。次の章で見るように、品物を切り分けて一部だけ入れられるなら貪欲法で十分です。でも、どの品物も丸ごとしか入れられないときは、動的計画法が欠かせません。</p>
+
+<h3>硬貨の両替</h3>
+<p>何種類かの額面の硬貨があるとき、ある金額をちょうど作るには最少で何枚必要でしょうか。状態は金額 <var>a</var> で、最後の 1 枚の額面に何通りかの選択肢があります。need[<var>a</var>] = min(need[<var>a</var> − <var>c</var>] + 1) です。もう 1 つよくある聞き方は「作り方は何通りあるか」で、こちらは特に注意が必要です。「組み合わせ」（順番は区別しない）だけを数えたいなら、外側のループで額面を、内側のループで金額を回します。そうしないと、1 + 5 と 5 + 1 が 2 通りと数えられてしまいます。</p>
+
+<h3>最長増加部分列</h3>
+<p>数の列から（順番は変えずに）いくつかを選び、真に増加するように並べるとき、最長で何個選べるでしょうか。状態は「<var>i</var> 番目の数で終わる」で、答えは、それより前にあってそれより小さい数のうちいちばん良いものに 1 を足したものです。これで Θ(<var>n</var><sup>2</sup>) になります。さらに「各長さについて、末尾が最小でいくつになれるか」を記録するように変えて、<a href="../../../ja/searching/binary-search/">二分探索</a>と組み合わせると、Θ(<var>n</var> log <var>n</var>) まで速くなります。</p>
+
+<h3>編集距離</h3>
+<p>1 つの文字列を別の文字列に変えるとき、1 回の操作で 1 文字を挿入・削除・置き換えできるとすると、最少で何回の操作が必要でしょうか。これは LCS とよく似ています。2 つの接頭辞の最後の文字を見て、同じなら手間はかからず、違うなら削除・挿入・置き換えの 3 つのうちいちばん安いものを選んで 1 を足します。スペルチェックが「もしかして……？」と提案してくれる裏側でも、よく使われています。</p>
+
+<h2 id="s9">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>部分問題（状態）</th><th>各マスの選択肢</th><th>時間</th><th>メモリ</th></tr></thead>
+  <tbody>
+    <tr><td>棒の切り分け</td><td><var>n</var> + 1 通りの長さ</td><td>最初に切り取る長さ（≤ <var>n</var> 通り）</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var>)</td></tr>
+    <tr><td>連鎖行列積</td><td>約 <var>n</var><sup>2</sup> / 2 個の区間</td><td>区切り（≤ <var>n</var> 通り）</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>最長共通部分列</td><td>(<var>m</var> + 1)(<var>n</var> + 1) 組の接頭辞</td><td>ペアにするか一方を捨てる（定数通り）</td><td>Θ(<var>mn</var>)</td><td>Θ(<var>mn</var>)、長さだけなら Θ(min(<var>m</var>, <var>n</var>))</td></tr>
+    <tr><td>最適二分探索木</td><td>約 <var>n</var><sup>2</sup> / 2 個の区間</td><td>どれを根にするか（≤ <var>n</var> 通り）</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>0/1 ナップサック</td><td><var>n</var> × <var>W</var></td><td>入れるか入れないか（2 通り）</td><td>Θ(<var>nW</var>)</td><td>Θ(<var>W</var>)（1 次元の書き方）</td></tr>
+    <tr><td>最少の硬貨の枚数</td><td>金額 0 から <var>A</var></td><td>最後の 1 枚の額面（<var>k</var> 通り）</td><td>Θ(<var>kA</var>)</td><td>Θ(<var>A</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>表のナップサックと硬貨の両替は、時間が入力の個数だけでなく「数値の大きさ」<var>W</var>、<var>A</var> にも左右されます。<var>W</var> がとても大きい（たとえば 10 億）と、こうした表は埋めきれません。これは覚えておく価値のある制約です。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch14-dynamic-programming.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">cut_rod</span>(prices, n):
+    <span class="tok-s">&quot;&quot;&quot;(長さ n の棒を最高でいくらで売れるか, いちばん良い切り方の 1 つ) を返します。prices[i] は長さ i の値段で、prices[0] = 0 です。&quot;&quot;&quot;</span>
+    r = [<span class="tok-n">0</span>] * (n + <span class="tok-n">1</span>)              <span class="tok-c"># r[j]：長さ j の最高値。r[0] = 0</span>
+    s = [<span class="tok-n">0</span>] * (n + <span class="tok-n">1</span>)              <span class="tok-c"># s[j]：r[j] を達成するときの最初の切り取りの長さ</span>
+    <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>):      <span class="tok-c"># 短いほうから。必要な r[j - i] はもう求まっている</span>
+        best = -<span class="tok-n">1</span>
+        <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, j + <span class="tok-n">1</span>):  <span class="tok-c"># 最初に長さ i を切り取る</span>
+            <span class="tok-k">if</span> prices[i] + r[j - i] &gt; best:
+                best = prices[i] + r[j - i]
+                s[j] = i
+        r[j] = best
+    pieces, k = [], n              <span class="tok-c"># 「最初の切り取り」を順にたどって、切り方を復元する</span>
+    <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span>:
+        pieces.append(s[k])
+        k -= s[k]
+    <span class="tok-k">return</span> r[n], pieces
+
+
+<span class="tok-k">def</span> <span class="tok-f">lcs</span>(x, y):
+    <span class="tok-s">&quot;&quot;&quot;x と y の最長共通部分列を 1 つ返します。&quot;&quot;&quot;</span>
+    m, n = <span class="tok-b">len</span>(x), <span class="tok-b">len</span>(y)
+    c = [[<span class="tok-n">0</span>] * (n + <span class="tok-n">1</span>) <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(m + <span class="tok-n">1</span>)]
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, m + <span class="tok-n">1</span>):
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>):
+            <span class="tok-k">if</span> x[i - <span class="tok-n">1</span>] == y[j - <span class="tok-n">1</span>]:
+                c[i][j] = c[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>] + <span class="tok-n">1</span>          <span class="tok-c"># 最後の文字どうしをペアにする</span>
+            <span class="tok-k">else</span>:
+                c[i][j] = <span class="tok-b">max</span>(c[i - <span class="tok-n">1</span>][j], c[i][j - <span class="tok-n">1</span>])
+    picked, i, j = [], m, n
+    <span class="tok-k">while</span> i &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> j &gt; <span class="tok-n">0</span>:                             <span class="tok-c"># 右下から左上へ戻る</span>
+        <span class="tok-k">if</span> x[i - <span class="tok-n">1</span>] == y[j - <span class="tok-n">1</span>]:
+            picked.append(x[i - <span class="tok-n">1</span>])
+            i, j = i - <span class="tok-n">1</span>, j - <span class="tok-n">1</span>
+        <span class="tok-k">elif</span> c[i - <span class="tok-n">1</span>][j] &gt;= c[i][j - <span class="tok-n">1</span>]:
+            i -= <span class="tok-n">1</span>
+        <span class="tok-k">else</span>:
+            j -= <span class="tok-n">1</span>
+    <span class="tok-k">return</span> <span class="tok-s">&quot;&quot;</span>.join(<span class="tok-b">reversed</span>(picked))</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>動的計画法（Dynamic Programming）</strong><span>ch14-dynamic-programming.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch14-dynamic-programming.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch14-dynamic-programming.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch14-dynamic-programming.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch14-dynamic-programming.ipynb" download="ch14-dynamic-programming.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s10">練習問題</h2>
+<details class="exercise">
+  <summary>長さ 1、2、3、4 の棒がそれぞれ 2、6、7、10 円で売れます。ボトムアップの方法で r[1] から r[4] を求め、長さ 4 のいちばん良い切り方を答えてください。</summary>
+  <p>短いほうから計算します。<var>r</var>[1] はそのまま売るしかないので 2 です。<var>r</var>[2] = max(<var>p</var>[1] + <var>r</var>[1], <var>p</var>[2] + <var>r</var>[0]) = max(2 + 2, 6 + 0) = 6。<var>r</var>[3] = max(2 + <var>r</var>[2], 6 + <var>r</var>[1], 7 + <var>r</var>[0]) = max(8, 8, 7) = 8。</p>
+  <p><var>r</var>[4] = max(2 + <var>r</var>[3], 6 + <var>r</var>[2], 7 + <var>r</var>[1], 10 + <var>r</var>[0]) = max(10, 12, 9, 10) = 12 です。最大値になるのは「最初に 2 を切り取る」ときで、残りの長さ 2 もそのまま売るのがいちばん良いので、いちばん良い切り方は 2 + 2 で、12 円で売れます。そのまま 1 本で売ると 10 円にしかならないので、切ったほうが得なのです。</p>
+</details>
+<details class="exercise">
+  <summary>階段を上るとき、1 歩で 1 段、2 段、3 段のどれかを上れます。6 段の階段の上り方は全部で何通りでしょうか。漸化式を書いてから計算してください。</summary>
+  <p>最後の 1 歩は 1 段、2 段、3 段のどれかなので、<var>T</var>(<var>n</var>) = <var>T</var>(<var>n</var> − 1) + <var>T</var>(<var>n</var> − 2) + <var>T</var>(<var>n</var> − 3) です。出発点は <var>T</var>(0) = 1（その場に立っているのも「もう着いている」1 通りと数えます）、<var>T</var>(1) = 1、<var>T</var>(2) = 2 です。</p>
+  <p>あとは順に計算します。<var>T</var>(3) = 2 + 1 + 1 = 4、<var>T</var>(4) = 4 + 2 + 1 = 7、<var>T</var>(5) = 7 + 4 + 2 = 13、<var>T</var>(6) = 13 + 7 + 4 = 24。したがって上り方は全部で 24 通りです。直近の 3 つの数だけを覚えておけばよいので、メモリは定数で済みます。</p>
+</details>
+<details class="exercise">
+  <summary>SUNDAY と MONDAY の最長共通部分列は何でしょうか。長さはいくつですか。</summary>
+  <p>最後の文字から見ていきます。どちらも Y なのでペアにします。その前もどちらも A、どちらも D、どちらも N で、どれもペアにできます。さらに前の SU と MO には共通の文字が 1 つもありません。したがって LCS は NDAY で、長さは 4 です。</p>
+  <p>表を埋めてみると、右下の斜めの線上に ↖ が 4 マス続き、数字が 1 から 4 まで 1 つずつ増えていくのが見えます。一方、左上の S と U の 2 行はすべて 0 です。</p>
+</details>
+<details class="exercise">
+  <summary>3 つの行列の大きさが順に 10 × 2、2 × 8、8 × 5 です。どちらの括弧の付け方が良いでしょうか。それぞれ掛け算は何回必要ですか。</summary>
+  <p>(A<sub>1</sub>A<sub>2</sub>)A<sub>3</sub>：まず 10 · 2 · 8 = 160 回で 10 × 8 を作り、次に 10 · 8 · 5 = 400 回、合計 560 回です。</p>
+  <p>A<sub>1</sub>(A<sub>2</sub>A<sub>3</sub>)：まず 2 · 8 · 5 = 80 回で 2 × 5 を作り、次に 10 · 2 · 5 = 100 回、合計 180 回です。したがって先に A<sub>2</sub>A<sub>3</sub> を計算するほうが良く、仕事の量はおよそ 3 分の 1 で済みます。直感的には、先に「真ん中の大きな 8」を片付けてしまえば、あとの行列はどれも小さくなる、ということです。</p>
+</details>
+<details class="exercise">
+  <summary>ナップサックには重さ 6 まで入り、品物が 3 つあります：（重さ 2、価値 5）、（重さ 3、価値 7）、（重さ 4、価値 9）。どれも多くて 1 回しか入れられません。価値の合計は最大でいくらでしょうか。また、毎回「価値 ÷ 重さ」がいちばん高い品物から入れていくと、いくらになりますか。</summary>
+  <p>入る組み合わせは、1 つだけ入れる（5、7、9）、1 つ目と 2 つ目（重さ 5、価値 12）、1 つ目と 3 つ目（重さ 6、価値 14）です。2 つ目と 3 つ目は重さ 7 で入りません。したがって最大は 14 です。</p>
+  <p>「価値 ÷ 重さ」は順に 2.5、2.33、2.25 なので、貪欲法はまず 1 つ目、次に 2 つ目を入れ、重さ 5、価値 12 になります。残りの容量 1 には 3 つ目が入らないので、最後は 12 にしかなりません。0/1 ナップサックは単純な貪欲法では解けず、「入れるか入れないか」の組み合わせを動的計画法で試す必要がある、ということがわかります。</p>
+</details>
+<details class="exercise">
+  <summary>メモ化してフィボナッチ数 F(n)（n ≥ 1）を計算すると、なぜ呼び出しは全部で 2n − 1 回だけなのでしょうか。</summary>
+  <p>どの F(<var>k</var>)（<var>k</var> は 0 から <var>n</var>）も、最初に呼ばれたときにだけ実際に展開されます。F(<var>k</var>)（<var>k</var> ≥ 2）を展開すると、F(<var>k</var> − 1) と F(<var>k</var> − 2) の 2 回の呼び出しが出ます。</p>
+  <p>F(<var>n</var>) から出発すると、まず F(<var>n</var> − 1) が呼ばれて最後まで計算されるので、F(<var>n</var> − 2) の番が来たときにはもうメモに入っていて、メモを見るだけの 1 回で済みます。言いかえると、展開されるのは F(<var>n</var>)、F(<var>n</var> − 1)、…、F(2) の <var>n</var> − 1 個で、それぞれが 2 回ずつ呼び出しを出すので合計 2(<var>n</var> − 1) 回、それにいちばん最初に F(<var>n</var>) を呼ぶ 1 回を足して、全部で 2<var>n</var> − 1 回です。インタラクティブな図解でも、メモ化した F(5) の呼び出しは 9 回で、ちょうど 2 · 5 − 1 です。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/6/674.pdf">UVa 674 - Coin Change</a><span class="p-algo">動的計画法（組み合わせの数え上げ：額面を一種類ずつ加えていき、同じ硬貨の組を並び順違いで重複して数えない）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva674_coin_change.py">解法を見る →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/104/10405.pdf">UVa 10405 - Longest Common Subsequence</a><span class="p-algo">動的計画法（最長共通部分列、表は 2 行だけ保持）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10405_longest_common_subsequence.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/edit-distance/">72. Edit Distance</a><span class="p-algo">動的計画法（二次元の表、2 行だけ保持して省メモリ）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0072_edit_distance.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/longest-increasing-subsequence/">300. Longest Increasing Subsequence</a><span class="p-algo">動的計画法の考え方を二分探索で高速化（「各長さについて、末尾をどこまで小さくできるか」）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0300_longest_increasing_subsequence.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/coin-change/">322. Coin Change</a><span class="p-algo">動的計画法（ボトムアップで表を埋める：各金額を作るのに必要な最少の硬貨枚数）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0322_coin_change.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s11">次に学ぶこと</h2>
+<p>動的計画法はとても強力ですが、ありうる選択をすべて一通り試す必要があります。もっと運の良い問題もあります。どの一手にも「いちばん良さそうな」選択があり、それを選んでも決して損をしないと証明できるなら、表をまるごと埋める必要はありません。次の章の<a href="../../../ja/techniques/greedy/">貪欲法</a>では、そうした場合と、貪欲な考え方が本当に信頼できるかどうかを見分ける方法を学びます。</p>
+<p>このあとのグラフの章でも、動的計画法には何度も出会います。<a href="../../../ja/graph/shortest-paths/">単一始点最短経路</a>のベルマン–フォード法も、<a href="../../../ja/graph/all-pairs-shortest-paths/">全点対最短経路</a>のフロイド–ワーシャル法も、本質的には表の上で 1 マスずつ最短距離を埋めていくものです。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch14"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/data-structures/red-black-trees/"><small>前へ · 第 13 章</small><span>赤黒木</span></a><a class="next" href="../../../ja/techniques/greedy/"><small>次へ · 第 15 章</small><span>貪欲法</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">動的計画法の 4 つのステップ</a></li><li><a href="#s3">棒の切り分け問題</a></li><li><a href="#s4">連鎖行列積</a></li><li><a href="#s5">最長共通部分列</a></li><li><a href="#s6">最適二分探索木</a></li><li><a href="#s7">動的計画法が使えるのはどんなときか</a></li><li><a href="#s8">問題を解くときによく出るタイプ</a></li><li><a href="#s9">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s10">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s11">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

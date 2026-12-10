@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>二分探索木（BST）をわかりやすく図解：探索・挿入・削除・走査の仕組み｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="二分探索木（BST）をアニメーションでやさしく解説します。左が小さく右が大きいという規則、通りがけ順でソート済みの順番が得られる理由、最小値と後続、挿入と 3 つの削除パターン、ランダムな順番なら高さが平均 O(log n) なのにソート済みのデータでは一直線になってしまう理由まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/data-structures/binary-search-trees/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/data-structures/binary-search-trees/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/data-structures/binary-search-trees/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/data-structures/binary-search-trees/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/data-structures/binary-search-trees/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="二分探索木（Binary Search Tree）">
+<meta property="og:description" content="二分探索木（BST）をアニメーションでやさしく解説します。左が小さく右が大きいという規則、通りがけ順でソート済みの順番が得られる理由、最小値と後続、挿入と 3 つの削除パターン、ランダムな順番なら高さが平均 O(log n) なのにソート済みのデータでは一直線になってしまう理由まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/data-structures/binary-search-trees/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/bst.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "二分探索木（Binary Search Tree）",
+   "description": "二分探索木（BST）をアニメーションでやさしく解説します。左が小さく右が大きいという規則、通りがけ順でソート済みの順番が得られる理由、最小値と後続、挿入と 3 つの削除パターン、ランダムな順番なら高さが平均 O(log n) なのにソート済みのデータでは一直線になってしまう理由まで。",
+   "url": "https://algorithm.sectools.tw/ja/data-structures/binary-search-trees/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "二分探索木",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT26M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "二分探索木",
+     "item": "https://algorithm.sectools.tw/ja/data-structures/binary-search-trees/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch12" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../data-structures/binary-search-trees/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/data-structures/binary-search-trees/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/data-structures/binary-search-trees/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12" aria-current="page"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-III">第 III 部　データ構造</a></li><li aria-current="page">二分探索木</li></ol></nav>
+<p class="eyebrow">第 12 章 · 第 III 部 データ構造</p>
+<h1>二分探索木（Binary Search Tree）</h1>
+<p class="en" lang="en">Binary Search Trees</p>
+<ul class="chips"><li>約 26 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">ソート済みの配列なら二分探索ですばやく探せますが、数を 1 つ挿入するたびに、後ろの数を全部ずらさなければなりません。連結リストは挿入こそ速いものの、探すときは先頭から 1 つずつ見るしかありません。二分探索木は、その両方のいいところを手に入れようとするデータ構造です。探索も挿入も削除も、上から下へ伸びる 1 本の道をたどるだけで済みます。この章では、たった 1 つの規則から出発して、削除の 3 つのパターンまで進み、最後にすべての速さを左右する鍵、つまり木の高さについて学びます。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p><a href="../../../ja/searching/binary-search/">二分探索</a>を覚えていますか？ ソート済みの数の列から何かを探すとき、毎回ちょうど真ん中の数を見ます。探している数のほうが小さければ右半分を捨て、大きければ左半分を捨てるのでした。</p>
+<p>では、「見る可能性のある真ん中の位置」を全部 1 枚の図にしてみましょう。最初に見る真ん中をいちばん上に置きます。答えが左半分にあれば、2 回目は左半分の真ん中を見るので、それを左下に描きます。右半分にあれば右下に描きます。これを 1 段ずつ続けていくと、上下が逆さまになった木ができあがります。しかもこの木には、とてもきれいな特徴があります。<strong>どの数についても、その左下にある数はすべてそれより小さく、右下にある数はすべてそれより大きい</strong>のです。</p>
+<p>二分探索木は、この図を「本当に作ってしまった」データ構造です。配列との大きな違いは、数が連続したメモリにぎゅうぎゅうに並んでいる必要がないことです。それぞれの数は小さなノードに住んでいて、「自分の左は誰、右は誰」をポインタで覚えています。ですから新しい数を加えるときも、長い列をずらす必要はありません。木をたどって、その数が入るべき空き場所を見つけ、そっとぶら下げるだけです。</p>
+<p>分かれ道がたくさんある山を思い浮かべてもかまいません。どの分かれ道にも数が書かれた看板が立っていて、「私より小さいものを探すなら左へ、大きいものなら右へ」と案内しています。何を探すにしても、看板に従って進んでいけば、最後には目的の数が見つかるか、道が途切れた行き止まりにたどり着いて「この山にはない」と確かめられるかのどちらかです。</p>
+
+<h2 id="s2">二分探索木の規則</h2>
+<p>まずはいくつか言葉を覚えましょう。木は<strong>ノード（node）</strong>でできていて、各ノードは<strong>キー（key）</strong>を 1 つ持っています。キーは大小を比べるのに使う数です（実際の応用では、学籍番号に対応する名前のように、ノードはほかのデータも一緒に持っていることがほとんどです）。各ノードには子が最大 2 つあり、<strong>左の子（left child）</strong>と<strong>右の子（right child）</strong>と呼びます。子がいない側は <code>None</code>、つまり Python でいう「空っぽ」を指していると考えます。多くの実装では、各ノードが自分の<strong>親（parent）</strong>も覚えています。これは後続を探すときや削除のときに役立ちます。</p>
+<p>いちばん上にいて親を持たないノードを<strong>根（root）</strong>、左右どちらにも子がいないノードを<strong>葉（leaf）</strong>と呼びます。あるノードから下にある子孫を全部まとめたものが<strong>部分木（subtree）</strong>です。左の子から始まるものを左部分木、右の子から始まるものを右部分木といいます。</p>
+
+<aside class="callout def"><p class="callout-title">定義：二分探索木の性質</p><p>木のすべてのノード <var>x</var> について、<var>x</var> の<strong>左部分木</strong>にあるどのノードのキーも ≤ <var>x</var>.key であり、<var>x</var> の<strong>右部分木</strong>にあるどのノードのキーも ≥ <var>x</var>.key であること。この規則を満たす二分木を、二分探索木（binary search tree、略して BST）と呼びます。</p></aside>
+
+<p>ここで特に気をつけてほしいのは、規則が言っているのは「左部分木全体」と「右部分木全体」であって、左の子と右の子だけではないということです。初めて学ぶときにいちばんつまずきやすいところです。</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 380 190" role="img" aria-label="二分探索木ではない木：根は 50 で、左の子は 30、右の子は 70。30 の左の子は 20、右の子は 60。親子のペアを 1 組ずつ見ると問題なさそうですが、60 は 50 より大きいのに 50 の左部分木にいます。">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="146" y1="48.9" x2="109" y2="83.1"/>
+      <line x1="174" y1="48.9" x2="211" y2="83.1"/>
+      <line x1="84.5" y1="111.8" x2="65.5" y2="140.2"/>
+      <line x1="105.5" y1="111.8" x2="124.5" y2="140.2"/>
+    </g>
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <circle cx="160" cy="36" r="19"/>
+      <circle cx="95" cy="96" r="19"/>
+      <circle cx="225" cy="96" r="19"/>
+      <circle cx="55" cy="156" r="19"/>
+    </g>
+    <circle cx="135" cy="156" r="19" fill="var(--c-swap)" stroke="currentColor" stroke-width="2"/>
+    <g fill="currentColor" font-size="15" text-anchor="middle" dominant-baseline="central">
+      <text x="160" y="36">50</text>
+      <text x="95" y="96">30</text>
+      <text x="225" y="96">70</text>
+      <text x="55" y="156">20</text>
+      <text x="135" y="156">60</text>
+    </g>
+    <text x="165" y="147" fill="currentColor" font-size="14" dominant-baseline="central">60 は 50 より大きいのに</text>
+    <text x="165" y="166" fill="currentColor" font-size="14" dominant-baseline="central">50 の左部分木にいる</text>
+  </svg>
+  <figcaption>「親と子」のペアを 1 組ずつ見ればどれも左が小さく右が大きいのですが、60 は根の 50 より大きいのに、50 の左部分木に入り込んでいます。これは二分探索木ではありません。60 を探しに来た人は根で右へ進んでしまうので、永遠に見つけられないからです。</figcaption>
+</figure>
+
+<p>規則で ≤ と ≥ を使っているのは、同じ大きさの数があってもよいという意味です。実装では「同じ大きさのものは必ず右に置く」と決めておくか、ノードに「出現回数」を記録しておくのが一般的です。このページの図解では、見やすくするために重複のない数だけを使っています。</p>
+<p>もう 1 つ、先に知っておくとよいことがあります。同じ数の組でも、いろいろな形の二分探索木を作れるということです。たとえば 1、2、3 の 3 つなら、2 を根にして 1 と 3 を左右に置いたずんぐりした形にもなりますし、1 を根にして 2 を右にぶら下げ、さらに 3 を 2 の右にぶら下げた細長い形にもなります。木がどんな形になるかは、数を挿入する順番で決まります。目立たない話に聞こえますが、実はこれがこの章の最後の節の主役です。</p>
+
+<h2 id="s3">通りがけ順：ソート済みの順番を読み出す</h2>
+<p>左にあるものはすべて小さく、右にあるものはすべて大きいのですから、全部の数を小さい順に並べたければ、どのノードでも同じことをすればよいだけです。<strong>まず左部分木を全部並べ、次に自分を並べ、最後に右部分木を並べる。</strong>この順番を<strong>通りがけ順（inorder traversal、中間順とも）</strong>と呼びます。自分が左右の部分木の「間」を通りがかるときに出てくる、というイメージです。</p>
+<p>「自分を出力する」タイミングを変えると、ほかによく使われる走査の方法が 2 つ得られます。ノードに着いたらまず自分を出すのが<strong>行きがけ順（preorder）</strong>、左右の部分木を全部出し終えてから最後に自分を出すのが<strong>帰りがけ順（postorder）</strong>です。3 つの走査は実はまったく同じプログラムで、違うのは「出力」の 1 行をどこに置くかだけです。</p>
+<p>下の図解では、オレンジ色がいま訪れているノード、薄い黄色が「戻ってくるのを待っている」祖先、水色がすでに出力したノードです。ノードの下の小さな文字は、それが何番目に出力されたかを表します。下に並ぶマスには、出力された数が順に記録されます。3 つの走査を全部試してみて、特に通りがけ順のときの最後のマスの並びに注目してください。</p>
+
+<figure class="viz" data-viz="ch12-bst-traversal">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="木の走査の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">walk</span>(x, out, order):</li><li>    <span class="tok-k">if</span> x <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span>                      <span class="tok-c"># 空なので、そのまま戻る</span></li><li>    <span class="tok-k">if</span> order == <span class="tok-s">&#x27;pre&#x27;</span>:</li><li>        out.append(x.key)           <span class="tok-c"># 行きがけ順：着いたらすぐ自分を出力</span></li><li>    walk(x.left, out, order)</li><li>    <span class="tok-k">if</span> order == <span class="tok-s">&#x27;in&#x27;</span>:</li><li>        out.append(x.key)           <span class="tok-c"># 通りがけ順：左を終えてから出力</span></li><li>    walk(x.right, out, order)</li><li>    <span class="tok-k">if</span> order == <span class="tok-s">&#x27;post&#x27;</span>:</li><li>        out.append(x.key)           <span class="tok-c"># 帰りがけ順：左右を終えてから出力</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>通りがけ順が必ずソート済みになるのはなぜ？</h3>
+<p>「小さな木から大きな木へ」と考えてみましょう。ノードが 1 つしかない木なら、出力はその数 1 つだけなので、もちろんソート済みです。もっと大きな木については、左部分木と右部分木がそれぞれ通りがけ順で、すでにソート済みの順番を出力できると仮定します。木全体の通りがけ順は「左部分木の出力、根、右部分木の出力」をつなげたものです。そして規則によれば、左部分木のどの数も ≤ 根 ≤ 右部分木のどの数、が成り立っています。3 つの区間がそれぞれソート済みで、区間どうしの大小関係も正しいのですから、つなげれば当然小さい順になります。このように 1 段ずつ積み上げていく論法を数学的帰納法といい、木の章ではこれからもよく登場します。</p>
+<h3>どれくらい時間がかかる？</h3>
+<p>どのノードもちょうど 1 回訪れられ、1 回出力され、そのたびに決まった量の仕事しかしません。ですから <var>n</var> 個のノードを持つ木の走査には Θ(<var>n</var>) の時間がかかります。つまり二分探索木さえあれば、いつでも線形時間で全データを順番に並べられるということです。これはハッシュ表にはできないことです。</p>
+<p>3 つの走査にはそれぞれ使い道があります。通りがけ順はデータを順番に並べるのに使います。行きがけ順の最初は必ず根なので、行きがけ順のとおりに数を空の木に挿入し直すと、まったく同じ形の木ができあがります。木をバックアップしたり送ったりするのにぴったりです。帰りがけ順は「子を先に片づけてから自分を片づける」順番なので、各部分木のノード数を数えたり、木全体のメモリを解放したりするときに使います。</p>
+
+<h2 id="s4">探索：分かれ道で聞きながら進む</h2>
+<p>木の中から数 <var>k</var> を探すには、根から出発して、いまいるノードのキーを見ます。</p>
+<ul>
+  <li>ちょうど <var>k</var> と等しければ、見つかりました。</li>
+  <li><var>k</var> のほうが小さければ、<var>k</var> は左部分木にしかありえないので、右部分木は丸ごと見なくてかまいません。左へ進みます。</li>
+  <li><var>k</var> のほうが大きければ、同じ理由で右へ進みます。</li>
+  <li>進もうとした側が <code>None</code> なら、道はそこで終わりです。<var>k</var> は木の中にありません。</li>
+</ul>
+<p>1 段下りるごとに、部分木が 1 つ丸ごと候補から外れます。毎回半分を捨てる二分探索とまったく同じ考え方です。違うのは、二分探索は毎回ちょうど半分を捨てられることが保証されているのに対し、木の場合にどれだけ捨てられるかは、木の形がどれだけ均等かによって決まるという点です。</p>
+<p>下の図解は、まず 41 を探すところを見せてくれます。そのあとは「数」の欄に 1〜99 の好きな整数を入力して「探索」「挿入」「削除」を押せば、どう進むかを一歩ずつ見られます。黄色がいま比べているノード、水色が通ってきたノードで、それらにつながる辺も一緒に光ります。削除のときは、紫色が削除するノード <var>z</var>、青色がその場所を引き継ぐノード <var>y</var> です。挿入と削除は木を変えるので、操作を何回か続けて、木が少しずつ大きくなったり小さくなったりする様子を見てみてください。</p>
+
+<figure class="viz" data-viz="ch12-bst-ops">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="二分探索木の探索・挿入・削除の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">search</span>(x, key):</li><li>    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> key != x.key:</li><li>        x = x.left <span class="tok-k">if</span> key &lt; x.key <span class="tok-k">else</span> x.right  <span class="tok-c"># 小さければ左、大きければ右</span></li><li>    <span class="tok-k">return</span> x                        <span class="tok-c"># 見つかったノード、または None</span></li><li><span class="tok-k">def</span> <span class="tok-f">insert</span>(root, key):</li><li>    y, x = <span class="tok-k">None</span>, root</li><li>    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:            <span class="tok-c"># 探索と同じ道を下りていく</span></li><li>        y, x = x, (x.left <span class="tok-k">if</span> key &lt; x.key <span class="tok-k">else</span> x.right)</li><li>    <span class="tok-k">if</span> y <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span> Node(key)            <span class="tok-c"># 空の木：新しいノードが根になる</span></li><li>    <span class="tok-k">if</span> key &lt; y.key:</li><li>        y.left = Node(key)          <span class="tok-c"># y の左にぶら下げる</span></li><li>    <span class="tok-k">else</span>:</li><li>        y.right = Node(key)         <span class="tok-c"># y の右にぶら下げる</span></li><li>    <span class="tok-k">return</span> root</li><li><span class="tok-k">def</span> <span class="tok-f">delete</span>(root, key):</li><li>    <span class="tok-k">if</span> root <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>                 <span class="tok-c"># key は木の中にない</span></li><li>    <span class="tok-k">if</span> key &lt; root.key:              <span class="tok-c"># 左部分木の中で削除する</span></li><li>        root.left = delete(root.left, key)</li><li>    <span class="tok-k">elif</span> key &gt; root.key:            <span class="tok-c"># 右部分木の中で削除する</span></li><li>        root.right = delete(root.right, key)</li><li>    <span class="tok-k">elif</span> root.left <span class="tok-k">is</span> <span class="tok-k">None</span>:         <span class="tok-c"># パターン 1：左の子がない</span></li><li>        <span class="tok-k">return</span> root.right</li><li>    <span class="tok-k">elif</span> root.right <span class="tok-k">is</span> <span class="tok-k">None</span>:        <span class="tok-c"># パターン 2：右の子がない</span></li><li>        <span class="tok-k">return</span> root.left</li><li>    <span class="tok-k">else</span>:                           <span class="tok-c"># パターン 3：後続 y に引き継いでもらう</span></li><li>        parent, y = root, root.right</li><li>        <span class="tok-k">while</span> y.left <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:   <span class="tok-c"># 右部分木の中でひたすら左へ</span></li><li>            parent, y = y, y.left</li><li>        <span class="tok-k">if</span> parent <span class="tok-k">is</span> <span class="tok-k">not</span> root:      <span class="tok-c"># y は z の右の子ではない</span></li><li>            parent.left = y.right   <span class="tok-c"># y の右部分木が y の場所を引き継ぐ</span></li><li>            y.right = root.right</li><li>        y.left = root.left</li><li>        <span class="tok-k">return</span> y                    <span class="tok-c"># y が z の場所へ移る</span></li><li>    <span class="tok-k">return</span> root</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>探索でたどる道は、長くても「根からいちばん深い葉まで」です。このいちばん長い道に含まれる辺の数を木の<strong>高さ（height）</strong>と呼び、<var>h</var> と書きます。ノードが 1 つだけの木の高さは 0 です。ですから探索には O(<var>h</var>) の時間がかかります。このあと見ていくように、ほとんどすべての操作が O(<var>h</var>) です。</p>
+
+<h2 id="s5">最小値、最大値と後続</h2>
+<h3>最小値と最大値</h3>
+<p>木の中でいちばん小さい数はどこにあるでしょう？ 根から出発して、左の子がいる限りひたすら左へ進みます。左の子がいないノードに着いたら、それが最小値です。なぜなら、それより小さい数があるとすれば、規則によってその左部分木に住んでいなければならないのに、左部分木は空っぽだからです。最大値はその逆で、右へ右へと最後まで進みます。どちらも 1 本の道をたどるだけなので、時間は O(<var>h</var>) です。</p>
+<h3>後続：次に大きいのは誰？</h3>
+<p>ノード <var>x</var> の<strong>後続（successor）</strong>とは、通りがけ順で <var>x</var> のすぐ次に来るノードのことです。数に重複がなければ、「<var>x</var>.key より大きい数のうち、いちばん小さいもの」になります。後続を探すのに、実際に通りがけ順の走査をする必要はありません。2 つの場合に分けて考えれば十分です。</p>
+<ol>
+  <li><strong><var>x</var> に右部分木がある場合。</strong><var>x</var> より大きく、しかも <var>x</var> にいちばん近い数は右部分木の中にあり、それは右部分木の最小値です。ですから、まず右へ 1 歩進み、そこから左へ左へと最後まで進みます。</li>
+  <li><strong><var>x</var> に右部分木がない場合。</strong>このときは上に向かって探します。通りがけ順の走査がちょうど <var>x</var> を出力したところを想像してください。<var>x</var> には右部分木がないので、走査はどんどん引き返していき、ある祖先のもとへその<em>左側</em>から戻ってきたところで止まります。次に出力されるのはその祖先です。ですから <var>x</var> から上へ登っていき、自分が親の右の子である限り登り続けます。初めて自分が親の左の子だとわかったとき、その親が後続です。根まで登ってもそうならなければ、<var>x</var> がいちばん大きいということなので、後続はありません。</li>
+</ol>
+<p>上の図解の最初の木で確かめてみましょう（根は 50、左の子は 30、右の子は 72、30 の下に 18 と 41、41 の下に 36 と 47……）。</p>
+<ul>
+  <li>30 の後続：30 には右部分木があるので、右へ進んで 41、そこから左へ進んで 36。36 にはもう左の子がいないので、後続は 36 です。</li>
+  <li>47 の後続：47 には右部分木がないので上へ登ります。47 は 41 の右の子なので登り続け、41 は 30 の右の子なのでまた登り、30 は 50 の<em>左</em>の子なのでここで止まります。後続は 50 です。通りがけ順で見ても、47 の次は確かに 50 です。</li>
+  <li>85 の後続：85 は 72 の右の子、72 は 50 の右の子で、根まで登っても一度も曲がらないので、85 がいちばん大きく、後続はありません。</li>
+</ul>
+<p><strong>先行（predecessor）</strong>、つまり「1 つ前の小さいもの」も、やり方はまったく対称です。左部分木があればその中の最大値を探し、なければ自分が親の右の子だとわかるまで上へ登ります。下りるにしても登るにしても木の高さを超えることはないので、どちらも時間は O(<var>h</var>) です。</p>
+
+<h2 id="s6">挿入：空き場所を見つけてぶら下げる</h2>
+<p>新しい数の挿入は、実は「見つからなくなるまで探索すること」です。同じように根から下りていきながら、最後に通ったノード <var>y</var> を覚えておきます。次に進む方向が <code>None</code> になったら、新しいノードを <var>y</var> のその側にぶら下げます。木がもともと空なら、新しいノードがそのまま根になります。</p>
+<p>例として、上の木に 44 を挿入してみましょう。44 は 50 より小さいので左へ進んで 30、30 より大きいので右へ進んで 41、41 より大きいので右へ進んで 47。47 より小さいので左へ進みたいのですが、47 の左は空いているので、44 は 47 の左の子になります。図解で 44 を入力して「挿入」を押せば、自分の目で確かめられます。</p>
+<p>なぜこれで必ず正しいのでしょう？ 新しいノードは「あとで誰かが 44 を探しに来たら必ずたどり着く」場所に置かれます。途中のどの祖先に対しても、44 は規則どおりの側にきちんと収まっています。ほかのノードの位置はまったく変わらないので、それらの大小関係にも影響はありません。新しいノードはいつも葉になり、誰も動かす必要がありません。挿入がこんなに手軽なのはそのためです。時間は探索と同じく O(<var>h</var>) です。</p>
+
+<h2 id="s7">削除：3 つのパターン</h2>
+<p>削除は挿入より少し面倒です。削除したいノード <var>z</var> が葉だとは限らないからです。部署の課長が退職する場面を想像してみてください。部下が誰もいなければ、そのまま辞めればおしまいです。チームを 1 つだけ率いているなら、そのチームごと元の上司の直属にすれば済みます。困るのは 2 つのチームを率いている場合で、このときは誰かに後任になってもらわなければなりません。</p>
+<h3>便利な小技：付け替え</h3>
+<p>3 つのパターンの話に入る前に、<strong>付け替え（transplant）</strong>という小さな操作を用意しておきます。「部分木 <var>v</var> に、部分木 <var>u</var> が親の下で占めていた場所を引き継がせる」という操作です。Python にはとても手軽な書き方があります。<code>delete(root, key)</code> が「削除したあとの、この部分木の新しい根」を返すようにしておき、呼び出した側では <code>root.left = delete(root.left, key)</code> のようにして、その結果を自分の左につなぎ直すのです（右も同じです）。こうしておけば、<var>v</var> に <var>z</var> の場所を引き継がせたいときは <code>return v</code> するだけで、1 つ上の段のその行がポインタを書き換えてくれます。<var>z</var> がたまたま木全体の根なら、返された <var>v</var> が新しい根になります。付け替えで変わるポインタは 1 つだけなので、時間は O(1) です（ノードが親も覚えている場合は、付け替えのついでに <var>v</var> の親を <var>u</var> の元の親に変えておきます）。3 つの削除パターンは、どれもこの操作を組み合わせてできています。プログラムの <code>root</code> は、見つかったあとはここでいう <var>z</var> のことです。</p>
+<h3>パターン 1 とパターン 2：子が多くても 1 つ</h3>
+<p><var>z</var> に左の子がなければ、右部分木を <var>z</var> の場所に付け替えます。つまり <code>return root.right</code> です（右部分木が空でもかまいません。その場合は葉を 1 枚削除したことになります）。<var>z</var> に左の子はあるけれど右の子がなければ、左部分木を付け替えて <code>return root.left</code> とします。</p>
+<p>これで規則が壊れないのはなぜでしょう？ 引き上げられる部分木は、もともと <var>z</var> と一緒に、どの祖先から見ても同じ側にいたからです。たとえば <var>z</var> がある祖先の左部分木にいるなら、<var>z</var> の子たちも当然その祖先の左部分木にいます。1 段引き上げられても左側にいることに変わりはなく、大小関係はまったく変わりません。</p>
+<h3>パターン 3：左右どちらにも子がある</h3>
+<p>この場合は、誰かに <var>z</var> の場所を引き継いでもらう必要があります。誰が適任でしょう？ 左部分木のどの数よりも大きく、しかも右部分木に残るどの数よりも小さくなければなりません。<var>z</var> の後続 <var>y</var>、つまり右部分木の最小値が、ちょうどこの 2 つの条件を満たします。さらに都合のいいことに、<var>y</var> は左へ左へと最後まで進んで見つけたものなので、<var>y</var> には必ず左の子がいません。動かすのも簡単です。ここからさらに 2 つの場合に分かれます。</p>
+<ul>
+  <li><strong><var>y</var> が <var>z</var> の右の子そのものの場合。</strong><var>y</var>（とその右部分木）をそのまま <var>z</var> の場所に付け替え、<var>z</var> の左部分木を <var>y</var> の空いている左につなぎます。</li>
+  <li><strong><var>y</var> が右部分木のもっと深いところにいる場合。</strong>まず <var>y</var> の右部分木を <var>y</var> の元の場所に付け替えて、<var>y</var> を空けます。次に <var>y</var> に <var>z</var> の右部分木を自分の右部分木として引き取ってもらいます。最後に <var>y</var> を <var>z</var> の場所に付け替え、<var>z</var> の左部分木も引き取ってもらいます。</li>
+</ul>
+<p>図解の横のコードと見比べてみましょう。28〜30 行目で左へ左へと進んで <var>y</var> を見つけ、同時に <code>parent</code> でその親を覚えておきます。31〜33 行目は <var>y</var> がもっと深いところにいる場合の処理で、<code>parent.left = y.right</code> が <var>y</var> を空けるための付け替えです。34、35 行目で <var>y</var> に <var>z</var> の左部分木を引き取ってもらい、<var>y</var> を返して最後の付け替えを完了します。</p>
+<p>上の木で 30 を削除してみましょう。30 には左右とも子がいます。後続は 36 です（右へ進んで 41、さらに左へ進んで 36）。36 は 30 の右の子ではないので、まず 36 の右部分木（ここでは空）に 36 の元の場所を引き継がせ、41 の左が空になります。次に 36 が 41 を右部分木として引き取り、30 の場所へ移って 18 を左部分木として引き取ります。削除後の通りがけ順は 18、25、36、41、47、50、61、66、72、85 で、きちんと並んだままです。図解で 30 を入力して「削除」を押せば、この流れを一歩ずつ見られます。「子が 2 つあるノードを削除」を押すと、いろいろな例を見ることができます。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう</p><p>後続 <var>y</var> のキーを <var>z</var> に「コピー」してから、<var>y</var> のノードのほうを削除するという教え方もあります。このほうがプログラムは短く、結果の数の並びも同じです。けれども、プログラムのほかの場所があるノードへのポインタを握っていると、このやり方では「削除されていないはずのデータが、別のノードに引っ越している」ことになり、思わぬバグの原因になります。付け替えでノードごと動かせば、どのデータもずっと同じノードに住み続けるので安全です。</p></aside>
+<p>削除では、<var>z</var> を見つけるのに O(<var>h</var>)、後続を探してさらに下りるのも O(<var>h</var>) 以内、付け替えは O(1) です。ですから削除の時間も O(<var>h</var>) です。</p>
+
+<h2 id="s8">すべては木の高さで決まる</h2>
+<p>振り返ってみると、探索、最小値、後続、挿入、削除はどれも O(<var>h</var>) でした。つまり二分探索木が速いかどうかは、木の高さだけで決まります。</p>
+<p><var>n</var> 個のノードを持つ木は、最も低くてどれくらいでしょう？ 0 段目には最大 1 個、1 段目には最大 2 個、<var>d</var> 段目には最大 2<sup><var>d</var></sup> 個のノードが入るので、高さ <var>h</var> の木に入るノードは最大 2<sup><var>h</var>+1</sup> − 1 個です。逆にいえば、<var>n</var> 個のノードには少なくとも ⌊log<sub>2</sub> <var>n</var>⌋ の高さが必要です。100 万個のノードもきれいに並べば高さはたった 19 で、探索の比較は最大 20 回で済みます。</p>
+<p>最も高い場合はどうでしょう？ どのノードにも子が 1 つしかなければ、木はまっすぐな一本の鎖になり、高さは <var>n</var> − 1 です。こうなると探索は 1 つずつ見ていくのと変わらず、100 万個のノードなら 100 万回の比較が必要です。そして困ったことに、この最悪の場合を引き起こす挿入の順番こそ、いちばんよくある順番なのです。<strong>データがすでに小さい順に並んでいる</strong>場合です。新しく来る数はいつも木の中のどの数よりも大きいので、右へ右へといちばん深いところまで進むしかありません。</p>
+<p>下の図解では、1 から <var>n</var> までの数を「ソート済みの順番」と「シャッフルした順番」でそれぞれ空の木に挿入していきます。1 ステップごとに、両方の木に同時に 1 つずつ数を挿入します。青色がいま挿入した数で、それにつながる辺はその数がたどってきた道です。最後のステップでは、何度も実験したときの平均の高さも教えてくれます。</p>
+
+<figure class="viz" data-viz="ch12-bst-height">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>ランダムな順番だと木が低くなるのはなぜ？</h3>
+<p>ここは少し抽象的なので、ゆっくり進みましょう。鍵になるのは、数の列を順に二分探索木へ挿入することと、<a href="../../../ja/sorting/quick-sort/">クイックソート</a>がしていることは、実は同じだという点です。</p>
+<p>最初に挿入した数が根になり、その後はそれより小さい数がすべて左へ、大きい数がすべて右へ進みます。これはクイックソートが最初の数をピボット（基準値）に選んで、ほかの数を小さいグループと大きいグループに分けるのとそっくりです。続いて、左のグループの中で最初に挿入された数が左部分木の根になり、そのグループをまた 2 つに分けます……。1 段ずつ進んでいく様子は、クイックソートの再帰とまったく同じです。クイックソートが毎回「そのグループで最初に挿入された数」をピボットに選ぶなら、「どの 2 つの数どうしを比べたか」まで完全に一致します。</p>
+<p>挿入の順番がランダムなら、毎回「根」になる数はランダムに選ばれたピボットのようなもので、たいてい真ん中あたりに落ち、グループをそこそこ均等な 2 つに分けます。ランダムなピボットを使うクイックソートは平均 O(<var>n</var> log <var>n</var>) 回の比較で済みます。これを木に置き換えると、全ノードの深さの合計が平均 O(<var>n</var> log <var>n</var>)、つまり 1 ノードあたりの平均の深さはたった O(log <var>n</var>) ということになります。</p>
+<p>さらに数学者たちは、ランダムに挿入した木の「いちばん深いノード」の深さの期待値、つまり木の高さの期待値も、やはり O(log <var>n</var>) であることを証明しています。この証明は少し長いのですが、直感としてはこうです。長い道ができるには、「根になる数がたまたま端っこばかり」という不運が何度も続く必要があり、そんなことが何度も続けて起こる確率はとても小さいのです。図解の最後のステップの実験もこれを裏づけています。1000 個の数をランダムに挿入すると、平均の高さはだいたい 21 しかありません。</p>
+<h3>では、現実の世界ではどうする？</h3>
+<p>問題は、現実のデータはランダムではないことが多いという点です。時刻順に生まれる記録、増えていく番号、すでに並べ替えた名簿などを木に挿入すると、どれも長い鎖になってしまいます。最初からデータが全部手元にあるなら、先にシャッフルしてから挿入するか、いっそソートしたうえで毎回真ん中を根にして、いちばん低い木を直接作ることもできます。でも多くの場合、データは 1 件ずつ次々にやって来るので、前もってシャッフルすることはできません。</p>
+<p>そこで登場するのが次の章の<a href="../../../ja/data-structures/red-black-trees/">赤黒木</a>です。挿入や削除のたびにほんの少しだけ手間をかけて木の形を整え、データがどんな順番で来ても高さが 2 log<sub>2</sub>(<var>n</var> + 1) を超えないことを保証します。このように自分でバランスを保つ木を、まとめて<strong>平衡探索木</strong>と呼びます。</p>
+
+<h2 id="s9">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>時間</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>探索</td><td>O(<var>h</var>)</td><td>根から 1 本の道を下りる</td></tr>
+    <tr><td>最小値、最大値</td><td>O(<var>h</var>)</td><td>左（または右）へひたすら進む</td></tr>
+    <tr><td>後続、先行</td><td>O(<var>h</var>)</td><td>下りて右部分木の最小値を探すか、最初に曲がる所まで上へ登る</td></tr>
+    <tr><td>挿入</td><td>O(<var>h</var>)</td><td>見つからなくなるまで探索する。新しいノードは必ず葉になる</td></tr>
+    <tr><td>削除</td><td>O(<var>h</var>)</td><td>3 つのパターン。後続を一度探して、付け替えを何回かするだけ</td></tr>
+    <tr><td>通りがけ順・行きがけ順・帰りがけ順の走査</td><td>Θ(<var>n</var>)</td><td>どのノードも 1 回ずつ訪れる</td></tr>
+    <tr><td><var>n</var> 個の数を 1 つずつ挿入して木を作る</td><td>最悪 O(<var>n</var><sup>2</sup>)、ランダムな順番なら平均 O(<var>n</var> log <var>n</var>)</td><td>比較の回数はクイックソートとまったく同じ</td></tr>
+    <tr><td>空間</td><td>O(<var>n</var>)</td><td>数 1 つにノード 1 つ。再帰による走査には別に O(<var>h</var>) のスタックが必要</td></tr>
+  </tbody>
+</table></div>
+<p>ここで高さ <var>h</var> は最小で ⌊log<sub>2</sub> <var>n</var>⌋、最大で <var>n</var> − 1、ランダムな順番で挿入したときの期待値は O(log <var>n</var>) です。</p>
+<p>ほかのよく使うデータ構造と並べてみると、二分探索木の立ち位置がもっとはっきりします。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>データ構造</th><th>探索</th><th>挿入・削除</th><th>全部を順番に並べる</th><th>最小値、後続を探す</th></tr></thead>
+  <tbody>
+    <tr><td>ソート済みの配列</td><td>O(log <var>n</var>)</td><td>O(<var>n</var>)、要素の移動が必要</td><td>O(<var>n</var>)</td><td>O(1)、O(log <var>n</var>)</td></tr>
+    <tr><td>ソートしていない連結リスト</td><td>O(<var>n</var>)</td><td>O(1)（ノードが手元にあるとき）</td><td>先にソートが必要、O(<var>n</var> log <var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td><a href="../../../ja/data-structures/hash-tables/">ハッシュ表</a></td><td>平均 O(1)</td><td>平均 O(1)</td><td>先にソートが必要、O(<var>n</var> log <var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>二分探索木</td><td>O(<var>h</var>)</td><td>O(<var>h</var>)</td><td>O(<var>n</var>)</td><td>O(<var>h</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>ハッシュ表は探すのがもっと速いのですが、データをばらばらに散らしてしまうので、「次に大きいのは誰？」「50 より小さいのはどれ？」といった順番に関わる質問には役に立ちません。順番を保ったまま、挿入と削除も速くできること。それこそが二分探索木の価値です。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch12-binary-search-trees.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">insert</span>(root, key):
+    <span class="tok-s">&quot;&quot;&quot;root を根とする二分探索木に key を挿入し、挿入後の根を返します。同じ大きさの数は右へ置きます。&quot;&quot;&quot;</span>
+    y, x = <span class="tok-k">None</span>, root
+    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:                <span class="tok-c"># 探索と同じ道を下りていく</span>
+        y, x = x, (x.left <span class="tok-k">if</span> key &lt; x.key <span class="tok-k">else</span> x.right)
+    <span class="tok-k">if</span> y <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> Node(key)                <span class="tok-c"># 空の木：新しいノードが根になる</span>
+    <span class="tok-k">if</span> key &lt; y.key:
+        y.left = Node(key)              <span class="tok-c"># y の左にぶら下げる</span>
+    <span class="tok-k">else</span>:
+        y.right = Node(key)             <span class="tok-c"># 同じ大きさのものも右へ</span>
+    <span class="tok-k">return</span> root
+
+
+<span class="tok-k">def</span> <span class="tok-f">inorder</span>(root):
+    <span class="tok-s">&quot;&quot;&quot;通りがけ順で得られる key のリストを返します：左部分木、自分、右部分木の順。&quot;&quot;&quot;</span>
+    result = []
+
+    <span class="tok-k">def</span> <span class="tok-f">walk</span>(x):
+        <span class="tok-k">if</span> x <span class="tok-k">is</span> <span class="tok-k">None</span>:
+            <span class="tok-k">return</span>
+        walk(x.left)
+        result.append(x.key)            <span class="tok-c"># 左を全部記録してから、自分を記録する</span>
+        walk(x.right)
+
+    walk(root)
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">minimum</span>(root):
+    <span class="tok-s">&quot;&quot;&quot;木の中でいちばん小さい key を返します。空の木なら None を返します。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> root <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>
+    x = root
+    <span class="tok-k">while</span> x.left <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:           <span class="tok-c"># 左へひたすら進む</span>
+        x = x.left
+    <span class="tok-k">return</span> x.key
+
+
+<span class="tok-k">def</span> <span class="tok-f">successor</span>(root, key):
+    <span class="tok-s">&quot;&quot;&quot;木の中で key より大きい数のうち、いちばん小さいものを返します。なければ None を返します。&quot;&quot;&quot;</span>
+    best = <span class="tok-k">None</span>
+    x = root
+    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+        <span class="tok-k">if</span> key &lt; x.key:
+            best = x.key                <span class="tok-c"># x は key より大きいので候補。もっとよい候補は左にしかない</span>
+            x = x.left
+        <span class="tok-k">else</span>:
+            x = x.right                 <span class="tok-c"># x は key より大きくないので、答えは必ず右にある</span>
+    <span class="tok-k">return</span> best
+
+
+<span class="tok-k">def</span> <span class="tok-f">delete</span>(root, key):
+    <span class="tok-s">&quot;&quot;&quot;key が key に等しいノードを 1 つ削除し（あれば）、削除後の根を返します。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> root <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>                     <span class="tok-c"># key は木の中にない</span>
+    <span class="tok-k">if</span> key &lt; root.key:                  <span class="tok-c"># 左部分木の中で削除する</span>
+        root.left = delete(root.left, key)
+    <span class="tok-k">elif</span> key &gt; root.key:                <span class="tok-c"># 右部分木の中で削除する</span>
+        root.right = delete(root.right, key)
+    <span class="tok-k">elif</span> root.left <span class="tok-k">is</span> <span class="tok-k">None</span>:             <span class="tok-c"># パターン 1：左の子がない</span>
+        <span class="tok-k">return</span> root.right
+    <span class="tok-k">elif</span> root.right <span class="tok-k">is</span> <span class="tok-k">None</span>:            <span class="tok-c"># パターン 2：右の子がない</span>
+        <span class="tok-k">return</span> root.left
+    <span class="tok-k">else</span>:                               <span class="tok-c"># パターン 3：後続 y に引き継いでもらう</span>
+        parent, y = root, root.right
+        <span class="tok-k">while</span> y.left <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:       <span class="tok-c"># 右部分木の中で左へひたすら進む</span>
+            parent, y = y, y.left
+        <span class="tok-k">if</span> parent <span class="tok-k">is</span> <span class="tok-k">not</span> root:          <span class="tok-c"># y は z の右の子ではない</span>
+            parent.left = y.right       <span class="tok-c"># y の右部分木が y の元の場所を引き継ぐ</span>
+            y.right = root.right        <span class="tok-c"># y が z の右部分木を引き取る</span>
+        y.left = root.left              <span class="tok-c"># y が z の左部分木を引き取る</span>
+        <span class="tok-k">return</span> y                        <span class="tok-c"># y が z の場所へ移る</span>
+    <span class="tok-k">return</span> root</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>二分探索木（Binary Search Tree）</strong><span>ch12-binary-search-trees.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch12-binary-search-trees.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch12-binary-search-trees.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch12-binary-search-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch12-binary-search-trees.ipynb" download="ch12-binary-search-trees.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s10">練習問題</h2>
+<details class="exercise">
+  <summary>40、20、60、10、30、50、70、25 をこの順番で空の二分探索木に挿入します。木を描いて、通りがけ順・行きがけ順・帰りがけ順の結果と、木の高さを答えてください。</summary>
+  <p>40 が根です。20 は 40 より小さいので左の子、60 は右の子になります。10 は 40 → 20 → 左へ、30 は 40 → 20 → 右へ、50 は 40 → 60 → 左へ、70 は 40 → 60 → 右へ進みます。最後の 25 は、40 より小さいので左、20 より大きいので右、30 より小さいので左へ進み、30 の左の子になります。</p>
+  <p>通りがけ順：10、20、25、30、40、50、60、70（予想どおり小さい順です）。行きがけ順：40、20、10、30、25、60、50、70（根が最初に出ます）。帰りがけ順：10、25、30、20、50、70、60、40（根が最後に出ます）。いちばん深いノードは 25 で、根からたどると 40 → 20 → 30 → 25 の 3 本の辺を通るので、高さは 3 です。</p>
+</details>
+<details class="exercise">
+  <summary>前の問題の木で、30 の後続は誰ですか？ 25 の後続は？ 70 は？</summary>
+  <p>30 には右部分木がないので上へ登ります。30 は 20 の右の子なので登り続け、20 は 40 の左の子なのでここで止まります。30 の後続は 40 です。</p>
+  <p>25 にも右部分木がありません。25 は 30 の左の子なので、すぐに止まります。後続は 30 です。</p>
+  <p>70 には右部分木がないので上へ登ります。70 は 60 の右の子、60 は 40 の右の子で、根まで登っても「自分が左の子」という場面に出会わないので、70 がいちばん大きい数で、後続はありません。通りがけ順 10、20、25、30、40、50、60、70 と見比べて、3 つの答えを確かめてみてください。</p>
+</details>
+<details class="exercise">
+  <summary>続けて、最初の問題の木から 20 を削除し、さらに 40 を削除します。それぞれの段階で、木はどんな形になりますか？</summary>
+  <p>20 の削除：20 には左右とも子がいて、後続は右部分木（根は 30）の最小値の 25 です。25 は 20 の右の子ではないので、まず 25 の右部分木（空）に 25 の場所を引き継がせ、30 の左が空になります。次に 25 が 30 を右部分木として引き取り、20 の場所へ移って 10 を左部分木として引き取ります。結果は、40 の左の子が 25 で、25 の左右がそれぞれ 10 と 30。40 の右側（60 と、その下の 50 と 70）は変わりません。</p>
+  <p>40 の削除：40 は根で、やはり子が 2 つあります。後続は右部分木（根は 60）の最小値の 50 です。50 は 40 の右の子ではないので、まず 50 の右部分木（空）に 50 の場所を引き継がせ、60 の左が空になります。50 は 60 を右部分木として引き取って新しい根になり、さらに 25 を左部分木として引き取ります。結果は、根が 50、左が 25（その下に 10 と 30）、右が 60（右の子 70 だけ）です。通りがけ順は 10、25、30、50、60、70 で、きちんと並んだままです。</p>
+</details>
+<details class="exercise">
+  <summary><var>n</var> 個のノードを持つ二分探索木の高さは、最小でいくつになりえますか？ 最大では？ 1〜7 の 7 つの数を使って、それぞれの挿入の順番を 1 つずつ挙げてください。</summary>
+  <p>高さ <var>h</var> の木では、<var>d</var> 段目に入るノードは最大 2<sup><var>d</var></sup> 個なので、全部合わせても最大 1 + 2 + … + 2<sup><var>h</var></sup> = 2<sup><var>h</var>+1</sup> − 1 個です。<var>n</var> 個のノードを入れるには 2<sup><var>h</var>+1</sup> − 1 ≥ <var>n</var> が必要で、整理すると <var>h</var> ≥ ⌊log<sub>2</sub> <var>n</var>⌋ となります。これが最小の高さです。最大の高さは <var>n</var> − 1 で、どのノードにも子が 1 つしかなく、一本の鎖になっている場合です。</p>
+  <p>7 つの数での最小の高さは ⌊log<sub>2</sub> 7⌋ = 2 です。挿入の順番を 4、2、6、1、3、5、7 のように、毎回真ん中の数を先に入れると、3 段がすべて埋まった木ができます。最大の高さは 6 で、挿入の順番は 1、2、3、4、5、6、7（または逆の 7、6、…、1）です。</p>
+</details>
+<details class="exercise">
+  <summary>子が 2 つあるノードを削除するとき、代わりに「先行」（左部分木の最大値）に引き継いでもらってもよいでしょうか？ 気をつけることはありますか？</summary>
+  <p>かまいません。やり方はまったく対称です。先行は右部分木のどの数よりも小さく、しかも左部分木に残るどの数よりも大きいので、<var>z</var> の場所に置いても規則を満たします。また、右へ右へと最後まで進んで見つけたものなので必ず右の子がおらず、後続と同じように簡単に動かせます。</p>
+  <p>注意したいのは、「挿入、削除、挿入、削除……」を何度も繰り返す木で、削除のたびにいつも後続に引き継がせていると、木が少しずつ偏っていき、ランダムに挿入した木よりも高くなってしまうことが研究で観察されている点です。穏やかな改善策としては、後続と先行を交互に使う、あるいは毎回ランダムにどちらかを選ぶ、という方法があります。もちろん根本的な解決策は、次の章の平衡探索木を使うことです。</p>
+</details>
+<details class="exercise">
+  <summary><var>n</var> 個の数を順に二分探索木へ挿入し、通りがけ順で走査すれば、数をソートできます。この「木ソート」にはどれくらい時間がかかりますか？ クイックソートとはどんな関係がありますか？</summary>
+  <p>通りがけ順の走査は Θ(<var>n</var>) で済むので、時間のほとんどは挿入にかかります。挿入 1 回が O(<var>h</var>) なので、合計は O(<var>n</var><var>h</var>) です。データがすでに並んでいると木は鎖になり、比較は合計 0 + 1 + … + (<var>n</var> − 1) = <var>n</var>(<var>n</var> − 1)/2 回、つまり O(<var>n</var><sup>2</sup>) になります。データの順番がランダムなら平均 O(<var>n</var> log <var>n</var>) です。</p>
+  <p>これは「毎回そのグループで最初に現れた数をピボットに選ぶ」クイックソートとまったく同じです。各数は挿入されるとき、途中で出会う祖先 1 つ 1 つとちょうど 1 回ずつ比べられます。一方このクイックソートでも、各数は「自分をどちらかの側に振り分けた」ピボット 1 つ 1 つとちょうど 1 回ずつ比べられ、そのピボットたちはまさに木の上での祖先です。両者が比べる数のペアは同じなので、最悪の場合まで同じです。データがすでに並んでいると毎回のピボットがいちばん小さい数になり、どちらにとっても最も都合の悪い入力になります。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/validate-binary-search-tree/">98. Validate Binary Search Tree</a><span class="p-algo">二分探索木の通りがけ順の走査（スタックを使ったループ版）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0098_validate_binary_search_tree.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/">230. Kth Smallest Element in a BST</a><span class="p-algo">二分探索木の通りがけ順の走査（k 番目まで来たら止まる）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0230_kth_smallest_element_in_a_bst.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/delete-node-in-a-bst/">450. Delete Node in a BST</a><span class="p-algo">二分探索木からの削除（三つの場合分け + 後続ノードが代わりに入る）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0450_delete_node_in_a_bst.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/insert-into-a-binary-search-tree/">701. Insert into a Binary Search Tree</a><span class="p-algo">二分探索木への挿入（見つからなくなるまで探索する）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0701_insert_into_a_binary_search_tree.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s11">次に学ぶこと</h2>
+<p>二分探索木は「順番を保つこと」と「すばやい挿入・削除」を両立させますが、弱点はただ 1 つ、高さです。データの順番が悪いと、一本の鎖になってしまいます。次の章の<a href="../../../ja/data-structures/red-black-trees/">赤黒木</a>では、各ノードに色を塗り、いくつかのおだやかな規則と「回転」と呼ばれる小さな操作によって、木が決して偏らないことを保証します。その先の<a href="../../../ja/advanced-ds/augmenting/">データ構造の拡張</a>では、こうした木のノードに少しだけ情報を追加して、「<var>k</var> 番目に小さいのは誰？」といった質問にも答えられるようにします。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch12"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/data-structures/hash-tables/"><small>前へ · 第 11 章</small><span>ハッシュ表</span></a><a class="next" href="../../../ja/data-structures/red-black-trees/"><small>次へ · 第 13 章</small><span>赤黒木</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">二分探索木の規則</a></li><li><a href="#s3">通りがけ順：ソート済みの順番を読み出す</a></li><li><a href="#s4">探索：分かれ道で聞きながら進む</a></li><li><a href="#s5">最小値、最大値と後続</a></li><li><a href="#s6">挿入：空き場所を見つけてぶら下げる</a></li><li><a href="#s7">削除：3 つのパターン</a></li><li><a href="#s8">すべては木の高さで決まる</a></li><li><a href="#s9">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s10">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s11">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

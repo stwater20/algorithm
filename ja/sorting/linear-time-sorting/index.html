@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>線形時間ソートをわかりやすく図解：比較ソートの下界・計数ソート・基数ソート・バケットソート｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="比較だけに頼るソートは、なぜ O(n log n) より速くなれないのでしょうか？決定木のアニメーションで下界を理解し、計数ソート・基数ソート・バケットソートを一歩ずつ動かしながら、大小を比べずに O(n) で並べる仕組みをわかりやすく解説します。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/sorting/linear-time-sorting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/sorting/linear-time-sorting/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/sorting/linear-time-sorting/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/sorting/linear-time-sorting/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/sorting/linear-time-sorting/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="線形時間ソート（Sorting in Linear Time）">
+<meta property="og:description" content="比較だけに頼るソートは、なぜ O(n log n) より速くなれないのでしょうか？決定木のアニメーションで下界を理解し、計数ソート・基数ソート・バケットソートを一歩ずつ動かしながら、大小を比べずに O(n) で並べる仕組みをわかりやすく解説します。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/sorting/linear-time-sorting/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/linear-sort.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "線形時間ソート（Sorting in Linear Time）",
+   "description": "比較だけに頼るソートは、なぜ O(n log n) より速くなれないのでしょうか？決定木のアニメーションで下界を理解し、計数ソート・基数ソート・バケットソートを一歩ずつ動かしながら、大小を比べずに O(n) で並べる仕組みをわかりやすく解説します。",
+   "url": "https://algorithm.sectools.tw/ja/sorting/linear-time-sorting/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "線形時間ソート",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT18M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "線形時間ソート",
+     "item": "https://algorithm.sectools.tw/ja/sorting/linear-time-sorting/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch08" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../sorting/linear-time-sorting/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/sorting/linear-time-sorting/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/sorting/linear-time-sorting/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08" aria-current="page"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-II">第 II 部　ソートと順序統計量</a></li><li aria-current="page">線形時間ソート</li></ol></nav>
+<p class="eyebrow">第 8 章 · 第 II 部 ソートと順序統計量</p>
+<h1>線形時間ソート（Sorting in Linear Time）</h1>
+<p class="en" lang="en">Sorting in Linear Time</p>
+<ul class="chips"><li>約 18 分</li><li>インタラクティブ図解 × 4</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">挿入ソート、マージソート、ヒープソート、クイックソート……ここまでにいくつものソートを学んできましたが、いちばん速いものでも O(<var>n</var> log <var>n</var>) で止まっています。私たちの工夫が足りないからでしょうか？この章では、まず<strong>「2 つの数のどちらが大きいか」を比べるだけのソートは、O(<var>n</var> log <var>n</var>) より速くはなれない</strong>ことを、やさしく示します。そのあとで良い知らせです。データについてもう少しだけ知っていれば、たとえばどれも大きくない整数だとわかっていれば、大小をまったく比べずに線形時間 O(<var>n</var>) で並べられるのです。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<h3>順番当てゲーム</h3>
+<p>友だちが、数字を書いた 3 枚のカードを伏せて机に置きました。名前は a、b、c です。あなたには数字が見えず、「a は b より小さい？」のような質問しかできません。友だちは「はい」か「いいえ」でしか答えません。3 枚のカードを小さい順に必ず言い当てるには、最低いくつ質問すればよいでしょうか？</p>
+<p>3 枚のカードの大小の順番は、全部で 3! = 6 通りあります。1 回質問するたびに答えは 2 通りしかないので、いちばんうまくいっても残りの可能性を半分にしか減らせません。1 回の質問で見分けられるのは最大 2 通り、2 回でも最大 4 通りで、6 通りには届きません。なので、どんなに賢くても、最悪の場合は少なくとも 3 回の質問が必要です。</p>
+<p>この小さなゲームが、「比較ソートには限界がある」という話の考え方のすべてです。このあと、これを木の形に描き、<var>n</var> 枚のカードへ広げていきます。</p>
+<h3>郵便屋さんの仕分け棚</h3>
+<p>今度は、郵便屋さんが大量の郵便物を郵便番号の順に整理するところを想像してください。郵便屋さんは 2 通の手紙を取り出して「どちらの番号が小さいか」を比べたりはしません。目の前に番号ごとの仕切りを並べ、1 通手に取って番号をちらりと見たら、そのまま対応する仕切りに入れます。全部入れ終わったら、左から順に仕切りの手紙を集めれば、並び終わっています。</p>
+<p>郵便屋さんは一度も比較をしていません！使っているのは「番号は大きすぎない整数なので、そのまま仕切りの番号として使える」という事実です。この章の後半に出てくる 3 つのソートは、どれもこの考え方の変形です。</p>
+
+<h2 id="s2">比較ソートの限界</h2>
+<h3>比較ソートとは</h3>
+<p>あるソートアルゴリズムが、データの大小についての情報を得る<strong>唯一の</strong>方法が 2 つの要素を比べること（<var>x</var> ≤ <var>y</var> か？）であるとき、それを<strong>比較ソート（comparison sort）</strong>と呼びます。ここまでに学んだソートはすべて比較ソートです。「この数は 37 だ」ということ自体を見ることはなく、「37 と 52 はどちらが大きいか」だけを尋ねます。</p>
+<h3>アルゴリズムを決定木として描く</h3>
+<p>比較ソートのアルゴリズムとデータの個数 <var>n</var> を決めると、そのアルゴリズムがたどりうるすべての実行の流れを、1 本の<strong>決定木（decision tree）</strong>として描けます。</p>
+<ul>
+  <li>内部のノードはそれぞれ 1 回の比較で、たとえば「a : b」です。</li>
+  <li>比較の結果が「≤」なら左へ、「>」なら右へ進みます。</li>
+  <li>葉はそれぞれ、アルゴリズムが最後に出力する順番を表します。たとえば「b a c」は b ≤ a ≤ c という意味です。</li>
+</ul>
+<p>ある入力に対するアルゴリズムの実行は、根からどれかの葉へ向かう 1 本の道です。道の途中で通ったノードの数が、比較の回数です。なので、アルゴリズムの<strong>最悪の場合</strong>の比較回数は、この木の<strong>高さ</strong>です。</p>
+<p>下の図解は、3 つの数に対する挿入ソートと選択ソートの決定木です。入力を 1 つ選んで、どの道を通ってどの葉にたどり着くかを見てみましょう。選択ソートに切り替えたら、「不可能」と書かれた 2 枚の葉に注目してください。</p>
+
+<figure class="viz" data-viz="ch08-decision-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>なぜ少なくとも log<sub>2</sub>(<var>n</var>!) 回の比較が必要なのか</h3>
+<p>ここでの推論はたった 3 ステップです。ゆっくり進みましょう。</p>
+<ol>
+  <li><strong>葉は少なくとも <var>n</var>! 枚必要です。</strong><var>n</var> 個の異なる数の大小の順番は、全部で <var>n</var>! 通りあります。もし異なる 2 つの順番が同じ葉にたどり着いたら、アルゴリズムは 2 つにまったく同じ並べ替えをすることになり、どちらかは必ず間違って並びます。なので、どの順番にも自分専用の葉が必要です。</li>
+  <li><strong>高さ <var>h</var> の二分木の葉は、多くても 2<sup><var>h</var></sup> 枚です。</strong>1 段下りるごとに、葉の数は最大で 2 倍にしかなりません。</li>
+  <li><strong>2 つを合わせます。</strong>2<sup><var>h</var></sup> ≥ <var>n</var>! なので、<var>h</var> ≥ log<sub>2</sub>(<var>n</var>!) です。</li>
+</ol>
+<p>では、log<sub>2</sub>(<var>n</var>!) はどれくらいの大きさでしょうか？<var>n</var>! = 1 × 2 × … × <var>n</var> のうち、大きいほうの半分の因数（<var>n</var>/2 から <var>n</var> まで）はどれも <var>n</var>/2 以上なので、<var>n</var>! ≥ (<var>n</var>/2)<sup><var>n</var>/2</sup> です。対数をとると log<sub>2</sub>(<var>n</var>!) ≥ (<var>n</var>/2) log<sub>2</sub>(<var>n</var>/2) となり、これでもう Ω(<var>n</var> log <var>n</var>) です。もっと正確に言うと、log<sub>2</sub>(<var>n</var>!) はおよそ <var>n</var> log<sub>2</sub> <var>n</var> − 1.44<var>n</var> です。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>n</var></th><th><var>n</var>!</th><th>最低限必要な比較回数 ⌈log<sub>2</sub>(<var>n</var>!)⌉</th><th>参考：<var>n</var> log<sub>2</sub> <var>n</var></th></tr></thead>
+  <tbody>
+    <tr><td>3</td><td>6</td><td>3</td><td>4.8</td></tr>
+    <tr><td>4</td><td>24</td><td>5</td><td>8</td></tr>
+    <tr><td>10</td><td>3,628,800</td><td>22</td><td>33.2</td></tr>
+    <tr><td>1,000</td><td>（2568 桁の数）</td><td>8,530</td><td>9,966</td></tr>
+    <tr><td>1,000,000</td><td>（大きすぎて書けない）</td><td>18,488,885</td><td>19,931,569</td></tr>
+  </tbody>
+</table></div>
+<aside class="callout key"><p class="callout-title">ポイント</p><p>どんな比較ソートも、最悪の場合には Ω(<var>n</var> log <var>n</var>) 回の比較が必要です。なので、マージソートとヒープソート（最悪 O(<var>n</var> log <var>n</var>)）は、比較ソートの中ではもう<strong>最善</strong>で、本質的にもっと速い比較ソートはありえません。この結論は平均の場合にも成り立ちます。ランダムな入力だけを考えても、平均の比較回数は Ω(<var>n</var> log <var>n</var>) から逃れられません。</p></aside>
+<p>この下界には大切な前提があります。「比較しか使えない」ことです。アルゴリズムが数そのものを直接見られるなら、たとえば 37 を配列の添字にして 37 番目のマスへ直接跳べるなら、決定木の議論は当てはまりません。そのような動作は 1 回で 2 通りではなく、たくさんの場合に分けられるからです。これこそ、このあとの 3 つのソートが突く「抜け道」です。</p>
+
+<h2 id="s3">計数ソート</h2>
+<h3>直感：まず数えて、それから席を決める</h3>
+<p>すべての数が 0 から <var>k</var> までの整数で、しかも <var>k</var> が大きくないとします。テストの点数（0〜100）、年齢（0〜120）、サイコロの目などです。このときはとても素直な考え方ができます。長さ <var>k</var> + 1 の数える配列 <code>count</code> を用意して、それぞれの値が何回出てくるかを数えるのです。「0 が 2 個、1 が 1 個、2 が 3 個」とわかれば、答えはもう見えています。0 を 2 個、1 を 1 個、2 を 3 個書けばいいのです。</p>
+<p>データが本当にただの整数なら、これで十分です。でも実際には、ある「キー」で 1 件ずつのデータを並べたいことがよくあります。たとえば点数で生徒を並べるとき、生徒には名前や学籍番号もついています。このときは「87 点をいくつか書き直す」だけではだめで、1 件ずつのデータを正しい位置へ運ばなければなりません。そこで計数ソートは、もう一手間かけます。<strong>数えた結果を座席表に変える</strong>のです。</p>
+<h3>累積和：回数を位置に変える</h3>
+<p><code>count</code> を左から右へ累積していき、<code>count[v]</code> を「<var>v</var> 以下の数が全部でいくつあるか」に変えます。たとえば 2 以下の数が 6 個なら、最後の 2 は 6 番目の席、つまり位置 5（0 から数えて）に座るはずです。</p>
+<p>続いて、<strong>入力の最後から前へ向かって</strong> 1 件ずつ置いていきます。値が <var>v</var> のデータを見たら、まず <code>count[v]</code> を 1 減らし、それから <code>out[count[v]]</code> に置きます。次に出てくる値 <var>v</var> のデータは、そのひとつ左の席に座ります。なぜ後ろから前へ進むのでしょうか？同じ値の中では、もともと最後にいたデータを先に置くので、それがいちばん右の席を取り、前にいたデータは左の席を取るからです。同じ大きさのデータは、入力のときとまったく同じ前後関係を保ちます。この性質を<strong>安定（stable）</strong>と呼び、このあとの基数ソートでとても大切になります。</p>
+
+<figure class="viz" data-viz="ch08-counting-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="計数ソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">counting_sort</span>(a, k):  <span class="tok-c"># a の数はすべて 0..k の範囲</span></li><li>    count = [<span class="tok-n">0</span>] * (k + <span class="tok-n">1</span>)</li><li>    <span class="tok-k">for</span> x <span class="tok-k">in</span> a:</li><li>        count[x] += <span class="tok-n">1</span>  <span class="tok-c"># 各値が何回出てくるか数える</span></li><li>    <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, k + <span class="tok-n">1</span>):</li><li>        count[v] += count[v - <span class="tok-n">1</span>]  <span class="tok-c"># count[v]：v 以下の個数</span></li><li>    out = [<span class="tok-k">None</span>] * <span class="tok-b">len</span>(a)</li><li>    <span class="tok-k">for</span> x <span class="tok-k">in</span> <span class="tok-b">reversed</span>(a):  <span class="tok-c"># 後ろから置いて安定に保つ</span></li><li>        count[x] -= <span class="tok-n">1</span></li><li>        out[count[x]] = x</li><li>    <span class="tok-k">return</span> out</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>小さな例でたどってみる</h3>
+<p>a = [2<sub>a</sub>, 0<sub>a</sub>, 2<sub>b</sub>, 1, 0<sub>b</sub>]、<var>k</var> = 2 を並べます。添字は同じ大きさの数を見分けるためだけのものです。</p>
+<ol>
+  <li>数える：0 が 2 個、1 が 1 個、2 が 2 個なので、count = [2, 1, 2]。</li>
+  <li>累積する：count = [2, 3, 5]。「0 以下が 2 個、1 以下が 3 個、2 以下が 5 個」という意味です。</li>
+  <li>後ろから置く：0<sub>b</sub> で count[0] が 1 になり、out[1] へ。1 で count[1] が 2 になり、out[2] へ。2<sub>b</sub> で count[2] が 4 になり、out[4] へ。0<sub>a</sub> で count[0] が 0 になり、out[0] へ。2<sub>a</sub> で count[2] が 3 になり、out[3] へ。</li>
+</ol>
+<p>結果は out = [0<sub>a</sub>, 0<sub>b</sub>, 1, 2<sub>a</sub>, 2<sub>b</sub>] です。同じ大きさの数は、どれももとの「a が前、b が後ろ」の順番を保っています。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう</p><p>3 つ目のループだけを前から後ろへ置くように変えて、ほかは何も変えなかったらどうなるでしょうか？各値の最初のデータが先にいちばん右の席を取ってしまい、同じ大きさのデータの順番がまるごと逆になって、ソートは安定でなくなります。前から置いても安定にはできますが、そのときは各値の「最初の席」を先に計算しておき、そこから右へ 1 つずつ進める形にする必要があります。</p></aside>
+<h3>時間と領域</h3>
+<p>1 つ目のループで <var>n</var> 回、2 つ目で <var>k</var> 回、3 つ目でまた <var>n</var> 回見るので、全体で O(<var>n</var> + <var>k</var>) です。余分に必要なのは、数える配列 <code>count</code>（O(<var>k</var>)）と出力の配列 <code>out</code>（O(<var>n</var>)）です。</p>
+<p><var>k</var> が <var>n</var> と同じくらいか、<var>n</var> より小さいとき（たとえば 100 万人分のテストの点数を並べるなら <var>k</var> = 100）、計数ソートは O(<var>n</var>) で、どんな比較ソートよりも速くなります。でも <var>k</var> がとても大きいとき、たとえば任意の 32 ビット整数を並べたいなら <var>k</var> はおよそ 40 億で、数える配列を用意するだけでメモリに入りきりません。ここで基数ソートの出番です。</p>
+
+<h2 id="s4">基数ソート</h2>
+<h3>直感：1 桁ずつ、しかも最後の桁から</h3>
+<p>数が大きすぎて、値ごとに仕切りを用意できない？それなら数を分解して、1 回に 1 桁だけを見ればいいのです。1 桁なら 0 から 9 の 10 通りしかないので、計数ソート（または 10 個のバケツ）で 1 桁を処理するのはお手のものです。</p>
+<p>意外なのは順番です。基数ソート（radix sort）のいちばんよくある方法は、<strong>いちばん重要でない一の位から始めて</strong>、十の位、百の位……と進みます。この方法を LSD（least significant digit first）基数ソートと呼びます。一見すると直感に反するので、まず図解で動きを見て、それからなぜ正しいのかを説明します。</p>
+
+<figure class="viz" data-viz="ch08-radix-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="基数ソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">radix_sort</span>(a, d):  <span class="tok-c"># どの数も最大 d 桁</span></li><li>    place = <span class="tok-n">1</span>  <span class="tok-c"># まず一の位</span></li><li>    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(d):</li><li>        buckets = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">10</span>)]  <span class="tok-c"># 0〜9 番のバケツ</span></li><li>        <span class="tok-k">for</span> x <span class="tok-k">in</span> a:  <span class="tok-c"># 左から右へ、安定に保つ</span></li><li>            buckets[x // place % <span class="tok-n">10</span>].append(x)</li><li>        a = [x <span class="tok-k">for</span> b <span class="tok-k">in</span> buckets <span class="tok-k">for</span> x <span class="tok-k">in</span> b]  <span class="tok-c"># 順に回収する</span></li><li>        place *= <span class="tok-n">10</span>  <span class="tok-c"># 次の桁へ</span></li><li>    <span class="tok-k">return</span> a</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>なぜ一の位から始めて正しいのか？</h3>
+<aside class="callout key"><p class="callout-title">不変条件</p><p><var>t</var> 回目が終わったあと、どの数も「下 <var>t</var> 桁」だけを見れば、列全体はもう小さい順に並んでいます。</p></aside>
+<p>1 回目が終わると、数は一の位の順に並んでいるので成り立ちます。<var>t</var> − 1 回目のあとで成り立っていると仮定して、<var>t</var> 回目の任意の 2 つの数 <var>x</var> と <var>y</var> を見てみます。</p>
+<ul>
+  <li><var>t</var> 桁目が違うなら、この回で <var>t</var> 桁目の小さいほうが前に来ます。「下 <var>t</var> 桁」を比べるとき、<var>t</var> 桁目はちょうどいちばん重要な桁なので、この順番は正しいです。</li>
+  <li><var>t</var> 桁目が同じなら、この回で 2 つは同じバケツに入り、<strong>もとの前後関係を保ちます</strong>（安定！）。そのもとの前後関係は、仮定により下 <var>t</var> − 1 桁の順になっているので、やはり正しい順番です。</li>
+</ul>
+<p><var>d</var> 回すべてが終われば、「下 <var>d</var> 桁」は数全体なので、全部並び終わります。この説明からわかるように、<strong>各回で使うソートは必ず安定でなければなりません</strong>。どこかの回で同じバケツの中の順番が崩れると、それまでの回でせっかく並べた下の桁が台無しになってしまいます。</p>
+<p>いちばん重要な桁から始める方法（MSD）もありますが、やり方が違います。最上位の桁でバケツに分けたあと、各バケツをそれぞれ再帰的に次の桁で処理しなければならず、そのまま回収して分け直すことはできません。そうしないと上の桁の順番が崩れてしまうからです。辞書を引くのは MSD に似ています。まず同じ最初の文字のページを開き、次に 2 文字目を見ます。</p>
+<h3>時間と領域、そして桁の切り方</h3>
+<p>各回は O(<var>n</var> + <var>b</var>) の計数ソート 1 回分です（<var>b</var> は 1 桁がとりうる値の種類の数で、10 進数なら 10）。全部で <var>d</var> 回なので、合計時間は O(<var>d</var> · (<var>n</var> + <var>b</var>)) です。<var>d</var> が決まった定数で、<var>b</var> が <var>n</var> を超えなければ、O(<var>n</var>) になります。</p>
+<p>「1 桁」は 10 進数の 1 桁でなくてもかまいません。コンピュータの整数は 2 進数なので、1 回に 8 ビットずつ見る（<var>b</var> = 256）方法がよく使われます。32 ビット整数なら 4 回で済みます。1 回に 16 ビット（<var>b</var> = 65,536）見れば 2 回で済みますが、各回の数える配列は大きくなります。一般に、データが <var>n</var> 件のとき、1 回あたり log<sub>2</sub> <var>n</var> ビットほどを見るようにすると、数える配列の大きさが <var>n</var> と同じくらいになり、バランスの良い選択になります。</p>
+<p>基数ソートは、長さのそろった文字列や複合キーにも向いています。たとえば日付を「年・月・日」で並べるなら、まず日で、次に月で、最後に年で並べます。どの回も安定なソートを使えば、日付全体の順に並んだ結果が得られます。</p>
+
+<h2 id="s5">バケットソート</h2>
+<h3>直感：均等に散らばっていれば、どのバケツもほとんど空</h3>
+<p>計数ソートと基数ソートは、データが整数であることを求めます。では、データが 0 から 1 のあいだの小数で、しかもその範囲に<strong>だいたい均等に散らばっている</strong>とわかっていたらどうでしょう？たとえばランダムに作った数や、正規化したセンサーの値です。</p>
+<p>バケットソート（bucket sort）のやり方は、先生が答案を集めるとき、まず点数で「0〜9 点」「10〜19 点」……「90〜100 点」の山に分け、山ごとに整えてから最後に重ねるのに似ています。具体的には、[0, 1) を幅の等しい <var>n</var> 個の区間に切り、区間 1 つを 1 つのバケツにします。数 <var>x</var> は ⌊<var>n</var> · <var>x</var>⌋ 番のバケツに入れます。各バケツを挿入ソートで並べ、最後に順につなげます。</p>
+
+<figure class="viz" data-viz="ch08-bucket-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="バケットソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">bucket_sort</span>(a):  <span class="tok-c"># a の数はすべて [0, 1) の範囲</span></li><li>    n = <span class="tok-b">len</span>(a)</li><li>    buckets = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>    <span class="tok-k">for</span> x <span class="tok-k">in</span> a:</li><li>        buckets[<span class="tok-b">int</span>(n * x)].append(x)  <span class="tok-c"># ⌊n·x⌋ 番のバケツ</span></li><li>    <span class="tok-k">for</span> b <span class="tok-k">in</span> buckets:</li><li>        b.sort()  <span class="tok-c"># バケツは小さいので挿入ソートでも速い</span></li><li>    <span class="tok-k">return</span> [x <span class="tok-k">for</span> b <span class="tok-k">in</span> buckets <span class="tok-k">for</span> x <span class="tok-k">in</span> b]</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>なぜ期待値が O(<var>n</var>) なのか？</h3>
+<p>バケツに分けるのも、つなげるのも O(<var>n</var>) です。気になるのは「各バケツの中の挿入ソート」だけです。<var>m</var> 個の数が入ったバケツの挿入ソートは、最大で O(<var>m</var><sup>2</sup>) かかります。どこかのバケツに大量の数が詰め込まれると、この部分がとても大きくなります。</p>
+<p>データが均等に散らばっているとき、どの数もどのバケツに入る確率も 1/<var>n</var> なので、バケツ 1 つあたりの数は平均 1 個です。ただし、ほしいのは <var>m</var> の平均ではなく <var>m</var><sup>2</sup> の平均です。ここは少し抽象的なので、ゆっくり進みましょう。<var>m</var><sup>2</sup> が実際に数えているのは、「順序つきの数の組 (<var>x</var>, <var>y</var>) が両方ともこのバケツに入る」組の個数です（<var>x</var> と自分自身の組も含みます）。自分自身との組は <var>n</var> 通りあり、それぞれこのバケツに入る確率は 1/<var>n</var> なので、合わせて 1 です。異なる 2 つの数の組は <var>n</var>(<var>n</var> − 1) 通りあり、それぞれ両方がこのバケツに入る確率は 1/<var>n</var><sup>2</sup> なので、合わせて 1 − 1/<var>n</var> です。つまり、各バケツの <var>m</var><sup>2</sup> は平均で 2 未満、<var>n</var> 個のバケツを合わせても 2<var>n</var> 未満なので、全体の期待時間は O(<var>n</var>) です。</p>
+<aside class="callout warn"><p class="callout-title">最悪の場合に気をつけて</p><p>「期待値 O(<var>n</var>)」は、「データが均等に散らばっている」という仮定に頼っています。データがすべて [0.5, 0.6) という狭い範囲に固まっていると、ほとんどの数が同じバケツに入り、挿入ソートは O(<var>n</var><sup>2</sup>) になってしまいます。図解で「一か所に固まる」を押すと、この状況が見られます。対策は 2 つあります。バケツの中を O(<var>m</var> log <var>m</var>) のソートに変えて、最悪でも O(<var>n</var> log <var>n</var>) に抑える方法と、データの実際の最小値と最大値（さらには分布）に合わせてバケツを切る方法です。</p></aside>
+<p>バケットソートの考え方は、問題を解くときにもよく出てきます。たとえば「並べたあとの隣り合う 2 数の差の最大値」を求めるなら、最小値と最大値をもとに範囲を <var>n</var> − 1 個のバケツに切り、「少なくとも 1 つのバケツは空になる」ことを利用して、隣り合う空でないバケツの境目だけを比べれば、O(<var>n</var>) で答えが見つかります。</p>
+
+<h2 id="s6">どれを使えばいい？</h2>
+<p>3 つの線形時間ソートは、どれも万能薬ではありません。速いのは、データについて追加の仮定を置いているからです。選ぶときは、次のように考えるとよいでしょう。</p>
+<ul>
+  <li><strong>整数で、範囲 <var>k</var> が大きくない</strong>（点数、年齢、アルファベット、曜日）：計数ソート。シンプルで安定、O(<var>n</var> + <var>k</var>)。</li>
+  <li><strong>整数や長さの決まったキーで、範囲が大きい</strong>（電話番号、IP アドレス、32 ビット整数、日付）：基数ソート。各回は計数ソートで。</li>
+  <li><strong>実数で、だいたい均等に散らばっている</strong>：バケットソート。</li>
+  <li><strong>何もわからない、または複雑なルールで比べたい</strong>（文字列の辞書順、自作の比較関数）：比較ソートに戻ります。Python 組み込みの <code>sorted</code> は比較ソートで、とても完成度が高く、たいていの場合はこれが最善の選択です。</li>
+</ul>
+<p>見落とされがちなこともひとつあります。線形時間ソートはたいてい O(<var>n</var>)、ときには O(<var>n</var> + <var>k</var>) の余分なメモリが必要で、しかも各回でデータをまるごと 1 回運びます。<var>n</var> が大きくないときは、定数の小さい比較ソートのほうが、実際には同じくらいか、もっと速いことがよくあります。</p>
+
+<h2 id="s7">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>時間</th><th>余分な領域</th><th>安定</th><th>必要な仮定</th></tr></thead>
+  <tbody>
+    <tr><td>どんな比較ソートでも</td><td>最悪（平均も）少なくとも Ω(<var>n</var> log <var>n</var>)</td><td>—</td><td>—</td><td>比較でしか情報を得られない</td></tr>
+    <tr><td>計数ソート</td><td>O(<var>n</var> + <var>k</var>)</td><td>O(<var>n</var> + <var>k</var>)</td><td>はい</td><td>整数で、範囲は 0..<var>k</var></td></tr>
+    <tr><td>基数ソート</td><td>O(<var>d</var> · (<var>n</var> + <var>b</var>))</td><td>O(<var>n</var> + <var>b</var>)</td><td>はい</td><td><var>d</var> 桁に分けられ、各桁は <var>b</var> 種類の値</td></tr>
+    <tr><td>バケットソート</td><td>期待値 O(<var>n</var>)、最悪 O(<var>n</var><sup>2</sup>)</td><td>O(<var>n</var>)</td><td>はい（バケツの中で安定なソートを使えば）</td><td>データがだいたい均等に散らばっている</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch08-linear-time-sorting.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">counting_sort</span>(a, k, key=<span class="tok-k">lambda</span> x: x):
+    <span class="tok-s">&quot;&quot;&quot;key(x)（0..k の整数）で安定に並べ、新しい list を返します。&quot;&quot;&quot;</span>
+    count = [<span class="tok-n">0</span>] * (k + <span class="tok-n">1</span>)
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> a:
+        count[key(x)] += <span class="tok-n">1</span>                  <span class="tok-c"># 各キーが何回出てくるか数える</span>
+    <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, k + <span class="tok-n">1</span>):
+        count[v] += count[v - <span class="tok-n">1</span>]            <span class="tok-c"># count[v]：キーが v 以下のデータの件数</span>
+    out = [<span class="tok-k">None</span>] * <span class="tok-b">len</span>(a)
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> <span class="tok-b">reversed</span>(a):                   <span class="tok-c"># 後ろから置いて安定に保つ</span>
+        count[key(x)] -= <span class="tok-n">1</span>
+        out[count[key(x)]] = x
+    <span class="tok-k">return</span> out
+
+
+<span class="tok-k">def</span> <span class="tok-f">radix_sort</span>(a, base=<span class="tok-n">10</span>):
+    <span class="tok-s">&quot;&quot;&quot;いちばん下の桁から始める基数ソートで、新しい list を返します。a の数はすべて 0 以上の整数です。&quot;&quot;&quot;</span>
+    a = <span class="tok-b">list</span>(a)
+    <span class="tok-k">if</span> <span class="tok-k">not</span> a:
+        <span class="tok-k">return</span> a
+    biggest, place = <span class="tok-b">max</span>(a), <span class="tok-n">1</span>
+    <span class="tok-k">while</span> biggest // place &gt; <span class="tok-n">0</span>:             <span class="tok-c"># まだ見るべき上の桁がある</span>
+        a = counting_sort(a, base - <span class="tok-n">1</span>, key=<span class="tok-k">lambda</span> x: (x // place) % base)
+        place *= base
+    <span class="tok-k">return</span> a</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>線形時間ソート（Sorting in Linear Time）</strong><span>ch08-linear-time-sorting.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch08-linear-time-sorting.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch08-linear-time-sorting.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch08-linear-time-sorting.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch08-linear-time-sorting.ipynb" download="ch08-linear-time-sorting.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s8">練習問題</h2>
+<details class="exercise">
+  <summary>どんな比較ソートでも、4 つの数を並べるとき、最悪の場合に少なくとも何回比べる必要があるでしょうか？マージソートはそれを達成できるでしょうか？</summary>
+  <p>4 つの数の順番は 4! = 24 通りあるので、決定木には少なくとも 24 枚の葉が必要です。2<sup>4</sup> = 16 では足りず、2<sup>5</sup> = 32 なら足りるので、最悪の場合は少なくとも 5 回の比較が必要です。</p>
+  <p>マージソートはちょうど達成できます。まず 2 組をそれぞれ 1 回ずつ比べて（2 回）、長さ 2 の並んだ列を 2 本作ります。長さ 2 の列を 2 本マージするのは最大 3 回の比較です。合計で最大 5 回なので、下界に届いています。</p>
+</details>
+<details class="exercise">
+  <summary>計数ソートで [4, 1, 3, 4, 3]（<var>k</var> = 4）を並べてください。数えたあとの count、累積したあとの count、最後の結果を書いてください。</summary>
+  <p>数える：0 が 0 個、1 が 1 個、2 が 0 個、3 が 2 個、4 が 2 個なので、count = [0, 1, 0, 2, 2] です。</p>
+  <p>累積する：count = [0, 1, 1, 3, 5]。たとえば count[3] = 3 は 3 以下の数が 3 個あるという意味なので、最後の 3 は位置 2 に座ります。</p>
+  <p>後ろから置く：最後の 3 で count[3] が 2 になり、out[2] へ。その前の 4 で count[4] が 4 になり、out[4] へ。最初の 3 で count[3] が 1 になり、out[1] へ。1 で count[1] が 0 になり、out[0] へ。最初の 4 で count[4] が 3 になり、out[3] へ。結果は [1, 3, 3, 4, 4] です。</p>
+</details>
+<details class="exercise">
+  <summary>基数ソートの各回で「安定でない」ソートを使うと、どんな問題が起きるでしょうか？数が 2 つだけの例を挙げてください。</summary>
+  <p>[13, 11] を見てみます。1 回目は一の位で並べます。1 は 3 より小さいので [11, 13] になり、ここまでは正しいです。2 回目は十の位で並べます。2 つの数の十の位はどちらも 1 で、同じ大きさです。この回のソートが安定なら [11, 13] のままで正しいのですが、安定でなければ 2 つが入れ替わって [13, 11] になるかもしれません。そうなると 1 回目の成果が壊れて、結果は間違いになります。</p>
+  <p>つまり、基数ソートの正しさは「どの回も安定である」ことの上に成り立っています。計数ソートがあれほど慎重に後ろから置いていたのも、そのためです。</p>
+</details>
+<details class="exercise">
+  <summary>9 桁以内の整数（0 から 999,999,999）を 100 万個並べたいとします。基数ソートで 1 回に 10 進数 1 桁ずつ見ると何回かかるでしょうか？3 桁ずつならどうでしょう？基本的な動作はそれぞれおよそ何回で、比較ソートと比べるとどうでしょうか？</summary>
+  <p>1 桁ずつ（<var>b</var> = 10）：9 回かかり、各回およそ <var>n</var> + 10 回の動作なので、合計およそ 9 × 1,000,010 ≈ 900 万回です。</p>
+  <p>3 桁ずつ（<var>b</var> = 1000、つまり数を「1000 進数」の 3 桁として見る）：3 回だけで済み、各回およそ <var>n</var> + 1000 回の動作なので、合計およそ 300 万回です。数える配列は 1000 マスだけで、100 万件のデータに比べればとても小さいので、こちらのほうが良い選択です。</p>
+  <p>比較ソートは少なくとも log<sub>2</sub>(<var>n</var>!) ≈ 1,850 万回の比較が必要です。ここでは基数ソートのほうが確かに速いのですが、各回で配列全体を運び、余分なメモリも必要なので、実際の差はこれらの数字より少し小さくなります。</p>
+</details>
+<details class="exercise">
+  <summary>計数ソートは一度も比較をせずに、O(<var>n</var>) 時間で並べ終えました。これは「比較ソートには少なくとも Ω(<var>n</var> log <var>n</var>) かかる」と矛盾するでしょうか？</summary>
+  <p>矛盾しません。下界が当てはまるのは「比較でしか情報を得られない」アルゴリズムだけで、その決定木の各ノードには枝が 2 本しかありません。計数ソートは数をそのまま配列の添字に使い、1 回の動作で値によって <var>k</var> + 1 通りに分けられるので、そのモデルの外にいます。</p>
+  <p>見方を変えると、計数ソートが速いのは「すべての数が 0 から <var>k</var> の整数である」ことを余分に知っているからです。比較ソートはこの仮定がなくても、大小を比べられるものなら何でも並べられます。この汎用性の代価が、log <var>n</var> という因子なのです。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/114/11462.pdf">UVa 11462 - Age Sort</a><span class="p-algo">計数ソート（値の範囲が小さいので、各値の出現回数を数えるだけ）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva11462_age_sort.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/maximum-gap/">164. Maximum Gap</a><span class="p-algo">バケットソートの考え方 + 鳩の巣原理（各バケットの最小値と最大値だけを記録）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0164_maximum_gap.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s9">次に学ぶこと</h2>
+<p>ソートの話はここでひと区切りです。次の章の<a href="../../../ja/sorting/order-statistics/">中央値と順序統計量</a>では、関係はあるけれどもっと手間の少ない問いを考えます。「<var>k</var> 番目に小さいのは誰か」、たとえば中央値だけを知りたいとき、本当に配列全体を先に並べる必要があるのでしょうか？答えは「いいえ」で、しかも O(<var>n</var>) 時間で見つけられます。最悪の場合でも同じです。比較ソートそれぞれの個性を振り返りたくなったら、<a href="../../../ja/sorting/heapsort/">ヒープソート</a>と<a href="../../../ja/sorting/quick-sort/">クイックソート</a>をもう一度のぞいてみてください。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch08"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/sorting/quick-sort/"><small>前へ · 第 7 章</small><span>クイックソート</span></a><a class="next" href="../../../ja/sorting/order-statistics/"><small>次へ · 第 9 章</small><span>中央値と順序統計量</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">比較ソートの限界</a></li><li><a href="#s3">計数ソート</a></li><li><a href="#s4">基数ソート</a></li><li><a href="#s5">バケットソート</a></li><li><a href="#s6">どれを使えばいい？</a></li><li><a href="#s7">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s8">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s9">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

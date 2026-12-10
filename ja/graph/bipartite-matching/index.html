@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>二部グラフのマッチングをわかりやすく解説：増加パス、Hopcroft–Karp 法、安定マッチング（Gale–Shapley）、ハンガリー法｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="二部グラフのマッチングを、動く図解で一歩ずつわかりやすく解説します。交互パスと増加パスでペアが増える理由、Hopcroft–Karp 法の O(E√V)、König の定理、Gale–Shapley の安定マッチングと申し込む側が有利になる理由、割当問題を解くハンガリー法まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/graph/bipartite-matching/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/bipartite-matching/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/bipartite-matching/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/bipartite-matching/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/bipartite-matching/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="二部グラフのマッチング（Matchings in Bipartite Graphs）">
+<meta property="og:description" content="二部グラフのマッチングを、動く図解で一歩ずつわかりやすく解説します。交互パスと増加パスでペアが増える理由、Hopcroft–Karp 法の O(E√V)、König の定理、Gale–Shapley の安定マッチングと申し込む側が有利になる理由、割当問題を解くハンガリー法まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/graph/bipartite-matching/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/matching.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "二部グラフのマッチング（Matchings in Bipartite Graphs）",
+   "description": "二部グラフのマッチングを、動く図解で一歩ずつわかりやすく解説します。交互パスと増加パスでペアが増える理由、Hopcroft–Karp 法の O(E√V)、König の定理、Gale–Shapley の安定マッチングと申し込む側が有利になる理由、割当問題を解くハンガリー法まで。",
+   "url": "https://algorithm.sectools.tw/ja/graph/bipartite-matching/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "二部グラフのマッチング",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT27M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "二部グラフのマッチング",
+     "item": "https://algorithm.sectools.tw/ja/graph/bipartite-matching/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch25" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../graph/bipartite-matching/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/bipartite-matching/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/graph/bipartite-matching/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25" aria-current="page"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VI">第 VI 部　グラフアルゴリズム</a></li><li aria-current="page">二部グラフのマッチング</li></ol></nav>
+<p class="eyebrow">第 25 章 · 第 VI 部 グラフアルゴリズム</p>
+<h1>二部グラフのマッチング（Matchings in Bipartite Graphs）</h1>
+<p class="en" lang="en">Matchings in Bipartite Graphs</p>
+<ul class="chips"><li>約 27 分</li><li>インタラクティブ図解 × 4</li><li>Python ノートブック</li><li>第 4 版で新設</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">二つのグループを 1 対 1 でペアにしたい場面は、身の回りにたくさんあります。文化祭の生徒とブース、学生と研究室、配達員と注文。できるだけ多くのペアを作りたいときもあれば、だれも「駆け落ち」したくならない組み合わせにしたいときも、合計のコストをいちばん安くしたいときもあります。この章では、この三つのマッチング問題をまとめて見ていきます。実はどの問題にも、共通の頼れる友だちがいます。交互に並んだ道に沿って、みんなに少しずつ席を譲ってもらう、というアイデアです。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>もうすぐ文化祭です。クラスには A、B、C、D、E の 5 人の生徒がいて、ブースは 1〜5 の 5 つあります。生徒はそれぞれ、担当できるブースが決まっています。たとえば A はブース 1 と 2、C はブース 2 だけです。どのブースも生徒が 1 人いれば十分で、生徒のほうも 1 人 1 つのブースしか担当できません。シフトを組む係になったあなたは、できるだけ多くのブースに担当者をつけたいと考えています。</p>
+<p>まず A から始めて、A をブース 1 に入れたとしましょう。次は B の番です。B が担当できるのはブース 1 と 3。1 がもう埋まっているのを見て一瞬あせるかもしれませんが、少し見方を変えれば大丈夫です。B はブース 3 に行けばよいのです。C が担当できるのはブース 2 だけで、2 はまだ空いています。よかった。</p>
+<p>でも順番が違うと、こううまくはいきません。もし A が先にブース 2 に入っていたら、ブース 2 しか担当できない C は行き場がなくなってしまいます。行き詰まったとき、あなたならどうしますか？自然なのは、A にお願いしてみることです。「ブース 1 に移ってもらえる？そうすれば C がブース 2 を担当できるから」。ブース 1 にもすでにだれかいるなら、今度はその人に別のブースへ移ってもらえないか頼みます……。この「ちょっと譲って」「そっちもちょっと譲って」の連鎖が、最後に空いているブースへ移る人にたどり着けば、全員に居場所ができます。</p>
+<p>このお願いの連鎖こそが、この章の主役である<strong>増加パス</strong>です。前の章の最大フローに出てきた増加パスと同じものですが、マッチングの問題では、もっと直接的で、すっきりした形をしています。</p>
+<p>この章では三種類のマッチング問題を紹介します。一つ目は、<strong>できるだけ多くのペアを作る</strong>ことだけを考える問題（シフト決め）。二つ目は、一人ひとりが心の中に持っている<strong>志望の順位</strong>を大切にして、だれもこっそり相手を替えたくならない、安定した結果を求める問題（研究室配属）。三つ目は<strong>コスト</strong>を気にして、合計をできるだけ小さくしたい問題（配達の割り当て）です。</p>
+
+<h2 id="s2">マッチングの基本用語</h2>
+<aside class="callout def">
+  <p class="callout-title">定義：二部グラフとマッチング</p>
+  <p><strong>二部グラフ（bipartite graph）</strong>：頂点を左右二つのグループ <var>L</var> と <var>R</var> に分けることができ、どの辺も左の頂点と右の頂点を 1 つずつ結んでいるグラフです。同じグループの頂点どうしを結ぶ辺はありません。</p>
+  <p><strong>マッチング（matching）</strong>：どの 2 本も端点を共有しない、辺の集まりです。マッチングの辺が触れている頂点を<strong>マッチ済み</strong>の頂点、それ以外の頂点を<strong>自由</strong>な頂点と呼びます。</p>
+  <p><strong>最大マッチング（maximum matching）</strong>：辺の数がいちばん多いマッチングです。すべての頂点にペアがいるときは、<strong>完全マッチング（perfect matching）</strong>といいます。</p>
+</aside>
+<p>ここには混同しやすいところがあるので、少し立ち止まっておきましょう。「これ以上、辺をそのまま 1 本も追加できない」マッチングは<strong>極大マッチング（maximal matching）</strong>と呼ばれ、<strong>最大マッチング（maximum matching）</strong>とは限りません。さっきの話で、A がブース 2 を担当すると、C をそのまま追加することはできません。これは極大マッチングです。でも A にブース 1 へ移ってもらえば、ペアをもう 1 組増やせます。極大は「いまは身動きが取れない」、最大は「本当にこれ以上は無理」という意味です。貪欲に 1 組ずつペアを作っていくやり方で保証されるのは、極大マッチングまでです。</p>
+
+<h2 id="s3">交互パスと増加パス</h2>
+<p>マッチング <var>M</var> があるとします。「<var>M</var> に入っていない辺」と「<var>M</var> に入っている辺」が 1 本ずつ交互に現れる道を<strong>交互パス（alternating path）</strong>といいます。交互パスのうち、始点と終点がどちらも自由な頂点であるものを<strong>増加パス（augmenting path）</strong>といいます。</p>
+<p>増加パスは両端が自由な頂点なので、最初と最後の辺は必ず <var>M</var> に入っていません。しかも 2 種類の辺が交互に並ぶので、<var>M</var> に入っていない辺は、<var>M</var> に入っている辺よりちょうど 1 本多くなります。たとえば C → 2 → A → 1 → B → 3 という道では、<var>M</var> に入っていないのは C–2、A–1、B–3 の 3 本、<var>M</var> に入っているのは A–2、B–1 の 2 本です。</p>
+<p>ここで、この道の辺を<strong>すべて反転</strong>します。<var>M</var> に入っていない辺は <var>M</var> に入れ、<var>M</var> に入っていた辺は <var>M</var> から外します。数学では <var>M</var> ⊕ <var>P</var>（対称差、symmetric difference）と書きます。反転すると、次のようになります。</p>
+<ul>
+  <li>ペアが 1 組増えます。入れる辺のほうが、外す辺より 1 本多いからです。</li>
+  <li>結果も正しいマッチングのままです。道の途中にある頂点は、もともと <var>M</var> の辺 1 本に触れていましたが、反転後は別の 1 本に触れるようになるだけで、やはり 1 本です。両端の自由な頂点は、それぞれ辺が 1 本増えます。</li>
+  <li>もともとペアがいた人は、相手が替わるだけで、だれも取り残されません。これが、お話に出てきた「みんなで少しずつ譲る」ということです。</li>
+</ul>
+<aside class="callout key">
+  <p class="callout-title">Berge の定理</p>
+  <p>マッチング <var>M</var> が最大マッチングであるのは、グラフの中に <var>M</var> に対する増加パスが一つもないとき、そしてそのときに限ります。</p>
+</aside>
+<p>一方の向きは、さっき見たとおりです。増加パスがあればペアを 1 組増やせるので、最大マッチングには増加パスがありません。もう一方の向きは少し想像力が必要なので、初めて読むときは飛ばしてもかまいません。<var>M</var> が最大ではなく、もっと大きいマッチング <var>M</var>* があるとしましょう。二つのマッチングを重ねて、<var>M</var> ⊕ <var>M</var>*（どちらか一方だけに入っている辺）を見ます。どの頂点も、こうした辺に触れるのは多くて 2 本（<var>M</var> から 1 本、<var>M</var>* から 1 本）なので、これらの辺はいくつかの道や輪につながり、しかも辺の出どころが必ず交互になります。輪の辺の数は偶数で、2 種類の辺が同じ数だけあります。<var>M</var>* の辺のほうが全体として多いのですから、どこかの道では <var>M</var>* の辺が <var>M</var> の辺より 1 本多くなっているはずです。その道の両端はどちらも <var>M</var> に触れていないので、これがまさに <var>M</var> の増加パスです。</p>
+<p>これで、最大マッチングの見つけ方ははっきりしました。増加パスを探しては反転し、見つからなくなるまで繰り返せばよいのです。これは前の章の Ford–Fulkerson 法とまったく同じで、流量と容量という衣を脱いだだけのものです。</p>
+
+<h2 id="s4">インタラクティブ図解：1 人ずつ道を探す</h2>
+<p>いちばん素直なやり方は、左側の生徒に 1 人ずつ順番に増加パスを探してもらうことです。生徒 <var>u</var> から出発して、<var>u</var> が担当できるブース <var>v</var> を一つずつ見ていきます。<var>v</var> がまだ空いていれば、道が見つかりました。<var>v</var> をすでに <var>w</var> が担当しているなら、マッチした辺をたどって <var>w</var> に「別のブースに移れますか？」と聞きます。これは再帰になります。下の図解では、この「聞いてみる」を一回ずつすべて描いています。黄色はいま試している辺、赤はマッチ済みで、これから外されようとしている辺、緑の太線はいまのマッチングです。</p>
+<p>「だれかが必ずあぶれる」も試してみてください。最後のステップで紫色の頂点が現れます。これは小さな証明になっていて、なぜこれ以上ペアを増やせないのかを教えてくれます。「長い増加パス」では、譲り合いが長く続く様子が見られます。</p>
+
+<figure class="viz" data-viz="ch25-augmenting">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="増加パスで最大マッチングを見つける（Python）"><li><span class="tok-k">def</span> <span class="tok-f">max_matching</span>(n_left, n_right, adj):</li><li>    match_right = [-<span class="tok-n">1</span>] * n_right   <span class="tok-c"># ブース v をいま担当している人</span></li><li>    <span class="tok-k">def</span> <span class="tok-f">try_augment</span>(u, seen):</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> adj[u]:</li><li>            <span class="tok-k">if</span> seen[v]:</li><li>                <span class="tok-k">continue</span></li><li>            seen[v] = <span class="tok-k">True</span>         <span class="tok-c"># この回で v にはもう聞いた</span></li><li>            w = match_right[v]</li><li>            <span class="tok-k">if</span> w == -<span class="tok-n">1</span> <span class="tok-k">or</span> try_augment(w, seen):</li><li>                match_right[v] = u <span class="tok-c"># 道に沿って反転：v は u の担当に</span></li><li>                <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">False</span>               <span class="tok-c"># どのブースにも移れなかった</span></li><li>    size = <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">range</span>(n_left):</li><li>        <span class="tok-k">if</span> try_augment(u, [<span class="tok-k">False</span>] * n_right):</li><li>            size += <span class="tok-n">1</span></li><li>    match_left = [-<span class="tok-n">1</span>] * n_left</li><li>    <span class="tok-k">for</span> v, u <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(match_right):</li><li>        <span class="tok-k">if</span> u != -<span class="tok-n">1</span>:</li><li>            match_left[u] = v</li><li>    <span class="tok-k">return</span> size, match_left</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>「文化祭のシフト」を分解する</h3>
+<p>まず A がブース 1 をもらいます。B はブース 1 が欲しいので、A に移れるか聞きます。A はブース 2 に移り、B がブース 1 をもらいます。これが B → 1 → A → 2 という増加パスです。C が担当できるのはブース 2 だけなので、A に聞きます。A はブース 1 に戻りたいので B に聞き、B はブース 3 に移ります。この C → 2 → A → 1 → B → 3 という道は辺が 5 本で、反転すると 3 人全員にブースが決まります。</p>
+<p>D はまずブース 3 に聞いて、聞き込みの連鎖が始まります。B は 1 へ、A は 2 へ行きたいのですが、C にはほかに行き場がありません。道全体が行き止まりになり、引き返した D は今度はブース 4 を見ます。空いているので、そのままもらいます。最後に、ブース 4 しか担当できない E がひととおり聞いて回ると、D がブース 5 に移ることになり、5 人全員のシフトが決まりました。</p>
+
+<h3>一度聞いたブースに、もう一度聞かなくてよいのはなぜ？</h3>
+<p>同じ回の探索の中で、あるブースにすでに聞いて、そこから先に道がないと分かったなら、2 回目に通っても、やはり道はありません。この回のあいだは、グラフ全体のマッチングが変わらないからです。そのため 1 回の探索では、どの辺も多くて 1 回しか見ず、O(<var>E</var>) で済みます。左側には <var>V</var> 個の頂点があり、それぞれ 1 回ずつ探すので、全体の時間は <strong>O(<var>V</var><var>E</var>)</strong> です。前の章で Ford–Fulkerson 法を使ってマッチングを解いたときと同じです。</p>
+<p>さらに、ある生徒がこの回で増加パスを見つけられなかったなら、あとで戻ってやり直す必要もありません。その生徒から出発する増加パスがないなら、そのあとでほかの人の増加パスに沿って反転しても、その生徒のための新しい道は生まれないことが証明できます。</p>
+
+<h3>紫色の頂点：König の定理</h3>
+<p>アルゴリズムが止まったとき、「本当にこれ以上は無理」だと、どうやって人に納得してもらえばよいでしょう？前の章では、最小カットが証明の役目を果たしました。この章にも、それに対応する道具があります。<strong>頂点被覆（vertex cover）</strong>です。どの辺も、少なくとも一方の端がその中に入っているような、頂点の集まりのことです。</p>
+<p>ペアを 1 組作るには辺が 1 本必要で、その辺は頂点被覆の頂点に少なくとも 1 つ触れています。違うペアどうしは頂点を共有しないので、触れている被覆の頂点もすべて別々です。したがって「マッチングの大きさ ≤ 頂点被覆の大きさ」が、どんなマッチングとどんな頂点被覆についても成り立ちます。<strong>König の定理</strong>は、二部グラフでは最大マッチングの大きさが最小頂点被覆の大きさにちょうど等しいことを教えてくれます。図解の最後のステップで紫色になる頂点は、アルゴリズムの結果からそのまま作った最小頂点被覆です。ペアのいない生徒から出発して、「マッチしていない辺でブースへ、マッチした辺で生徒へ戻る」ようにたどったとき、たどり着けなかった生徒と、たどり着けたブースを合わせたものです。これは前の章の「<var>s</var> からたどり着ける頂点が最小カットを作る」と、同じ考え方の二つの姿です。</p>
+
+<h2 id="s5">Hopcroft–Karp 法：一度に何本も探す</h2>
+<p>1 人ずつ探すやり方では、BFS や DFS を 1 回するごとに、増加パスが 1 本しか手に入りません。Hopcroft–Karp 法の考え方は、「どうせグラフ全体を探索するなら、一度に何本か見つけてしまおう」というものです。作業はいくつかの<strong>フェーズ（phase）</strong>に分かれていて、各フェーズで次の二つを行います。</p>
+<ol>
+  <li><strong>BFS で層に分ける。</strong>自由な左側の頂点すべてから同時に出発し（第 0 層）、「マッチしていない辺で右へ、マッチした辺で左へ戻る」ように、自由な右側の頂点に出会うまで 1 層ずつ外へ広げていきます。これで、いまの最短の増加パスの長さが分かります。</li>
+  <li><strong>DFS で道を探す。</strong>自由な左側の頂点それぞれから出発し、「ちょうど次の層」にだけ進みながら、<strong>互いにどの頂点も共有しない</strong>最短の増加パスを、できるだけたくさん見つけて、まとめて反転します。頂点を共有しないので、まとめて反転しても互いに邪魔をしません。</li>
+</ol>
+<p>一つ目の作業を Python で書くと、次のようになります。辞書 <code>dist</code> に左側の頂点の層番号を記録し、<code>dist[-1]</code> には「空いている右側の頂点に初めて出会った」層を記録します（<code>match_right[v] == -1</code> は <var>v</var> が空いていることを表すので、−1 をちょうど「ゴール」を表す仮想の頂点として使えるのです）。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">bfs_layers.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">bfs_layers</span>(n_left, adj, match_left, match_right):
+    <span class="tok-c"># ペアのいない左側の頂点は全員第 0 層で、いっしょに出発する</span>
+    queue = [u <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">range</span>(n_left) <span class="tok-k">if</span> match_left[u] == -<span class="tok-n">1</span>]
+    dist = {u: <span class="tok-n">0</span> <span class="tok-k">for</span> u <span class="tok-k">in</span> queue}
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> queue:                <span class="tok-c"># 新しく見つかった頂点は後ろに追加される</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> adj[u]:
+            w = match_right[v]     <span class="tok-c"># v を担当している人。-1 なら v は空いている</span>
+            <span class="tok-k">if</span> w <span class="tok-k">not</span> <span class="tok-k">in</span> dist:
+                dist[w] = dist[u] + <span class="tok-n">1</span>
+                <span class="tok-k">if</span> w != -<span class="tok-n">1</span>:
+                    queue.append(w)
+    <span class="tok-k">return</span> dist <span class="tok-k">if</span> -<span class="tok-n">1</span> <span class="tok-k">in</span> dist <span class="tok-k">else</span> <span class="tok-k">None</span>   <span class="tok-c"># 空いているブースにたどり着けない</span>
+
+
+<span class="tok-c"># 小さな例：生徒 0 はブース 0、生徒 1 はブース 0 と 1 を担当できる。いまは 0–0 がペア。</span>
+<span class="tok-b">print</span>(bfs_layers(<span class="tok-n">2</span>, [[<span class="tok-n">0</span>], [<span class="tok-n">0</span>, <span class="tok-n">1</span>]], [<span class="tok-n">0</span>, -<span class="tok-n">1</span>], [<span class="tok-n">0</span>, -<span class="tok-n">1</span>]))   <span class="tok-c"># {1: 0, 0: 1, -1: 1}</span></code></pre></figure>
+<p>続いて二つ目の作業です。メインのプログラムは、各フェーズでまず層に分け、それからペアのいない生徒一人ひとりから DFS を始めます。DFS は <code>dist</code> がちょうど 1 増える辺しか通らないので、見つかる道は必ず最短の増加パスです。見つけたらすぐに反転し、使った頂点の <code>dist</code> を <code>None</code> にしておきます。こうすると同じフェーズのほかの道はそこを通らなくなるので、「全部見つけてからまとめて反転する」のと同じ効果になります。</p>
+<p>下の図解では、各頂点の上の小さな数字が、BFS での層番号です。図では生徒とブースの両方を数えているので（生徒は第 0、2、4… 層、ブースは第 1、3… 層）、生徒にだけ番号をつけるプログラムの <code>dist</code> は、図の層番号のちょうど半分になります。「文化祭のシフト」の最初のフェーズでは、辺 1 本だけの道が一気に 4 本見つかります。2 番目のフェーズではペアのいない生徒が E だけになり、BFS は 3 層外へ広がって、ようやく空いているブース 5 に出会います。「長い増加パス」では、2 番目のフェーズで第 9 層まで進みます。</p>
+
+<figure class="viz" data-viz="ch25-hopcroft-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="Hopcroft–Karp 法（Python）"><li><span class="tok-k">def</span> <span class="tok-f">hopcroft_karp</span>(n_left, n_right, adj):</li><li>    match_left = [-<span class="tok-n">1</span>] * n_left</li><li>    match_right = [-<span class="tok-n">1</span>] * n_right</li><li>    <span class="tok-k">def</span> <span class="tok-f">dfs</span>(u, dist):              <span class="tok-c"># 層をたどって下りながら道を探す</span></li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> adj[u]:</li><li>            w = match_right[v]     <span class="tok-c"># -1 ならブースは空いている</span></li><li>            <span class="tok-k">if</span> dist.get(w) != dist[u] + <span class="tok-n">1</span>:</li><li>                <span class="tok-k">continue</span>           <span class="tok-c"># 次の層へ進む辺ではない</span></li><li>            <span class="tok-k">if</span> w == -<span class="tok-n">1</span> <span class="tok-k">or</span> dfs(w, dist):</li><li>                match_left[u], match_right[v] = v, u</li><li>                dist[u] = <span class="tok-k">None</span>     <span class="tok-c"># 使ったので、このフェーズではもう貸さない</span></li><li>                <span class="tok-k">return</span> <span class="tok-k">True</span></li><li>        dist[u] = <span class="tok-k">None</span>             <span class="tok-c"># 行き止まりなので、このフェーズではもう試さない</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">False</span></li><li>    size = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> <span class="tok-k">True</span>:</li><li>        dist = bfs_layers(n_left, adj, match_left, match_right)</li><li>        <span class="tok-k">if</span> dist <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>            <span class="tok-k">return</span> size            <span class="tok-c"># 空いているブースに届かない：終了</span></li><li>        <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">range</span>(n_left):</li><li>            <span class="tok-k">if</span> match_left[u] == -<span class="tok-n">1</span> <span class="tok-k">and</span> dfs(u, dist):</li><li>                size += <span class="tok-n">1</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>なぜフェーズは O(√V) 回で済むの？</h3>
+<p>各フェーズにかかる時間は O(<var>E</var>) です（BFS を 1 回と、DFS で各辺を多くて 1 回通るだけ）。ですから、鍵になるのはフェーズの回数です。ここは少し抽象的なので、ゆっくり進みましょう。初めて読むときは、結論だけ覚えておけば十分です。</p>
+<p><strong>観察 1：フェーズを 1 つ終えるごとに、最短の増加パスは必ず長くなります。</strong>フェーズが終わった時点で、その長さで、ほかと衝突せずに使える道はすべて使い切っています。残っている増加パスは、もっと長いものしかありません。</p>
+<p><strong>観察 2：√<var>V</var> 回のフェーズを終えたあと、これから増やすペアの数は √<var>V</var> 以下です。</strong>このとき、最短の増加パスはすでに √<var>V</var> 本を超える辺を持っています。最大マッチングを <var>M</var>*、いまのマッチングを <var>M</var> として二つを重ねると、互いに頂点を共有しない増加パスが |<var>M</var>*| − |<var>M</var>| 本できます（Berge の定理の証明に出てきた道です）。どの道も √<var>V</var> 個より多い頂点を持っていますが、全部合わせても <var>V</var> 個を超えることはできないので、|<var>M</var>*| − |<var>M</var>| は √<var>V</var> より小さくなります。各フェーズで少なくとも 1 組は増えるので、あと多くても √<var>V</var> 回のフェーズで終わります。</p>
+<p>二つを合わせると、フェーズは全部で O(√<var>V</var>) 回、全体の時間は <strong>O(<var>E</var>√<var>V</var>)</strong> です。実際のデータでは、フェーズの回数はこの上限よりずっと少ないことがほとんどです。ノートブックには、それを自分の目で確かめられる小さな実験があります。</p>
+
+<h2 id="s6">安定マッチング：志望を尊重する</h2>
+<p>場面を変えましょう。ある大学院に、アン、ヒロ、ハル、ダイの 4 人の新入生がいて、W、X、Y、Z の 4 つの研究室が、それぞれ 1 人ずつ学生を受け入れます。学生は心の中に志望の順位を持っていて、研究室のほうも 4 人の学生に好みの順位をつけています。この場合、「4 組のペアを作る」こと自体は簡単です。本当に難しいのは、どんな組み合わせならみんなが納得できるのか、という点です。</p>
+<p>ある組み合わせで、アンが Y 研究室に配属されたとします。でもアンは本当は X 研究室に行きたくて、X 研究室のほうも、いま配属されている学生よりアンに来てほしいと思っているとしましょう。両者の思いは一致しているので、こっそり話をまとめて、もとの配属を台無しにしてしまうかもしれません。このような二人を<strong>ブロッキングペア（blocking pair）</strong>といいます。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：安定マッチング</p>
+  <p>1 対 1 の完全なマッチングで、「学生 <var>p</var> が自分の研究室より研究室 <var>r</var> のほうが好き」で、しかも「<var>r</var> も自分の学生より <var>p</var> のほうが好き」という <var>p</var> と <var>r</var> が一組も見つからないものを、<strong>安定マッチング（stable matching）</strong>といいます。この問題は英語ではよく stable marriage problem（安定結婚問題）と呼ばれます。ここでは学生と研究室で説明しますが、意味はまったく同じです。</p>
+</aside>
+<p>安定マッチングは必ず存在するのでしょうか？答えは「はい」です。しかも、それを見つけるとてもエレガントなアルゴリズムがあります。<strong>Gale–Shapley のアルゴリズム</strong>で、「受け入れ保留（deferred acceptance）」方式とも呼ばれます。</p>
+<ol>
+  <li>まだ研究室が決まっていない学生は、まだ申し込んでいない志望のうち、いちばん上の研究室に申し込みます。</li>
+  <li>研究室は、まだだれも受け入れていなければ<strong>仮に</strong> OK を出します。すでにだれかに仮の OK を出しているなら、二人を比べて好きなほうを残し、もう一人には断りを伝えます。</li>
+  <li>断られた学生は、次の志望に申し込みます。全員の研究室が決まったら終わりです。</li>
+</ol>
+<p>「仮に」というところが、このアルゴリズムの心臓部です。研究室は最初から返事を確定させないので、あとからもっとよい候補が現れたら乗り換えられます。ただし乗り換えるたびに相手はよくなる一方で、もっと好きではない人に替わることは決してありません。</p>
+
+<figure class="viz" data-viz="ch25-gale-shapley">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="Gale–Shapley のアルゴリズム（Python）"><li><span class="tok-k">def</span> <span class="tok-f">gale_shapley</span>(proposer_prefs, receiver_prefs):</li><li>    n = <span class="tok-b">len</span>(proposer_prefs)</li><li>    rank = [[<span class="tok-n">0</span>] * n <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>    <span class="tok-k">for</span> r, prefs <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(receiver_prefs):</li><li>        <span class="tok-k">for</span> k, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(prefs):</li><li>            rank[r][p] = k         <span class="tok-c"># 順位が小さいほど好き</span></li><li>    next_choice = [<span class="tok-n">0</span>] * n          <span class="tok-c"># p が次に申し込むのは何番目の志望か</span></li><li>    holder = [-<span class="tok-n">1</span>] * n              <span class="tok-c"># r がいま仮に OK を出している人</span></li><li>    free = <span class="tok-b">list</span>(<span class="tok-b">range</span>(n))          <span class="tok-c"># まだ相手のいない人</span></li><li>    <span class="tok-k">while</span> free:</li><li>        p = <span class="tok-b">min</span>(free)              <span class="tok-c"># 番号のいちばん小さい人から申し込む</span></li><li>        free.remove(p)</li><li>        r = proposer_prefs[p][next_choice[p]]</li><li>        next_choice[p] += <span class="tok-n">1</span></li><li>        q = holder[r]</li><li>        <span class="tok-k">if</span> q == -<span class="tok-n">1</span>:</li><li>            holder[r] = p          <span class="tok-c"># まだ相手がいない：ひとまず仮に OK</span></li><li>        <span class="tok-k">elif</span> rank[r][p] &lt; rank[r][q]:</li><li>            holder[r] = p          <span class="tok-c"># p のほうが好き：p に乗り換える</span></li><li>            free.append(q)         <span class="tok-c"># q は断られ、相手のいない状態に戻る</span></li><li>        <span class="tok-k">else</span>:</li><li>            free.append(p)         <span class="tok-c"># q のほうが好き：p を断る</span></li><li>    <span class="tok-k">return</span> [holder.index(p) <span class="tok-k">for</span> p <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>一歩ずつたどってみよう</h3>
+<p>最初に用意した志望順位では、アン、ヒロ、ハルの第 1 志望はそれぞれ X、Y、Z で、どの研究室もまだ空いているので、ひとまず仮の OK を出します。ダイの第 1 志望も X ですが、X はアンのほうが好きなので、ダイを断ります。ダイは第 2 志望の Y に向かいます。Y はヒロよりダイのほうが好きなので、ダイに乗り換えます。断られたヒロは第 2 志望の X に向かい、X はアンよりヒロのほうが好きなので、また乗り換えます。アンは第 2 志望の Z に向かい、Z はハルよりアンのほうが好きです。ハルは Y にも断られたあと、最後は第 3 志望の W に落ち着きます。申し込みは全部で 9 回、結果はアン–Z、ヒロ–X、ハル–W、ダイ–Y です。</p>
+
+<h3>なぜ必ず終わり、必ず安定するの？</h3>
+<p><strong>必ず終わる：</strong>どの学生も、同じ研究室には多くて 1 回しか申し込まないので、申し込みの総数は <var>n</var><sup>2</sup> を超えません。</p>
+<p><strong>全員に相手が決まる：</strong>研究室は、一度申し込みを受けたら、それからはずっとだれかを受け入れています（人が入れ替わるだけで、空になることはありません）。もしある学生がすべての研究室に断られたとすると、どの研究室も申し込みを受けていて、全員だれかを受け入れていることになります。でも学生と研究室の数は同じなので、この学生だけ居場所がないということはありえません。矛盾です。</p>
+<p><strong>安定している：</strong>最後に、ハルが自分の W より Y のほうが好きだったとしましょう。ハルは志望の順に申し込んでいるので、W より先に Y に申し込んでいて、Y に断られたはずです（その場で、またはあとで）。研究室は乗り換えるたびに相手がよくなる一方なので、Y の最終的な相手は、Y がハルより好きな人のはずです。つまり「Y もハルのほうが好き」ということはありえず、この二人が配属を台無しにすることはありません。どの組み合わせもこうして確かめられるので、結果は安定しています。</p>
+<aside class="callout key">
+  <p class="callout-title">申し込む側がいちばん得をする</p>
+  <p>安定マッチングは一つとは限りません。最初の志望順位では、実は 4 通りの安定マッチングがあります。学生から申し込む Gale–Shapley では、<strong>どの学生も</strong>、すべての安定マッチングの中でいちばん好きな研究室を手に入れます。同時に、どの研究室も、すべての安定マッチングの中でいちばん好きではない学生を受け入れることになります。図解で「研究室から誘う」に切り替えてみてください。結果はアン–Y、ヒロ–W、ハル–X、ダイ–Z となり、どの学生もさっきより悪くなります。どちらが申し込むかによって、結果はその側に有利に傾くのです。</p>
+</aside>
+<p>このアルゴリズムは、教科書の中だけの例ではありません。アメリカの研修医の配属では長年その変形が使われていて、日本の医師臨床研修マッチングも同じ考え方にもとづいています。学校選びなどに、似た「受け入れ保留」のしくみを取り入れている地域もたくさんあります。2012 年のノーベル経済学賞は、安定マッチングの理論と実際の制度設計に大きく貢献した Lloyd Shapley と Alvin Roth に贈られました。</p>
+<aside class="callout think">
+  <p class="callout-title">考えてみよう：本当のことを書くべき？</p>
+  <p>学生から申し込むとき、学生にとっては「志望を正直に書く」ことが常にいちばんよい戦略で、うそをついても自分の結果がよくなることはないと証明できます。ところが申し込まれる側（研究室）は、場合によっては好みをいつわったほうが、よりよい学生を得られることがあります。多くの配属制度が「人数が多く、より守られるべき側」から申し込むようにしているのは、これも理由の一つです。</p>
+</aside>
+
+<h2 id="s7">割当問題とハンガリー法</h2>
+<p>最後のタイプのマッチングでは、コストが大事になります。4 人の配達員 A、B、C、D が、注文を 1 件ずつ届けます。下の表は、各配達員がそれぞれの注文を届けるのにかかる時間（分）です。合計時間をできるだけ短くしたいと考えます。これを<strong>割当問題（assignment problem）</strong>といい、「重みつき二部グラフの完全マッチング」のことです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>分</th><th>注文 1</th><th>注文 2</th><th>注文 3</th><th>注文 4</th></tr></thead>
+  <tbody>
+    <tr><th>A</th><td>10</td><td>18</td><td>17</td><td>6</td></tr>
+    <tr><th>B</th><td>15</td><td>17</td><td>6</td><td>15</td></tr>
+    <tr><th>C</th><td>7</td><td>12</td><td>18</td><td>20</td></tr>
+    <tr><th>D</th><td>13</td><td>12</td><td>6</td><td>8</td></tr>
+  </tbody>
+</table></div>
+<p>全員が自分にとっていちばん速い注文を選ぶと、A は 4、B は 3、C は 1 を選び、D も 3 を選びたくなって B とぶつかってしまいます。割り当て方を全部試すなら、4 人では 4! = 24 通りで、まだなんとかなります。でも 20 人になると 2 × 10<sup>18</sup> 通りを超え、どんなに速いコンピュータでも試しきれません。</p>
+
+<h3>大事な直感：行全体や列全体に同じ数を足し引きしても、答えは変わらない</h3>
+<p>A が最後にどの注文を届けるにしても、A が届ける注文はちょうど 1 件です。ですから A の行の数字をすべて 6 ずつ減らしても、どの割り当て方も合計時間がちょうど 6 減るだけで、どれがよくてどれが悪いかはまったく変わりません。同じように、どの注文もちょうど 1 人が届けるので、ある列全体から同じ数を引いても、いちばんよい割り当ては変わりません。</p>
+<p>ハンガリー法（Hungarian algorithm）は、この性質を利用します。行全体や列全体への足し引きを繰り返して、表の中の 0 をどんどん増やしていきます。そのあいだ、すべての数字が負にならないように保ちます。0 のマスの中から、行も列も互いに違う <var>n</var> 個のマスを選べるようになったら、その割り当ては調整後の表で合計コストが 0 です。どんな割り当ても 0 より小さくはなれないので、これがいちばんよい割り当てです。</p>
+<ol>
+  <li>各行から、その行の最小値を引きます。A は 6、B は 6、C は 7、D は 6 です。</li>
+  <li>各列から、その列の最小値を引きます。この時点で 0 がまだないのは注文 2 の列だけで、最小値は 5 なので、列全体から 5 を引きます。</li>
+  <li>すべての 0 を、できるだけ少ない直線（行全体または列全体）で覆います。ここでは 3 本必要です：A の行、C の行、注文 3 の列。3 本は 4 本より少ないので、行も列も違う 0 を 4 個選ぶことはまだできません（B と D の 0 は、どちらも注文 3 の列に集まっています）。</li>
+  <li>覆われていないマスの中から最小値を探すと、1 です。覆われていないマスからはすべて 1 を引き、2 本の線で同時に覆われているマスにはすべて 1 を足します。これは実は「B と D の行からそれぞれ 1 を引き、注文 3 の列に 1 を足す」のと同じで、やはり行全体・列全体の足し引きにすぎません。その結果、D の行と注文 2 の列が交わるマスが、新しく 0 になります。</li>
+  <li>もう一度覆うと、今度は 4 本の線が必要です。0 のマスから A–4、B–3、C–1、D–2 を選んで元の表に戻ると、合計時間は 6 + 6 + 7 + 12 = 31 分です。</li>
+</ol>
+<p>なぜ「最少で何本の線が必要か」で、「<var>n</var> 個の 0 を選べるか」が判断できるのでしょう？各行と各列を二部グラフの頂点とし、0 の一つひとつを辺と考えます。行も列も違う 0 を選ぶことはマッチングにあたり、直線ですべての 0 を覆うことは頂点被覆にあたります。König の定理によって、必要な直線の最少本数は、選べる 0 の最大個数にちょうど等しくなります。前半に出てきたマッチングのアルゴリズムが、ここでもまた活躍するわけです。</p>
+
+<figure class="viz" data-viz="ch25-hungarian">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="ハンガリー法（表を使う版、Python）"><li><span class="tok-k">def</span> <span class="tok-f">min_cost_assignment</span>(cost):</li><li>    n = <span class="tok-b">len</span>(cost)</li><li>    a = [row[:] <span class="tok-k">for</span> row <span class="tok-k">in</span> cost]</li><li>    <span class="tok-k">for</span> row <span class="tok-k">in</span> a:</li><li>        m = <span class="tok-b">min</span>(row)               <span class="tok-c"># この行の最小値</span></li><li>        row[:] = [x - m <span class="tok-k">for</span> x <span class="tok-k">in</span> row]</li><li>    <span class="tok-k">for</span> c <span class="tok-k">in</span> <span class="tok-b">range</span>(n):</li><li>        m = <span class="tok-b">min</span>(a[r][c] <span class="tok-k">for</span> r <span class="tok-k">in</span> <span class="tok-b">range</span>(n))  <span class="tok-c"># この列の最小値</span></li><li>        <span class="tok-k">for</span> r <span class="tok-k">in</span> <span class="tok-b">range</span>(n):</li><li>            a[r][c] -= m</li><li>    <span class="tok-k">while</span> <span class="tok-k">True</span>:</li><li>        match_row, rows, cols = cover_zeros(a)  <span class="tok-c"># 最少本数の直線</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">sum</span>(rows) + <span class="tok-b">sum</span>(cols) == n:</li><li>            <span class="tok-k">return</span> <span class="tok-b">sum</span>(cost[r][match_row[r]] <span class="tok-k">for</span> r <span class="tok-k">in</span> <span class="tok-b">range</span>(n))</li><li>        open_r = [r <span class="tok-k">for</span> r <span class="tok-k">in</span> <span class="tok-b">range</span>(n) <span class="tok-k">if</span> <span class="tok-k">not</span> rows[r]]</li><li>        open_c = [c <span class="tok-k">for</span> c <span class="tok-k">in</span> <span class="tok-b">range</span>(n) <span class="tok-k">if</span> <span class="tok-k">not</span> cols[c]]</li><li>        m = <span class="tok-b">min</span>(a[r][c] <span class="tok-k">for</span> r <span class="tok-k">in</span> open_r <span class="tok-k">for</span> c <span class="tok-k">in</span> open_c)</li><li>        <span class="tok-k">for</span> r <span class="tok-k">in</span> <span class="tok-b">range</span>(n):         <span class="tok-c"># 調整</span></li><li>            <span class="tok-k">for</span> c <span class="tok-k">in</span> <span class="tok-b">range</span>(n):</li><li>                <span class="tok-k">if</span> <span class="tok-k">not</span> rows[r] <span class="tok-k">and</span> <span class="tok-k">not</span> cols[c]:</li><li>                    a[r][c] -= m   <span class="tok-c"># 覆われていない：m を引く</span></li><li>                <span class="tok-k">elif</span> rows[r] <span class="tok-k">and</span> cols[c]:</li><li>                    a[r][c] += m   <span class="tok-c"># 2 本の線で覆われている：m を足す</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、上の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>別の見方：値札</h3>
+<p>同じアルゴリズムを、別の言い方で説明する教科書もよくあります。配達員 <var>x</var> と注文 <var>y</var> のそれぞれに「値札」ℓ(<var>x</var>)、ℓ(<var>y</var>) を貼り、どの組についても ℓ(<var>x</var>) + ℓ(<var>y</var>) ≤ cost(<var>x</var>, <var>y</var>) となるようにします。すると、どんな割り当ての合計コストも、値札の総和以上になります。ちょうど等号が成り立つ組だけを集めたものを<strong>等号部分グラフ（equality subgraph）</strong>といいます。等号部分グラフの中で完全マッチングが見つかれば、その合計コストは値札の総和に等しいので、それがいちばんよい割り当てです。</p>
+<p>表を使う版で「行全体から 6 を引く」のは、実は A の値札を 6 にすることです。表に残っている数字は cost − ℓ(<var>x</var>) − ℓ(<var>y</var>) で、0 のマスがちょうど等号部分グラフの辺になります。アルゴリズムは二つのことを交互に行います。等号部分グラフの中で増加パスを使ってマッチングを広げ、道が見つからないときは値札を調整して、等号部分グラフに新しい辺を生やします。ていねいに実装すれば、全体の時間は <strong>O(<var>n</var><sup>3</sup>)</strong> です。</p>
+
+<h2 id="s8">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題と方法</th><th>時間計算量</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>最大マッチング：1 人ずつ増加パスを探す</td><td>O(<var>V</var><var>E</var>)</td><td>いちばん短く書けて、競技プログラミングや面接でよく使われる</td></tr>
+    <tr><td>最大マッチング：最大フローに帰着する</td><td>O(<var>V</var><var>E</var>)</td><td>前の章の方法で、容量はすべて 1</td></tr>
+    <tr><td>最大マッチング：Hopcroft–Karp 法</td><td>O(<var>E</var>√<var>V</var>)</td><td>各フェーズで、最短の増加パスを何本もまとめて反転する</td></tr>
+    <tr><td>安定マッチング：Gale–Shapley</td><td>O(<var>n</var><sup>2</sup>)</td><td>同じ相手への申し込みは多くて 1 回。申し込む側がいちばんよい安定マッチングを得る</td></tr>
+    <tr><td>割当問題：ハンガリー法</td><td>O(<var>n</var><sup>3</sup>)</td><td>行全体・列全体の足し引きで 0 を増やし、<var>n</var> 個選べるまで続ける</td></tr>
+    <tr><td>割当問題：総当たり</td><td>O(<var>n</var> · <var>n</var>!)</td><td><var>n</var> がとても小さいときだけ使える。答え合わせには便利</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch25-bipartite-matching.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">max_matching</span>(n_left, n_right, adj):
+    <span class="tok-s">&quot;&quot;&quot;増加パスで二部グラフの最大マッチングを見つけ、(ペアの数, match_left) を返す。&quot;&quot;&quot;</span>
+    match_right = [-<span class="tok-n">1</span>] * n_right   <span class="tok-c"># ブース v をいま担当している人</span>
+    <span class="tok-k">def</span> <span class="tok-f">try_augment</span>(u, seen):
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> adj[u]:
+            <span class="tok-k">if</span> seen[v]:
+                <span class="tok-k">continue</span>
+            seen[v] = <span class="tok-k">True</span>         <span class="tok-c"># このラウンドで v にはもう聞いた</span>
+            w = match_right[v]
+            <span class="tok-k">if</span> w == -<span class="tok-n">1</span> <span class="tok-k">or</span> try_augment(w, seen):
+                match_right[v] = u <span class="tok-c"># 経路に沿って反転：v は u が担当</span>
+                <span class="tok-k">return</span> <span class="tok-k">True</span>
+        <span class="tok-k">return</span> <span class="tok-k">False</span>               <span class="tok-c"># どのブースにも移れなかった</span>
+    size = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">range</span>(n_left):
+        <span class="tok-k">if</span> try_augment(u, [<span class="tok-k">False</span>] * n_right):
+            size += <span class="tok-n">1</span>
+    match_left = [-<span class="tok-n">1</span>] * n_left
+    <span class="tok-k">for</span> v, u <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(match_right):
+        <span class="tok-k">if</span> u != -<span class="tok-n">1</span>:
+            match_left[u] = v
+    <span class="tok-k">return</span> size, match_left
+
+
+<span class="tok-k">def</span> <span class="tok-f">bfs_layers</span>(n_left, adj, match_left, match_right):
+    <span class="tok-s">&quot;&quot;&quot;BFS で層に分ける：dist[u] は左側の頂点 u の層、dist[-1] は空いている右側の頂点に届いた層。届かなければ None を返す。&quot;&quot;&quot;</span>
+    queue = [u <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">range</span>(n_left) <span class="tok-k">if</span> match_left[u] == -<span class="tok-n">1</span>]
+    dist = {u: <span class="tok-n">0</span> <span class="tok-k">for</span> u <span class="tok-k">in</span> queue}     <span class="tok-c"># ペアのない左側の頂点はすべて第 0 層</span>
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> queue:                  <span class="tok-c"># 新しく見つかった頂点は後ろにつながる</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> adj[u]:
+            w = match_right[v]       <span class="tok-c"># v を担当している人。-1 なら v は空いている</span>
+            <span class="tok-k">if</span> w <span class="tok-k">not</span> <span class="tok-k">in</span> dist:
+                dist[w] = dist[u] + <span class="tok-n">1</span>
+                <span class="tok-k">if</span> w != -<span class="tok-n">1</span>:
+                    queue.append(w)
+    <span class="tok-k">return</span> dist <span class="tok-k">if</span> -<span class="tok-n">1</span> <span class="tok-k">in</span> dist <span class="tok-k">else</span> <span class="tok-k">None</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">hopcroft_karp</span>(n_left, n_right, adj):
+    <span class="tok-s">&quot;&quot;&quot;Hopcroft–Karp 法：二部グラフの最大マッチングの大きさを返す。&quot;&quot;&quot;</span>
+    match_left = [-<span class="tok-n">1</span>] * n_left
+    match_right = [-<span class="tok-n">1</span>] * n_right
+    <span class="tok-k">def</span> <span class="tok-f">dfs</span>(u, dist):              <span class="tok-c"># 層に沿って下へ道を探す</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> adj[u]:
+            w = match_right[v]     <span class="tok-c"># -1 ならブースは空いている</span>
+            <span class="tok-k">if</span> dist.get(w) != dist[u] + <span class="tok-n">1</span>:
+                <span class="tok-k">continue</span>           <span class="tok-c"># 次の層へ向かう辺ではない</span>
+            <span class="tok-k">if</span> w == -<span class="tok-n">1</span> <span class="tok-k">or</span> dfs(w, dist):
+                match_left[u], match_right[v] = v, u
+                dist[u] = <span class="tok-k">None</span>     <span class="tok-c"># 使ったので、このフェーズではもう頼まない</span>
+                <span class="tok-k">return</span> <span class="tok-k">True</span>
+        dist[u] = <span class="tok-k">None</span>             <span class="tok-c"># 行き止まり。このフェーズではもう試さない</span>
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+    size = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        dist = bfs_layers(n_left, adj, match_left, match_right)
+        <span class="tok-k">if</span> dist <span class="tok-k">is</span> <span class="tok-k">None</span>:
+            <span class="tok-k">return</span> size            <span class="tok-c"># 空いているブースに届かない：終了</span>
+        <span class="tok-k">for</span> u <span class="tok-k">in</span> <span class="tok-b">range</span>(n_left):
+            <span class="tok-k">if</span> match_left[u] == -<span class="tok-n">1</span> <span class="tok-k">and</span> dfs(u, dist):
+                size += <span class="tok-n">1</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">gale_shapley</span>(proposer_prefs, receiver_prefs):
+    <span class="tok-s">&quot;&quot;&quot;match を返す：match[p] は、申し込む側の p が最終的にペアになった相手。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(proposer_prefs)
+    rank = [[<span class="tok-n">0</span>] * n <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> r, prefs <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(receiver_prefs):
+        <span class="tok-k">for</span> k, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(prefs):
+            rank[r][p] = k         <span class="tok-c"># 順位が小さいほど好き</span>
+    next_choice = [<span class="tok-n">0</span>] * n          <span class="tok-c"># p が次に申し込むのは第何志望か</span>
+    holder = [-<span class="tok-n">1</span>] * n              <span class="tok-c"># r がいま仮に受け入れている人</span>
+    free = <span class="tok-b">list</span>(<span class="tok-b">range</span>(n))          <span class="tok-c"># まだ相手がいない人</span>
+    <span class="tok-k">while</span> free:
+        p = <span class="tok-b">min</span>(free)              <span class="tok-c"># 番号の小さい人から申し込む</span>
+        free.remove(p)
+        r = proposer_prefs[p][next_choice[p]]
+        next_choice[p] += <span class="tok-n">1</span>
+        q = holder[r]
+        <span class="tok-k">if</span> q == -<span class="tok-n">1</span>:
+            holder[r] = p          <span class="tok-c"># まだ相手がいない：ひとまず受け入れる</span>
+        <span class="tok-k">elif</span> rank[r][p] &lt; rank[r][q]:
+            holder[r] = p          <span class="tok-c"># p のほうが好き：p に乗り換える</span>
+            free.append(q)         <span class="tok-c"># q は断られて、相手のいない人に戻る</span>
+        <span class="tok-k">else</span>:
+            free.append(p)         <span class="tok-c"># q のほうが好き：p を断る</span>
+    <span class="tok-k">return</span> [holder.index(p) <span class="tok-k">for</span> p <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>二部グラフのマッチング（Matchings in Bipartite Graphs）</strong><span>ch25-bipartite-matching.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch25-bipartite-matching.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch25-bipartite-matching.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch25-bipartite-matching.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch25-bipartite-matching.ipynb" download="ch25-bipartite-matching.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s9">確認問題</h2>
+<details class="exercise">
+  <summary>左側に x、y、右側に 1、2 があります。辺は x–1、x–2、y–1 です。マッチング {x–1} は極大マッチングですか？最大マッチングですか？そうでなければ、増加パスを見つけてください。</summary>
+  <p>{x–1} は極大マッチングです。y の唯一の隣の頂点 1 はすでに使われていて、2 の唯一の隣の頂点 x にもすでにペアがいるので、辺をそのまま追加することはできません。</p>
+  <p>でも最大マッチングではありません。y と 2 はどちらも自由な頂点です。道 y → 1 → x → 2 には「マッチしていない辺、マッチ済みの辺、マッチしていない辺」が順に並び、両端とも自由なので、これは増加パスです。反転すると {y–1, x–2} の 2 組になり、これが最大マッチングです。</p>
+</details>
+<details class="exercise">
+  <summary>マッチング M = {A–2, B–1}、増加パス P = C → 2 → A → 1 → B → 3 とします。M ⊕ P を書き出して、正しいマッチングであることを確かめてください。</summary>
+  <p>P の辺は C–2、A–2、A–1、B–1、B–3 です。M ⊕ P は「どちらか一方だけに入っている辺」です。A–2 と B–1 は両方に入っているので取り除き、P だけに入っている C–2、A–1、B–3 を加えます。結果は {C–2, A–1, B–3} です。</p>
+  <p>どの頂点も、触れている辺は多くて 1 本です。A は A–1 だけ、B は B–3 だけ、C は C–2 だけで、ブース 1、2、3 もそれぞれ 1 本だけです。したがって正しいマッチングで、もとより 1 組多くなっています。</p>
+</details>
+<details class="exercise">
+  <summary>3 人の学生 p、q、r と、3 つの研究室 X、Y、Z があります。学生の志望は p：X、Y、Z、q：X、Z、Y、r：Y、X、Z です。研究室の好みは X：q、p、r、Y：p、r、q、Z：p、q、r です。Gale–Shapley（学生から申し込む）で結果を求めてください。</summary>
+  <p>p が X に申し込み、X はひとまず p に仮の OK を出します。q が X に申し込むと、X は p（2 位）より q（1 位）のほうが好きなので、q に乗り換えて p を断ります。r が Y に申し込み、Y はひとまず r に仮の OK を出します。p は第 2 志望の Y に向かい、Y は r（2 位）より p（1 位）のほうが好きなので、p に乗り換えて r を断ります。r は第 2 志望の X に向かいますが、X はいまの q のほうが好きなので、r を断ります。r は第 3 志望の Z に向かい、Z はひとまず r に仮の OK を出します。</p>
+  <p>結果は p–Y、q–X、r–Z で、申し込みは全部で 6 回です。確かめてみましょう。r は Y や X のほうに行きたいのですが、Y は r より p が好きで、X は r より q が好きなので、どちらも r と駆け落ちすることはありません。p は X のほうに行きたいのですが、X は p より q が好きです。ブロッキングペアはありません。</p>
+</details>
+<details class="exercise">
+  <summary>前の問題と同じ志望のとき、マッチング {p–X, q–Z, r–Y} は安定していますか？</summary>
+  <p>安定していません。q と X を見てください。q の第 1 志望は X で、いまの Z よりよい相手です。X がいちばん好きなのは q で、いまの p よりよい相手です。q と X はお互いに相手のほうを好んでいるので、ブロッキングペアになります。</p>
+</details>
+<details class="exercise">
+  <summary>ハンガリー法で、次の 3 × 3 のコスト表を解いてください（行が人、列が仕事です）：[[9, 2, 7], [6, 4, 3], [5, 8, 1]]。</summary>
+  <p>行ごとに引く：3 つの行の最小値は 2、3、1 なので、[[7, 0, 5], [3, 1, 0], [4, 7, 0]] になります。列ごとに引く：3 つの列の最小値は 3、0、0 なので、1 列目から 3 を引いて [[4, 0, 5], [0, 1, 0], [1, 7, 0]] になります。</p>
+  <p>0 は (1, 2)、(2, 1)、(2, 3)、(3, 3) にあります（行、列の順に、1 から数えます）。1 行 2 列、2 行 1 列、3 行 3 列を選べば、3 つの 0 は行も列も互いに違うので、調整は必要ありません。元の表に戻ると 2 + 6 + 1 = 9 で、これが最小の合計コストです。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10080.pdf">UVa 10080 - Gopher II</a><span class="p-algo">二部グラフの最大マッチング（増加パス）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10080_gopher_ii.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s10">次のステップ</h2>
+<p>ここで、グラフの話はひと区切りです。探索、最短路、最大フロー、そしてマッチングと、私たちはずっと一つのグラフの上で、頂点を一つずつたどりながら進んできました。次の章<a href="../../../ja/topics/parallel-algorithms/">並列アルゴリズム</a>では、まったく違う視点に切り替えます。いくつものプロセッサが同時に働けるとしたら、アルゴリズムをどう設計すればよいのでしょう？そして、それが「うまく並列化できているか」をどう測ればよいのでしょう？マッチングとフローの関係を振り返りたくなったら、前の章<a href="../../../ja/graph/maximum-flow/">最大フロー</a>に戻ってみてください。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch25"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/graph/maximum-flow/"><small>前へ · 第 24 章</small><span>最大フロー</span></a><a class="next" href="../../../ja/topics/parallel-algorithms/"><small>次へ · 第 26 章</small><span>並列アルゴリズム</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">マッチングの基本用語</a></li><li><a href="#s3">交互パスと増加パス</a></li><li><a href="#s4">インタラクティブ図解：1 人ずつ道を探す</a></li><li><a href="#s5">Hopcroft–Karp 法：一度に何本も探す</a></li><li><a href="#s6">安定マッチング：志望を尊重する</a></li><li><a href="#s7">割当問題とハンガリー法</a></li><li><a href="#s8">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s9">確認問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s10">次のステップ</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

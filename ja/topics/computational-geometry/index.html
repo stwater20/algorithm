@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>計算幾何学をわかりやすく図解：外積で左右判定・線分の交差判定・平面走査・凸包（Andrew のモノトーンチェイン）・最近点対｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="外積で左に曲がるか右に曲がるかを判定するしくみ、線分の交差判定（共線の特殊ケースも）、平面走査の考え方、スタックで凸包を作る Andrew のモノトーンチェイン、分割統治法による最近点対を、ドラッグできる図解でわかりやすく解説。UVa と LeetCode の解法つき。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/topics/computational-geometry/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/computational-geometry/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/computational-geometry/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/topics/computational-geometry/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/computational-geometry/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="計算幾何学（Computational Geometry）">
+<meta property="og:description" content="外積で左に曲がるか右に曲がるかを判定するしくみ、線分の交差判定（共線の特殊ケースも）、平面走査の考え方、スタックで凸包を作る Andrew のモノトーンチェイン、分割統治法による最近点対を、ドラッグできる図解でわかりやすく解説。UVa と LeetCode の解法つき。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/topics/computational-geometry/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/geometry.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "計算幾何学（Computational Geometry）",
+   "description": "外積で左に曲がるか右に曲がるかを判定するしくみ、線分の交差判定（共線の特殊ケースも）、平面走査の考え方、スタックで凸包を作る Andrew のモノトーンチェイン、分割統治法による最近点対を、ドラッグできる図解でわかりやすく解説。UVa と LeetCode の解法つき。",
+   "url": "https://algorithm.sectools.tw/ja/topics/computational-geometry/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "計算幾何学",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "計算幾何学",
+     "item": "https://algorithm.sectools.tw/ja/topics/computational-geometry/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ext-geo" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../topics/computational-geometry/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/computational-geometry/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/topics/computational-geometry/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo" aria-current="page"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VII">第 VII 部　精選トピック</a></li><li aria-current="page">計算幾何学</li></ol></nav>
+<p class="eyebrow">補章 · 第 VII 部 精選トピック</p>
+<h1>計算幾何学（Computational Geometry）</h1>
+<p class="en" lang="en">Computational Geometry</p>
+<ul class="chips"><li>約 23 分</li><li>インタラクティブ図解 × 4</li><li>Python ノートブック</li><li>第 3 版では第 33 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">地図アプリは、あなたのいる場所がある行政区の中かどうかを判定しなければなりません。ゲームは、弾が壁に当たったかどうかを判定しなければなりません。お絵かきソフトは、たくさんの点をすべて囲む最小の外枠を求めなければなりません。こうした問題の主役はどれも平面上の点と線分で、それを扱うアルゴリズムを<strong>計算幾何学（computational geometry）</strong>と呼びます。この章では「外積」という小さな道具から出発し、それを使って曲がる向きを判定し、線分の交差を判定し、そのまま凸包と最近点対まで進みます。章全体を通して、ほとんど足し算・引き算・掛け算しか使いません。割り算も三角関数もいりません。</p>
+<div class="note">これは補足の章です。CLRS の第 3 版には計算幾何学の章がまるごとありましたが、第 4 版では削除されました。それでもこれらのテクニックはプログラミングコンテスト（台湾の大学生向けプログラミング能力検定 CPE を含む）や実務でとてもよく使われるので、ここにまとめておきます。</div>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>車を運転していて、前方に分かれ道があるところを想像してください。あなたは A 地点から B 地点まで来て、次は C 地点へ向かいます。数字をひとつも見なくても、「左に曲がる」のか、「右に曲がる」のか、「まっすぐ進む」のかはわかりますね。どのドライバーも持っているこの直感こそ、計算幾何学のいちばん基本的な問いです。<strong>p から q へ進み、さらに r へ進むとき、左に曲がるのか、右に曲がるのか？</strong></p>
+<p>この章のアルゴリズムは、ほとんどすべてが最後にはこの問いに行き着きます。2 本の線分が交差しているかを判定するには「左か右か」を 4 回たずねます。たくさんの点を輪ゴムで囲むには、外側に沿って歩き続け、「右に曲がった」と気づいたら、いま通った点は外周に乗るべき点ではないとわかります。そこでまず、この道具を磨いておきましょう。</p>
+
+<h2 id="s2">外積：左に曲がるか右に曲がるか</h2>
+<p>平面上の点は座標 (<var>x</var>, <var>y</var>) で表します。点 <var>p</var> から点 <var>q</var> へ向かう矢印を<strong>ベクトル</strong>と呼び、<var>q</var> − <var>p</var> と書きます。その 2 つの成分は (<var>q<sub>x</sub></var> − <var>p<sub>x</sub></var>, <var>q<sub>y</sub></var> − <var>p<sub>y</sub></var>) です。2 つのベクトル <var>u</var> = (<var>u<sub>x</sub></var>, <var>u<sub>y</sub></var>) と <var>v</var> = (<var>v<sub>x</sub></var>, <var>v<sub>y</sub></var>) の<strong>外積（cross product）</strong>を次のように定義します。</p>
+<div class="formula"><var>u</var> × <var>v</var> = <var>u<sub>x</sub></var> · <var>v<sub>y</sub></var> − <var>u<sub>y</sub></var> · <var>v<sub>x</sub></var></div>
+<p>いちばんよく使うのは「<var>p</var> を始点とする」版です：cross(<var>p</var>, <var>q</var>, <var>r</var>) = (<var>q</var> − <var>p</var>) × (<var>r</var> − <var>p</var>)。その符号が、運転の問いにぴったり答えてくれます。</p>
+<ul>
+  <li><strong>0 より大きい</strong>：<var>p</var> から <var>q</var> の向きを見ると、<var>r</var> は<strong>左側</strong>にあります。つまり <var>p</var> → <var>q</var> → <var>r</var> は反時計回りで、左に曲がっています。</li>
+  <li><strong>0 より小さい</strong>：<var>r</var> は<strong>右側</strong>にあり、時計回りで、右に曲がっています。</li>
+  <li><strong>0 に等しい</strong>：3 点は<strong>共線</strong>（同じ直線上）で、<var>r</var> は直線 <var>pq</var> の上にあります（線分の内側かもしれないし、延長線上かもしれません）。</li>
+</ul>
+<h3>符号がそのまま向きになるのはなぜか</h3>
+<p>外積の絶対値は、2 つのベクトルが張る平行四辺形の面積、つまり三角形 <var>pqr</var> の面積の 2 倍です。符号については、こう考えてみましょう。まずいちばん標準的な場合を試します。<var>u</var> = (1, 0) は真東を、<var>v</var> = (0, 1) は真北を指しています。東から北へ回るのは反時計回りで、外積は 1 × 1 − 0 × 0 = 1、正です。<var>v</var> を真南を指す (0, −1) に替えると、外積は −1 で負になります。一般の場合は、図全体を回転させて <var>u</var> が真東を指すようにすればよいのです。回転しても面積は変わらず、「反時計回りか時計回りか」も変わらないので、結論は同じです。</p>
+<p>例をひとつ計算してみましょう。<var>p</var> = (2, 2)、<var>q</var> = (8, 3)、<var>r</var> = (5, 7) とします。<var>q</var> − <var>p</var> = (6, 1)、<var>r</var> − <var>p</var> = (3, 5) なので、外積 = 6 × 5 − 1 × 3 = 27 で正、つまり左に曲がっています。三角形 <var>pqr</var> の面積は 27 ÷ 2 = 13.5 です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">cross.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">cross</span>(o, a, b):
+    <span class="tok-s">&quot;&quot;&quot;(a − o) × (b − o)：正なら左に曲がる、負なら右に曲がる、0 なら共線。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> (a[<span class="tok-n">0</span>] - o[<span class="tok-n">0</span>]) * (b[<span class="tok-n">1</span>] - o[<span class="tok-n">1</span>]) - (a[<span class="tok-n">1</span>] - o[<span class="tok-n">1</span>]) * (b[<span class="tok-n">0</span>] - o[<span class="tok-n">0</span>])
+
+
+<span class="tok-k">def</span> <span class="tok-f">orientation</span>(p, q, r):
+    c = cross(p, q, r)
+    <span class="tok-k">return</span> (c &gt; <span class="tok-n">0</span>) - (c &lt; <span class="tok-n">0</span>)     <span class="tok-c"># 1：左に曲がる、-1：右に曲がる、0：共線</span>
+
+
+<span class="tok-b">print</span>(cross((<span class="tok-n">2</span>, <span class="tok-n">2</span>), (<span class="tok-n">8</span>, <span class="tok-n">3</span>), (<span class="tok-n">5</span>, <span class="tok-n">7</span>)))         <span class="tok-c"># 27、左に曲がる</span>
+<span class="tok-b">print</span>(orientation((<span class="tok-n">1</span>, <span class="tok-n">1</span>), (<span class="tok-n">5</span>, <span class="tok-n">3</span>), (<span class="tok-n">11</span>, <span class="tok-n">6</span>)))  <span class="tok-c"># 0、3 点は共線</span></code></pre></figure>
+
+<h3>図解：3 つの点をドラッグしてみよう</h3>
+<p>マウス（または指）で <var>p</var>、<var>q</var>、<var>r</var> の 3 点をドラッグしてみてください。点線は <var>p</var> と <var>q</var> を通る直線で、うっすらとした緑の領域がその「左側」です。三角形の色が外積の符号を教えてくれます。緑は左に曲がる、赤は右に曲がる、黄色は共線です。下の説明では、外積の各項がその場で計算されます。</p>
+
+<figure class="viz" data-viz="ext-geo-orientation">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">方眼紙の上の 3 つの点をドラッグして、外積の符号がどう変わるかを見てみましょう。</p>
+  <noscript><p>この図解を操作するには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<aside class="callout key"><p class="callout-title">なぜ角度を使わないのか</p><p>左か右かの判定は、<code>atan2</code> で 2 つの向きの角度を求めて引き算することでもできます。でもそれでは浮動小数点の誤差が入り込みます。3 点がほとんど同じ直線上にあるとき、角度の差は 0.0000001 かもしれないし、誤差のせいで −0.0000001 と計算されるかもしれず、そうなると答えが逆になってしまいます。外積は掛け算と引き算しか使わないので、座標が整数なら結果は<strong>完全に正確な</strong>整数です。これが計算幾何学でいちばん大切な習慣です。<strong>整数で済むなら浮動小数点数は使わない。外積で済むなら角度や傾きや割り算は計算しない。</strong>唯一気をつけたいのはオーバーフローです。座標が 10<sup>9</sup> まであると積は 10<sup>18</sup> に達するので、C++ では <code>long long</code> を使いましょう。</p></aside>
+
+<h3>ついでに多角形の面積も求める</h3>
+<p>外積が三角形の面積の 2 倍なら、それを使ってどんな多角形の面積も求められます。多角形の頂点を順番に（時計回りでも反時計回りでも）並べ、各辺 (<var>x<sub>i</sub></var>, <var>y<sub>i</sub></var>) → (<var>x<sub>i+1</sub></var>, <var>y<sub>i+1</sub></var>) について <var>x<sub>i</sub></var> · <var>y<sub>i+1</sub></var> − <var>x<sub>i+1</sub></var> · <var>y<sub>i</sub></var> を計算します。それを全部足して 2 で割り、絶対値をとれば面積です。たすき掛けの形が靴ひもを結ぶ様子に似ているので、この公式は<strong>靴ひも公式（shoelace formula）</strong>と呼ばれます（日本では「座標法」とも呼ばれます）。絶対値をとらなければ、符号から頂点が反時計回り（正）に並んでいるか、時計回り（負）に並んでいるかもわかります。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">polygon_area.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">polygon_area2</span>(poly):
+    <span class="tok-s">&quot;&quot;&quot;多角形の面積の 2 倍を返す（反時計回りなら正）。最初から最後まで整数で計算する。&quot;&quot;&quot;</span>
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(poly)):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(poly)]   <span class="tok-c"># 最後の頂点は最初の頂点につなぐ</span>
+        total += x1 * y2 - x2 * y1
+    <span class="tok-k">return</span> total
+
+
+<span class="tok-b">print</span>(polygon_area2([(<span class="tok-n">0</span>, <span class="tok-n">0</span>), (<span class="tok-n">4</span>, <span class="tok-n">0</span>), (<span class="tok-n">4</span>, <span class="tok-n">3</span>), (<span class="tok-n">0</span>, <span class="tok-n">3</span>)]) / <span class="tok-n">2</span>)   <span class="tok-c"># 12.0</span></code></pre></figure>
+
+<h2 id="s3">2 本の線分は交差するか</h2>
+<p>線分 <var>ab</var> と線分 <var>cd</var> が与えられたとき、2 本は触れ合っているでしょうか。端点で触れているだけでも交差とみなします。直感的なやり方は連立方程式を解いて交点を求めることですが、それには割り算が必要ですし、平行な場合を別に扱わなければならず、間違えやすいのです。外積で考えるほうがずっとすっきりします。</p>
+<h3>お互いをまたいでいる</h3>
+<p>2 本の線分が「途中で」交差しているなら、<var>c</var> と <var>d</var> は直線 <var>ab</var> の両側に分かれているはずですし、<var>a</var> と <var>b</var> も直線 <var>cd</var> の両側に分かれているはずです。逆に、2 つの条件が同時に成り立てば、2 本の線分は必ず交差します。ですから外積を 4 つ計算するだけで済みます。</p>
+<ul>
+  <li>side_a = cross(<var>c</var>, <var>d</var>, <var>a</var>)、side_b = cross(<var>c</var>, <var>d</var>, <var>b</var>)：<var>a</var>、<var>b</var> が直線 <var>cd</var> のどちら側にあるか。</li>
+  <li>side_c = cross(<var>a</var>, <var>b</var>, <var>c</var>)、side_d = cross(<var>a</var>, <var>b</var>, <var>d</var>)：<var>c</var>、<var>d</var> が直線 <var>ab</var> のどちら側にあるか。</li>
+</ul>
+<p>side_a と side_b の一方が正で他方が負、しかも side_c と side_d も一方が正で他方が負なら、2 本の線分は<strong>お互いをまたいで</strong>いて、必ず交差します。片方の組だけが正と負に分かれていても足りません。たとえば <var>cd</var> がとても短いと、直線 <var>ab</var> によって両側に分けられてはいても、<var>cd</var> 全体が線分 <var>ab</var> の延長線のわきにあって、まったく触れていないことがあります。</p>
+<h3>やっかいな特殊ケース</h3>
+<p>ある外積がちょうど 0 なら、ある端点がもう一方の線分と<strong>共線</strong>だということです。このとき、その端点はちょうど線分の上にあるかもしれませんし（たとえば T 字形や、同じ直線上の 2 本の線分が一部重なっている場合）、延長線の上にあって触れていないかもしれません。そこで、もうひとつ確かめる必要があります。その端点の座標が、もう一方の線分の 2 つの端点が囲む範囲に入っているかどうかです。3 点が共線であることはもうわかっているので、<var>x</var> と <var>y</var> がどちらも 2 つの端点の間にあることを確かめれば十分です。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>いちばん多い間違いは、「共線だが離れている」場合を忘れることです。たとえば (0, 0)–(2, 2) と (3, 3)–(5, 5) の 2 本の線分では、4 つの外積がすべて 0 になります。プログラムが「符号が異なるか」や「0 があるか」しか見ていないと、交差していると誤判定してしまいます。もうひとつよくある間違いは、符号が異なることを side_a × side_b &lt; 0 で判定していて、座標が大きいときに積がオーバーフローすることです。C++ では符号を別々に比べるように書き換えられます。</p></aside>
+<p>判定の全体を Python で書いたものは、下の「Python で書いてみよう」にあります（<code>segments_intersect</code>）。</p>
+
+<h3>図解：2 本の線分をドラッグしてみよう</h3>
+<p><var>A</var>、<var>B</var>、<var>C</var>、<var>D</var> の 4 つの端点をドラッグすると、説明に 4 つの外積が並び、判定の理由が書かれます。交差していないときは、線分が点線で描かれます。下のボタンもぜひ試してみてください。特に「T 字形：端点が線分の上」「共線で重なる」「共線だが離れている」「延長線は届くが線分は届かない」は、上で説明した特殊ケースのひとつひとつにちょうど対応しています。</p>
+
+<figure class="viz" data-viz="ext-geo-segments">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">2 本の線分の端点をドラッグして、4 つの外積がどうやって交差を決めるのかを見てみましょう。</p>
+  <noscript><p>この図解を操作するには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h2 id="s4">平面走査：線分がたくさんあるとき</h2>
+<p><var>n</var> 本の線分があって、「どれか 2 本が交差しているか」を知りたいとき、いちばん直接的な方法はすべての組を調べることです。全部で <var>n</var>(<var>n</var> − 1)/2 組、O(<var>n</var><sup>2</sup>) です。<var>n</var> が 10 万なら 50 億組も調べることになり、遅すぎます。</p>
+<p>そこで、<strong>平面走査（スイープライン、sweep line）</strong>というとてもきれいな考え方があります。1 本の垂直な直線が、いちばん左から右へ、平面全体をゆっくり掃いていく様子を想像してください。どの瞬間でも、この直線と交わっている線分は「走査線との交点が下から上へ」という順に並べられます。鍵となる観察はこうです。<strong>2 本の線分が交差するなら、交差する前のある瞬間に、2 本はこの順序で必ず隣どうしになっている。</strong>ですから、すべての組を調べる必要はなく、「一度でも隣どうしになった」組だけを調べればよいのです。</p>
+<p>走査線が本当に連続的に動くわけではありません。止まるのは線分の端点だけで、これらの位置を<strong>イベント点</strong>と呼びます。2<var>n</var> 個の端点を <var>x</var> 座標の順に並べ、順に処理します。</p>
+<ul>
+  <li>ある線分の<strong>左端点</strong>に来たら：その線分をいまの順序に挿入し、新しく上隣・下隣になった線分と交差していないかを調べます。</li>
+  <li>ある線分の<strong>右端点</strong>に来たら：その線分を順序から削除します。それまで上下からはさんでいた 2 本が隣どうしになるので、その 2 本が交差していないかを調べます。</li>
+</ul>
+<p>どこかで一度でも交差が見つかれば、そこで止めて報告できます。「いまの順序」には挿入・削除・上下の隣を探す操作が必要で、<a href="../../../ja/data-structures/red-black-trees/">赤黒木</a>のような平衡二分探索木を使えば、どの操作も O(log <var>n</var>) です。並べ替えが O(<var>n</var> log <var>n</var>)、2<var>n</var> 個のイベントがそれぞれ O(log <var>n</var>) なので、全体で O(<var>n</var> log <var>n</var>) です。</p>
+<p>実装するときには、いくつか気をつけることがあります。複数の線分の端点が同じ <var>x</var> 座標を持つときは、先に左端点を、それから右端点を処理しないと、「端点で触れる」交差を見逃してしまいます。垂直な線分にも特別な約束が必要です。コンテストで <var>n</var> がそれほど大きくない問題なら、たいていの人がすべての組を調べるほうを選ぶのはこのためです。平面走査の考え方そのものは応用がとても広く、長方形の和集合の面積を求めることや最近点対を探すことも、平面走査でできます。</p>
+
+<h2 id="s5">凸包</h2>
+<p>板にたくさんの釘を打ち、輪ゴムを全部の釘を囲むように広げてから、手を放します。輪ゴムが縮んで触れている釘たちが作る多角形が、これらの点の<strong>凸包（convex hull）</strong>です。もっと正確にいうと、凸包とはすべての点を含む最小の凸多角形です。「凸」とは、多角形の中のどの 2 点を結んだ線分も多角形の中に収まっていて、へこんだところがないという意味です。</p>
+<p>凸包は計算幾何学のスター的な問題です。点の集まりの中でいちばん遠い 2 点を求める（その 2 点は必ず凸包の上にあります）、衝突判定、図形認識などでは、まず凸包を計算することがよくあります。凸包に沿って反時計回りに一周すると、<strong>どの角でも左に曲がります</strong>。この性質が、アルゴリズムの核心です。</p>
+<h3>Andrew のモノトーンチェイン</h3>
+<p>凸包のアルゴリズムには古典的なものがいくつかあります。ここでは、いちばん正しく書きやすい <strong>Andrew のモノトーンチェイン（monotone chain）</strong>を紹介します。凸包を上下 2 つの半分に分けて考えます。</p>
+<ol>
+  <li>点を <var>x</var> 座標の小さい順に並べ替えます（<var>x</var> が同じなら <var>y</var> で比べます）。いちばん左といちばん右の点は、必ず凸包の上にあります。</li>
+  <li><strong>下側凸包</strong>：左から右へ各点を見ていき、スタックを使って「いま下の縁にあると考えている点」を覚えておきます。新しい点 <var>p</var> を見るたびに、スタックのいちばん上の 2 点と <var>p</var> が左に曲がっているかを調べます。曲がっていなければ（右に曲がる、または共線なら）、スタックのいちばん上の点は凸包の上にあるはずがないので、取り出します。左に曲がるか、スタックに 1 点しか残らなくなるまで調べ続け、最後に <var>p</var> をスタックに積みます。</li>
+  <li><strong>上側凸包</strong>：右から左へ、まったく同じ規則でもう一度たどります。</li>
+  <li>2 つをつなぎます。どちらも最初と最後がいちばん左といちばん右の点なので、それぞれ 1 回ずつ取り除くと、反時計回りに並んだ凸包が得られます。</li>
+</ol>
+<p>「左に曲がっていなければ取り出す」が正しいのはなぜでしょうか。スタックのいちばん上の 2 点を <var>a</var>、<var>b</var> とし、新しい点 <var>p</var> によって <var>a</var> → <var>b</var> → <var>p</var> が右に曲がったとします。すると <var>b</var> は線分 <var>ap</var> の上側（または線分上）にあり、<var>a</var>、<var>p</var> とさらに下の点たちに囲まれています。輪ゴムを <var>a</var> から <var>p</var> へまっすぐ張ったほうがきつくなるので、<var>b</var> が下側凸包の頂点になることはありません。</p>
+<h3>図解：スタックで凸包を作る</h3>
+<p>図解は、下側凸包と上側凸包を一歩ずつ作っていきます。画面の下はスタックの中身です。黄色の 2 本の折れ線はいま調べている曲がり方、赤い点は取り出された点です。方眼紙をクリックして点を足したり消したりできますし、「多くの点が一直線に並ぶ」を試して、共線の点がどう扱われるかを見ることもできます。横のコードはノートブックの <code>convex_hull</code> と同じ書き方で、<code>cross</code> は前に定義した外積です。</p>
+
+<figure class="viz" data-viz="ext-geo-hull">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="Andrew のモノトーンチェインで凸包を求める Python コード"><li><span class="tok-k">def</span> <span class="tok-f">convex_hull</span>(points):</li><li>    pts = <span class="tok-b">sorted</span>(<span class="tok-b">set</span>(points))         <span class="tok-c"># x で並べ、x が同じなら y で比べる</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(pts) &lt;= <span class="tok-n">2</span>:</li><li>        <span class="tok-k">return</span> pts</li><li>    <span class="tok-k">def</span> <span class="tok-f">half</span>(seq):                    <span class="tok-c"># 片側に沿って歩き、凸包を残す</span></li><li>        st = []                       <span class="tok-c"># スタック</span></li><li>        <span class="tok-k">for</span> p <span class="tok-k">in</span> seq:</li><li>            <span class="tok-k">while</span> <span class="tok-b">len</span>(st) &gt; <span class="tok-n">1</span> <span class="tok-k">and</span> cross(st[-<span class="tok-n">2</span>], st[-<span class="tok-n">1</span>], p) &lt;= <span class="tok-n">0</span>:</li><li>                st.pop()              <span class="tok-c"># 左に曲がらない：取り出す</span></li><li>            st.append(p)</li><li>        <span class="tok-k">return</span> st</li><li>    lower = half(pts)                 <span class="tok-c"># 左から右へ：下側凸包</span></li><li>    upper = half(pts[::-<span class="tok-n">1</span>])           <span class="tok-c"># 右から左へ：上側凸包</span></li><li>    <span class="tok-k">return</span> lower[:-<span class="tok-n">1</span>] + upper[:-<span class="tok-n">1</span>]    <span class="tok-c"># 両端が重なるので 1 つずつ除く</span></li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h3>どれくらい時間がかかるか</h3>
+<p>並べ替えに O(<var>n</var> log <var>n</var>) かかります。並べ終わったあとは、<code>for</code> ループの中に <code>while</code> ループがあるものの、各回で、どの点も<strong>積まれるのは高々 1 回、取り出されるのも高々 1 回</strong>なので、2 回分を合わせた仕事量は O(<var>n</var>) です。全体の時間は並べ替えで決まり、O(<var>n</var> log <var>n</var>) です。</p>
+<p>もっと速くできるでしょうか。一般には無理です。もし O(<var>n</var> log <var>n</var>) より速い凸包のアルゴリズムがあれば、それを使って並べ替えができてしまいます（各数 <var>x</var> を放物線上の点 (<var>x</var>, <var>x</var><sup>2</sup>) にすると、全部が凸包の上に乗り、凸包の順序がそのまま並べ替えた順序になります）。ところが、比較にもとづく並べ替えは O(<var>n</var> log <var>n</var>) より速くはできないのです。</p>
+<h3>ほかの凸包アルゴリズム</h3>
+<ul>
+  <li><strong>グラハムスキャン（Graham scan）</strong>：まずいちばん下の点を基準に選び、ほかの点を「基準点から見た角度」の順に並べ替え、それから上と同じスタックの規則で一周します。角度の比較も外積でできるので、実際に角度を計算する必要はありません。時間は Andrew のモノトーンチェインと同じで、違いは並べ替えのしかたです。Andrew の方法は座標で並べ替えるだけなので、共線の場合に間違えにくいのです。</li>
+  <li><strong>ジャービスのマーチ（Jarvis march）</strong>、別名<strong>ギフト包装法（gift wrapping）</strong>：いちばん左の点から出発し、毎ステップ、すべての点の中から「いちばん右寄りの向き」を探して、プレゼントを包むように 1 辺ずつ包んでいきます。1 ステップで <var>n</var> 個すべての点を見て、凸包の頂点が <var>h</var> 個なら、時間は O(<var>n</var><var>h</var>) です。凸包の頂点がとても少ないときは、O(<var>n</var> log <var>n</var>) よりかえって速くなります。</li>
+</ul>
+<aside class="callout think"><p class="callout-title">考えてみよう</p><p>コードで取り出す条件は外積 ≤ 0 なので、凸包の辺の上にある共線の点は捨てられます。問題が「辺の上の点も含めること」を求めていたら（たとえば LeetCode 587）、どう書き換えればよいでしょうか。答えは下の練習問題にあります。</p></aside>
+
+<h2 id="s6">最近点対</h2>
+<p>平面上に <var>n</var> 個の点があるとき、いちばん近い 2 点を見つけます。航空管制システムが、互いにいちばん接近している 2 機の飛行機を探すのは、まさにこの問題です。総当たりでは <var>n</var>(<var>n</var> − 1)/2 組をすべて調べるので O(<var>n</var><sup>2</sup>) です。<a href="../../../ja/basics/divide-and-conquer/">分割統治法</a>を使えば O(<var>n</var> log <var>n</var>) にでき、しかもその鍵となるステップはとても示唆に富んでいます。</p>
+<h3>分けて、治める</h3>
+<ol>
+  <li>点を <var>x</var> 座標の順に並べ替えます。点が 3 個以下なら、すべての組を直接比べます。</li>
+  <li>真ん中で分けます。垂直な直線 <var>x</var> = ℓ で点を左右 2 つに分け、それぞれ再帰的に最短距離を求め、小さいほうを δ と呼びます。</li>
+  <li>いちばん近い組は「片方が左、片方が右」かもしれません。そういう組の距離が δ より小さいなら、2 点はどちらも境界線からの水平距離が δ より小さいはずです。ですから、境界線の左右それぞれ幅 δ の<strong>帯</strong>の中にある点だけを考えれば十分です。</li>
+  <li>帯の中の点を <var>y</var> 座標の順に並べます。各点について、<var>y</var> 座標の差が δ 未満の後ろの点だけを見ます。<var>y</var> の差が δ を超えたら、その後ろの点はもっと遠いだけなので、そこで止めてかまいません。</li>
+</ol>
+<h3>帯の中では少しの点と比べるだけでよいのはなぜか</h3>
+<p>ここがこのアルゴリズムでいちばん面白いところなので、ゆっくり進みましょう。帯の中の点はたくさんあるかもしれません。でもある点 <var>a</var> について、比べる必要のある点 <var>b</var> は、どれも「幅 2δ、高さ δ」の長方形（左右に δ ずつ、上に δ）の中にあります。この長方形を、1 辺 δ/2 の小さな正方形 8 個に切り分けます。左右に 4 個ずつです。</p>
+<p>1 つの小さな正方形には、点が多くても 1 つしか入りません。小さな正方形はまるごと境界線の片側にあり、その中のどの 2 点も、距離は多くても対角線の長さ δ/√2 で、δ より小さくなります。ところが同じ側にある点どうしは少なくとも δ 離れている（δ はその側での最短距離だから）ので、矛盾します。したがって長方形の中には多くても 8 個の点しかなく、<var>a</var> 自身を除けば、<var>a</var> が比べる必要があるのは後ろの多くても 7 個の点だけです。帯のチェックは O(<var>n</var>) で済みます。</p>
+<p>各段で帯を <var>y</var> の順に並べ替え直すと、時間は <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + O(<var>n</var> log <var>n</var>) = O(<var>n</var> log<sup>2</sup> <var>n</var>) になります。図解と下のコードは、このわかりやすい版を使っています。本当に O(<var>n</var> log <var>n</var>) にしたければ、再帰で「<var>y</var> の順に並んだ点」もいっしょに返し、<a href="../../../ja/sorting/merge-sort/">マージソート</a>のように左右の半分を併合します。ノートブックのチャレンジ問題は、そのように書いてあります。</p>
+<p>距離はいつも<strong>2 乗</strong>で比べます。√<var>A</var> &lt; √<var>B</var> を比べることと <var>A</var> &lt; <var>B</var> を比べることは同じなので、平方根をとる必要がなく、最初から最後まで正確な整数で計算できます。下は、図解の横のコードが必要とする 2 つの補助関数と、外から呼ぶ関数です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">closest_pair.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">d2</span>(a, b):
+    <span class="tok-s">&quot;&quot;&quot;2 点間の距離の 2 乗。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> (a[<span class="tok-n">0</span>] - b[<span class="tok-n">0</span>]) ** <span class="tok-n">2</span> + (a[<span class="tok-n">1</span>] - b[<span class="tok-n">1</span>]) ** <span class="tok-n">2</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">brute_force</span>(px):
+    <span class="tok-s">&quot;&quot;&quot;点が少ないときは、すべての組を比べる。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">min</span>(d2(px[i], px[j]) <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(px)) <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(i + <span class="tok-n">1</span>, <span class="tok-b">len</span>(px)))
+
+
+<span class="tok-k">def</span> <span class="tok-f">closest_pair_sq</span>(points):
+    <span class="tok-s">&quot;&quot;&quot;点は 2 つ以上。最も近い 2 点の距離の 2 乗を返す。closest は図解の横のコード。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> closest(<span class="tok-b">sorted</span>(points))      <span class="tok-c"># まず x で並べる</span></code></pre></figure>
+
+<h3>図解：分割統治法と帯</h3>
+<p>灰色の点は、いま処理している区間に入っていない点です。垂直な線が境界線、薄い黄色の領域が幅 δ の帯で、帯の中の点は <var>y</var> 座標の順に下に並びます。最初に表示される 10 個の点では、左半分の最短距離は √13、右半分は √10 ですが、本当にいちばん近い組 (7, 7) と (9, 6) は距離がたった √5 で、いちばん上の段の境界線をちょうどまたいでいます。アルゴリズムが帯の中でこの組をどうやって見つけ出すかを見てみましょう。</p>
+
+<figure class="viz" data-viz="ext-geo-closest">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="分割統治法で最近点対を求める Python コード"><li><span class="tok-k">def</span> <span class="tok-f">closest</span>(px):                      <span class="tok-c"># px は x の順；距離の 2 乗を返す</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(px) &lt;= <span class="tok-n">3</span>:</li><li>        <span class="tok-k">return</span> brute_force(px)        <span class="tok-c"># 点が少ない：すべての組を比べる</span></li><li>    mid = <span class="tok-b">len</span>(px) // <span class="tok-n">2</span></li><li>    line_x = px[mid][<span class="tok-n">0</span>]               <span class="tok-c"># 真ん中で分ける</span></li><li>    best = <span class="tok-b">min</span>(closest(px[:mid]), closest(px[mid:]))</li><li>    near = [p <span class="tok-k">for</span> p <span class="tok-k">in</span> px <span class="tok-k">if</span> (p[<span class="tok-n">0</span>] - line_x) ** <span class="tok-n">2</span> &lt; best]</li><li>    near.sort(key=<span class="tok-k">lambda</span> p: p[<span class="tok-n">1</span>])     <span class="tok-c"># 帯の中の点を y の順に並べる</span></li><li>    <span class="tok-k">for</span> i, a <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(near):</li><li>        <span class="tok-k">for</span> b <span class="tok-k">in</span> near[i + <span class="tok-n">1</span>:]:</li><li>            <span class="tok-k">if</span> (b[<span class="tok-n">1</span>] - a[<span class="tok-n">1</span>]) ** <span class="tok-n">2</span> &gt;= best:</li><li>                <span class="tok-k">break</span>                 <span class="tok-c"># y の差が大きすぎる：後ろは見なくてよい</span></li><li>            <span class="tok-k">if</span> d2(a, b) &lt; best:</li><li>                best = d2(a, b)       <span class="tok-c"># もっと近い：δ² を更新</span></li><li>    <span class="tok-k">return</span> best</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h2 id="s7">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>方法</th><th>時間</th><th>ポイント</th></tr></thead>
+  <tbody>
+    <tr><td>左に曲がるか右に曲がるか</td><td>外積</td><td>O(1)</td><td>掛け算と引き算だけ。整数座標なら完全に正確</td></tr>
+    <tr><td>多角形の面積</td><td>靴ひも公式</td><td>O(<var>n</var>)</td><td>符号が頂点の並びの向きを表す</td></tr>
+    <tr><td>2 本の線分の交差</td><td>4 つの外積＋共線のチェック</td><td>O(1)</td><td>「共線だが離れている」を忘れずに</td></tr>
+    <tr><td><var>n</var> 本の線分のうちどれか 2 本が交差するか</td><td>平面走査＋平衡木</td><td>O(<var>n</var> log <var>n</var>)</td><td>一度でも隣どうしになった線分だけを調べる</td></tr>
+    <tr><td>凸包</td><td>Andrew のモノトーンチェイン、グラハムスキャン</td><td>O(<var>n</var> log <var>n</var>)</td><td>どの点も積まれるのも取り出されるのも高々 1 回</td></tr>
+    <tr><td>凸包</td><td>ジャービスのマーチ</td><td>O(<var>n</var><var>h</var>)</td><td><var>h</var> は凸包の頂点の数</td></tr>
+    <tr><td>最近点対</td><td>分割統治法</td><td>O(<var>n</var> log <var>n</var>)</td><td>帯の中の各点が比べるのは高々 7 個</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ext-computational-geometry.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">on_segment</span>(a, b, p):
+    <span class="tok-s">&quot;&quot;&quot;p が a、b と共線であるとわかっているとき、p が線分 ab の上（端点を含む）にあるかを判定する。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">min</span>(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]) &lt;= p[<span class="tok-n">0</span>] &lt;= <span class="tok-b">max</span>(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]) <span class="tok-k">and</span> <span class="tok-b">min</span>(a[<span class="tok-n">1</span>], b[<span class="tok-n">1</span>]) &lt;= p[<span class="tok-n">1</span>] &lt;= <span class="tok-b">max</span>(a[<span class="tok-n">1</span>], b[<span class="tok-n">1</span>])
+
+
+<span class="tok-k">def</span> <span class="tok-f">segments_intersect</span>(a, b, c, d):
+    <span class="tok-s">&quot;&quot;&quot;線分 ab と線分 cd に共通の点があるか（端点で触れるだけでもよい）。&quot;&quot;&quot;</span>
+    side_a, side_b = cross(c, d, a), cross(c, d, b)     <span class="tok-c"># a、b が直線 cd のどちら側か</span>
+    side_c, side_d = cross(a, b, c), cross(a, b, d)     <span class="tok-c"># c、d が直線 ab のどちら側か</span>
+    <span class="tok-k">if</span> side_a * side_b &lt; <span class="tok-n">0</span> <span class="tok-k">and</span> side_c * side_d &lt; <span class="tok-n">0</span>:
+        <span class="tok-k">return</span> <span class="tok-k">True</span>                                     <span class="tok-c"># 正と負に分かれる：お互いをまたいでいる</span>
+    <span class="tok-c"># 残る場合：ある端点がもう一方の線分と共線で、しかもその範囲に入っている</span>
+    <span class="tok-k">return</span> ((side_a == <span class="tok-n">0</span> <span class="tok-k">and</span> on_segment(c, d, a)) <span class="tok-k">or</span> (side_b == <span class="tok-n">0</span> <span class="tok-k">and</span> on_segment(c, d, b))
+            <span class="tok-k">or</span> (side_c == <span class="tok-n">0</span> <span class="tok-k">and</span> on_segment(a, b, c)) <span class="tok-k">or</span> (side_d == <span class="tok-n">0</span> <span class="tok-k">and</span> on_segment(a, b, d)))
+
+
+<span class="tok-k">def</span> <span class="tok-f">convex_hull</span>(points):
+    <span class="tok-s">&quot;&quot;&quot;Andrew のモノトーンチェイン。反時計回りに並んだ凸包の頂点を返す（辺の上の共線の点は含めない）。O(n log n)。&quot;&quot;&quot;</span>
+    pts = <span class="tok-b">sorted</span>(<span class="tok-b">set</span>(points))
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(pts) &lt;= <span class="tok-n">2</span>:
+        <span class="tok-k">return</span> pts
+
+    <span class="tok-k">def</span> <span class="tok-f">half</span>(seq):
+        st = []
+        <span class="tok-k">for</span> p <span class="tok-k">in</span> seq:
+            <span class="tok-k">while</span> <span class="tok-b">len</span>(st) &gt;= <span class="tok-n">2</span> <span class="tok-k">and</span> cross(st[-<span class="tok-n">2</span>], st[-<span class="tok-n">1</span>], p) &lt;= <span class="tok-n">0</span>:
+                st.pop()                    <span class="tok-c"># 左に曲がらない：いちばん上の点は凸包の上にない</span>
+            st.append(p)
+        <span class="tok-k">return</span> st
+
+    lower, upper = half(pts), half(<span class="tok-b">reversed</span>(pts))
+    <span class="tok-k">return</span> lower[:-<span class="tok-n">1</span>] + upper[:-<span class="tok-n">1</span>]          <span class="tok-c"># 2 つの両端は同じ点なので、1 つずつ除く</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>計算幾何学（Computational Geometry）</strong><span>ext-computational-geometry.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ext-computational-geometry.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ext-computational-geometry.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ext-computational-geometry.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ext-computational-geometry.ipynb" download="ext-computational-geometry.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s8">練習問題</h2>
+<details class="exercise">
+  <summary><var>p</var> = (1, 1)、<var>q</var> = (5, 2) とします。<var>r</var> = (3, 6)、(9, 3)、(6, 0) のそれぞれについて、向きのついた直線 <var>p</var> → <var>q</var> のどちら側にあるかを判定してください。</summary>
+  <p><var>q</var> − <var>p</var> = (4, 1) です。</p>
+  <p><var>r</var> = (3, 6)：<var>r</var> − <var>p</var> = (2, 5)、外積 = 4 × 5 − 1 × 2 = 18 &gt; 0 なので、左側にあります（左に曲がる）。</p>
+  <p><var>r</var> = (9, 3)：<var>r</var> − <var>p</var> = (8, 2)、外積 = 4 × 2 − 1 × 8 = 0 なので、3 点は共線です。実際、(8, 2) はちょうど (4, 1) の 2 倍で、<var>r</var> は <var>pq</var> の延長線上にあります。</p>
+  <p><var>r</var> = (6, 0)：<var>r</var> − <var>p</var> = (5, −1)、外積 = 4 × (−1) − 1 × 5 = −9 &lt; 0 なので、右側にあります（右に曲がる）。</p>
+</details>
+<details class="exercise">
+  <summary>線分 (0, 0)–(4, 4) と線分 (1, 3)–(3, 1) は交差するでしょうか。線分 (0, 0)–(2, 2) と線分 (3, 3)–(5, 5) はどうでしょうか。</summary>
+  <p>1 組目：<var>a</var> = (0, 0)、<var>b</var> = (4, 4)、<var>c</var> = (1, 3)、<var>d</var> = (3, 1) とします。<var>d</var> − <var>c</var> = (2, −2) です。side_a = (2, −2) × (<var>a</var> − <var>c</var>) = (2, −2) × (−1, −3) = 2 × (−3) − (−2) × (−1) = −8、side_b = (2, −2) × (3, 1) = 2 × 1 − (−2) × 3 = 8 で、負と正に分かれています。side_c = (4, 4) × (1, 3) = 12 − 4 = 8、side_d = (4, 4) × (3, 1) = 4 − 12 = −8 で、こちらも正と負に分かれています。2 本の線分はお互いをまたいでいるので、交差します（交点は (2, 2)）。</p>
+  <p>2 組目：4 つの点はどれも直線 <var>y</var> = <var>x</var> の上にあり、4 つの外積はすべて 0 です。続いて範囲を調べます。(3, 3) と (5, 5) の <var>x</var> はどちらも 0 から 2 の間になく、(0, 0) と (2, 2) の <var>x</var> もどちらも 3 から 5 の間にありません。もう一方の線分の上にある端点は 1 つもないので、<strong>交差しません</strong>。これが「共線だが離れている」場合です。</p>
+</details>
+<details class="exercise">
+  <summary>靴ひも公式を使って、四角形 (1, 0) → (4, 1) → (3, 4) → (0, 2) の面積を求め、頂点が時計回りと反時計回りのどちらに並んでいるかを判定してください。</summary>
+  <p>各辺について <var>x<sub>i</sub></var> · <var>y<sub>i+1</sub></var> − <var>x<sub>i+1</sub></var> · <var>y<sub>i</sub></var> を計算します。(1, 0) → (4, 1) は 1 × 1 − 4 × 0 = 1、(4, 1) → (3, 4) は 4 × 4 − 3 × 1 = 13、(3, 4) → (0, 2) は 3 × 2 − 0 × 4 = 6、(0, 2) → (1, 0) は 0 × 0 − 1 × 2 = −2 です。</p>
+  <p>合計は 1 + 13 + 6 − 2 = 18 で、面積は 18 ÷ 2 = 9 です。合計が正なので、頂点は反時計回りに並んでいます。</p>
+</details>
+<details class="exercise">
+  <summary>Andrew のモノトーンチェインを使って (0, 0)、(1, 3)、(2, 2)、(3, 5)、(4, 1)、(6, 3) の凸包を求め、取り出しをすべて書き出してください。</summary>
+  <p>点はすでに <var>x</var> の順に並んでいます。下側凸包（左から右）：(0, 0)、(1, 3) を積みます。(2, 2) を見ると cross((0, 0), (1, 3), (2, 2)) = 1 × 2 − 3 × 2 = −4 で右に曲がるので、(1, 3) を取り出して (2, 2) を積みます。(3, 5) を積みます（外積 = 2 × 3 − 2 × 1 = 4 で左に曲がる）。(4, 1) を見ると cross((2, 2), (3, 5), (4, 1)) = −7 なので (3, 5) を取り出し、cross((0, 0), (2, 2), (4, 1)) = −6 なので (2, 2) も取り出して、(4, 1) を積みます。(6, 3) を見ると cross((0, 0), (4, 1), (6, 3)) = 4 × 3 − 1 × 6 = 6 で左に曲がるので、積みます。下側凸包は (0, 0) → (4, 1) → (6, 3) です。</p>
+  <p>上側凸包（右から左）：(6, 3)、(4, 1) を積みます。(3, 5) を見ると cross((6, 3), (4, 1), (3, 5)) = −10 なので (4, 1) を取り出して (3, 5) を積みます。(2, 2) を積みます。(1, 3) を見ると cross((3, 5), (2, 2), (1, 3)) = −4 なので (2, 2) を取り出して (1, 3) を積みます。(0, 0) を見ると左に曲がるので、積みます。上側凸包は (6, 3) → (3, 5) → (1, 3) → (0, 0) です。</p>
+  <p>2 つをつないで重なった両端を除くと、凸包は反時計回りに (0, 0) → (4, 1) → (6, 3) → (3, 5) → (1, 3) で、点 (2, 2) は内側にあります。</p>
+</details>
+<details class="exercise">
+  <summary>凸包の辺の上にある共線の点も残す必要があるとき（LeetCode 587 の条件）、コードをどう書き換えればよいでしょうか。</summary>
+  <p>取り出す条件を <code>cross(...) &lt;= 0</code> から <code>cross(...) &lt; 0</code> に変えます。つまり本当に「右に曲がる」ときだけ取り出し、共線の点はスタックに残します。こうすると、下側凸包にも上側凸包にも辺の上の点が残ります。</p>
+  <p>ひとつ注意が必要な場合があります。すべての点が同じ直線上にあると、下側凸包と上側凸包には同じ点が（向きが逆なだけで）含まれ、つなぐと重複してしまいます。そこで最後に、たとえば <code>set</code> を使って重複を取り除きます。完全なやり方は、この章の「演習問題」にある解法を参考にしてください。</p>
+</details>
+<details class="exercise">
+  <summary>最近点対の帯のチェックで、「<var>y</var> の差が δ を超えたら止める」としても答えを見逃さないのはなぜでしょうか。また、各点が比べるのが多くても 7 回で済むのはなぜでしょうか。</summary>
+  <p>帯の中の点は <var>y</var> の小さい順に並んでいます。<var>b</var> の <var>y</var> 座標が <var>a</var> より δ 以上大きければ、<var>a</var> と <var>b</var> の距離は少なくとも δ あるので、より近くはなりえません。そして <var>b</var> より後ろの点は <var>y</var> がさらに大きいので、やはりありえません。だから、そこですぐに止めてかまいません。<var>a</var> より前にある点については、それぞれの点を処理したときに、すでに <var>a</var> と比べ終わっています。</p>
+  <p>比べる必要のある点は、どれも境界線を中心とした、幅 2δ、高さ δ の長方形の中にあります。これを 1 辺 δ/2 の小さな正方形 8 個に切り分けると、どの小さな正方形もまるごと境界線の片側にあり、中のどの 2 点も距離は多くても δ/√2 &lt; δ です。一方、同じ側の点どうしは少なくとも δ 離れているので、小さな正方形にはそれぞれ多くても 1 点しか入りません。長方形の中には多くても 8 点で、<var>a</var> 自身を除けば、比べるのは多くても 7 回です。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/erect-the-fence/">587. Erect the Fence</a><span class="p-algo">凸包（Andrew のモノトーンチェーン法）、辺上の共線点も残す</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0587_erect_the_fence.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s9">次に読むもの</h2>
+<p>ここまでに見てきた問題には、どれも「速い」アルゴリズムがありました。並べ替え、最短経路、文字列照合、凸包は、どれも <var>n</var> の多項式時間で解けます。ところが、見た目は同じくらい素朴なのに、たとえば「すべての都市をちょうど 1 回ずつ通る経路はあるか？」のように、多項式時間の解法がいまだにだれにも見つかっておらず、存在しないことも証明されていない問題が、たくさんあります。次の章の<a href="../../../ja/topics/np-completeness/">NP 完全性</a>では、こうした問題たちと、計算機科学でいちばん有名な未解決問題「P は NP に等しいか」を紹介します。振り返って復習したくなったら、前の章の<a href="../../../ja/topics/number-theory/">整数論のアルゴリズム</a>と<a href="../../../ja/topics/string-matching/">文字列照合</a>でも、「整数だけを使って誤差を避ける」という考え方をたくさん使っていますよ。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ext-geo"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/topics/approximation/"><small>前へ · 第 35 章</small><span>近似アルゴリズム</span></a><a class="next" href="../../../ja/math/summations/"><small>次へ · 付録 A</small><span>数列の和</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">外積：左に曲がるか右に曲がるか</a></li><li><a href="#s3">2 本の線分は交差するか</a></li><li><a href="#s4">平面走査：線分がたくさんあるとき</a></li><li><a href="#s5">凸包</a></li><li><a href="#s6">最近点対</a></li><li><a href="#s7">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s8">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s9">次に読むもの</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

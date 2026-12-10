@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アルゴリズムを図解でやさしく：CLRS 全章ガイド｜インタラクティブ図解・Python ノートブック・解法テンプレート</title>
+<meta name="description" content="CLRS『Introduction to Algorithms』の全章を、やさしい日本語と動かせるインタラクティブ図解で一章ずつ読み解きます。ソート、データ構造、動的計画法、グラフ、整数論から NP 完全性まで、各章に Python ノートブックと CPE・LeetCode の解法つき。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="アルゴリズムを図解でやさしく：CLRS 全章ガイド｜インタラクティブ図解・Python ノートブック・解法テンプレート">
+<meta property="og:description" content="CLRS『Introduction to Algorithms』の全章を、やさしい日本語と動かせるインタラクティブ図解で一章ずつ読み解きます。ソート、データ構造、動的計画法、グラフ、整数論から NP 完全性まで、各章に Python ノートブックと CPE・LeetCode の解法つき。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+<script src="../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebSite",
+ "@id": "https://algorithm.sectools.tw/ja/#website",
+ "name": "アルゴリズム、ゆっくりと",
+ "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+ "url": "https://algorithm.sectools.tw/ja/",
+ "inLanguage": "ja",
+ "publisher": {
+  "@type": "Organization",
+  "name": "SecTools.tw",
+  "url": "https://sectools.tw/"
+ }
+}
+</script>
+</head>
+<body data-root="../" data-page="home" class="kind-home">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    
+    <a class="brand" href="../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../ja/#contents">目次</a>
+      <a href="../ja/practice/">演習</a>
+      <a href="../ja/practice/templates/">テンプレート</a>
+      <a href="../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../en/" hreflang="en" lang="en" title="English">EN</a><a href="../ja/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<main id="main" class="home">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <span class="hero-pill"><b>無料</b>CLRS 第 4 版の全 35 章＋付録をやさしく読むガイド</span>
+    <h1 id="hero-title">アルゴリズムを、<br><span class="grad">一章ずつ<wbr>ゆっくり<wbr>理解しよう。</span></h1>
+    <p class="lede">アルゴリズムは天才だけのものではありません。本棚を整理する、辞書を引く、知らない街で道を探す、そんなふうに物事をうまく片づけるための方法です。ここでは、目で見て、手で触って、自分のペースで進みながら、あの分厚い『Introduction to Algorithms』を一ページずつ自分の直感に変えていくお手伝いをします。</p>
+    <div class="hero-actions">
+      <a class="button primary" href="../ja/basics/role-of-algorithms/">第 1 章から始める</a>
+      <a class="button" href="#contents">目次をすべて見る</a>
+    </div>
+    <p class="hero-meta">インタラクティブ図解 · Python ノートブック（練習版＋解答版）· CPE と LeetCode の解法 · 登録不要、広告なし</p>
+  </div>
+  <div class="hero-visual">
+    <figure class="viz" data-viz="merge-sort">
+      <div class="viz-stage"></div>
+      <p class="viz-msg" aria-live="polite">「再生」を押して、マージソートがばらばらな数の並びをいったん分けてから、またまとめていくようすを見てみましょう。</p>
+    </figure>
+  </div>
+</section>
+
+<dl class="stats"><div><dt>章と付録</dt><dd>42</dd></div><div><dt>インタラクティブ図解</dt><dd>125</dd></div><div><dt>Python ノートブック</dt><dd>48</dd></div><div><dt>解説つきの問題（CPE / LeetCode）</dt><dd>87</dd></div></dl>
+
+<section aria-labelledby="quick-title">
+  <div class="section-head"><div><span class="kicker">START HERE</span><h2 id="quick-title">どこから始めますか？</h2></div><p>ここに来た理由は人それぞれです。いちばん近い入口を一つ選べば大丈夫。ほかはあとでゆっくり見て回りましょう。</p></div>
+  <div class="quick">
+    <a class="quick-card" href="../ja/basics/role-of-algorithms/"><span class="quick-icon" aria-hidden="true">✦</span><strong>はじめてアルゴリズムを学ぶ</strong><span>「アルゴリズムとは何か」から始めて、速い・遅いの感覚をつかみ、一歩ずつ進んでいきます。</span></a>
+    <a class="quick-card" href="../ja/practice/#cpe"><span class="quick-icon" aria-hidden="true">✓</span><strong>CPE 検定の準備</strong><span>台湾の大学生向けプログラミング検定 CPE の UVa 問題を章ごとに整理。どの問題にも、そのまま実行できる Python の解法があります（コメントは中国語）。</span></a>
+    <a class="quick-card" href="../ja/practice/templates/"><span class="quick-icon" aria-hidden="true">⌘</span><strong>LeetCode・面接対策</strong><span>二分探索、BFS、ダイクストラ法、素集合データ構造、動的計画法……コピーしてすぐ使える Python テンプレート。</span></a>
+    <a class="quick-card" href="../ja/practice/#notebooks"><span class="quick-icon" aria-hidden="true">▶</span><strong>自分のパソコンで手を動かす</strong><span>どの章にも Jupyter ノートブックがあります。練習版は空欄を自分で埋めて自動チェック、解答版で全体を見比べられます。</span></a>
+  </div>
+</section>
+
+<section aria-labelledby="paths-title">
+  <div class="section-head"><div><span class="kicker">LEARNING PATHS</span><h2 id="paths-title">三つの学習ルート</h2></div><p>本の順番どおりに読まなくてもかまいません。この三つのルートは、目的に合わせてページを選び、並べたものです。1 ページ読み終えたら「読んだ印をつける」を押すと、進み具合が自動で更新されます。</p></div>
+  <div class="paths">
+<article class="path-card" data-path="ch01 ch02-insertion-sort ch02-merge-sort ch03 ch02-binary-search ch07 ch10 ch12 ch20-bfs"><p class="path-eyebrow">学習ルート</p><h3>はじめてのアルゴリズム</h3><p>どこから始めればいいか分からなくても大丈夫。まず「速い」「遅い」の感覚をつかんでから、定番のソート、探索、データ構造に出会いましょう。</p><div class="progress"><div class="progress-head"><span>進み具合</span><b data-path-count>0 / 9</b></div><div class="meter"><i></i></div></div><ol><li><a href="../ja/basics/role-of-algorithms/" data-page-id="ch01">アルゴリズムの役割</a></li><li><a href="../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li><li><a href="../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li><li><a href="../ja/basics/big-o/" data-page-id="ch03">計算量</a></li><li><a href="../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li><li><a href="../ja/sorting/quick-sort/" data-page-id="ch07">クイックソート</a></li><li><a href="../ja/data-structures/elementary/" data-page-id="ch10">基本的なデータ構造</a></li><li><a href="../ja/data-structures/binary-search-trees/" data-page-id="ch12">二分探索木</a></li><li><a href="../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li></ol><a class="button primary" data-path-next href="../ja/basics/role-of-algorithms/">ここから始める</a></article>
+<article class="path-card" data-path="ch02-bubble-sort ch02-merge-sort ch02-binary-search ch08 ch14 ch15 ch20-bfs ch22-dijkstra ch21 ch19 ch31 ch32"><p class="path-eyebrow">学習ルート</p><h3>プログラミング検定・競技の準備</h3><p>台湾の CPE 検定などでよく出る問題：ソートと転倒数、二分探索、グラフ探索と最短路、動的計画法、整数論。各章に UVa の解法つき。</p><div class="progress"><div class="progress-head"><span>進み具合</span><b data-path-count>0 / 12</b></div><div class="meter"><i></i></div></div><ol><li><a href="../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li><li><a href="../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li><li><a href="../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li><li><a href="../ja/sorting/linear-time-sorting/" data-page-id="ch08">線形時間ソート</a></li><li><a href="../ja/techniques/dynamic-programming/" data-page-id="ch14">動的計画法</a></li><li><a href="../ja/techniques/greedy/" data-page-id="ch15">貪欲法</a></li><li><a href="../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li><li><a href="../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li><li><a href="../ja/graph/minimum-spanning-trees/" data-page-id="ch21">最小全域木</a></li><li><a href="../ja/advanced-ds/disjoint-sets/" data-page-id="ch19">素集合データ構造</a></li><li><a href="../ja/topics/number-theory/" data-page-id="ch31">整数論のアルゴリズム</a></li><li><a href="../ja/topics/string-matching/" data-page-id="ch32">文字列照合</a></li></ol><a class="button primary" data-path-next href="../ja/sorting/bubble-sort/">ここから始める</a></article>
+<article class="path-card" data-path="ch02-binary-search ch06 ch07 ch11 ch10 ch12 ch20 ch22 ch14 ch15 ch19 ch32"><p class="path-eyebrow">学習ルート</p><h3>LeetCode と面接対策</h3><p>面接でよく問われるテーマを、そのまま使える Python テンプレートと一緒に：二分探索、ヒープ、ハッシュ、木、グラフ、動的計画法、貪欲法。</p><div class="progress"><div class="progress-head"><span>進み具合</span><b data-path-count>0 / 12</b></div><div class="meter"><i></i></div></div><ol><li><a href="../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li><li><a href="../ja/sorting/heapsort/" data-page-id="ch06">ヒープソート</a></li><li><a href="../ja/sorting/quick-sort/" data-page-id="ch07">クイックソート</a></li><li><a href="../ja/data-structures/hash-tables/" data-page-id="ch11">ハッシュ表</a></li><li><a href="../ja/data-structures/elementary/" data-page-id="ch10">基本的なデータ構造</a></li><li><a href="../ja/data-structures/binary-search-trees/" data-page-id="ch12">二分探索木</a></li><li><a href="../ja/graph/elementary/" data-page-id="ch20">基本的なグラフアルゴリズム</a></li><li><a href="../ja/graph/shortest-paths/" data-page-id="ch22">単一始点最短路</a></li><li><a href="../ja/techniques/dynamic-programming/" data-page-id="ch14">動的計画法</a></li><li><a href="../ja/techniques/greedy/" data-page-id="ch15">貪欲法</a></li><li><a href="../ja/advanced-ds/disjoint-sets/" data-page-id="ch19">素集合データ構造</a></li><li><a href="../ja/topics/string-matching/" data-page-id="ch32">文字列照合</a></li></ol><a class="button primary" data-path-next href="../ja/searching/binary-search/">ここから始める</a></article>
+</div>
+</section>
+
+<section id="contents" aria-labelledby="contents-title">
+  <div class="section-head"><div><span class="kicker">TABLE OF CONTENTS</span><h2 id="contents-title">全体の目次</h2></div><p>章番号は『Introduction to Algorithms』第 4 版に合わせています。第 3 版にだけあるフィボナッチヒープ、van Emde Boas 木、計算幾何学も、対応する部に「第 3 版」と印をつけて入れてあります。このサイトは独自に書かれた解説で、内容はすべてオリジナルです。原書の著者や出版社とは関係ありません（<a href="../ja/about/">くわしく</a>）。</p></div>
+  <div class="contents">
+<section class="part-block" id="part-I"><header><p class="part-no">第 I 部</p><h3>基礎</h3><p class="part-en" lang="en">Foundations</p><p class="part-desc">アルゴリズムとは何か、速さをどう測るか、そして分割統治と乱択という二つの基本の道具。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span class="t">計算におけるアルゴリズムの役割</span><span class="en" lang="en">The Role of Algorithms in Computing</span><span class="d">アルゴリズムとは何か、何ができるのか、なぜハードウェアと同じくらい大切なのか。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span class="t">はじめの一歩</span><span class="en" lang="en">Getting Started</span><span class="d">ループ不変条件、実行時間の解析、分割統治法。アルゴリズムを分析する最初の道具箱。</span></a><span class="secs"><a href="../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a><a href="../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a><a href="../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a><a href="../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></span></li>
+<li class="chapter-card"><a class="main-link" href="../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span class="t">実行時間の特徴づけ</span><span class="en" lang="en">Characterizing Running Times</span><span class="d">ステップを数える直感から、O・Ω・Θ の正確な定義とよく出る関数の増え方まで。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span class="t">分割統治法</span><span class="en" lang="en">Divide-and-Conquer</span><span class="d">小さな問題に分けてそれぞれ解き、答えを組み立て直す。かかる時間の見積もり方も身につけます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span class="t">確率的解析と乱択アルゴリズム</span><span class="en" lang="en">Probabilistic Analysis and Randomized Algorithms</span><span class="d">入力がランダムなとき、あるいはアルゴリズム自身がサイコロを振るとき、平均でどれくらいの手間がかかるでしょう？</span></a></li>
+</ol></section>
+<section class="part-block" id="part-II"><header><p class="part-no">第 II 部</p><h3>ソートと順序統計量</h3><p class="part-en" lang="en">Sorting and Order Statistics</p><p class="part-desc">データを並べるさまざまな方法と、全部を並べなくても k 番目に小さい値を見つける方法。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span class="t">ヒープソート</span><span class="en" lang="en">Heapsort</span><span class="d">配列を木として見ると、いちばん大きい値がいつも根で待っています。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span class="t">クイックソート</span><span class="en" lang="en">Quicksort</span><span class="d">ピボットを 1 つ選び、それより小さいものは左に、ほかは右に並ばせます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span class="t">線形時間ソート</span><span class="en" lang="en">Sorting in Linear Time</span><span class="d">比較ソートには限界があります。大小を比べなければ、もっと速くなれます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span class="t">中央値と順序統計量</span><span class="en" lang="en">Medians and Order Statistics</span><span class="d">k 番目に小さい数だけ知りたいなら、全部を並べる必要はありません。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-III"><header><p class="part-no">第 III 部</p><h3>データ構造</h3><p class="part-en" lang="en">Data Structures</p><p class="part-desc">スタック、キュー、連結リスト、ハッシュ表、平衡探索木：データをあるべき場所へ。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span class="t">基本的なデータ構造</span><span class="en" lang="en">Elementary Data Structures</span><span class="d">スタック、キュー、連結リスト、木：すべてのデータ構造の基礎です。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span class="t">ハッシュ表</span><span class="en" lang="en">Hash Tables</span><span class="d">キーを配列の位置に計算で変換すれば、探索・挿入・削除は平均 1 ステップで済みます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span class="t">二分探索木</span><span class="en" lang="en">Binary Search Trees</span><span class="d">小さいものは左へ、大きいものは右へ。分かれ道で聞きながら進めば、すぐに見つかります。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span class="t">赤黒木</span><span class="en" lang="en">Red-Black Trees</span><span class="d">ノードを赤と黒に塗り分けて、いくつかの規則で木が決して偏らないようにします。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-IV"><header><p class="part-no">第 IV 部</p><h3>高度な設計と解析の手法</h3><p class="part-en" lang="en">Advanced Design and Analysis Techniques</p><p class="part-desc">動的計画法、貪欲法、償却解析：アルゴリズムを設計するための三つの大切な考え方。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span class="t">動的計画法</span><span class="en" lang="en">Dynamic Programming</span><span class="d">同じ部分問題は一度だけ計算する。答えを書き留めて、1 マスずつ最適解を組み立てます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span class="t">貪欲アルゴリズム</span><span class="en" lang="en">Greedy Algorithms</span><span class="d">どの一手でも目の前でいちばん良いものを選ぶ。そして、それで損をしないことを証明できなければなりません。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span class="t">償却解析</span><span class="en" lang="en">Amortized Analysis</span><span class="d">ときどき高いけれど、ふだんは安い。一連の操作の合計コストをならしてみれば、1 回あたりは定数時間です。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-V"><header><p class="part-no">第 V 部</p><h3>高度なデータ構造</h3><p class="part-en" lang="en">Advanced Data Structures</p><p class="part-desc">特別な目的のための構造：拡張された木、B 木、素集合、より速いヒープ。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span class="t">データ構造の拡張</span><span class="en" lang="en">Augmenting Data Structures</span><span class="d">各ノードに数を 1 つ足すだけで、探索木がもっといろいろな質問に答えられるようになります。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span class="t">B 木</span><span class="en" lang="en">B-Trees</span><span class="d">横に広くて背の低い探索木。ディスクを 1 回読むたびに、データの大部分を候補から外せます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span class="t">素集合のためのデータ構造</span><span class="en" lang="en">Data Structures for Disjoint Sets</span><span class="d">誰と誰が同じグループ？ 森が 1 つと小さな工夫が 2 つあれば、ほぼ定数時間で答えられます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span class="t">フィボナッチヒープ<span class="tag">第 3 版</span></span><span class="en" lang="en">Fibonacci Heaps</span><span class="d">後回しにできることは後回しにするヒープ。ふだんは放り込むだけで、最小値が本当に必要になったときにまとめて片づけます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span class="t">van Emde Boas 木<span class="tag">第 3 版</span></span><span class="en" lang="en">van Emde Boas Trees</span><span class="d">キーが小さな整数なら、O(log n) より速くできる？ 宇宙の平方根を何度もとれば、できるのです。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-VI"><header><p class="part-no">第 VI 部</p><h3>グラフアルゴリズム</h3><p class="part-en" lang="en">Graph Algorithms</p><p class="part-desc">探索、最小全域木、最短路、最大フロー、マッチング：頂点と辺のあいだで答えを探す。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span class="t">基本的なグラフアルゴリズム</span><span class="en" lang="en">Elementary Graph Algorithms</span><span class="d">関係を頂点と辺で描き、DFS でたどり尽くして順番を決め、互いに行き来できるグループを見つけます。</span></a><span class="secs"><a href="../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></span></li>
+<li class="chapter-card"><a class="main-link" href="../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span class="t">最小全域木</span><span class="en" lang="en">Minimum Spanning Trees</span><span class="d">すべての地点を最小の総コストでつなぐ。毎回、安くて安全な辺を 1 本ずつ選びます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span class="t">単一始点最短路</span><span class="en" lang="en">Single-Source Shortest Paths</span><span class="d">1 つの始点から各地点まで、最短でどれだけ？ すべての方法の心臓部は「緩和」です。</span></a><span class="secs"><a href="../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></span></li>
+<li class="chapter-card"><a class="main-link" href="../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span class="t">全点対最短路</span><span class="en" lang="en">All-Pairs Shortest Paths</span><span class="d">すべての 2 頂点間の最短距離は？ 3 重ループのフロイド–ワーシャル法と、重みを付け替えるジョンソン法。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span class="t">最大フロー</span><span class="en" lang="en">Maximum Flow</span><span class="d">太い管も細い管もある水道網。水源から街まで、一度に最大どれだけの水を送れるでしょう？</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span class="t">二部グラフのマッチング</span><span class="en" lang="en">Matchings in Bipartite Graphs</span><span class="d">シフト決め、研究室配属、配達の割り当て：二つのグループをペアにする三つの問題。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-VII"><header><p class="part-no">第 VII 部</p><h3>精選トピック</h3><p class="part-en" lang="en">Selected Topics</p><p class="part-desc">並列・オンラインアルゴリズム、行列、線形計画法、FFT、整数論、文字列、機械学習、計算量。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span class="t">並列アルゴリズム</span><span class="en" lang="en">Parallel Algorithms</span><span class="d">いくつものプロセッサで一緒に作業するとき、何を同時にできて、どこまで速くなれるのでしょう？</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span class="t">オンラインアルゴリズム</span><span class="en" lang="en">Online Algorithms</span><span class="d">未来が見えないまま、今すぐ決める。競合比で「最悪どれだけ損をするか」を測ります。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span class="t">行列演算</span><span class="en" lang="en">Matrix Operations</span><span class="d">連立方程式を、行の入れ替え・消去・前進代入・後退代入という四つの確かな動きに分けます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span class="t">線形計画法</span><span class="en" lang="en">Linear Programming</span><span class="d">一次式の制約がたくさん並ぶ中から、目的の値をいちばん良くする頂点を見つけます。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span class="t">多項式と FFT</span><span class="en" lang="en">Polynomials and the FFT</span><span class="d">多項式を別の角度から表すと、掛け算が O(n²) から O(n log n) になります。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span class="t">整数論的アルゴリズム</span><span class="en" lang="en">Number-Theoretic Algorithms</span><span class="d">最大公約数、合同式、繰り返し二乗法と RSA：整数にひそむアルゴリズム。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span class="t">文字列照合</span><span class="en" lang="en">String Matching</span><span class="d">長いテキストから短いパターンを探す：素朴法、ローリングハッシュから KMP 法まで。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span class="t">機械学習アルゴリズム</span><span class="en" lang="en">Machine-Learning Algorithms</span><span class="d">グループ分け、専門家から学ぶ、坂を下る：データ自身に語らせる。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span class="t">NP 完全性</span><span class="en" lang="en">NP-Completeness</span><span class="d">答えを確かめるのは速いのに、見つけるのは難しい。「同じくらい難しい」問題の一族を紹介します。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span class="t">近似アルゴリズム</span><span class="en" lang="en">Approximation Algorithms</span><span class="d">最適な答えが見つからないなら、「最適から遠く離れることはない」と証明できる答えを見つけましょう。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span class="t">計算幾何学<span class="tag">第 3 版</span></span><span class="en" lang="en">Computational Geometry</span><span class="d">平面上の点と線分：外積、線分の交差判定、凸包、最近点対。</span></a></li>
+</ol></section>
+<section class="part-block" id="part-A"><header><p class="part-no">付録</p><h3>数学の基礎</h3><p class="part-en" lang="en">Mathematical Background</p><p class="part-desc">本書で使う数学：和、集合とグラフ、数え上げと確率、行列。</p></header><ol class="chapter-cards">
+<li class="chapter-card"><a class="main-link" href="../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span class="t">和</span><span class="en" lang="en">Summations</span><span class="d">ループが何回まわるか、再帰の各段でどれだけ働くか。最後はどれも「数を足し合わせる」話になります。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span class="t">集合・関係・関数・グラフ・木</span><span class="en" lang="en">Sets, Etc.</span><span class="d">アルゴリズムの本でいちばんよく使う数学の言葉：集合、関係、グラフ、そして木。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span class="t">数え上げと確率</span><span class="en" lang="en">Counting and Probability</span><span class="d">何通りの可能性があるかを数えて、それぞれがどれくらい起こるかを計算します。</span></a></li>
+<li class="chapter-card"><a class="main-link" href="../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span class="t">行列</span><span class="en" lang="en">Matrices</span><span class="d">行列は表であり、ベクトルを変形する機械でもあります。</span></a></li>
+</ol></section>
+</div>
+</section>
+
+<section class="record glass" aria-labelledby="record-title">
+  <div>
+    <span class="kicker">MY PROGRESS</span>
+    <h2 id="record-title">わたしの学習記録</h2>
+    <p>1 ページ読み終えたら、ページの最後で「読んだ印をつける」を押すと、ここに記録されます。記録はあなたのブラウザの中だけに保存され、どこにも送られません。パソコンを替える前には、小さなファイルにバックアップしておけます。</p>
+    <div class="progress"><div class="progress-head"><span>読んだページ数</span><b data-read-count data-total="48">0</b></div><div class="meter"><i></i></div></div>
+    <div class="badges" aria-label="マイルストーン">
+      <span class="badge" data-badge="1">はじめの一歩</span>
+      <span class="badge" data-badge="5">5 ページ読了</span>
+      <span class="badge" data-badge="15">15 ページ読了</span>
+      <span class="badge" data-badge="30">30 ページ読了</span>
+      <span class="badge" data-badge="48">全部読了</span>
+    </div>
+  </div>
+  <div class="record-actions">
+    <button class="button" type="button" data-export>記録をバックアップ</button>
+    <button class="button" type="button" data-import>バックアップから復元</button>
+    <button class="button ghost" type="button" data-reset>記録を消去</button>
+  </div>
+</section>
+
+<section class="tips glass" aria-labelledby="tips-title">
+  <span class="kicker">HOW TO USE</span>
+  <h2 id="tips-title">いちばん身につく読み方</h2>
+  <ol>
+    <li><strong>まず物語を読み、それからアニメーションを見る。</strong>各章のはじめのたとえ話が、アルゴリズム全体を理解する鍵です。頭の中に場面が浮かんでいれば、アニメーションはずっとわかりやすくなります。</li>
+    <li><strong>「再生」より「次へ」を多めに。</strong>押す前に、次に何が起こるかを予想してみましょう。外れてもかまいません。そういうときこそ、いちばん学びがあります。</li>
+    <li><strong>アルゴリズムを困らせてみる。</strong>すでに並んでいるデータを渡す、道をふさぐ、存在しない数を探させる。特別な場合にどう反応するかを見ると、そのアルゴリズムの性格がいちばんよくわかります。</li>
+    <li><strong>最後に、自分で一度書いてみる。</strong>その章の Jupyter ノートブックの練習版を開いて、大事な数行を書き、テストを実行して緑の ✓ が出れば、その知識は本当にあなたのものです。</li>
+  </ol>
+</section>
+
+<section aria-labelledby="sisters-title">
+  <div class="section-head"><div><span class="kicker">SECTOOLS.TW</span><h2 id="sisters-title">関連リソース</h2></div><p>アルゴリズムを学んだあとは、機械学習モデルの評価や研究データの整理、あるいはプログラミングの力を情報セキュリティに活かすことになるかもしれません。これらの姉妹サイトも無料で、繁体字中国語で書かれています。</p></div>
+  <ul class="sisters">
+    <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools（中国語）</span><span class="d">大学院生や研究者のための無料ツール集：混同行列の計算、データセットの分割とデータリークのチェック、LaTeX の表と BibTeX の生成、Overleaf の使い方。</span><span class="u">research.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw（中国語）</span><span class="d">繁体字中国語の情報セキュリティサイト：オープンソースのセキュリティツールの使い方、セキュリティニュース、研究論文のまとめ、ちょっとした Web ツールも。</span><span class="u">sectools.tw</span></a></li>
+    <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 実践ハンドブック（中国語）</span><span class="d">Docker でのインストールや STIX のデータモデルから、Python と GraphQL API による脅威インテリジェンス分析の自動化まで。</span><span class="u">octi-zh.sectools.tw</span></a></li>
+    <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP 実践ハンドブック（中国語）</span><span class="d">脅威インテリジェンス共有プラットフォーム MISP の導入、イベントのモデル化、Python から REST API を呼んでの自動化。</span><span class="u">misp-zh.sectools.tw</span></a></li>
+  </ul>
+</section>
+
+<section class="closing" aria-label="さらに学ぶ">
+  <p class="closing-eyebrow">KEEP YOUR CURIOSITY ALIVE</p>
+  <p class="closing-title">ゆっくり進むほうが、実は速い。</p>
+  <p>つまずくのは、学ぶうえでごく自然なことです。二、三回読んでもぼんやりしているところは、いったん休んで、次の日にまた戻ってきてください。ふっとわかることがよくあります。このサイトはずっとここにあって、あなたが戻ってくるのを待っています。</p>
+  <a class="button primary" href="https://sectools.tw/">SecTools.tw をのぞいてみる</a>
+</section>
+</main>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

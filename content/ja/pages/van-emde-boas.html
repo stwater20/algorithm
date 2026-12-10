@@ -1,0 +1,219 @@
+<!--
+{
+  "id": "ext-veb",
+  "kind": "chapter",
+  "chapter": "ext-veb",
+  "slug": "advanced-ds/van-emde-boas/",
+  "title": "van Emde Boas 木（vEB 木）をわかりやすく図解：クラスター・summary・O(log log u) の後続探索",
+  "h1": "van Emde Boas 木（van Emde Boas Trees）",
+  "nav": "van Emde Boas 木",
+  "desc": "van Emde Boas 木（vEB 木）を図解でやさしく解説します。ビットベクトルから 2 段の要約、再帰的な構造へ。high・low・index で数を分ける方法、最小値を外に置くと各段の再帰が 1 回で済む理由、successor と insert が O(log log u) になる仕組み、空間と実用上のトレードオフまで。",
+  "card": "キーが小さな整数なら、O(log n) より速くできる？ 宇宙の平方根を何度もとれば、できるのです。",
+  "notebooks": ["ext-van-emde-boas"]
+}
+-->
+<p class="lede">平衡二分探索木は、挿入・削除・後続の探索を O(log <var>n</var>) の時間でこなし、しかも「キーどうしを比べられる」ことさえあれば使えます。では、もう少し多くのことが分かっているとしたらどうでしょう。キーはすべて 0 から <var>u</var> − 1 までの整数だ、と分かっていたら、もっと速くできるでしょうか？ van Emde Boas 木（略して vEB 木）は驚くべき答えをくれます。どの操作もたった O(log log <var>u</var>) で済むのです。<var>u</var> = 2<sup>32</sup> なら、log log <var>u</var> はたったの 5 です。このページは CLRS 第 3 版の第 20 章の内容です。</p>
+
+<h2>まずはイメージから</h2>
+<p>256 台分の区画がある大きな駐車場を想像してください。管理人はよくこんな質問をされます。「100 番の区画より後ろで、最初に車が止まっているのは何番？」（たとえば、次に料金を受け取るべき車を探したいときです。）</p>
+<p>いちばん素朴なのは、101 番から 1 区画ずつ歩いて見ていく方法で、運が悪いと 200 区画以上歩くことになります。少し賢い管理人なら、駐車場を 16 区画ずつの 16 エリアに分け、各エリアの入口に「このエリアに車はある？」を示すランプを付けるでしょう。こうすれば、まず自分のエリアの残りの区画を見て、なければうしろのエリアのランプを見て、最初に点いているエリアへ飛び、そのエリアの先頭から探せば済みます。1 ステップで見るのは多くても 16 個なので、ずっと速くなります。</p>
+<p>もっと賢くしてみましょう。各エリアの入口にランプだけでなく、「このエリアのいちばん前といちばん後ろの車は何番の区画にいるか」も書いておくのです。そうすれば「自分のエリアのうしろにまだ車はある？」は掲示板の「いちばん後ろ」をひと目見れば分かりますし、次に点いているエリアへ飛んだら、答えは掲示板の「いちばん前」で、中に入る必要さえありません。「次に点いているエリアを探す」こと自体は同じ問題で、規模が 256 から 16 に小さくなっただけなので、同じ方法で再帰的に処理できます。</p>
+<p>これが vEB 木の考え方のすべてです。<strong>エリアに分ける、要約を作る、最小値と最大値を入口に書いておく</strong>。そしてそれを 1 段ずつ当てはめていくのです。</p>
+
+<h2>どんな問題？</h2>
+<p>整数の集合 <var>S</var> を管理します。中の数はすべて<strong>宇宙</strong> {0, 1, …, <var>u</var> − 1} から来ます。話を簡単にするため、<var>u</var> は 2 のべき乗だとします。サポートしたい操作は次のとおりです。</p>
+<ul>
+  <li><strong>member(x)</strong>：<var>x</var> が集合に入っているか。</li>
+  <li><strong>insert(x)</strong>、<strong>delete(x)</strong>：数を 1 つ加える、消す。</li>
+  <li><strong>minimum</strong>、<strong>maximum</strong>：最小値、最大値。</li>
+  <li><strong>successor(x)</strong>：集合の中で <var>x</var> より大きい数のうち、いちばん小さいもの（後続）。<strong>predecessor(x)</strong> は <var>x</var> より小さい数のうち、いちばん大きいもの（先行）です。</li>
+</ul>
+<p>member、insert、delete だけなら、<a href="{{link:ch11}}">ハッシュ表</a>で期待 O(1) を実現できます。本当に難しいのは successor と predecessor です。ハッシュ表は数をばらばらに散らしてしまうので、「次」が誰なのかまったく分かりません。<a href="{{link:ch13}}">赤黒木</a>ならできますが、O(log <var>n</var>) かかります。vEB 木がめざすのは、successor でも O(log <var>n</var>) に勝つことです。</p>
+
+<h2>ステップ 1：ビットベクトル</h2>
+<p>いちばん素直な表し方は、長さ <var>u</var> のビットの配列で、<var>x</var> 番目のマスが 1 なら <var>x</var> が集合に入っている、とするものです。member、insert、delete はどれもマスを 1 つ変えるだけなので O(1) です。けれども successor(<var>x</var>) は <var>x</var> + 1 から 1 マスずつうしろへ探さなければならず、最悪で Θ(<var>u</var>) マス見ることになります。minimum と maximum も同じです。</p>
+
+<h2>ステップ 2：要約を 1 段重ねる</h2>
+<p>駐車場をエリアに分けたのと同じように、<var>u</var> 個のマスを √<var>u</var> 個の<strong>クラスター（cluster）</strong>に分け、各クラスターに √<var>u</var> 個のマスを入れます。さらに長さ √<var>u</var> の<strong>要約（summary）</strong>配列を用意します。summary[<var>h</var>] が 1 なら、<var>h</var> 番目のクラスターには 1 が少なくとも 1 つある、という意味です。</p>
+<p>数 <var>x</var> がどこに住んでいるかは、3 つの小さな関数で表せます（以下の √<var>u</var> はどれも各クラスターの大きさを指します）。</p>
+<aside class="callout def"><p class="callout-title">定義：数を 2 つに分ける</p>
+<p><strong>high(x)</strong> = ⌊<var>x</var> / √<var>u</var>⌋：<var>x</var> が何番目のクラスターに住んでいるか。<br>
+<strong>low(x)</strong> = <var>x</var> mod √<var>u</var>：<var>x</var> がそのクラスターの何番目のマスか。<br>
+<strong>index(h, l)</strong> = <var>h</var> · √<var>u</var> + <var>l</var>：逆に、クラスター番号とマス番号を元の数に戻す。</p>
+</aside>
+<p>たとえば <var>u</var> = 16 なら、各クラスターは 4 マスです。13 = 3 × 4 + 1 なので high(13) = 3、low(13) = 1、つまり 13 はクラスター 3 の 1 番目のマスに住んでいます。<var>x</var> を 2 進数で書くと、high と low はちょうど「前半のビット」と「後半のビット」です。13 は 1101 で、前半の 11 が 3、後半の 01 が 1 です。</p>
+<p>要約があれば、successor(<var>x</var>) は 3 つのステップで求められます。まず <var>x</var> 自身のクラスターの中でうしろを探し、見つからなければ summary の中でうしろにある最初の空でないクラスターを探し、最後にそのクラスターの中で最初の 1 を探します。どのステップも見るのは多くても √<var>u</var> マスなので、全部で O(√<var>u</var>) です。<var>u</var> = 2<sup>32</sup> なら √<var>u</var> = 65536 で、40 億よりはずっとよいのですが、log <var>n</var> と比べるとまだ遅すぎます。ノートブックの最初の練習では、この 2 段の版を書いてもらいます。</p>
+<div class="note">もう 1 つよくある考え方は、ビットベクトルの上に完全二分木を建てて、各内部ノードに「下に 1 があるか」（つまり 2 つの子の OR）を入れておくものです。後続を探すときは、まず上へ登ってから下へ下りるので、O(log <var>u</var>) かかります。2 段の要約は、この木を押しつぶして 2 段だけにし、各ノードに √<var>u</var> 個の子を持たせた版だと見ることができます。</div>
+
+<h2>ステップ 3：再帰させる</h2>
+<p>2 段の要約のネックは、「クラスターの中を探す」のも「summary の中を探す」のも 1 マスずつ調べていることです。けれどもよく考えると、クラスターも summary も、それ自体が「大きさ √<var>u</var> の整数の集合」で、それらに聞きたいのはまさに同じ質問、つまりある数の後続は誰かということです。それなら、<strong>各クラスターと summary そのものも、大きさ √<var>u</var> の vEB 木</strong>にしてしまえばよいのでは？</p>
+<p>こうすると、大きさ <var>u</var> の構造の中には、大きさ √<var>u</var> のクラスターが √<var>u</var> 個と、大きさ √<var>u</var> の summary が 1 つあり、それぞれがさらに <var>u</var><sup>1/4</sup> 個のもっと小さなクラスターに分かれ……と、大きさ 2 になるまで分かれていきます。</p>
+<p>でも、これだけではまだ速くなりません。上の 3 ステップのやり方では、successor はクラスターの中で 1 回再帰し、見つからなければ summary の中で 1 回再帰し、最後に別のクラスターの中で最小値を探す（これも再帰）かもしれず、各段で何回も再帰することになります。各段で 2 回再帰すると、実行時間は次のようになります。</p>
+<div class="formula"><var>T</var>(<var>u</var>) = 2 <var>T</var>(√<var>u</var>) + O(1)</div>
+<p><var>m</var> = log<sub>2</sub> <var>u</var> とおくと √<var>u</var> は 2<sup><var>m</var>/2</sup> で、<var>S</var>(<var>m</var>) = <var>T</var>(2<sup><var>m</var></sup>) を代入すると <var>S</var>(<var>m</var>) = 2 <var>S</var>(<var>m</var>/2) + O(1) となり、解は O(<var>m</var>) = O(log <var>u</var>) です。これは二分木を建てたのと同じで、まったく進歩していません。必要なのは<strong>各段で再帰を 1 回だけにすること</strong>です。</p>
+<div class="formula"><var>T</var>(<var>u</var>) = <var>T</var>(√<var>u</var>) + O(1)　⟹　<var>S</var>(<var>m</var>) = <var>S</var>(<var>m</var>/2) + O(1) = O(log <var>m</var>) = O(log log <var>u</var>)</div>
+<p>平方根を 1 回とるたびに、ビット数は半分になります。ビット数が <var>m</var> から半分ずつ減って 1 になるまでには、log <var>m</var> 回しかかかりません。これが log log <var>u</var> の正体です。</p>
+
+<h2>鍵となる工夫：最小値と最大値を外に置く</h2>
+<p>どうすれば各段で再帰を 1 回だけにできるでしょう？ 答えは駐車場の掲示板の工夫です。どの vEB 構造も、自分の <strong>min</strong> と <strong>max</strong> を別に覚えておくのです。しかも、ちょっと変わった決まりが 1 つあります。</p>
+<aside class="callout key"><p class="callout-title">ポイント：min はどのクラスターにも入れない</p>
+<p>どの vEB 構造でも、最小値は自分の <code>min</code> フィールドにだけ記録し、下のクラスターには<strong>入れません</strong>。それ以外の数（最大値も含む）は、ふつうどおりクラスターに入れます。大きさ 2 の構造にはクラスターがなく、<code>min</code> と <code>max</code> の 2 つのフィールドだけで {0, 1} のどんな部分集合も表せます。</p>
+</aside>
+<p>この決まりには、うれしいことが 2 つあります。</p>
+<ul>
+  <li><strong>後続を探すとき、中に入らなくても答えがそこにあるか分かる。</strong>クラスターの <code>max</code> をひと目見ます。low(<var>x</var>) がそれより小さければ、答えは必ずこのクラスターにあるので、クラスターにだけ再帰します。そうでなければ答えは必ずうしろのクラスターにあるので、summary にだけ再帰して次の空でないクラスターを探し、そのクラスターの <code>min</code> を読めば一発です。どちらの道を通っても、再帰は 1 回だけです。</li>
+  <li><strong>空の構造への挿入が O(1) で済む。</strong>最小値は下に置かないので、空の構造への挿入は <code>min</code> と <code>max</code> の両方を <var>x</var> にするだけで完了します。ですから挿入のとき、行き先のクラスターが空なら summary に再帰して登録しますが、クラスターのほうは一発で終わります。クラスターが空でなければ summary にはとっくに登録済みなので、クラスターに再帰するだけです。やはり再帰は 1 回だけです。</li>
+</ul>
+<p>下の図解は <var>u</var> = 16 の vEB 木で、{1, 4, 6, 9, 11, 14} を入れてあります。いちばん上はビットベクトル（見比べるためだけのもので、本物の vEB 木にはありません）、真ん中は全体の min と max です。下の表の各行は 1 つのクラスターで、その 4 マス、summary の中の対応するマス、クラスター自身の min と max が並んでいます。最小値の 1 は上の min フィールドにしか書かれておらず、クラスター 0 は空になっていることに注意してください。</p>
+
+<figure class="viz" data-viz="ext-veb-successor">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">数 x を入力して「後続を探す」を押しましょう。ビットベクトルのマスをクリックして、数を加えたり消したりすることもできます。</p>
+  <ol class="code" aria-label="vEB 木で後続を探す Python コード">
+<li>def veb_successor(V, x):</li>
+<li>    if V.u == 2:                       # いちばん小さい構造</li>
+<li>        return 1 if x == 0 and V.max == 1 else None</li>
+<li>    if V.min is not None and x &lt; V.min:</li>
+<li>        return V.min                   # 最小値よりも小さい</li>
+<li>    h, l = V.high(x), V.low(x)</li>
+<li>    max_low = V.cluster[h].max</li>
+<li>    if max_low is not None and l &lt; max_low:</li>
+<li>        return V.index(h, veb_successor(V.cluster[h], l))</li>
+<li>    nxt = veb_successor(V.summary, h)  # 次の空でないクラスター</li>
+<li>    if nxt is None:</li>
+<li>        return None</li>
+<li>    return V.index(nxt, V.cluster[nxt].min)</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を操作するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>2 つの例でたどってみましょう。</p>
+<ul>
+  <li><strong>successor(4)</strong>：4 は min の 1 より小さくありません。high(4) = 1、low(4) = 0 です。クラスター 1 には low の値 0 と 2（4 と 6 を表します）が入っていて、その max は 2 です。0 より大きいので、答えはクラスター 1 の中にあります。再帰して low の値 2 が見つかり、元に戻すと 1 × 4 + 2 = 6 です。</li>
+  <li><strong>successor(6)</strong>：high(6) = 1、low(6) = 2 です。クラスター 1 の max は 2 で、2 より大きいものはないので、答えはうしろのクラスターにあります。summary で 1 の後続を探すと 2 が得られ、クラスター 2 の min は 1 なので、元に戻すと 2 × 4 + 1 = 9 です。今回は summary にだけ再帰し、クラスター 2 はフィールドを 1 つ読んだだけです。</li>
+</ul>
+<p>2、3 行目は再帰の終点です。大きさ 2 の構造には 0 と 1 の 2 つの可能性しかなく、<var>x</var> より大きいものがあるとすれば 1 だけです。しかもそれには <var>x</var> = 0 で、かつ 1 が集合に入っている（つまり max が 1 である）必要があります。</p>
+
+<h2>挿入</h2>
+<p><var>x</var> を挿入する規則は、「min は外に置く」という決まりとちょうど呼応しています。</p>
+<ol>
+  <li>構造が空なら、<code>min</code> と <code>max</code> の両方を <var>x</var> にして終わりです。</li>
+  <li><var>x</var> がいまの min より小さければ、<var>x</var> が min の座につき、代わりに<strong>古い min</strong> を下に置くことにします。こうすれば、min はいつも「クラスターに入れていない」ものになります。</li>
+  <li>下に置く数を high と low に分けます。行き先のクラスターが空なら、まず summary に再帰して登録し、それからクラスターの min と max を直接設定します。空でなければ、クラスターに再帰します。</li>
+  <li>最後に、それが max より大きければ max を更新します。</li>
+</ol>
+
+<figure class="viz" data-viz="ext-veb-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">数を入力して「挿入」を押すか、ビットベクトルの 0 をクリックしましょう。どの段でも再帰が 1 回だけかどうか確かめてみてください。</p>
+  <ol class="code" aria-label="vEB 木の挿入の Python コード">
+<li>def veb_insert(V, x):</li>
+<li>    if V.min is None:</li>
+<li>        V.min = V.max = x                # 空：一発で完了</li>
+<li>        return</li>
+<li>    if x &lt; V.min:</li>
+<li>        V.min, x = x, V.min              # 新しい min は外に置く</li>
+<li>    if V.u &gt; 2:</li>
+<li>        h, l = V.high(x), V.low(x)</li>
+<li>        if V.cluster[h].min is None:     # クラスターが空</li>
+<li>            veb_insert(V.summary, h)     # summary に登録する</li>
+<li>            V.cluster[h].min = V.cluster[h].max = l</li>
+<li>        else:</li>
+<li>            veb_insert(V.cluster[h], l)  # クラスターに入れる</li>
+<li>    if x &gt; V.max:</li>
+<li>        V.max = x</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を操作するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>図解の最初の集合は {3, 9, 10} です。試してみましょう。13 を挿入すると、クラスター 3 は空なので summary に再帰して登録し、クラスター 3 の min と max を一発で 1 に設定します。11 を挿入すると、クラスター 2 にはすでに 9 と 10 があるので、クラスター 2 に再帰するだけです。「新しい最小値を挿入」を押して 1 を挿入すると、1 が min の座につき、押し出された 3 のほうがクラスター 0 に下ろされます。</p>
+
+<h2>削除とそのほかの操作</h2>
+<p>min と max のフィールドがあるので、minimum と maximum はどちらも O(1) です。member(<var>x</var>) は、まず <var>x</var> が min か max かを見て、違えば high(<var>x</var>) のクラスターに再帰します。各段 1 回なので O(log log <var>u</var>) です。predecessor は successor と対称ですが、小さな落とし穴が 1 つあります。min はどのクラスターにも入っていないので、summary で「前にある空でないクラスター」が見つからなかったときは、min が <var>x</var> より小さいかどうかも確かめなければなりません。それが答えかもしれないからです。</p>
+<p>削除はもう少し複雑で、完全なコードはノートブックにあります。気をつける場合は次のとおりです。</p>
+<ul>
+  <li>構造に数が 1 つしか残っていない：min と max を空にすれば終わりです。</li>
+  <li>消すのが min：最初の空でないクラスターからその最小値を取り出して新しい min に昇格させ、代わりにその数を削除することにします。</li>
+  <li>消したあとクラスターが空になった：summary からもそのクラスターを消す必要があります。再帰が 2 回あるように見えますが、クラスターが空になったということは、元々数が 1 つしか入っていなかったということで、その削除は O(1) で済みます。ですから本当に深く入る再帰は、やはり 1 回だけです。</li>
+  <li>消すのが max：新しい max を計算し直す必要があります。summary の max から最後の空でないクラスターを見つけ、その max を読めば分かります。</li>
+</ul>
+<p>こうして insert、delete、member、successor、predecessor はすべて O(log log <var>u</var>) になります。おもしろい応用の 1 つが並べ替えです。0 から <var>u</var> − 1 までの重複のない整数 <var>n</var> 個を vEB 木に挿入し、minimum から始めて後続を順にたどっていけば、O(<var>n</var> log log <var>u</var>) の時間で並べ替えられます。これは<a href="{{link:ch08}}">比較ソートの Ω(<var>n</var> log <var>n</var>) という下界</a>を破っています（「キーは整数である」という追加の情報を使っているからです）。</p>
+
+<h2>代償：空間と、実用上のやり方</h2>
+<p>vEB 木のいちばんの欠点は空間です。集合にいくつ数が入っていても、宇宙全体のためにすべてのクラスターを用意しておかなければならず、空間は Θ(<var>u</var>) です。<var>u</var> = 2<sup>32</sup> なら、数 1 つにフィールドを 1 つ割り当てるだけで数十 GB になり、集合に数が 10 個しかなくても同じです。さらに、空の vEB 木を作ること自体にも Θ(<var>u</var>) の時間がかかります。</p>
+<p>実際には、いくつかの改良があります。</p>
+<ul>
+  <li><strong>空でないクラスターにだけ空間を割り当てる</strong>：クラスターをハッシュ表に入れ、使うときになってから作ります。1 回の挿入で新しく作る小さな構造は多くても O(log log <var>u</var>) 個なので、空間は O(<var>n</var> log log <var>u</var>) まで下がります。その代わり、時間は期待値になります。</li>
+  <li><strong>x-fast トライと y-fast トライ</strong>：別の系統の構造で、O(<var>n</var>) の空間で同じく O(log log <var>u</var>) の後続探索を実現します。</li>
+  <li><strong>64 分岐のビットマップ木</strong>：各ノードを 1 つの 64 ビット整数にして、CPU の「いちばん下の 1 を探す」命令で次の 1 を一発で見つけます。1 段ごとに範囲を 64 分の 1 に絞れるので、<var>u</var> = 2<sup>24</sup> ならたった 4 段です。オペレーティングシステムのスケジューラー、メモリアロケーター、タイマーホイールなどで、この種の技がよく使われています。</li>
+</ul>
+<p>下は、いちばん下の段で使うこの技の Python 版です。「1 ワードで一発」とはどういうことか、感じてみてください。</p>
+<pre data-title="word_successor.py"><code class="language-python">def lowest_bit(w):
+    return (w &amp; -w).bit_length() - 1      # いちばん下の 1 は何ビット目か
+
+
+def successor_in_word(word, l):
+    """64 ビットのワードの中で、l より大きい最小の 1 を探します。なければ None を返します。"""
+    rest = word &gt;&gt; (l + 1) &lt;&lt; (l + 1)    # l ビット目とそれより下のビットを消す
+    return lowest_bit(rest) if rest else None
+
+
+word = 0
+for x in (3, 17, 40):
+    word |= 1 &lt;&lt; x
+print(successor_in_word(word, 3), successor_in_word(word, 17), successor_in_word(word, 40))   # 17 40 None</code></pre>
+<p>vEB 木そのものが実務でそのまま使われることはあまりありませんが、「毎回平方根をとり、各段で再帰を 1 回だけにする」という考え方はとても大切で、整数のデータ構造やキャッシュを意識しない（cache-oblivious）データの配置でも、また出会うことになります。</p>
+
+<h2>計算量のまとめ</h2>
+<p>下の表の <var>u</var> は宇宙の大きさ、<var>n</var> は集合に入っている数の個数です。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>構造</th><th>member</th><th>insert / delete</th><th>successor / predecessor</th><th>min / max</th><th>空間</th></tr></thead>
+  <tbody>
+    <tr><td>ビットベクトル</td><td>O(1)</td><td>O(1)</td><td>O(<var>u</var>)</td><td>O(<var>u</var>)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>2 段の要約</td><td>O(1)</td><td>O(1) / O(√<var>u</var>)</td><td>O(√<var>u</var>)</td><td>O(√<var>u</var>)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>平衡二分探索木</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>vEB 木</td><td>O(log log <var>u</var>)</td><td>O(log log <var>u</var>)</td><td>O(log log <var>u</var>)</td><td>O(1)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>vEB 木 + クラスターをハッシュ表に入れる</td><td colspan="3">期待 O(log log <var>u</var>)</td><td>O(1)</td><td>O(<var>n</var> log log <var>u</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>2 段の要約の delete が O(√<var>u</var>) なのは、1 を 1 つ消したあと、summary のそのマスを 0 にすべきかどうかを知るために、クラスター全体を一通り調べなければならないからです。</p>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary><var>u</var> = 16 のとき、high(13) と low(13) はそれぞれいくつですか？ <var>u</var> = 256（クラスター 16 個、各 16 マス）のとき、high(200) と low(200) は？</summary>
+  <p><var>u</var> = 16 のとき各クラスターは 4 マスです。13 = 3 × 4 + 1 なので、high(13) = 3、low(13) = 1、index(3, 1) = 13 です。</p>
+  <p><var>u</var> = 256 のとき各クラスターは 16 マスです。200 = 12 × 16 + 8 なので、high(200) = 12、low(200) = 8 です。2 進数で見るともっと速く分かります。200 は 1100 1000 で、前の 4 ビット 1100 が 12、うしろの 4 ビット 1000 が 8 です。</p>
+</details>
+<details class="exercise">
+  <summary><var>u</var> = 2<sup>16</sup> の vEB 木で、いちばん上の段から大きさ 2 の構造まで再帰していくと、全部で何段を通りますか？ <var>u</var> = 2<sup>64</sup> なら？</summary>
+  <p>1 段再帰するたびに宇宙の大きさの平方根をとるので、ビット数が半分になります。2<sup>16</sup> → 2<sup>8</sup> → 2<sup>4</sup> → 2<sup>2</sup> → 2<sup>1</sup> です。平方根を 4 回とり（ちょうど log<sub>2</sub> 16 = log log <var>u</var> です）、いちばん上の段も合わせると全部で 5 段を通ります。</p>
+  <p><var>u</var> = 2<sup>64</sup> なら、ビット数は 64 → 32 → 16 → 8 → 4 → 2 → 1 で、平方根を 6 回とり、全部で 7 段です。宇宙は 6 万あまりから 1800 京にまで大きくなったのに、段数は 2 段増えただけです。</p>
+</details>
+<details class="exercise">
+  <summary><var>u</var> = 16 で、集合は {2, 3, 7, 14} です。いちばん上の段の min、max、各クラスターに入っている low の値、そして summary の中身を書いてください。それから successor(7) をたどってください。</summary>
+  <p>min = 2（外にだけ記録し、クラスターには入れません）、max = 14 です。ほかの数は下に置きます。3 → クラスター 0 の 3 番目のマス、7 → クラスター 1 の 3 番目のマス、14 → クラスター 3 の 2 番目のマスです。ですからクラスター 0 = {3}、クラスター 1 = {3}、クラスター 2 は空、クラスター 3 = {2} で、summary = {0, 1, 3} です。</p>
+  <p>successor(7)：7 は min の 2 より小さくありません。high(7) = 1、low(7) = 3 で、クラスター 1 の max は 3 なので、3 より大きいものはなく、うしろを探しに行きます。summary で 1 の後続を探すと、クラスター 2 は空なので 3 が得られます。クラスター 3 の min は 2 なので、答えは 3 × 4 + 2 = 14 です。</p>
+</details>
+<details class="exercise">
+  <summary>決まりを変えて、min もクラスターに入れる（別にもう 1 つ記録しておくだけ）ことにしたら、挿入は遅くなるでしょうか？ それはなぜでしょう？</summary>
+  <p>遅くなります。空のクラスターに挿入するとき、元は min と max を設定するだけで O(1) で済んでいました。min もクラスターに入れることにすると、本当にクラスターの中へ再帰しなければならず、そのクラスターのクラスターも空なのでまた再帰し……となります。同時に summary にも、このクラスターを登録するために 1 回再帰しなければなりません。</p>
+  <p>すると各段で 2 回再帰することがあり、<var>T</var>(<var>u</var>) = 2 <var>T</var>(√<var>u</var>) + O(1) となって、解は O(log <var>u</var>) です。vEB 木の強みが失われてしまいます。「min は下に置かない」ことこそが、空のクラスターに一発で挿入できる鍵なのです。</p>
+</details>
+<details class="exercise">
+  <summary>集合が {1, 4, 6, 9, 11, 14}（図解と同じ）のとき、predecessor(4) をたどってください。successor と対称に書くと、どこで間違えるでしょう？</summary>
+  <p>high(4) = 1、low(4) = 0 です。クラスター 1 の min は 0 で、0 より小さいものはないので、前のクラスターを探しに行きます。summary で 1 の先行を探すと、クラスター 0 は空なので、summary には 1 より小さい要素がなく、「なし」が返ります。</p>
+  <p>ここで「先行なし」と答えてしまうと間違いです！ 正しい答えは 1 です。1 は全体の min で、外にだけ記録されていてどのクラスターにも入っていないので、summary から見えないのは当然です。ですから predecessor では、summary で何も見つからなかったとき、もう 1 ステップ確認が必要です。min があって、しかも <var>x</var> より小さければ、答えは min です。</p>
+</details>
+<details class="exercise">
+  <summary>vEB 木で 32 ビットの整数（<var>u</var> = 2<sup>32</sup>）を扱うには、だいたいどれくらいの空間が必要でしょう？ 集合に数が 100 万個しかないなら、あなたならどうしますか？</summary>
+  <p>vEB 木の空間は Θ(<var>u</var>) で、およそ 43 億個の場所が必要です。どの構造も少なくとも min、max とクラスターへの参照を持たなければならないので、1 か所あたり 8 バイトとしても数十 GB になり、ふつうのコンピューターには入りきりません。</p>
+  <p>数が 100 万個しかないなら、ハッシュ表を使って空でないクラスターだけを保存すれば、空間はおよそ 10<sup>6</sup> × log log 2<sup>32</sup> = 5 × 10<sup>6</sup> 個の小さな構造で済み、十分に受け入れられます。あるいはいっそ平衡二分探索木を使う手もあります。log<sub>2</sub> 10<sup>6</sup> ≈ 20 で、vEB の 5 段と比べれば多いのですが、定数が小さく実装も簡単なので、実際には同じくらい速いことがよくあります。</p>
+</details>
+
+{{practice}}
+
+<h2>次に学ぶこと</h2>
+<p>第 5 部の高度なデータ構造は、ここでひと区切りです。振り返ってみると、どの構造もある特定の要求のために作られていました。B 木はディスクのため、素集合データ構造は「同じグループ？」のため、フィボナッチヒープは大量の decrease_key のため、そして vEB 木は「キーは小さな整数」という追加の情報を使って、対数のさらに対数をとるためです。ノートブックのチャレンジ問題では、vEB 木で座席予約システムを作ります。LeetCode 1845 と同じ考え方です。</p>
+<p>次は第 6 部の<a href="{{link:ch20}}">基本的なグラフアルゴリズム</a>です。頂点と辺でできた世界を扱い始めます。これまでに学んだキュー、ヒープ、素集合データ構造は、そこで問題を解く主力の道具になります。</p>

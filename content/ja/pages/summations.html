@@ -1,0 +1,206 @@
+<!--
+{
+  "id": "appA",
+  "kind": "chapter",
+  "chapter": "appA",
+  "slug": "math/summations/",
+  "title": "数列の和をわかりやすく図解：等差数列・等比数列・調和級数と和の見積もり方",
+  "h1": "数列の和（Summations）",
+  "nav": "数列の和",
+  "desc": "アルゴリズムの解析でよく使う和の道具を、動く図でやさしく解説します。等差数列・等比数列・調和級数・望遠鏡和の公式から、正確に計算できない和を帰納法・分割・積分で上下からはさんで見積もる方法まで。",
+  "card": "ループが何回まわるか、再帰の各段でどれだけ働くか。最後はどれも「数を足し合わせる」話になります。",
+  "notebooks": ["appA-summations"]
+}
+-->
+<p class="lede">アルゴリズムを解析していると、ループが何回まわるか、再帰の各段でどれだけ仕事をするかを数えた結果、ほとんどの場合は同じところに行き着きます。それは「数の列を足し合わせる」ことです。この付録では、よく出てくる和を整理して、なぜその形になるのかを説明します。また、正確な答えが出せないときに、和を計算しやすい 2 つの数の間に「はさみ込んで」、必要な大きさ（オーダー）をつかむ方法も紹介します。</p>
+
+<h2>まずはひとつの場面から</h2>
+<p>スーパーの周年セールで、店員さんが入口に缶詰のピラミッドを積むことになりました。いちばん上は 1 缶、下の段に行くごとに 1 缶ずつ増えて、全部で 20 段です。倉庫から何缶運んでくればよいでしょうか。1 + 2 + 3 + … + 20 と 1 段ずつ足していくこともできます。でも店長に「やっぱり 200 段にして」と言われたら、1 つずつ足すのは大変です。公式が必要になります。</p>
+<p>アルゴリズムの中は、こうしたピラミッドだらけです。たとえば<a href="{{link:ch02-insertion-sort}}">挿入ソート</a>は、最悪の場合、1 番目の要素で 1 回、2 番目で 2 回、……、<var>n</var> − 1 番目で <var>n</var> − 1 回比較するので、比較の合計は 1 + 2 + … + (<var>n</var> − 1) 回です。二重ループもそうです。</p>
+<pre data-title="nested.py"><code class="language-python">def count_inner_steps(n):
+    steps = 0
+    for i in range(n):
+        for j in range(i, n):   # i 回目は n − i 回まわる
+            steps += 1
+    return steps
+
+print(count_inner_steps(10))    # 10 + 9 + … + 1 = 55
+</code></pre>
+<p>外側のループが <var>i</var> 回目のとき、内側は <var>n</var> − <var>i</var> 回まわるので、合計は <var>n</var> + (<var>n</var> − 1) + … + 1 回です。この和が計算できれば、このコードの実行時間がわかります。この付録で、そのための道具をそろえていきましょう。</p>
+
+<h2>Σ 記号：「足し合わせる」を正確に書く</h2>
+<p>「1 番目の項から <var>n</var> 番目の項まで足す」という言い方はとてもよく出てくるので、数学者は省略記号を考え出しました。</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>a</var><sub><var>k</var></sub> = <var>a</var><sub>1</sub> + <var>a</var><sub>2</sub> + … + <var>a</var><sub><var>n</var></sub></div>
+<p>Σ はギリシャ文字のシグマで、英語の S（sum、和）にあたります。下の <var>k</var> = 1 は「どこから始めるか」、上の <var>n</var> は「どこまで足すか」を表します。<var>k</var> は添字と呼ばれ、数えるための名前にすぎないので、<var>i</var> や <var>j</var> に替えても意味はまったく同じです。Σ<sub><var>k</var>=1</sub><sup>0</sup> のように上端が下端より小さいときは項が 1 つもなく、このような「空の和」は 0 と約束します。</p>
+<p>Python でもそのまま書けます。ただし <code>range</code> は右端を含まないので、「1 から <var>n</var> まで」は <code>range(1, n + 1)</code> と書くことに気をつけましょう。</p>
+<pre data-title="sigma.py"><code class="language-python">n = 20
+cans = sum(k for k in range(1, n + 1))       # Σ k、k = 1..n
+squares = sum(k * k for k in range(1, n + 1))  # Σ k²
+print(cans, squares)                          # 210 2870
+</code></pre>
+<p>和のいちばん便利な性質は<strong>線形性</strong>です。定数は外にくくり出せますし、2 つの和は別々に計算できます。</p>
+<div class="formula">Σ (<var>c</var> · <var>a</var><sub><var>k</var></sub> + <var>b</var><sub><var>k</var></sub>) = <var>c</var> · Σ <var>a</var><sub><var>k</var></sub> + Σ <var>b</var><sub><var>k</var></sub></div>
+<p>これは分配法則と同じことで、項が多いだけです。アルゴリズムの解析では、線形性を漸近記法と組み合わせて使うこともできます。どの項も Θ(<var>f</var>(<var>k</var>)) で、しかも Θ に隠れている定数がすべての <var>k</var> で共通なら、和全体は Θ(Σ <var>f</var>(<var>k</var>)) です。たとえば挿入ソートの <var>k</var> 回目の仕事量は Θ(<var>k</var>) なので、合計は Θ(Σ <var>k</var>) = Θ(<var>n</var><sup>2</sup>) になります。</p>
+
+<h2>等差数列の和：両端をペアにする</h2>
+<p>缶詰のピラミッドに戻りましょう。1 + 2 + … + <var>n</var> を順番に 1 回、逆順にもう 1 回書いて、上下にそろえます。</p>
+<div class="formula">1 + 2 + … + <var>n</var><br><var>n</var> + (<var>n</var> − 1) + … + 1</div>
+<p>縦の列はどれも足すと <var>n</var> + 1 で、それが <var>n</var> 列あるので、2 行の合計は <var>n</var>(<var>n</var> + 1) です。同じ和を 2 回数えたので、次の式が成り立ちます。</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var> = <var>n</var>(<var>n</var> + 1) / 2</div>
+<p>20 段のピラミッドには 20 × 21 ÷ 2 = 210 缶、200 段なら 20100 缶が必要です。下の図解は、この「2 回書く」操作をブロックで描いたものです。<var>k</var> 本目の柱にはブロックが <var>k</var> 個あり、これを複製して半回転させ、上からかぶせると、ちょうど長方形になります。</p>
+
+<figure class="viz" data-viz="appA-staircase">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>図解の右下にある「組み立てる和」を 1 + 3 + 5 + … + (2<var>n</var> − 1) に切り替えることもできます。今度はそれぞれの奇数を L 字形に並べて、正方形の外側に 1 層ずつ巻いていくと、最後に <var>n</var> × <var>n</var> の正方形ができあがります。つまり、最初の <var>n</var> 個の奇数の和は <var>n</var><sup>2</sup> です。</p>
+<p>同じペアの作り方は、隣り合う項の差がいつも同じ数列、つまり<strong>等差数列</strong>なら何にでも使えます。最初の項と最後の項、2 番目の項と最後から 2 番目の項、……と組にすると、どの組も同じ大きさになるので、次のようになります。</p>
+<div class="formula">等差数列の和 = (初項 + 末項) × 項数 ÷ 2</div>
+<p><strong>例を 1 つ計算してみましょう。</strong>5 + 8 + 11 + … + 65 です。公差は 3 で、項数は (65 − 5) ÷ 3 + 1 = 21 です（1 を足すのを忘れずに。5 から 65 までは 20 歩ですが、立ち寄る地点は 21 か所あります）。合計は (5 + 65) × 21 ÷ 2 = 735 です。<code>sum(range(5, 66, 3))</code> で確かめても同じ答えになります。</p>
+<p>もっと高い次数の和にも公式があり、アルゴリズムの解析でときどき使います。</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var><sup>2</sup> = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1) / 6　　　Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var><sup>3</sup> = (<var>n</var>(<var>n</var> + 1) / 2)<sup>2</sup></div>
+<p><var>n</var> = 3 で確かめると、1 + 4 + 9 = 14 = 3 × 4 × 7 ÷ 6、1 + 8 + 27 = 36 = 6<sup>2</sup> です。2 つ目の公式はとくにきれいで、最初の <var>n</var> 個の立方数の和は、最初の <var>n</var> 個の整数の和のちょうど 2 乗になります。2 乗の和の公式は数学的帰納法で証明できます。<var>n</var> − 1 で成り立つと仮定すると、</p>
+<div class="formula">(<var>n</var> − 1)<var>n</var>(2<var>n</var> − 1)/6 + <var>n</var><sup>2</sup> = <var>n</var>(2<var>n</var><sup>2</sup> − 3<var>n</var> + 1 + 6<var>n</var>)/6 = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/6</div>
+<p>解析のためには、オーダーを覚えておけば十分なことがほとんどです。Σ <var>k</var> = Θ(<var>n</var><sup>2</sup>)、Σ <var>k</var><sup>2</sup> = Θ(<var>n</var><sup>3</sup>)、Σ <var>k</var><sup>3</sup> = Θ(<var>n</var><sup>4</sup>)。一般に Σ <var>k</var><sup><var>d</var></sup> = Θ(<var>n</var><sup><var>d</var>+1</sup>) で、その理由はあとで積分を使うとわかります。</p>
+
+<h2>等比数列の和：掛けてから引く</h2>
+<p>隣り合う項の「比」がいつも同じ数列を等比数列といいます。1, 2, 4, 8, … や 1, 1/3, 1/9, … がその例です。<var>x</var> ≠ 1 として、S = 1 + <var>x</var> + <var>x</var><sup>2</sup> + … + <var>x</var><sup><var>n</var></sup> とおきます。S に <var>x</var> を掛けると、どの項も右に 1 つずれます。</p>
+<div class="formula"><var>x</var>S = <var>x</var> + <var>x</var><sup>2</sup> + … + <var>x</var><sup><var>n</var></sup> + <var>x</var><sup><var>n</var>+1</sup></div>
+<p>2 つの式を引くと、真ん中の項はすべて打ち消し合い、<var>x</var>S − S = <var>x</var><sup><var>n</var>+1</sup> − 1 だけが残ります。したがって</p>
+<div class="formula">Σ<sub><var>k</var>=0</sub><sup><var>n</var></sup> <var>x</var><sup><var>k</var></sup> = (<var>x</var><sup><var>n</var>+1</sup> − 1) / (<var>x</var> − 1)</div>
+<p><var>x</var> = 1 のときは分母が 0 になるので、この公式は使えません。でもそのときはどの項も 1 なので、合計は <var>n</var> + 1 です。ノートブックの最初の練習は、この 2 つの場合を関数 <code>geometric_sum(x, n)</code> として書くことです。</p>
+<p>0 &lt; <var>x</var> &lt; 1 なら、<var>n</var> が大きくなるにつれて <var>x</var><sup><var>n</var>+1</sup> は 0 に近づき、無限等比級数の和が得られます。</p>
+<div class="formula">Σ<sub><var>k</var>=0</sub><sup>∞</sup> <var>x</var><sup><var>k</var></sup> = 1 / (1 − <var>x</var>)　（|<var>x</var>| &lt; 1）</div>
+<p>直感的にはこう考えられます。テーブルにケーキが 2 切れあります。まず 1 切れ食べ、次に残りの半分、さらに残りの半分……と食べていきます。1 + 1/2 + 1/4 + … は、何回くり返しても最初の 2 切れを超えることはありません。</p>
+<aside class="callout key"><p class="callout-title">ポイント：等比数列の和は、いちばん大きい項で決まる</p><p>比が 1 より大きいときは最後の項がいちばん大きく、和全体は最後の項の定数倍を超えません。たとえば 1 + 2 + 4 + … + 2<sup><var>n</var></sup> = 2<sup><var>n</var>+1</sup> − 1 &lt; 2 · 2<sup><var>n</var></sup> で、それまでの項を全部足しても、まだ最後の項より小さいのです。比が 1 より小さいときは逆で、最初の項がいちばん大きく、和全体は最初の項の定数倍にすぎません。これが再帰木の解析の核心です。各段の仕事量が等比的に変わるなら、合計はいちばん重い段（根か葉）で決まります。</p></aside>
+<p>実際の例として、自動で大きくなる配列があります。場所が足りなくなったら 2 倍の大きさの場所に取り替えて、古いデータを全部移します（Python の <code>list</code> も同じ考え方ですが、1 回に広げる割合はもう少し小さめです）。<var>n</var> 個の要素を入れる間に移す量の合計は 1 + 2 + 4 + … + <var>n</var> &lt; 2<var>n</var> なので、要素 1 つあたり平均 2 回未満しか移していません。この「平均すると安い」という議論は、<a href="{{link:ch16}}">償却解析</a>できちんと紹介します。</p>
+<p>等比数列の和には、よく使う変形がもう 1 つあります。無限等比級数の両辺を <var>x</var> で微分してから <var>x</var> を掛けると、次の式が得られます。</p>
+<div class="formula">Σ<sub><var>k</var>=0</sub><sup>∞</sup> <var>k</var> <var>x</var><sup><var>k</var></sup> = <var>x</var> / (1 − <var>x</var>)<sup>2</sup>　（|<var>x</var>| &lt; 1）</div>
+<p><var>x</var> = 1/2 を代入すると、1/2 + 2/4 + 3/8 + 4/16 + … = (1/2) / (1/4) = 2 です。この結果は<a href="{{link:ch06}}">ヒープソート</a>で使います。ヒープを作るとき、高さ <var>h</var> のノードはおよそ <var>n</var>/2<sup><var>h</var>+1</sup> 個あり、それぞれ O(<var>h</var>) の仕事をするので、合計は <var>n</var> × Σ <var>h</var>/2<sup><var>h</var>+1</sup> です。この和は 1 を超えないので、ヒープの構築は O(<var>n</var>) で済みます。</p>
+
+<h2>調和級数：ゆっくり、でも止まらずに増える</h2>
+<p>1, 1/2, 1/3, … を足し合わせると、<var>n</var> 番目の<strong>調和数</strong>が得られます。</p>
+<div class="formula">H<sub><var>n</var></sub> = 1 + 1/2 + 1/3 + … + 1/<var>n</var></div>
+<p>項はどんどん小さくなるのに、足し合わせるとどんな数でもいつかは超えてしまいます。ただし増え方はとてもゆっくりで、H<sub>10</sub> ≈ 2.93、H<sub>1000</sub> ≈ 7.49、H<sub>1000000</sub> ≈ 14.39 です。あとで次の式を証明します。</p>
+<div class="formula">ln(<var>n</var> + 1) ≤ H<sub><var>n</var></sub> ≤ 1 + ln <var>n</var></div>
+<p>したがって H<sub><var>n</var></sub> = ln <var>n</var> + O(1) = Θ(log <var>n</var>) です。調和数はアルゴリズムのあちこちに登場します。<a href="{{link:ch05}}">確率的解析</a>で家をランダムな順に見ていくときの引っ越し回数の期待値は H<sub><var>n</var></sub> ですし、<a href="{{link:ch07}}">クイックソート</a>の平均比較回数がおよそ 2<var>n</var> ln <var>n</var> になるのも、裏には調和数があります。</p>
+<p>「止まらずに増える」ことを実感できる楽しい例があります。同じ積み木をテーブルの端に 1 つずつ積み、崩れないぎりぎりまでそれぞれを外へ押し出します。<var>n</var> 個積んだとき、いちばん上の積み木はテーブルの端から最大で積み木 H<sub><var>n</var></sub>/2 個分はみ出せることが証明できます。H<sub><var>n</var></sub> には上限がないので、積み木が十分にあれば、いちばん上の積み木を完全にテーブルの外に出すこともできます。ただし積み木 1 個分はみ出すにはおよそ 4 個、2 個分はみ出すには 31 個積む必要があります。</p>
+
+<h2>望遠鏡和：真ん中がすべて消える</h2>
+<p>階段を上るとき、1 段ごとの高さはばらばらでも、上り終えたときに上がった高さの合計は、出発点と到着点だけで決まります。式で書くと次のとおりです。</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> (<var>a</var><sub><var>k</var></sub> − <var>a</var><sub><var>k</var>−1</sub>) = <var>a</var><sub><var>n</var></sub> − <var>a</var><sub>0</sub></div>
+<p>展開してみると、−<var>a</var><sub>1</sub> は次の項の +<var>a</var><sub>1</sub> と、−<var>a</var><sub>2</sub> は +<var>a</var><sub>2</sub> と打ち消し合い……と、望遠鏡を 1 段ずつ縮めるように最初と最後だけが残ります。そのためこれを<strong>望遠鏡和（telescoping sum）</strong>といいます。使うときのコツは、各項を「何かの差」に書き直すことです。</p>
+<p><strong>例 1：</strong>1/(1·2) + 1/(2·3) + … + 1/(<var>n</var>(<var>n</var> + 1))。1/(<var>k</var>(<var>k</var> + 1)) = 1/<var>k</var> − 1/(<var>k</var> + 1) なので、和全体は 1 − 1/(<var>n</var> + 1) = <var>n</var>/(<var>n</var> + 1) です。99 項まで足すと 99/100 で、どれだけ足しても 1 には届きません。</p>
+<p><strong>例 2：</strong>望遠鏡和で、等差数列の和の公式をもう一度導いてみましょう。<var>k</var><sup>2</sup> − (<var>k</var> − 1)<sup>2</sup> = 2<var>k</var> − 1 なので、</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> (2<var>k</var> − 1) = <var>n</var><sup>2</sup> − 0<sup>2</sup> = <var>n</var><sup>2</sup></div>
+<p>これは、さきほどの図解で L 字が正方形になったことの代数版です。さらに線形性で分けると 2 Σ <var>k</var> − <var>n</var> = <var>n</var><sup>2</sup> となり、整理すると Σ <var>k</var> = <var>n</var>(<var>n</var> + 1)/2 です。同じ公式に、これで 3 つ目の証明ができました。</p>
+
+<h3>積は和に変えられる</h3>
+<p>積は Π<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>a</var><sub><var>k</var></sub> = <var>a</var><sub>1</sub> · <var>a</var><sub>2</sub> ⋯ <var>a</var><sub><var>n</var></sub> と書きます。対数をとると、掛け算が足し算に変わります。lg Π <var>a</var><sub><var>k</var></sub> = Σ lg <var>a</var><sub><var>k</var></sub> です。いちばん大事な例は lg <var>n</var>! = lg 1 + lg 2 + … + lg <var>n</var> で、<a href="{{link:ch08}}">ソートの下界</a>に登場します。つまり、和を見積もれるようになれば、積も見積もれるのです。</p>
+
+<h2>和を見積もるテクニック</h2>
+<p>きれいな公式がない和（調和数など）もたくさんありますし、公式が複雑すぎて、オーダーだけわかればよいこともあります。そういうときの目標は、計算しやすい上界と下界を見つけることです。両方が同じオーダーなら Θ がわかります。次の 4 つのテクニックで、アルゴリズムの解析に出てくる和はほとんど扱えます。</p>
+
+<h3>テクニック 1：数学的帰納法</h3>
+<p>答えの見当がすでについているなら、帰納法で証明できます。たとえば Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> 1/<var>k</var><sup>2</sup> ≤ 2 − 1/<var>n</var> を証明しましょう。<var>n</var> = 1 のとき、左辺も右辺も 1 なので成り立ちます。<var>n</var> − 1 で成り立つと仮定すると、</p>
+<div class="formula">Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> 1/<var>k</var><sup>2</sup> ≤ 2 − 1/(<var>n</var> − 1) + 1/<var>n</var><sup>2</sup></div>
+<p>右辺が 2 − 1/<var>n</var> 以下であることを示すには、1/<var>n</var><sup>2</sup> ≤ 1/(<var>n</var> − 1) − 1/<var>n</var> = 1/(<var>n</var>(<var>n</var> − 1)) を示せば十分です。<var>n</var>(<var>n</var> − 1) &lt; <var>n</var><sup>2</sup> なのでこの不等式は成り立ち、帰納法が完成します。おまけとして、1 + 1/4 + 1/9 + … は何項足しても 2 を超えない、という結論も得られます。</p>
+<aside class="callout warn"><p class="callout-title">注意：帰納法と O 記法を混ぜてはいけない</p><p>次の「証明」を見てください。「2<sup>0</sup> = 1 = O(1)。2<sup><var>n</var>−1</sup> = O(1) と仮定すると、2<sup><var>n</var></sup> = 2 · 2<sup><var>n</var>−1</sup> = 2 · O(1) = O(1)。よって 2<sup><var>n</var></sup> = O(1)。」結論はとんでもなく間違っています。どこがおかしいのでしょうか。O(1) は「ある決まった定数 <var>c</var> 以下」という意味ですが、この証明では 1 歩進むたびに定数がこっそり 2 倍になっています。<var>n</var> 歩進むと定数は 2<sup><var>n</var></sup> になり、決まった定数ではなくなってしまいます。帰納法を使うときは、定数をはっきり書き出し（たとえば「≤ <var>c</var> · <var>f</var>(<var>n</var>)」）、どの段階でも<strong>同じ</strong> <var>c</var> を使っていることを示しましょう。</p></aside>
+
+<h3>テクニック 2：いちばん大きい項で見積もる</h3>
+<p>いちばん大ざっぱですが、たいてい十分役に立つ上界です。<var>n</var> 項の和は、<var>n</var> × いちばん大きい項を超えません。たとえば Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var> ≤ <var>n</var> · <var>n</var> = <var>n</var><sup>2</sup> です。2 倍ほど多めに数えていますが、オーダーは正しいです。</p>
+<p>各項が前の項より決まった割合以上小さくなるなら、等比数列を使ってもっとよい上界が得られます。すべての <var>k</var> で <var>a</var><sub><var>k</var>+1</sub> / <var>a</var><sub><var>k</var></sub> ≤ <var>r</var>、しかも <var>r</var> &lt; 1 なら、<var>a</var><sub><var>k</var></sub> ≤ <var>a</var><sub>0</sub><var>r</var><sup><var>k</var></sup> なので、和全体は <var>a</var><sub>0</sub> / (1 − <var>r</var>) を超えません。</p>
+<p><strong>例を 1 つ計算してみましょう。</strong>Σ<sub><var>k</var>=1</sub><sup>∞</sup> <var>k</var>/4<sup><var>k</var></sup> を見積もります。隣り合う項の比は (<var>k</var> + 1)/(4<var>k</var>) で、<var>k</var> ≥ 1 では最大でも 2/4 = 1/2 です。最初の項は 1/4 なので、和は (1/4) / (1 − 1/2) = 1/2 を超えません。さきほどの公式 <var>x</var>/(1 − <var>x</var>)<sup>2</sup> に <var>x</var> = 1/4 を代入して正確に計算すると 4/9 ≈ 0.444 で、確かに上界の内側に収まっています。</p>
+<p>気をつけたいのは、「どの項も前の項より小さい」だけでは足りないということです。比が<strong>決まった</strong> <var>r</var> &lt; 1 で押さえられている必要があります。調和級数の比は <var>k</var>/(<var>k</var> + 1) で、どれも 1 より小さいのですが、だんだん 1 に近づいていくので決まった <var>r</var> が見つからず、実際にその和はいくらでも大きくなります。</p>
+
+<h3>テクニック 3：分けて見積もる</h3>
+<p>下界は、「一部を捨てて、残りをいちばん小さい項で見積もる」ことで得られることがよくあります。たとえば Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var> の前半を捨てると、残りのおよそ <var>n</var>/2 項はどれも <var>n</var>/2 以上なので、和は少なくとも (<var>n</var>/2)<sup>2</sup> = <var>n</var><sup>2</sup>/4 で、Ω(<var>n</var><sup>2</sup>) が得られます。上界 <var>n</var><sup>2</sup> と下界 <var>n</var><sup>2</sup>/4 は同じオーダーなので、結論は Θ(<var>n</var><sup>2</sup>) です。正確な公式はまったく必要ありません。</p>
+<p>もう 1 つの分け方は、大きさでグループにすることです。調和数の上界を見積もるとき、項を [1]、[1/2, 1/3]、[1/4, …, 1/7]、[1/8, …, 1/15]、……と分けます。<var>i</var> 番目のグループには 2<sup><var>i</var></sup> 個の項があり、どれも 1/2<sup><var>i</var></sup> 以下なので、どのグループも合計は 1 以下です。1/<var>n</var> までにグループはおよそ ⌊lg <var>n</var>⌋ + 1 個あるので、H<sub><var>n</var></sub> ≤ lg <var>n</var> + 1 です。同じ分け方で下界を見積もると（どのグループも 1/2 以上）、H<sub><var>n</var></sub> がいくらでも大きくなることもわかります。</p>
+
+<h3>テクニック 4：積分ではさむ</h3>
+<p>各項 <var>f</var>(<var>k</var>) を幅 1、高さ <var>f</var>(<var>k</var>) の棒として描くと、和は棒の面積の合計です。一方、曲線 <var>y</var> = <var>f</var>(<var>x</var>) の下の面積は積分で計算できます。<var>f</var> が増加関数なら、棒を曲線の左側か右側に置くことで、棒が曲線をすっぽり覆うか、曲線の下にすっぽり隠れるようにできます。</p>
+<div class="formula">∫<sub><var>m</var>−1</sub><sup><var>n</var></sup> <var>f</var>(<var>x</var>) d<var>x</var> ≤ Σ<sub><var>k</var>=<var>m</var></sub><sup><var>n</var></sup> <var>f</var>(<var>k</var>) ≤ ∫<sub><var>m</var></sub><sup><var>n</var>+1</sup> <var>f</var>(<var>x</var>) d<var>x</var></div>
+<p>減少関数（たとえば 1/<var>x</var>）では向きがちょうど逆になります。公式を覚えるより、下の図解で自分の目で確かめてみましょう。関数を選び、「下界」と「上界」を切り替えて、棒が曲線を覆うのか、曲線の下に隠れるのかを見てください。</p>
+
+<figure class="viz" data-viz="appA-integral">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">関数と項の数を選んで、棒と曲線の下の面積のどちらが大きいかを見てみましょう。</p>
+  <noscript><p>この図解を操作するには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p><strong>調和数：</strong>1/<var>x</var> は減少関数です。<var>k</var> 番目の棒を <var>k</var> から <var>k</var> + 1 の間に置くと棒が曲線を覆うので、H<sub><var>n</var></sub> ≥ ∫<sub>1</sub><sup><var>n</var>+1</sup> d<var>x</var>/<var>x</var> = ln(<var>n</var> + 1) です。棒を左に 1 つずらし、最初の項を別に数えると、H<sub><var>n</var></sub> ≤ 1 + ∫<sub>1</sub><sup><var>n</var></sup> d<var>x</var>/<var>x</var> = 1 + ln <var>n</var> が得られます。これがさきほどの上界と下界の出どころです。</p>
+<p><strong>ln <var>n</var>!：</strong>ln <var>x</var> は増加関数なので、<var>n</var> ln <var>n</var> − <var>n</var> + 1 ≤ ln <var>n</var>! ≤ (<var>n</var> + 1) ln(<var>n</var> + 1) − <var>n</var> です。上界も下界も <var>n</var> ln <var>n</var> に小さな項を足したものなので、lg <var>n</var>! = Θ(<var>n</var> log <var>n</var>) です。この結論から、大小の比較だけでソートするアルゴリズムは、最悪の場合に少なくとも lg <var>n</var>! 回、つまり Ω(<var>n</var> log <var>n</var>) 回の比較が必要だとわかります。</p>
+<p><strong>べき乗の和：</strong><var>x</var><sup><var>d</var></sup> は増加関数なので、下界は ∫<sub>0</sub><sup><var>n</var></sup> <var>x</var><sup><var>d</var></sup> d<var>x</var> = <var>n</var><sup><var>d</var>+1</sup>/(<var>d</var> + 1)、上界は ((<var>n</var> + 1)<sup><var>d</var>+1</sup> − 1)/(<var>d</var> + 1) で、どちらも Θ(<var>n</var><sup><var>d</var>+1</sup>) です。これが、さきほど「Σ <var>k</var><sup><var>d</var></sup> = Θ(<var>n</var><sup><var>d</var>+1</sup>)」と書いた理由で、<var>d</var> が分数（たとえば √<var>k</var>）のときにも成り立ちます。</p>
+<p>自分の手で確かめたい人のために、調和数とその上界・下界を表示するプログラムを置いておきます。</p>
+<pre data-title="harmonic_bounds.py"><code class="language-python">import math
+
+for n in [10, 1000, 1000000]:
+    h = sum(1 / k for k in range(1, n + 1))
+    low, high = math.log(n + 1), 1 + math.log(n)
+    print(f"n = {n}: {low:.3f} &lt;= H = {h:.3f} &lt;= {high:.3f}")
+</code></pre>
+
+<h2>まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>名前</th><th>和</th><th>結果</th><th>オーダー</th></tr></thead>
+  <tbody>
+    <tr><td>等差数列の和</td><td>1 + 2 + … + <var>n</var></td><td><var>n</var>(<var>n</var> + 1)/2</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>奇数の和</td><td>1 + 3 + … + (2<var>n</var> − 1)</td><td><var>n</var><sup>2</sup></td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>2 乗の和</td><td>1<sup>2</sup> + 2<sup>2</sup> + … + <var>n</var><sup>2</sup></td><td><var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/6</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td>3 乗の和</td><td>1<sup>3</sup> + 2<sup>3</sup> + … + <var>n</var><sup>3</sup></td><td>(<var>n</var>(<var>n</var> + 1)/2)<sup>2</sup></td><td>Θ(<var>n</var><sup>4</sup>)</td></tr>
+    <tr><td>等比数列の和（<var>x</var> ≠ 1）</td><td>1 + <var>x</var> + … + <var>x</var><sup><var>n</var></sup></td><td>(<var>x</var><sup><var>n</var>+1</sup> − 1)/(<var>x</var> − 1)</td><td><var>x</var> &gt; 1 なら Θ(<var>x</var><sup><var>n</var></sup>)</td></tr>
+    <tr><td>無限等比級数</td><td>1 + <var>x</var> + <var>x</var><sup>2</sup> + …（|<var>x</var>| &lt; 1）</td><td>1/(1 − <var>x</var>)</td><td>定数</td></tr>
+    <tr><td>微分した等比級数</td><td><var>x</var> + 2<var>x</var><sup>2</sup> + 3<var>x</var><sup>3</sup> + …（|<var>x</var>| &lt; 1）</td><td><var>x</var>/(1 − <var>x</var>)<sup>2</sup></td><td>定数</td></tr>
+    <tr><td>調和数</td><td>1 + 1/2 + … + 1/<var>n</var></td><td>ln(<var>n</var> + 1) と 1 + ln <var>n</var> の間</td><td>Θ(log <var>n</var>)</td></tr>
+    <tr><td>望遠鏡和</td><td>Σ (<var>a</var><sub><var>k</var></sub> − <var>a</var><sub><var>k</var>−1</sub>)</td><td><var>a</var><sub><var>n</var></sub> − <var>a</var><sub>0</sub></td><td>—</td></tr>
+    <tr><td>対数の和</td><td>lg 1 + lg 2 + … + lg <var>n</var> = lg <var>n</var>!</td><td>積分ではさむ</td><td>Θ(<var>n</var> log <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>見積もりのテクニック</th><th>使いどころ</th><th>気をつけること</th></tr></thead>
+  <tbody>
+    <tr><td>数学的帰納法</td><td>答えの見当がついていて、厳密に証明したいとき</td><td>定数を書き出し、1 歩ごとにこっそり大きくしない</td></tr>
+    <tr><td>いちばん大きい項で見積もる</td><td>上界をすばやく得たいとき（項数 × 最大の項）</td><td>比を使う方法には、決まった <var>r</var> &lt; 1 が必要</td></tr>
+    <tr><td>分けて見積もる</td><td>下界を求めるとき、または大きさでグループ分けして上界を求めるとき</td><td>捨てる部分が負でないことを確かめる</td></tr>
+    <tr><td>積分ではさむ</td><td>1/<var>k</var>、ln <var>k</var>、√<var>k</var> のような単調な関数の和</td><td>増加か減少かを見分け、積分範囲が 1 ずれることに注意</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary>3 + 7 + 11 + … + 99 を計算してください。</summary>
+  <p>公差 4 の等差数列です。項数は (99 − 3) ÷ 4 + 1 = 25 で、合計は (初項 + 末項) × 項数 ÷ 2 = (3 + 99) × 25 ÷ 2 = 1275 です。<code>sum(range(3, 100, 4))</code> で確かめられます。</p>
+</details>
+<details class="exercise">
+  <summary>1 + 2/3 + (2/3)<sup>2</sup> + …（無限に続く）と、1 + 2 + 4 + … + 2<sup>10</sup> を計算してください。</summary>
+  <p>1 つ目は比 <var>x</var> = 2/3 の無限等比級数で、|<var>x</var>| &lt; 1 なので、合計は 1/(1 − 2/3) = 3 です。</p>
+  <p>2 つ目は比 2、全部で 11 項の等比数列なので、合計は (2<sup>11</sup> − 1)/(2 − 1) = 2047 です。2 進数で見るともっとわかりやすく、1 が 11 個並んだ 2 進数 11111111111 に 1 を足すと 2<sup>11</sup> = 2048 になります。</p>
+</details>
+<details class="exercise">
+  <summary>(<var>k</var> + 1)<sup>3</sup> − <var>k</var><sup>3</sup> = 3<var>k</var><sup>2</sup> + 3<var>k</var> + 1 と望遠鏡和を使って、Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> <var>k</var><sup>2</sup> の公式を導いてください。</summary>
+  <p>この等式を <var>k</var> = 1 から <var>n</var> まで足します。左辺は望遠鏡和で (<var>n</var> + 1)<sup>3</sup> − 1 になります。右辺は線形性で分けると 3 Σ <var>k</var><sup>2</sup> + 3 · <var>n</var>(<var>n</var> + 1)/2 + <var>n</var> です。</p>
+  <p>移項すると 3 Σ <var>k</var><sup>2</sup> = (<var>n</var> + 1)<sup>3</sup> − (<var>n</var> + 1) − 3<var>n</var>(<var>n</var> + 1)/2 です。右辺から (<var>n</var> + 1) をくくり出すと、(<var>n</var> + 1)[(<var>n</var> + 1)<sup>2</sup> − 1 − 3<var>n</var>/2] = (<var>n</var> + 1)(<var>n</var><sup>2</sup> + <var>n</var>/2) = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/2 となります。3 で割ると Σ <var>k</var><sup>2</sup> = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/6 です。同じ方法で (<var>k</var> + 1)<sup>4</sup> − <var>k</var><sup>4</sup> を使えば、3 乗の和も導けます。</p>
+</details>
+<details class="exercise">
+  <summary>Σ<sub><var>k</var>=1</sub><sup><var>n</var></sup> √<var>k</var> = Θ(<var>n</var><sup>1.5</sup>) を証明してください。積分を使う方法と、使わない方法の 2 通りで試してみましょう。</summary>
+  <p><strong>積分を使う方法：</strong>√<var>x</var> は増加関数なので、和は少なくとも ∫<sub>0</sub><sup><var>n</var></sup> √<var>x</var> d<var>x</var> = (2/3)<var>n</var><sup>1.5</sup>、多くても ∫<sub>1</sub><sup><var>n</var>+1</sup> √<var>x</var> d<var>x</var> = (2/3)((<var>n</var> + 1)<sup>1.5</sup> − 1) です。どちらも Θ(<var>n</var><sup>1.5</sup>) です。</p>
+  <p><strong>積分を使わない方法：</strong>上界はいちばん大きい項で見積もります。<var>n</var> 項でどれも √<var>n</var> 以下なので、和は <var>n</var><sup>1.5</sup> を超えません。下界は分けて見積もります。後半のおよそ <var>n</var>/2 項だけを残すと、どれも √(<var>n</var>/2) 以上なので、和は少なくとも (<var>n</var>/2)<sup>1.5</sup> = <var>n</var><sup>1.5</sup>/(2√2) です。上界と下界は定数倍しか違わないので、Θ(<var>n</var><sup>1.5</sup>) です。</p>
+</details>
+<details class="exercise">
+  <summary>三重のループがあります。外側は <code>for i in range(n)</code>、真ん中は <code>for j in range(i, n)</code>、内側は <code>for k in range(j, n)</code> で、いちばん内側で <code>count += 1</code> を実行します。最後に <code>count</code> はいくつになりますか？ <var>n</var> の式で書いてください。</summary>
+  <p><var>i</var> と <var>j</var> を固定すると、いちばん内側は <var>n</var> − <var>j</var> 回まわります。<var>i</var> を固定して <var>j</var> を <var>i</var> から <var>n</var> − 1 まで動かすと、(<var>n</var> − <var>i</var>) + … + 2 + 1 = <var>m</var>(<var>m</var> + 1)/2 です（<var>m</var> = <var>n</var> − <var>i</var>）。<var>i</var> が 0 から <var>n</var> − 1 まで動くと <var>m</var> は <var>n</var> から 1 まで動くので、合計は Σ<sub><var>m</var>=1</sub><sup><var>n</var></sup> <var>m</var>(<var>m</var> + 1)/2 = (Σ <var>m</var><sup>2</sup> + Σ <var>m</var>)/2 です。</p>
+  <p>公式を代入すると <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 1)/6 + <var>n</var>(<var>n</var> + 1)/2 = <var>n</var>(<var>n</var> + 1)(2<var>n</var> + 4)/6 で、2 で割ると <var>n</var>(<var>n</var> + 1)(<var>n</var> + 2)/6 です。<var>n</var> = 2 で確かめると、(0,0,0)、(0,0,1)、(0,1,1)、(1,1,1) の 4 回で、公式も 2 · 3 · 4 / 6 = 4 になります。見方を変えると、これは 0 ≤ <var>i</var> ≤ <var>j</var> ≤ <var>k</var> ≤ <var>n</var> − 1 を満たす 3 つ組の個数で、<a href="{{link:appC}}">付録 C：場合の数と確率</a>の組合せを使えば直接数えられます。</p>
+</details>
+<details class="exercise">
+  <summary>1 · 1! + 2 · 2! + … + <var>n</var> · <var>n</var>! = (<var>n</var> + 1)! − 1 を証明してください。</summary>
+  <p>カギは各項を差の形に書くことです。<var>k</var> · <var>k</var>! = (<var>k</var> + 1) · <var>k</var>! − <var>k</var>! = (<var>k</var> + 1)! − <var>k</var>! なので、和全体は望遠鏡和になり、(<var>n</var> + 1)! − 1! = (<var>n</var> + 1)! − 1 です。<var>n</var> = 3 で確かめると、1 + 4 + 18 = 23 = 4! − 1 です。</p>
+</details>
+
+{{practice}}
+
+<h2>次に読むもの</h2>
+<p>この付録の道具は、この先何度も登場します。<a href="{{link:ch04}}">分割統治法</a>では等比数列の和で再帰木を解き、<a href="{{link:ch05}}">確率的解析</a>では調和数で期待値を計算し、<a href="{{link:ch06}}">ヒープソート</a>では微分した等比級数でヒープの構築が線形時間で済むことを示します。次の付録<a href="{{link:appB}}">集合・関係・関数・グラフ・木</a>では、もう 1 組の基本的な言葉を整理します。和と「数え上げ」がどう結びつくかを見たい人は、続けて<a href="{{link:appC}}">付録 C：場合の数と確率</a>を読んでみてください。</p>

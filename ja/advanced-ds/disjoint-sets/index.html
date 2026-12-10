@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Union-Find（素集合データ構造）をわかりやすく図解：find・union・ランクによる併合・経路圧縮｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="Union-Find（素集合データ構造）をインタラクティブな図解でやさしく解説します。find と union、リストで小さいほうを大きいほうへ併合する方法、森による表現、ランクによる併合と経路圧縮でほぼ定数時間になる理由、連結成分の数え方・閉路検出・クラスカル法への応用まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/advanced-ds/disjoint-sets/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/advanced-ds/disjoint-sets/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/advanced-ds/disjoint-sets/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/advanced-ds/disjoint-sets/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/advanced-ds/disjoint-sets/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="素集合データ構造（Union-Find）">
+<meta property="og:description" content="Union-Find（素集合データ構造）をインタラクティブな図解でやさしく解説します。find と union、リストで小さいほうを大きいほうへ併合する方法、森による表現、ランクによる併合と経路圧縮でほぼ定数時間になる理由、連結成分の数え方・閉路検出・クラスカル法への応用まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/advanced-ds/disjoint-sets/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/dsu.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "素集合データ構造（Union-Find）",
+   "description": "Union-Find（素集合データ構造）をインタラクティブな図解でやさしく解説します。find と union、リストで小さいほうを大きいほうへ併合する方法、森による表現、ランクによる併合と経路圧縮でほぼ定数時間になる理由、連結成分の数え方・閉路検出・クラスカル法への応用まで。",
+   "url": "https://algorithm.sectools.tw/ja/advanced-ds/disjoint-sets/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "素集合データ構造",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT20M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "素集合データ構造",
+     "item": "https://algorithm.sectools.tw/ja/advanced-ds/disjoint-sets/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch19" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../advanced-ds/disjoint-sets/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/advanced-ds/disjoint-sets/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/advanced-ds/disjoint-sets/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19" aria-current="page"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-V">第 V 部　高度なデータ構造</a></li><li aria-current="page">素集合データ構造</li></ol></nav>
+<p class="eyebrow">第 19 章 · 第 V 部 高度なデータ構造</p>
+<h1>素集合データ構造（Union-Find）</h1>
+<p class="en" lang="en">Data Structures for Disjoint Sets</p>
+<ul class="chips"><li>約 20 分</li><li>インタラクティブ図解 × 2</li><li>Python ノートブック</li><li>第 3 版では第 21 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">大小の順番も、誰が何番目かも気にしない問題があります。気になるのはただ一つ、「この 2 つは同じグループですか？」ということだけ。しかもグループはどんどん変わっていき、2 つのグループがいつ 1 つにまとまってもおかしくありません。素集合データ構造（disjoint sets）、よく Union-Find とも呼ばれるこの構造は、まさにそういう問いに答えるためのものです。プログラムは十数行で書けてしまうのに、速さはほぼ定数時間。競技プログラミングや技術面接でとてもよく登場するデータ構造の一つです。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>新学期の初日を思い浮かべてください。クラスの 40 人はまだお互いを知らないので、一人ひとりがそれぞれ小さな輪になっています。それから数週間のうちに、少しずつ友だちができていきます。A さんと B さんが友だちになると、A さんの輪全体と B さんの輪全体が混ざり合って、1 つの大きな輪になります（友だちの友だちも、同じ仲間です）。</p>
+<p>担任の先生は、いつでも次の 2 種類の質問に答えたいと思っています。</p>
+<ul>
+  <li>「太郎さんと花子さんは、いま同じ輪にいますか？」</li>
+  <li>「太郎さんと花子さんが今日友だちになったので、2 人の輪をまとめてください。」</li>
+</ul>
+<p>うまいやり方があります。輪ごとに班長のような<strong>代表</strong>を 1 人選んでおくのです。2 人が同じ輪かどうかを知りたければ、それぞれに「あなたの班長は誰？」と聞けばよく、班長が同じ人なら同じ輪です。2 つの輪をまとめるときは、片方の班長が「引退」して、もう片方の班長をボスとして認めることにします。</p>
+<p>これが素集合データ構造の考え方のすべてです。残る問題はただ一つ。輪がどんどん大きくなっても、「自分の班長は誰か」をすばやく聞き出すにはどうすればよいでしょうか。</p>
+
+<h2 id="s2">3 つの操作</h2>
+<p>素集合データ構造が管理するのは、いくつかの要素（ふつうは 0、1、2、…、<var>n</var> − 1 と番号をつけます）です。要素は<strong>互いに重ならない</strong>いくつかの集合に分かれていて、どの要素もちょうど 1 つの集合に属します。それぞれの集合では、1 つの要素が<strong>代表（representative）</strong>に選ばれています。</p>
+<aside class="callout def"><p class="callout-title">定義：素集合データ構造の操作</p>
+<p><strong>make_set(x)</strong>：<var>x</var> だけからなる新しい集合を作ります。<var>x</var> 自身がその代表です。<br>
+<strong>find(x)</strong>：<var>x</var> が属する集合の代表を返します。<br>
+<strong>union(a, b)</strong>：<var>a</var> を含む集合と <var>b</var> を含む集合を 1 つにまとめます（もとの 2 つの集合はなくなります）。</p>
+</aside>
+<p><var>a</var> と <var>b</var> が同じグループかどうかは、<code>find(a) == find(b)</code> が成り立つかを見るだけです。代表が誰なのかは大事ではありません。大事なのは、<strong>同じ集合に属する人なら、誰が聞いても同じ代表が返ってくる</strong>こと、そして union をしていないのに代表が勝手に変わったりしないことです。</p>
+<p>解析では、一連の操作を 2 つの数で表すのが習慣です。<var>n</var> は make_set の回数（つまり要素の総数）、<var>m</var> はすべての操作の総回数（その <var>n</var> 回の make_set も含みます）です。union が成功するたびに集合が 1 つ減るので、実際にまとめが起きる union は多くても <var>n</var> − 1 回です。</p>
+
+<h2 id="s3">どこで使える？</h2>
+<p>「たくさんのものが、ある関係によって少しずつつながっていき、誰と誰がつながっているかを知りたい」と言い換えられる問題なら、素集合データ構造の出番です。</p>
+<ul>
+  <li><strong>連結成分</strong>：グラフの辺が 1 本ずつ追加されていくとき、いくつのかたまりがあるか、2 つの頂点がつながっているかをいつでも知りたい。グラフが最初から決まっていて変わらないなら、<a href="../../../ja/graph/elementary/">幅優先探索や深さ優先探索</a>で一度たどっても構いません。でも辺が次々に追加されるなら、そのたびにたどり直すのはもったいないですね。</li>
+  <li><strong>クラスカル法による最小全域木</strong>：辺を軽い順に 1 本ずつ見ていき、両端がすでにつながっていれば、その辺は閉路を作ってしまうので捨てます。<a href="../../../ja/graph/minimum-spanning-trees/">最小全域木</a>の章できちんと紹介しますが、「もうつながっている？」を判定する仕事は、まさに素集合データ構造に任されます。</li>
+  <li><strong>閉路の検出</strong>：無向グラフに辺を加えていくとき、ある辺の両端がすでに同じグループなら、閉路ができたということです。</li>
+  <li><strong>画像処理</strong>：隣り合う同じ色の画素を 1 つの領域にまとめて、写真に写っている物体がいくつあるかを数えます。</li>
+  <li><strong>同値関係</strong>：コンパイラが「この 2 つの変数は同じ型でなければならない」と判断するのも、アカウントのシステムが「この 2 つのメールアドレスは同じ人のものだ」と判断するのも、「2 つずつ等しいという関係がいくつか分かっているとき、最終的に誰と誰が等しくなるか」という問題です。</li>
+</ul>
+
+<h2 id="s4">最初のアイデア：リストでつなぐ</h2>
+<p>いちばん素直なのは、それぞれの集合をメンバーのリストとして持ち、どの要素にも自分の代表（たとえばリストの先頭の人）を覚えさせておく方法です。こうすれば find はフィールドを 1 つ読むだけなので O(1) です。困るのは union のほうで、2 つのリストをつないだあと、片方のリストのメンバー全員が「自分の代表」を新しい代表に書き換えなければなりません。</p>
+<p>運が悪く、いつも「長いリスト」を「短いリスト」の後ろにつないでしまうと、大変なことになります。最初に <var>n</var> 個の要素がばらばらにあるとして、1 を 0 のグループへ、0 のグループを 2 へ、その大きなグループを 3 へ……と順にまとめていき、毎回大きいほうのグループが新しい代表に乗り換えるとしましょう。<var>i</var> 回目の union では <var>i</var> 個のポインタを書き換えるので、合計で 1 + 2 + … + (<var>n</var> − 1) = Θ(<var>n</var><sup>2</sup>) 回の書き換えが必要です。</p>
+<p>直し方はとても素朴です。<strong>いつも短いリストを長いリストのほうへまとめ</strong>、短いリストのメンバーの代表だけを書き換えます。この工夫を<strong>重み付き併合（weighted union）</strong>と呼びます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">list_sets.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">ListSets</span>:
+    <span class="tok-s">&quot;&quot;&quot;各グループを list で持ち、head[x] に x のグループの代表を記録します。&quot;&quot;&quot;</span>
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, n):
+        self.members = {x: [x] <span class="tok-k">for</span> x <span class="tok-k">in</span> <span class="tok-b">range</span>(n)}   <span class="tok-c"># 代表 → そのグループのメンバー</span>
+        self.head = <span class="tok-b">list</span>(<span class="tok-b">range</span>(n))
+
+    <span class="tok-k">def</span> <span class="tok-f">find</span>(self, x):
+        <span class="tok-k">return</span> self.head[x]                          <span class="tok-c"># フィールドを 1 つ読むだけ：O(1)</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">union</span>(self, a, b):
+        ra, rb = self.head[a], self.head[b]
+        <span class="tok-k">if</span> ra == rb:
+            <span class="tok-k">return</span>
+        <span class="tok-k">if</span> <span class="tok-b">len</span>(self.members[ra]) &lt; <span class="tok-b">len</span>(self.members[rb]):
+            ra, rb = rb, ra                          <span class="tok-c"># ra を長いほうのグループにする</span>
+        <span class="tok-k">for</span> y <span class="tok-k">in</span> self.members[rb]:
+            self.head[y] = ra                        <span class="tok-c"># 短いほうのグループだけ書き換える</span>
+        self.members[ra] += self.members.pop(rb)
+
+
+s = ListSets(<span class="tok-n">6</span>)
+s.union(<span class="tok-n">0</span>, <span class="tok-n">1</span>)
+s.union(<span class="tok-n">2</span>, <span class="tok-n">3</span>)
+s.union(<span class="tok-n">1</span>, <span class="tok-n">3</span>)
+<span class="tok-b">print</span>(s.find(<span class="tok-n">0</span>) == s.find(<span class="tok-n">2</span>), s.find(<span class="tok-n">4</span>) == s.find(<span class="tok-n">5</span>))   <span class="tok-c"># True False</span></code></pre></figure>
+<p>向きを変えただけなのに、効果は段違いです。数え方を変えてみましょう。「1 回の union でポインタをいくつ書き換えるか」ではなく、「<strong>ある 1 つの要素</strong>の代表は、一生のうちに最大で何回書き換えられるか」を考えるのです。</p>
+<p>ある要素の代表が書き換えられるのは、その要素のグループが短いほうだったときです。そしてまとめたあとの新しい集合の大きさは、もとのグループの少なくとも 2 倍になります。大きさ 1 から始まって、書き換えられるたびに大きさが少なくとも 2 倍になり、集合の大きさは <var>n</var> を超えられないので、1 つの要素が書き換えられるのは多くても log<sub>2</sub> <var>n</var> 回です。<var>n</var> 個の要素を合わせても、すべての union でのポインタの書き換えは合計 <var>n</var> log<sub>2</sub> <var>n</var> 回以下なので、<var>m</var> 回の操作全体にかかる時間は O(<var>m</var> + <var>n</var> log <var>n</var>) です。</p>
+<p>これはとてもきれいな<a href="../../../ja/techniques/amortized-analysis/">償却解析</a>です。1 回だけの union は相変わらず遅いことがあります（要素が <var>n</var>/2 個ずつある 2 つの集合をまとめると、<var>n</var>/2 個のポインタを書き換えます）。でも平均すれば、1 回の操作は O(log <var>n</var>) で済みます。とはいえ、まだもっと良くできます。</p>
+
+<h2 id="s5">森に変える：各グループを 1 本の木に</h2>
+<p>リストの問題点は、まとめるときに「メンバー全員が代表を知っていなければならない」ことでした。この条件を少しゆるめて、各要素には<strong>代表に少し近い誰か</strong>を覚えさせるだけにすれば、まとめる操作をぐっと安くできます。</p>
+<p>やり方はこうです。各グループを 1 本の木にして、根を代表にします。各要素が持つのは、木の上での親を指す <code>parent</code> というフィールド 1 つだけ。根の parent は自分自身です。構造全体は長さ <var>n</var> の配列 1 つで済みます。</p>
+<ul>
+  <li><strong>find(x)</strong>：<var>x</var> から出発して parent をたどって上へ進み、「parent が自分自身」の点に着いたら、それが代表です。</li>
+  <li><strong>union(a, b)</strong>：まず両方の根を見つけ、片方の根の parent をもう片方の根に変えます。フィールドを 1 つ変えるだけで終わりです！</li>
+</ul>
+<p>union はとても安くなりましたが、そのぶんのコストが find に回ってきます。木が高いほど、上へ登る道のりが長くなるのです。適当につないでいくと、木が 1 本の長い鎖になってしまい、find 1 回に <var>n</var> − 1 歩かかることもあります。下の図解には「長い鎖」ボタンがあるので、この最悪の場合を自分の目で確かめてみてください。</p>
+<p>木を低く、横に広く保つために、2 つの工夫を加えます。図解の上が森、下が parent 配列で、2 つの工夫はどちらもチェックボックスでオン・オフできます。まず両方オフにして何回か union をしてから、オンにして比べてみましょう。木の高さがどれくらい違うでしょうか。</p>
+
+<figure class="viz" data-viz="ch19-dsu-forest">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">数を 2 つ入れて「併合」を押すか、数を 1 つ入れて「代表を探す」を押して、森がどう変わるか見てみましょう。</p>
+  <ol class="code py" aria-label="素集合の森の Python コード"><li><span class="tok-k">class</span> <span class="tok-f">DisjointSet</span>:</li><li>    <span class="tok-k">def</span> <span class="tok-f">find</span>(self, x):</li><li>        root = x</li><li>        <span class="tok-k">while</span> self.parent[root] != root:  <span class="tok-c"># まだ根ではない</span></li><li>            root = self.parent[root]      <span class="tok-c"># 1 段上へ</span></li><li>        <span class="tok-k">while</span> self.parent[x] != root:     <span class="tok-c"># 経路圧縮</span></li><li>            self.parent[x], x = root, self.parent[x]</li><li>        <span class="tok-k">return</span> root</li><li>    <span class="tok-k">def</span> <span class="tok-f">union</span>(self, a, b):</li><li>        ra, rb = self.find(a), self.find(b)</li><li>        <span class="tok-k">if</span> ra == rb:</li><li>            <span class="tok-k">return</span> <span class="tok-k">False</span>                  <span class="tok-c"># もともと同じグループ</span></li><li>        <span class="tok-k">if</span> self.rank[ra] &lt; self.rank[rb]:</li><li>            ra, rb = rb, ra               <span class="tok-c"># ra がランクの大きいほう</span></li><li>        self.parent[rb] = ra              <span class="tok-c"># 小さいほうを大きいほうの下へ</span></li><li>        <span class="tok-k">if</span> self.rank[ra] == self.rank[rb]:</li><li>            self.rank[ra] += <span class="tok-n">1</span>            <span class="tok-c"># 同じ高さなら 1 段増える</span></li><li>        <span class="tok-k">return</span> <span class="tok-k">True</span></li></ol>
+  <noscript><p>このインタラクティブな図解を操作するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>横のコードには 2 つの工夫が両方入っています。「ランクによる併合」をオフにすると、図解はランクを比べる 2 行を飛ばして、<var>b</var> の根をそのまま <var>a</var> の根の下につなぎます。「経路圧縮」をオフにすると、find の 2 つ目のループを飛ばします。7 行目は Python の同時代入です。右辺の <code>root, self.parent[x]</code> が先に計算されるので、「まず <var>x</var> が根を直接指すように変えてから、<var>x</var> をもとの親へ上に移す」という意味になります。</p>
+
+<h2 id="s6">工夫その 1：ランクによる併合</h2>
+<p>2 本の木をまとめるとき、どちらをどちらの下につなげばよいでしょうか。直感的には、<strong>低い木を高い木の下につなぐ</strong>のがよさそうです。そうすれば高い木の高さは変わりません。2 本の高さが同じときだけ、まとめたあとに 1 段増えます。</p>
+<p>実装では、各根に<strong>ランク（rank）</strong>という数を記録しておきます。最初はどの点もランク 0 です。まとめるときは、ランクの小さい根をランクの大きい根の下につなぎます。ランクが同じなら、どちらを新しい根にしてもよく、その根のランクに 1 を足します。経路圧縮をしないなら、ランクはちょうど木の高さになります。このあと経路圧縮を加えると、木が押しつぶされて低くなることがありますが、ランクはわざわざ更新しないので、ランクは「高さの上限」になります。「高さ」ではなく「ランク」と呼ぶのはそのためです。</p>
+<aside class="callout key"><p class="callout-title">ポイント：ランク r の木には少なくとも 2<sup>r</sup> 個の点がある</p>
+<p>ランクによる併合だけを使うとき、ランクが <var>r</var> の木には必ず 2<sup><var>r</var></sup> 個以上の点があります。したがってランクは log<sub>2</sub> <var>n</var> を超えず、木の高さも log<sub>2</sub> <var>n</var> を超えないので、find は 1 回あたり多くても O(log <var>n</var>) 歩で済みます。</p>
+</aside>
+<p>証明は帰納法です。最初はどの木も点が 1 個でランク 0、1 ≥ 2<sup>0</sup> なので成り立ちます。根のランクが増えるのは、ランクがどちらも <var>r</var> の 2 本の木をまとめて、新しい根のランクが <var>r</var> + 1 になるときだけです。帰納法の仮定より、2 本の木にはそれぞれ 2<sup><var>r</var></sup> 個以上の点があるので、合わせれば 2<sup><var>r</var>+1</sup> 個以上になり、性質はやはり成り立ちます。ランクが違う木をまとめる場合は、大きいほうの木の点が増えるだけでランクは変わらないので、もちろん性質は成り立ったままです。</p>
+<p><strong>サイズによる併合（union by size）</strong>を好む人もいます。各木の点の数を記録しておき、小さい木を大きい木の下につなぐ方法です。リストのときと同じ「2 倍になる」議論で、木の高さがやはり log<sub>2</sub> <var>n</var> を超えないことが示せます。どちらの書き方も効果はほぼ同じで、サイズを持っておけば「このグループには何人いるか」にも答えられるので、競技プログラミングでもよく使われます。</p>
+
+<h2 id="s7">工夫その 2：経路圧縮</h2>
+<p>2 つ目の工夫はもっと面白いものです。find(<var>x</var>) では、<var>x</var> から根までせっせと登りました。途中で通った点は、どれも <var>x</var> と同じグループで、代表はみなこの根です。せっかく道を歩いたのだから、ついでに<strong>途中の点がすべて根を直接指すようにしてしまえば</strong>どうでしょう。次にそれらの点で find をすれば、1 歩で着きます。</p>
+<p>これが<strong>経路圧縮（path compression）</strong>です。横のコードの find は 2 回に分かれています。1 回目は上へ登って根を見つけ、2 回目は <var>x</var> からもう一度たどり直して、途中の点の parent をすべて根に書き換えます。経路圧縮が変えるのは parent だけで、どの要素がどのグループかは変わらないので、正しさにはまったく影響しません。</p>
+<p>1 回のループで済む変形もあり、<strong>経路半減（path halving）</strong>と呼ばれます。1 歩登るたびに、いまの点が祖父を指すように変えてから、そこへ跳びます。2 回目のループがいらないのでさらに短く書け、解析すると効率は完全な経路圧縮と同じくらい良いことが分かっています。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">path_halving.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">find_halving</span>(parent, x):
+    <span class="tok-k">while</span> parent[x] != x:
+        parent[x] = parent[parent[x]]    <span class="tok-c"># 1 段飛ばして祖父を指す</span>
+        x = parent[x]
+    <span class="tok-k">return</span> x
+
+
+parent = [<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>]              <span class="tok-c"># 1 本の鎖：5 → 4 → 3 → 2 → 1 → 0</span>
+<span class="tok-b">print</span>(find_halving(parent, <span class="tok-n">5</span>), parent)   <span class="tok-c"># 0 [0, 0, 1, 1, 3, 3]</span></code></pre></figure>
+<p>実行結果を見てみましょう。5 から出発して 3 歩で根に着き、途中の 5 と 3 は祖父を指すように変わったので、鎖の高さは 5 から 3 に下がりました。find を何回か繰り返せば、すぐにぺちゃんこになります。</p>
+
+<h2 id="s8">2 つを組み合わせると：ほぼ定数時間</h2>
+<p>ランクによる併合だけなら、操作 1 回は O(log <var>n</var>) です。経路圧縮だけでも、償却するとおよそ O(log <var>n</var>) になることが示せます。不思議なことに、2 つの工夫を組み合わせると、<var>m</var> 回の操作の合計時間は O(<var>m</var> α(<var>n</var>)) になります。ここで α は、想像できないほどゆっくり増える関数です。</p>
+<p>α(<var>n</var>) は「アッカーマン関数」と呼ばれる関数の逆関数です。正確な定義はいりません。どれほどゆっくり増えるかを感じてもらえれば十分です。まず、どんどん強力になっていく関数の列を考えます。</p>
+<ul>
+  <li><var>A</var><sub>0</sub>(<var>j</var>) = <var>j</var> + 1：1 を足す。</li>
+  <li><var>A</var><sub>1</sub>(<var>j</var>)：<var>A</var><sub>0</sub> を <var>j</var> + 1 回続けて行う。結果は 2<var>j</var> + 1 で、だいたい「2 倍」です。</li>
+  <li><var>A</var><sub>2</sub>(<var>j</var>)：<var>A</var><sub>1</sub> を <var>j</var> + 1 回続けて行う。だいたい「2 の <var>j</var> 乗」くらいの大きさです。</li>
+  <li><var>A</var><sub>3</sub>(<var>j</var>)：<var>A</var><sub>2</sub> を <var>j</var> + 1 回続けて行う。2 のべき乗を積み重ねた高い塔になります。</li>
+</ul>
+<p><var>j</var> = 1 を入れてみましょう。<var>A</var><sub>1</sub>(1) = 3、<var>A</var><sub>2</sub>(1) = 7、<var>A</var><sub>3</sub>(1) = 2047 で、<var>A</var><sub>4</sub>(1) は 2<sup>2048</sup> より大きく、観測できる宇宙にある原子の総数（およそ 10<sup>80</sup>）をはるかに超えます。α(<var>n</var>) は「<var>A</var><sub><var>k</var></sub>(1) ≥ <var>n</var> となる最小の <var>k</var>」という意味です。つまり <var>n</var> が 2047 以下なら α(<var>n</var>) ≤ 3、<var>n</var> がこの宇宙に収まる数なら α(<var>n</var>) ≤ 4 です。</p>
+<p>言い換えれば、実際のどんなプログラムでも、α(<var>n</var>) は定数 4 だと思ってかまいません。この上界の証明はかなり長く、巧妙なポテンシャル関数を使うので、初めて読むときは結論だけ覚えておけば十分です。もう少し証明しやすい版として O(<var>m</var> log* <var>n</var>) があります。log* <var>n</var> は「<var>n</var> に log<sub>2</sub> を何回続けて取れば 1 以下になるか」で、たとえば log*(2<sup>65536</sup>) = 5 です。これもやはり無視できるほど小さな数です。</p>
+<div class="note">注意しておきたいのは、O(<var>m</var> α(<var>n</var>)) が<strong>合計時間</strong>、つまり償却した結果だということです。ある 1 回の find は相変わらず O(log <var>n</var>) 歩かかることがありますが、その道は平らにならされるので、そのあとの操作が速くなります。</div>
+<p>直感的には、2 つの工夫がお互いを補い合っています。ランクによる併合は木がそもそも高くならないようにし、経路圧縮は一度通った道をどんどん平らにしていきます。上の図解で、まず「長い鎖」を押して長い鎖を作り、「経路圧縮」にチェックを入れてから、いちばん下の点で find を 1 回やってみてください。鎖全体が一瞬で平べったい茂みに変わる様子が見られます。</p>
+
+<h2 id="s9">例：連結成分の数を数える</h2>
+<p>完全な応用例を 1 つ見てみましょう。<var>n</var> 個の頂点をもつ無向グラフと辺のリストが与えられたとき、このグラフの連結成分はいくつあるでしょうか。素集合データ構造を使えば考え方は簡単です。最初は各頂点がそれぞれ 1 つのグループなので、グループは <var>n</var> 個です。辺を 1 本見るたびに、両端が属するグループをまとめます。両端がもともと同じグループなら、その辺は何も変えません。そうでなければグループの数が 1 減ります。最後に残ったグループの数が、連結成分の数です。</p>
+
+<figure class="viz" data-viz="ch19-dsu-components">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">「再生」を押して、辺が 1 本ずつ加わるにつれて連結成分がどう減っていくか見てみましょう。</p>
+  <ol class="code py" aria-label="連結成分を数える Python コード"><li><span class="tok-k">def</span> <span class="tok-f">count_components</span>(n, edges):</li><li>    ds = DisjointSet(n)   <span class="tok-c"># 各頂点がそれぞれ 1 グループ</span></li><li>    count = n</li><li>    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:</li><li>        ru, rv = ds.find(u), ds.find(v)</li><li>        <span class="tok-k">if</span> ru == rv:</li><li>            <span class="tok-k">continue</span>      <span class="tok-c"># もうつながっている</span></li><li>        ds.union(ru, rv)  <span class="tok-c"># 2 つのかたまりを 1 つに</span></li><li>        count -= <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> count</li></ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>図解の最初の例には 8 個の頂点（0 から 7）があり、(0, 1)、(4, 5)、(1, 2)、(6, 7)、(0, 2)、(5, 7)、(4, 6) の順に 7 本の辺を加えます。1 ステップずつ追ってみましょう。</p>
+<ol>
+  <li>最初はグループが 8 つあります。</li>
+  <li>(0, 1)：0 と 1 はもともと別のグループなのでまとめ、残りは 7 つ。(4, 5) も同じで、残りは 6 つ。</li>
+  <li>(1, 2)：1 のグループは {0, 1}、2 は単独なのでまとめ、残りは 5 つ。(6, 7) をまとめて、残りは 4 つ。</li>
+  <li>(0, 2)：0 と 2 はどちらももう {0, 1, 2} に入っているので、find が返す代表は同じです。この辺は余分です。グラフの上では、(0, 1)、(1, 2) といっしょに三角形の閉路を作っています。</li>
+  <li>(5, 7)：{4, 5} と {6, 7} をまとめて、残りは 3 つ。</li>
+  <li>(4, 6)：4 と 6 はもう同じグループなので、これも余分な辺です。</li>
+</ol>
+<p>答えは 3 つの連結成分、{0, 1, 2}、{3}、{4, 5, 6, 7} です。頂点 3 には最初から最後まで辺が 1 本もないので、それだけで 1 つの成分になっていることに注意しましょう。まとめるのに使われた辺は、ちょうど各成分の全域木になっています。飛ばされた辺は、どれも閉路を作る辺です。これがクラスカル法の核心です。辺を軽い順に見ていき、閉路を作るものを飛ばせば、残ったものが最小全域木になります。</p>
+<p>ノートブックの版はもっと短く書けています。<code>union</code> が「今回本当にまとめたかどうか」を返すので、メインのループは <code>if ds.union(u, v): count -= 1</code> と書くだけです。アルゴリズム全体の時間は O(<var>n</var> + <var>E</var> α(<var>n</var>)) で、<var>E</var> は辺の本数です。入力を一度読むのとほとんど変わらない時間です。</p>
+
+<h2 id="s10">計算量のまとめ</h2>
+<p>下の表の <var>n</var> は要素の数、<var>m</var> はすべての操作の総回数です。「1 回あたり」の列は最悪の場合、「合計時間」の列は <var>m</var> 回の操作全体の上界です。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>find（1 回あたり）</th><th>union（1 回あたり）</th><th><var>m</var> 回の操作の合計時間</th></tr></thead>
+  <tbody>
+    <tr><td>リスト、適当にまとめる</td><td>O(1)</td><td>O(<var>n</var>)</td><td>O(<var>m</var> + <var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>リスト、小さいほうを大きいほうへ</td><td>O(1)</td><td>O(<var>n</var>)、償却 O(log <var>n</var>)</td><td>O(<var>m</var> + <var>n</var> log <var>n</var>)</td></tr>
+    <tr><td>森、工夫なし</td><td>O(<var>n</var>)</td><td>O(<var>n</var>)（find 2 回を含む）</td><td>O(<var>m</var><var>n</var>)</td></tr>
+    <tr><td>森、ランクによる併合のみ</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(<var>m</var> log <var>n</var>)</td></tr>
+    <tr><td>森、ランクによる併合 + 経路圧縮</td><td>O(log <var>n</var>)、償却 O(α(<var>n</var>))</td><td>find と同じ</td><td>O(<var>m</var> α(<var>n</var>))、実用上は線形</td></tr>
+    <tr><td>空間</td><td colspan="3">O(<var>n</var>)：parent 配列 1 つと、rank（または size）配列 1 つ</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch19-disjoint-sets.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">DisjointSet</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, n):
+        self.parent = <span class="tok-b">list</span>(<span class="tok-b">range</span>(n))        <span class="tok-c"># 最初は各点がそれぞれ 1 グループ</span>
+        self.rank = [<span class="tok-n">0</span>] * n
+
+    <span class="tok-k">def</span> <span class="tok-f">find</span>(self, x):
+        <span class="tok-s">&quot;&quot;&quot;x のグループの代表（根）を返し、ついでに経路圧縮をします。&quot;&quot;&quot;</span>
+        root = x
+        <span class="tok-k">while</span> self.parent[root] != root:    <span class="tok-c"># 1 回目：根を見つける</span>
+            root = self.parent[root]
+        <span class="tok-k">while</span> self.parent[x] != root:       <span class="tok-c"># 2 回目：途中の点をすべて根に直接つなぐ</span>
+            self.parent[x], x = root, self.parent[x]
+        <span class="tok-k">return</span> root
+
+    <span class="tok-k">def</span> <span class="tok-f">union</span>(self, a, b):
+        <span class="tok-s">&quot;&quot;&quot;a と b のグループをまとめます。もともと同じグループなら False、本当にまとめたら True を返します。&quot;&quot;&quot;</span>
+        ra, rb = self.find(a), self.find(b)
+        <span class="tok-k">if</span> ra == rb:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        <span class="tok-k">if</span> self.rank[ra] &lt; self.rank[rb]:   <span class="tok-c"># ra がいつもランクの大きい（または同じ）ほうになるように</span>
+            ra, rb = rb, ra
+        self.parent[rb] = ra
+        <span class="tok-k">if</span> self.rank[ra] == self.rank[rb]:
+            self.rank[ra] += <span class="tok-n">1</span>
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">same</span>(self, a, b):
+        <span class="tok-k">return</span> self.find(a) == self.find(b)
+
+
+<span class="tok-k">def</span> <span class="tok-f">count_components</span>(n, edges):
+    <span class="tok-s">&quot;&quot;&quot;n 個の点とこれらの辺のもとで、連結成分の数を返します。&quot;&quot;&quot;</span>
+    ds = DisjointSet(n)
+    count = n
+    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:
+        <span class="tok-k">if</span> ds.union(u, v):          <span class="tok-c"># 本当に 2 つのかたまりをつないだ</span>
+            count -= <span class="tok-n">1</span>
+    <span class="tok-k">return</span> count</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>素集合データ構造（Union-Find）</strong><span>ch19-disjoint-sets.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch19-disjoint-sets.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch19-disjoint-sets.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch19-disjoint-sets.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch19-disjoint-sets.ipynb" download="ch19-disjoint-sets.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s11">練習問題</h2>
+<details class="exercise">
+  <summary>parent 配列が [0, 0, 1, 2, 3]、つまり 4 → 3 → 2 → 1 → 0 という鎖になっています。経路圧縮つきの find を 4 に対して 1 回行うと、parent 配列はどうなるでしょうか。そのあともう一度 4 に find をすると、何歩かかりますか。</summary>
+  <p>1 回目のループで 4 から登ります。4 → 3 → 2 → 1 → 0 と 4 歩進み、根は 0 です。2 回目のループで、途中の 4、3、2 をすべて 0 を直接指すように変えます（1 はもともと 0 を指しています）。parent 配列は [0, 0, 0, 0, 0] になります。</p>
+  <p>もう一度 4 に find をすると、4 の parent は 0 なので、1 歩で済みます。これが経路圧縮の威力です。高くついた 1 回の find が、そのあとのすべての find のために近道を舗装してくれるのです。</p>
+</details>
+<details class="exercise">
+  <summary>ランクによる併合だけを使い、要素が 1000 個あるとき、木のランクは最大でいくつになり得るでしょうか。それはなぜですか。</summary>
+  <p>前に証明したとおり、ランク <var>r</var> の木には 2<sup><var>r</var></sup> 個以上の点があります。1 本の木の点は多くても 1000 個なので、2<sup><var>r</var></sup> ≤ 1000 です。2<sup>9</sup> = 512 ≤ 1000 &lt; 1024 = 2<sup>10</sup> なので、ランクは最大で 9 です。</p>
+  <p>この上界は実際に達成できます。まず 512 個の点を「同じランクどうしで 2 つずつまとめる」ことでランク 9 の木にします（トーナメントのように、256 試合、128 試合、……、1 試合）。残りの 488 個の点をどうまとめても、ランクが 9 を超えることはありません。ランクは高さの上限なので、どの find も上へ登るのは多くても 9 歩です。</p>
+</details>
+<details class="exercise">
+  <summary>リストによる表現に「小さいほうを大きいほうへ」を組み合わせ、要素が 1024 個あるとします。全体を通して、1 つの要素の代表は最大で何回書き換えられるでしょうか。すべての要素を合わせるとどうですか。</summary>
+  <p>ある要素の代表が書き換えられるたびに、その要素の集合の大きさは少なくとも 2 倍になります。1 から始めて 1024 を超えないように 2 倍にできるのは多くても log<sub>2</sub> 1024 = 10 回なので、1 つの要素の代表が書き換えられるのは最大 10 回です。</p>
+  <p>すべての要素を合わせると、大ざっぱな上界は 1024 × 10 = 10240 回です。実はこの上界はさらに半分に絞れます。まとめるたびに書き換えるのは小さいほうのグループで、それはまとめたあとの集合の半分以下だからです。きちんと数えると、合計は (<var>n</var> / 2) log<sub>2</sub> <var>n</var> = 5120 を超えないことが示せます。要素を 2 つずつ組にして、（トーナメントのように）1 つの大きなグループになるまでまとめていくと、ちょうどこの値になります。どの回戦でも半分の要素が書き換えられるので、10 回戦で 512 × 10 = 5120 回です。</p>
+</details>
+<details class="exercise">
+  <summary>無向グラフに辺 (0, 1)、(1, 2)、(2, 3)、(3, 1)、(3, 4) をこの順に加えます。素集合データ構造で判定すると、初めて閉路を作るのは何本目の辺でしょうか。その閉路はどの頂点からなりますか。</summary>
+  <p>最初の 3 本の辺は、どれも異なる 2 つのグループをまとめます。{0, 1}、{0, 1, 2}、{0, 1, 2, 3} の順です。4 本目の辺 (3, 1) を加えるとき、find(3) と find(1) の代表は同じです。つまり 3 と 1 はすでに 1 – 2 – 3 という道でつながっていて、そこに (3, 1) を加えると閉路 1 – 2 – 3 – 1 ができます。</p>
+  <p>したがって、初めて閉路を作るのは 4 本目の辺です。5 本目の辺 (3, 4) はまた異なるグループをまとめるので、閉路は作りません。LeetCode 684 はこの考え方をそのまま使う問題です。</p>
+</details>
+<details class="exercise">
+  <summary>ある人が union を手抜きして、先に find をせず、いきなり <code>parent[b] = a</code> と書きました。これがうまくいかない例を挙げてください。</summary>
+  <p>問題は、<var>b</var> が根とは限らないことです。先に union(0, 1)、union(0, 2) を行い、0 を根として 1 と 2 がその下にぶら下がる木ができたとしましょう。つまり {0, 1, 2} が 1 つのグループで、3 は単独です。</p>
+  <p>ここで間違った union(3, 1) を行うと、parent[1] がいきなり 3 に変わります。その結果、1 はもとの木から「引き抜かれて」3 の下につながり、0 と 2 はその場に残ります。find(1) は 3 になり、find(2) は 0 のままなので、もともと同じグループだった 1 と 2 が引き離され、しかも 0 と 3 もまとまっていません。正しいやり方では、必ず先に両方の根を見つけてから、<strong>根</strong>をもう片方の根の下につなぎます。そうすれば木全体がいっしょに引っ越すので、誰も置いていかれません。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/105/10583.pdf">UVa 10583 - Ubiquitous Religions</a><span class="p-algo">素集合データ構造（Union-Find、ランクによる併合 + 経路圧縮）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10583_ubiquitous_religions.py">解法を見る →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/106/10608.pdf">UVa 10608 - Friends</a><span class="p-algo">素集合データ構造（Union-Find、サイズによる併合 + 経路圧縮）、あわせて各グループの人数も記録</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10608_friends.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/number-of-provinces/">547. Number of Provinces</a><span class="p-algo">素集合データ構造（Union-Find、ランクによる併合 + 経路圧縮）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0547_number_of_provinces.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/redundant-connection/">684. Redundant Connection</a><span class="p-algo">素集合データ構造（Union-Find）で「この辺を加えると閉路ができるか」を検出</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0684_redundant_connection.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/accounts-merge/">721. Accounts Merge</a><span class="p-algo">素集合データ構造（Union-Find）、email を要素とし、同じアカウント内の email どうしを併合</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0721_accounts_merge.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s12">次に学ぶこと</h2>
+<p>素集合データ構造は、「問い方を変えると問題が簡単になる」良い例です。各グループの名簿を丸ごと持つのをやめて、一人ひとりには上司を 1 人覚えさせるだけにし、2 つの小さな工夫で上司のつながりを短く保ちました。この「なまけているようで賢い」考え方は、このあとの章でも何度も出てきます。</p>
+<p>次の章からはグラフの話に入ります。<a href="../../../ja/graph/elementary/">基本的なグラフアルゴリズム</a>では、グラフの表し方と幅優先探索・深さ優先探索を紹介します。これは連結成分を見つけるもう一つの方法です。その先の<a href="../../../ja/graph/minimum-spanning-trees/">最小全域木</a>では、今日おなじみになった find と union にまた会えます。CLRS 第 3 版にあったほかの 2 つの発展的なデータ構造に興味があれば、先に<a href="../../../ja/advanced-ds/fibonacci-heaps/">フィボナッチヒープ</a>や<a href="../../../ja/advanced-ds/van-emde-boas/">van Emde Boas 木</a>に寄り道してみるのもよいでしょう。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch19"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/advanced-ds/b-trees/"><small>前へ · 第 18 章</small><span>B 木</span></a><a class="next" href="../../../ja/advanced-ds/fibonacci-heaps/"><small>次へ · 補章</small><span>フィボナッチヒープ</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">3 つの操作</a></li><li><a href="#s3">どこで使える？</a></li><li><a href="#s4">最初のアイデア：リストでつなぐ</a></li><li><a href="#s5">森に変える：各グループを 1 本の木に</a></li><li><a href="#s6">工夫その 1：ランクによる併合</a></li><li><a href="#s7">工夫その 2：経路圧縮</a></li><li><a href="#s8">2 つを組み合わせると：ほぼ定数時間</a></li><li><a href="#s9">例：連結成分の数を数える</a></li><li><a href="#s10">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s11">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s12">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!--
+{
+  "id": "ch28",
+  "kind": "chapter",
+  "chapter": "ch28",
+  "slug": "topics/matrix-operations/",
+  "title": "LU 分解・LUP 分解をわかりやすく図解：ガウスの消去法・連立一次方程式・逆行列・最小二乗法",
+  "h1": "行列演算（Matrix Operations）",
+  "nav": "行列演算",
+  "desc": "連立一次方程式の解き方を、動かせる図解で一歩ずつ解説します。ガウスの消去法が実は LU 分解であること、行を入れ替える理由（部分ピボット選択と LUP 分解）、前進代入と後退代入、LUP による逆行列、対称正定値行列、そして最小二乗法でデータにいちばん合う直線を求める方法まで。",
+  "card": "連立方程式を、行の入れ替え・消去・前進代入・後退代入という四つの確かな動きに分けます。",
+  "notebooks": ["ch28-matrix-operations"]
+}
+-->
+<p class="lede">「連立方程式を解く」と聞くと中学校の数学のようですが、未知数が 3 個から 3000 個に増えると、どうすれば速く、しかも安定して解けるかは、とてもおもしろいアルゴリズムの問題になります。この章では、おなじみの消去法を、行の入れ替え・消去・前進代入・後退代入という四つの確かな動きに整理し直します。続いて、同じ道具で逆行列を求める方法と、雑音の混じったデータにいちばん合う直線を見つける方法を見ていきます。</p>
+
+<p>行列の積、転置、逆行列といった基本的な言葉にまだ少しなじみがなければ、先に<a href="{{link:appD}}">行列</a>の付録で準備運動をしてから戻ってくると、ずっと楽に読めます。</p>
+
+<h2>まずはひとつの場面から</h2>
+<p>近所の朝ごはんの屋台には値段表がありません。手もとにあるのは、ほかのお客さんのレシートが 3 枚だけです。</p>
+<ul>
+  <li>A さんは、お茶 1 杯、卵焼き 2 皿、おにぎり 1 個を買って、115 円払いました。</li>
+  <li>B さんは、お茶 2 杯、卵焼き 1 皿、おにぎり 2 個を買って、140 円払いました。</li>
+  <li>C さんは、お茶 3 杯、卵焼き 1 皿、おにぎり 1 個を買って、125 円払いました。</li>
+</ul>
+<p>三つの品物はそれぞれいくらでしょうか。たぶんこう考えるはずです。まず A さんのレシートを使って、B さんと C さんのレシートから「お茶」を消します（B から A の 2 倍を引き、C から A の 3 倍を引きます）。すると新しい 2 枚のレシートには卵焼きとおにぎりしか残りません。次にそのうち 1 枚を使って、もう 1 枚から卵焼きも消すと、最後のレシートにはおにぎりだけが残り、値段がひと目でわかります。おにぎりの値段がわかったら逆にたどって代入し、卵焼き、お茶も一つずつ求まります。お茶 20 円、卵焼き 30 円、おにぎり 35 円です。</p>
+<p>この「一段ずつ消して、一段ずつ代入して戻る」やり方が、ガウスの消去法（Gaussian elimination）です。この章では、それをもう少しくわしく見ていきます。消去の途中で、実はこっそり二つの「三角形」の行列ができています。それを記録しておけば、次に別のレシートの金額が来ても、最初から消し直す必要がありません。また、消去のときに「ほかを消すのに使う一本」を選びまちがえると、コンピュータの答えがとんでもなく狂ってしまうことも見ていきます。その対策は、毎回いちばん大きいものを選ぶ、という小さな習慣だけです。</p>
+
+<div class="note">言葉についてひとこと：この章では、日本の数学の習慣どおり、行列の<strong>横の並びを「行」（row）、縦の並びを「列」（column）</strong>と呼びます。また Python に合わせて、行も列も<strong>番号を 0 から数えます</strong>。行 0 はいちばん上の行、列 0 はいちばん左の列で、<var>A</var>[<var>i</var>][<var>j</var>] は行 <var>i</var>・列 <var>j</var> にある数です。</div>
+
+<h2>連立方程式と行列</h2>
+<p>3 枚のレシートを式にしてみます。お茶、卵焼き、おにぎりの値段を <var>x</var><sub>0</sub>、<var>x</var><sub>1</sub>、<var>x</var><sub>2</sub> とすると、</p>
+<div class="formula">1·<var>x</var><sub>0</sub> + 2·<var>x</var><sub>1</sub> + 1·<var>x</var><sub>2</sub> = 115　　2·<var>x</var><sub>0</sub> + 1·<var>x</var><sub>1</sub> + 2·<var>x</var><sub>2</sub> = 140　　3·<var>x</var><sub>0</sub> + 1·<var>x</var><sub>1</sub> + 1·<var>x</var><sub>2</sub> = 125</div>
+<p>係数を 3 × 3 の行列 <var>A</var> に、未知数をベクトル <var>x</var> に、右辺の金額をベクトル <var>b</var> に並べると、三つの式は一行の <var>A</var><var>x</var> = <var>b</var> にまとまります。行列の第 <var>i</var> 行と <var>x</var> を成分ごとに掛けて足したものが <var>b</var>[<var>i</var>] に等しい、というのは、まさに <var>i</var> 枚目のレシートが言っていることです。</p>
+<p>答えがただ一組になるのはどんなときでしょうか。<var>A</var> が<strong>正則（nonsingular）</strong>な行列、つまり<strong>逆行列をもつ（invertible）</strong>ときです。直感的には、3 枚のレシートがそれぞれ「新しい情報」をもっていなければなりません。もし C さんのレシートが A さんと B さんのレシートを足したものとちょうど同じなら、新しいことは何も教えてくれません。そのときは値段の候補が無数にある（あるいはレシートどうしが矛盾していて、一組もない）ことになります。このような <var>A</var> を<strong>特異（singular）</strong>な行列と呼びます。この章ではほとんどの場合、<var>A</var> は正則な <var>n</var> × <var>n</var> の正方行列だと仮定します。</p>
+<p>こう思うかもしれません。<var>A</var> が逆行列をもつなら、先に逆行列 <var>A</var><sup>−1</sup> を求めて、<var>x</var> = <var>A</var><sup>−1</sup><var>b</var> を計算すればいいのでは？答えは正しく出ますが、実際にはあまり得ではありません。逆行列を求める仕事は連立方程式を直接解くより多く、増えた手順のぶんだけ丸め誤差もたまります。もっと良いのは、<var>A</var> を二つの三角行列の積に分けて、二つの「三角形の連立方程式」を解く方法です。そこでまず、三角形の連立方程式がなぜとくに解きやすいのかを見てみましょう。</p>
+
+<h2>三角形の連立方程式はいちばん解きやすい</h2>
+<p>下三角行列（lower-triangular matrix）は対角線より右上がすべて 0 の行列、上三角行列（upper-triangular matrix）は対角線より左下がすべて 0 の行列です。例を二つ用意しておきます。あとで、これがでたらめに選んだものではないことがわかります。</p>
+<pre data-title="triangles.py"><code class="language-python">L = [[ 1, 0, 0],
+     [ 2, 1, 0],
+     [-1, 2, 1]]
+U = [[ 2, 1, -1],
+     [ 0, 3, -1],
+     [ 0, 0,  3]]</code></pre>
+<h3>前進代入：上から下へ</h3>
+<p><var>L</var><var>y</var> = (1, 5, 14) を解きたいとします。L の行 0 には 0 でない数が一つしかないので、一つ目の式はそのまま <var>y</var>[0] = 1 です。二つ目の式は 2·<var>y</var>[0] + <var>y</var>[1] = 5 で、<var>y</var>[0] はもうわかっているので、代入すると <var>y</var>[1] = 5 − 2 = 3 です。三つ目の式は −<var>y</var>[0] + 2·<var>y</var>[1] + <var>y</var>[2] = 14 で、前の二つの答えを代入すると <var>y</var>[2] = 14 − (−1 + 6) = 9 です。</p>
+<p>どのステップでも増える未知数は一つだけで、ほかは「上ですでに求めたもの」です。この、上から下へ順に代入していくやり方を<strong>前進代入（forward substitution）</strong>と呼びます。</p>
+<h3>後退代入：下から上へ</h3>
+<p>次に <var>U</var><var>x</var> = (1, 3, 9) を解きます。今度は逆です。U の最後の行には 0 でない数が一つしかないので、3·<var>x</var>[2] = 9、<var>x</var>[2] = 3 です。一つ上の行は 3·<var>x</var>[1] − <var>x</var>[2] = 3 なので、<var>x</var>[1] = (3 + 3) ÷ 3 = 2 です。いちばん上の行は 2·<var>x</var>[0] + <var>x</var>[1] − <var>x</var>[2] = 1 なので、<var>x</var>[0] = (1 − 2 + 3) ÷ 2 = 1 です。これを<strong>後退代入（back substitution）</strong>と呼びます。前進代入との違いは、各ステップの最後に対角線上の数で割ることだけです。ですから U の対角線に 0 があってはいけません。</p>
+<h3>どれくらい時間がかかるか</h3>
+<p><var>i</var> 番目の未知数を求めるときは、前（または後ろ）ですでに求めた値に係数を掛けて引くので、およそ <var>i</var> 回の掛け算と引き算をします。全部足すと 0 + 1 + … + (<var>n</var> − 1) = <var>n</var>(<var>n</var> − 1)/2 なので、前進代入も後退代入も Θ(<var>n</var><sup>2</sup>) です。<var>n</var> × <var>n</var> 行列の数をすべて一度読むだけでも <var>n</var><sup>2</sup> の手間がかかるので、これ以上速くはなりません。</p>
+
+<h2>消去法は LU 分解そのもの</h2>
+<p>では、一般の連立方程式を見てみましょう。使う行列はこれです。</p>
+<pre data-title="example.py"><code class="language-python">A = [[ 2, 1, -1],
+     [ 4, 5, -3],
+     [-2, 5,  2]]
+b = [1, 5, 14]</code></pre>
+<p>レシートのときと同じように消去します。第 0 ラウンドでは <var>A</var>[0][0] = 2 を<strong>ピボット（pivot）</strong>、つまり「ほかを消すのに使う数」にします。</p>
+<ul>
+  <li>行 1 の最初の数は 4 で、4 ÷ 2 = 2 なので、行 1 から行 0 の 2 倍を引きます。[4, 5, −3] − 2 × [2, 1, −1] = [0, 3, −1]。</li>
+  <li>行 2 の最初の数は −2 で、(−2) ÷ 2 = −1 なので、行 2 から行 0 の −1 倍を引きます（つまり行 0 を足します）。[−2, 5, 2] + [2, 1, −1] = [0, 6, 1]。</li>
+</ul>
+<p>第 1 ラウンドでは、新しい行 1 の 3 をピボットにします。行 2 のこの位置は 6 で、6 ÷ 3 = 2 なので、行 2 から行 1 の 2 倍を引きます。[0, 6, 1] − 2 × [0, 3, −1] = [0, 0, 3]。</p>
+<p>消し終わって残ったものは、前の節の <var>U</var> そのものです。そして、いま使った三つの「倍数」2、−1、2 には、<strong>乗数（multiplier）</strong>という専用の名前があります。乗数を、それが消した位置に置き（行 1・列 0 に 2、行 2・列 0 に −1、行 2・列 1 に 2）、対角線に 1 を入れると、前の節の <var>L</var> がちょうど得られます。</p>
+<aside class="callout key"><p class="callout-title">ポイント</p><p>ガウスの消去法は、実は行列の分解 <var>A</var> = <var>L</var><var>U</var> を行っています。U は消し終わって残った上三角行列、L は乗数を記録した、対角線がすべて 1 の下三角行列です。これを <strong>LU 分解（LU decomposition）</strong>と呼びます。</p></aside>
+<p>なぜ <var>L</var><var>U</var> がちょうど <var>A</var> に等しくなるのでしょうか。向きを逆にして考えるとすっきりします。U の行 2 はどうやってできたでしょう。A の行 2 から、まず「行 0 の −1 倍」を引き、次に「行 1 の 2 倍」を引いてできました。ここでの行 0、行 1 は、どちらもすでに U の行です。引き算を反対側に移すと、</p>
+<div class="formula"><var>A</var> の行 2 = (−1) × (<var>U</var> の行 0) + 2 × (<var>U</var> の行 1) + 1 × (<var>U</var> の行 2)</div>
+<p>右辺の係数 (−1, 2, 1) はちょうど L の行 2 で、「L の一つの行を係数にして U の各行を組み合わせる」ことは、まさに行列の積 <var>L</var><var>U</var> の第 2 行の計算です。どの行でも同じなので、<var>L</var><var>U</var> = <var>A</var> になります。</p>
+<p>分解ができれば、<var>A</var><var>x</var> = <var>b</var> を解くのは二ステップです。まず前進代入で <var>L</var><var>y</var> = <var>b</var> を解き、次に後退代入で <var>U</var><var>x</var> = <var>y</var> を解きます。<var>A</var><var>x</var> = <var>L</var>(<var>U</var><var>x</var>) = <var>L</var><var>y</var> = <var>b</var> だからです。前の節ですでに計算したとおり、<var>y</var> = (1, 3, 9)、<var>x</var> = (1, 2, 3) です。もとの式に代入して確かめると、2 + 2 − 3 = 1、4 + 10 − 9 = 5、−2 + 10 + 6 = 14 で、三つとも合っています。</p>
+<h3>分解にかかる時間</h3>
+<p>第 <var>k</var> ラウンドでは、ピボットの下にある <var>n</var> − 1 − <var>k</var> 個の行を処理し、各行でおよそ <var>n</var> − <var>k</var> 個の数を更新します。全部合わせるとおよそ 1<sup>2</sup> + 2<sup>2</sup> + … + <var>n</var><sup>2</sup> ≈ <var>n</var><sup>3</sup>/3 回の掛け算なので、LU 分解は Θ(<var>n</var><sup>3</sup>) です。前進代入・後退代入の Θ(<var>n</var><sup>2</sup>) よりずっと高くつきますが、一回だけで済みます。同じ <var>A</var> にいろいろな <var>b</var> を組み合わせる場合（たとえば同じ屋台で、金額の違うレシートがたくさんある場合）、二回目からはどれも Θ(<var>n</var><sup>2</sup>) です。</p>
+<p>ただし、上のやり方には穴が一つあります。あるラウンドのピボットがたまたま 0 だったらどうでしょう。0 で割ることはできません。0 でなくても、とても小さいだけで問題が起きます。次の図解は、このことまで扱った完全版です。</p>
+
+<h2>図解：LUP 分解</h2>
+<p>この図解では「ピボット探し、行の入れ替え、消去、前進代入、後退代入」を最後まで通して見られます。横には対応する Python のコードがあります。左の表は消去中の行列（最初は <var>A</var> で、最後には <var>U</var> になります）、真ん中の表は記録した乗数 <var>L</var>、右の表は <code>perm</code>（各行がもとは何行目だったか）、行といっしょに入れ替わる <var>b</var>、そして最後に求めた <var>y</var> と <var>x</var> です。数はすべて正確な分数で表しているので、画面の −1/2 は本当にマイナス 2 分の 1 です。</p>
+<p>紫のマスはこのラウンドのピボット、黄色は比べている数、赤は行ごと入れ替えたばかりの行、うすい黄色は更新したばかりの数、青は記録したばかりの乗数です。最初の例のほかに、「左上が 0 の場合」と「特異行列」もぜひ試してみてください。</p>
+
+<figure class="viz" data-viz="ch28-lup">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code" aria-label="LUP 分解と連立方程式を解く Python コード">
+<li>def lup_solve(A, b):</li>
+<li>    n = len(A)</li>
+<li>    U = [[Fraction(v) for v in row] for row in A]</li>
+<li>    L = [[0] * n for _ in range(n)]  # 対角線の 1 は保存しない</li>
+<li>    perm = list(range(n))            # 各行がもとは何行目だったか</li>
+<li>    for k in range(n):</li>
+<li>        r = max(range(k, n), key=lambda i: abs(U[i][k]))</li>
+<li>        if U[r][k] == 0:</li>
+<li>            raise ValueError('特異行列なので、解が一つに決まりません')</li>
+<li>        for M in (U, L, perm):       # 行ごと入れ替える</li>
+<li>            M[k], M[r] = M[r], M[k]</li>
+<li>        for i in range(k + 1, n):</li>
+<li>            L[i][k] = U[i][k] / U[k][k]      # 乗数</li>
+<li>            for j in range(k, n):</li>
+<li>                U[i][j] -= L[i][k] * U[k][j]</li>
+<li>    y = [0] * n                      # 前進代入：L y = Pb を解く</li>
+<li>    for i in range(n):</li>
+<li>        s = sum(L[i][j] * y[j] for j in range(i))</li>
+<li>        y[i] = b[perm[i]] - s</li>
+<li>    x = [0] * n                      # 後退代入：U x = y を解く</li>
+<li>    for i in reversed(range(n)):</li>
+<li>        s = sum(U[i][j] * x[j] for j in range(i + 1, n))</li>
+<li>        x[i] = (y[i] - s) / U[i][i]</li>
+<li>    return x</li>
+  </ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の文章による説明だけでも内容は完全にわかります。</p></noscript>
+</figure>
+
+<p>最初の例は <var>A</var> = [[1, −1, −1], [−2, 5, 5], [−2, 2, 4]]、<var>b</var> = (1, 4, 0) です。全体の流れは次のとおりです。</p>
+<ol>
+  <li>列 0 を上から見ると 1、−2、−2 で、絶対値が最大なのは −2（最初に現れるのは行 1）です。そこで行 0 と行 1 を入れ替え、<code>perm</code> は [1, 0, 2] になります。続いて行 1 の乗数は 1 ÷ (−2) = −1/2、行 2 の乗数は (−2) ÷ (−2) = 1 で、二つの行は消去後 [0, 3/2, 3/2] と [0, −3, −1] になります。</li>
+  <li>列 1 に残っているのは 3/2 と −3 で、絶対値が大きいのは −3 なので、行 1 と行 2 をもう一度入れ替えます。このとき、L にすでに記録した乗数もいっしょに引っ越さなければなりません。<code>perm</code> は [1, 2, 0] になります。最後の乗数は (3/2) ÷ (−3) = −1/2 で、行 2 は消去後 [0, 0, 1] になります。</li>
+  <li>分解の結果は <var>U</var> = [[−2, 5, 5], [0, −3, −1], [0, 0, 1]]、<var>L</var> = [[1, 0, 0], [1, 1, 0], [−1/2, −1/2, 1]] です。前進代入で <var>y</var> = (4, −4, 1)、後退代入で <var>x</var> = (3, 1, 1) が得られます。</li>
+</ol>
+<p>コードにはちょっとした工夫があります。<var>L</var> の対角線はいつも 1 なので保存しません。こうしておくと、<var>L</var> を行ごと入れ替えても、動くのはすでに求めた乗数だけで、対角線上の 1 が乱れることはありません。サイトのコードは見やすさを優先して全体を一つの関数にしていますが、ノートブックでは <code>lup_decompose</code>、<code>forward_substitution</code>、<code>back_substitution</code> の三つの小さな関数に分けて、一つずつ練習できるようにしています。</p>
+
+<h2>なぜ行を入れ替えるのか</h2>
+<p>まずピボットが 0 の場合を見ます。連立方程式 0·<var>x</var> + <var>y</var> = 1、<var>x</var> + <var>y</var> = 2 の答えははっきりしています（<var>x</var> = 1、<var>y</var> = 1）。ところが、左上の 0 を無理にピボットにすると、最初のステップで 0 で割ることになり、方法全体が止まってしまいます。二つの式の順番を入れ替えるだけで、何の問題もなくなります。</p>
+<p>気づきにくいのは、「ピボットがとても小さいけれど 0 ではない」場合です。上の 0 を、とても小さい数 ε に置きかえてみます。</p>
+<div class="formula">ε·<var>x</var> + <var>y</var> = 1　　<var>x</var> + <var>y</var> = 2</div>
+<p>答えはやはり <var>x</var> = 1、<var>y</var> = 1 にとても近い値です。ε をそのままピボットにすると、乗数は 1/ε でとても大きくなります。消去後、右下は 1 − 1/ε、右辺は 2 − 1/ε になります。問題はコンピュータの浮動小数点数（floating-point number）にあります。ふつうの <code>float</code> は、有効数字をおよそ 16 桁しか覚えておけません。ε = 10<sup>−17</sup> のとき 1/ε = 10<sup>17</sup> で、1 − 10<sup>17</sup> と 2 − 10<sup>17</sup> はコンピュータに入れるとどちらも同じ数 −10<sup>17</sup> になり、「1 と 2 は違う」という情報が消えてしまいます。続けて <var>y</var> = 1 が求まり、一つ目の式に戻して <var>x</var> を求めると <var>x</var> = 0 となり、完全にまちがいです。</p>
+<p>先に二つの式を入れ替えておけば、ピボットは 1、乗数は ε だけで、どの数も 1 のまわりにとどまり、答えは正しく出ます。下の小さな実験では、スライダーを動かして、ε が小さくなるにつれて二つのやり方にどんな差が出るのかを自分の目で確かめられます。</p>
+
+<figure class="viz" data-viz="ch28-pivot-error">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">スライダーを動かして ε の大きさを変え、入れ替えなしと入れ替えありで答えがどれだけ違うかを見てみましょう。</p>
+  <noscript><p>このインタラクティブな図解を使うには JavaScript を有効にしてください。上の文章による説明だけでも内容は完全にわかります。</p></noscript>
+</figure>
+
+<p>同じ実験は Python でもそのまま実行でき、結果は図解とまったく同じです。ブラウザも Python も同じ種類の浮動小数点数を使っているからです。</p>
+<pre data-title="pivot_demo.py"><code class="language-python">def solve_without_pivot(eps):
+    m = 1 / eps                  # eps をそのままピボットにすると、乗数がとても大きい
+    y = (2 - m) / (1 - m)
+    x = (1 - y) / eps
+    return x, y
+
+
+def solve_with_pivot(eps):
+    m = eps                      # 先に行を入れ替えると、乗数は eps だけ
+    y = (1 - 2 * eps) / (1 - m)
+    x = 2 - y
+    return x, y
+
+
+for k in (8, 16, 17, 20):
+    eps = 10.0 ** -k
+    print(k, solve_without_pivot(eps)[0], solve_with_pivot(eps)[0])</code></pre>
+
+<h3>部分ピボット選択：毎回いちばん大きいものを選ぶ</h3>
+<p>解決策は<strong>部分ピボット選択（partial pivoting）</strong>と呼ばれます。第 <var>k</var> ラウンドで、列 <var>k</var> の、行 <var>k</var> から下にあるすべての数の中から<strong>絶対値がいちばん大きい</strong>ものをピボットに選び、その数がある行を丸ごと行 <var>k</var> に移してから消去を始めます。こうすると、どの乗数も絶対値が 1 を超えません（分子が分母より大きくならないからです）。消去のときにある行が何倍にも膨らむことがないので、誤差が増幅されにくくなります。100 パーセントの保証ではありませんが、実際にはとても信頼でき、ほとんどの数値計算ライブラリがこの方法を使っています。</p>
+<p>行を入れ替えると、分解の結果は <var>A</var> = <var>L</var><var>U</var> ではなく、<strong><var>P</var><var>A</var> = <var>L</var><var>U</var></strong> になります。ここで <var>P</var> は<strong>置換行列（permutation matrix）</strong>で、どの行にもどの列にもちょうど一つだけ 1 があり、ほかはすべて 0 です。<var>P</var> を左から掛けると、<var>A</var> の行が並べ替えられます。これを <strong>LUP 分解（LUP decomposition）</strong>と呼びます。プログラムでは <var>n</var> × <var>n</var> の <var>P</var> を本当に保存する必要はなく、リスト <code>perm</code> が一つあれば十分です。<code>perm[i]</code> には「今の行 <var>i</var> は、もとは何行目だったか」を記録します。</p>
+<p>方程式を解くときは、<var>P</var><var>A</var><var>x</var> = <var>P</var><var>b</var> なので、右辺も同じように並べ替えます。<var>P</var><var>b</var> の <var>i</var> 番目の数は <code>b[perm[i]]</code> です。あとはいつもどおり前進代入と後退代入をするだけです。これが、図解のコードの <code>y[i] = b[perm[i]] - s</code> という行の意味です。</p>
+<div class="note"><code>Fraction</code> のような完全に正確な分数を使うなら丸め誤差は出ないので、理論上はピボットが 0 でなければ十分です。でも現実の数値計算はほとんど浮動小数点数で行うので、「絶対値が最大のピボットを選ぶ」は、身につけておく価値のある良い習慣です。</div>
+
+<h2>PA = LU が正しい理由</h2>
+<p>この節は少し抽象的なので、ゆっくり進みましょう。初めて読むときは飛ばして、次の節に進んでもかまいません。</p>
+<p>確かめたいことは二つあります。一つ目は、<var>A</var> が正則でありさえすれば、どのラウンドでも 0 でないピボットが必ず見つかること。二つ目は、最後に得られる <var>L</var>、<var>U</var>、<code>perm</code> が本当に「<var>L</var><var>U</var> の第 <var>i</var> 行 = <var>A</var> の第 <code>perm[i]</code> 行」を満たすことです。</p>
+<h3>ピボットは必ず見つかる</h3>
+<p>消去も行の入れ替えも、「元に戻せる」操作です。ある行の定数倍を引いたなら、あとで足し戻せばよく、二つの行を入れ替えたなら、もう一度入れ替えれば戻ります。ですから何ラウンド進んでも、手もとの行列は <var>A</var> と同じく正則です。第 <var>k</var> ラウンドで、列 <var>k</var> の行 <var>k</var> から下がすべて 0 だったとしましょう。このとき列 0 から列 <var>k</var> までの <var>k</var> + 1 本の列ベクトルは、行 <var>k</var> から下がすべて 0 です（前の列はとっくに 0 に消されています）。つまり、0 でない可能性があるのはいちばん上の <var>k</var> 個の位置だけです。<var>k</var> + 1 本のベクトルが、自由な位置が <var>k</var> 個しかない空間に押し込められているので、必ず線形従属になり、行列は特異になってしまいます。これは前提と矛盾します。ですから正則な <var>A</var> なら、ピボットは必ず見つかります。逆に言えば、もし本当に見つからなければ、安心して「これは特異行列です」と報告できます。</p>
+<h3>分解は必ず正しい</h3>
+<p>各ラウンドの始めにいつも成り立っている性質（ループ不変条件、loop invariant）を追いかけます。</p>
+<aside class="callout def"><p class="callout-title">ループ不変条件</p><p>第 <var>k</var> ラウンドの始めに、各行 <var>i</var> について、「<var>A</var> の第 <code>perm[i]</code> 行」は「今の第 <var>i</var> 行」に ∑ <code>L[i][j]</code> × (<var>U</var> の第 <var>j</var> 行) を足したものに等しい。ここで <var>j</var> は 0 から min(<var>i</var>, <var>k</var>) − 1 まで動く。</p></aside>
+<ul>
+  <li><strong>最初</strong>（<var>k</var> = 0）：<code>perm</code> は [0, 1, …] で、和は空なので、等式は「<var>A</var> の第 <var>i</var> 行 = 今の第 <var>i</var> 行」と言っているだけです。まだ何もしていないので両辺はもともと同じ行で、成り立ちます。</li>
+  <li><strong>行の入れ替え</strong>：行 <var>k</var> と行 <var>r</var> を入れ替えるとき、等式の両辺で使う三つのもの（今の行、<code>perm</code>、<var>L</var> にすでに記録した乗数）をすべていっしょに入れ替えるので、二つの等式は位置が入れ替わるだけで、やはり成り立ちます。コードで <code>U</code>、<code>L</code>、<code>perm</code> を同じループの中でいっしょに入れ替えているのはこのためです。</li>
+  <li><strong>消去</strong>：行 <var>i</var>（<var>i</var> &gt; <var>k</var>）は「古い行 <var>i</var> − <code>L[i][k]</code> × 行 <var>k</var>」になり、行 <var>k</var> はこの先もう変わらないので、それが <var>U</var> の第 <var>k</var> 行です。引いた部分を和の側に移すと、和に <var>j</var> = <var>k</var> の項が一つ増え、等式はやはり成り立ちます。</li>
+</ul>
+<p>すべて終わると、今の第 <var>i</var> 行は <var>U</var> の第 <var>i</var> 行で、等式は「<var>A</var> の第 <code>perm[i]</code> 行 = ∑<sub><var>j</var> &lt; <var>i</var></sub> <code>L[i][j]</code> × <var>U</var><sub><var>j</var></sub> + 1 × <var>U</var><sub><var>i</var></sub>」になります。右辺はちょうど <var>L</var><var>U</var> の第 <var>i</var> 行です。これで <var>P</var><var>A</var> = <var>L</var><var>U</var> が示せました。</p>
+
+<h2>LUP で逆行列を求める</h2>
+<p>逆行列そのものが本当に必要なこともあります。<var>A</var><sup>−1</sup> は <var>A</var><var>X</var> = <var>I</var> を満たす行列 <var>X</var> です。<var>X</var> と単位行列 <var>I</var> を一列ずつ分けて見ると、<var>X</var> の第 <var>j</var> 列は、連立方程式 <var>A</var><var>x</var> = <var>e</var><sub><var>j</var></sub> の解です。ここで <var>e</var><sub><var>j</var></sub> は <var>j</var> 番目だけが 1 で、ほかがすべて 0 のベクトルです。</p>
+<p>ですから逆行列を求めるには、LUP 分解を<strong>一回</strong>（Θ(<var>n</var><sup>3</sup>)）してから、前進代入と後退代入で <var>n</var> 個の連立方程式を解けば（それぞれ Θ(<var>n</var><sup>2</sup>)、合計 Θ(<var>n</var><sup>3</sup>)）、全体で Θ(<var>n</var><sup>3</sup>) です。本文の例 <var>A</var> = [[2, 1, −1], [4, 5, −3], [−2, 5, 2]] なら、ノートブックは次のように計算します。</p>
+<pre data-title="inverse_result.py"><code class="language-python">from fractions import Fraction as F
+
+A_inv = [[F(25, 18), F(-7, 18), F(1, 9)],
+         [F(-1, 9),  F(1, 9),   F(1, 9)],
+         [F(5, 3),   F(-2, 3),  F(1, 3)]]</code></pre>
+<p>どこか一マス選んで検算してみましょう。<var>A</var> の行 0 と <var>A</var><sup>−1</sup> の列 0 を掛けると、2 × 25/18 + 1 × (−1/9) + (−1) × 5/3 = 50/18 − 2/18 − 30/18 = 1 で、ちょうど単位行列の左上の 1 です。</p>
+<h3>逆行列を求めるのは、行列の積と同じくらい難しい</h3>
+<p>おもしろい事実があります。漸近的に見ると、「逆行列を求めること」と「行列の積」の難しさは同じなのです。片方の向きは簡単に実感できます。とても速く逆行列を求める方法があれば、それを使って掛け算ができます。<var>A</var>、<var>B</var> と単位行列を 3<var>n</var> × 3<var>n</var> の大きな行列に並べます。1 段目のブロックは [<var>I</var>, <var>A</var>, 0]、2 段目は [0, <var>I</var>, <var>B</var>]、3 段目は [0, 0, <var>I</var>] です。その逆行列は [[<var>I</var>, −<var>A</var>, <var>A</var><var>B</var>], [0, <var>I</var>, −<var>B</var>], [0, 0, <var>I</var>]] で（二つのブロック行列を掛けて確かめてみてください）、右上がちょうど求めたい <var>A</var><var>B</var> です。逆の向き（速い掛け算を使って逆行列を求める）も成り立ちますが、行列を四つのブロックに切って再帰的に処理する必要があり、証明が長くなるのでここでは扱いません。この結果からわかるのは、<a href="{{link:ch04}}">分割統治法</a>の章のシュトラッセンのアルゴリズムのように Θ(<var>n</var><sup>3</sup>) より速い掛け算があれば、逆行列も同じだけ速く求められる、ということです。</p>
+<aside class="callout warn"><p class="callout-title">よくある失敗</p><p><var>A</var><var>x</var> = <var>b</var> を解きたいだけなら、先に逆行列を求めてから掛けるのはやめましょう。LUP 分解と前進代入・後退代入で直接解くほうが、仕事量も少なく、誤差も小さくなります。</p></aside>
+
+<h2>対称正定値行列</h2>
+<p>とくに「お行儀がよく」、しかも実際によく出てくる行列の仲間があります。<strong>対称正定値行列（symmetric positive-definite matrix）</strong>です。対称とは <var>A</var> = <var>A</var><sup>T</sup>、つまり <var>A</var>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>] のことです。正定値とは、0 でないどんなベクトル <var>x</var> についても、</p>
+<div class="formula"><var>x</var><sup>T</sup><var>A</var><var>x</var> &gt; 0</div>
+<p>が成り立つことです。直感的には、<var>f</var>(<var>x</var>) = <var>x</var><sup>T</sup><var>A</var><var>x</var> を、上向きに開いたおわんだと思ってください。おわんの底はちょうど原点にあり、どの方向に進んでも上り坂です。たとえば <var>A</var> = [[4, 2], [2, 3]] なら、</p>
+<div class="formula"><var>x</var><sup>T</sup><var>A</var><var>x</var> = 4<var>x</var><sub>0</sub><sup>2</sup> + 4<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 3<var>x</var><sub>1</sub><sup>2</sup> = (2<var>x</var><sub>0</sub> + <var>x</var><sub>1</sub>)<sup>2</sup> + 2<var>x</var><sub>1</sub><sup>2</sup></div>
+<p>二つの二乗の和なので、0 になるのは <var>x</var><sub>0</sub> = <var>x</var><sub>1</sub> = 0 のときだけです。よって正定値です。反対に [[1, 2], [2, 1]] は正定値ではありません。<var>x</var> = (1, −1) とすると、1 − 4 + 1 = −2 になります。</p>
+<p>対称正定値行列には、便利な性質がいくつもあります。</p>
+<ul>
+  <li><strong>必ず逆行列をもちます。</strong>0 でない <var>x</var> で <var>A</var><var>x</var> = 0 となるものがあれば、<var>x</var><sup>T</sup><var>A</var><var>x</var> は 0 になり、正定値の定義に反します。</li>
+  <li><strong>対角線上の数はすべて正です。</strong><var>x</var> を <var>i</var> 番目だけが 1 のベクトルにすると、<var>x</var><sup>T</sup><var>A</var><var>x</var> はちょうど <var>A</var>[<var>i</var>][<var>i</var>] です。</li>
+  <li><strong>行を入れ替えなくても安全に LU 分解でき、しかもピボットはすべて正です。</strong>左上のどの <var>k</var> × <var>k</var> の小さなブロックも正定値なので（前の <var>k</var> 個の位置だけが 0 でない <var>x</var> を考えればわかります）、どれも逆行列をもちます。そして <var>k</var> 番目のピボットは、「左上の (<var>k</var> + 1) × (<var>k</var> + 1) ブロックの行列式」を「左上の <var>k</var> × <var>k</var> ブロックの行列式」で割ったものにちょうど等しく、どちらも正です。[[4, 2], [2, 3]] なら、ピボットは 4 と 3 − (2/4) × 2 = 2 です。</li>
+  <li>対称なので、分解の手間をさらに半分にして <var>A</var> = <var>R</var><sup>T</sup><var>R</var>（<var>R</var> は上三角行列）と書くこともできます。これはコレスキー分解（Cholesky decomposition）と呼ばれ、科学技術計算でとてもよく使われます。</li>
+</ul>
+<p>対称正定値行列がいちばんよく現れるのは、<var>A</var><sup>T</sup><var>A</var> という形です。<var>A</var> の各列が線形独立でありさえすれば、<var>x</var><sup>T</sup>(<var>A</var><sup>T</sup><var>A</var>)<var>x</var> = (<var>A</var><var>x</var>)<sup>T</sup>(<var>A</var><var>x</var>) はベクトル <var>A</var><var>x</var> の長さの二乗で、<var>x</var> が 0 でなければ <var>A</var><var>x</var> は零ベクトルにならないので、必ず 0 より大きくなります。次の節の最小二乗法で、この事実を使います。</p>
+
+<h2>最小二乗法：データに一本の線を引く</h2>
+<p>ユイさんは、「毎日タイピングを練習する時間」と「1 週間後に 1 分あたり何文字多く打てるようになったか」の関係を知りたくて、4 日分のデータを記録しました。1 時間練習すると 2 文字、2 時間で 3 文字、3 時間で 5 文字、4 時間で 6 文字の上達です。座標に描くと、四つの点はおおむね一本の斜めの線に沿って並んでいますが、ぴったり同じ直線の上にはありません。彼女は、練習時間と上達の関係を予測するために、「これらのデータをいちばんよく代表する」直線 <var>y</var> = <var>m</var><var>x</var> + <var>c</var> を見つけたいと考えました。</p>
+<p>直線がすべての点をちょうど通るように求めると、方程式 4 本、未知数 2 個（<var>m</var> と <var>c</var>）の連立方程式を解くことになります。方程式のほうが未知数より多いので、ふつうは解が一組もありません。そこで一歩ゆずって、直線を各点に「できるだけ近づける」ことにします。</p>
+<h3>残差と二乗和</h3>
+<p>各データ点 (<var>x</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>) について、同じ <var>x</var> での直線の高さは <var>m</var><var>x</var><sub><var>i</var></sub> + <var>c</var> です。その差 <var>r</var><sub><var>i</var></sub> = <var>y</var><sub><var>i</var></sub> − (<var>m</var><var>x</var><sub><var>i</var></sub> + <var>c</var>) を<strong>残差（residual）</strong>と呼びます。<strong>最小二乗法（least-squares approximation）</strong>が探すのは、残差の二乗和 ∑ <var>r</var><sub><var>i</var></sub><sup>2</sup> を最小にする <var>m</var> と <var>c</var> です。</p>
+<p>なぜ二乗なのでしょうか。二乗は決して負にならないので、プラスとマイナスの誤差が打ち消し合いません。大きな誤差はより重く罰せられます。そしていちばん大事なのは、二乗和が <var>m</var> と <var>c</var> についてなめらかな「おわん」の形をしていて、その底を見つけるには連立一次方程式を一つ解くだけでよく、とても効率的だということです。</p>
+<h3>正規方程式</h3>
+<p>問題を行列で書きます。<var>A</var> の第 <var>i</var> 行を [1, <var>x</var><sub><var>i</var></sub>]、係数ベクトルを (<var>c</var>, <var>m</var>)、データのベクトルを <var>y</var> とします。<var>A</var>·(<var>c</var>, <var>m</var>) をできるだけ <var>y</var> に近づけたいのです。</p>
+<p>ここには、とてもきれいな幾何的な直感があります。<var>c</var> と <var>m</var> をどう選んでも、<var>A</var>·(<var>c</var>, <var>m</var>) は <var>A</var> の二本の列ベクトルの組み合わせなので、すべて 4 次元空間の中のある「平面」の上にあります。平面上で <var>y</var> にいちばん近い点を探すには、<var>y</var> から平面へ<strong>垂直</strong>に線を下ろせばよいのです。校庭に立っているとき、壁にいちばん近い場所は、壁に向かってまっすぐ歩いてぶつかる点であるのと同じです。垂直とは、残差ベクトル <var>r</var> が <var>A</var> のどの列ベクトルとも垂直であること、つまり <var>A</var><sup>T</sup><var>r</var> = 0 です。<var>r</var> = <var>y</var> − <var>A</var>·(<var>c</var>, <var>m</var>) を代入すると、<strong>正規方程式（normal equations）</strong>が得られます。</p>
+<div class="formula"><var>A</var><sup>T</sup><var>A</var> · (<var>c</var>, <var>m</var>) = <var>A</var><sup>T</sup><var>y</var></div>
+<p>展開すると、2 × 2 の小さな連立方程式になります。</p>
+<div class="formula"><var>n</var>·<var>c</var> + (∑<var>x</var><sub><var>i</var></sub>)·<var>m</var> = ∑<var>y</var><sub><var>i</var></sub>　　(∑<var>x</var><sub><var>i</var></sub>)·<var>c</var> + (∑<var>x</var><sub><var>i</var></sub><sup>2</sup>)·<var>m</var> = ∑<var>x</var><sub><var>i</var></sub><var>y</var><sub><var>i</var></sub></div>
+<p>データ点の <var>x</var> がすべて同じでなければ、<var>A</var> の二本の列は線形独立で、<var>A</var><sup>T</sup><var>A</var> は対称正定値行列なので、答えは存在してただ一つに決まります。</p>
+<h3>計算してみよう</h3>
+<p>ユイさんの四つの点では、<var>n</var> = 4、∑<var>x</var> = 1 + 2 + 3 + 4 = 10、∑<var>x</var><sup>2</sup> = 1 + 4 + 9 + 16 = 30、∑<var>y</var> = 2 + 3 + 5 + 6 = 16、∑<var>x</var><var>y</var> = 2 + 6 + 15 + 24 = 47 です。正規方程式は次のとおりです。</p>
+<div class="formula">4<var>c</var> + 10<var>m</var> = 16　　10<var>c</var> + 30<var>m</var> = 47</div>
+<p>一つ目の式を 2.5 倍して二つ目から引くと 5<var>m</var> = 7 なので、<var>m</var> = 1.4 です。一つ目に戻すと 4<var>c</var> = 16 − 14 = 2、<var>c</var> = 0.5 です。いちばん合う直線は <var>y</var> = 1.4<var>x</var> + 0.5 で、1 時間多く練習するごとに、1 分あたり約 1.4 文字多く打てるようになる、ということです。四つの残差は 0.1、−0.3、0.3、−0.1 で、二乗和は 0.01 + 0.09 + 0.09 + 0.01 = 0.2 です。残差を足すとちょうど 0 になっていることに気づいたでしょうか。これは偶然ではありません。正規方程式の一つ目の式が言っているのが、まさに「残差の和は 0」ということなのです。</p>
+
+<figure class="viz" data-viz="ch28-least-squares">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">マス目をクリックするとデータ点を追加でき、データ点を押したままドラッグすると動かせます。いちばん合う直線がどう変わるか見てみましょう。</p>
+  <noscript><p>このインタラクティブな図解を使うには JavaScript を有効にしてください。上の文章による説明だけでも内容は完全にわかります。</p></noscript>
+</figure>
+
+<p>図解の最初には、ユイさんの四つの点が置いてあります。青い丸がデータ、青紫の線がいちばん合う直線、赤い点線が各点の残差です。下の表には、今の点たちの正規方程式と、求めた係数が表示されます。次のことを試してみてください。</p>
+<ul>
+  <li>「残差の二乗を描く」にチェックを入れると、各残差が本物の正方形になります。最小二乗法がしているのは、これらの正方形の面積の合計を最小にすることです。点を一つドラッグして、どの正方形が大きくなり、どれが小さくなるかを見てみましょう。</li>
+  <li>「外れ値を一つ加える」を押すと、右下にみんなから遠く離れた点が一つ置かれます。直線全体がその点にかなり引っぱられてゆがむのがわかるはずです。誤差を二乗で数えるので、遠く離れた点の影響はとくに大きくなります。これが最小二乗法で気をつけたいところです。</li>
+  <li>モデルを「放物線」に切り替えてみましょう。<var>y</var> = <var>a</var><var>x</var><sup>2</sup> + <var>b</var><var>x</var> + <var>c</var> は曲線ですが、未知数 <var>a</var>、<var>b</var>、<var>c</var> については線形のままです。<var>A</var> の各行を [1, <var>x</var><sub><var>i</var></sub>, <var>x</var><sub><var>i</var></sub><sup>2</sup>] にすれば、同じ正規方程式がそのまま使えます。3 × 3 になるだけです。</li>
+</ul>
+<div class="note">実務上のちょっとした注意：<var>A</var><sup>T</sup><var>A</var> を作ると、もとの数値誤差がより大きく増幅されてしまいます。そのため本格的な数値計算ライブラリでは、ふつう QR 分解という別の方法で最小二乗問題を解きます。とはいえ、どちらも求めている答えは同じで、正規方程式で最小二乗法を理解するのが、いちばんまっすぐな入り口です。</div>
+
+<h2>計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>やること</th><th>時間</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>前進代入・後退代入</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>三角形の連立方程式。<var>i</var> 番目の未知数でおよそ <var>i</var> 回の掛け算</td></tr>
+    <tr><td>LU 分解・LUP 分解</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>およそ <var>n</var><sup>3</sup>/3 回の掛け算。ピボット探しと行の入れ替えで増えるのは Θ(<var>n</var><sup>2</sup>) だけ</td></tr>
+    <tr><td>分解済みのとき、新しい <var>b</var> を一組解く</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>並べ替え、前進代入、後退代入</td></tr>
+    <tr><td>逆行列を求める</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>一回分解して <var>n</var> 個の方程式を解く。行列の積と同じくらい難しい</td></tr>
+    <tr><td>行列式</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>(−1)<sup>入れ替え回数</sup> × U の対角線の積。定義どおり展開すると Θ(<var>n</var> · <var>n</var>!)</td></tr>
+    <tr><td>最小二乗法（<var>N</var> 個の点、<var>k</var> 個の係数）</td><td>Θ(<var>N</var><var>k</var><sup>2</sup> + <var>k</var><sup>3</sup>)</td><td><var>A</var><sup>T</sup><var>A</var> を作るのに Θ(<var>N</var><var>k</var><sup>2</sup>)、それから <var>k</var> × <var>k</var> の方程式を解く</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary>LU 分解を使って、連立方程式 3<var>x</var><sub>0</sub> + <var>x</var><sub>1</sub> = 5、6<var>x</var><sub>0</sub> + 4<var>x</var><sub>1</sub> = 14 を解いてください（行の入れ替えは不要です）。</summary>
+  <p>ピボットは 3 で、行 1 の乗数は 6 ÷ 3 = 2 です。行 1 から行 0 の 2 倍を引くと、[6, 4] − 2 × [3, 1] = [0, 2]。したがって <var>U</var> = [[3, 1], [0, 2]]、<var>L</var> = [[1, 0], [2, 1]] です。</p>
+  <p>前進代入で <var>L</var><var>y</var> = (5, 14) を解くと、<var>y</var>[0] = 5、<var>y</var>[1] = 14 − 2 × 5 = 4 です。後退代入で <var>U</var><var>x</var> = <var>y</var> を解くと、<var>x</var>[1] = 4 ÷ 2 = 2、<var>x</var>[0] = (5 − 1 × 2) ÷ 3 = 1 です。もとの式に戻すと 3 + 2 = 5、6 + 8 = 14 で、どちらも合っています。</p>
+</details>
+<details class="exercise">
+  <summary>行列 [[0, 1], [1, 1]] は正則ですが、なぜ「行を入れ替えない」LU 分解をもたないのでしょうか。行を入れ替えるとどうなりますか。</summary>
+  <p><var>L</var> = [[1, 0], [<var>l</var>, 1]]、<var>U</var> = [[<var>u</var><sub>00</sub>, <var>u</var><sub>01</sub>], [0, <var>u</var><sub>11</sub>]] とします。掛けた結果の左上は <var>u</var><sub>00</sub> で、これが 0 でなければなりません。左下は <var>l</var> × <var>u</var><sub>00</sub> で、これが 1 でなければなりません。ところが <var>u</var><sub>00</sub> = 0 なら <var>l</var> × 0 はいつも 0 で、1 にはなりえません。ですから、そのような <var>L</var> と <var>U</var> は見つかりません。</p>
+  <p>二つの行を入れ替えると、行列は [[1, 1], [0, 1]] になり、これ自体がもう上三角行列です。したがって <var>L</var> = <var>I</var>、<var>U</var> = [[1, 1], [0, 1]]、<code>perm</code> = [1, 0] です。この例からわかるように、行の入れ替えは数値の安定のためだけでなく、どうしても必要な場合があるのです。</p>
+</details>
+<details class="exercise">
+  <summary>1000 × 1000 の行列 <var>A</var> に、100 通りの <var>b</var> を組み合わせて連立方程式を解きます。「毎回最初から消去する」のと「先に一回 LUP 分解する」のとでは、掛け算はそれぞれおよそ何回でしょうか。</summary>
+  <p>分解一回でおよそ <var>n</var><sup>3</sup>/3 ≈ 3.3 × 10<sup>8</sup> 回の掛け算、前進代入と後退代入でおよそ <var>n</var><sup>2</sup>/2 + <var>n</var><sup>2</sup>/2 = <var>n</var><sup>2</sup> = 10<sup>6</sup> 回です。</p>
+  <p>毎回最初から消去すると、100 × (3.3 × 10<sup>8</sup> + 10<sup>6</sup>) ≈ 3.3 × 10<sup>10</sup>。先に一回分解すると、3.3 × 10<sup>8</sup> + 100 × 10<sup>6</sup> ≈ 4.3 × 10<sup>8</sup>。およそ 77 倍の差です。分解のコストは一回払うだけで、そのあとの <var>b</var> はどれもとても安く済みます。これが消去を「記録しておく」ことの価値です。</p>
+</details>
+<details class="exercise">
+  <summary>最小二乗法で、三つの点 (0, 1)、(1, 1)、(2, 4) にいちばん合う直線を求め、残差が <var>x</var> と直交することを確かめてください。</summary>
+  <p><var>n</var> = 3、∑<var>x</var> = 3、∑<var>x</var><sup>2</sup> = 0 + 1 + 4 = 5、∑<var>y</var> = 6、∑<var>x</var><var>y</var> = 0 + 1 + 8 = 9 です。正規方程式は 3<var>c</var> + 3<var>m</var> = 6、3<var>c</var> + 5<var>m</var> = 9 です。二つ目から一つ目を引くと 2<var>m</var> = 3、<var>m</var> = 1.5 で、一つ目に戻すと <var>c</var> = (6 − 4.5) ÷ 3 = 0.5 です。直線は <var>y</var> = 1.5<var>x</var> + 0.5 です。</p>
+  <p>残差は 1 − 0.5 = 0.5、1 − 2 = −1、4 − 3.5 = 0.5 です。その和は 0 で、<var>x</var> との内積は 0 × 0.5 + 1 × (−1) + 2 × 0.5 = 0 なので、どちらとも直交しています。これがまさに正規方程式の言っていることです。残差の二乗和は 0.25 + 1 + 0.25 = 1.5 です。</p>
+</details>
+<details class="exercise">
+  <summary>[[2, −1], [−1, 2]] は対称正定値行列でしょうか。二通りの方法で確かめてください。</summary>
+  <p>一つ目の方法では、<var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> − 2<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 2<var>x</var><sub>1</sub><sup>2</sup> = <var>x</var><sub>0</sub><sup>2</sup> + <var>x</var><sub>1</sub><sup>2</sup> + (<var>x</var><sub>0</sub> − <var>x</var><sub>1</sub>)<sup>2</sup> を直接見ます。三つの二乗の和なので、0 になるのは <var>x</var> が零ベクトルのときだけです。よって正定値です。</p>
+  <p>二つ目の方法では、行を入れ替えずに消去します。最初のピボットは 2 で、行 1 の乗数は −1/2、消去後の右下は 2 − (−1/2) × (−1) = 3/2 です。二つのピボット 2 と 3/2 がどちらも正なので、正定値です。この行列は、「一列に並んだばね」や「一本の弦の振動」をシミュレーションするときによく現れます。</p>
+</details>
+
+{{practice}}
+
+<h2>次に読むもの</h2>
+<p>この章で扱ったのは「等式」でした。どのレシートも、ちょうどある金額に等しくなっています。もし条件が「以下」「以上」のような不等式になり、しかも条件を満たす答えの中からいちばん良いものを選びたいとしたら？それが次の章<a href="{{link:ch29}}">線形計画法</a>のテーマです。この章の「ピボット」と「消去」が、別の姿でもう一度登場します。行列の基礎をしっかり固めたいなら、<a href="{{link:appD}}">行列</a>の付録に戻ってみてください。そして<a href="{{link:ch30}}">多項式と高速フーリエ変換</a>まで進むと、「係数を点の値に変える」ことも実は行列とベクトルの積であり、その行列がとくに美しいおかげで Θ(<var>n</var><sup>2</sup>) よりずっと速く計算できることがわかります。</p>

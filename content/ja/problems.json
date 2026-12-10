@@ -1,0 +1,263 @@
+{
+  "code/problems/cpe/uva10034_freckles.py": {
+    "algo": "最小全域木（密グラフ上の O(V²) のプリム法）"
+  },
+  "code/problems/cpe/uva10041_vitos_family.py": {
+    "algo": "クイックセレクト（クイックソートの「ピボットを選んで二つに分ける」考え方で中央値を求める）"
+  },
+  "code/problems/cpe/uva10080_gopher_ii.py": {
+    "algo": "二部グラフの最大マッチング（増加パス）"
+  },
+  "code/problems/cpe/uva10107_what_is_the_median.py": {
+    "algo": "挿入ソートの考え方（bisect.insort で、常にソート済みのリストへ新しい数を挿入する）"
+  },
+  "code/problems/cpe/uva10171_meeting_prof_miguel.py": {
+    "algo": "フロイド–ワーシャル法による全点対最短路（二つのグラフでそれぞれ一回ずつ実行）"
+  },
+  "code/problems/cpe/uva10235_simply_emirp.py": {
+    "algo": "エラトステネスの篩（先に素数表を作っておき、あとは各クエリ O(1)）"
+  },
+  "code/problems/cpe/uva10327_flip_sort.py": {
+    "algo": "バブルソート（隣どうしの交換回数、つまり転倒数）"
+  },
+  "code/problems/cpe/uva10405_longest_common_subsequence.py": {
+    "algo": "動的計画法（最長共通部分列、表は 2 行だけ保持）"
+  },
+  "code/problems/cpe/uva10474_where_is_the_marble.py": {
+    "algo": "先にソートし、二分探索で「x 以上になる最初の位置」を求める（lower_bound）"
+  },
+  "code/problems/cpe/uva10583_ubiquitous_religions.py": {
+    "algo": "素集合データ構造（Union-Find、ランクによる併合 + 経路圧縮）"
+  },
+  "code/problems/cpe/uva10608_friends.py": {
+    "algo": "素集合データ構造（Union-Find、サイズによる併合 + 経路圧縮）、あわせて各グループの人数も記録"
+  },
+  "code/problems/cpe/uva10810_ultra_quicksort.py": {
+    "algo": "マージソート（マージしながら転倒数を数える）、ボトムアップのループで実装"
+  },
+  "code/problems/cpe/uva10986_sending_email.py": {
+    "algo": "ダイクストラ法による最短路（heapq を優先度付きキューとして使う）"
+  },
+  "code/problems/cpe/uva11462_age_sort.py": {
+    "algo": "計数ソート（値の範囲が小さいので、各値の出現回数を数えるだけ）"
+  },
+  "code/problems/cpe/uva299_train_swapping.py": {
+    "algo": "バブルソート（隣どうしの交換回数を数える）"
+  },
+  "code/problems/cpe/uva374_big_mod.py": {
+    "algo": "繰り返し二乗法によるべき乗剰余（modular exponentiation by repeated squaring）"
+  },
+  "code/problems/cpe/uva439_knight_moves.py": {
+    "algo": "幅優先探索（BFS）で 8 × 8 の盤上の最少手数を求める"
+  },
+  "code/problems/cpe/uva455_periodic_strings.py": {
+    "algo": "KMP の接頭辞関数 π（接頭辞と接尾辞が一致する最長の長さから最小周期が決まる）"
+  },
+  "code/problems/cpe/uva514_rails.py": {
+    "algo": "スタック（stack）によるシミュレーション"
+  },
+  "code/problems/cpe/uva532_dungeon_master.py": {
+    "algo": "三次元の幅優先探索（BFS）"
+  },
+  "code/problems/cpe/uva558_wormholes.py": {
+    "algo": "ベルマン–フォード法による負閉路の検出"
+  },
+  "code/problems/cpe/uva572_oil_deposits.py": {
+    "algo": "グラフ探索（自前のスタックを使った DFS）、連結成分"
+  },
+  "code/problems/cpe/uva674_coin_change.py": {
+    "algo": "動的計画法（組み合わせの数え上げ：額面を一種類ずつ加えていき、同じ硬貨の組を並び順違いで重複して数えない）"
+  },
+  "code/problems/cpe/uva820_internet_bandwidth.py": {
+    "algo": "最大フロー（Edmonds–Karp 法：残余ネットワーク上で BFS により増加パスを探す）"
+  },
+  "code/problems/leetcode/0001_two_sum.py": {
+    "algo": "ハッシュ表（Python の dict）"
+  },
+  "code/problems/leetcode/0020_valid_parentheses.py": {
+    "algo": "スタック（stack）"
+  },
+  "code/problems/leetcode/0028_find_the_index_of_the_first_occurrence_in_a_string.py": {
+    "algo": "KMP 法による文字列照合（接頭辞関数 π）"
+  },
+  "code/problems/leetcode/0033_search_in_rotated_sorted_array.py": {
+    "algo": "二分探索"
+  },
+  "code/problems/leetcode/0034_find_first_and_last_position_of_element_in_sorted_array.py": {
+    "algo": "二分探索（lower_bound / upper_bound）"
+  },
+  "code/problems/leetcode/0035_search_insert_position.py": {
+    "algo": "二分探索"
+  },
+  "code/problems/leetcode/0043_multiply_strings.py": {
+    "algo": "筆算の掛け算（各桁を係数とみなして多項式の積をとり、最後に繰り上げる）。入力がとても長いときは FFT に切り替えられる"
+  },
+  "code/problems/leetcode/0048_rotate_image.py": {
+    "algo": "行列の転置 + 各行の左右反転（インプレース、追加領域 O(1)）"
+  },
+  "code/problems/leetcode/0050_powx_n.py": {
+    "algo": "分割統治法（高速べき乗、繰り返し二乗法）"
+  },
+  "code/problems/leetcode/0053_maximum_subarray.py": {
+    "algo": "Kadane のアルゴリズム（比較用に O(n log n) の分割統治法による解法も掲載）"
+  },
+  "code/problems/leetcode/0069_sqrtx.py": {
+    "algo": "二分探索（答えそのものを二分探索する）"
+  },
+  "code/problems/leetcode/0072_edit_distance.py": {
+    "algo": "動的計画法（二次元の表、2 行だけ保持して省メモリ）"
+  },
+  "code/problems/leetcode/0075_sort_colors.py": {
+    "algo": "クイックソートの三方向分割"
+  },
+  "code/problems/leetcode/0088_merge_sorted_array.py": {
+    "algo": "マージソートの「マージ」ステップ（後ろから埋めていく）"
+  },
+  "code/problems/leetcode/0098_validate_binary_search_tree.py": {
+    "algo": "二分探索木の通りがけ順の走査（スタックを使ったループ版）"
+  },
+  "code/problems/leetcode/0102_binary_tree_level_order_traversal.py": {
+    "algo": "幅優先探索（BFS、1 層ずつまとめて処理）"
+  },
+  "code/problems/leetcode/0127_word_ladder.py": {
+    "algo": "幅優先探索（BFS）"
+  },
+  "code/problems/leetcode/0146_lru_cache.py": {
+    "algo": "ハッシュ表 + 番兵つき双方向連結リスト"
+  },
+  "code/problems/leetcode/0147_insertion_sort_list.py": {
+    "algo": "挿入ソート"
+  },
+  "code/problems/leetcode/0148_sort_list.py": {
+    "algo": "マージソート（ボトムアップ、再帰を使わない版）"
+  },
+  "code/problems/leetcode/0164_maximum_gap.py": {
+    "algo": "バケットソートの考え方 + 鳩の巣原理（各バケットの最小値と最大値だけを記録）"
+  },
+  "code/problems/leetcode/0200_number_of_islands.py": {
+    "algo": "幅優先探索（BFS）"
+  },
+  "code/problems/leetcode/0204_count_primes.py": {
+    "algo": "エラトステネスの篩（Sieve of Eratosthenes）"
+  },
+  "code/problems/leetcode/0207_course_schedule.py": {
+    "algo": "トポロジカルソート（Kahn のアルゴリズム、入次数 + キュー）、有向グラフの閉路検出"
+  },
+  "code/problems/leetcode/0210_course_schedule_ii.py": {
+    "algo": "トポロジカルソート（DFS の終了時刻の降順に並べる）"
+  },
+  "code/problems/leetcode/0214_shortest_palindrome.py": {
+    "algo": "KMP の接頭辞関数 π（回文になっている最長の先頭部分を探す）"
+  },
+  "code/problems/leetcode/0215_kth_largest_element_in_an_array.py": {
+    "algo": "クイックセレクト Quickselect（ランダムなピボット + 三方向分割）"
+  },
+  "code/problems/leetcode/0230_kth_smallest_element_in_a_bst.py": {
+    "algo": "二分探索木の通りがけ順の走査（k 番目まで来たら止まる）"
+  },
+  "code/problems/leetcode/0232_implement_queue_using_stacks.py": {
+    "algo": "二つのスタックで作るキュー（償却解析）"
+  },
+  "code/problems/leetcode/0278_first_bad_version.py": {
+    "algo": "二分探索（境界を探す）"
+  },
+  "code/problems/leetcode/0300_longest_increasing_subsequence.py": {
+    "algo": "動的計画法の考え方を二分探索で高速化（「各長さについて、末尾をどこまで小さくできるか」）"
+  },
+  "code/problems/leetcode/0322_coin_change.py": {
+    "algo": "動的計画法（ボトムアップで表を埋める：各金額を作るのに必要な最少の硬貨枚数）"
+  },
+  "code/problems/leetcode/0347_top_k_frequent_elements.py": {
+    "algo": "ハッシュ表で数える + サイズ k の最小ヒープ（上位 k 件）"
+  },
+  "code/problems/leetcode/0382_linked_list_random_node.py": {
+    "algo": "リザーバーサンプリング（reservoir sampling）"
+  },
+  "code/problems/leetcode/0384_shuffle_an_array.py": {
+    "algo": "Fisher–Yates のシャッフル"
+  },
+  "code/problems/leetcode/0435_non_overlapping_intervals.py": {
+    "algo": "貪欲法（区間スケジューリング：終了時刻でソートし、いつも一番早く終わるものを残す）"
+  },
+  "code/problems/leetcode/0450_delete_node_in_a_bst.py": {
+    "algo": "二分探索木からの削除（三つの場合分け + 後続ノードが代わりに入る）"
+  },
+  "code/problems/leetcode/0455_assign_cookies.py": {
+    "algo": "貪欲法（ソートしてから 2 つのポインタで進める：各クッキーを「満腹にできて、しかも食欲がいちばん小さい」子どもに渡す）"
+  },
+  "code/problems/leetcode/0493_reverse_pairs.py": {
+    "algo": "マージソート（マージの直前に、ついでに数える）"
+  },
+  "code/problems/leetcode/0547_number_of_provinces.py": {
+    "algo": "素集合データ構造（Union-Find、ランクによる併合 + 経路圧縮）"
+  },
+  "code/problems/leetcode/0587_erect_the_fence.py": {
+    "algo": "凸包（Andrew のモノトーンチェーン法）、辺上の共線点も残す"
+  },
+  "code/problems/leetcode/0684_redundant_connection.py": {
+    "algo": "素集合データ構造（Union-Find）で「この辺を加えると閉路ができるか」を検出"
+  },
+  "code/problems/leetcode/0698_partition_to_k_equal_sum_subsets.py": {
+    "algo": "ビット DP（bitmask DP）。部分和問題の仲間で、NP 完全問題"
+  },
+  "code/problems/leetcode/0701_insert_into_a_binary_search_tree.py": {
+    "algo": "二分探索木への挿入（見つからなくなるまで探索する）"
+  },
+  "code/problems/leetcode/0703_kth_largest_element_in_a_stream.py": {
+    "algo": "サイズ k の最小ヒープ（上位 k 件を常に保つ）"
+  },
+  "code/problems/leetcode/0704_binary_search.py": {
+    "algo": "二分探索"
+  },
+  "code/problems/leetcode/0705_design_hashset.py": {
+    "algo": "ハッシュ表（チェイン法）、負荷率が高くなりすぎたら表を 2 倍にする"
+  },
+  "code/problems/leetcode/0721_accounts_merge.py": {
+    "algo": "素集合データ構造（Union-Find）、email を要素とし、同じアカウント内の email どうしを併合"
+  },
+  "code/problems/leetcode/0729_my_calendar_i.py": {
+    "algo": "区間木での重なり探索（探索木の各ノードに、部分木の中で最も遅い終了時刻も記録する）"
+  },
+  "code/problems/leetcode/0743_network_delay_time.py": {
+    "algo": "ダイクストラ法による最短路"
+  },
+  "code/problems/leetcode/0787_cheapest_flights_within_k_stops.py": {
+    "algo": "ベルマン–フォード法（ラウンド数を制限）"
+  },
+  "code/problems/leetcode/0797_all_paths_from_source_to_target.py": {
+    "algo": "深さ優先探索（DFS）+ バックトラッキング、有向非巡回グラフ"
+  },
+  "code/problems/leetcode/0875_koko_eating_bananas.py": {
+    "algo": "二分探索（答えそのものを二分探索する）"
+  },
+  "code/problems/leetcode/0912_sort_an_array.py": {
+    "algo": "マージソート"
+  },
+  "code/problems/leetcode/0943_find_the_shortest_superstring.py": {
+    "algo": "ビット DP（巡回セールスマン問題の Held–Karp 法に近い）。貪欲マージはよく使われる近似アルゴリズム"
+  },
+  "code/problems/leetcode/0973_k_closest_points_to_origin.py": {
+    "algo": "Quickselect（距離の 2 乗を基準に、分割するだけでソートはしない）"
+  },
+  "code/problems/leetcode/0994_rotting_oranges.py": {
+    "algo": "多始点の幅優先探索（multi-source BFS）"
+  },
+  "code/problems/leetcode/1091_shortest_path_in_binary_matrix.py": {
+    "algo": "幅優先探索（BFS、8 方向）"
+  },
+  "code/problems/leetcode/1114_print_in_order.py": {
+    "algo": "fork-join 並列モデル、計算 DAG の前後関係（threading.Event で同期）"
+  },
+  "code/problems/leetcode/1334_find_the_city_with_the_smallest_number_of_neighbors_at_a_threshold_distance.py": {
+    "algo": "フロイド–ワーシャル法による全点対最短路"
+  },
+  "code/problems/leetcode/1514_path_with_maximum_probability.py": {
+    "algo": "ダイクストラ法による最短路（成功確率が最大の経路を探すように変更）"
+  },
+  "code/problems/leetcode/1584_min_cost_to_connect_all_points.py": {
+    "algo": "最小全域木（密グラフ上の O(V²) のプリム法）"
+  },
+  "code/problems/leetcode/1631_path_with_minimum_effort.py": {
+    "algo": "ダイクストラ法による最短路（経路のコストを「途中で最大の高低差」に置き換える）"
+  }
+}

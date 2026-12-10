@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>貪欲法（グリーディ法）をわかりやすく図解：活動選択問題・ハフマン符号・交換論法｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="貪欲法（グリーディ法）をインタラクティブな図解でわかりやすく解説します。活動選択ではなぜ終了がいちばん早いものを選ぶのか、交換論法で貪欲法が損をしないことをどう示すか、貪欲法が失敗する例（硬貨 1・3・4 円と 0/1 ナップサック）、優先度付きキューで作るハフマン符号、オフラインのキャッシュまで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/techniques/greedy/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/techniques/greedy/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/techniques/greedy/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/techniques/greedy/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/techniques/greedy/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="貪欲法（Greedy Algorithms）">
+<meta property="og:description" content="貪欲法（グリーディ法）をインタラクティブな図解でわかりやすく解説します。活動選択ではなぜ終了がいちばん早いものを選ぶのか、交換論法で貪欲法が損をしないことをどう示すか、貪欲法が失敗する例（硬貨 1・3・4 円と 0/1 ナップサック）、優先度付きキューで作るハフマン符号、オフラインのキャッシュまで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/techniques/greedy/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/greedy.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "貪欲法（Greedy Algorithms）",
+   "description": "貪欲法（グリーディ法）をインタラクティブな図解でわかりやすく解説します。活動選択ではなぜ終了がいちばん早いものを選ぶのか、交換論法で貪欲法が損をしないことをどう示すか、貪欲法が失敗する例（硬貨 1・3・4 円と 0/1 ナップサック）、優先度付きキューで作るハフマン符号、オフラインのキャッシュまで。",
+   "url": "https://algorithm.sectools.tw/ja/techniques/greedy/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "貪欲法",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT22M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "貪欲法",
+     "item": "https://algorithm.sectools.tw/ja/techniques/greedy/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch15" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../techniques/greedy/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/techniques/greedy/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/techniques/greedy/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15" aria-current="page"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-IV">第 IV 部　高度な設計と解析の手法</a></li><li aria-current="page">貪欲法</li></ol></nav>
+<p class="eyebrow">第 15 章 · 第 IV 部 高度な設計と解析の手法</p>
+<h1>貪欲法（Greedy Algorithms）</h1>
+<p class="en" lang="en">Greedy Algorithms</p>
+<ul class="chips"><li>約 22 分</li><li>インタラクティブ図解 × 2</li><li>Python ノートブック</li><li>第 3 版では第 16 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">前の章の動的計画法は、ありうる選択をすべて一通り試してから、いちばん良いものを選びました。でも、そこまで複雑ではない問題もあります。どの一手にも「いちばん良さそうな」選択があり、それをそのまま選べば正しく、振り返る必要はまったくありません。こうしたやり方を貪欲法（greedy algorithm）と呼びます。書くのは短く、動かすと速い。難しいのはただ 1 つ、それが本当に正しいと確かめなければならないことです。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>お店でレジを担当しているとします。32 円のお菓子を買ったお客さんが 100 円玉を出したので、68 円のおつりを渡します。たいていの人は自然にこうするでしょう。まず 50 円玉を 1 枚、残りは 18 円。次に 10 円玉を 1 枚、残りは 8 円。次に 5 円玉を 1 枚、残りは 3 円。最後に 1 円玉を 3 枚。毎回「残りの金額を超えない、いちばん大きい硬貨」を出して、全部で 6 枚。そしてこれが最少の枚数です。</p>
+<p>これが貪欲法です。<strong>どの一手でも、その時点でいちばん良く見える選択をして、一度選んだらもう変えない。</strong>動的計画法のように先にすべての部分問題の答えを計算しておくのではなく、進みながら決めていくので、とても効率的です。</p>
+<p>では、ある国の硬貨が 1 円、3 円、4 円の 3 種類しかないと想像してください。6 円のおつりを出すとき、貪欲なやり方ではまず 4 円を出し、残りの 2 円に 1 円を 2 枚出して、全部で 3 枚です。ところが 3 円を 2 枚出せば 2 枚で済みます！同じ方法でも、硬貨の組み合わせが変わるとうまくいかなくなるのです。</p>
+<p>ですから、この章でいちばん大事なテーマは「どう貪欲になるか」ではなく、「どんなときに安心して貪欲になれるか」です。まず貪欲法が完全に正しい有名な問題を見て、それを証明する方法を身につけます。次に、貪欲法がどこでつまずくかを見ます。最後に、とても美しい応用であるハフマン符号を紹介します。</p>
+
+<h2 id="s2">活動選択問題</h2>
+<p>学校に人気の教室が 1 つあり、たくさんの部活やサークルがそこで活動したがっています。どの活動にも決まった開始時刻と終了時刻があり、同じ時間に教室を使えるのは 1 つの活動だけです（ある活動が終わったその瞬間から、次の活動を始められます）。教室を管理するあなたは、<strong>開ける活動の数をできるだけ多く</strong>したいと考えています。どの活動を選べばよいでしょうか。</p>
+<p>この問題を<strong>活動選択問題（activity selection）</strong>と呼びます。それぞれの活動を時間軸上の区間 [開始, 終了) と考えると、どの 2 つも重ならない区間をできるだけたくさん選ぶ問題になります。</p>
+<p>貪欲な考え方はいろいろ思いつきます。「開始がいちばん早いものから選ぶ」「いちばん短いものから選ぶ」「ほかと重なる数がいちばん少ないものから選ぶ」。どれももっともらしく聞こえますが、正しいのは別のものです。<strong>終了がいちばん早いものから選ぶ</strong>のです。直感的にはこうです。早く終わる活動ほど教室が早く空き、あとに残る時間が多くなります。いちばん早く終わる活動を先に入れておけば、未来への影響がいちばん小さく済みます。</p>
+
+<h3>インタラクティブな図解</h3>
+<p>1 行が 1 つの活動で、横棒は開始時刻から終了時刻まで描かれ、下の数字が時間軸です。紫の破線は「選んだ活動のうち、いちばん遅い終了時刻」を示します。黄色が検討中の活動、緑が選んだ活動、赤は選んだ活動と重なることを表します。</p>
+<p>「終了がいちばん早い」を再生し終えたら、「貪欲ルール」をほかの 2 つに切り替えたり、それらが失敗する例のボタンを押したりして、もっともらしいルールがどう間違えるのかを自分の目で確かめてみてください。</p>
+
+<figure class="viz" data-viz="ch15-activity">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="活動選択の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">select_activities</span>(intervals):</li><li>    order = <span class="tok-b">sorted</span>(intervals, key=<span class="tok-k">lambda</span> a: a[<span class="tok-n">1</span>])  <span class="tok-c"># 終了時刻</span></li><li>    chosen = []</li><li>    last_finish = <span class="tok-n">0</span>               <span class="tok-c"># 選んだ活動のうち最も遅い終了時刻</span></li><li>    <span class="tok-k">for</span> start, finish <span class="tok-k">in</span> order:</li><li>        <span class="tok-k">if</span> start &gt;= last_finish:  <span class="tok-c"># 選んだ活動と重ならない</span></li><li>            chosen.append((start, finish))</li><li>            last_finish = finish</li><li>        <span class="tok-k">else</span>:</li><li>            <span class="tok-k">continue</span>              <span class="tok-c"># 重なるので、この活動は飛ばす</span></li><li>    <span class="tok-k">return</span> chosen</li></ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>1 ステップずつ見ていく</h3>
+<p>最初の例には A から J までの 10 個の活動があります。終了時刻の順に並べると、A（0 から 2）、D（3 から 4）、B（1 から 5）、E（4 から 6）、C（2 から 7）、G（6 から 9）、H（8 から 10）、F（5 から 11）、J（10 から 13）、I（9 から 14）となります。</p>
+<p>はじめはまだ何も選んでいません。A がいちばん早く終わるので選び、いちばん遅い終了時刻は 2 になります。次の D は 3 に始まり、2 より早くないので選び、終了時刻は 4 になります。B は 1 に始まり、4 より早いので D とぶつかり、飛ばします。E はちょうど 4 に始まり、その瞬間に教室が空くので選びます。C は飛ばし、G は 6 に始まるので選び、H は 8 に始まって G の 9 より早いので飛ばし、F も飛ばし、J は 10 に始まるので選び、I は飛ばします。最後に選ばれるのは A、D、E、G、J の 5 つの活動です。</p>
+<p>この過程全体で必要なのは <code>last_finish</code> という数 1 つだけだという点に注目してください。活動は終了時刻の順に並んでいるので、選んだ活動のうち最後に選んだものが必ずいちばん遅く終わります。新しい活動はそれより早く始まりさえしなければ、選んだどの活動とも重なりません。</p>
+<p>図解でほかのルールに切り替えるのは、コードの 2 行目でソートに使う <code>key</code> を取り替えるのにあたります。「開始がいちばん早い」は <code>key=lambda a: a[0]</code>、「いちばん短い」は <code>key=lambda a: a[1] - a[0]</code> です。ただし「いちばん短い」は活動を時間の順に検討するわけではないので、<code>last_finish</code> だけを見るのでは足りず、選んだ活動 1 つ 1 つと重なっていないかを比べる必要があります。そのため、このルールのときは図解に紫の破線は描かれません。</p>
+
+<h3>「終了がいちばん早い」がなぜ損をしないのか</h3>
+<p>この小節は証明です。初めて読むときは飛ばして、章全体を読んでから戻ってきてもかまいません。ここで使う方法は<strong>交換論法（exchange argument）</strong>と呼ばれ、貪欲法を証明するときにいちばんよく使う道具なので、ゆっくり味わってみる価値があります。</p>
+<p>すべての活動のうち、いちばん早く終わるものを <var>a</var> とします。示したいのは次のことです。<strong>数が最大になる組み合わせのうち、<var>a</var> を含むものが必ず存在する。</strong></p>
+<p>数が最大になる組み合わせを 1 つ適当に取り、<var>O</var> と呼びます。<var>O</var> の活動を時間の順に並べ、最初のものを <var>b</var> とします。<var>b</var> がそのまま <var>a</var> なら、何も証明することはありません。そうでなければ、<var>O</var> から <var>b</var> を取り除き、代わりに <var>a</var> を入れます。これで <var>O</var> のほかの活動と重なることはないでしょうか。ありません。<var>O</var> のほかの活動はどれも <var>b</var> が終わってから始まり、<var>a</var> はすべての活動の中でいちばん早く終わるので、<var>a</var> の終わりは <var>b</var> より遅くはなく、当然それらとぶつかることもありません。入れ替えたあとも活動の数はもとと同じなので、これも数が最大になる組み合わせで、しかも <var>a</var> を含んでいます。</p>
+<p><var>a</var> を選んだあとに残る問題は、「<var>a</var> が終わってから始まる活動の中から、最大でいくつ選べるか」です。これはまた同じ種類の、もっと小さな活動選択問題なので、同じ議論をもう一度使えます。これを順に続けていけば、毎回いちばん早く終わるものを選ぶと、最後に得られる数が必ず最大になることが証明できます。</p>
+<aside class="callout key"><p class="callout-title">ポイント</p><p>交換論法の型はこうです。どんな最適解を持ってきても、そのある選択を「貪欲な選択に取り替え」られて、しかも悪くならないことを示す。そうすれば、貪欲な選択は少なくとも最適解と同じくらい良いことが保証されます。次の節のハフマン符号やオフラインのキャッシュ、そしてこのあとの<a href="../../../ja/graph/minimum-spanning-trees/">最小全域木</a>も、この手で証明します。</p></aside>
+
+<h3>ほかのルールはなぜ失敗するのか</h3>
+<p>「ある貪欲ルールが間違っている」ことを示すのは、ずっと簡単です。反例を 1 つ見つければよいのです。</p>
+<ul>
+  <li><strong>開始がいちばん早いものから選ぶ：</strong>とても長い活動がいちばん早く始まる（たとえば 0 から 10）と、それが時間をまるごと独占してしまいます。図解の反例では、このルールは 2 つの活動しか選べませんが、正しい答えは 5 つです。</li>
+  <li><strong>いちばん短いものから選ぶ：</strong>とても短い活動が、ちょうど 2 つの活動の境目にまたがっていることがあります。たとえば [0, 5)、[4, 7)、[6, 11) の 3 つでは、いちばん短いのは真ん中の [4, 7) ですが、それを選ぶと左右の 2 つがどちらもそれと重なってしまいます。選ばなければ、左右の 2 つを両方とも開けるのに、です。</li>
+  <li><strong>ほかと重なる数がいちばん少ないものから選ぶ：</strong>このルールの反例は見つけにくいのですが、ちゃんと存在します。組み立てるのに活動がたくさん必要なだけです。巧妙に見えるルールほど証明が必要で、直感だけに頼ってはいけません。</li>
+</ul>
+
+<h3>どれくらい時間がかかるか</h3>
+<p>ソートに O(<var>n</var> log <var>n</var>)、1 回の走査に O(<var>n</var>) なので、全体で O(<var>n</var> log <var>n</var>) です。活動がはじめから終了時刻の順に並んでいれば、Θ(<var>n</var>) で済みます。</p>
+<p>実はこの問題は動的計画法でも解けます。部分問題は「ある 2 つの活動のあいだに、最大でいくつの活動を詰め込めるか」で、各マスで間にある活動をすべて試すので、Θ(<var>n</var><sup>3</sup>) の時間がかかります。貪欲な選択が正しいとわかれば、試す必要などなく、いちばん早く終わるものを選べばよいことがわかります。こうして大きな表が 1 回の走査にまで縮むのです。これが貪欲法の魅力です。</p>
+
+<h2 id="s3">貪欲法の要素</h2>
+<p>活動選択の例から、ある問題を貪欲法で解けるために必要な 2 つの性質をまとめることができます。</p>
+<ul>
+  <li><strong>貪欲選択性（greedy-choice property）：</strong>最初の一手がちょうど貪欲な選択になっている最適解が存在する、という性質です。言いかえると、部分問題の答えを知らなくても、先に選択をしてしまえます。動的計画法はちょうど逆で、各部分問題の答えを先に知ってからでないと、どう選ぶかを決められません。</li>
+  <li><strong>最適部分構造（optimal substructure）：</strong>貪欲な選択をしたあとに残る部分問題の最適解に、その選択を加えたものが、もとの問題の最適解になる、という性質です。これは前の章の動的計画法に必要だった性質と同じものです。</li>
+</ul>
+<p>ですから、貪欲法を設計するときは、たいてい次の 3 つのステップを踏みます。</p>
+<ol class="steps">
+  <li>問題を「1 つ選択をしたら、解くべき部分問題が 1 つだけ残る」形に整理する。</li>
+  <li>貪欲な選択を含む最適解が必ず存在することを証明する（たいていは交換論法を使います）。</li>
+  <li>貪欲な選択に部分問題の最適解を加えたものが、全体の最適解になることを証明する。</li>
+</ol>
+
+<h3>貪欲法がつまずくところ：0/1 ナップサック</h3>
+<p>ナップサックには重さ 6 まで入り、品物が 3 つあります：（重さ 2、価値 5）、（重さ 3、価値 7）、（重さ 4、価値 9）。品物を切り分けて一部だけ入れられるなら、これを<strong>分数ナップサック問題（fractional knapsack）</strong>と呼び、毎回「価値 ÷ 重さ」がいちばん高い品物から入れれば正解です。3 つの品物の比は順に 2.5、2.33、2.25 なので、まず 1 つ目と 2 つ目を丸ごと入れ（重さ 5、価値 12）、残りの容量 1 に 3 つ目の 4 分の 1（価値 2.25）を入れて、合計 14.25。これがいちばん良い答えです。</p>
+<p>ところが、どの品物も丸ごと入れるか入れないかしか選べないなら、これを <strong>0/1 ナップサック問題</strong>と呼び、同じ貪欲法ではまず 1 つ目と 2 つ目を入れ、残りの容量 1 には何も入らず、12 にしかなりません。いちばん良いのは 1 つ目と 3 つ目で、ちょうど 6 いっぱいに入って価値は 14 です。違いはこうです。丸ごと入れるときは、比がいちばん高い品物が「無駄になる空間」を残してしまうことがあり、その無駄はすべての組み合わせを見てみないとわかりません。そのため 0/1 ナップサックには<a href="../../../ja/techniques/dynamic-programming/">動的計画法</a>が必要で、分数ナップサックなら貪欲法で十分なのです。</p>
+
+<h3>貪欲法がつまずくところ：硬貨 1、3、4</h3>
+<p>最初のおつりの問題に戻りましょう。日本の硬貨 1、5、10、50、100、500 円なら、貪欲法でおつりを出すといつも最少の枚数になります。ところが硬貨が 1、3、4 円だと、6 円のおつりで間違えます。日本の硬貨のように「貪欲法がそのまま最適」になる額面の組を、<strong>標準的な硬貨体系（canonical coin system）</strong>と呼びます。たいていの国の硬貨はこのように設計されているので、レジの係の人は動的計画法を解かなくても、いちばん少ない枚数のおつりを出せるのです。</p>
+<p>では硬貨が 1、7、10 円だったらどうでしょう。14 円のおつりを出すとき、貪欲法は 10 + 1 + 1 + 1 + 1 で 5 枚使いますが、7 + 7 なら 2 枚で済みます。ノートブックでは、貪欲なおつりが失敗する最小の金額を自動で見つける小さなプログラムを書きます。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>「この貪欲法は、試した例ではどれも正しかった」というのは、それが正しいという意味ではありません。貪欲法は小さな例ではうまくいくことが多いのに、ある特別な組み合わせで間違えることがよくあります。貪欲な解き方を書く前に、まず反例を探してみましょう。見つからなければ、次は交換論法で自分を納得させてみます。問題を解くときに時間があれば、総当たりの解法も書いて、ランダムな小さいデータで突き合わせるのもよい方法です。</p></aside>
+
+<h2 id="s4">ハフマン符号</h2>
+<p>コンピューターの中の文字は、最後にはすべて 0 と 1 になります。ある文章が 6 種類の文字しか使っていないとすると、いちばん素直なのは、どの文字も 3 ビットで表すやり方です（3 ビットなら 8 通りあるので足ります）。これを<strong>固定長符号</strong>と呼びます。</p>
+<p>でも、文字によって出てくる回数は違います。よく出てくる文字には短い符号を、あまり出てこない文字には長い符号を割り当てれば、文章全体を短くできます。これを<strong>可変長符号</strong>と呼び、多くの圧縮形式の裏にある考え方でもあります。</p>
+
+<h3>接頭符号：復号で迷わないために</h3>
+<p>可変長符号には困ったことが 1 つあります。復号するとき、ある文字の符号がどこで終わるのかをどうやって知ればよいのでしょうか。a を 0、b を 01、c を 1 と符号化したとすると、「01」を受け取ったとき、それは b なのか、a のあとに c が続いたものなのか、見分ける方法がありません。</p>
+<p>解決策は<strong>接頭符号（prefix code）</strong>を使うことです。どの文字の符号も、ほかの文字の符号の先頭部分（接頭辞）になっていない符号です。たとえば 0、10、110、111 は接頭符号です。ビット列を受け取ったら先頭から読み、読んだ部分がちょうどある文字の符号になったら、安心してそこで切り取れます。それがもっと長い符号の先頭である可能性はないからです。たとえば 110010111 の読み方は 110、0、10、111 の 1 通りしかありません。</p>
+<p>接頭符号は二分木として描けます。根から出発して、左へ進んだら 0、右へ進んだら 1 を書き、どの文字も葉に置きます。根からその葉までの道筋が、その文字の符号です。文字はどれも葉にあるので、どの文字の道筋もほかの文字を通ることはなく、自動的に接頭符号になります。文章全体の長さは、「各文字の出てくる回数 × その深さ」をすべて足したものです。目標は、この合計がいちばん小さくなる木を見つけることです。</p>
+
+<h3>ハフマン木を作る</h3>
+<p>ハフマン（Huffman）が考えた方法は、驚くほど簡単です。</p>
+<ol>
+  <li>まず各文字をそれぞれ、ノードが 1 つだけの小さな木とし、木の「回数」をその文字の出てくる回数にします。それらをすべて<a href="../../../ja/sorting/heapsort/">優先度付きキュー</a>に入れます。</li>
+  <li>回数がいちばん少ない 2 本の木を取り出し、新しいノードの下につなぎます（左の辺に 0、右の辺に 1 と書きます）。新しい木の回数は 2 本の和にして、キューに戻します。</li>
+  <li>キューに木が 1 本だけになるまで、ステップ 2 を繰り返します。</li>
+</ol>
+<p>下の図解に文を入力して試してみてください。上は 1 ステップずつまとめられていく木の集まり（森）、下の表は各文字の符号です。まとめるたびに、まとめられた文字の符号の先頭に 1 ビットずつ加わるので、符号は「後ろから前へ伸びていく」のです。</p>
+
+<figure class="viz" data-viz="ch15-huffman">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="ハフマン符号の Python コード"><li><span class="tok-k">import</span> heapq</li><li></li><li><span class="tok-k">def</span> <span class="tok-f">huffman_code</span>(freq):</li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(freq) == <span class="tok-n">1</span>:                     <span class="tok-c"># 文字が 1 種類だけ</span></li><li>        <span class="tok-k">return</span> {ch: <span class="tok-s">&quot;0&quot;</span> <span class="tok-k">for</span> ch <span class="tok-k">in</span> freq}</li><li>    heap = [(cnt, k, ch)                   <span class="tok-c"># どの文字も 1 本の小さな木</span></li><li>            <span class="tok-k">for</span> k, (ch, cnt) <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(freq.items())]</li><li>    heapq.heapify(heap)</li><li>    order = <span class="tok-b">len</span>(heap)</li><li>    <span class="tok-k">while</span> <span class="tok-b">len</span>(heap) &gt; <span class="tok-n">1</span>:</li><li>        c1, _, x = heapq.heappop(heap)     <span class="tok-c"># 回数がいちばん少ない 2 本</span></li><li>        c2, _, y = heapq.heappop(heap)</li><li>        z = (x, y)                         <span class="tok-c"># 新しいノード：左が 0、右が 1</span></li><li>        heapq.heappush(heap, (c1 + c2, order, z))</li><li>        order += <span class="tok-n">1</span></li><li>    codes = {}</li><li>    <span class="tok-k">def</span> <span class="tok-f">walk</span>(node, path):                  <span class="tok-c"># 根から各葉までたどる</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">isinstance</span>(node, <span class="tok-b">tuple</span>):</li><li>            walk(node[<span class="tok-n">0</span>], path + <span class="tok-s">&quot;0&quot;</span>)</li><li>            walk(node[<span class="tok-n">1</span>], path + <span class="tok-s">&quot;1&quot;</span>)</li><li>        <span class="tok-k">else</span>:</li><li>            codes[node] = path</li><li>    walk(heap[<span class="tok-n">0</span>][<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>)</li><li>    <span class="tok-k">return</span> codes</li></ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>最初の文 she sells sea shells を例にしましょう。全部で 20 文字で、回数は s が 6 回、e が 4 回、l が 4 回、空白が 3 回、h が 2 回、a が 1 回です。まとめる過程はこうなります。a と h をまとめて 3、空白とこの 3 の木をまとめて 6、e と l をまとめて 8、s とその 6 の木をまとめて 12、最後に 8 と 12 をまとめて 20。得られる符号は e = 00、l = 01、s = 10、空白 = 110、a = 1110、h = 1111 で、文全体では 49 ビットです。固定長なら 3 × 20 = 60 ビット必要なので、2 割近く節約できました。</p>
+<p>もう 1 つ、とても便利な観察があります。回数の合計が <var>w</var> の 2 本の木をまとめるたびに、その中のどの文字の符号も 1 ビットずつ長くなるので、全体の長さは <var>w</var> だけ増えます。したがって合計のビット数は「まとめるたびの回数の和をすべて足したもの」に等しく、3 + 6 + 8 + 12 + 20 = 49 です。この観察は問題を解くときによく役に立ちます。たとえば「毎回 2 つの山を 1 つにまとめ、そのコストが 2 つの山の合計であるとき、コストは最少でいくらか」という問題の答えは、まさにハフマンのまとめ方の合計です。</p>
+
+<h3>なぜこれがいちばん良いのか</h3>
+<p>この小節も先に飛ばしてかまいません。完全な証明には細かい点がいくつか必要なので、ここでは鍵となる 2 つの直感だけを紹介します。どちらも交換論法です。</p>
+<p><strong>1 つ目：いちばん出てこない 2 つの文字を、木のいちばん深いところにある兄弟にしてよい。</strong>どんな最良の木でも、いちばん深い段には兄弟の葉の組が必ずあります（いちばん深い葉に兄弟がいなければ、それを 1 段上に引き上げて符号を短くできるので、「最良」に矛盾します）。いちばん出てこない 2 つの文字を、このいちばん深い兄弟と入れ替えます。出てくる回数の少ない文字が深いところへ、多い文字が浅いところへ移るので、全体の長さは短くなるか変わらないかのどちらかです。したがって、いちばん出てこない 2 つの文字がいちばん深い兄弟になっている最良の木が、必ずあります。</p>
+<p><strong>2 つ目：その 2 つを 1 つの「新しい文字」にまとめると、問題が小さくなる。</strong>この 2 つの文字 <var>x</var>、<var>y</var> を、<var>f</var>(<var>x</var>) + <var>f</var>(<var>y</var>) 回出てくる 1 つの新しい文字とみなします。2 つを兄弟として含むどんな木も、全体の長さは「2 つを新しい文字にまとめたあとの木」よりちょうど <var>f</var>(<var>x</var>) + <var>f</var>(<var>y</var>) だけ長くなります。この差は一定なので、小さな問題の最良の木をもとに戻せば、大きな問題の最良の木になります。ハフマンのアルゴリズムがどのステップでもしているのは、まさにこのことです。</p>
+
+<h3>どれくらい時間がかかるか</h3>
+<p>文字が <var>n</var> 種類あれば、まとめる操作は全部で <var>n</var> − 1 回で、そのたびに優先度付きキューから 2 回取り出し、1 回入れます。二分ヒープで優先度付きキューを作れば、どの操作も O(log <var>n</var>) なので、全体で O(<var>n</var> log <var>n</var>) です。文字がはじめから回数の順に並んでいれば、ふつうのキューを 2 つ使う巧妙なやり方で O(<var>n</var>) にもできます。</p>
+<p>ハフマン符号はいまも広く使われています。おなじみの ZIP 圧縮、PNG 画像、JPEG 写真、MP3 音楽などの形式は、どれも圧縮の手順の 1 つとしてこれを使っています。</p>
+
+<h2 id="s5">オフラインのキャッシュ</h2>
+<p>最後の例は短いのですが、とてもおもしろいものです。コンピューターには、とても速いけれど小さなメモリがあり、<strong>キャッシュ（cache）</strong>と呼ばれます。入るデータは <var>k</var> 個だけです。プログラムは一連のデータを順に要求します。要求されたデータがすでにキャッシュにあれば「ヒット」で、速く済みます。なければ「キャッシュミス（cache miss）」で、遅い場所から運び込まなければなりません。キャッシュがいっぱいのときは、新しいデータを運び込む前に、古いデータを 1 つ追い出す必要があります。どれを追い出せば、ミスの回数がいちばん少なくなるでしょうか。</p>
+<p><strong>要求の順番を前もってすべて知っている</strong>なら（これを「オフライン」の場合と呼びます）、答えは 1 つの貪欲なルールです。<strong>「次に必要になるのが、いまからいちばん遠い」データを追い出す</strong>。この戦略を<strong>最も遠い未来（furthest-in-future）</strong>と呼びます。直感的にはこうです。いちばん遅くまで使われないデータは、キャッシュに置いておいてもいちばん長く役に立たないので、それを先に出すのがいちばん得なのです。</p>
+<p>例を挙げましょう。キャッシュにはデータが 3 つ入り、要求の順番は A、B、C、D、A、C、B、D、A、B です。</p>
+<ul>
+  <li>最初の A、B、C は必ずミスで、キャッシュは {A, B, C} になります。</li>
+  <li>D が来ましたが、キャッシュはいっぱいです。次に使われるのは A が 5 番目の要求、C が 6 番目、B が 7 番目で、B がいちばん遠いので B を追い出し、キャッシュは {A, C, D} になります。</li>
+  <li>A と C はどちらもヒット。B が来てミス。次に使われるのは D が 8 番目、A が 9 番目で、C はこのあと二度と使われないので C を追い出し、キャッシュは {A, B, D} になります。</li>
+  <li>残りの D、A、B はすべてヒットです。</li>
+</ul>
+<p>ミスは全部で 5 回だけで、そのうち 3 回は最初にどうしても避けられないものです。これが最良であることの証明にも、やはり交換論法を使います。どんな追い出し方でも、1 ステップずつ「最も遠い未来」と同じになるように直していけて、しかもミスの回数は増えません。</p>
+<p>残念ながら、実際のコンピューターでは未来の要求はわかりません。これを「オンライン」の場合と呼びます。そのときによく使われるのは、「いちばん長く使われていないものから追い出す」（LRU）といったルールで、同じ例では LRU のミスは 8 回になります。未来がわからない状況でどう良い決定をし、しかも最良のやり方よりひどく悪くならないことをどう保証するかは、<a href="../../../ja/topics/online-algorithms/">オンラインアルゴリズム</a>の章のテーマです。</p>
+
+<h2 id="s6">まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>貪欲な選択</th><th>時間</th><th>貪欲法は正しい？</th></tr></thead>
+  <tbody>
+    <tr><td>活動選択</td><td>終了がいちばん早い活動</td><td>O(<var>n</var> log <var>n</var>)</td><td>正しい（交換論法）</td></tr>
+    <tr><td>分数ナップサック</td><td>価値 ÷ 重さがいちばん高い品物</td><td>O(<var>n</var> log <var>n</var>)</td><td>正しい</td></tr>
+    <tr><td>0/1 ナップサック</td><td>価値 ÷ 重さがいちばん高い品物</td><td>—</td><td>正しくない。動的計画法が必要</td></tr>
+    <tr><td>おつり（日本の硬貨）</td><td>いちばん大きい硬貨</td><td>O(硬貨の種類の数)</td><td>正しい（標準的な硬貨体系）</td></tr>
+    <tr><td>おつり（1、3、4 円）</td><td>いちばん大きい硬貨</td><td>—</td><td>正しくない。動的計画法が必要</td></tr>
+    <tr><td>ハフマン符号</td><td>回数がいちばん少ない 2 本の木をまとめる</td><td>O(<var>n</var> log <var>n</var>)</td><td>正しい（交換論法）</td></tr>
+    <tr><td>オフラインのキャッシュ</td><td>次に使うのがいちばん遠いものを追い出す</td><td>実装しだい</td><td>正しい（交換論法）</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch15-greedy.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">select_activities</span>(intervals):
+    <span class="tok-s">&quot;&quot;&quot;互いに重ならず、数がいちばん多い活動の組を返します。各活動は (開始, 終了) です。&quot;&quot;&quot;</span>
+    order = <span class="tok-b">sorted</span>(intervals, key=<span class="tok-k">lambda</span> a: a[<span class="tok-n">1</span>])  <span class="tok-c"># 終了時刻でソートする</span>
+    chosen = []
+    last_finish = <span class="tok-n">0</span>                                <span class="tok-c"># 選んだ活動のうち最も遅い終了時刻</span>
+    <span class="tok-k">for</span> start, finish <span class="tok-k">in</span> order:
+        <span class="tok-k">if</span> start &gt;= last_finish:                   <span class="tok-c"># 選んだ活動と重ならない</span>
+            chosen.append((start, finish))
+            last_finish = finish
+    <span class="tok-k">return</span> chosen
+
+
+<span class="tok-k">import</span> heapq
+
+
+<span class="tok-k">def</span> <span class="tok-f">huffman_code</span>(freq):
+    <span class="tok-s">&quot;&quot;&quot;{文字: 符号} を返します。符号は &#x27;0&#x27; と &#x27;1&#x27; だけからなる文字列です。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(freq) == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> {ch: <span class="tok-s">&quot;0&quot;</span> <span class="tok-k">for</span> ch <span class="tok-k">in</span> freq}
+    heap = [(cnt, k, ch)                        <span class="tok-c"># どの文字も 1 本の小さな木</span>
+            <span class="tok-k">for</span> k, (ch, cnt) <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(freq.items())]
+    heapq.heapify(heap)                         <span class="tok-c"># 葉は文字そのもの、内部ノードは (左, 右)</span>
+    order = <span class="tok-b">len</span>(heap)
+    <span class="tok-k">while</span> <span class="tok-b">len</span>(heap) &gt; <span class="tok-n">1</span>:
+        c1, _, x = heapq.heappop(heap)          <span class="tok-c"># 回数がいちばん少ない 2 本の木</span>
+        c2, _, y = heapq.heappop(heap)
+        z = (x, y)                              <span class="tok-c"># 新しいノード：左の x が 0、右の y が 1</span>
+        heapq.heappush(heap, (c1 + c2, order, z))
+        order += <span class="tok-n">1</span>
+    codes = {}
+
+    <span class="tok-k">def</span> <span class="tok-f">walk</span>(node, path):
+        <span class="tok-k">if</span> <span class="tok-b">isinstance</span>(node, <span class="tok-b">tuple</span>):             <span class="tok-c"># 内部ノード：左へ行けば 0、右へ行けば 1</span>
+            walk(node[<span class="tok-n">0</span>], path + <span class="tok-s">&quot;0&quot;</span>)
+            walk(node[<span class="tok-n">1</span>], path + <span class="tok-s">&quot;1&quot;</span>)
+        <span class="tok-k">else</span>:
+            codes[node] = path
+
+    walk(heap[<span class="tok-n">0</span>][<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>)
+    <span class="tok-k">return</span> codes</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>貪欲法（Greedy Algorithms）</strong><span>ch15-greedy.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch15-greedy.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch15-greedy.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch15-greedy.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch15-greedy.ipynb" download="ch15-greedy.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s7">練習問題</h2>
+<details class="exercise">
+  <summary>7 つの活動 [1, 3)、[2, 5)、[4, 6)、[6, 8)、[5, 9)、[8, 10)、[7, 11) があります。「終了がいちばん早い」ルールでは、どの活動が選ばれるでしょうか。</summary>
+  <p>まず終了時刻の順に並べます：[1, 3)、[2, 5)、[4, 6)、[6, 8)、[5, 9)、[8, 10)、[7, 11)。ちょうどもとの順番のままです。</p>
+  <p>[1, 3) を選び、last = 3。[2, 5) は 2 に始まり 3 より早いので飛ばします。[4, 6) は 4 に始まるので選び、last = 6。[6, 8) はちょうど 6 に始まるので選び、last = 8。[5, 9) は飛ばします。[8, 10) は 8 に始まるので選び、last = 10。[7, 11) は飛ばします。最後に選ばれるのは [1, 3)、[4, 6)、[6, 8)、[8, 10) の 4 つの活動です。</p>
+</details>
+<details class="exercise">
+  <summary>硬貨の額面が 1、7、10 円のとき、15 円のおつりを出すと、貪欲法では何枚使うでしょうか。最少では何枚ですか。</summary>
+  <p>貪欲法はまず 10 円を出し、残りの 5 円に 1 円を 5 枚出して、全部で 6 枚です。最少のやり方は 7 + 7 + 1 で、3 枚で済みます。</p>
+  <p>この硬貨の組では、14 円から貪欲法が間違え始めます（10 + 1 + 1 + 1 + 1 は 5 枚、7 + 7 なら 2 枚）。つまり 1、7、10 は標準的な硬貨体系ではなく、最少の枚数を求めるには動的計画法を使わなければなりません。</p>
+</details>
+<details class="exercise">
+  <summary>abracadabra という単語では、a が 5 回、b と r が 2 回ずつ、c と d が 1 回ずつ出てきます。ハフマン木を作って、全部で何ビット必要かを求めてください。</summary>
+  <p>まず最も少ない c（1）と d（1）をまとめて 2 にします。このとき最も少ないのは b（2）、r（2）、いま作った 2 の木で、どれか 2 つを選んでまとめます。たとえば b と r で 4 にします。次に cd の 2 の木と br の 4 の木をまとめて 6。最後に a（5）と 6 をまとめて 11 です。</p>
+  <p>a は 1 段目にあって符号の長さは 1、b、r、c、d はどれも 3 段目で長さ 3 です。合計のビット数は 5 · 1 + (2 + 2 + 1 + 1) · 3 = 5 + 18 = 23 です。「まとめるたびの和の合計」で検算すると 2 + 4 + 6 + 11 = 23 で、一致します。固定長なら 3 · 11 = 33 ビット必要です。まとめるときに回数が同じ木があると、選び方によって違う木や符号ができますが、合計のビット数はどれも必ず 23 になります。</p>
+</details>
+<details class="exercise">
+  <summary>{0, 10, 110, 111} と {0, 01, 11} の 2 つの符号の組のうち、接頭符号はどちらでしょうか。接頭符号のほうを使って 1001110 を復号してください。</summary>
+  <p>{0, 01, 11} は接頭符号ではありません。0 が 01 の先頭になっているからです。{0, 10, 110, 111} は接頭符号です。どの符号もほかの符号の先頭になっておらず、どの符号も葉にある二分木として描けます。</p>
+  <p>0、10、110、111 がそれぞれ a、b、c、d を表すとします。1001110 を先頭から読むと、まず 10 で b、次に 0 で a、次に 111 で d、最後に 0 で a です。したがって b a d a で、読み方はこの 1 通りしかありません。</p>
+</details>
+<details class="exercise">
+  <summary>ナップサックには重さ 10 まで入り、品物は（重さ 6、価値 30）、（重さ 3、価値 14）、（重さ 4、価値 16）です。品物の一部だけを入れられるなら、価値は最大でいくらでしょうか。どの品物も丸ごとしか入れられないならどうですか。</summary>
+  <p>価値 ÷ 重さはそれぞれ 5、4.67、4 です。分数ナップサックでは、まず 1 つ目（重さ 6、価値 30）、次に 2 つ目（重さ 3、価値 14）を入れ、残りの容量 1 に 3 つ目の 4 分の 1（価値 4）を入れて、合計 48 です。</p>
+  <p>丸ごと入れる場合：1 つ目と 2 つ目は重さ 9 で価値 44、1 つ目と 3 つ目は重さ 10 で価値 46、2 つ目と 3 つ目は重さ 7 で価値 30、3 つ全部は重さ 13 で入りません。したがって最大は 46 で、このとき比がいちばん高いものから選ぶ貪欲なやり方（1 つ目と 2 つ目）は 44 にしかならず、いちばん良いものではありません。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/non-overlapping-intervals/">435. Non-overlapping Intervals</a><span class="p-algo">貪欲法（区間スケジューリング：終了時刻でソートし、いつも一番早く終わるものを残す）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0435_non_overlapping_intervals.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/assign-cookies/">455. Assign Cookies</a><span class="p-algo">貪欲法（ソートしてから 2 つのポインタで進める：各クッキーを「満腹にできて、しかも食欲がいちばん小さい」子どもに渡す）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0455_assign_cookies.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s8">次に学ぶこと</h2>
+<p>貪欲法は、このあとの章でも何度も登場します。<a href="../../../ja/graph/minimum-spanning-trees/">最小全域木</a>のクラスカル法とプリム法はどの一手でもいま最も安い辺を選び、<a href="../../../ja/graph/dijkstra/">ダイクストラ法</a>はどの一手でもいま最も近い点を確定させます。どれも、その正しさはこの章で学んだ交換論法の上に成り立っています。</p>
+<p>次の章の<a href="../../../ja/techniques/amortized-analysis/">償却解析</a>は見る角度を変えます。新しいアルゴリズムを設計するのではなく、一連の操作の合計時間をもっと正確に見積もる方法を学びます。ときどきとても高くつき、ふだんはとても安い操作は、ならすと結局どれくらいかかるのでしょうか。答えは思ったより楽観的なことが多いと気づくはずです。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch15"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/techniques/dynamic-programming/"><small>前へ · 第 14 章</small><span>動的計画法</span></a><a class="next" href="../../../ja/techniques/amortized-analysis/"><small>次へ · 第 16 章</small><span>償却解析</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">活動選択問題</a></li><li><a href="#s3">貪欲法の要素</a></li><li><a href="#s4">ハフマン符号</a></li><li><a href="#s5">オフラインのキャッシュ</a></li><li><a href="#s6">まとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s7">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s8">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

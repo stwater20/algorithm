@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>最小全域木をわかりやすく図解：カット性質・クラスカル法・プリム法と Python 実装｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="最小全域木をインタラクティブな図解でやさしく解説します。いちばん安いつなぎ方がなぜ木になるのか、カット性質と安全な辺が貪欲な選び方の正しさをどう保証するのか、クラスカル法（ソート＋Union-Find）とプリム法（優先度付きキュー）の仕組み・正しさ・計算量まで、Python で確かめます。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/graph/minimum-spanning-trees/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/minimum-spanning-trees/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/minimum-spanning-trees/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/minimum-spanning-trees/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/minimum-spanning-trees/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="最小全域木（Minimum Spanning Tree）">
+<meta property="og:description" content="最小全域木をインタラクティブな図解でやさしく解説します。いちばん安いつなぎ方がなぜ木になるのか、カット性質と安全な辺が貪欲な選び方の正しさをどう保証するのか、クラスカル法（ソート＋Union-Find）とプリム法（優先度付きキュー）の仕組み・正しさ・計算量まで、Python で確かめます。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/graph/minimum-spanning-trees/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/mst.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "最小全域木（Minimum Spanning Tree）",
+   "description": "最小全域木をインタラクティブな図解でやさしく解説します。いちばん安いつなぎ方がなぜ木になるのか、カット性質と安全な辺が貪欲な選び方の正しさをどう保証するのか、クラスカル法（ソート＋Union-Find）とプリム法（優先度付きキュー）の仕組み・正しさ・計算量まで、Python で確かめます。",
+   "url": "https://algorithm.sectools.tw/ja/graph/minimum-spanning-trees/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "最小全域木",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "最小全域木",
+     "item": "https://algorithm.sectools.tw/ja/graph/minimum-spanning-trees/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch21" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../graph/minimum-spanning-trees/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/minimum-spanning-trees/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/graph/minimum-spanning-trees/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21" aria-current="page"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VI">第 VI 部　グラフアルゴリズム</a></li><li aria-current="page">最小全域木</li></ol></nav>
+<p class="eyebrow">第 21 章 · 第 VI 部 グラフアルゴリズム</p>
+<h1>最小全域木（Minimum Spanning Tree）</h1>
+<p class="en" lang="en">Minimum Spanning Trees</p>
+<ul class="chips"><li>約 23 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>第 3 版では第 23 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">いくつかの町を光ファイバーで全部つなぎたい。費用をできるだけ抑えるには、どの路線に光ファイバーを敷けばよいでしょうか。これが最小全域木の問題です。答えは拍子抜けするほどシンプルで、「いまいちばん安くて、しかも無駄にならない回線」を毎回選んでいくだけで、最後には最良の結果にたどり着きます。この章では、そんな欲張りなやり方がなぜ一度も間違えないのかを、ゆっくり見ていきます。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>あなたは県庁でネットワーク整備を担当しているとします。県内には 8 つの町があり、技術者がすでに「どの町とどの町の間なら光ファイバーを敷けるか」と「その路線にいくらかかるか」を調べてくれました（山を越える区間は高く、平地の国道沿いは安く済みます）。あなたの仕事は、敷設する路線を選んで、<strong>どの 2 つの町も光ファイバーでつながっている</strong>（ほかの町を経由してもかまいません）状態にし、しかも<strong>総費用をできるだけ小さくする</strong>ことです。</p>
+<p>まず一つ考えてみましょう。いちばん安い計画の中に、回線が「ぐるっと一周する」部分は出てくるでしょうか。たとえば A、B、C の 3 つの町の間の 3 本の路線をすべて敷いて、三角形ができていたとします。このとき、いちばん高い 1 本を取りやめても、A、B、C はやはりお互いにつながったままです（その路線を通っていた信号は、残りの 2 本を回り道すれば届きます）。しかも費用はその分だけ浮きます。つまり、<strong>いちばん安い計画には閉路（ぐるっと一周する道）が含まれません</strong>。</p>
+<p>すべての頂点をつないでいて、しかも閉路のないグラフのことを、グラフ理論では<strong>木（tree）</strong>と呼びます。ですから、あなたが探しているのは「すべての町をつなぐ、総コスト最小の木」です。これがこの章の主役、<strong>最小全域木（minimum spanning tree, MST）</strong>です。</p>
+
+<h2 id="s2">問題をきちんと述べる</h2>
+<aside class="callout def"><p class="callout-title">定義</p><p>連結な無向グラフ <var>G</var> = (<var>V</var>, <var>E</var>) があり、各辺 (<var>u</var>, <var>v</var>) には重み <var>w</var>(<var>u</var>, <var>v</var>) がついているとします。<var>E</var> から選んだ辺だけでできていて、<var>V</var> のすべての頂点をつなぎ、閉路をもたない木を、<var>G</var> の<strong>全域木（spanning tree）</strong>といいます。全域木の重みは、その辺の重みの合計です。重みが最小の全域木を<strong>最小全域木</strong>と呼びます。</p></aside>
+<p>このあと何度も使う小さな事実を、先にいくつか押さえておきましょう。1 つめ、頂点が <var>V</var> 個の木には、辺がちょうど <var>V</var> − 1 本あります。1 本でも少なければ 2 つに分かれてしまい、1 本でも多ければ閉路ができます。2 つめ、木の上の 2 頂点の間には、道がちょうど 1 本だけあります。3 つめ、木に新しい辺を 1 本足すと、閉路がちょうど 1 つできます。そしてその閉路からどれか 1 本を取り除くと、また木に戻ります。この 3 つめが、この章の証明すべてを支える道具です。ここでは「辺の入れ替え」と呼ぶことにします。</p>
+<p>最小全域木は 1 つとは限りません。重みの等しい辺がいくつもあると、総重みが同じく最小になる木が何通りもできることがあります。あとで見るように、すべての辺の重みが異なるときは、答えはただ 1 つに決まります。</p>
+
+<h2 id="s3">安全な辺を 1 本ずつ</h2>
+<p>最小全域木のアルゴリズムでいちばん有名なのが、クラスカル法とプリム法です。やり方はずいぶん違って見えますが、根っこにあるのは同じ考え方です。まずその共通の考え方をはっきりさせておけば、2 つのアルゴリズムはそれを実現する 2 通りの方法として、すっと理解できます。</p>
+<p>手元にかごが 1 つあると想像してください。名前を <var>X</var> とします。かごには「敷設すると決めた路線」を入れていきます。最初は空っぽです。路線を 1 本ずつ入れていくのですが、そのときに 1 つだけ約束を守ります。</p>
+<aside class="callout key"><p class="callout-title">かごの約束</p><p>どの時点でも、かご <var>X</var> に入っている路線は、すべて<strong>どれか 1 つの</strong>最小全域木にまるごと含まれている。</p></aside>
+<p>かごが空のうちは、もちろん約束は守られています。空のかごはどんな最小全域木にも含まれるからです。そして毎回入れる路線が約束を破らないなら、かごに <var>V</var> − 1 本たまった時点で、かごの中身はそれ自体が全域木になっています。しかもそれはどれかの最小全域木に含まれていて、辺の本数は同じです。つまり、かごの中身<strong>そのもの</strong>が最小全域木です。</p>
+<p>「入れたあとも約束が守られる」辺のことを、<var>X</var> にとって<strong>安全な辺（safe edge）</strong>と呼びます。この方法全体を Python で書くと、ほんの数行です。肝心の「安全な辺を 1 本見つける」部分は、ひとまず誰かが用意してくれる関数 <code>find_safe_edge</code> に任せておきます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">generic_mst.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">generic_mst</span>(n, edges, find_safe_edge):
+    basket = []                            <span class="tok-c"># かご X：敷設すると決めた路線</span>
+    <span class="tok-k">while</span> <span class="tok-b">len</span>(basket) &lt; n - <span class="tok-n">1</span>:
+        u, v, w = find_safe_edge(basket)   <span class="tok-c"># かごにとって安全な辺を 1 本見つける</span>
+        basket.append((u, v, w))
+    <span class="tok-k">return</span> basket                          <span class="tok-c"># ちょうど n − 1 本：最小全域木が 1 つできる</span></code></pre></figure>
+<p>「毎回正しく選べば、最後も正しい」と言っているだけで、当たり前に聞こえるかもしれません。本当の問題はこちらです。<strong>安全な辺は、どうやって見分ければよいのでしょうか。</strong>その答えが、次の節のカット性質です。</p>
+
+<h2 id="s4">カット性質</h2>
+<p>まず言葉を 3 つ紹介します。すべての頂点を 2 つのグループに分け、片方を <var>S</var>、もう片方（残り全部）を <var>V</var> − <var>S</var> とします。この分け方を<strong>カット（cut）</strong>といいます。地図の上にナイフで線を引いて、町を 2 つの側に分けるイメージです。辺の両端がそれぞれ別の側にあるとき、その辺はカットを<strong>またぐ（cross）</strong>といいます。かご <var>X</var> の中に、このカットをまたぐ辺が 1 本もないとき、このカットは <var>X</var> を<strong>尊重する（respect）</strong>といいます。ナイフが、敷設すると決めた路線を 1 本も切っていない、ということです。最後に、カットをまたぐ辺の中で重みが最小のもの（同点で何本かあることもあります）を、そのカットの<strong>軽い辺（light edge）</strong>と呼びます。</p>
+<aside class="callout key"><p class="callout-title">カット性質</p><p>かご <var>X</var> が、ある最小全域木に含まれているとします。<var>X</var> を尊重するカットをどれでも 1 つ選ぶと、そのカットの軽い辺はどれも、<var>X</var> にとって安全な辺です。</p></aside>
+<p>ふだんの言葉で言うと、<strong>どこで切ってもかまわない。選び済みの路線を切らない切り方なら、その切れ目をまたぐいちばん安い路線は、安心して選んでいい</strong>、ということです。直感はこうです。切れ目の両側の町は、最終的にどれか 1 本のまたぐ路線でつながなければなりません。そうしないとネットワークが真っ二つに分かれてしまいます。どうせまたぐ必要があるなら、いちばん安い路線でまたぐのが損のない選び方です。</p>
+<p>下の図解で、実際に確かめてみましょう。町（または下のアルファベットのボタン）をクリックすると、その町が <var>S</var> 側に入り、カットができます。またぐ路線が光り、いちばん軽いものは特別な色になります。「軽い辺をかごに入れる」を押すと、<code>generic_mst</code> のループが 1 回進みます。1 本ずつ入れていって、かごに 7 本たまったら、最後の総コストがいくらになるか見てみてください。わざとかごの中の路線を切るような切り方をすると何が起きるかも、試してみましょう。</p>
+
+<figure class="viz" data-viz="ch21-cut">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">町をクリックして、カットの S 側に入れてみましょう。</p>
+  <noscript><p>このインタラクティブ図解を操作するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<p>どんな切り方をしても、どんな順番で入れても、毎回かごを尊重するカットを選んでその軽い辺を入れていけば、最後の総コストは必ず 34 になります。これがカット性質の頼もしさです。カットの選び方は問わず、ただ「いちばん軽い辺を選ぶこと」だけを求めているのです。</p>
+
+<h3>カット性質はなぜ正しいのか</h3>
+<p>これはこの章でいちばん大事な証明で、使うのはまさに「辺の入れ替え」です。初めて読むときは飛ばして、2 つのアルゴリズムを読み終えてから戻ってきてもかまいません。</p>
+<figure class="diagram">
+<svg viewBox="0 0 600 260" role="img" aria-label="カット性質の入れ替えによる証明：最小全域木 T の中で u から v への道は u、a、x、y、b、v で、そのうち x から y への辺がカットをまたいでいる。軽い辺 u–v を加えると閉路ができ、x–y を取り除いてもやはり全域木で、総重みは大きくならない">
+<rect x="16" y="16" width="262" height="228" rx="22" style="fill:var(--c-key, #0a84ff);fill-opacity:0.07;stroke:var(--c-key, #0a84ff);stroke-width:1.5"/>
+<rect x="322" y="16" width="262" height="228" rx="22" style="fill:none;stroke:var(--muted, #7d6e63);stroke-width:1.5;stroke-dasharray:6 5"/>
+<text x="147.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-key, #0a84ff)" font-weight="600">カットの片側 S</text>
+<text x="453.0" y="34.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted, #7d6e63)" font-weight="600">反対側 V − S</text>
+<line x1="120" y1="90" x2="70" y2="190" style="stroke:currentColor;stroke-width:3"/>
+<line x1="70" y1="190" x2="210" y2="190" style="stroke:currentColor;stroke-width:3"/>
+<line x1="210" y1="190" x2="400" y2="200" style="stroke:var(--c-bad, #ff453a);stroke-width:4"/>
+<line x1="400" y1="200" x2="530" y2="200" style="stroke:currentColor;stroke-width:3"/>
+<line x1="530" y1="200" x2="480" y2="90" style="stroke:currentColor;stroke-width:3"/>
+<line x1="120" y1="90" x2="480" y2="90" style="stroke:var(--c-good, #30c35a);stroke-width:4;stroke-dasharray:9 6"/>
+<circle cx="120" cy="90" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="120.0" y="90.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">u</text>
+<circle cx="70" cy="190" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="70.0" y="190.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">a</text>
+<circle cx="210" cy="190" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="210.0" y="190.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">x</text>
+<circle cx="480" cy="90" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="480.0" y="90.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">v</text>
+<circle cx="400" cy="200" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="400.0" y="200.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">y</text>
+<circle cx="530" cy="200" r="15" style="fill:var(--surface, #fff);stroke:currentColor;stroke-width:2"/>
+<text x="530.0" y="200.0" font-size="14" text-anchor="middle" dominant-baseline="central" style="fill:currentColor" font-weight="600">b</text>
+<text x="300.0" y="76.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-good, #30c35a)" font-weight="600">軽い辺 (u, v)</text>
+<text x="305.0" y="216.0" font-size="13" text-anchor="middle" dominant-baseline="central" style="fill:var(--c-bad, #ff453a)" font-weight="600">木の中でカットをまたぐ (x, y)</text>
+</svg>
+<figcaption>最小全域木 T が軽い辺 (u, v) を使っていないとします。T の中の u から v への道は、どこかで必ずカットをまたぎます。たとえば (x, y) です。(x, y) を (u, v) に取り替えても全域木のままで、しかも高くはなりません。</figcaption>
+</figure>
+<p><var>T</var> を <var>X</var> を含む最小全域木とし、(<var>u</var>, <var>v</var>) を、<var>X</var> を尊重するカット (<var>S</var>, <var>V</var> − <var>S</var>) の軽い辺とします。<var>T</var> がもともと (<var>u</var>, <var>v</var>) を含んでいるなら、示すことは何もありません。そうでない場合を考えます。<var>T</var> は木なので、<var>u</var> から <var>v</var> への道が 1 本あります。<var>u</var> と <var>v</var> はカットの別々の側にいるので、この道は少なくとも 1 回カットをまたぎます。またいでいる辺の 1 つを (<var>x</var>, <var>y</var>) とします。</p>
+<p>カットは <var>X</var> を尊重しているので、(<var>x</var>, <var>y</var>) はかごに入っていません。そこで <var>T</var> から (<var>x</var>, <var>y</var>) を取り除き、代わりに (<var>u</var>, <var>v</var>) を加えたものを <var>T</var>′ とします。(<var>x</var>, <var>y</var>) を取り除くと <var>T</var> は 2 つに分かれ、<var>u</var> と <var>v</var> はちょうど別々のかたまりに入ります。そこへ (<var>u</var>, <var>v</var>) を加えると 2 つのかたまりがまたつながるので、<var>T</var>′ もやはり全域木です（辺は <var>V</var> − 1 本で、連結です）。(<var>u</var>, <var>v</var>) は軽い辺なので <var>w</var>(<var>u</var>, <var>v</var>) ≤ <var>w</var>(<var>x</var>, <var>y</var>) であり、<var>T</var>′ の総重みは <var>T</var> の総重み以下です。<var>T</var> はもともと最小なので、<var>T</var>′ も最小全域木です。しかも <var>T</var>′ は <var>X</var>（かごの辺は 1 本も取り除いていません）と (<var>u</var>, <var>v</var>) の両方を含んでいます。約束は守られたままなので、(<var>u</var>, <var>v</var>) は安全な辺です。</p>
+<div class="note">カット性質には「裏返し」の相棒がいます。<strong>閉路性質</strong>です。ある辺が、ある閉路の上でただ 1 本だけいちばん重い辺なら、その辺はどの最小全域木にも含まれません。理由はやはり辺の入れ替えです。もしある最小全域木がその辺を使っていたら、それを取り除き、同じ閉路の上にある、より軽くて 2 つのかたまりをつなぎ直せる辺に取り替えると、もっと安い木ができてしまい、矛盾します。クラスカル法が「閉路をつくる辺」を飛ばしてよいのは、この性質のおかげです。</div>
+
+<h2 id="s5">クラスカル法</h2>
+<p>クラスカル法（Kruskal's algorithm）の考え方はとても素直です。<strong>すべての路線をコストの安い順に並べ、いちばん安いものから 1 本ずつ見ていく。両端がまだつながっていなければ敷設し、すでにつながっていれば、敷いても閉路ができるだけなので飛ばす。</strong></p>
+<p>ばらばらの小さな島がたくさんある様子を思い浮かべてください。最初は、どの町もそれぞれ 1 つの島です。路線を 1 本敷くたびに、2 つの島が 1 つに合わさります。両端がすでに同じ島にある路線は、敷いても無駄です。すべての町が 1 つの大きな島にまとまったら、ネットワークの完成です。</p>
+<p>「2 つの町は同じ島にあるか」をすばやく答え、「2 つの島を 1 つに合わせる」こと。これはちょうど<a href="../../../ja/advanced-ds/disjoint-sets/">素集合データ構造（disjoint sets, Union-Find）</a>がいちばん得意とする仕事です。<code>sets.find(u)</code> は <var>u</var> が属する組の代表を返し、<code>sets.union(u, v)</code> は 2 つの組を 1 つにまとめます。下の図解では、各町の横の小さな文字が <code>find</code> の結果で、同じ組の町は同じ色で塗られます。横の Python コードは、ノートブックの <code>kruskal</code> とまったく同じものです。</p>
+
+<figure class="viz" data-viz="ch21-kruskal">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="クラスカル法の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">kruskal</span>(n, edges):</li><li>    sets = DisjointSet(n)               <span class="tok-c"># 最初はどの頂点もひとりで 1 組</span></li><li>    chosen, total = [], <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> <span class="tok-b">sorted</span>(edges, key=<span class="tok-k">lambda</span> e: e[<span class="tok-n">2</span>]):</li><li>        <span class="tok-k">if</span> sets.find(u) != sets.find(v):  <span class="tok-c"># 両端が別々の組</span></li><li>            chosen.append((u, v, w))</li><li>            total += w</li><li>            sets.union(u, v)            <span class="tok-c"># 2 つの組を 1 つにまとめる</span></li><li>            <span class="tok-k">if</span> <span class="tok-b">len</span>(chosen) == n - <span class="tok-n">1</span>:</li><li>                <span class="tok-k">break</span>                   <span class="tok-c"># 全部つながった</span></li><li>        <span class="tok-k">else</span>:</li><li>            <span class="tok-k">continue</span>                    <span class="tok-c"># 閉路ができるので飛ばす</span></li><li>    <span class="tok-k">if</span> <span class="tok-b">len</span>(chosen) &lt; n - <span class="tok-n">1</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span>                     <span class="tok-c"># グラフが連結でない</span></li><li>    <span class="tok-k">return</span> total, chosen</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>例で追ってみよう</h3>
+<p>最初の地図には 8 つの町と 13 本の路線があります。安い順に並べると、いちばん安いのは F–G（1）です。両端は別々の組なので敷設します。続く D–G（2）、B–F（3）、A–B（4）、C–D（5）も、どれも 2 つの組をつなぐので、すべて敷設します。この時点で A、B、C、D、F、G は同じ組になっています。</p>
+<p>次の C–F（6）は事情が違います。C と F はすでに C–D–G–F を通って行き来できるので、この路線を敷いても閉路ができるだけです。だから飛ばします。A–E（7）は E をつなぐので敷設します。B–C（8）、A–F（9）、C–G（10）、E–F（11）は、どれも両端がもうつながっているので、すべて飛ばします。D–H（12）が最後に残った H をつなぎます。これで路線は 7 本、8 つの町がすべてつながったので、残りの G–H（13）は見る必要すらありません。総コストは 1 + 2 + 3 + 4 + 5 + 7 + 12 = 34 です。</p>
+
+<h3>なぜ正しいのか</h3>
+<p>クラスカル法が敷設する路線は、どれも何かのカットの軽い辺になっています。いま (<var>u</var>, <var>v</var>) を敷こうとしていて、そのとき <var>u</var> がいる島を <var>C</var> とします。「島 <var>C</var>」と「それ以外のすべて」に分けるカットを考えてみましょう。</p>
+<ul>
+  <li>このカットはかごを尊重します。かごの路線はどれも、どこかの島の内側にあります。<var>C</var> から外へ出ていく路線は 1 本もありません。</li>
+  <li>(<var>u</var>, <var>v</var>) はこのカットをまたぎます。<var>v</var> は別の島にいるからです。</li>
+  <li>(<var>u</var>, <var>v</var>) はまたぐ辺の中でいちばん軽い辺です。これより安い路線はすべて見終わっています。それらの路線は、そのとき両端が別の島にあれば敷設されてかごに入っていますし、両端が同じ島にあれば、いまも同じ島にあります（島は合わさるだけで、分かれることはありません）。どちらの場合も、このカットをまたぐことはありません。</li>
+</ul>
+<p>したがってカット性質により、クラスカル法が敷設する路線はどれも安全です。飛ばされた路線は、両端がとっくにつながっていて、敷けば閉路ができるだけなので、最後にかごからできあがる木に入ることはもともとありえません。</p>
+
+<h3>計算時間は？</h3>
+<p><var>E</var> 本の辺をソートするのに O(<var>E</var> log <var>E</var>) かかります。そのあとのループでは、<code>find</code> を最大 2<var>E</var> 回、<code>union</code> を <var>V</var> − 1 回行います。素集合データ構造に「サイズ（または高さ）の小さいほうを大きいほうにつなぐ」工夫と「経路圧縮」を組み合わせれば、これらの操作は合わせてもほぼ線形時間で終わり、ソートよりずっと速く済みます。ですから全体は <strong>O(<var>E</var> log <var>E</var>)</strong> です。さらに <var>E</var> ≤ <var>V</var><sup>2</sup> より log <var>E</var> ≤ 2 log <var>V</var> なので、<strong>O(<var>E</var> log <var>V</var>)</strong> と書かれることもよくあります。辺がはじめから重み順に並んでいる場合や、重みが小さな整数で計数ソートが使える場合は、クラスカル法はさらに速くなります。</p>
+
+<h2 id="s6">プリム法</h2>
+<p>プリム法（Prim's algorithm）は別の道を進みます。たくさんの小島を同時に育てるのではなく、<strong>1 つの町から出発して、1 本の木を少しずつ大きくしていく</strong>のです。毎回「すでに木に入っている町」と「まだつながっていない町」の間の路線から、いちばん安いものを 1 本選び、新しい町を 1 つ木に加えます。紙に落としたインクが、抵抗のいちばん小さい方向から順にじわじわと広がっていく様子に似ています。</p>
+<p>「いちばん安い 1 本」をすばやく見つけるために、プリム法はまだつながっていない町 <var>v</var> ごとに、数値 <var>key</var>[<var>v</var>] を覚えておきます。これは「いま路線 1 本で <var>v</var> を木につなぐとしたら、最安でいくらかかるか」です。まだつながっていない町は、<var>key</var> の順に並ぶ<strong>優先度付きキュー（priority queue）</strong>に入れておきます。毎回 <var>key</var> が最小の町を取り出して木につなぎ、その新入りを使って隣の町の <var>key</var> を更新します。新入りを経由したほうが安くつなげるなら、<var>key</var> を下げるのです。この「もっと安いつなぎ方が見つかったら更新する」動きは、<a href="../../../ja/graph/dijkstra/">ダイクストラ法</a>の緩和とよく似ています。違いは、プリム法が比べるのが「辺 1 本のコスト」なのに対し、ダイクストラ法が比べるのは「始点からたどってきた距離の合計」だという点です。</p>
+<p>図解の横の Python は、いちばん素直な書き方 <code>prim_array</code> です。毎回まだつながっていない町を全部見渡して、<var>key</var> が最小のものを選びます（下のマスは、それらの町を <var>key</var> の小さい順に並べたもので、優先度付きキューの役目をしています）。ここで <code>adj[u]</code> は (隣の町, コスト) のリスト、<code>INF</code> は無限大を表します。ノートブックには <code>heapq</code> を使った版もあります。両者の違いは、あとで計算時間の話をするときに説明します。</p>
+
+<figure class="viz" data-viz="ch21-prim">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="プリム法の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">prim_array</span>(n, adj, root=<span class="tok-n">0</span>):</li><li>    key = [INF] * n                 <span class="tok-c"># 木につなぐのに最低いくらかかるか</span></li><li>    parent = [<span class="tok-k">None</span>] * n</li><li>    in_tree = [<span class="tok-k">False</span>] * n</li><li>    key[root], total = <span class="tok-n">0</span>, <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n):</li><li>        rest = [x <span class="tok-k">for</span> x <span class="tok-k">in</span> <span class="tok-b">range</span>(n) <span class="tok-k">if</span> <span class="tok-k">not</span> in_tree[x]]</li><li>        u = <span class="tok-b">min</span>(rest, key=<span class="tok-k">lambda</span> x: key[x])  <span class="tok-c"># key が最小</span></li><li>        <span class="tok-k">if</span> key[u] == INF:</li><li>            <span class="tok-k">return</span> <span class="tok-k">None</span>             <span class="tok-c"># グラフが連結でない</span></li><li>        in_tree[u] = <span class="tok-k">True</span>           <span class="tok-c"># u を木につなぐ</span></li><li>        total += key[u]</li><li>        <span class="tok-k">for</span> v, w <span class="tok-k">in</span> adj[u]:</li><li>            <span class="tok-k">if</span> <span class="tok-k">not</span> in_tree[v] <span class="tok-k">and</span> w &lt; key[v]:</li><li>                key[v] = w          <span class="tok-c"># もっと安いつなぎ方</span></li><li>                parent[v] = u</li><li>    <span class="tok-k">return</span> total, parent</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>例で追ってみよう</h3>
+<p>A から始めます。A を木に入れると、隣の B、E、F の <var>key</var> がそれぞれ 4、7、9 になります。キューの中で最小なのは B（4）なので、B を A–B と一緒につなぎます。B のおかげで F の <var>key</var> は 9 から 3 に下がり、C は 8 になります。続いて F（3）を取り出すと、F のおかげで G が 1 に、C が 6 に下がります。G（1）を取り出すと、D が 2、H が 13 になります。D（2）を取り出すと、C がさらに 5 に、H が 12 に下がります。あとは C（5）、E（7）、H（12）の順に取り出します。つながった順番は A、B、F、G、D、C、E、H で、総コストは 4 + 3 + 1 + 2 + 5 + 7 + 12 = 34。クラスカル法が選んだのと同じ木で、育っていく順番が違うだけです。始点を変えて試してみてください。総コストはやはり 34 になります。</p>
+
+<h3>なぜ正しいのか</h3>
+<p>どの時点でも、「すでに木に入っている町」と「まだつながっていない町」に分けるカットを考えます。かごの路線はすべて木の内側にあるので、このカットはかごを尊重します。まだつながっていない町 <var>v</var> の <var>key</var>[<var>v</var>] は、ちょうど「木から <var>v</var> へのいちばん安い路線」のコストです。ですから <var>key</var> が最小の町を取り出すことは、このカットをまたぐ路線の中からいちばん安い 1 本、つまり軽い辺を選ぶことと同じです。カット性質により、それは安全な辺です。</p>
+
+<h3>計算時間は？</h3>
+<p>計算時間は、優先度付きキューをどう実装するかで決まります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>優先度付きキューの実装</th><th>プリム法の計算時間</th><th>向いている場面</th></tr></thead>
+  <tbody>
+    <tr><td>配列を毎回全部見渡して最小を探す</td><td>O(<var>V</var><sup>2</sup>)</td><td>密なグラフ（たとえば「どの 2 点の間にも辺がある」）</td></tr>
+    <tr><td>二分ヒープ</td><td>O(<var>E</var> log <var>V</var>)</td><td>ふつうの疎なグラフ。いちばんよく使われる</td></tr>
+    <tr><td><a href="../../../ja/advanced-ds/fibonacci-heaps/">フィボナッチヒープ</a></td><td>O(<var>E</var> + <var>V</var> log <var>V</var>)</td><td>理論上は最速。実際には定数倍が大きめ</td></tr>
+  </tbody>
+</table></div>
+<p>二分ヒープを使う場合、最小値の取り出しを <var>V</var> 回、<var>key</var> の引き下げを最大 <var>E</var> 回行い、それぞれ O(log <var>V</var>) かかるので、合計は O((<var>V</var> + <var>E</var>) log <var>V</var>) です。グラフは連結なので <var>E</var> ≥ <var>V</var> − 1 であり、結局 O(<var>E</var> log <var>V</var>) になります。Python の <code>heapq</code> には「key を引き下げる」操作がありません。よく使われるのは、新しい (コスト, 頂点) をそのままもう一度ヒープに入れてしまい、取り出したときにその頂点がすでに木に入っていれば、古くなった記録として読み飛ばすやり方です。ヒープに入る記録は最大でも O(<var>E</var>) 件なので、計算時間は O(<var>E</var> log <var>V</var>) のままです。ノートブックでもこの書き方をしています。</p>
+<p>逆にグラフがとても密な場合、たとえば平面上のどの 2 点の間にも辺を張れる場合（<var>E</var> がおよそ <var>V</var><sup>2</sup> / 2）は、いちばん素朴な配列版がかえって最適です。O(<var>V</var><sup>2</sup>) は「辺を 1 本ずつ全部見る」のと同じ速さで、しかもヒープの余分な手間もかかりません。</p>
+
+<h2 id="s7">答えが 1 つに決まるのはいつ？</h2>
+<p>図解で「同じコストをたくさん」を押すと、クラスカル法とプリム法が選ぶ路線が少し違うことがあります。それでも総コストはいつも同じです。コストの等しい路線どうしは入れ替えがきくからです。では、答えがただ 1 つに決まるのはどんなときでしょうか。</p>
+<aside class="callout key"><p class="callout-title">ポイント</p><p>どの辺の重みもすべて異なるなら、最小全域木はただ 1 つです。</p></aside>
+<p>初めて読むときは、この証明は飛ばしてもかまいません。異なる 2 つの最小全域木 <var>T</var><sub>1</sub> と <var>T</var><sub>2</sub> があったとします。「どちらか片方にしか含まれない辺」の中で重みが最小のものを <var>e</var> とし、<var>e</var> は <var>T</var><sub>1</sub> に含まれ <var>T</var><sub>2</sub> には含まれないとしても一般性を失いません。<var>e</var> を <var>T</var><sub>2</sub> に加えると閉路ができます。この閉路の上には、<var>T</var><sub>1</sub> に含まれない辺 <var>f</var> が必ずあります（そうでなければ <var>T</var><sub>1</sub> が閉路をまるごと含んでしまいます）。<var>f</var> は <var>T</var><sub>2</sub> にしか含まれないので <var>w</var>(<var>f</var>) ≥ <var>w</var>(<var>e</var>) で、重みはすべて異なるので <var>w</var>(<var>f</var>) &gt; <var>w</var>(<var>e</var>) です。すると <var>T</var><sub>2</sub> の <var>f</var> を <var>e</var> に取り替えれば、<var>T</var><sub>2</sub> より安い全域木ができてしまい、「<var>T</var><sub>2</sub> は最小」に矛盾します。</p>
+<p>重みに重複があると、最小全域木がいくつもあることがあります。ただし、それらには面白い共通点があります。どの木についても、辺の重みを小さい順に並べると、まったく同じ数列になるのです。言いかえると、異なる最小全域木どうしは、「同じ値段の路線」を入れ替えているだけなのです。</p>
+
+<h2 id="s8">2 つの方法の選び方</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>クラスカル法</th><th>プリム法</th></tr></thead>
+  <tbody>
+    <tr><td>イメージ</td><td>たくさんの小島を、安い路線から順に 1 本ずつ合わせていく</td><td>1 本の木が始点から外へ育っていく</td></tr>
+    <tr><td>必要な道具</td><td>ソート＋素集合データ構造</td><td>優先度付きキュー（ヒープ）</td></tr>
+    <tr><td>計算時間</td><td>O(<var>E</var> log <var>V</var>)</td><td>O(<var>E</var> log <var>V</var>)。配列版は O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>向いているグラフ</td><td>疎なグラフ。問題が「辺のリスト」で与えられるとき</td><td>密なグラフ（配列版）。問題が隣接リストや隣接行列で与えられるとき</td></tr>
+    <tr><td>グラフが連結でないとき</td><td>各かたまりの最小全域木（最小全域森）が自然に得られる</td><td>始点のあるかたまりだけが育つ</td></tr>
+    <tr><td>よくある応用</td><td>クラスタリング、重みがある値以下の辺だけを見る問題、オフライン処理</td><td>完全グラフ（平面上の点をすべて 2 つずつ結ぶ）</td></tr>
+  </tbody>
+</table></div>
+<p>問題を解くときは、辺が「(u, v, w)」の並びで与えられるなら、クラスカル法がいちばん書きやすいことが多いです。平面上にたくさんの点があって、どの 2 点の間もつなげるという問題なら、それは密な完全グラフです。O(<var>V</var><sup>2</sup>) のプリム法がいちばんお得で、辺のリストを作る必要すらありません。</p>
+
+<h2 id="s9">ほかにどこで使える？</h2>
+<ul>
+  <li><strong>さまざまなネットワークの設計。</strong>光ファイバー、送電線、水道管、道路。「すべての地点をつないで、総延長をできるだけ短くしたい」という問題なら、まず思い浮かべるべき道具が最小全域木です。</li>
+  <li><strong>クラスタリング（clustering）。</strong>たくさんのデータ点を <var>k</var> 個のグループに分け、グループどうしをできるだけ離したいとします。クラスカル法を走らせ、組が <var>k</var> 個になったところで止めればよいのです。これは最小全域木からいちばん高い <var>k</var> − 1 本の辺を取り除くのと同じです。こうして分けたグループは、グループ間のいちばん近い距離が、あらゆる分け方の中で最大になります。</li>
+  <li><strong>「いちばん悪い区間」をできるだけよくする道。</strong>気にするのが道の総延長ではなく「道のりの中で最悪の区間」の場合もあります。たとえば、途中でいちばんうるさい区間ができるだけ静かになるルートを探したいときです。このとき、最小全域木の上で 2 点を結ぶ道が答えになります。</li>
+  <li><strong>近似アルゴリズムの骨組み。</strong>有名な巡回セールスマン問題は最適解を求めるのがとても難しい問題ですが、最小全域木に沿って一周し、すでに訪れた点を飛ばして近道すると、最適解の 2 倍を超えないルートが必ず得られます。この話は<a href="../../../ja/topics/approximation/">近似アルゴリズム</a>の章で登場します。</li>
+  <li><strong>迷路づくり。</strong>マスを頂点、隣り合うマスの間の壁を辺とみなし、各壁にランダムな重みをつけてクラスカル法を走らせます。選ばれた壁を取り壊すと、どの 2 マスの間にも道がちょうど 1 本だけある迷路ができあがります。</li>
+</ul>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch21-minimum-spanning-trees.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">DisjointSet</span>:
+    <span class="tok-s">&quot;&quot;&quot;素集合データ構造：find で代表を見つけ、union で 2 つの組をまとめる。&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, n):
+        self.parent = <span class="tok-b">list</span>(<span class="tok-b">range</span>(n))
+        self.size = [<span class="tok-n">1</span>] * n
+
+    <span class="tok-k">def</span> <span class="tok-f">find</span>(self, x):
+        root = x
+        <span class="tok-k">while</span> self.parent[root] != root:
+            root = self.parent[root]
+        <span class="tok-k">while</span> self.parent[x] != root:          <span class="tok-c"># 経路圧縮：通り道の頂点を代表に直接つなぎ直す</span>
+            self.parent[x], x = root, self.parent[x]
+        <span class="tok-k">return</span> root
+
+    <span class="tok-k">def</span> <span class="tok-f">union</span>(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        <span class="tok-k">if</span> ra == rb:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>
+        <span class="tok-k">if</span> self.size[ra] &lt; self.size[rb]:      <span class="tok-c"># 小さい組を大きい組の下にぶら下げる</span>
+            ra, rb = rb, ra
+        self.parent[rb] = ra
+        self.size[ra] += self.size[rb]
+        <span class="tok-k">return</span> <span class="tok-k">True</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">kruskal</span>(n, edges):
+    <span class="tok-s">&quot;&quot;&quot;(総重み, 選んだ辺のリスト) を返します。グラフが連結でなければ None を返します。&quot;&quot;&quot;</span>
+    sets = DisjointSet(n)                   <span class="tok-c"># 最初はどの頂点もひとりで 1 組</span>
+    chosen, total = [], <span class="tok-n">0</span>
+    <span class="tok-k">for</span> u, v, w <span class="tok-k">in</span> <span class="tok-b">sorted</span>(edges, key=<span class="tok-k">lambda</span> e: e[<span class="tok-n">2</span>]):
+        <span class="tok-k">if</span> sets.find(u) != sets.find(v):    <span class="tok-c"># 両端が別々の組</span>
+            chosen.append((u, v, w))
+            total += w
+            sets.union(u, v)                <span class="tok-c"># 2 つの組を 1 つにまとめる</span>
+            <span class="tok-k">if</span> <span class="tok-b">len</span>(chosen) == n - <span class="tok-n">1</span>:
+                <span class="tok-k">break</span>                       <span class="tok-c"># 全部つながったので、早めに切り上げる</span>
+        <span class="tok-k">else</span>:
+            <span class="tok-k">continue</span>                        <span class="tok-c"># 閉路ができるので飛ばす</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(chosen) &lt; n - <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>                         <span class="tok-c"># グラフが連結でない</span>
+    <span class="tok-k">return</span> total, chosen
+
+
+<span class="tok-k">import</span> heapq
+
+
+<span class="tok-k">def</span> <span class="tok-f">prim</span>(n, adj, root=<span class="tok-n">0</span>):
+    <span class="tok-s">&quot;&quot;&quot;adj[u] は (v, w) のリスト。最小全域木の総重みを返します。グラフが連結でなければ None を返します。&quot;&quot;&quot;</span>
+    in_tree = [<span class="tok-k">False</span>] * n
+    heap = [(<span class="tok-n">0</span>, root)]                      <span class="tok-c"># (つなぐコスト, 頂点)</span>
+    total = count = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> heap <span class="tok-k">and</span> count &lt; n:
+        w, u = heapq.heappop(heap)
+        <span class="tok-k">if</span> in_tree[u]:
+            <span class="tok-k">continue</span>                        <span class="tok-c"># 古くなった記録：u はとっくに木に入っている</span>
+        in_tree[u] = <span class="tok-k">True</span>
+        total += w
+        count += <span class="tok-n">1</span>
+        <span class="tok-k">for</span> v, w2 <span class="tok-k">in</span> adj[u]:
+            <span class="tok-k">if</span> <span class="tok-k">not</span> in_tree[v]:
+                heapq.heappush(heap, (w2, v))
+    <span class="tok-k">return</span> total <span class="tok-k">if</span> count == n <span class="tok-k">else</span> <span class="tok-k">None</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>最小全域木（Minimum Spanning Tree）</strong><span>ch21-minimum-spanning-trees.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch21-minimum-spanning-trees.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch21-minimum-spanning-trees.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch21-minimum-spanning-trees.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch21-minimum-spanning-trees.ipynb" download="ch21-minimum-spanning-trees.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s10">練習問題</h2>
+<details class="exercise">
+  <summary>5 つの頂点 P、Q、R、S、T があり、辺と重みは P–Q 2、Q–R 3、P–R 4、R–S 5、Q–S 6、S–T 7、R–T 8 です。クラスカル法と、T から始めるプリム法のそれぞれで、最小全域木を求めてください。</summary>
+  <p>クラスカル法：重みの順に見ていきます。P–Q（2）は別々の組なので採用。Q–R（3）も採用。P–R（4）は、P と R がすでに Q を経由してつながっているので飛ばします。R–S（5）は採用。Q–S（6）は、Q と S がすでに R を経由してつながっているので飛ばします。S–T（7）は採用。この時点で辺は 4 本、5 つの頂点がすべてつながったので、R–T（8）は見なくてかまいません。総重みは 2 + 3 + 5 + 7 = 17 です。</p>
+  <p>T から始めるプリム法：T の隣の S、R の key は 7、8 です。S（7）を取り出すと、S のおかげで R が 5 に下がり、Q が 6 になります。R（5）を取り出すと、R のおかげで Q が 3 に下がり、P が 4 になります。Q（3）を取り出すと、Q のおかげで P が 2 に下がります。最後に P（2）を取り出します。つながった順番は T、S、R、Q、P で、選ばれた辺は S–T、R–S、Q–R、P–Q。総重みは 7 + 5 + 3 + 2 = 17 で、クラスカル法と同じ結果です。</p>
+</details>
+<details class="exercise">
+  <summary>「最小全域木は、グラフ全体でいちばん高い辺を決して使わない」。この主張は正しいでしょうか。</summary>
+  <p>正しくありません。いちばん高い辺が、ある頂点の外とつながる唯一の辺だったらどうでしょう。たとえば、ある離島の町が、とても高価な海底ケーブル 1 本でしかほかの町とつながれないとします。このときどの全域木もその辺を使わざるをえず、最小全域木も例外ではありません。正しく言うなら閉路性質です。いちばん高い辺がある閉路の上にあって、しかもその閉路の上でただ 1 本だけいちばん重いときに限って、その辺は決して選ばれません。最初の地図では、いちばん高い G–H（13）は閉路 D–G–H の上にあるので選ばれません。ところが路線 D–H を取り除くと、G–H は H にとって唯一のつながりになり、選ぶしかなくなります。</p>
+</details>
+<details class="exercise">
+  <summary>最小全域木の上で 2 頂点を結ぶ道は、その 2 頂点の間の最短経路になっているでしょうか。</summary>
+  <p>必ずしもそうではありません。三角形を考えてみましょう。A–B の重みが 2、B–C が 2、A–C が 3 です。最小全域木は {A–B, B–C} で総重みは 4 となり、A–C を含むどの全域木（総重み 5）よりも安くなります。ところが A から C へは、木の上の道だと 2 + 2 = 4 かかるのに、A–C を直接通れば 3 で済みます。最小全域木が気にしているのは「すべての頂点をつなぐ総コスト」であって、「特定の 2 点の間の距離」ではありません。最短経路を求めたいときは、次の章の方法を使いましょう。</p>
+</details>
+<details class="exercise">
+  <summary>すべての辺の重みに同じ数 c を足すと、最小全域木は変わるでしょうか。最短経路ならどうでしょうか。</summary>
+  <p>最小全域木は変わりません。どの全域木も辺はちょうど V − 1 本なので、どの木の総重みもちょうど (V − 1)c ずつ増えます。もともといちばん小さかった木は、足したあともいちばん小さいままです。（アルゴリズムの側から見ても同じです。クラスカル法のソート順はまったく変わらず、プリム法の比較の結果もまったく変わりません。）</p>
+  <p>最短経路のほうは、変わることがあります。経路によって通る辺の本数が違うので、辺の多い経路ほど c をたくさん足されます。もともと「遠回りだけれど 1 区間ずつは短い」経路が、足したあとでは「まっすぐだけれど長めの」経路に負けてしまうことがあるのです。</p>
+</details>
+<details class="exercise">
+  <summary>最初の地図の最小全域木を使って、8 つの町を 3 つのグループに分け、異なるグループどうしのいちばん近い距離ができるだけ大きくなるようにしてください。どう分ければよく、その距離はいくつでしょうか。</summary>
+  <p>最小全域木の 7 本の辺の重みは 1、2、3、4、5、7、12 です。いちばん高い 2 本、D–H（12）と A–E（7）を取り除くと、木は {H}、{E}、{A, B, C, D, F, G} の 3 つに分かれます。これはクラスカル法を、組が 3 つ残った時点で止めるのと同じことです。</p>
+  <p>このとき、異なるグループどうしを結ぶ辺は A–E（7）、E–F（11）、D–H（12）、G–H（13）で、いちばん近い距離は 7 です。ほかのどんな 3 グループへの分け方でも、グループどうしのいちばん近い距離は 7 を超えません。そうした分け方では、最小全域木の上にある重み 7 以下の辺のどれかが必ず切り離されてしまうからです。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/100/10034.pdf">UVa 10034 - Freckles</a><span class="p-algo">最小全域木（密グラフ上の O(V²) のプリム法）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10034_freckles.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/min-cost-to-connect-all-points/">1584. Min Cost to Connect All Points</a><span class="p-algo">最小全域木（密グラフ上の O(V²) のプリム法）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1584_min_cost_to_connect_all_points.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s11">次に学ぶこと</h2>
+<p>最小全域木が気にするのは、「すべての地点をつなぐ総コスト」でした。次の章の<a href="../../../ja/graph/shortest-paths/">単一始点最短路</a>では、問いが変わります。1 つの始点から出発して、それぞれの場所まで最短でどれだけかかるか、です。2 つの問題はよく似て見えますが、答えはたいてい別の木になります。3 問目の練習問題と見比べながら読むと分かりやすいでしょう。クラスカル法の裏にある「島を合わせる」仕組みにまだ慣れていなければ、<a href="../../../ja/advanced-ds/disjoint-sets/">素集合データ構造</a>に戻ってみてください。グラフをたどる基本を復習したいなら、<a href="../../../ja/graph/elementary/">基本的なグラフアルゴリズム</a>に戻るのがおすすめです。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch21"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/graph/bfs/"><small>前へ · 節</small><span>幅優先探索</span></a><a class="next" href="../../../ja/graph/shortest-paths/"><small>次へ · 第 22 章</small><span>単一始点最短路</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">問題をきちんと述べる</a></li><li><a href="#s3">安全な辺を 1 本ずつ</a></li><li><a href="#s4">カット性質</a></li><li><a href="#s5">クラスカル法</a></li><li><a href="#s6">プリム法</a></li><li><a href="#s7">答えが 1 つに決まるのはいつ？</a></li><li><a href="#s8">2 つの方法の選び方</a></li><li><a href="#s9">ほかにどこで使える？</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s10">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s11">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

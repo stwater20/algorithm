@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>最大フロー問題をわかりやすく解説：残余ネットワーク、Ford–Fulkerson 法、Edmonds–Karp 法、最大フロー最小カット定理｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="最大フロー問題を、動く図解で一歩ずつやさしく解説します。容量と流量の保存則、残余ネットワークと増加パス、Ford–Fulkerson 法、BFS を使う Edmonds–Karp 法が O(VE²) で終わる理由、最大フロー最小カット定理、二部グラフのマッチングへの応用まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/graph/maximum-flow/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/maximum-flow/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/maximum-flow/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/maximum-flow/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/maximum-flow/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="最大フロー（Maximum Flow）">
+<meta property="og:description" content="最大フロー問題を、動く図解で一歩ずつやさしく解説します。容量と流量の保存則、残余ネットワークと増加パス、Ford–Fulkerson 法、BFS を使う Edmonds–Karp 法が O(VE²) で終わる理由、最大フロー最小カット定理、二部グラフのマッチングへの応用まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/graph/maximum-flow/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/flow.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "最大フロー（Maximum Flow）",
+   "description": "最大フロー問題を、動く図解で一歩ずつやさしく解説します。容量と流量の保存則、残余ネットワークと増加パス、Ford–Fulkerson 法、BFS を使う Edmonds–Karp 法が O(VE²) で終わる理由、最大フロー最小カット定理、二部グラフのマッチングへの応用まで。",
+   "url": "https://algorithm.sectools.tw/ja/graph/maximum-flow/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "最大フロー",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "最大フロー",
+     "item": "https://algorithm.sectools.tw/ja/graph/maximum-flow/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch24" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../graph/maximum-flow/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/maximum-flow/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/graph/maximum-flow/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24" aria-current="page"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VI">第 VI 部　グラフアルゴリズム</a></li><li aria-current="page">最大フロー</li></ol></nav>
+<p class="eyebrow">第 24 章 · 第 VI 部 グラフアルゴリズム</p>
+<h1>最大フロー（Maximum Flow）</h1>
+<p class="en" lang="en">Maximum Flow</p>
+<ul class="chips"><li>約 23 分</li><li>インタラクティブ図解 × 2</li><li>Python ノートブック</li><li>第 3 版では第 26 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">水道管や道路、ネットワークの回線がつながった網を思い浮かべてください。どの区間にも、それぞれ流せる量の上限があります。出発点から終点まで、「同時に」最大どれだけのものを送れるでしょうか。これが最大フロー問題です。その解き方には、とてもやさしい考え方が隠れています。いったん決めたことを取り消して、やり直してもいい、という考え方です。そしてその答えは、ネットワークを二つに切り分けるときの、いちばん細い切り口とぴったり同じになります。この章では、この二つのことを一緒にゆっくり見ていきましょう。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>山の上にダムがあり、ふもとに街があって、そのあいだに A、B、C、D の四つのポンプ場があるとします。ダムとポンプ場、ポンプ場どうし、ポンプ場と街のあいだは、何本もの水道管でつながっています。どの管も水を一方向にしか送れず、太さもそれぞれ違います。いちばん太い管は毎秒 11 トン、いちばん細い管は毎秒 3 トンしか送れません。</p>
+<p>水は分かれることも、合流することもできます。ダムから出た水は、一部を A へ、一部を B へ送れますし、D で合流した二つの流れを、また二手に分けることもできます。制限は二つだけです。どの管にも容量より多くの水は流せないこと、そしてポンプ場は水をためておくことも、水を生み出すこともできないことです。入ってきた分は、そのまま出ていかなければなりません。</p>
+<p>街の人たちが知りたいのは、<strong>毎秒最大何トンの水を街まで届けられるか</strong>です。</p>
+<p>まず思いつくのは「いちばん太い道を探して、そこにどんどん流す」という方法かもしれません。でも、一本の道に流せる量は、その道のいちばん細い区間で決まってしまいます。しかも何本もの道が同じ管を共有して、容量を取り合うこともあります。すべての道を同時にうまく扱うには、もっと系統立った方法が必要です。</p>
+<p>この章のいちばん美しいところは、答えにいつも「証明」がついてくることです。この例では、最大フローは毎秒 17 トンです。それと同時に、容量を足すとちょうど 17 になる何本かの管を見つけられます。しかも、ダムから街へ流れる水は、一滴残らずそのどれかを必ず通ります。どうしても通らなければならない管なのですから、17 を超えることはありえません。こうして、答えだけでなく、それ以上は増やせない理由まで分かるのです。</p>
+<p>同じモデルで、いろいろなことを表せます。倉庫から店舗へ走る配送トラックなら、道路ごとに一日に走れる便数が決まっています。サーバーからサーバーへ送るデータなら、回線ごとに帯域があります。「学生を研究室に割り当てる」のように、水道管とは関係なさそうな問題でさえ、最大フローに書き直せます。これはこの章の最後で紹介する応用です。</p>
+
+<h2 id="s2">フローネットワークのルール</h2>
+<p>まず、この場面に出てきたものを、もう少し正確なことばに置き換えましょう。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：フローネットワークとフロー</p>
+  <p><strong>フローネットワーク（flow network）</strong>は向きのあるグラフで、各辺 (<var>u</var>, <var>v</var>) に負でない<strong>容量（capacity）</strong> <var>c</var>(<var>u</var>, <var>v</var>) が決まっています。グラフには特別な点が二つあります。<strong>ソース（source、始点）</strong> <var>s</var> と<strong>シンク（sink、終点）</strong> <var>t</var> です。</p>
+  <p><strong>フロー（flow）</strong>とは、各辺に数 <var>f</var>(<var>u</var>, <var>v</var>) を割り当てたもので、次の二つのルールを同時に守らなければなりません。</p>
+  <ul>
+    <li><strong>容量制約</strong>：0 ≤ <var>f</var>(<var>u</var>, <var>v</var>) ≤ <var>c</var>(<var>u</var>, <var>v</var>)。管を流れる水は容量を超えられず、負にもなれません。</li>
+    <li><strong>流量保存則（flow conservation）</strong>：<var>s</var> と <var>t</var> 以外のどの点でも、「流れ込む量の合計」と「流れ出る量の合計」が等しくなります。</li>
+  </ul>
+  <p>フローの<strong>値</strong> |<var>f</var>| は、<var>s</var> から流れ出る量の合計から、<var>s</var> に流れ戻る量の合計を引いたものです。<strong>最大フロー問題</strong>とは、ルールを守るすべてのフローの中から、値がいちばん大きいものを見つける問題です。</p>
+</aside>
+<p>都市の水道網で練習してみましょう。アルゴリズムが最後に見つけるフローは、s→A に 8、s→B に 9、A→D に 5、A→C に 3、B→D に 9、D→C に 3、C→t に 6、D→t に 11 です。ポンプ場 D を確かめてみます。流れ込むのは A→D の 5 と B→D の 9 で、合わせて 14 です。流れ出るのは D→t の 11 と D→C の 3 で、こちらも 14 です。どのポンプ場もこうして確かめられて、すべて保存されていることが分かります。ダムが送り出すのは全部で 8 + 9 = 17、街が受け取るのは全部で 6 + 11 = 17 で、両方の数は同じです。これは偶然ではありません。途中の点は水をためないので、<var>s</var> から出た水は最後には全部 <var>t</var> にたどり着くからです。</p>
+<div class="note">二つの点のあいだに <var>u</var>→<var>v</var> と <var>v</var>→<var>u</var> の逆向きの管が両方あっても、まったく問題ありません。プログラムでは管ごとに流量を別々に記録するので、混ざってしまうことはありません。教科書によっては、片方の管の途中に点を一つ挟んで二本の管を分けることもありますが、結果は同じです。</div>
+
+<h3>水源が複数、行き先も複数</h3>
+<p>現実の問題では、出発点も行き先も一つとは限りません。いくつもの倉庫から、いくつもの店舗へ商品を送る、といった具合です。これはやさしく解決できます。自分で<strong>スーパーソース</strong>を一つ追加して、そこから各倉庫へ容量無限大（またはその倉庫の在庫量）の管を引きます。さらに<strong>スーパーシンク</strong>を一つ追加して、各店舗からそこへ容量無限大の管を引きます。すると元の問題は、<var>s</var> も <var>t</var> も一つずつの、標準的な最大フロー問題になります。</p>
+<figure class="diagram">
+  <svg viewBox="0 0 600 230" role="img" aria-label="三つのソースと二つのシンク：左に追加したスーパーソースから、容量無限大の点線で各ソースへつなぎ、右では各シンクから、容量無限大の点線で追加したスーパーシンクへつなぐ">
+    <defs>
+      <marker id="ch24-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="225" y="20" width="160" height="190" rx="16" stroke="var(--line)" stroke-dasharray="6 5"/>
+      <circle cx="45" cy="115" r="22" stroke="var(--c-pivot)"/>
+      <circle cx="165" cy="45" r="19"/>
+      <circle cx="165" cy="115" r="19"/>
+      <circle cx="165" cy="185" r="19"/>
+      <circle cx="445" cy="75" r="19"/>
+      <circle cx="445" cy="155" r="19"/>
+      <circle cx="560" cy="115" r="22" stroke="var(--c-pivot)"/>
+      <g stroke-dasharray="5 4">
+        <line x1="64" y1="104" x2="145" y2="56" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="67" y1="115" x2="144" y2="115" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="64" y1="126" x2="145" y2="174" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="464" y1="84" x2="538" y2="106" marker-end="url(#ch24-arrow-a)"/>
+        <line x1="464" y1="146" x2="538" y2="124" marker-end="url(#ch24-arrow-a)"/>
+      </g>
+      <line x1="184" y1="45" x2="232" y2="55" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="184" y1="115" x2="232" y2="115" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="184" y1="185" x2="232" y2="175" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="378" y1="75" x2="423" y2="75" marker-end="url(#ch24-arrow-a)"/>
+      <line x1="378" y1="155" x2="423" y2="155" marker-end="url(#ch24-arrow-a)"/>
+    </g>
+    <g fill="currentColor" font-size="14" text-anchor="middle" dominant-baseline="central">
+      <text x="45" y="115">s*</text>
+      <text x="165" y="45">s₁</text><text x="165" y="115">s₂</text><text x="165" y="185">s₃</text>
+      <text x="445" y="75">t₁</text><text x="445" y="155">t₂</text>
+      <text x="560" y="115">t*</text>
+      <text x="305" y="115">もとのネットワーク</text>
+      <text x="98" y="70" font-size="13">∞</text><text x="105" y="104" font-size="13">∞</text><text x="98" y="162" font-size="13">∞</text>
+      <text x="504" y="83" font-size="13">∞</text><text x="504" y="148" font-size="13">∞</text>
+      <text x="45" y="155" font-size="11">スーパーソース</text>
+      <text x="560" y="155" font-size="11">スーパーシンク</text>
+    </g>
+  </svg>
+  <figcaption>スーパーソース s* とスーパーシンク t* を加えると、出発点も行き先も複数ある問題が、標準的な最大フロー問題に戻ります。</figcaption>
+</figure>
+
+<h2 id="s3">残余ネットワーク：やり直しを許す</h2>
+<p>いちばん素直な考え方は、<var>s</var> から <var>t</var> まで、どの区間もまだいっぱいになっていない道を探し、そこにできるだけ多く流す、というものです。流し終えたら次の道を探し、見つからなくなるまで続けます。残念ながら、この貪欲なやり方は行き詰まることがあります。</p>
+<p>図解の「水を戻す必要がある例」を見てください。s→A、A→D、D→t の容量はどれも 5 です。最初の道としてたまたま s → A → D → t を選ぶと、5 を流した時点で s→A と D→t がいっぱいになります。すると B から出た水は D にしか行けず、D の唯一の出口 D→t はもうふさがっているので、貪欲なやり方は 5 で止まってしまいます。けれども本当の最大フローは 9 です。A の水は A→C→t を通るべきで、そうすれば D→t を B から来る水に譲れるのです。</p>
+<p>問題は「一度流したら変えられない」ことにあります。解決策は、アルゴリズムに<strong>やり直しの機会</strong>を与えることです。A→D にすでに流れている水を「戻して」、別のところへ送り直せるようにします。これは水が本当に逆流するという意味ではなく、計画の立て直しです。A から D へ送るつもりだった水を A から C へ送ることにして、D で足りなくなる分は、B から来る水がちょうど埋めてくれます。D から見ると、流れ込む量も流れ出る量も変わらず、水の出どころが入れ替わっただけです。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：残余ネットワーク</p>
+  <p>フロー <var>f</var> が与えられたとき、<strong>残余ネットワーク（residual network）</strong> <var>G</var><sub><var>f</var></sub> は「まだどれだけ調整の余地があるか」を表します。もとの各辺 (<var>u</var>, <var>v</var>) からは、残余辺が最大で二本できます。</p>
+  <ul>
+    <li>順方向の <var>u</var>→<var>v</var>。残余容量は <var>c</var>(<var>u</var>, <var>v</var>) − <var>f</var>(<var>u</var>, <var>v</var>) で、あとどれだけ流せるかを表します。</li>
+    <li>逆方向の <var>v</var>→<var>u</var>。残余容量は <var>f</var>(<var>u</var>, <var>v</var>) で、最大でどれだけ戻せるかを表します。</li>
+  </ul>
+  <p>残余容量が 0 の辺は、ないものとして扱います。</p>
+</aside>
+<figure class="diagram">
+  <svg viewBox="0 0 600 170" role="img" aria-label="左は容量 5 でいま 3 流れている u から v への管。右は残余ネットワークでそれがなる二本の辺：u から v へはあと 2 流せて、v から u へは 3 戻せる">
+    <defs>
+      <marker id="ch24-arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="50" cy="85" r="22"/>
+      <circle cx="230" cy="85" r="22"/>
+      <line x1="72" y1="85" x2="206" y2="85" marker-end="url(#ch24-arrow-b)"/>
+      <circle cx="370" cy="85" r="22"/>
+      <circle cx="550" cy="85" r="22"/>
+      <path d="M388,72 Q460,22 530,72" stroke="var(--c-key)" marker-end="url(#ch24-arrow-b)"/>
+      <path d="M532,98 Q460,148 390,98" stroke="var(--c-swap)" marker-end="url(#ch24-arrow-b)"/>
+    </g>
+    <g fill="currentColor" font-size="15" text-anchor="middle" dominant-baseline="central">
+      <text x="50" y="85">u</text><text x="230" y="85">v</text>
+      <text x="370" y="85">u</text><text x="550" y="85">v</text>
+      <text x="140" y="68">3 / 5</text>
+      <text x="140" y="108" font-size="12">もとの管</text>
+      <text x="300" y="85" font-size="22">⇒</text>
+      <text x="460" y="32" font-size="13">あと 2 流せる</text>
+      <text x="460" y="140" font-size="13">3 戻せる</text>
+    </g>
+  </svg>
+  <figcaption>容量 5 ですでに 3 流れている管は、残余ネットワークでは二本の辺になります。順方向には 2 の空きがあり、逆方向には 3 戻せます。</figcaption>
+</figure>
+
+<h2 id="s4">増加パス：もう少し流す</h2>
+<p>残余ネットワークの中で <var>s</var> から <var>t</var> へ行く道は、どれも<strong>増加パス（augmenting path）</strong>と呼ばれます。道の上の残余辺にはどれもまだ空きがあり、その中でいちばん小さい残余容量 <var>b</var> が、この道の<strong>ボトルネック（bottleneck）</strong>です。</p>
+<p>増加パスに沿って「フローを増やす」とは、次のことです。</p>
+<ol>
+  <li>その区間が順方向の残余辺なら、もとの辺に <var>b</var> だけ多く流します。</li>
+  <li>その区間が逆方向の残余辺なら、もとの辺の流量から <var>b</var> を引きます。つまり <var>b</var> を戻します。</li>
+</ol>
+<p>増やしたあとも、フローはルールを守っているでしょうか。容量制約は大丈夫です。<var>b</var> はどの区間の残余容量も超えないので、多く流しても容量を超えず、戻しても負になりません。流量保存則も大丈夫です。道の途中の点はどれも、「前の区間から <var>b</var> 多く受け取り、後ろの区間へ <var>b</var> 多く送り出す」ことになります。片方の区間が戻す向きなら、その効果は「流れ込みが <var>b</var> 減る」か「流れ出しが <var>b</var> 減る」で、もう片方の区間とちょうど打ち消し合います。ですから、どの点も入る量と出る量は釣り合ったままです。そして <var>s</var> から出る最初の区間は、必ず <var>s</var> の送り出す量を <var>b</var> 増やすので、フローの値は <var>b</var> だけ増えます。</p>
+
+<h2 id="s5">インタラクティブ図解：Edmonds–Karp 法</h2>
+<p>下の図解では、残余ネットワークで BFS を何ラウンドも行い、通る管がいちばん少ない増加パスを見つけて、そこに水を流します。管の上の「流量/容量」はその都度更新されます。各点の下の小さな文字は、BFS の最中は「ここまでの道で、この点まで最大どれだけ送れるか」を表し、水を流したあとは「流れ込む量／流れ出る量」を表すので、流量保存則を自分で確かめられます。</p>
+<p>特に第 5 ラウンドに注目してください。BFS は A→D を<strong>逆向き</strong>にたどって D から A へ進み、前に流した水を 2 トン戻します。もう道が見つからなくなると、図解は「<var>s</var> からまだたどり着ける点」と、それらを切り離している何本かの管を見せてくれます。ほかの二つの例も試してみましょう。「水を戻す必要がある例」では、戻せないと行き詰まってしまう様子が分かります。「経路を適当に選ぶと遅くなる例」は、次の節のテーマです。</p>
+
+<figure class="viz" data-viz="ch24-edmonds-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="Edmonds–Karp 法が各ラウンドで行うこと（Python）"><li><span class="tok-k">def</span> <span class="tok-f">augment_once</span>(graph, to, cap, s, t):</li><li>    parent = [-<span class="tok-n">1</span>] * <span class="tok-b">len</span>(graph)       <span class="tok-c"># v に着くのに使った残余辺</span></li><li>    parent[s] = -<span class="tok-n">2</span></li><li>    queue = deque([s])               <span class="tok-c"># s から BFS を始める</span></li><li>    <span class="tok-k">while</span> queue <span class="tok-k">and</span> parent[t] == -<span class="tok-n">1</span>:</li><li>        u = queue.popleft()</li><li>        <span class="tok-k">for</span> e <span class="tok-k">in</span> graph[u]:</li><li>            v = to[e]</li><li>            <span class="tok-k">if</span> cap[e] &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> parent[v] == -<span class="tok-n">1</span>:</li><li>                parent[v] = e</li><li>                queue.append(v)</li><li>    <span class="tok-k">if</span> parent[t] == -<span class="tok-n">1</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-n">0</span>                     <span class="tok-c"># 増加パスはもうない</span></li><li>    path, v = [], t</li><li>    <span class="tok-k">while</span> v != s:                    <span class="tok-c"># parent をたどって s まで戻る</span></li><li>        path.append(parent[v])</li><li>        v = to[parent[v] ^ <span class="tok-n">1</span>]</li><li>    b = <span class="tok-b">min</span>(cap[e] <span class="tok-k">for</span> e <span class="tok-k">in</span> path)    <span class="tok-c"># ボトルネック</span></li><li>    <span class="tok-k">for</span> e <span class="tok-k">in</span> path:</li><li>        cap[e] -= b                  <span class="tok-c"># この向きの空きが b 減る</span></li><li>        cap[e ^ <span class="tok-n">1</span>] += b              <span class="tok-c"># 逆向きに b 戻せるようになる</span></li><li>    <span class="tok-k">return</span> b</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>都市の水道網を一歩ずつ見る</h3>
+<p>第 1 ラウンドでは、BFS は <var>s</var> から出発して、まず A と B を見つけ、次に A から D と C を、さらに D から <var>t</var> を見つけます。増加パスは s → A → D → t です。三つの区間の残余容量は 8、7、11 なので、ボトルネックは 7 です。総流量は 7 になり、A→D がいっぱいになります。</p>
+<p>第 2 ラウンドでは、A→D はもういっぱいなので、BFS は A から C へ進み、s → A → C → t を見つけます。今度のボトルネックは s→A に残っていた 1 で、総流量は 8 になり、s→A もいっぱいになります。第 3 ラウンドは s → B → D → t を通り、D→t に残っていた 4 がボトルネックで、総流量は 12 になります。第 4 ラウンドでは D→t がいっぱいなので、水は s → B → D → C → t と回り道をして 3 を送り、総流量は 15 です。</p>
+<p>いちばん面白いのは第 5 ラウンドです。B→D にはまだ 2 の空きがありますが、D から出る D→t と D→C はどちらもいっぱいです。ここで BFS は、A→D に流れている 7 の一部を戻せることに気づきます。D から逆向きに A へ進み、A から A→C で C へ、最後に C→t にはまだ 3 の空きがあります。この道 s → B → D → A → C → t のボトルネックは 2 です。流し終えると、A→D の水は 7 から 5 に、A→C は 1 から 3 になります。D から見ると、A からの水が 2 減り、B からの水が 2 増えたので、釣り合ったままです。総流量は 17 になります。</p>
+<p>第 6 ラウンドでは、s→A はとっくにいっぱいなので、<var>s</var> からは B にしか行けず、B の唯一の出口 B→D もいっぱいです。BFS は {<var>s</var>, B} で止まり、増加パスは見つかりません。アルゴリズムは終わり、答えは 17 です。</p>
+
+<h2 id="s6">カット：ネットワークのいちばん細いところ</h2>
+<p>アルゴリズムは止まりましたが、17 が本当に最大だと、どうして言えるのでしょうか。それには、ネットワークを別の角度から眺めてみます。ダムの水を街へまったく届かないようにするには、最低どれだけの容量の管をふさげばよいでしょうか。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：カット</p>
+  <p>フローネットワークの<strong>カット（cut）</strong> (<var>S</var>, <var>T</var>) とは、すべての点を二つのグループに分けたもので、<var>s</var> は <var>S</var> に、<var>t</var> は <var>T</var> に入ります。カットの<strong>容量</strong> <var>c</var>(<var>S</var>, <var>T</var>) は、「<var>S</var> から <var>T</var> へ向かう」すべての辺の容量の合計です。<var>T</var> から <var>S</var> へ戻る向きの辺は数えません。容量がいちばん小さいカットを<strong>最小カット（minimum cut）</strong>と呼びます。</p>
+</aside>
+<p>戻る向きの辺を数えないのはなぜでしょうか。カットの容量が表したいのは、「<var>S</var> の側から <var>T</var> の側へ、最大どれだけの水を送り込めるか」だからです。<var>S</var> へ戻る向きの管は水を逆方向に運ぶだけで、境界を越えるのには役に立ちません。</p>
+<p>ここからが、この章全体のかなめとなる観察です。どんなフロー <var>f</var> とどんなカット (<var>S</var>, <var>T</var>) についても、次が成り立ちます。</p>
+<div class="formula">カットを横切る正味の流量 ＝ （<var>S</var>→<var>T</var> の流量の合計）−（<var>T</var>→<var>S</var> の流量の合計）＝ |<var>f</var>|</div>
+<p>直感はこうです。水は <var>s</var> から出発して最後に <var>t</var> に着きますが、<var>s</var> と <var>t</var> は境界の両側にいるので、どの水も必ず境界を越えます。越えてから戻ってきて、また越える水もあるかもしれませんが、「越えた回数から戻った回数を引いたもの」はいつも 1 です。すべての水を足し合わせれば、正味の流量は |<var>f</var>| になります。（厳密な証明では、<var>S</var> の中の各点の流量保存の式を全部足し合わせます。途中の項は二つずつ打ち消し合います。）</p>
+<p><var>S</var>→<var>T</var> の流量はそれらの辺の容量を超えられず、<var>T</var>→<var>S</var> の流量は負ではないので、とても大切な不等式が得られます。</p>
+<div class="formula">|<var>f</var>| ≤ <var>c</var>(<var>S</var>, <var>T</var>)&emsp;&emsp;どのフロー <var>f</var>、どのカット (<var>S</var>, <var>T</var>) についても成り立つ</div>
+<p>つまり、<strong>どのカットの容量も、最大フローの上限になっている</strong>のです。都市の水道網で S = {<var>s</var>, B} というカットを考えると、<var>S</var> から <var>T</var> へ向かう管は s→A（8）と B→D（9）だけで、容量は 17 です。値が 17 のフローはもう見つけてありますし、17 を超えられないことも分かったので、答えが確定します。</p>
+
+<h3>自分で切ってみよう</h3>
+<p>下の図解では、自分でグループ分けができます。A、B、C、D をクリックする（または下のボタンを押す）と、その点を <var>S</var> 側と <var>T</var> 側のあいだで移せます。赤い管は <var>S</var> から <var>T</var> へまたがっていて、容量に数えます。薄くなった管は <var>T</var> から <var>S</var> へ戻る向きで、数えません。容量がいちばん小さい切り方を探して、それが最大フローの 17 とちょうど同じになるか確かめてみましょう。どう切っても、容量が 17 より小さくならないことにも注目してください。</p>
+
+<figure class="viz" data-viz="ch24-cut-explorer">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">真ん中の点をクリックして S 側か T 側に移し、カットの容量がどう変わるか見てみましょう。</p>
+  <noscript><p>このインタラクティブ図解を操作するには JavaScript が必要です。でも、上の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h2 id="s7">最大フロー最小カット定理</h2>
+<p>さきほどの不等式は「どのフロー ≤ どのカット」というものでした。最大フロー最小カット定理によると、いちばんよい場合にはこの不等式が等号になります。<strong>最大フローの値は、最小カットの容量とちょうど等しい</strong>のです。もっと詳しく言うと、次の三つは互いに同値です。</p>
+<ol>
+  <li><var>f</var> は最大フローである。</li>
+  <li>残余ネットワーク <var>G</var><sub><var>f</var></sub> に増加パスが一本もない。</li>
+  <li>|<var>f</var>| = <var>c</var>(<var>S</var>, <var>T</var>) となるカット (<var>S</var>, <var>T</var>) が存在する。</li>
+</ol>
+<p>この定理のおかげで、「増加パスが見つからない」ことは「もう最大フローになっている」ことだと、安心して言えます。Ford–Fulkerson 法の仲間のアルゴリズムが正しく動くのは、まさにこのためです。</p>
+<aside class="callout think">
+  <p class="callout-title">三つが同値なのはなぜ？（初めて読むときは飛ばしてもかまいません）</p>
+  <p><strong>1 から 2：</strong>もし増加パスが残っていれば、それに沿ってフローを増やせるので、<var>f</var> は最大ではありません。ですから、最大フローの残余ネットワークには増加パスがありません。</p>
+  <p><strong>2 から 3：</strong>ここがいちばん見事なところです。残余ネットワークで「<var>s</var> からたどり着ける点」を <var>S</var>、それ以外の点を <var>T</var> とします。増加パスがないので <var>t</var> にはたどり着けず、<var>t</var> は <var>T</var> に入るので、これは正しいカットです。境界をまたぐ辺を一本ずつ見てみましょう。<var>u</var> ∈ <var>S</var> から <var>v</var> ∈ <var>T</var> へ向かう辺なら、必ずいっぱいです。そうでなければ順方向に残余容量があり、<var>v</var> にたどり着けてしまうからです。<var>v</var> ∈ <var>T</var> から <var>u</var> ∈ <var>S</var> へ戻る向きの辺なら、水はまったく流れていません。そうでなければ逆向きに戻せるので、やはり <var>v</var> にたどり着けてしまいます。したがって、カットを横切る正味の流量は <var>S</var>→<var>T</var> の辺の容量の合計そのもので、|<var>f</var>| = <var>c</var>(<var>S</var>, <var>T</var>) となります。</p>
+  <p><strong>3 から 1：</strong>どのフローもこのカットの容量を超えられず、<var>f</var> はすでにその上限に届いているので、<var>f</var> は最大です。ついでに言えば、このカットは必ず最小カットにもなっています。</p>
+</aside>
+<p>二つ目の証明は、実用的なやり方も教えてくれます。<strong>最大フローを求め終えたら、もう一度 BFS（または DFS）を行います。<var>s</var> からたどり着ける点が、最小カットの片側です。</strong>図解の最後のステップで見せているのは、まさにこれです。最後のコマで確かめてみてください。{<var>s</var>, B} から外へ出る二本の管はどちらもいっぱいで、外からこのグループへ戻ってくる管には、水が流れていません。</p>
+
+<h2 id="s8">Ford–Fulkerson 法</h2>
+<p>ここまでの考え方を組み合わせたものが <strong>Ford–Fulkerson 法</strong>です。流量をすべて 0 から始め、残余ネットワークに増加パスがある限り、それに沿ってフローを増やします。見つからなくなったとき、いまのフローが最大フローです。これが「アルゴリズム」ではなく「方法」と呼ばれるのは、毎回どの増加パスを選ぶかを決めていないからです。</p>
+<p>容量がすべて整数なら、一回増やすごとにフローの値は少なくとも 1 増えるので、増やす回数は多くても |<var>f</var>*| 回です。ここで |<var>f</var>*| は最大フローの値です。道を一本探すのに DFS や BFS で O(<var>E</var>) かかるので、全体では O(<var>E</var> · |<var>f</var>*|) になります。</p>
+<p>この上限は「容量の大きさ」に左右されるので、ひどく悪くなることがあります。図解の「経路を適当に選ぶと遅くなる例」を見てください。外側の四本の管は容量 100 で、真ん中に容量 1 の A→B があります。運が悪いと、最初に s → A → B → t を選んで 1 しか送れず、次に s → B → A → t（A→B の 1 を戻す）を選んでまた 1 しか送れず……と行ったり来たりが続き、終わるまでに 200 回も増やすことになります。容量を 100 万にすれば 200 万回です。点はたった 4 つしかないのに、です。</p>
+<p>もっと不思議な現象もあります。容量に無理数が使えると、運の悪い選び方をしたときに、流量は増え続けるのにいつまでも終わらず、本当の最大フローに近づきさえしないことがあるのです。幸い、実際の容量はたいてい整数か有理数ですし、次の節の選び方を使えば、こうした厄介ごとはすべて避けられます。</p>
+<aside class="callout key">
+  <p class="callout-title">整数性</p>
+  <p>容量がすべて整数なら、Ford–Fulkerson 法で毎回のボトルネックも整数になるので、最後に見つかる最大フローも、各辺の流量がすべて整数になります。目立たない性質に見えますが、とても大切です。「最大フローでマッチングの問題を解く」ときに、各辺の流量が 0 か 1 だけになり、「半分だけのペア」が生まれないことを保証してくれるからです。</p>
+</aside>
+
+<h2 id="s9">Edmonds–Karp 法：BFS で道を選ぶ</h2>
+<p><strong>Edmonds–Karp 法</strong>は、Ford–Fulkerson 法にルールを一つ足しただけのものです。毎回 BFS で増加パスを探す、つまり<strong>通る辺がいちばん少ない</strong>道を選びます。「経路を適当に選ぶと遅くなる例」では、最短の道は s → A → t と s → B → t で、それぞれ 100 ずつ送り、2 ラウンドで終わります。真ん中の容量 1 の管には一度も触れません。</p>
+<p>さらに大事なのは、このルールのおかげで、増やす回数が容量の大きさに関係なくなることです。多くても O(<var>V</var><var>E</var>) 回です。BFS 一回は O(<var>E</var>) なので、全体の時間は <strong>O(<var>V</var><var>E</var><sup>2</sup>)</strong> になります。</p>
+<aside class="callout think">
+  <p class="callout-title">増やす回数が O(VE) 回以内なのはなぜ？（初めて読むときは飛ばしてもかまいません）</p>
+  <p>残余ネットワークで、<var>s</var> から <var>v</var> まで最少で何本の辺を通るかを <var>d</var>(<var>v</var>) と書きます。証明は二つの観察に分かれます。</p>
+  <p><strong>観察 1：フローを増やすたびに、どの点の <var>d</var>(<var>v</var>) も小さくならない。</strong>BFS が選ぶのは最短の道なので、道の各区間は第 <var>k</var> 層から第 <var>k</var> + 1 層へ進みます。フローを増やすと新しい残余辺が現れることがありますが、それはどれも道のどこかの区間の逆向き、つまり第 <var>k</var> + 1 層から第 <var>k</var> 層へ戻る辺です。後ろへ戻る辺は、どの点にも近道を作れないので、距離は変わらないか、大きくなるだけです。</p>
+  <p><strong>観察 2：同じ辺 (<var>u</var>, <var>v</var>) がボトルネックになって残余ネットワークから消える回数は、多くてもおよそ <var>V</var>/2 回。</strong>最初にボトルネックになったとき、<var>d</var>(<var>v</var>) = <var>d</var>(<var>u</var>) + 1 です。この辺がもう一度現れるには、どこかで逆向きの <var>v</var>→<var>u</var> を通るフローの増加が必要で、そのときは <var>d</var>(<var>u</var>) = <var>d</var>(<var>v</var>) + 1 です。観察 1 から距離は小さくならないので、<var>u</var> の距離は少なくとも 2 増えています。距離は最大でも <var>V</var> − 1 なので、各辺がボトルネックになるのは O(<var>V</var>) 回までです。</p>
+  <p>一回増やすごとに少なくとも一本の辺がボトルネックになり、残余辺は全部で多くても 2<var>E</var> 本なので、増やす回数は O(<var>V</var><var>E</var>) です。</p>
+</aside>
+<p>最大フローはとても深く研究されてきた問題で、その後もっと速い方法がいくつも登場しました。たとえば Dinic のアルゴリズムは、最短の増加パスをまとめて一度に処理し、一般のグラフで O(<var>V</var><sup>2</sup><var>E</var>) です。プッシュ・再ラベル（push-relabel）法はまったく違う角度から考え、各点が一時的に水を少し多めにためておき、少しずつ押し出していきます。2022 年には、ほぼ線形時間のアルゴリズムまで発表されました。それでも Edmonds–Karp 法は短くて書きやすく、競技プログラミングや面接で出る問題のほとんどには、これで十分です。</p>
+
+<h2 id="s10">最大フローで二部グラフのマッチングを解く</h2>
+<p>最後に、応用を一つ見てみましょう。これは次の章の入り口でもあります。文化祭で、何人かの生徒といくつかのブースがあるとします。どの生徒も担当できるブースが決まっていて、どのブースにも生徒が一人だけ必要で、どの生徒も一つのブースしか担当できません。最大でいくつのブースに担当者をつけられるでしょうか。</p>
+<p>このように「二つのグループがあって、グループのあいだでしかペアを作れない」構造を<strong>二部グラフ（bipartite graph）</strong>と呼び、端点を共有しないペアの集まりを<strong>マッチング（matching）</strong>と呼びます。これをフローネットワークに書き直すには、次のようにします。</p>
+<ol>
+  <li>ソース <var>s</var> を加えて、各生徒へ容量 1 でつなぎます。どの生徒も担当するブースは一つまでです。</li>
+  <li>「この生徒はこのブースを担当できる」という組ごとに、生徒からブースへ容量 1 でつなぎます。</li>
+  <li>各ブースからシンク <var>t</var> へ容量 1 でつなぎます。どのブースにも必要なのは一人だけです。</li>
+</ol>
+<p>整数性から、最大フローの各辺の流量は 0 か 1 です。生徒からブースへの辺で流量が 1 のものが、そのままペアになります。容量制約のおかげで、同じ人が二度使われることはありません。逆に、どんなマッチングもそのままフローに直せます。ですから<strong>最大フローの値は、最大マッチングの大きさと等しい</strong>のです。最大フローは生徒の人数を超えず、それは <var>V</var> より少ないので、Ford–Fulkerson 法がフローを増やすのは多くても <var>V</var> 回で、全体の時間は O(<var>V</var><var>E</var>) です。</p>
+<p>このフローネットワークでの増加パスを描いてみると、生徒とブースのあいだを行ったり来たりしていることに気づきます。まだ使っていない組を進み、すでに使っている組に沿って戻り、また新しい組を進む……。次の章では、この種類の道だけを取り出して、もっと速く、もっと直接的なマッチングのアルゴリズムを育てていきます。</p>
+
+<h2 id="s11">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>時間計算量</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>Ford–Fulkerson 法（整数の容量）</td><td>O(<var>E</var> · |<var>f</var>*|)</td><td>一回増やすごとに少なくとも 1 増える。道の選び方が悪いと、大きな容量に足を引っ張られる</td></tr>
+    <tr><td>Edmonds–Karp 法</td><td>O(<var>V</var><var>E</var><sup>2</sup>)</td><td>毎回 BFS で最短の増加パスを選ぶ。増やす回数は O(<var>V</var><var>E</var>)</td></tr>
+    <tr><td>最大フローのあとで最小カットを求める</td><td>O(<var>V</var> + <var>E</var>)</td><td>残余ネットワークで <var>s</var> から BFS を一回行い、たどり着ける点が <var>S</var></td></tr>
+    <tr><td>二部グラフの最大マッチング（最大フローに直す）</td><td>O(<var>V</var><var>E</var>)</td><td>最大フローの値は <var>V</var> を超えないので、増やすのは多くても <var>V</var> 回</td></tr>
+    <tr><td>Dinic のアルゴリズム（発展）</td><td>O(<var>V</var><sup>2</sup><var>E</var>)</td><td>同じ長さの増加パスをまとめて一度に処理する</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch24-maximum-flow.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">from</span> collections <span class="tok-k">import</span> deque
+
+
+<span class="tok-k">def</span> <span class="tok-f">build_residual</span>(n, edges):
+    <span class="tok-s">&quot;&quot;&quot;(graph, to, cap) を返す：graph[u] は u から出る残余辺の番号、to[e] は残余辺 e の行き先、cap[e] はあとどれだけ流せるか。&quot;&quot;&quot;</span>
+    graph = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    to, cap = [], []
+    <span class="tok-k">for</span> u, v, c <span class="tok-k">in</span> edges:
+        graph[u].append(<span class="tok-b">len</span>(to)); to.append(v); cap.append(c)    <span class="tok-c"># 2k：順方向。最初は c 流せる</span>
+        graph[v].append(<span class="tok-b">len</span>(to)); to.append(u); cap.append(<span class="tok-n">0</span>)    <span class="tok-c"># 2k + 1：逆方向。最初は戻せる水がない</span>
+    <span class="tok-k">return</span> graph, to, cap
+
+
+<span class="tok-k">def</span> <span class="tok-f">augment_once</span>(graph, to, cap, s, t):
+    <span class="tok-s">&quot;&quot;&quot;BFS で最短の増加パスを探して水を流し、流した量を返す（見つからなければ 0）。cap を直接書き換える。&quot;&quot;&quot;</span>
+    parent = [-<span class="tok-n">1</span>] * <span class="tok-b">len</span>(graph)       <span class="tok-c"># parent[v]：v に着くのに使った残余辺。-1 はまだ着いていない</span>
+    parent[s] = -<span class="tok-n">2</span>
+    queue = deque([s])               <span class="tok-c"># s から BFS を始める</span>
+    <span class="tok-k">while</span> queue <span class="tok-k">and</span> parent[t] == -<span class="tok-n">1</span>:
+        u = queue.popleft()
+        <span class="tok-k">for</span> e <span class="tok-k">in</span> graph[u]:
+            v = to[e]
+            <span class="tok-k">if</span> cap[e] &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> parent[v] == -<span class="tok-n">1</span>:
+                parent[v] = e
+                queue.append(v)
+    <span class="tok-k">if</span> parent[t] == -<span class="tok-n">1</span>:
+        <span class="tok-k">return</span> <span class="tok-n">0</span>                     <span class="tok-c"># 残余ネットワークで t に着けない：増加パスはもうない</span>
+    path, v = [], t
+    <span class="tok-k">while</span> v != s:                    <span class="tok-c"># parent をたどって s まで戻る</span>
+        path.append(parent[v])
+        v = to[parent[v] ^ <span class="tok-n">1</span>]
+    b = <span class="tok-b">min</span>(cap[e] <span class="tok-k">for</span> e <span class="tok-k">in</span> path)    <span class="tok-c"># ボトルネック</span>
+    <span class="tok-k">for</span> e <span class="tok-k">in</span> path:
+        cap[e] -= b                  <span class="tok-c"># この向きの空きが b 減る</span>
+        cap[e ^ <span class="tok-n">1</span>] += b              <span class="tok-c"># 逆向きに b 戻せるようになる</span>
+    <span class="tok-k">return</span> b
+
+
+<span class="tok-k">def</span> <span class="tok-f">max_flow</span>(n, edges, s, t):
+    <span class="tok-s">&quot;&quot;&quot;Edmonds–Karp 法：最短の増加パスを、見つからなくなるまで探し続ける。&quot;&quot;&quot;</span>
+    graph, to, cap = build_residual(n, edges)
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        b = augment_once(graph, to, cap, s, t)
+        <span class="tok-k">if</span> b == <span class="tok-n">0</span>:
+            <span class="tok-k">return</span> total
+        total += b
+
+
+<span class="tok-k">def</span> <span class="tok-f">min_cut</span>(n, edges, s, t):
+    <span class="tok-s">&quot;&quot;&quot;(最大フローの値, S) を返す：S は最大フローを求めたあとの残余ネットワークで、s からたどり着ける点。&quot;&quot;&quot;</span>
+    graph, to, cap = build_residual(n, edges)
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        b = augment_once(graph, to, cap, s, t)
+        <span class="tok-k">if</span> b == <span class="tok-n">0</span>:
+            <span class="tok-k">break</span>
+        total += b
+    side, stack = {s}, [s]              <span class="tok-c"># 最後の残余ネットワークで、s からどこまで行けるか調べる</span>
+    <span class="tok-k">while</span> stack:
+        u = stack.pop()
+        <span class="tok-k">for</span> e <span class="tok-k">in</span> graph[u]:
+            <span class="tok-k">if</span> cap[e] &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> to[e] <span class="tok-k">not</span> <span class="tok-k">in</span> side:
+                side.add(to[e])
+                stack.append(to[e])
+    <span class="tok-k">return</span> total, side</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>最大フロー（Maximum Flow）</strong><span>ch24-maximum-flow.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch24-maximum-flow.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch24-maximum-flow.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch24-maximum-flow.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch24-maximum-flow.ipynb" download="ch24-maximum-flow.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s12">確認問題</h2>
+<details class="exercise">
+  <summary>点が三つだけのネットワークがあります。s→a は容量 4、a→t は容量 6、s→t は容量 3 です。ある人が、s→a に 4、a→t に 5、s→t に 3 流そうと提案しました。これは正しいフローでしょうか。正しくなければ、どう直せばよいでしょう。最大フローはいくつですか。</summary>
+  <p>正しくありません。容量制約はどれも満たしています（4 ≤ 4、5 ≤ 6、3 ≤ 3）が、点 a には 4 流れ込んで 5 流れ出ていて、流量保存則に反しています。a が自分で 1 単位の水を生み出すことはできません。a→t を 4 に直せば正しいフローになり、総流量は 4 + 3 = 7 です。</p>
+  <p>これは最大フローでもあります。カット <var>S</var> = {<var>s</var>} の容量は、s→a の 4 と s→t の 3 で 7 です。フローの値がすでにこのカットの上限に届いているので、これ以上は増やせません。</p>
+</details>
+<details class="exercise">
+  <summary>都市の水道網（s→A 8、s→B 10、A→D 7、A→C 10、B→D 9、C→t 7、D→t 11、D→C 3）で、カット <var>S</var> = {<var>s</var>, B, D} の容量を求めてください。どの辺を数えて、どの辺を数えないでしょうか。</summary>
+  <p><var>S</var> から <var>T</var> = {A, C, <var>t</var>} へ向かう辺は s→A（8）、D→t（11）、D→C（3）で、容量は 8 + 11 + 3 = 22 です。</p>
+  <p>A→D は <var>T</var> にいる A から <var>S</var> にいる D へ向かう「戻る向き」の辺なので、数えません。s→B と B→D は両端とも <var>S</var> にあるので、これも数えません。22 は最大フローの 17 より大きく、「どのカットも最大フローの上限」という話と合っています。</p>
+</details>
+<details class="exercise">
+  <summary>辺 u→v は容量 9 で、いま 9 流れています。別の辺 v→w は容量 4 で、いま 1 流れています。これらが残余ネットワークに作る残余辺と、その残余容量を書いてください。</summary>
+  <p>u→v はもういっぱいなので、順方向の残余容量は 9 − 9 = 0 で、この残余辺はありません。逆方向の v→u の残余容量は 9 で、最大 9 戻せることを表します。</p>
+  <p>v→w は順方向にまだ 4 − 1 = 3 の空きがあるので、容量 3 の残余辺 v→w があります。逆方向の w→v の残余容量は 1 です。</p>
+</details>
+<details class="exercise">
+  <summary>二つの倉庫 P、Q から、一つの店舗 M へ商品を送ります。道路は P→X が容量 5、Q→X が容量 4、Q→M が容量 2、X→M が容量 6 です。二つの倉庫を合わせて、店舗へ最大どれだけ送れるでしょうか。スーパーソースの考え方を使って説明してください。</summary>
+  <p>スーパーソース <var>s</var>* を加えて、P と Q へどちらも容量無限大でつなぎます。店舗 M がシンクです。M に届く水は X→M を通るか Q→M を通るかのどちらかなので、カット <var>T</var> = {M} の容量は 6 + 2 = 8 で、最大フローは 8 を超えません。</p>
+  <p>実際に流してみましょう。Q→M に 2 流します。X は P から 5、Q から 1 を受け取って合わせて 6 になり、全部を M へ送ります。Q が送り出すのは合わせて 3 で、Q→X には 1（容量 4）、Q→M には 2（容量 2）なので、どちらも上限を超えていません。全部で 2 + 6 = 8 となって上限に届いたので、答えは 8 です。</p>
+</details>
+<details class="exercise">
+  <summary>ネットワークのすべての辺の容量に 1 を足したら、最小カットは同じ辺の組のままでしょうか。例を挙げて説明してください。</summary>
+  <p>そうとは限りません。すべての辺に 1 を足すと、カットの容量は「そのカットに含まれる辺の本数」だけ増えます。辺の多いカットほど、たくさん増えるのです。</p>
+  <p>たとえば、<var>s</var>→a が容量 5 で、a から b<sub>1</sub>、b<sub>2</sub>、b<sub>3</sub>、b<sub>4</sub> の四つの点へそれぞれ容量 10 でつながり、各 b<sub><var>i</var></sub> から <var>t</var> へそれぞれ容量 1 の辺が一本ずつ出ているとします。もとの最小カットは、b<sub>1</sub>〜b<sub>4</sub> を全部 <var>S</var> に入れて、<var>t</var> へ向かう四本の辺を切るもので、容量は 4 です。<var>s</var>→a だけを切るカット {<var>s</var>} の容量は 5 です。</p>
+  <p>すべての辺に 1 を足すと、四本の辺を切るカットは 4 × 2 = 8 になり、一本だけを切るカット {<var>s</var>} は 6 になります。最小カットは「細い四本」から「太い一本」に入れ替わり、最大フローも 4 から 6 に変わります。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/8/820.pdf">UVa 820 - Internet Bandwidth</a><span class="p-algo">最大フロー（Edmonds–Karp 法：残余ネットワーク上で BFS により増加パスを探す）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva820_internet_bandwidth.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s13">次のステップ</h2>
+<p>最大フローは「ものを送る」問題を、増加パスを探す問題に変えてくれました。そして最後の節では、ペア作りもフローの一種だと分かりました。次の章<a href="../../../ja/graph/bipartite-matching/">二部グラフのマッチング</a>では、ペア作りそのものをじっくり考えます。増加パスでマッチングが大きくなるのはなぜか、Hopcroft–Karp 法はどうやって一度に何本もの道を見つけるのか、みんなが気にする「安定」なマッチング、そしてコストがあるときの割当問題です。先に BFS を復習したければ、<a href="../../../ja/graph/elementary/">基本的なグラフアルゴリズム</a>に戻ってみてください。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch24"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/graph/all-pairs-shortest-paths/"><small>前へ · 第 23 章</small><span>全点対最短路</span></a><a class="next" href="../../../ja/graph/bipartite-matching/"><small>次へ · 第 25 章</small><span>二部グラフのマッチング</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">フローネットワークのルール</a></li><li><a href="#s3">残余ネットワーク：やり直しを許す</a></li><li><a href="#s4">増加パス：もう少し流す</a></li><li><a href="#s5">インタラクティブ図解：Edmonds–Karp 法</a></li><li><a href="#s6">カット：ネットワークのいちばん細いところ</a></li><li><a href="#s7">最大フロー最小カット定理</a></li><li><a href="#s8">Ford–Fulkerson 法</a></li><li><a href="#s9">Edmonds–Karp 法：BFS で道を選ぶ</a></li><li><a href="#s10">最大フローで二部グラフのマッチングを解く</a></li><li><a href="#s11">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s12">確認問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s13">次のステップ</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

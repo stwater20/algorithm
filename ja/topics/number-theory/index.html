@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>整数論のアルゴリズムを図解：ユークリッドの互除法（拡張版も）・逆元・中国剰余定理・繰り返し二乗法・RSA 暗号・ミラー–ラビン法｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="ユークリッドの互除法がなぜ速いのか、拡張ユークリッドの互除法で mod の逆元を求めるしくみ、中国剰余定理、繰り返し二乗法によるべき乗の計算、RSA 暗号とミラー–ラビン素数判定法の原理を、動く図解でわかりやすく解説。UVa と LeetCode の整数論の問題の解法つき。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/topics/number-theory/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/number-theory/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/number-theory/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/topics/number-theory/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/number-theory/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="整数論のアルゴリズム（Number-Theoretic Algorithms）">
+<meta property="og:description" content="ユークリッドの互除法がなぜ速いのか、拡張ユークリッドの互除法で mod の逆元を求めるしくみ、中国剰余定理、繰り返し二乗法によるべき乗の計算、RSA 暗号とミラー–ラビン素数判定法の原理を、動く図解でわかりやすく解説。UVa と LeetCode の整数論の問題の解法つき。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/topics/number-theory/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/number-theory.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "整数論のアルゴリズム（Number-Theoretic Algorithms）",
+   "description": "ユークリッドの互除法がなぜ速いのか、拡張ユークリッドの互除法で mod の逆元を求めるしくみ、中国剰余定理、繰り返し二乗法によるべき乗の計算、RSA 暗号とミラー–ラビン素数判定法の原理を、動く図解でわかりやすく解説。UVa と LeetCode の整数論の問題の解法つき。",
+   "url": "https://algorithm.sectools.tw/ja/topics/number-theory/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "整数論のアルゴリズム",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT28M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "整数論のアルゴリズム",
+     "item": "https://algorithm.sectools.tw/ja/topics/number-theory/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch31" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../topics/number-theory/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/number-theory/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/topics/number-theory/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31" aria-current="page"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VII">第 VII 部　精選トピック</a></li><li aria-current="page">整数論のアルゴリズム</li></ol></nav>
+<p class="eyebrow">第 31 章 · 第 VII 部 精選トピック</p>
+<h1>整数論のアルゴリズム（Number-Theoretic Algorithms）</h1>
+<p class="en" lang="en">Number-Theoretic Algorithms</p>
+<ul class="chips"><li>約 28 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">ブラウザのアドレスバーに小さな鍵のマークが見えるたびに、その裏では整数論が活躍しています。一度も会ったことのない 2 台のコンピュータが、「大きな数を素因数分解するのはとても難しい」という事実を頼りに、安全に秘密をやりとりしているのです。この章では、最も古いアルゴリズムのひとつ「ユークリッドの互除法」から出発し、合同算術（mod の計算）、中国剰余定理、繰り返し二乗法、RSA 暗号、素数判定まで進みます。数は大きくなるかもしれませんが、どのステップの考え方もとても素朴です。ゆっくり進みましょう。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>壁に掛かった時計を思い浮かべてください。いまは 9 時です。5 時間後は何時でしょう。「14 時」とは答えずに、ごく自然に「2 時」と答えますね。時計の数字は 12 まで行くと元に戻るので、実はあなたは「12 で割った余り」を計算しているのです。このような「ひと回りして戻ってくる」算術を<strong>合同算術（modular arithmetic）</strong>と呼び、この章の主役になります。</p>
+<p>合同算術のいちばんの魅力は、数が決して大きくなりすぎないことです。時計の針を 100 万時間進めても、針はやはり 1 から 12 の間に止まります。メモリに限りがあるコンピュータはこの性質が大好きです。合同算術のおかげで、「有限の世界」の中で安心して足し算、引き算、掛け算、さらにはべき乗までできるのです。</p>
+<p>もうひとつの場面は床のタイル張りです。240 cm × 52 cm の長方形の床があり、「まったく同じ大きさの正方形のタイル」で、タイルを切らずにすき間なくぴったり敷き詰めたいとします。タイルは最大でどれくらいの大きさにできるでしょうか。答えは 2 辺の長さの<strong>最大公約数</strong>です。このあとの最初の図解では、正方形を切り取っていくことで、この答えがどうやって「切り出される」のかを見ていきます。</p>
+
+<h2 id="s2">割り切れること、素数、最大公約数</h2>
+<p>まず、何度も使うことばをはっきりさせておきます。整数 <var>a</var> が <var>d</var> と何かの整数の積として書けるとき、<var>d</var> は <var>a</var> を<strong>割り切る</strong>といい、<var>d</var> | <var>a</var> と書きます。<var>d</var> は <var>a</var> の<strong>約数（divisor）</strong>だともいいます。たとえば 52 = 4 × 13 なので、4 | 52 です。</p>
+<p>1 より大きい整数で、1 と自分自身のほかに正の約数をもたないものを<strong>素数（prime）</strong>といいます。たとえば 2、3、5、7、11、13 です。そうでないものは<strong>合成数（composite）</strong>で、たとえば 12 = 2 × 2 × 3 です。とても大切な事実があります。1 より大きいどんな整数も素数の積として書けて、しかもその書き方は、並べる順番を除けばただひとつです。これを<strong>算術の基本定理</strong>と呼びます。素数は整数の世界の「原子」で、どの数もこれらの原子からできている、と考えてもよいでしょう。</p>
+<p>2 つの整数 <var>a</var>、<var>b</var> の<strong>最大公約数（greatest common divisor）</strong> gcd(<var>a</var>, <var>b</var>) は、両方を割り切る最大の正の整数です。たとえば gcd(240, 52) = 4 です。gcd(<var>a</var>, <var>b</var>) = 1 のとき、<var>a</var> と <var>b</var> は<strong>互いに素（relatively prime）</strong>であるといいます。たとえば 8 と 15 はどちらも素数ではありませんが、互いに素です。</p>
+<p>学校では、ふつう 2 つの数をそれぞれ素因数分解し、共通する部分を取り出して最大公約数を求めます。小さな数ならこれで十分ですが、コンピュータでは大きな問題があります。<strong>素因数分解はとても難しい</strong>のです。数百桁の整数になると、知られている最良の方法でも、分解するのに天文学的な時間がかかります。ですから、分解をまったく使わずに、しかもとても速い方法が必要です。それが次の節のユークリッドの互除法です。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p><var>a</var> mod <var>n</var> は、<var>a</var> を <var>n</var> で割った余りを表し、その範囲は 0 から <var>n</var> − 1 です。たとえば 52 mod 12 = 4、−3 mod 12 = 9 です（時計の針を 3 時間戻すと、12 時から 9 時になります）。多くのプログラミング言語の <code>%</code> は負の数に対して負の結果を返しますが、Python はここでの定義と同じく、0 から <var>n</var> − 1 の間の数を返します。</p></aside>
+
+<h2 id="s3">ユークリッドの互除法</h2>
+<p>ユークリッドの互除法（Euclid's algorithm）には、2000 年以上の歴史があります。その核心は、たった 1 行の式です。</p>
+<div class="formula">gcd(<var>a</var>, <var>b</var>) = gcd(<var>b</var>, <var>a</var> mod <var>b</var>)、また gcd(<var>a</var>, 0) = <var>a</var></div>
+<p>つまり、2 つの数の最大公約数を求めたいときは、「大きいほう」を「大きいほうを小さいほうで割った余り」に置き換えてもかまいません。答えは変わらないのに、数は小さくなります。どちらかが 0 になるまでこれをくり返せば、残ったもう一方が答えです。</p>
+<h3>答えが変わらないのはなぜか</h3>
+<p>まず直感から。<var>a</var> = <var>q</var> · <var>b</var> + <var>r</var>、ただし <var>r</var> = <var>a</var> mod <var>b</var> とします。ある数 <var>d</var> が <var>a</var> と <var>b</var> の両方を割り切るなら、<var>q</var> · <var>b</var> も割り切るので、その差 <var>r</var> = <var>a</var> − <var>q</var> · <var>b</var> も割り切ります。逆に <var>d</var> が <var>b</var> と <var>r</var> の両方を割り切るなら、<var>q</var> · <var>b</var> + <var>r</var> = <var>a</var> も割り切ります。ですから「<var>a</var> と <var>b</var> の公約数」と「<var>b</var> と <var>r</var> の公約数」は<strong>まったく同じ数の集まり</strong>で、その中で最大のものも当然同じです。</p>
+<p>タイル張りの場面で考えても自然です。240 × 52 の長方形から、1 辺 52 の正方形をできるだけたくさん切り取ると、4 枚切り取れて、32 × 52 の細長い部分が残ります。元の長方形をぴったり敷き詰められるタイルなら、切り取った 52 × 52 の正方形もぴったり敷き詰められるので、残りの細長い部分もぴったり敷き詰められます。逆も成り立ちます。こうして問題は「52 × 32 の長方形を敷き詰める」に縮みます。</p>
+
+<h3>図解</h3>
+<p>上の図では、長方形から最大の正方形を 1 回ずつ切り取っていきます。黄色がその回に切り取った部分です。下の表には、割り算が 1 回ごとに記録されていきます。すき間がなくなるまで切り取ったとき、最後に残ったいちばん小さい正方形たち（青緑）の 1 辺の長さが最大公約数です。</p>
+<p>割り算が終わると、図解は「逆向きにたどって」、表のいちばん右の <var>x</var>、<var>y</var> の 2 列を下から上へ埋めていきます。これが次の節で紹介する拡張版です。自分で数を入力することもできますし、「最悪の場合：隣り合うフィボナッチ数」を試して、ユークリッドの互除法がいちばん苦労するのはどんな場合かを見ることもできます。</p>
+
+<figure class="viz" data-viz="ch31-euclid">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="拡張ユークリッドの互除法の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">extended_gcd</span>(a, b):</li><li>    <span class="tok-k">if</span> b == <span class="tok-n">0</span>:</li><li>        <span class="tok-k">return</span> a, <span class="tok-n">1</span>, <span class="tok-n">0</span>              <span class="tok-c"># a·1 + 0·0 = a</span></li><li>    q, r = a // b, a % b            <span class="tok-c"># a = q·b + r</span></li><li>    d, x1, y1 = extended_gcd(b, r)  <span class="tok-c"># b·x1 + r·y1 = d</span></li><li>    <span class="tok-k">return</span> d, y1, x1 - q * y1       <span class="tok-c"># r = a − q·b を代入し直す</span></li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h3>小さな例</h3>
+<p>1428 と 390 で 1 回たどってみましょう。</p>
+<ol>
+  <li>1428 = 3 × 390 + 258 なので、gcd(1428, 390) = gcd(390, 258)。</li>
+  <li>390 = 1 × 258 + 132 なので、gcd(258, 132) になります。</li>
+  <li>258 = 1 × 132 + 126 で、gcd(132, 126) になります。</li>
+  <li>132 = 1 × 126 + 6 で、gcd(126, 6) になります。</li>
+  <li>126 = 21 × 6 + 0 で、余りが 0 なので、答えは 6 です。</li>
+</ol>
+<p>割り算はたった 5 回です。素因数分解を使うなら、まず 1428 = 2² × 3 × 7 × 17、390 = 2 × 3 × 5 × 13 に気づかなければなりません。コンピュータにとっては、こちらのほうがかえって難しい作業です。</p>
+
+<h3>なぜこんなに速いのか</h3>
+<p>割り算を 1 回するたびに、数はどれくらい小さくなるのでしょうか。ここに、とてもきれいな観察があります。<strong>割り算を 2 回するごとに、大きいほうの数は少なくとも半分以下になります。</strong></p>
+<p>理由はこうです。<var>a</var> mod <var>b</var> を考えます（<var>a</var> ≥ <var>b</var> とします）。<var>b</var> ≤ <var>a</var> / 2 なら、余りは必ず <var>b</var> より小さいので、<var>a</var> / 2 より小さくなります。<var>b</var> &gt; <var>a</var> / 2 なら、<var>a</var> の中に <var>b</var> は 1 つしか入らないので、余りは <var>a</var> − <var>b</var> で、これも <var>a</var> / 2 より小さくなります。どちらの場合でも、余りは <var>a</var> の半分に届きません。そして 2 ステップ後には、もとの <var>a</var> の位置にちょうどこの余りが来ます。</p>
+<p>2 ステップごとに半分になるので、割り算の回数は多くてもおよそ 2 log<sub>2</sub> <var>b</var> 回、つまり O(log <var>b</var>) です。言いかえると、ステップ数は数の「桁数」に比例するだけです。100 桁の数 2 つでも、割り算は数百回で済みます。</p>
+<p>では、最悪の場合はどんな形をしているのでしょうか。答えは<strong>隣り合う 2 つのフィボナッチ数</strong>、たとえば 89 と 55 です。フィボナッチ数列は 1、1、2、3、5、8、13、21、34、55、89……で、各項は前の 2 項の和です。ですから 89 ÷ 55 は商が 1 で余りが 34、続く 55 ÷ 34 もまた商が 1 で余りが 21……と、どのステップでも商が 1 になり、数の縮み方がいちばん遅くなります。まるでフィボナッチ数列を 1 段ずつ下りていくようです。ユークリッドの互除法が <var>k</var> 回の割り算をしたなら、小さいほうの数は少なくとも <var>k</var> + 1 番目のフィボナッチ数であることが数学的に証明できます。フィボナッチ数はおよそ 1.618 倍ずつ増えていくので、<var>k</var> は多くても O(log <var>b</var>) で、上の結論と一致します。</p>
+<div class="note">図解で「最悪の場合：隣り合うフィボナッチ数」を押すと、どの回でも正方形が 1 枚しか切り取られず、切り取られた形がきれいならせんを描くのが見られます。</div>
+
+<h2 id="s4">拡張ユークリッドの互除法</h2>
+<p>ユークリッドの互除法からわかるのは、最大公約数の値だけではありません。もう少しだけ多くのことを覚えておけば、<strong>最大公約数が <var>a</var> と <var>b</var> の「整数係数の組み合わせ」として書ける</strong>こともわかります。つまり、次の式を満たす整数 <var>x</var>、<var>y</var>（負かもしれません）が必ず存在するのです。</p>
+<div class="formula"><var>a</var> · <var>x</var> + <var>b</var> · <var>y</var> = gcd(<var>a</var>, <var>b</var>)</div>
+<p>この事実を<strong>ベズーの等式（Bézout's identity）</strong>と呼びます。この章のあとに出てくる逆元、一次合同式、中国剰余定理、RSA は、すべてこれに頼っています。</p>
+<h3>逆向きにたどる</h3>
+<p><var>x</var>、<var>y</var> はどうやって見つければよいでしょうか。考え方は「互除法の過程を逆向きにたどる」ことです。互除法の最後のステップは gcd(<var>d</var>, 0) で、このときの式はいちばん簡単です：<var>d</var> × 1 + 0 × 0 = <var>d</var>。ここから逆にさかのぼります。1 つ下の段の答えがもうわかっているとしましょう。</p>
+<div class="formula"><var>b</var> · <var>x'</var> + <var>r</var> · <var>y'</var> = <var>d</var>、ただし <var>r</var> = <var>a</var> − <var>q</var> · <var>b</var></div>
+<p><var>r</var> を <var>a</var> − <var>q</var> · <var>b</var> に置き換え、展開して整理すると、<var>a</var> · <var>y'</var> + <var>b</var> · (<var>x'</var> − <var>q</var> · <var>y'</var>) = <var>d</var> になります。ですから、この段の答えは <var>x</var> = <var>y'</var>、<var>y</var> = <var>x'</var> − <var>q</var> · <var>y'</var> です。これがコードの最後の行でしていることで、図解で表を下から上へ埋めていく過程でもあります。</p>
+<h3>小さな例</h3>
+<p>47 と 30 で試してみましょう。まず互除法を下へ進めます：47 = 1 × 30 + 17、30 = 1 × 17 + 13、17 = 1 × 13 + 4、13 = 3 × 4 + 1、4 = 4 × 1 + 0 なので、gcd = 1 です。次に逆向きにたどり、各ステップで「余り」を「割られる数 − 商 × 割る数」に置き換えていきます。</p>
+<ol>
+  <li>1 = 13 − 3 × 4</li>
+  <li>4 = 17 − 13 を代入：1 = 13 − 3 × (17 − 13) = 4 × 13 − 3 × 17</li>
+  <li>13 = 30 − 17 を代入：1 = 4 × (30 − 17) − 3 × 17 = 4 × 30 − 7 × 17</li>
+  <li>17 = 47 − 30 を代入：1 = 4 × 30 − 7 × (47 − 30) = 11 × 30 − 7 × 47</li>
+</ol>
+<p>検算：11 × 30 − 7 × 47 = 330 − 329 = 1。よって <var>x</var> = −7、<var>y</var> = 11 です。</p>
+<h3>逆元</h3>
+<p>上の式にはもうひとつの意味があります。11 × 30 = 330 = 7 × 47 + 1、つまり 30 × 11 を 47 で割ると 1 余ります。「法 47 の世界」では、11 は 30 の逆数のようにふるまうのです。これを、法 47 における 30 の<strong>乗法逆元（modular inverse）</strong>と呼びます（単に逆元、またはモジュラ逆数とも呼ばれます）。</p>
+<p>一般に、法 <var>n</var> において <var>a</var> に逆元が存在するのは、gcd(<var>a</var>, <var>n</var>) = 1 のとき、<strong>かつそのときに限ります</strong>。理由は単純です。gcd が 1 なら、拡張ユークリッドの互除法から <var>a</var> · <var>x</var> + <var>n</var> · <var>y</var> = 1 が得られます。両辺の mod <var>n</var> をとると <var>n</var> · <var>y</var> の項が消え、<var>a</var> · <var>x</var> ≡ 1 が残ります。逆に gcd が 1 より大きい <var>d</var> なら、<var>a</var> · <var>x</var> も <var>n</var> の倍数もすべて <var>d</var> の倍数なので、その差が 1 になることは決してありません。たとえば法 8 において 4 には逆元がありません。4 にどんな整数を掛けても、8 で割った余りは 0 か 4 にしかならないからです。</p>
+
+<h2 id="s5">合同式と合同算術</h2>
+<p><var>a</var> と <var>b</var> を <var>n</var> で割った余りが同じとき、<var>a</var> と <var>b</var> は<strong>法 <var>n</var> で合同（congruent）</strong>であるといい、<var>a</var> ≡ <var>b</var> (mod <var>n</var>) と書きます。たとえば午後 2 時は 14 時なので、14 ≡ 2 (mod 12) です。合同式のいちばん便利なところは、足し算、引き算、掛け算は「先に余りをとってから計算」しても結果が変わらないことです。</p>
+<div class="formula">(<var>a</var> + <var>b</var>) mod <var>n</var> = ((<var>a</var> mod <var>n</var>) + (<var>b</var> mod <var>n</var>)) mod <var>n</var>、掛け算も同様</div>
+<p>だからこそ、「巨大な数を <var>n</var> で割った余り」を安心して計算できるのです。各ステップで先に余りをとっておけば、数が <var>n</var><sup>2</sup> を超えることはありません。ただし注意してください。<strong>割り算はこのようにはできません</strong>。合同算術では、「<var>a</var> で割る」は「<var>a</var> の逆元を掛ける」に置き換える必要があり、逆元は gcd(<var>a</var>, <var>n</var>) = 1 のときにしか存在しません。</p>
+<h3>おだやかな「群」の話</h3>
+<p>ここは少し抽象的なので、ゆっくり進みます。初めて読むときは結論だけつかめば十分です。1 から <var>n</var> − 1 までのうち、<var>n</var> と互いに素な数を全部集めてみます。たとえば <var>n</var> = 10 なら {1, 3, 7, 9} です。この数の集まりは、「掛けてから mod <var>n</var> をとる」という演算について、いくつかの整った性質をもっています。どの 2 つを掛けても結果はやはりこの集まりの中にあります（3 × 7 = 21 ≡ 1）。1 は何に掛けても相手を変えません。どの数にも逆元があります（3 と 7 は互いに逆元で、9 の逆元は自分自身です）。数学者は、このように「演算について閉じていて、単位元があり、どの元にも逆元があり、結合法則を満たす」構造を<strong>群（group）</strong>と呼びます。</p>
+<p>この集まりにはいくつの数が入っているでしょうか。この個数には名前があり、<strong>オイラーの φ 関数 φ(<var>n</var>)</strong> と呼ばれます。たとえば φ(10) = 4 です。<var>p</var> が素数なら、1 から <var>p</var> − 1 までがすべて <var>p</var> と互いに素なので、φ(<var>p</var>) = <var>p</var> − 1 です。<var>n</var> = <var>p</var> · <var>q</var> が異なる 2 つの素数の積なら、φ(<var>n</var>) = (<var>p</var> − 1)(<var>q</var> − 1) で、この式は RSA で使います。</p>
+<p>群にはとても大切な性質があります。群の中の任意の数 <var>a</var> から出発して、自分自身を掛け続けると、<var>a</var>、<var>a</var><sup>2</sup>、<var>a</var><sup>3</sup>……は必ずどこかで 1 に戻ってきます。しかも「ひと回りの長さ」は、必ず群の大きさ φ(<var>n</var>) を割り切ります。こうして次の定理が得られます。</p>
+<div class="formula">オイラーの定理：gcd(<var>a</var>, <var>n</var>) = 1 なら、<var>a</var><sup>φ(<var>n</var>)</sup> ≡ 1 (mod <var>n</var>)<br>フェルマーの小定理：<var>p</var> が素数で、<var>p</var> が <var>a</var> を割り切らないなら、<var>a</var><sup><var>p</var> − 1</sup> ≡ 1 (mod <var>p</var>)</div>
+<p><var>n</var> = 7 で実際に見てみましょう。3 のべき乗は順に 3、2、6、4、5、1 で、6 ステップで 1 に戻り、ちょうど 1 から 6 までを全部 1 回ずつ通ります。2 のべき乗は順に 2、4、1 で、3 ステップで 1 に戻り、3 は 6 を割り切ります。どこから出発しても、6 乗は必ず 1 になります。これがフェルマーの小定理です。</p>
+
+<h2 id="s6">一次合同式を解く</h2>
+<p>逆元があれば、<var>a</var> · <var>x</var> ≡ <var>b</var> (mod <var>n</var>) のような式を解くことができます。<var>d</var> = gcd(<var>a</var>, <var>n</var>) とすると、結論は次のとおりです。</p>
+<ul>
+  <li><var>d</var> が <var>b</var> を割り切らないなら、<strong>解はありません</strong>。<var>a</var> · <var>x</var> も <var>n</var> の倍数もすべて <var>d</var> の倍数なので、<var>d</var> の倍数でない <var>b</var> は作れないからです。</li>
+  <li><var>d</var> が <var>b</var> を割り切るなら、0 から <var>n</var> − 1 の間に<strong>ちょうど <var>d</var> 個の解</strong>があります。まず式全体を <var>d</var> で割って (<var>a</var>/<var>d</var>) · <var>x</var> ≡ <var>b</var>/<var>d</var> (mod <var>n</var>/<var>d</var>) にします。このとき <var>a</var>/<var>d</var> と <var>n</var>/<var>d</var> は互いに素なので、逆元を掛けて解 <var>x</var><sub>0</sub> をひとつ求められます。ほかの解は、<var>x</var><sub>0</sub> に <var>n</var>/<var>d</var> の倍数を足したものです。</li>
+</ul>
+<p>たとえば 14<var>x</var> ≡ 6 (mod 22) を解いてみます。gcd(14, 22) = 2 で、2 は 6 を割り切るので、解は 2 個あります。全体を 2 で割ると 7<var>x</var> ≡ 3 (mod 11) です。法 11 における 7 の逆元は 8 です（7 × 8 = 56 = 5 × 11 + 1 だからです）。両辺に 8 を掛けると <var>x</var> ≡ 24 ≡ 2 (mod 11) です。法 22 に戻ると、解は 2 と 2 + 11 = 13 です。検算：14 × 2 = 28 ≡ 6、14 × 13 = 182 = 8 × 22 + 6 ≡ 6。</p>
+
+<h2 id="s7">中国剰余定理</h2>
+<p>これは物語のような味わいのある定理です。クッキーの箱があって、4 枚ずつ袋に詰めると 3 枚余り、5 枚ずつなら 1 枚余り、9 枚ずつなら 7 枚余るとします。箱の中のクッキーは最低何枚でしょうか。</p>
+<p>中国剰余定理（Chinese remainder theorem）によれば、これらの「袋の大きさ」がどの 2 つも互いに素であれば（ここで 4、5、9 は確かにどの 2 つも互いに素です）、0 から 4 × 5 × 9 − 1 = 179 の間に、すべての条件を同時に満たす数が<strong>ちょうど 1 つ</strong>あります。言いかえると、「それぞれの法で割った余り」というひと組の情報は、0 から <var>M</var> − 1 の間の数をちょうど 1 つに決めます。ここで <var>M</var> はすべての法の積です。</p>
+<h3>1 対 1 に対応する表</h3>
+<p>まず小さな例で、「ちょうど 1 つ」がどういうことかを感じてみましょう。下の表は、0 から 14 までの 15 個の数を、「3 で割った余り」で行に、「5 で割った余り」で列に置いたものです。15 個のマスにちょうど 1 つずつ数が入り、重なりも空きもないことがわかります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>3 で割った余り ＼ 5 で割った余り</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+  <tbody>
+    <tr><th>0</th><td>0</td><td>6</td><td>12</td><td>3</td><td>9</td></tr>
+    <tr><th>1</th><td>10</td><td>1</td><td>7</td><td>13</td><td>4</td></tr>
+    <tr><th>2</th><td>5</td><td>11</td><td>2</td><td>8</td><td>14</td></tr>
+  </tbody>
+</table></div>
+<p>この 1 対 1 の対応にはもうひとつ良いことがあります。足し算も掛け算も「ばらばらにして別々に計算」できるのです。2 つの数の積を 15 で割った余りを求めたいなら、法 3 と法 5 の世界でそれぞれ計算してから、組み合わせればよいのです。多倍長整数の演算ライブラリは、この技を使って、とても大きな法をいくつかの小さな法に分け、並列に計算することがあります。</p>
+<h3>答えの組み立て方</h3>
+<p>クッキーの問題に戻りましょう。こつは、条件ごとに「自分の担当だけを受け持つ」部品を用意することです。</p>
+<ul>
+  <li>法 4 の条件：ほかの法の積 45 をとります。45 を 4 で割ると 1 余るので、法 4 における 45 の逆元は 1 です。部品は 3 × 45 × 1 = 135 で、これは 4 で割ると 3 余り、5 でも 9 でも割り切れます。</li>
+  <li>法 5 の条件：ほかの法の積は 36 で、36 を 5 で割ると 1 余るので、逆元は 1 です。部品は 1 × 36 × 1 = 36 で、5 で割ると 1 余り、4 でも 9 でも割り切れます。</li>
+  <li>法 9 の条件：ほかの法の積は 20 で、20 を 9 で割ると 2 余ります。2 の逆元は 5 です（2 × 5 = 10 ≡ 1）。部品は 7 × 20 × 5 = 700 で、9 で割ると 7 余り、4 でも 5 でも割り切れます。</li>
+</ul>
+<p>3 つの部品を足すと 135 + 36 + 700 = 871 で、これを 180 で割った余りは 151 です。検算：151 = 37 × 4 + 3 = 30 × 5 + 1 = 16 × 9 + 7。箱の中のクッキーは最低 151 枚です。</p>
+<p>どの部品でも鍵になるのは、「ほかの法の積」の、自分の法における逆元です。ここでもまた拡張ユークリッドの互除法に戻ってきます。法が <var>k</var> 個あれば、全体の手間は拡張ユークリッドの互除法 <var>k</var> 回といくつかの掛け算だけで、とても速いのです。</p>
+
+<h2 id="s8">べき乗と繰り返し二乗法</h2>
+<p>RSA も素数判定も、<var>a</var><sup><var>e</var></sup> mod <var>n</var> のようなものを計算する必要があり、しかも <var>e</var> は数百桁になることがあります。1 回ずつ掛けていくと <var>e</var> − 1 回の掛け算が必要で、1 秒に 10 億回掛けられたとしても、宇宙の年齢より長くかかります。幸い、とても賢い方法があります。<strong>繰り返し二乗法（repeated squaring）</strong>です。</p>
+<p>鍵となる観察は、<var>a</var><sup>2<var>k</var></sup> = (<var>a</var><sup><var>k</var></sup>)<sup>2</sup>、そして <var>a</var><sup>2<var>k</var> + 1</sup> = (<var>a</var><sup><var>k</var></sup>)<sup>2</sup> · <var>a</var> であることです。指数を 2 進数で書き、最上位のビットから最下位のビットへ読んでいきます。1 ビット読むごとに、いまの結果を 2 乗します（指数が 2 倍になり、2 進数の末尾に 0 をつけ足すことに当たります）。読んだビットが 1 なら、さらに <var>a</var> を 1 回掛けます（末尾の 0 を 1 に変えることに当たります）。指数のビット数のおよそ 2 倍の回数だけ掛け算をすれば済みます。</p>
+<p>3<sup>13</sup> mod 17 を計算してみましょう。13 は 2 進数で 1101 です。</p>
+<ol>
+  <li>最初の結果は 1 です（指数 0）。</li>
+  <li>1 を読む：2 乗して 1、さらに 3 を掛けて 3（指数 1）。</li>
+  <li>1 を読む：2 乗して 9、さらに 3 を掛けて 27 ≡ 10（指数 3、2 進数で 11）。</li>
+  <li>0 を読む：2 乗して 100 ≡ 15（指数 6、2 進数で 110）。掛け算は不要です。</li>
+  <li>1 を読む：2 乗して 225 ≡ 4、さらに 3 を掛けて 12（指数 13、2 進数で 1101）。</li>
+</ol>
+<p>したがって 3<sup>13</sup> mod 17 = 12 で、2 乗 4 回と掛け算 3 回しかしていません。下の図解では自分で数を入力でき、表の各行が「いまの指数はいくつか」と「結果はいくつか」を示してくれます。</p>
+
+<figure class="viz" data-viz="ch31-modpow">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="繰り返し二乗法でべき乗を求める Python コード"><li><span class="tok-k">def</span> <span class="tok-f">mod_pow</span>(a, e, n):</li><li>    r = <span class="tok-n">1</span> % n                   <span class="tok-c"># n = 1 のとき答えは 0</span></li><li>    <span class="tok-k">for</span> bit <span class="tok-k">in</span> <span class="tok-b">bin</span>(e)[<span class="tok-n">2</span>:]:      <span class="tok-c"># 最上位ビットから最下位ビットへ読む</span></li><li>        r = r * r % n           <span class="tok-c"># 指数を 2 倍にする</span></li><li>        <span class="tok-k">if</span> bit == <span class="tok-s">&#x27;1&#x27;</span>:</li><li>            r = r * a % n       <span class="tok-c"># 指数にさらに 1 を足す</span></li><li>    <span class="tok-k">return</span> r</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>「フェルマーの小定理」のボタンを試してみてください。101 は素数なので、底が何であっても（101 の倍数でなければ）、その 100 乗を 101 で割った余りは必ず 1 になります。よく使われるもうひとつの書き方は、最下位ビットから最上位ビットへ読みながら <var>a</var>、<var>a</var><sup>2</sup>、<var>a</var><sup>4</sup>、<var>a</var><sup>8</sup>……を用意しておき、1 のビットに出会ったらそれを答えに掛けるものです。ノートブックではこちらの書き方を使っています。どちらの書き方でも掛け算の回数は同じで、O(log <var>e</var>) です。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>C/C++ や Java では、<var>r</var> · <var>r</var> が 32 ビット整数の範囲を超えることがあります。<var>n</var> が 10<sup>9</sup> までなら積は 10<sup>18</sup> に達しうるので、64 ビット整数を使いましょう。<var>n</var> がもっと大きいなら、特別な掛け算の工夫が必要です。Python の整数には上限がないので、この心配はいりません。それから <var>n</var> = 1 の場合も忘れないでください。答えは常に 0 です。</p></aside>
+
+<h2 id="s9">RSA 公開鍵暗号</h2>
+<p>特別な郵便ポストを想像してください。だれでも手紙を投函できますが、手紙を取り出せるのは鍵を持っている人だけです。「投函口」は世界中に公開してよく、「鍵」はただ 1 本だけです。RSA は、整数論でこのような郵便ポストを作ったものです。投函口を<strong>公開鍵（public key）</strong>、鍵を<strong>秘密鍵（private key）</strong>と呼びます。</p>
+<h3>鍵のペアを作る</h3>
+<ol>
+  <li>受信者は、とても大きな異なる 2 つの素数 <var>p</var> と <var>q</var> をこっそり選びます。</li>
+  <li><var>n</var> = <var>p</var> · <var>q</var> と、φ(<var>n</var>) = (<var>p</var> − 1)(<var>q</var> − 1) を計算します。</li>
+  <li>φ(<var>n</var>) と互いに素な数 <var>e</var> を選びます。実際には 65537 がよく使われます。</li>
+  <li>拡張ユークリッドの互除法で、法 φ(<var>n</var>) における <var>e</var> の逆元 <var>d</var> を計算します。</li>
+  <li>(<var>e</var>, <var>n</var>) を公開し、<var>d</var> は自分で保管します。<var>p</var>、<var>q</var>、φ(<var>n</var>) は使い終わったら捨ててかまいません（または同じように厳重に保管します）。</li>
+</ol>
+<p>送信者が <var>n</var> より小さい数 <var>m</var> を送りたいときは、<var>c</var> = <var>m</var><sup><var>e</var></sup> mod <var>n</var> を計算して送ります。受信者は受け取ったら <var>c</var><sup><var>d</var></sup> mod <var>n</var> を計算すれば、<var>m</var> を取り戻せます。どちらの側も、繰り返し二乗法でべき乗を 1 回計算するだけです。</p>
+<h3>RSA で遊んでみよう</h3>
+<p>下では、とても小さな素数を使って、全体の流れを 1 回たどります。表の右の列には、それぞれの数を「だれが知ってよいか」が書かれています。<var>p</var>、<var>q</var>、<var>e</var> を自分で選び、暗号化したい数を入力することもできます。メニューには条件を満たす <var>e</var> しか出てきません。条件を満たさないと何が起きるかを見たいなら、<var>p</var> と <var>q</var> に同じ数を選んでみてください。</p>
+
+<figure class="viz" data-viz="ch31-rsa">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="おもちゃ版 RSA の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">toy_rsa</span>(p, q, e, m):        <span class="tok-c"># p ≠ q はどちらも素数で、秘密にする</span></li><li>    n, phi = p * q, (p - <span class="tok-n">1</span>) * (q - <span class="tok-n">1</span>)</li><li>    <span class="tok-k">assert</span> math.gcd(e, phi) == <span class="tok-n">1</span>    <span class="tok-c"># 公開鍵は (e, n)</span></li><li>    d = mod_inverse(e, phi)         <span class="tok-c"># 秘密鍵は (d, n)</span></li><li>    c = mod_pow(m, e, n)            <span class="tok-c"># 暗号化：公開鍵だけで済む</span></li><li>    <span class="tok-k">return</span> c, mod_pow(c, d, n)      <span class="tok-c"># 復号：秘密鍵が必要</span></li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>図解の最初の設定を例にとりましょう。<var>p</var> = 43、<var>q</var> = 67 なので、<var>n</var> = 2881、φ(<var>n</var>) = 42 × 66 = 2772 です。<var>e</var> = 5 を選ぶと、gcd(5, 2772) = 1 です。拡張ユークリッドの互除法で <var>d</var> = 1109 が求まり、検算すると 5 × 1109 = 5545 = 2 × 2772 + 1 です。<var>m</var> = 1234 を送るなら、暗号文は 1234<sup>5</sup> mod 2881 = 614 です。受信者が 614<sup>1109</sup> mod 2881 を計算すると、また 1234 が得られます。</p>
+<h3>元に戻せるのはなぜか</h3>
+<p>初めて読むときは、この部分は飛ばしてもかまいません。<var>e</var> · <var>d</var> ≡ 1 (mod φ(<var>n</var>)) なので、<var>e</var> · <var>d</var> = 1 + <var>k</var> · φ(<var>n</var>) と書けます。すると</p>
+<div class="formula"><var>c</var><sup><var>d</var></sup> ≡ <var>m</var><sup><var>ed</var></sup> = <var>m</var> · (<var>m</var><sup>φ(<var>n</var>)</sup>)<sup><var>k</var></sup> ≡ <var>m</var> · 1<sup><var>k</var></sup> = <var>m</var> (mod <var>n</var>)</div>
+<p>途中でオイラーの定理 <var>m</var><sup>φ(<var>n</var>)</sup> ≡ 1 を使っていて、これには <var>m</var> と <var>n</var> が互いに素であることが必要です。<var>m</var> がたまたま <var>p</var> や <var>q</var> の倍数だった場合は、法 <var>p</var> と法 <var>q</var> の世界でそれぞれフェルマーの小定理を使って確かめ、中国剰余定理で組み合わせれば、同じ結論が成り立ちます。</p>
+<h3>ほかの人には解けないのはなぜか</h3>
+<p>盗み聞きしている人は、<var>n</var>、<var>e</var>、<var>c</var> を知っています。もし φ(<var>n</var>) を計算できれば、受信者と同じように <var>d</var> を計算できます。ところが φ(<var>n</var>) を計算するには、知られている方法ではほぼ必ず、まず <var>n</var> を <var>p</var> × <var>q</var> に分解しなければなりません。<var>p</var>、<var>q</var> がそれぞれ 300 桁以上あると、これはいまの技術ではできません。RSA の安全性は、「掛けるのは簡単、分解するのは難しい」という非対称性の上に成り立っているのです。</p>
+<aside class="callout warn"><p class="callout-title">正直な注意</p><p>ここで紹介したのは学習用の「教科書版 RSA」で、<strong>そのまま本物の秘密を守るのに使ってはいけません</strong>。いくつかはっきりした弱点があります。同じメッセージはいつも同じ暗号文になるので、よくあるメッセージを推測して照らし合わせることができます。暗号文にうまく何かの数を掛けて、復号の結果を操ることもできます。実際のシステムでは、少なくとも 2048 ビットの <var>n</var> を使い、暗号化の前に OAEP のようなランダムな<strong>パディング（padding）</strong>を加えます。デジタル署名には PSS のような形式を使います。実装するときは、厳しく検証された暗号ライブラリを使い、一から自分で書かないでください。</p></aside>
+
+<h2 id="s10">素数判定</h2>
+<p>RSA には数百桁の素数が必要です。そんな素数はどうやって見つけるのでしょうか。うれしいことに、素数はそれほど珍しくありません。<var>N</var> の近くでは、およそ ln <var>N</var> 個に 1 個が素数です（これが<strong>素数定理</strong>です）。300 桁の範囲なら、およそ 700 個に 1 個が素数なので、奇数をランダムに選んで 1 つずつ調べていけば、すぐに出会えます。残る問題は、<strong>大きな数が素数かどうかを速く判定するにはどうすればよいか</strong>です。</p>
+<p>試し割りでは √<var>N</var> まで試す必要があり、300 桁の数の √<var>N</var> は 150 桁もあるので、とても無理です。もっと賢い方法が必要です。</p>
+<h3>フェルマーテストとその抜け穴</h3>
+<p>フェルマーの小定理によれば、<var>N</var> が素数なら、1 から <var>N</var> − 1 までのどの <var>a</var> についても <var>a</var><sup><var>N</var> − 1</sup> ≡ 1 です。逆に言えば、この式が成り立たない <var>a</var> をひとつでも見つければ、<var>N</var> は<strong>必ず合成数</strong>です。この <var>a</var> は、<var>N</var> が素数でないことを証明する「証人」のようなものです。</p>
+<p>残念ながら、変装のとても上手な合成数があります。561 = 3 × 11 × 17 は合成数ですが、561 と互いに素などの <var>a</var> についても <var>a</var><sup>560</sup> ≡ 1 (mod 561) が成り立ちます。このような数を<strong>カーマイケル数（Carmichael number）</strong>と呼び、フェルマーテストだけでは決して見破れません。</p>
+<h3>ミラー–ラビン法：もうひとつ質問する</h3>
+<p>ミラー–ラビン（Miller–Rabin）素数判定法は、フェルマーテストを土台にして、もうひとつの事実を利用します。<strong><var>N</var> が素数なら、2 乗して 1 になる数は 1 と −1（つまり <var>N</var> − 1）だけです。</strong><var>x</var><sup>2</sup> ≡ 1 は <var>N</var> が (<var>x</var> − 1)(<var>x</var> + 1) を割り切るということで、素数が積を割り切るなら、必ずどちらかの因数を割り切るからです。</p>
+<p>やり方はこうです。<var>N</var> − 1 を 2<sup><var>s</var></sup> · <var>d</var>（<var>d</var> は奇数）と書き、まず <var>a</var><sup><var>d</var></sup> を計算してから、続けて <var>s</var> 回 2 乗して数の列を作ります。最後の数が <var>a</var><sup><var>N</var> − 1</sup> です。<var>N</var> が素数なら、この列は最初から 1 であるか、1 になる直前が <var>N</var> − 1 であるかのどちらかです。「±1 ではない数が 2 乗したら 1 になった」場面を見つけたり、最後まで 1 にならなかったりしたら、<var>N</var> は必ず合成数です。</p>
+<p>561 で、底を 2 として試してみましょう。560 = 2<sup>4</sup> × 35 で、2<sup>35</sup> mod 561 = 263、続けて 2 乗すると 166、67、1 になります。67 は 1 でも 560 でもないのに、2 乗したら 1 になりました。見破りました！ 561 は合成数です。</p>
+<p>どんな奇数の合成数でも、底をランダムにひとつ選んだとき「見破られない」確率は 1/4 以下であることが証明できます。異なるランダムな底を 40 個選べば、誤判定の確率は 1/4<sup>40</sup> より小さくなり、計算の途中でコンピュータのハードウェアが誤作動する確率よりもずっと低くなります。64 ビット以内の整数だけを扱えばよいなら、最初の 12 個の素数 2、3、5、……、37 を底にすれば答えが正しいことが保証されていて、ノートブックではこの書き方をしています。底ひとつにつき繰り返し二乗法を 1 回するだけなので、テスト全体は O(<var>k</var> log <var>N</var>) 回の mod の掛け算で済みます。<var>k</var> は底の個数です。</p>
+<h3>コンテストの強い味方：エラトステネスのふるい</h3>
+<p>プログラミングコンテストでは、「それほど大きくない数がたくさん」、たとえば 100 万以下の数が素数かどうかを判定したいことがよくあります。そういうときにいちばん便利な道具が<strong>エラトステネスのふるい（sieve of Eratosthenes）</strong>です。0 から <var>N</var> を表すマスを一列に並べ、最初は全部を素数とみなします。2 から始めて、まだ消されていない数 <var>p</var> に出会ったら、それは素数です。続けて <var>p</var><sup>2</sup>、<var>p</var><sup>2</sup> + <var>p</var>、<var>p</var><sup>2</sup> + 2<var>p</var>……を全部消します。なぜ <var>p</var><sup>2</sup> から始めるのでしょうか。それより小さい倍数、たとえば 2<var>p</var>、3<var>p</var> は、2 や 3 のようなもっと小さい素数ですでに消されているからです。同じ理由で、<var>p</var> は √<var>N</var> まで調べれば十分です。</p>
+<p>ふるいの時間は全体で O(<var>N</var> log log <var>N</var>) で、ほぼ線形です。ふるい終われば、どの数が素数かは表を引くだけでわかります。ふるいながら「各数の最小の素因数」も記録しておけば、あとでどんな数でも O(log <var>N</var>) で素因数分解できます。これは整数論の問題の多くで定番の第一手です。</p>
+
+<h2 id="s11">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>アルゴリズム</th><th>時間</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>ユークリッドの互除法 gcd(<var>a</var>, <var>b</var>)</td><td>割り算 O(log min(<var>a</var>, <var>b</var>)) 回</td><td>最悪の場合は隣り合うフィボナッチ数</td></tr>
+    <tr><td>拡張ユークリッドの互除法、逆元</td><td>O(log min(<var>a</var>, <var>b</var>))</td><td>互除法と同じで、<var>x</var>、<var>y</var> を余分に覚えるだけ</td></tr>
+    <tr><td><var>a</var><var>x</var> ≡ <var>b</var> (mod <var>n</var>) を解く</td><td>O(log <var>n</var> + <var>d</var>)</td><td><var>d</var> = gcd(<var>a</var>, <var>n</var>) が解の個数</td></tr>
+    <tr><td>中国剰余定理（法が <var>k</var> 個）</td><td>O(<var>k</var> log <var>M</var>)</td><td>法ごとに拡張ユークリッドの互除法を 1 回</td></tr>
+    <tr><td>繰り返し二乗法 <var>a</var><sup><var>e</var></sup> mod <var>n</var></td><td>掛け算 O(log <var>e</var>) 回</td><td>RSA も素数判定もこれに頼っている</td></tr>
+    <tr><td>ミラー–ラビン法（底が <var>k</var> 個）</td><td>掛け算 O(<var>k</var> log <var>N</var>) 回</td><td>合成数を誤判定する確率 ≤ 1/4<sup><var>k</var></sup></td></tr>
+    <tr><td>試し割りによる素数判定</td><td>O(√<var>N</var>)</td><td>比較的小さな数にだけ向いている</td></tr>
+    <tr><td>エラトステネスのふるい</td><td>O(<var>N</var> log log <var>N</var>)</td><td>0 から <var>N</var> までの答えを一度に求める</td></tr>
+  </tbody>
+</table></div>
+<p>ここでいう「掛け算○回」や「割り算○回」は、<var>n</var> ビットの大きさの数に対する 1 回の演算を指します。数がとても大きい場合（たとえば RSA の 2000 ビット）、1 回の掛け算そのものにもビット数の 2 乗に比例する時間がかかりますが、回数の見積もりは変わりません。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch31-number-theory.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">extended_gcd</span>(a, b):
+    <span class="tok-s">&quot;&quot;&quot;(d, x, y) を返す。ただし d = gcd(a, b) で、a * x + b * y == d。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> b == <span class="tok-n">0</span>:
+        <span class="tok-k">return</span> a, <span class="tok-n">1</span>, <span class="tok-n">0</span>                      <span class="tok-c"># a·1 + 0·0 = a</span>
+    d, x1, y1 = extended_gcd(b, a % b)     <span class="tok-c"># b·x1 + (a mod b)·y1 = d</span>
+    <span class="tok-k">return</span> d, y1, x1 - (a // b) * y1        <span class="tok-c"># a mod b = a − ⌊a/b⌋·b を代入して整理する</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">mod_inverse</span>(a, n):
+    <span class="tok-s">&quot;&quot;&quot;法 n における a の乗法逆元（0 から n − 1 の間）を返す。存在しなければ None を返す。&quot;&quot;&quot;</span>
+    d, x, _ = extended_gcd(a % n, n)
+    <span class="tok-k">return</span> x % n <span class="tok-k">if</span> d == <span class="tok-n">1</span> <span class="tok-k">else</span> <span class="tok-k">None</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">mod_pow</span>(a, e, n):
+    <span class="tok-s">&quot;&quot;&quot;a の e 乗を n で割った余りを返す（e ≥ 0、n ≥ 1）。掛け算は O(log e) 回だけ。&quot;&quot;&quot;</span>
+    result = <span class="tok-n">1</span> % n                  <span class="tok-c"># n = 1 のとき、どんな数も 1 で割った余りは 0</span>
+    base = a % n
+    <span class="tok-k">while</span> e &gt; <span class="tok-n">0</span>:
+        <span class="tok-k">if</span> e &amp; <span class="tok-n">1</span>:                   <span class="tok-c"># このビットが 1：いまの base を答えに掛ける</span>
+            result = result * base % n
+        base = base * base % n      <span class="tok-c"># base は順に a、a²、a⁴、a⁸……</span>
+        e &gt;&gt;= <span class="tok-n">1</span>
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">is_probable_prime</span>(n):
+    <span class="tok-s">&quot;&quot;&quot;ミラー–ラビン素数判定法。n &lt; 3.3 × 10²⁴ なら答えは必ず正しい。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> n &lt; <span class="tok-n">2</span>:
+        <span class="tok-k">return</span> <span class="tok-k">False</span>
+    small = (<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">13</span>, <span class="tok-n">17</span>, <span class="tok-n">19</span>, <span class="tok-n">23</span>, <span class="tok-n">29</span>, <span class="tok-n">31</span>, <span class="tok-n">37</span>)
+    <span class="tok-k">for</span> p <span class="tok-k">in</span> small:
+        <span class="tok-k">if</span> n % p == <span class="tok-n">0</span>:
+            <span class="tok-k">return</span> n == p
+    d, s = n - <span class="tok-n">1</span>, <span class="tok-n">0</span>
+    <span class="tok-k">while</span> d % <span class="tok-n">2</span> == <span class="tok-n">0</span>:                   <span class="tok-c"># n − 1 = 2^s · d、d は奇数</span>
+        d //= <span class="tok-n">2</span>
+        s += <span class="tok-n">1</span>
+    <span class="tok-k">for</span> a <span class="tok-k">in</span> small:
+        x = <span class="tok-b">pow</span>(a, d, n)
+        <span class="tok-k">if</span> x <span class="tok-k">in</span> (<span class="tok-n">1</span>, n - <span class="tok-n">1</span>):
+            <span class="tok-k">continue</span>                    <span class="tok-c"># この底では問題が見つからなかった</span>
+        <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(s - <span class="tok-n">1</span>):
+            x = x * x % n
+            <span class="tok-k">if</span> x == n - <span class="tok-n">1</span>:
+                <span class="tok-k">break</span>
+        <span class="tok-k">else</span>:
+            <span class="tok-k">return</span> <span class="tok-k">False</span>                <span class="tok-c"># n − 1 が一度も現れなかった：n は必ず合成数</span>
+    <span class="tok-k">return</span> <span class="tok-k">True</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>整数論のアルゴリズム（Number-Theoretic Algorithms）</strong><span>ch31-number-theory.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch31-number-theory.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch31-number-theory.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch31-number-theory.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch31-number-theory.ipynb" download="ch31-number-theory.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s12">練習問題</h2>
+<details class="exercise">
+  <summary>ユークリッドの互除法で gcd(2024, 1001) を求め、2024<var>x</var> + 1001<var>y</var> がそれに等しくなる整数 <var>x</var>、<var>y</var> を見つけてください。</summary>
+  <p>まず割り算を下へ進めます。2024 = 2 × 1001 + 22、1001 = 45 × 22 + 11、22 = 2 × 11 + 0。最後の 0 でない割る数は 11 なので、gcd(2024, 1001) = 11 です。</p>
+  <p>次に逆向きにたどります。11 = 1001 − 45 × 22 です。さらに 22 を 2024 − 2 × 1001 に置き換えると、11 = 1001 − 45 × (2024 − 2 × 1001) = 91 × 1001 − 45 × 2024 です。よって <var>x</var> = −45、<var>y</var> = 91 です。検算：91 × 1001 = 91091、45 × 2024 = 91080 で、差は 11 です。</p>
+</details>
+<details class="exercise">
+  <summary>法 60 における 17 の逆元を求めてください。法 60 において 18 に逆元はあるでしょうか。</summary>
+  <p>互除法：60 = 3 × 17 + 9、17 = 1 × 9 + 8、9 = 1 × 8 + 1。逆向きにたどると、1 = 9 − 8 = 9 − (17 − 9) = 2 × 9 − 17 = 2 × (60 − 3 × 17) − 17 = 2 × 60 − 7 × 17 です。よって 17 × (−7) ≡ 1 (mod 60) で、逆元は −7 mod 60 = 53 です。検算：17 × 53 = 901 = 15 × 60 + 1。</p>
+  <p>18 には逆元がありません。gcd(18, 60) = 6 で、1 ではないからです。18 にどんな整数を掛けても 6 の倍数で、60 の倍数も 6 の倍数なので、その差はいつも 6 の倍数になり、1 にはなりえません。</p>
+</details>
+<details class="exercise">
+  <summary>電卓を使わずに 5<sup>117</sup> mod 19 を求めてください。</summary>
+  <p>19 は素数で、19 は 5 を割り切らないので、フェルマーの小定理から 5<sup>18</sup> ≡ 1 (mod 19) です。117 = 6 × 18 + 9 なので、5<sup>117</sup> = (5<sup>18</sup>)<sup>6</sup> × 5<sup>9</sup> ≡ 5<sup>9</sup> です。</p>
+  <p>続けて繰り返し二乗法を使います。5<sup>2</sup> = 25 ≡ 6、5<sup>4</sup> ≡ 6<sup>2</sup> = 36 ≡ 17、5<sup>8</sup> ≡ 17<sup>2</sup> = 289 ≡ 4（289 = 15 × 19 + 4）、5<sup>9</sup> = 5<sup>8</sup> × 5 ≡ 4 × 5 = 20 ≡ 1。答えは 1 です。ここから、法 19 における 5 の「ひと回り」の長さは 9 で、9 は確かに 18 を割り切ることもわかります。</p>
+</details>
+<details class="exercise">
+  <summary>3 で割ると 2 余り、7 で割ると 3 余り、10 で割ると 9 余る、最小の 0 以上の整数 <var>x</var> を求めてください。</summary>
+  <p>3、7、10 はどの 2 つも互いに素で、<var>M</var> = 210 なので、答えは 0 から 209 の間にちょうど 1 つあります。部品の方法を使います。</p>
+  <p>法 3：ほかの法の積は 70 で、70 ≡ 1 (mod 3)、逆元は 1、部品は 2 × 70 × 1 = 140。法 7：ほかの法の積は 30 で、30 ≡ 2 (mod 7)、2 の逆元は 4（2 × 4 = 8 ≡ 1）、部品は 3 × 30 × 4 = 360。法 10：ほかの法の積は 21 で、21 ≡ 1 (mod 10)、部品は 9 × 21 × 1 = 189。</p>
+  <p>足すと 140 + 360 + 189 = 689 で、689 mod 210 = 59 です。検算：59 = 19 × 3 + 2 = 8 × 7 + 3 = 5 × 10 + 9。答えは 59 です。</p>
+</details>
+<details class="exercise">
+  <summary><var>p</var> = 5、<var>q</var> = 11、<var>e</var> = 3 で RSA の鍵のペアを作り、<var>m</var> = 7 を暗号化してから復号してください。<var>e</var> に 5 を選べないのはなぜでしょうか。</summary>
+  <p><var>n</var> = 55、φ(<var>n</var>) = 4 × 10 = 40 です。gcd(3, 40) = 1 なので、<var>e</var> = 3 は使えます。3 × 27 = 81 = 2 × 40 + 1 なので、法 40 における 3 の逆元は 27、つまり <var>d</var> = 27 です。</p>
+  <p>暗号化：7<sup>3</sup> = 343 = 6 × 55 + 13 で、暗号文は 13 です。復号：13<sup>27</sup> mod 55 を繰り返し二乗法で計算すると、ちょうど 7 になり、元のメッセージに戻ります。</p>
+  <p><var>e</var> に 5 を選べないのは、gcd(5, 40) = 5 で、法 40 において 5 に逆元がなく、復号に使う <var>d</var> が見つからないからです。実際このとき、異なるメッセージが同じ暗号文に暗号化されてしまうことがあり、暗号化の時点で情報が失われています。</p>
+</details>
+<details class="exercise">
+  <summary>ユークリッドの互除法で、割り算を 2 回するごとに大きいほうの数が少なくとも半分以下になるのはなぜか、説明してください。</summary>
+  <p>いまの組を (<var>a</var>, <var>b</var>)、<var>a</var> ≥ <var>b</var> &gt; 0 とします。割り算を 1 回すると (<var>b</var>, <var>r</var>) になり、もう 1 回すると (<var>r</var>, …) になります。ですから <var>r</var> = <var>a</var> mod <var>b</var> &lt; <var>a</var> / 2 を示せば十分です。</p>
+  <p>2 つの場合に分けます。<var>b</var> ≤ <var>a</var> / 2 なら、余りは必ず割る数より小さいので、<var>r</var> &lt; <var>b</var> ≤ <var>a</var> / 2 です。<var>b</var> &gt; <var>a</var> / 2 なら、<var>a</var> &lt; 2<var>b</var> なので商は 1 しかありえず、<var>r</var> = <var>a</var> − <var>b</var> &lt; <var>a</var> − <var>a</var> / 2 = <var>a</var> / 2 です。どちらの場合も成り立つので、2 ステップごとに 1 つ目の数は少なくとも半分になり、ステップ数は全体で O(log <var>a</var>) です。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/3/374.pdf">UVa 374 - Big Mod</a><span class="p-algo">繰り返し二乗法によるべき乗剰余（modular exponentiation by repeated squaring）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva374_big_mod.py">解法を見る →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/102/10235.pdf">UVa 10235 - Simply Emirp</a><span class="p-algo">エラトステネスの篩（先に素数表を作っておき、あとは各クエリ O(1)）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10235_simply_emirp.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/count-primes/">204. Count Primes</a><span class="p-algo">エラトステネスの篩（Sieve of Eratosthenes）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0204_count_primes.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s13">次に読むもの</h2>
+<p>この章の主役は数でしたが、次の章では文字が主役になります。<a href="../../../ja/topics/string-matching/">文字列照合</a>では、一見簡単そうな問いに答えます。長いテキストの中から、短いパターンが現れる場所をすべて、速く見つけるにはどうすればよいでしょうか。そこでは合同算術にまた出会います。ラビン–カープ法の「ローリングハッシュ」に姿を変えて、1 つの数をテキストの区間の指紋として使えるようにしてくれるのです。平面上の点や線分、多角形のほうに興味があるなら、補足の章の<a href="../../../ja/topics/computational-geometry/">計算幾何学</a>を先に見てみるのもよいでしょう。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch31"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/topics/fft/"><small>前へ · 第 30 章</small><span>多項式と FFT</span></a><a class="next" href="../../../ja/topics/string-matching/"><small>次へ · 第 32 章</small><span>文字列照合</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">割り切れること、素数、最大公約数</a></li><li><a href="#s3">ユークリッドの互除法</a></li><li><a href="#s4">拡張ユークリッドの互除法</a></li><li><a href="#s5">合同式と合同算術</a></li><li><a href="#s6">一次合同式を解く</a></li><li><a href="#s7">中国剰余定理</a></li><li><a href="#s8">べき乗と繰り返し二乗法</a></li><li><a href="#s9">RSA 公開鍵暗号</a></li><li><a href="#s10">素数判定</a></li><li><a href="#s11">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s12">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s13">次に読むもの</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

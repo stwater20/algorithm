@@ -1,0 +1,64 @@
+<!--
+{
+  "id": "practice",
+  "kind": "page",
+  "slug": "practice/",
+  "title": "アルゴリズムの練習問題：CPE（UVa）と LeetCode の Python 解法、全章の Jupyter ノートブック",
+  "h1": "練習問題",
+  "nav": "練習問題",
+  "eyebrow": "PRACTICE",
+  "desc": "CLRS の章ごとに整理した CPE（UVa）と LeetCode の問題。どの問題にもオリジナルの解説と実行できる Python の解法があります。各章の Jupyter ノートブック（練習版・解答版）と、自分のパソコンで動かす手順もまとめました。",
+  "card": "CPE と LeetCode の解法、そして各章の Python ノートブック。"
+}
+-->
+<p class="lede">アルゴリズムを理解することと、それを書けることのあいだには、まだ少し距離があります。このページには、サイトの中で手を動かせるものをすべてまとめました。各章の Jupyter ノートブック、CPE（UVa）の解法、LeetCode の解法です。好きなものを一つ選んで始めれば十分で、全部やる必要はありません。</p>
+
+<aside class="callout key"><p class="callout-title">おすすめの順番</p><p>まずサイトでその章を読む → ノートブックの「練習版」を開いて空欄を埋め、すべてのセルに緑の ✓ が出るまで進める → それから CPE か LeetCode の問題を一、二問解いてみる。解法を開くのは本当に行き詰まったときだけにしましょう。先に 15 分自分で考えてみると、得られるものがずっと多くなります。</p></aside>
+
+<h2 id="setup">ノートブックを自分のパソコンで動かす</h2>
+<p>ノートブック（<code>.ipynb</code>）は、文章による説明、コード、実行結果を一つにまとめたファイルです。どの章にも二つの版があります。<strong>練習版</strong>は大事なコードが空欄になっていて、そのとなりに自動でチェックしてくれるテストがついています。<strong>解答版</strong>は完成した参考の書き方です。どちらも Python の標準ライブラリしか使わないので、ほかのパッケージをインストールする必要はありません（グラフを描く一部のセルは matplotlib を使いますが、入っていなくても大丈夫です。そのセルはそっと飛ばされます）。</p>
+
+<h3>方法 1：ブラウザで Google Colab を使う（インストール不要）</h3>
+<p>下のノートブック一覧で「Colab」を押すと、そのノートブックが Google Colab で開きます。Google アカウントでログインしたら、上のメニューの「ランタイム → すべてのセルを実行」を押せば、練習を始められます。Colab で変更した内容は、「ファイル → ドライブにコピーを保存」で保存しておくのを忘れないでください。</p>
+
+<h3>方法 2：自分のパソコンで Jupyter を使う</h3>
+<ol>
+  <li>Python 3.8 以上をインストールします（python.org からダウンロードしても、Anaconda をインストールしてもかまいません）。</li>
+  <li>ターミナルを開いて（Windows なら「コマンドプロンプト」か PowerShell）、JupyterLab をインストールします。</li>
+</ol>
+<pre data-title="ターミナル"><code class="language-bash">python3 -m pip install jupyterlab</code></pre>
+<ol start="3">
+  <li>このサイトのコードをダウンロードします。git が使えるならプロジェクトをまるごとクローンすればよく、使えなくても大丈夫です。GitHub のページで「Code → Download ZIP」を押して、展開すれば OK です。</li>
+</ol>
+<pre data-title="ターミナル"><code class="language-bash">git clone https://github.com/stwater20/algorithm.git
+cd algorithm
+python3 -m jupyter lab code/notebooks/ja</code></pre>
+<ol start="4">
+  <li>ブラウザで JupyterLab が自動的に開きます。好きなノートブックを開いて、上のメニューの「Run → Run All Cells」を押し、最初の ✏️ のところから書き始めましょう。</li>
+</ol>
+<p>VS Code を使い慣れているなら、公式の「Jupyter」拡張機能をインストールすれば、<code>.ipynb</code> ファイルをそのまま開いて実行できます。</p>
+
+<h2 id="notebooks">すべての Python ノートブック</h2>
+<p>ファイル名の先頭の <code>ch06</code> は第 6 章、<code>ch02a</code> や <code>ch02b</code> は第 2 章の中の節、<code>ext</code> は第 3 版にだけある補足の章、<code>app</code> は付録を表します。</p>
+{{notebooks}}
+
+<h2 id="cpe">CPE（UVa）の解法</h2>
+<p>CPE（Collegiate Programming Examination）は台湾の大学生向けのプログラミング能力検定で、問題の多くは UVa Online Judge から出題されます。ここにある解法はどれも完全なプログラムで、標準入力からデータを読み、答えを標準出力に書き出します。ファイルの冒頭には、問題の内容と解き方の考え方を、私たち自身の言葉で説明してあります（解答のコメントは繁体字中国語です）。どの問題にも私たちが作ったテストデータがついていて、自分のパソコンで次のように試せます。</p>
+<pre data-title="ターミナル"><code class="language-bash">cd code/problems/cpe
+python3 uva10810_ultra_quicksort.py &lt; tests/uva10810_ultra_quicksort/1.in</code></pre>
+<p>問題の完全な文章、入出力の形式、公式の例は、UVa か CPE の公式サイトでお読みください。</p>
+{{problems:cpe}}
+
+<h2 id="leetcode">LeetCode の解法</h2>
+<p>LeetCode の解法には、どれも <code>class Solution</code> と、自分のパソコンだけで使う短いテストが入っています。LeetCode に提出するときは <code>class Solution</code> の部分だけをコピーしてください。自分のパソコンでファイルをそのまま実行して「全部測試通過 ✓」（中国語で「すべてのテストに合格」）と表示されれば、解法は正しく動いています。こちらも解答のコメントは繁体字中国語です。</p>
+<pre data-title="ターミナル"><code class="language-bash">python3 code/problems/leetcode/0743_network_delay_time.py</code></pre>
+{{problems:leetcode}}
+
+<h2>問題を解くときのちょっとしたコツ</h2>
+<ul>
+  <li><strong>書く前によく考える。</strong>小さな例を一つ、紙の上で手で計算してみて、「各ステップで何をするか」がわかっていることを確かめてから、キーボードに向かいましょう。この習慣だけで、デバッグの時間を大きく減らせます。</li>
+  <li><strong>先に計算量を見積もる。</strong>データの量を見てみましょう。10 万件ならたいてい O(<var>n</var> log <var>n</var>) 以内の方法が必要で、数千件なら O(<var>n</var><sup>2</sup>) で足りるかもしれません。</li>
+  <li><strong>境界に特に気をつける。</strong>空の入力、要素が一つだけ、全部が同じ大きさ、答えが 32 ビット整数に収まらない……多くのまちがいはこういうところに隠れています。</li>
+  <li><strong>まちがえるのも良いこと。</strong>Wrong Answer が出るたびに、まだ気づいていなかったことを一つ教えてくれています。書き留めておけば、次は同じまちがいをしません。</li>
+</ul>
+<p>そのまま使えるコードのひな形がほしいなら、<a href="{{root}}practice/templates/">解法テンプレート</a>を見てみてください。</p>

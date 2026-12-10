@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://algorithm.sectools.tw/topics/np-completeness/">
 <link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/np-completeness/">
 <link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/np-completeness/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/topics/np-completeness/">
 <link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/np-completeness/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
@@ -16,8 +17,9 @@
 <meta property="og:url" content="https://algorithm.sectools.tw/topics/np-completeness/">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary">
-<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -35,7 +37,7 @@
    "description": "用互動圖解溫柔地認識 P 與 NP：多項式時間、判定問題、憑證與驗證、多項式時間歸約、NP 困難與 NP 完備，Cook–Levin 定理，從 SAT、3-SAT、團、頂點覆蓋到子集合加總與 TSP 的歸約鏈，以及實務上遇到 NP 完備問題的應對方法。",
    "url": "https://algorithm.sectools.tw/topics/np-completeness/",
    "inLanguage": "zh-Hant-TW",
-   "dateModified": "2026-12-09",
+   "dateModified": "2026-12-10",
    "isPartOf": {
     "@id": "https://algorithm.sectools.tw/#website"
    },
@@ -99,7 +101,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <nav class="lang-switch" aria-label="語言"><a href="../../topics/np-completeness/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/topics/np-completeness/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../topics/np-completeness/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/topics/np-completeness/" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/topics/np-completeness/" hreflang="ja" lang="ja" title="日本語">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -234,7 +236,7 @@
 <p class="eyebrow">第 34 章 · 第七部 精選主題</p>
 <h1>NP 完備性（NP-Completeness）</h1>
 <p class="en" lang="en">NP-Completeness</p>
-<ul class="chips"><li>約 25 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-09</li></ul>
+<ul class="chips"><li>約 25 分鐘</li><li>互動圖解 × 2</li><li>Python 筆記本</li><li>更新於 2026-12-10</li></ul>
 </header>
 <article class="prose">
 <p class="lede">這本書走到這裡，你已經看過許多漂亮又快速的演算法：排序、最短路徑、最大流、動態規劃……它們的執行時間都是 <var>n</var>、<var>n</var> log <var>n</var>、<var>n</var><sup>3</sup> 這類「多項式」。可是世界上還有一大群看起來一點也不奇怪的問題，幾十年來沒有人找到快的解法，也沒有人證明快的解法不存在。這一章要帶你認識它們：怎麼辨認、為什麼它們彼此「一樣難」，以及真的遇到時可以怎麼辦。</p>
@@ -545,7 +547,7 @@
 </ul>
 
 <h2 id="s13">接下來</h2>
-<p>知道一個問題是 NP 完備之後，我們通常不會放棄，而是退一步問：「如果不要求最好，能不能很快找到一個『保證不會太差』的答案？」下一章的<a href="../../topics/approximation/">近似演算法</a>，就要把這一章遇到的頂點覆蓋、旅行推銷員、集合覆蓋和子集合加總一個一個請回來，看看怎麼在多項式時間內，拿到一個有品質保證的答案。</p>
+<p>知道一個問題是 NP 完備之後，我們通常不會放棄，而是退一步問：「如果不要求最好，能不能很快找到一個『保證不會太差』的答案？」下一章的<a href="../../topics/approximation/">近似演算法</a>，就要把這一章遇到的頂點覆蓋、旅行推銷員和子集合加總一個一個請回來，再認識一位新朋友「集合覆蓋」，看看怎麼在多項式時間內，拿到一個有品質保證的答案。</p>
 </article>
 <section class="finish-card" aria-label="閱讀完成">
 <div><p class="finish-title">讀完這一頁了嗎？</p><p>不用急著全部記住。標記之後，首頁和目錄會幫你記得讀到哪裡（只存在你自己的瀏覽器裡）。</p></div>

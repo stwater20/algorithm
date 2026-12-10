@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>基本的なデータ構造をわかりやすく図解：配列・スタック・キュー・連結リスト・根付き木｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="いちばん基本のデータ構造を図解で動かしながら理解します。配列や行列がメモリにどう並ぶか、スタックの後入れ先出し、環状配列で作るキュー、番兵つきの双方向連結リスト、子の数が決まっていない根付き木を表す「左の子・右の兄弟」まで、Python の実装と練習問題つきでわかりやすく解説します。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/data-structures/elementary/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/data-structures/elementary/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/data-structures/elementary/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/data-structures/elementary/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/data-structures/elementary/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="基本的なデータ構造（Elementary Data Structures）">
+<meta property="og:description" content="いちばん基本のデータ構造を図解で動かしながら理解します。配列や行列がメモリにどう並ぶか、スタックの後入れ先出し、環状配列で作るキュー、番兵つきの双方向連結リスト、子の数が決まっていない根付き木を表す「左の子・右の兄弟」まで、Python の実装と練習問題つきでわかりやすく解説します。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/data-structures/elementary/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/elementary-ds.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "基本的なデータ構造（Elementary Data Structures）",
+   "description": "いちばん基本のデータ構造を図解で動かしながら理解します。配列や行列がメモリにどう並ぶか、スタックの後入れ先出し、環状配列で作るキュー、番兵つきの双方向連結リスト、子の数が決まっていない根付き木を表す「左の子・右の兄弟」まで、Python の実装と練習問題つきでわかりやすく解説します。",
+   "url": "https://algorithm.sectools.tw/ja/data-structures/elementary/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "基本的なデータ構造",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "基本的なデータ構造",
+     "item": "https://algorithm.sectools.tw/ja/data-structures/elementary/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch10" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../data-structures/elementary/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/data-structures/elementary/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/data-structures/elementary/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10" aria-current="page"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-III">第 III 部　データ構造</a></li><li aria-current="page">基本的なデータ構造</li></ol></nav>
+<p class="eyebrow">第 10 章 · 第 III 部 データ構造</p>
+<h1>基本的なデータ構造（Elementary Data Structures）</h1>
+<p class="en" lang="en">Elementary Data Structures</p>
+<ul class="chips"><li>約 23 分</li><li>インタラクティブ図解 × 5</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">ここまでの章では、ずっと数を「並べる」ことと「選ぶ」ことを考えてきました。使った入れ物は、ほとんどが配列です。この章からは、入れ物そのものに目を向けます。データをどう置いておけば、あとで素早く探し、素早く加え、素早く取り除けるでしょうか？この章で紹介するスタック、キュー、連結リスト、根付き木は、ほとんどすべてのプログラムで使われる基礎です。どれも複雑ではありませんが、それぞれに覚えておきたい小さな工夫が隠れています。このあと出てくるもっと強力なデータ構造は、どれもこれらの部品を組み合わせて作られています。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>小さなレストランの厨房を片づける手伝いをしていると想像してください。洗い終わったお皿は 1 枚ずつ重ねていき、使うときはいちばん上から取ります。ホールからの注文票は 1 枚ずつ棚に挟まれ、料理人はいちばん古い 1 枚から作っていきます。冷蔵庫の食材にはラベルが貼られ、1 枚のリストでつながっていて、使い切ったらリストから消します。3 種類のものに 3 通りの置き方があり、どの置き方も「いちばんよくする動作」を速くするためのものです。</p>
+<p>データ構造がしていることも同じです。プログラムの中のデータは、たいてい絶えず変わっていく集まりです。何かが加わり、何かが取り出され、ときには「あるものが中にあるか」を尋ねられます。このように変わっていく集まりを<strong>動的集合（dynamic set）</strong>と呼びます。各要素にはふつう、それを見分けるための<strong>キー（key）</strong>があり、ほかの付属データを持っていることもあります。私たちが気にする操作は、だいたい 2 種類に分けられます。</p>
+<ul>
+  <li><strong>問い合わせ</strong>：あるキーを探す、最小値や最大値を見つける、ある要素の次（後者）や前（前者）を見つける。</li>
+  <li><strong>変更</strong>：新しい要素を挿入する、要素を削除する。</li>
+</ul>
+<p>すべての操作をいちばん速くできるデータ構造はありません。データ構造を選ぶとは、まず「どの操作をいちばんよくするか」をはっきりさせ、それらの操作がいちばん安くなる置き方を選ぶことです。この章のどのデータ構造も、この見方で眺めることができます。何を速くしたのか、そしてそのために何をあきらめたのか、です。</p>
+
+<h2 id="s2">メモリの中の配列</h2>
+<p>まずはいちばんなじみのある<strong>配列（array）</strong>からです。コンピュータのメモリは、番号のついた小さなマスが長く 1 列に並んだものだと考えられます。それぞれのマスには自分のアドレスがあります。配列は、メモリから<strong>連続した</strong>マスをひとまとまり借りて、要素を 1 つずつ順に入れていきます。配列がアドレス <var>a</var> から始まり、各要素が <var>b</var> バイトを使うなら、<var>i</var> 番目の要素（0 から数えます）は次の場所にあります。</p>
+<div class="formula">アドレス = <var>a</var> + <var>i</var> × <var>b</var></div>
+<p>掛け算 1 回と足し算 1 回で計算でき、<var>i</var> が 3 でも 300 万でもまったく関係ありません。これが配列のいちばんの強みです。<strong>添字でどの要素にアクセスしても O(1)</strong> なのです。その代わり、どの要素も同じ大きさでなければならず、最初に何マス使うかを決めておく必要があります。途中に要素を 1 つ挿入したければ、その後ろの要素をすべて 1 マスずつずらさなければなりません。</p>
+<p>では 2 次元の行列はどうでしょう？メモリは 1 次元しかないので、行列はまず 1 列に「平らに」しなければなりません。よくある平らにし方は 2 通りです。<strong>行優先（row-major）</strong>は 1 行ずつ並べる方法で、まず第 0 行の要素を全部置き、次に第 1 行、というように続けます。C 言語や Python の NumPy は標準でこの方法です。<strong>列優先（column-major）</strong>は 1 列ずつ並べる方法で、Fortran、MATLAB、R がこちらを使います。<var>rows</var> × <var>cols</var> の行列で、第 <var>r</var> 行・第 <var>c</var> 列の要素が 1 列の中で占める位置は次のとおりです。</p>
+<div class="formula">行優先：<var>r</var> × <var>cols</var> + <var>c</var>&emsp;&emsp;&emsp;列優先：<var>c</var> × <var>rows</var> + <var>r</var></div>
+<p>下の図解で 2 つの並べ方を切り替えて、同じ行列を平らにするとどうなるかを見てみましょう。行優先のときは同じ行の要素がメモリの中でぴったり隣り合い、列優先のときは隣り合うのが同じ列の要素になることに注目してください。</p>
+
+<figure class="viz" data-viz="ch10-matrix-layout">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="行優先と列優先の位置の公式の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">row_major_index</span>(r, c, rows, cols):</li><li>    <span class="tok-k">return</span> r * cols + c             <span class="tok-c"># 1 行ずつ並べる</span></li><li><span class="tok-k">def</span> <span class="tok-f">col_major_index</span>(r, c, rows, cols):</li><li>    <span class="tok-k">return</span> c * rows + r             <span class="tok-c"># 1 列ずつ並べる</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>2 つの並べ方で保存しているデータはまったく同じで、違うのは「どの要素どうしがお隣さんか」です。これが速さに影響します。CPU はメモリからデータを読むとき、近くの小さなひとかたまりもついでにキャッシュへ運ぶので、メモリの順番どおりに 1 マスずつ進むほうが、あちこち飛ぶよりずっと速いのです。行優先で保存した行列なら、1 行ずつたどるほうが 1 列ずつたどるより速く、ときには何倍も違います。2 つのたどり方の時間計算量はまったく同じなのに、です。</p>
+<div class="note">Python の <code>list</code> も連続したマスの並びですが、マスに入っているのは要素そのものではなく、要素を指す「参照」です。だから 1 つの list に整数、文字列、別の list を同時に入れられ、それでも各マスの大きさは同じなのです。</div>
+
+<h2 id="s3">スタック：後入れ先出し</h2>
+<p><strong>スタック（stack）</strong>は、厨房に重ねたお皿のようなものです。洗い終わったものはいちばん上に置き、使うときもいちばん上から取ります。最後に入れたものが最初に取り出されるこのルールを、<strong>後入れ先出し（last-in, first-out、LIFO）</strong>と呼びます。スタックの主な操作は 2 つだけです。要素をいちばん上に置く <code>push</code> と、いちばん上の要素を取り出す <code>pop</code> です。</p>
+<p>配列でスタックを作るのはとても自然です。配列 <code>data</code> を用意し、整数 <code>top</code> で「いちばん上の要素が何番目のマスにあるか」を覚えておきます。スタックが空のとき、<code>top</code> は −1 です。<code>push</code> は <code>top</code> を 1 増やしてそのマスに要素を書き込むこと、<code>pop</code> は <code>top</code> のマスの要素を渡して <code>top</code> を 1 減らすことです。どちらの操作も整数 1 つと配列のマス 1 つしか触らないので、どちらも O(1) です。</p>
+<p>気をつけたい状況が 2 つあります。スタックがもういっぱいなのに <code>push</code> しようとすることを<strong>オーバーフロー（overflow）</strong>、スタックが空なのに <code>pop</code> しようとすることを<strong>アンダーフロー（underflow）</strong>と呼びます。特にアンダーフローには注意が必要です。取り出された要素は実はまだ配列に残っているので、先に <code>top</code> を確かめないと、プログラムはこの「残像」を本物のデータとして渡してしまいます。これは見つけにくいバグです。</p>
+
+<figure class="viz" data-viz="ch10-stack">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="配列で作ったスタックの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">push</span>(self, x):</li><li>    <span class="tok-k">if</span> self.top == <span class="tok-b">len</span>(self.data) - <span class="tok-n">1</span>:</li><li>        <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;スタックがいっぱいです&quot;</span>)</li><li>    self.top += <span class="tok-n">1</span></li><li>    self.data[self.top] = x</li><li><span class="tok-k">def</span> <span class="tok-f">pop</span>(self):</li><li>    <span class="tok-k">if</span> self.top == -<span class="tok-n">1</span>:</li><li>        <span class="tok-k">raise</span> <span class="tok-b">IndexError</span>(<span class="tok-s">&quot;スタックは空です&quot;</span>)</li><li>    self.top -= <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> self.data[self.top + <span class="tok-n">1</span>]</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>「取り出す（pop）」を何回か押してから「入れる（push）」を押すと、薄く残った古い数がそのまま上書きされるのが見えます。スタックはマスを「きれいにする」必要がまったくありません。<code>top</code> がスタックの外だと言えば、それはスタックの一部ではないのです。</p>
+<p>Python では、組み込みの <code>list</code> そのものが便利なスタックになります。<code>append</code> も <code>pop()</code> も末尾で操作するので平均 O(1) で、いっぱいになると自動でもっと大きな配列に乗りかえるので、オーバーフローもしません。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">list_as_stack.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python">stack = []
+stack.append(<span class="tok-n">3</span>)        <span class="tok-c"># 3 を push</span>
+stack.append(<span class="tok-n">8</span>)        <span class="tok-c"># 8 を push</span>
+<span class="tok-b">print</span>(stack[-<span class="tok-n">1</span>])       <span class="tok-c"># いちばん上をのぞく：8</span>
+<span class="tok-b">print</span>(stack.pop())     <span class="tok-c"># 8 を取り出す</span>
+<span class="tok-b">print</span>(stack.pop())     <span class="tok-c"># 3 を取り出す</span>
+<span class="tok-b">print</span>(<span class="tok-b">len</span>(stack) == <span class="tok-n">0</span>) <span class="tok-c"># 空になった：True</span></code></pre></figure>
+<p>スタックはコンピュータのいたるところにあります。関数が別の関数を呼ぶとき、「戻ってきたらどこから続けるか」が呼び出しスタックに積まれ、最後に呼ばれたものから先に戻ります。エディタの「元に戻す」機能は、変更を 1 つずつ順にスタックへ積み、元に戻すときはいちばん新しいものから取り出します。かっこの対応を確かめるのも、再帰をループに書き直すのも、スタックのおかげです。問題に「最後に始めたものが最初に終わる」という気配があれば、スタックを思い出しましょう。</p>
+<p>かっこを例にしてみます。<code>{[()]}(</code> のかっこが正しく対応しているかを確かめます。左から右へ読み、開きかっこなら push、閉じかっこなら 1 つ pop して同じ種類かを見ます。<code>{</code>、<code>[</code>、<code>(</code> を読むと順に push され、スタックは下から <code>{ [ (</code> になります。次に <code>)</code> を読むと、pop されるのは <code>(</code> で、対応がとれました。続く <code>]</code> は <code>[</code> と、<code>}</code> は <code>{</code> と対応し、スタックはまた空になります。最後に <code>(</code> を読んで push したところで文字列が終わり、スタックには閉じられていない開きかっこが 1 つ残るので、この文字列は正しくありません。なぜ「いちばん上」と対応させなければならないのでしょう？最後に開いたかっこは、最初に閉じなければならないからです。<code>([)]</code> のように交差した書き方は、<code>[</code> を pop したときに <code>)</code> が来るので、その場で見つかります。</p>
+
+<h2 id="s4">キュー：先入れ先出し</h2>
+<p><strong>キュー（queue）</strong>は、コンビニのレジに並ぶ列のようなものです。新しく来た人は列のいちばん後ろに並び、レジは先頭の人から順に会計します。最初に来た人が最初に出ていくこのルールを、<strong>先入れ先出し（first-in, first-out、FIFO）</strong>と呼びます。操作は 2 つで、いちばん後ろに並ぶ <code>enqueue</code> と、先頭から出ていく <code>dequeue</code> です。</p>
+<p>いちばん素直なのは配列を使い、要素を 0 番目のマスから置いていく方法です。<code>dequeue</code> では 0 番目のマスを取り、後ろの要素を全部 1 マスずつ前へずらします。これでも正しいのですが、<code>dequeue</code> のたびに O(<var>n</var>) 個の要素を動かすので、並ぶ人が増えるととても遅くなります。考え方を変えましょう。人を動かすのが大変なら、人は動かさずに「レジ」のほうを動かせばいいのです。<code>head</code> で先頭が何番目のマスにいるかを、<code>tail</code> で次の人が立つ空きマスを覚えておきます。<code>enqueue</code> では要素を <code>tail</code> に置いて <code>tail</code> を 1 つ後ろへ、<code>dequeue</code> では <code>head</code> から取って <code>head</code> を 1 つ後ろへ進めます。</p>
+<p>今度の困りごとは、<code>head</code> と <code>tail</code> が後ろへ進み続けるので、すぐに配列の端に着いてしまうのに、前のほうには大きな空きができていることです。解決策は、配列の先頭と末尾をつなげて輪にすることです。最後のマスの次は 0 番目のマスです。これを<strong>環状配列（circular array）</strong>と呼び、プログラムでは余りをとる <code>(i + 1) % len(data)</code> だけで実現できます。さらに <code>size</code> で今いくつ要素があるかを覚えておけば、空かいっぱいかの判定は数 1 つを見るだけです。<code>size == 0</code> なら空、<code>size == len(data)</code> ならいっぱいです。</p>
+
+<figure class="viz" data-viz="ch10-queue">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="環状配列で作ったキューの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">enqueue</span>(self, x):</li><li>    <span class="tok-k">if</span> self.size == <span class="tok-b">len</span>(self.data):</li><li>        <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;キューがいっぱいです&quot;</span>)</li><li>    self.data[self.tail] = x</li><li>    self.tail = (self.tail + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(self.data)</li><li>    self.size += <span class="tok-n">1</span></li><li><span class="tok-k">def</span> <span class="tok-f">dequeue</span>(self):</li><li>    <span class="tok-k">if</span> self.size == <span class="tok-n">0</span>:</li><li>        <span class="tok-k">raise</span> <span class="tok-b">IndexError</span>(<span class="tok-s">&quot;キューは空です&quot;</span>)</li><li>    x = self.data[self.head]</li><li>    self.head = (self.head + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(self.data)</li><li>    self.size -= <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> x</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>「デモ：一周してオーバーフローまで」を試して、<code>tail</code> が最後のマスから 0 番目のマスへ跳ぶ瞬間に注目してください。上の円と下の 1 列のマスは同じ配列で、描き方が違うだけです。円の上で見ると、<code>head</code> と <code>tail</code> はどちらも時計回りに進み続ける 2 本の針にすぎません。<code>tail</code> が前で人を迎え入れ、<code>head</code> が後ろで人を送り出します。どちらの操作もほかの要素をまったく動かさないので、どちらも O(1) です。</p>
+<p>環状配列は、現実の世界では<strong>リングバッファ（ring buffer）</strong>という名前でよく知られています。キーボードは押されたキーをまず小さなリングバッファに入れ、プログラムは手が空いたときに 1 つずつ取り出します。音楽を再生するときは、デコーダが前で音のデータを書き込み続け、サウンドカードが後ろで読み出して鳴らし続けます。どの場面にも共通しているのは、容量が決まっていて、入れながら取り出し、データを動かすために止まることが絶対に許されない、という点です。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう：なぜ size を余分に覚えておくのか？</p>
+<p><code>head</code> と <code>tail</code> だけだと、キューが空のときに 2 つは等しくなります。ところが、キューが満杯のときも、<code>tail</code> が 1 周して <code>head</code> に追いつくので、やはり 2 つは等しくなります。この 2 つの数だけでは、空なのか満杯なのか区別できません。<code>size</code> を余分に覚えておくのがいちばん素直な解決策です。もう 1 つよく使われる方法は、わざと 1 マスを常に使わずに残しておき、「満杯」を「<code>tail</code> があと 1 マス進むと <code>head</code> にぶつかる」状態にすることです。</p>
+</aside>
+<p>Python の <code>list</code> はキューには向いていません。<code>pop(0)</code> は後ろの要素を全部前へずらすので、まさに今避けようとした O(<var>n</var>) になります。正しい道具は標準ライブラリの <code>collections.deque</code> です。両端のどちらでも O(1) で入れたり出したりでき、<strong>両端キュー（double-ended queue）</strong>と呼ばれます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">deque_queue.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">from</span> collections <span class="tok-k">import</span> deque
+
+line = deque()
+line.append(<span class="tok-s">&quot;さくら&quot;</span>)      <span class="tok-c"># いちばん後ろに並ぶ</span>
+line.append(<span class="tok-s">&quot;はると&quot;</span>)
+line.appendleft(<span class="tok-s">&quot;店長&quot;</span>)    <span class="tok-c"># 両端キューは前からも入れられる</span>
+<span class="tok-b">print</span>(line.popleft())      <span class="tok-c"># 店長</span>
+<span class="tok-b">print</span>(line.popleft())      <span class="tok-c"># さくら</span>
+<span class="tok-b">print</span>(<span class="tok-b">list</span>(line))          <span class="tok-c"># [&#x27;はると&#x27;]</span></code></pre></figure>
+<p>キューのいちばん大切な応用の 1 つは、あとで学ぶ<a href="../../../ja/graph/elementary/">幅優先探索</a>です。先に見つけた点から先に処理し、1 層ずつ外へ広がっていきます。オペレーティングシステムのスケジューリング、プリンタの印刷待ち、ネットワークのパケットのバッファも、みなキューです。</p>
+
+<h2 id="s5">連結リスト</h2>
+<p>配列の要素は「位置が隣どうし」であることでつながっていますが、<strong>連結リスト（linked list）</strong>はポインタでつながっています。各要素は独立した<strong>ノード（node）</strong>で、ノードはキーのほかに「次は誰か」を覚えています。こうすると、ノードはメモリのどこに散らばっていてもかまいません。途中にノードを挿入したり削除したりしたければ、ポインタをいくつか変えるだけで、ほかの要素を動かす必要はありません。</p>
+<p>次だけを覚えているものを<strong>単方向連結リスト（singly linked list）</strong>、各ノードが次の <code>next</code> と前の <code>prev</code> の両方を覚えているものを<strong>双方向連結リスト（doubly linked list）</strong>と呼びます。双方向の良いところは、あるノードを手にしているとき、それを直接リストから取り除けることです。自分の前後が誰かを知っているからです。</p>
+<p>連結リストを書くときにいちばん間違えやすいのは、先頭と末尾の特別な場合です。先頭に挿入したら「先頭」を更新し、最後の 1 つを削除したら「末尾」を更新し、リストが空になればまた別の場合になります。これらの特別な場合を全部消してしまう、とても美しい技があります。データを持たないダミーのノード、<strong>番兵（sentinel）</strong>を置き、「先頭の 1 つ前」と「末尾の 1 つ後ろ」の両方の役をさせるのです。リストは輪になります。番兵の <code>next</code> が最初のノード、番兵の <code>prev</code> が最後のノードです。リストが空のときは、番兵の <code>next</code> も <code>prev</code> も自分自身を指します。</p>
+<aside class="callout key"><p class="callout-title">ポイント：番兵のおかげで、どのノードにもお隣さんがいる</p>
+<p>番兵があれば、本物のノードの前後には必ずノード（番兵かもしれません）があります。なので、「<var>p</var> の後ろに挿入する」も「<var>x</var> を取り除く」も書き方は 1 通りだけで済み、<code>None</code> を確かめる必要も、先頭・末尾・空リストを特別扱いする必要もありません。番兵はノード 1 つ分の領域を余分に使いますが、その代わりに、短くて間違えにくいコードが手に入ります。</p>
+</aside>
+<p>下の図解ではリストを 1 列に描いていて、上の弧が <code>next</code>、下の弧が <code>prev</code>、いちばん左の S が番兵です。先頭に挿入、末尾に挿入、探索、削除を試して、各ステップでどのポインタが変わったかを観察してみましょう。</p>
+
+<figure class="viz" data-viz="ch10-linked-list">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="番兵つき双方向連結リストの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">insert_after</span>(self, p, key):</li><li>    x = Node(key)</li><li>    x.<span class="tok-b">next</span> = p.<span class="tok-b">next</span>                 <span class="tok-c"># まず新しいノードにお隣さんを教える</span></li><li>    x.prev = p</li><li>    p.<span class="tok-b">next</span>.prev = x                 <span class="tok-c"># それからお隣さんが新しいノードを指すようにする</span></li><li>    p.<span class="tok-b">next</span> = x</li><li>    <span class="tok-k">return</span> x</li><li><span class="tok-k">def</span> <span class="tok-f">search</span>(self, key):</li><li>    x = self.nil.<span class="tok-b">next</span></li><li>    <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> self.nil <span class="tok-k">and</span> x.key != key:</li><li>        x = x.<span class="tok-b">next</span></li><li>    <span class="tok-k">return</span> x                        <span class="tok-c"># 見つからなければ番兵</span></li><li><span class="tok-k">def</span> <span class="tok-f">delete</span>(self, x):</li><li>    x.prev.<span class="tok-b">next</span> = x.<span class="tok-b">next</span></li><li>    x.<span class="tok-b">next</span>.prev = x.prev</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>挿入で変える 4 本のポインタには、順番の決まりがあります。最初の 2 ステップは新しいノード自身のポインタだけを変えるので、もとのリストにはまったく触れません。あとの 2 ステップで、ようやくお隣さんが新しいノードを指すようにします。逆にして先に <code>p.next = x</code> をしてしまうと、<code>p</code> のもとの次のノードが見つからなくなります。それを覚えていた唯一のポインタが上書きされてしまったからです。「先に新しいものをつなぎ、それから古いものを外す」は、ポインタを変えるときの良い習慣です。</p>
+<p>削除は挿入の逆です。<var>x</var> の前のノードが <var>x</var> の次を直接指すようにし、<var>x</var> の次のノードが <var>x</var> の前を指し返すようにすれば、<var>x</var> は「迂回」されます。サイトの図解では、「削除」はまず <code>search</code> でノードを見つけてから、それを <code>delete</code> に渡します。</p>
+<p>では、代価はどこにあるのでしょう？連結リストには添字がないので、あるキーを探すにも、「<var>i</var> 番目」の要素を取るにも、先頭から <code>next</code> を 1 つずつたどるしかなく、最悪で O(<var>n</var>) かかります。なので連結リストが向いているのは「すでにノードを手にしていて、その近くで何かをしたい」場面です。たとえば次の章のハッシュ表で各スロットが持つリストや、LRU キャッシュで使われた時刻の順に並ぶノードです。</p>
+<p>実際に配列と連結リストのどちらを選ぶかを決めるときは、時間計算量のほかに 2 つのことを考える価値があります。1 つ目は領域です。各ノードはキーのほかにポインタを 2 つ余分に持つので、64 ビットのコンピュータでは 16 バイト増えます。キーそのものが小さな整数 1 つなら、ポインタのほうがデータより大きくなってしまいます。2 つ目はキャッシュです。配列の要素はメモリの中にきちんと並んでいて、CPU がひとかたまりをキャッシュに運べば、続く何個もの要素はもうメモリまで取りに行かなくて済みます。連結リストのノードはあちこちに散らばっているので、1 歩進むたびにメモリまで往復するかもしれません。だから「途中に挿入する」という操作は、配列なら O(<var>n</var>) 個の要素を動かすとしても、データが多くないうちは、連結リストの途中までたどってから挿入するより実際には速いことがよくあります。連結リストが本当に輝くのは、もともとノードを手にしているときです。たどる必要がなく、すぐに手を動かせます。</p>
+
+<h2 id="s6">配列でポインタをまねる</h2>
+<p>使っている言語にポインタがない場合や、すべてのノードをぎゅっと 1 か所にまとめたい場合は、配列でポインタをまねることもできます。やり方は、「ノード」を「配列の添字」に置きかえることです。<code>key</code> と <code>nxt</code> の 2 つの配列を用意し、<var>i</var> 番目のノードのキーを <code>key[i]</code> に、次のノードの添字を <code>nxt[i]</code> に入れ、「次はない」を −1 で表します。</p>
+<p>まだ使っていないマスはどう管理すればよいでしょう？それらも 1 本のリストにつないでおきます。これを<strong>空きリスト（free list）</strong>と呼びます。新しいノードがほしければ空きリストの先頭から 1 マスもらい、使い終わったら空きリストの先頭に戻します。よく見ると空きリストは実はスタックなので、どちらの操作も O(1) です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">free_list.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python">key = [<span class="tok-k">None</span>] * <span class="tok-n">6</span>
+nxt = [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, -<span class="tok-n">1</span>]     <span class="tok-c"># 最初は、すべてのマスが空きリストにつながっている</span>
+free = <span class="tok-n">0</span>                       <span class="tok-c"># 空きリストの最初のマス</span>
+
+<span class="tok-k">def</span> <span class="tok-f">allocate</span>():
+    <span class="tok-k">global</span> free
+    <span class="tok-k">if</span> free == -<span class="tok-n">1</span>:
+        <span class="tok-k">raise</span> <span class="tok-b">MemoryError</span>(<span class="tok-s">&quot;空きがありません&quot;</span>)
+    i = free
+    free = nxt[i]              <span class="tok-c"># 空きリストの先頭から 1 マスもらう</span>
+    <span class="tok-k">return</span> i
+
+<span class="tok-k">def</span> <span class="tok-f">release</span>(i):
+    <span class="tok-k">global</span> free
+    nxt[i] = free              <span class="tok-c"># 空きリストの先頭に戻す</span>
+    free = i
+
+head = -<span class="tok-n">1</span>                      <span class="tok-c"># 本物のリスト：3 → 7</span>
+<span class="tok-k">for</span> k <span class="tok-k">in</span> (<span class="tok-n">7</span>, <span class="tok-n">3</span>):
+    i = allocate()
+    key[i], nxt[i] = k, head   <span class="tok-c"># 先頭に挿入</span>
+    head = i
+<span class="tok-b">print</span>(key[head], key[nxt[head]])   <span class="tok-c"># 3 7</span></code></pre></figure>
+<p>この書き方は、競技プログラミングや組み込みシステムでよく見かけます。すべてのノードが 1 つの配列にあるので、システムに何度もメモリを頼む必要がなく、キャッシュにもやさしいのです。</p>
+
+<h2 id="s7">根付き木の表し方</h2>
+<p>連結リストでは、どのノードにも「次」は 1 つしかありません。1 つのノードに「次」がいくつもあってよいことにすると、木になります。<strong>根付き木（rooted tree）</strong>には根と呼ばれる特別なノードが 1 つあり、それ以外のノードにはどれもただ 1 つの親があります。</p>
+<p>どのノードも子が 2 つまで、つまり<strong>二分木（binary tree）</strong>なら、表し方は素直です。各ノードが <code>parent</code>、<code>left</code>、<code>right</code> の 3 つのポインタを覚えておけばよいのです。でも、子の数に上限がなかったらどうでしょう？たとえば会社の組織図やファイルシステムのフォルダでは、子が 1 つのノードもあれば、100 個のノードもあります。各ノードに決まった大きさの子の配列を用意すると、小さければ入りきらず、大きければ無駄になります。</p>
+<p>まずは二分木の場合を見ましょう。Python では、ノードを小さなクラスとして書けます。3 つのポインタは最初はどれも <code>None</code> です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">binary_node.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">TreeNode</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, key):
+        self.key = key
+        self.parent = <span class="tok-k">None</span>     <span class="tok-c"># 親。根の親は None</span>
+        self.left = <span class="tok-k">None</span>       <span class="tok-c"># 左の子</span>
+        self.right = <span class="tok-k">None</span>      <span class="tok-c"># 右の子</span>
+
+root = TreeNode(<span class="tok-n">5</span>)
+root.left = TreeNode(<span class="tok-n">3</span>)
+root.left.parent = root
+<span class="tok-b">print</span>(root.left.parent.key)    <span class="tok-c"># 5：子から親へも戻れる</span></code></pre></figure>
+<p><code>parent</code> は必須ではなく、<code>left</code> と <code>right</code> だけでも根からどのノードにもたどり着けます。それでも持っておく利点は、あるノードを手にしているとき、根から探し直さずにそのまま上へ進めることです。あとで学ぶ<a href="../../../ja/data-structures/binary-search-trees/">二分探索木</a>で「次に大きいキー」を探すときに、この上へ進む力を使います。</p>
+<p>子の数に上限がない場合には、とても賢い解決策があります。<strong>左の子・右の兄弟による表現（left-child, right-sibling representation）</strong>です。各ノードはやはりポインタを 2 つだけ持ちますが、意味を変えます。<code>left</code> は<strong>最初の子</strong>を、<code>right</code> は<strong>次の兄弟</strong>を指します。あるノードの子を全部挙げたいなら、まず <code>left</code> を 1 回たどり、あとは <code>right</code> をずっとたどっていけばよく、連結リストをたどるのと同じです。子がいくつあっても各ノードのポインタは 2 つだけなので、<var>n</var> 個のノードで全体 O(<var>n</var>) の領域です。</p>
+
+<figure class="viz" data-viz="ch10-lcrs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="根付き木を左の子・右の兄弟による表現に変換する Python コード"><li><span class="tok-k">def</span> <span class="tok-f">to_lcrs</span>(children, root):</li><li>    left, right = {}, {}</li><li>    stack = [root]</li><li>    right[root] = <span class="tok-k">None</span>              <span class="tok-c"># 根には兄弟がいない</span></li><li>    <span class="tok-k">while</span> stack:</li><li>        u = stack.pop()</li><li>        kids = children.get(u, [])</li><li>        left[u] = kids[<span class="tok-n">0</span>] <span class="tok-k">if</span> kids <span class="tok-k">else</span> <span class="tok-k">None</span></li><li>        <span class="tok-k">for</span> i, c <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(kids):</li><li>            right[c] = kids[i + <span class="tok-n">1</span>] <span class="tok-k">if</span> i + <span class="tok-n">1</span> &lt; <span class="tok-b">len</span>(kids) <span class="tok-k">else</span> <span class="tok-k">None</span></li><li>            stack.append(c)</li><li>    <span class="tok-k">return</span> left, right</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>上半分がもとの木、下半分が変換後の二分木です。変換では、スタックで「まだ子を処理していないノード」を覚えておきます。ノードを 1 つ取り出すたびに、その <code>left</code> を設定し、子を 1 つずつ <code>right</code> でつないでスタックに入れます。もともと「親から 2 番目、3 番目の子へ伸びていた」辺がだんだん薄くなっていくのが見えるはずです。兄弟どうしの <code>right</code> に置きかわったからです。「別のランダムな木にする」で何度か見て、下半分ではどのノードの左下にも、必ずそのノードの最初の子がいることに注目してください。</p>
+<p>木にはほかにも表し方があり、それぞれ向いている場面があります。<a href="../../../ja/sorting/heapsort/">ヒープ</a>は配列 1 つで完全二分木をまるごと保存し、親子の関係は添字から計算します。あとで学ぶ<a href="../../../ja/advanced-ds/disjoint-sets/">素集合のためのデータ構造</a>は、各ノードの親だけを覚えます。「上へ根を探す」ことしか必要ないからです。どれを選ぶかは、この章の最初の問いに戻ります。あなたがいちばんよくする操作はどれでしょうか？</p>
+
+<h2 id="s8">計算量のまとめ</h2>
+<p>この章のデータ構造を並べて比べてみます（<var>n</var> は今の要素の数です）。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>配列（添字で）</th><th>スタック</th><th>キュー（環状配列）</th><th>双方向連結リスト（番兵つき）</th></tr></thead>
+  <tbody>
+    <tr><td><var>i</var> 番目にアクセス</td><td>O(1)</td><td>いちばん上だけ見られる、O(1)</td><td>先頭だけ見られる、O(1)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>あるキーを探す</td><td>O(<var>n</var>)</td><td>対応しない</td><td>対応しない</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>挿入</td><td>末尾 O(1)、途中 O(<var>n</var>)</td><td><code>push</code> O(1)</td><td><code>enqueue</code> O(1)</td><td>わかっているノードの後ろに O(1)</td></tr>
+    <tr><td>削除</td><td>末尾 O(1)、途中 O(<var>n</var>)</td><td><code>pop</code> O(1)</td><td><code>dequeue</code> O(1)</td><td>わかっているノードを O(1)</td></tr>
+    <tr><td>余分な領域</td><td>なし</td><td>整数 1 つ</td><td>整数 3 つ</td><td>ノードごとにポインタ 2 つと、番兵 1 つ</td></tr>
+  </tbody>
+</table></div>
+<p>表の「対応しない」は欠点ではなく、設計です。スタックとキューはわざと 2 つの操作しか用意しないことで、どの操作も O(1) になり、しかも間違った使い方ができなくなります。左の子・右の兄弟による表現は、どんな形の木でも O(<var>n</var>) の領域で表せます。あるノードの <var>k</var> 番目の子を見つけるには、兄弟を O(<var>k</var>) 歩たどります。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch10-elementary-data-structures.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">CircularQueue</span>:
+    <span class="tok-s">&quot;&quot;&quot;大きさの決まった環状配列で実装したキューです。&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, capacity):
+        self.data = [<span class="tok-k">None</span>] * capacity
+        self.head = <span class="tok-n">0</span>                        <span class="tok-c"># 先頭の要素がどのマスにあるか</span>
+        self.tail = <span class="tok-n">0</span>                        <span class="tok-c"># 次の新しい要素をどのマスに置くか</span>
+        self.size = <span class="tok-n">0</span>                        <span class="tok-c"># 今いくつ要素があるか</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">enqueue</span>(self, x):
+        <span class="tok-s">&quot;&quot;&quot;x をいちばん後ろに並べます。いっぱいなら OverflowError を投げます。&quot;&quot;&quot;</span>
+        <span class="tok-k">if</span> self.size == <span class="tok-b">len</span>(self.data):
+            <span class="tok-k">raise</span> <span class="tok-b">OverflowError</span>(<span class="tok-s">&quot;キューがいっぱいです（オーバーフロー）&quot;</span>)
+        self.data[self.tail] = x
+        self.tail = (self.tail + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(self.data)   <span class="tok-c"># 末尾まで来たら 0 へ戻る</span>
+        self.size += <span class="tok-n">1</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">dequeue</span>(self):
+        <span class="tok-s">&quot;&quot;&quot;先頭の要素を取り出して返します。空なら IndexError を投げます。&quot;&quot;&quot;</span>
+        <span class="tok-k">if</span> self.size == <span class="tok-n">0</span>:
+            <span class="tok-k">raise</span> <span class="tok-b">IndexError</span>(<span class="tok-s">&quot;キューは空です（アンダーフロー）&quot;</span>)
+        x = self.data[self.head]
+        self.data[self.head] = <span class="tok-k">None</span>          <span class="tok-c"># 必須ではないが、古い値を早めに回収させられる</span>
+        self.head = (self.head + <span class="tok-n">1</span>) % <span class="tok-b">len</span>(self.data)
+        self.size -= <span class="tok-n">1</span>
+        <span class="tok-k">return</span> x
+
+    <span class="tok-k">def</span> <span class="tok-f">__len__</span>(self):
+        <span class="tok-k">return</span> self.size
+
+
+<span class="tok-k">class</span> <span class="tok-f">Node</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, key):
+        self.key = key
+        self.prev = <span class="tok-k">None</span>
+        self.<span class="tok-b">next</span> = <span class="tok-k">None</span>
+
+
+<span class="tok-k">class</span> <span class="tok-f">DoublyLinkedList</span>:
+    <span class="tok-s">&quot;&quot;&quot;番兵つきの双方向連結リストです。&quot;&quot;&quot;</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self):
+        self.nil = Node(<span class="tok-k">None</span>)                <span class="tok-c"># 番兵：データを持たず、いつもそこにいる</span>
+        self.nil.<span class="tok-b">next</span> = self.nil
+        self.nil.prev = self.nil
+
+    <span class="tok-k">def</span> <span class="tok-f">insert_after</span>(self, p, key):
+        <span class="tok-s">&quot;&quot;&quot;ノード p の後ろに新しいノードをつなぎ、新しいノードを返します。&quot;&quot;&quot;</span>
+        x = Node(key)
+        x.<span class="tok-b">next</span> = p.<span class="tok-b">next</span>                      <span class="tok-c"># まず新しいノードに前後のお隣さんを教える</span>
+        x.prev = p
+        p.<span class="tok-b">next</span>.prev = x                      <span class="tok-c"># それからお隣さんたちが新しいノードを指すようにする</span>
+        p.<span class="tok-b">next</span> = x
+        <span class="tok-k">return</span> x
+
+    <span class="tok-k">def</span> <span class="tok-f">search</span>(self, key):
+        <span class="tok-s">&quot;&quot;&quot;key が同じ最初のノードを返します。見つからなければ番兵 self.nil を返します。&quot;&quot;&quot;</span>
+        x = self.nil.<span class="tok-b">next</span>
+        <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> self.nil <span class="tok-k">and</span> x.key != key:
+            x = x.<span class="tok-b">next</span>
+        <span class="tok-k">return</span> x
+
+    <span class="tok-k">def</span> <span class="tok-f">delete</span>(self, x):
+        <span class="tok-s">&quot;&quot;&quot;ノード x（番兵ではない）をリストから取り除きます。&quot;&quot;&quot;</span>
+        x.prev.<span class="tok-b">next</span> = x.<span class="tok-b">next</span>
+        x.<span class="tok-b">next</span>.prev = x.prev
+
+    <span class="tok-k">def</span> <span class="tok-f">push_front</span>(self, key):
+        <span class="tok-k">return</span> self.insert_after(self.nil, key)
+
+    <span class="tok-k">def</span> <span class="tok-f">push_back</span>(self, key):
+        <span class="tok-k">return</span> self.insert_after(self.nil.prev, key)
+
+    <span class="tok-k">def</span> <span class="tok-f">to_list</span>(self):
+        out, x = [], self.nil.<span class="tok-b">next</span>
+        <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> self.nil:
+            out.append(x.key)
+            x = x.<span class="tok-b">next</span>
+        <span class="tok-k">return</span> out
+
+    <span class="tok-k">def</span> <span class="tok-f">to_list_backward</span>(self):
+        out, x = [], self.nil.prev
+        <span class="tok-k">while</span> x <span class="tok-k">is</span> <span class="tok-k">not</span> self.nil:
+            out.append(x.key)
+            x = x.prev
+        <span class="tok-k">return</span> out</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>基本的なデータ構造：配列・スタック・キュー・連結リスト</strong><span>ch10-elementary-data-structures.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch10-elementary-data-structures.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch10-elementary-data-structures.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch10-elementary-data-structures.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch10-elementary-data-structures.ipynb" download="ch10-elementary-data-structures.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s9">練習問題</h2>
+<details class="exercise">
+  <summary>容量 4 の配列スタックが、最初は空です。push 3、push 8、pop、push 5、push 1、pop、pop、push 9 の順に操作します。3 回の pop でそれぞれ何が取り出されるでしょうか？最後の <code>data</code> と <code>top</code> はどうなっていますか？</summary>
+  <p>push 3 で 0 番目のマスへ、push 8 で 1 番目のマスへ入り、このとき <code>top</code> = 1 です。1 回目の pop で 8 が取り出され、<code>top</code> は 0 になります。push 5 は 1 番目のマスに書き込まれ（残っていた 8 を上書き）、push 1 は 2 番目のマスに書き込まれて <code>top</code> = 2 です。2 回目の pop で 1 が、3 回目の pop で 5 が取り出され、<code>top</code> は 0 に戻ります。最後に push 9 が 1 番目のマスに書き込まれます。</p>
+  <p>3 回の pop で取り出されるのは順に 8、1、5 です。最後は <code>data</code> = [3, 9, 1, None]、<code>top</code> = 1 で、スタックは下から 3、9 です。2 番目のマスの 1 は残っている古い値にすぎず、<code>top</code> より上にあるのでスタックの一部ではありません。</p>
+</details>
+<details class="exercise">
+  <summary>容量 5 の環状キュー（このページのコードどおり、dequeue は古い値を消しません）が、最初は空です。1、2、3、4 の順に enqueue し、dequeue を 3 回してから、5、6、7 を enqueue します。最後の <code>head</code>、<code>tail</code>、<code>size</code>、<code>data</code> はそれぞれどうなっていますか？キューには先頭から順にどの数が並んでいるでしょうか？</summary>
+  <p>1〜4 を入れると、それらは 0〜3 番目のマスにあり、<code>tail</code> = 4、<code>size</code> = 4 です。3 回の dequeue で 1、2、3 が順に取り出され、<code>head</code> は 3 に進み、<code>size</code> = 1 です。enqueue 5 は 4 番目のマスに入り、<code>tail</code> = (4 + 1) % 5 = 0 で先頭に戻ります。enqueue 6 は 0 番目のマスに、enqueue 7 は 1 番目のマスに入り、<code>tail</code> = 2、<code>size</code> = 4 です。</p>
+  <p>最後は <code>head</code> = 3、<code>tail</code> = 2、<code>size</code> = 4、<code>data</code> = [6, 7, 3, 4, 5] です。そのうち 2 番目のマスの 3 は、すでに出ていった残りの値です。<code>head</code> から輪を回って 4 個数えると 3、4、0、1 番目のマスなので、キューは先頭から順に 4、5、6、7 です。</p>
+</details>
+<details class="exercise">
+  <summary>3 × 4 の行列が、アドレス 1000 から始まるメモリに保存されていて、各要素は 8 バイトです。要素 <var>M</var>[2][1]（0 から数えます）はどのアドレスにあるでしょうか？列優先にしたらどうでしょう？</summary>
+  <p>行優先：位置は <var>r</var> × <var>cols</var> + <var>c</var> = 2 × 4 + 1 = 9 で、アドレスは 1000 + 9 × 8 = 1072 です。前には第 0 行と第 1 行が丸ごと（合わせて 8 個）あり、さらに第 2 行の中でその前にある 1 個を足すとちょうど 9 個で、公式と一致します。</p>
+  <p>列優先：位置は <var>c</var> × <var>rows</var> + <var>r</var> = 1 × 3 + 2 = 5 で、アドレスは 1000 + 5 × 8 = 1040 です。前には第 0 列が丸ごと（3 個）あり、さらに第 1 列の中でその前にある 2 個があります。</p>
+</details>
+<details class="exercise">
+  <summary>番兵つき双方向連結リストをまるごと逆向きにする <code>reverse(self)</code> を書いてください。O(<var>n</var>) 時間、O(1) の余分な領域で、新しいノードを作ってはいけません。</summary>
+  <p>鍵になる観察：逆向きにすると、どのノードももとの <code>next</code> が <code>prev</code> に、もとの <code>prev</code> が <code>next</code> になります。番兵も同じです（もとの最初のノードが最後のノードになるので、番兵の <code>prev</code> はそれを指す必要があります）。なので、番兵も含めたすべてのノードで、2 つのポインタを入れ替えるだけでよいのです。</p>
+  <figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">reverse_list.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">reverse</span>(self):
+    x = self.nil
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        x.<span class="tok-b">next</span>, x.prev = x.prev, x.<span class="tok-b">next</span>   <span class="tok-c"># 2 つのポインタを入れ替える</span>
+        x = x.prev                         <span class="tok-c"># 入れ替えたあと、もとの次は prev にある</span>
+        <span class="tok-k">if</span> x <span class="tok-k">is</span> self.nil:
+            <span class="tok-k">break</span></code></pre></figure>
+  <p>どのノードも 1 回しか訪れず、変数は <code>x</code> 1 つしか使わないので、O(<var>n</var>) 時間、O(1) 領域です。入れ替えたあとは <code>prev</code> に沿って進むことに注意してください。もとの <code>next</code> は <code>prev</code> のほうへ移ってしまったからです。空リストのときは番兵の 2 つのポインタがどちらも自分自身を指していて、入れ替えても自分自身のままなので、ループは 1 回で終わり、結果も正しくなります。</p>
+</details>
+<details class="exercise">
+  <summary>左の子・右の兄弟による表現では、<code>left</code> と <code>right</code> の 2 つの辞書しかありません。ノード <var>u</var> の子の数はどう計算すればよいでしょうか？木全体の葉の数はどうでしょう？</summary>
+  <p><var>u</var> の子たちは、<code>left[u]</code> から出発して <code>right</code> をずっとたどったときに通るノードです。なので、この「兄弟の鎖」の長さを数えればよく、時間は子の数に比例します。</p>
+  <figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">lcrs_count.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">count_children</span>(u, left, right):
+    count, c = <span class="tok-n">0</span>, left[u]
+    <span class="tok-k">while</span> c <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+        count += <span class="tok-n">1</span>
+        c = right[c]
+    <span class="tok-k">return</span> count
+
+<span class="tok-k">def</span> <span class="tok-f">count_leaves</span>(left):
+    <span class="tok-k">return</span> <span class="tok-b">sum</span>(<span class="tok-n">1</span> <span class="tok-k">for</span> u <span class="tok-k">in</span> left <span class="tok-k">if</span> left[u] <span class="tok-k">is</span> <span class="tok-k">None</span>)</code></pre></figure>
+  <p>葉とは子のないノード、つまり <code>left[u]</code> が <code>None</code> のノードなので、<code>left</code> が空のものがいくつあるかを数えればよく、O(<var>n</var>) です。<code>right</code> が空かどうかは葉とは関係ないことに注意してください。<code>right[u]</code> が空なのは、<var>u</var> が親の最後の子だということを表すだけです。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/514.pdf">UVa 514 - Rails</a><span class="p-algo">スタック（stack）によるシミュレーション</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva514_rails.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/valid-parentheses/">20. Valid Parentheses</a><span class="p-algo">スタック（stack）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0020_valid_parentheses.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/lru-cache/">146. LRU Cache</a><span class="p-algo">ハッシュ表 + 番兵つき双方向連結リスト</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0146_lru_cache.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/implement-queue-using-stacks/">232. Implement Queue using Stacks</a><span class="p-algo">二つのスタックで作るキュー（償却解析）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0232_implement_queue_using_stacks.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s10">次に学ぶこと</h2>
+<p>この章のデータ構造では、あるキーを探すには 1 つずつ見ていくしかありませんでした。次の章の<a href="../../../ja/data-structures/hash-tables/">ハッシュ表</a>は、配列の「添字で O(1) アクセス」という強みと、連結リストの「いつでも挿入・削除できる」柔軟さを組み合わせ、探索・挿入・削除をどれも平均 O(1) にします。その次の章の<a href="../../../ja/data-structures/binary-search-trees/">二分探索木</a>は、この章の二分木の表し方を、自分で順番を保つ構造に変えます。このあと、スタック、キュー、連結リストがもっと大きなアルゴリズムの中に何度も何度も現れるのを目にするはずです。これらは積み木のようなもので、慣れてしまえば何でも組み立てられます。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch10"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/sorting/order-statistics/"><small>前へ · 第 9 章</small><span>中央値と順序統計量</span></a><a class="next" href="../../../ja/data-structures/hash-tables/"><small>次へ · 第 11 章</small><span>ハッシュ表</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">メモリの中の配列</a></li><li><a href="#s3">スタック：後入れ先出し</a></li><li><a href="#s4">キュー：先入れ先出し</a></li><li><a href="#s5">連結リスト</a></li><li><a href="#s6">配列でポインタをまねる</a></li><li><a href="#s7">根付き木の表し方</a></li><li><a href="#s8">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s9">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s10">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

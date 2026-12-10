@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>このサイトについて：CLRS『Introduction to Algorithms』をやさしく読むガイド｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="「アルゴリズム、ゆっくりと」について：サイトをつくった理由、内容の方針とライセンス、CLRS 第 3 版と第 4 版の章の対応表、サイトのつくり方、そしてご意見の送り方。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/about/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/about/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/about/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/about/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/about/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="このサイトについて">
+<meta property="og:description" content="「アルゴリズム、ゆっくりと」について：サイトをつくった理由、内容の方針とライセンス、CLRS 第 3 版と第 4 版の章の対応表、サイトのつくり方、そしてご意見の送り方。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/about/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/site.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "headline": "このサイトについて",
+   "description": "「アルゴリズム、ゆっくりと」について：サイトをつくった理由、内容の方針とライセンス、CLRS 第 3 版と第 4 版の章の対応表、サイトのつくり方、そしてご意見の送り方。",
+   "url": "https://algorithm.sectools.tw/ja/about/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "このサイトについて",
+     "item": "https://algorithm.sectools.tw/ja/about/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../" data-page="about" class="kind-page">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../ja/#contents">目次</a>
+      <a href="../../ja/practice/">演習</a>
+      <a href="../../ja/practice/templates/">テンプレート</a>
+      <a href="../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../about/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../en/about/" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/about/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../ja/practice/">演習とノートブック</a><a href="../../ja/practice/templates/">解法テンプレート</a><a href="../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../ja/">ホーム</a></li><li aria-current="page">このサイトについて</li></ol></nav>
+<p class="eyebrow">ABOUT</p>
+<h1>このサイトについて</h1>
+
+
+</header>
+<article class="prose">
+<p class="lede">このページを開いてくださって、ありがとうございます。ここでは、このサイトがどうして生まれたのか、何を大切にしているのか、『Introduction to Algorithms』とどういう関係にあるのか、そしてどのようにつくられているのかを、簡単にお話しします。</p>
+
+<h2 id="s1">このサイトをつくった理由</h2>
+<p>アルゴリズムは、コンピュータサイエンスの中でもいちばん美しい部分の一つです。同じことにもまったくちがうやり方があり、一つの良いアイデアが、何年もかかるはずの計算をまばたきする間に終わらせてしまう。そんなことを教えてくれます。ところが残念なことに、はじめてアルゴリズムに出会った多くの人に残る印象は、難しい、緊張する、少し挫折した、というものです。千ページを超える教科書、記号だらけのページ、わからないのに質問するのも気が引ける証明。</p>
+<p>このサイトは、ちがうやり方でその本をいっしょに読み通したいと考えています。まず物語を語り、次にアニメーションを見て、それから自分で手を動かして書き、厳密な解析は最後にします。アルゴリズムが何をしているのかを「見る」ことができれば、冷たく感じていた記号も、少しずつぬくもりのある直感に変わっていく。私たちはそう信じています。</p>
+
+<h2 id="s2">『Introduction to Algorithms』との関係</h2>
+<p>このサイトの章立ては、Cormen、Leiserson、Rivest、Stein の共著『Introduction to Algorithms』（よく CLRS と略されます）の第 4 版に合わせていて、第 1 章から第 35 章まで、さらに数学の付録 4 つがあります。第 3 版にはあったものの第 4 版で削除された 3 つの章（フィボナッチヒープ、van Emde Boas 木、計算幾何学）も、対応する部に残してあります。</p>
+<p>特にはっきりお伝えしておきたいことがあります。<strong>このサイトは独自に書かれた学習用の解説であり、その本の翻訳、要約、演習問題の解答集ではありません</strong>。その本を読んでいる方が照らし合わせやすいように、「テーマ」と章の順番だけを借りています。文章、たとえ話、例とサンプルデータ、図解、練習問題、Python のコードは、すべて新たに書き下ろしたオリジナルの内容で、本の文章、図表、擬似コード、演習問題は一切抜き出していません。このサイトは、その本の著者や出版社とは一切関係がありません。いちばん完全で厳密な内容を求めるなら、原書を読むことを強くおすすめします。なお、このサイトの日本語版は、繁体字中国語で書かれた原文から翻訳したものです。</p>
+
+<h3>第 3 版と第 4 版の章の対応表</h3>
+<p>第 4 版では一部の章の順番が変わり、新しい章もいくつか加わりました。お手元が第 3 版なら、この表で対応するページを探してください（各章の見出しにも第 3 版の章番号を表示しています）。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>テーマ</th><th>第 4 版</th><th>第 3 版</th></tr></thead>
+  <tbody>
+    <tr><td>第 1〜13 章（基礎、ソート、データ構造）</td><td>1〜13</td><td>1〜13（同じ）</td></tr>
+    <tr><td>動的計画法、貪欲アルゴリズム、償却解析</td><td>14、15、16</td><td>15、16、17</td></tr>
+    <tr><td>データ構造の拡張</td><td>17</td><td>14</td></tr>
+    <tr><td>B 木</td><td>18</td><td>18</td></tr>
+    <tr><td>素集合のためのデータ構造</td><td>19</td><td>21</td></tr>
+    <tr><td>フィボナッチヒープ、van Emde Boas 木</td><td>（削除。このサイトでは残しています）</td><td>19、20</td></tr>
+    <tr><td>基本的なグラフアルゴリズム、最小全域木、単一始点最短路、全点対最短路、最大フロー</td><td>20〜24</td><td>22〜26</td></tr>
+    <tr><td>二部グラフのマッチング</td><td>25（新設）</td><td>（第 26 章の一節）</td></tr>
+    <tr><td>並列アルゴリズム</td><td>26</td><td>27（マルチスレッドアルゴリズム）</td></tr>
+    <tr><td>オンラインアルゴリズム</td><td>27（新設）</td><td>—</td></tr>
+    <tr><td>行列演算、線形計画法、FFT、整数論、文字列照合</td><td>28〜32</td><td>28〜32</td></tr>
+    <tr><td>機械学習アルゴリズム</td><td>33（新設）</td><td>—</td></tr>
+    <tr><td>計算幾何学</td><td>（削除。このサイトでは残しています）</td><td>33</td></tr>
+    <tr><td>NP 完全性、近似アルゴリズム</td><td>34、35</td><td>34、35</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s3">私たちが大切にしていること</h2>
+<ul>
+  <li><strong>やさしく、わかりやすい文章。</strong>段階を飛ばさず、読み手が当然知っているはずだと決めつけず、できるだけ完全な文で説明します。難しいところでは「ここは少し抽象的です」と正直に伝え、そのぶん紙面を使ってゆっくり説明します。</li>
+  <li><strong>内容はすべてオリジナル。</strong>アルゴリズムそのものは人類共通の知識ですが、その説明のしかたは自分たちのものでありたいと考えています。解法では問題の内容を自分たちの言葉だけで説明し、テストデータもすべて自分たちで作っています。問題文の全文は、もとのサイトでお読みください。</li>
+  <li><strong>手を動かせる。</strong>どの章にも操作できるインタラクティブ図解と、自分のパソコンで実行できる Jupyter ノートブックがあります。練習版には自動チェックがつき、解答版で全体を見比べられます。</li>
+  <li><strong>静かに読める場所。</strong>広告なし、トラッキングなし、登録も不要です。「読んだ」記録は、あなたのブラウザの中だけに保存されます。</li>
+  <li><strong>誰でも使える。</strong>サイトは「視差効果を減らす」というシステム設定を尊重し、インタラクティブな部品もできるだけキーボードで操作できるようにしています（図解の中では左右の矢印キーで前後に移動できます）。使っていて不便なところがあれば、ぜひ教えてください。</li>
+</ul>
+
+<h2 id="s4">このサイトのつくり方</h2>
+<p>サイト全体は、いちばん基本的な HTML、CSS、JavaScript だけで作られていて、フレームワークや外部フォント、サードパーティのサービスは一切使っていません。そのため読み込みが速く、通信が不安定な場所でもすんなり読めます。ページは Python の標準ライブラリだけで書いた小さなプログラムで生成していて、ノートブックの練習版と解答版も同じ元ファイルから自動で作っているので、二つの版はいつも一致しています。</p>
+<p>どのインタラクティブ図解も、しくみは同じです。まずアルゴリズムを最後まで一度実行して、各ステップの状態を記録し、それをプレイヤーに渡して 1 コマずつ描いてもらいます。だからこそ、自由に進んだり戻ったり、好きなステップへ直接ドラッグしたりできるのです。</p>
+<p>サイトのソースコードは <a href="https://github.com/stwater20/algorithm">GitHub</a> に置いてあります。誤字、わかりにくい説明、プログラムのまちがいを見つけたときや、取り上げてほしいテーマがあるときは、ぜひそこで issue を立ててください。いただいたご意見には、一つひとつきちんと目を通します。</p>
+
+<h2 id="s5">姉妹サイト</h2>
+<p>アルゴリズムを学んだあと、研究のためのツールや情報セキュリティにも興味がわいたら、同じく SecTools.tw が運営するこれらのサイトが役に立つかもしれません（どれも繁体字中国語のサイトです）。</p>
+<ul class="sisters">
+  <li><a class="glass" href="https://research.sectools.tw/"><span class="t">研知 SecTools（中国語）</span><span class="d">無料の研究ツールと学術ガイド：混同行列の計算、データセットの分割、LaTeX の表と BibTeX の生成、Overleaf の使い方。</span><span class="u">research.sectools.tw</span></a></li>
+  <li><a class="glass" href="https://sectools.tw/"><span class="t">SecTools.tw（中国語）</span><span class="d">セキュリティツールの使い方、セキュリティニュース、研究論文を繁体字中国語でまとめています。</span><span class="u">sectools.tw</span></a></li>
+  <li><a class="glass" href="https://octi-zh.sectools.tw/"><span class="t">OpenCTI 実践ハンドブック（中国語）</span><span class="d">脅威インテリジェンスプラットフォーム OpenCTI の総合的な解説です。</span><span class="u">octi-zh.sectools.tw</span></a></li>
+  <li><a class="glass" href="https://misp-zh.sectools.tw/"><span class="t">MISP 実践ハンドブック（中国語）</span><span class="d">脅威インテリジェンス共有プラットフォーム MISP の総合的な解説です。</span><span class="u">misp-zh.sectools.tw</span></a></li>
+</ul>
+
+<h2 id="s6">さらに学びたい人へ</h2>
+<p>ここでの内容を読み終えて、もっと深く、もっと厳密に学びたくなったら、次の定番の教科書はどれも読む価値があります。完全な証明とたくさんの演習問題が載っています。</p>
+<ul>
+  <li>Cormen、Leiserson、Rivest、Stein 共著『Introduction to Algorithms』。</li>
+  <li>Sedgewick と Wayne の共著『Algorithms』。プログラムの例がたくさんあります。</li>
+  <li>Kleinberg と Tardos の共著『Algorithm Design』。「アルゴリズムをどう思いつくか」の説明が特に得意です。</li>
+</ul>
+<p>このサイトは上に挙げた本やその著者、出版社とは一切関係がありません。純粋なおすすめとして挙げています。</p>
+</article>
+
+
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">このサイトをつくった理由</a></li><li><a href="#s2">『Introduction to Algorithms』との関係</a></li><li><a href="#s3">私たちが大切にしていること</a></li><li><a href="#s4">このサイトのつくり方</a></li><li><a href="#s5">姉妹サイト</a></li><li><a href="#s6">さらに学びたい人へ</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!--
+{
+  "id": "ch23",
+  "kind": "chapter",
+  "chapter": "ch23",
+  "slug": "graph/all-pairs-shortest-paths/",
+  "title": "全点対最短路をわかりやすく図解：フロイド–ワーシャル法（ワーシャルフロイド法）・推移閉包・ジョンソン法",
+  "h1": "全点対最短路（All-Pairs Shortest Paths）",
+  "nav": "全点対最短路",
+  "desc": "すべての頂点の組の最短距離をまとめて求める方法を、インタラクティブ図解でわかりやすく解説します。「辺を 1 本増やす」行列の動的計画法、3 重ループのフロイド–ワーシャル法（ワーシャルフロイド法）と k を外側に置く理由、nxt 表による経路の復元、推移閉包、負の辺にも使えるジョンソン法の重みの付け替えまで。",
+  "card": "すべての 2 頂点間の最短距離は？ 3 重ループのフロイド–ワーシャル法と、重みを付け替えるジョンソン法。",
+  "notebooks": ["ch23-all-pairs-shortest-paths"]
+}
+-->
+<p class="lede">前の章では、1 つの始点から出発して、そこから各地点への最短距離を求めました。この章ではもう少し欲張って、<em>すべての組</em>の頂点どうしの最短距離を一度に求め、距離表を丸ごと埋めます。たった 3 重ループなのに美しい理屈が詰まったフロイド–ワーシャル法（Floyd–Warshall algorithm。日本ではワーシャル–フロイド法とも呼ばれます）と、前の章の主役 2 人の力を借りて各辺の「重みを付け替え」、負の辺があるグラフでもダイクストラ法を安心して使えるようにするジョンソン法（Johnson's algorithm）を見ていきましょう。</p>
+
+<h2>まずはイメージから</h2>
+<p>昔の紙の道路地図帳には、最後のほうに三角形の「都市間距離早見表」がよく載っていました。出発する都市の行と目的地の列を探すと、交わったマスに 2 つの都市の間の距離が書いてあります。この章でやりたいのは、まさにこういう表をすべて埋めることです。</p>
+<p>どうやって埋めればよいでしょう？ あなたはとても慎重な旅人で、最初は「直通の道」しか信用しないとします。2 つの都市の間に直通の道があれば、その長さを表に書き込みます。なければ、ひとまず ∞ と書いておきます。次に、乗り換え地点を 1 つだけ解禁します。たとえば名古屋です。どの 2 都市についても、「いったん名古屋へ行き、名古屋から向かう」ほうが記録より近ければ、表を書き換えます。続いて 2 つ目の乗り換え地点、たとえば大阪を解禁します。今度は途中で名古屋、大阪、あるいはその両方を経由できます……</p>
+<p>乗り換え地点を 1 つ解禁するたびに、表全体を見直します。すべての都市が乗り換え地点として解禁されたとき、表のどのマスにも本当の最短距離が入っています。これがフロイド–ワーシャル法の考え方のすべてです。あとは、それをきちんと言葉にして、プログラムに書くだけです。</p>
+
+<h2>問題と表し方</h2>
+<p>この章では、グラフを<strong>行列</strong>で表すのが習慣です。頂点の番号を 0 から <var>n</var> − 1 とし、<var>n</var> × <var>n</var> の行列 <var>W</var> に各辺の長さを記録します。<var>W</var>[<var>i</var>][<var>j</var>] は辺 <var>i</var> → <var>j</var> の長さで、その辺がなければ ∞、自分から自分へは 0 です。辺の長さは負でもかまいませんが、ひとまずグラフに負閉路（一周すると長さの合計が負になる閉路）はないものとします（見つけ方はあとで紹介します）。</p>
+<p>求めたいのは、もう 1 つの <var>n</var> × <var>n</var> 行列 <var>D</var> です。<var>D</var>[<var>i</var>][<var>j</var>] = δ(<var>i</var>, <var>j</var>)、つまり <var>i</var> から <var>j</var> への最短距離です。距離だけでなく経路も復元したいことが多いので、行列をもう 1 つ記録しますが、それはあとで紹介します。</p>
+<p>いちばん素直な方法は、前の章の方法を各頂点から 1 回ずつ走らせることです。</p>
+<ul>
+  <li>負の辺がなければ、ダイクストラ法を <var>n</var> 回走らせて、合計 O(<var>V</var>(<var>V</var> + <var>E</var>) log <var>V</var>) です。辺の少ないグラフなら、実はこれでかなり優秀です。</li>
+  <li>負の辺があると、ベルマン–フォード法（Bellman–Ford）を <var>n</var> 回走らせるしかなく、合計 O(<var>V</var><sup>2</sup><var>E</var>) です。とても密なグラフでは <var>E</var> が <var>V</var><sup>2</sup> に近くなるので、O(<var>V</var><sup>4</sup>) になってしまい、遅すぎます。</li>
+</ul>
+<p>この章では、もっとよい方法を 2 つ紹介します。密なグラフ（辺がとても多いグラフ）に強く、コードがとても短いフロイド–ワーシャル法の Θ(<var>V</var><sup>3</sup>)、そして疎なグラフ（辺が少ないグラフ）でより速く、負の辺も扱えるジョンソン法の O(<var>V</var><var>E</var> log <var>V</var>) です。その前に、少し遅いけれど理解の助けになる考え方でウォーミングアップしましょう。</p>
+
+<h2>辺を 1 本ずつ増やす：行列で考える動的計画法</h2>
+<p>前の章で見たように、最短路の一部分もまた最短路です（最適部分構造）。そして負閉路がなければ、最短路の辺は多くても <var>n</var> − 1 本です。そこで、「最大で何本の辺を使うか」で層に分けてみます。<var>L</var><sup>(m)</sup>[<var>i</var>][<var>j</var>] を、<var>i</var> から <var>j</var> への経路のうち<strong>辺を最大 <var>m</var> 本まで使う</strong>ものの最短の長さとします。</p>
+<ul>
+  <li><var>m</var> = 1 のときは、辺を 1 本だけ直接たどる（またはその場にとどまる）しかないので、<var>L</var><sup>(1)</sup> = <var>W</var> です。</li>
+  <li>辺が最大 <var>m</var> 本のときの答えを知りたければ、最後の一歩に注目します。まず最大 <var>m</var> − 1 本の辺である頂点 <var>k</var> まで行き、そこから辺 <var>k</var> → <var>j</var> を 1 本たどります。考えられるすべての <var>k</var> を試して、いちばん小さいものを選びます。</li>
+</ul>
+<div class="formula"><var>L</var><sup>(m)</sup>[<var>i</var>][<var>j</var>] = min<sub>k</sub> ( <var>L</var><sup>(m−1)</sup>[<var>i</var>][<var>k</var>] + <var>W</var>[<var>k</var>][<var>j</var>] )</div>
+<p>（<var>k</var> = <var>j</var> のときは <var>W</var>[<var>j</var>][<var>j</var>] = 0 なので、「この一歩は進まない」ことを表します。こうして「最大」<var>m</var> 本という意味が、自然に式に含まれています。）</p>
+<p>この式をよく見ると、行列の積とほとんど同じ形をしています。行列の積は ∑<sub>k</sub> <var>A</var>[<var>i</var>][<var>k</var>] × <var>B</var>[<var>k</var>][<var>j</var>] ですが、ここでは「総和」を「最小値」に、「掛け算」を「足し算」に置き換えただけです。この演算は <strong>min-plus 積</strong>と呼ばれます（トロピカル半環での積と呼ぶ人もいます）。つまり「辺を 1 本増やす」とは、今の行列と <var>W</var> の min-plus 積を 1 回とることなのです。</p>
+<pre data-title="min_plus.py"><code class="language-python">INF = float("inf")
+
+
+def min_plus(a, b):
+    """「総和」を「最小値」に、「掛け算」を「足し算」に置き換えた行列の積。"""
+    n = len(a)
+    return [[min(a[i][k] + b[k][j] for k in range(n)) for j in range(n)]
+            for i in range(n)]
+
+
+def apsp_by_squaring(w):
+    """くり返し 2 乗する：L(1) → L(2) → L(4) → …、辺の数の上限が n − 1 以上になるまで。"""
+    n, m, L = len(w), 1, w
+    while m &lt; n - 1:
+        L = min_plus(L, L)     # 辺が最大 2m 本 = 前後 2 つに分けて、それぞれ最大 m 本
+        m *= 2
+    return L
+</code></pre>
+<p>min-plus 積を 1 回とるのに Θ(<var>n</var><sup>3</sup>) かかります。<var>L</var><sup>(1)</sup> から <var>L</var><sup>(n−1)</sup> まで 1 回ずつ素直に掛けていくと、合計 Θ(<var>n</var><sup>4</sup>) です。でも、少し楽ができます。辺が最大 2<var>m</var> 本の経路は、必ず前後 2 つに分けて、それぞれを最大 <var>m</var> 本にできます。ですから <var>L</var><sup>(2m)</sup> は、<var>L</var><sup>(m)</sup> と自分自身との min-plus 積です。<var>L</var><sup>(1)</sup> からくり返し 2 乗すれば <var>L</var><sup>(2)</sup>、<var>L</var><sup>(4)</sup>、<var>L</var><sup>(8)</sup>……が得られます。しかも <var>m</var> ≥ <var>n</var> − 1 になれば、それ以上辺を増やしても短くはなりません。必要な 2 乗は ⌈log<sub>2</sub>(<var>n</var> − 1)⌉ 回だけで、合計 Θ(<var>n</var><sup>3</sup> log <var>n</var>) です。</p>
+<p>下のフロイド–ワーシャル法の図解に出てくるグラフを例に、E から出発する行が <var>m</var> とともにどう変わるかを見てみましょう。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>辺の数の上限</th><th>E → A</th><th>E → B</th><th>E → C</th><th>E → D</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td><var>m</var> = 1</td><td>∞</td><td>∞</td><td>∞</td><td>3</td><td>E からは D への直通の辺しかない</td></tr>
+    <tr><td><var>m</var> = 2</td><td>∞</td><td>9</td><td>5</td><td>3</td><td>E → D → B、E → D → C</td></tr>
+    <tr><td><var>m</var> = 3</td><td>12</td><td>4</td><td>5</td><td>3</td><td>E → D → C → B で負の辺が使えた</td></tr>
+    <tr><td><var>m</var> = 4</td><td>7</td><td>4</td><td>5</td><td>3</td><td>E → D → C → B → A。ちょうど 4 本の辺が必要</td></tr>
+  </tbody>
+</table></div>
+<p>この方法自体は、いちばん速いわけではありません。けれども「最短路」と「行列の積」を結びつけるこの見方は、理論の面でとても役に立ちます。それに、時間がかかる原因もはっきりしています。どの層でも、すべての <var>k</var> を一から試し直しているのです。フロイド–ワーシャル法は層の分け方を変えることで、この log <var>n</var> の因子も取り除きます。</p>
+
+<h2>フロイド–ワーシャル法</h2>
+<p>「乗り換え地点を解禁する」イメージに戻りましょう。今回は「途中で<strong>どの頂点を経由してよいか</strong>」で層に分けます。<var>d</var><sup>(k)</sup>[<var>i</var>][<var>j</var>] を、<var>i</var> から <var>j</var> への経路のうち、途中（両端は数えません）で 0, 1, …, <var>k</var> − 1 という最初の <var>k</var> 個の頂点だけを経由するものの最短の長さとします。</p>
+<ul>
+  <li><var>k</var> = 0 のときは、途中でどの頂点も経由できないので、辺を 1 本直接たどるしかありません。だから <var>d</var><sup>(0)</sup> = <var>W</var> です。</li>
+  <li><var>k</var> から <var>k</var> + 1 に進むと、頂点 <var>k</var> が新しく解禁されます。最初の <var>k</var> + 1 個の頂点を経由してよい最短路には、2 つの可能性しかありません。
+    <ul>
+      <li><var>k</var> をまったく経由しない：その長さは <var>d</var><sup>(k)</sup>[<var>i</var>][<var>j</var>] です。</li>
+      <li><var>k</var> を経由する：負閉路がなければ、最短路は同じ頂点を 2 度通る必要がないので、<var>k</var> をちょうど 1 回通ります。そこで <var>k</var> で切ると、「<var>i</var> から <var>k</var>」と「<var>k</var> から <var>j</var>」の 2 つに分かれます。どちらも途中では最初の <var>k</var> 個の頂点しか経由しないので、最適部分構造により、それぞれ <var>d</var><sup>(k)</sup>[<var>i</var>][<var>k</var>] と <var>d</var><sup>(k)</sup>[<var>k</var>][<var>j</var>] になります。</li>
+    </ul>
+  </li>
+</ul>
+<div class="formula"><var>d</var><sup>(k+1)</sup>[<var>i</var>][<var>j</var>] = min( <var>d</var><sup>(k)</sup>[<var>i</var>][<var>j</var>], <var>d</var><sup>(k)</sup>[<var>i</var>][<var>k</var>] + <var>d</var><sup>(k)</sup>[<var>k</var>][<var>j</var>] )</div>
+<p>各層では、各マスに 1 つだけ質問すれば十分です。「先に <var>k</var> へ行き、<var>k</var> から向かったほうが近くならないか？」 すべての中継点を試し直す必要はありません。それまでの中継点の効果は、もう <var>d</var><sup>(k)</sup> の中に含まれているからです。<var>n</var> 層、各層 <var>n</var><sup>2</sup> マス、各マス 1 回の比較で、合計 Θ(<var>n</var><sup>3</sup>) です。</p>
+<p>下の図解は、左がグラフ、右が距離表です。強調された行と列は、このラウンドの中継点 <var>k</var> のものです。マスが小さくなるたびに、新しい最短路がグラフ上に示されます（それぞれの印の意味は「色の説明」を見てください）。「1 ステップで見るもの」を「すべてのマス」に切り替えると比較を 1 回ずつ観察でき、「1 ラウンドずつまとめて」にすると全体を手早く眺められます。「ループの順序」で「間違い：k がいちばん内側」も、ぜひ試してみてください。何が起きるでしょうか。</p>
+
+<figure class="viz" data-viz="ch23-floyd-warshall">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code" aria-label="フロイド–ワーシャル法の Python コード">
+<li>def floyd_warshall(w):</li>
+<li>    n = len(w)</li>
+<li>    d = [row[:] for row in w]      # 最初は辺を 1 本直接たどるしかない</li>
+<li>    nxt = [[j if d[i][j] &lt; INF else None for j in range(n)]</li>
+<li>           for i in range(n)]</li>
+<li>    for k in range(n):             # k は必ずいちばん外側</li>
+<li>        for i in range(n):</li>
+<li>            for j in range(n):</li>
+<li>                if d[i][k] + d[k][j] &lt; d[i][j]:</li>
+<li>                    d[i][j] = d[i][k] + d[k][j]</li>
+<li>                    nxt[i][j] = nxt[i][k]</li>
+<li>    return d, nxt</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>一歩ずつ見てみよう</h3>
+<p>図解のグラフには A から E の 5 つの頂点と 8 本の有向辺があり、そのうち C → B の長さは −1 です。中継点を順番に解禁していきます。</p>
+<ol>
+  <li><strong>A を解禁：</strong>A へ向かう道があるのは B だけで、A からは D と E へ行けます。そこで B から D は 3 + 2 = 5、B から E は 3 + 1 = 4 になります。</li>
+  <li><strong>B を解禁：</strong>C と D はどちらも B への道があり、B からは A、D、E へ行けます。そこで C から A、D、E はそれぞれ 2、4、3 に、D から A、E は 9、10 になります。</li>
+  <li><strong>C を解禁：</strong>D → C はたった 2 で、しかも C はもういろいろな所へ行けるようになっています。D から A は 9 から 4 に、D から B は 6 から 1 に（負の辺のおかげです）、D から E は 10 から 5 に下がります。</li>
+  <li><strong>D を解禁：</strong>A と E はどちらも D への道があり、D は今やどこへでも行けます。A から B は 7 から 3 に（A → D → C → B）、A から C は 4 に、B から C は 7 に、E から A、B、C はそれぞれ 7、4、5 になります。</li>
+  <li><strong>E を解禁：</strong>E へ直接向かうのは A だけで、E から行ける所には、A はすでにもっとよい行き方をもっています。このラウンドでは、小さくなるマスはありません。</li>
+</ol>
+<p>最終的な距離表は次のとおりです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>発＼着</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
+  <tbody>
+    <tr><th>A</th><td>0</td><td>3</td><td>4</td><td>2</td><td>1</td></tr>
+    <tr><th>B</th><td>3</td><td>0</td><td>7</td><td>5</td><td>4</td></tr>
+    <tr><th>C</th><td>2</td><td>−1</td><td>0</td><td>4</td><td>3</td></tr>
+    <tr><th>D</th><td>4</td><td>1</td><td>2</td><td>0</td><td>5</td></tr>
+    <tr><th>E</th><td>7</td><td>4</td><td>5</td><td>3</td><td>0</td></tr>
+  </tbody>
+</table></div>
+
+<h3>なぜ k はいちばん外側なのか</h3>
+<p>ここはフロイド–ワーシャル法を学ぶときにいちばんつまずきやすいところなので、ゆっくり考えてみる価値があります。3 重ループは対称に見えて、どんな順に並べてもよさそうに思えます。でも、3 つの役割はまったく違います。<var>k</var> は「このラウンドで解禁する中継点」で、<var>i</var> と <var>j</var> は「今どのマスを確かめるか」にすぎません。</p>
+<p>漸化式が言っているのは、第 <var>k</var> + 1 層のどのマスを計算するより前に、第 <var>k</var> 層の<em>表全体</em>が計算済みでなければならない、ということです。<var>k</var> をいちばん外側に置くと、まさにそれが保証されます。新しい中継点を 1 つ解禁するたびに、表全体を見直すことになるからです。</p>
+<p>もし <var>k</var> をいちばん内側に置くと、「まずマス (<var>i</var>, <var>j</var>) を 1 つ決め、すべての <var>k</var> を一気に試し、終わったら次のマスへ進んで二度と戻らない」という動きになります。すると、あるマスを処理するときに、そのマスに必要な道のりがまだ計算されていないことがあります。図解の例では、A から B の最短路は A → D → C → B です。A から B のマスを処理する時点では、A から C のマスは後回しなので、まだ ∞ のままです。D を経由しても見えるのは直通の D → B（長さ 6）だけで、2 + 6 = 8 は直通の 7 よりよくありません。こうして A から B は 7 のまま止まってしまい、A から C がようやく 4 と計算されたころには、A から B のマスはもう見直されません。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>フロイド–ワーシャル法の 3 重ループは、<strong>いちばん外側が必ず中継点 <var>k</var></strong> です。<code>for i</code>、<code>for j</code>、<code>for k</code> の順に書いても、プログラムは最後まで動き、計算量も同じ Θ(<var>n</var><sup>3</sup>) で、しかも小さな例の多くでは正しい答えが出てしまいます。だからこそ、とても気づきにくいのです。</p></aside>
+<p>もう 1 つ、安心してよい細かな点があります。コードは同じ表 <code>d</code> を直接書き換えていて、層ごとに新しい表を用意してはいません。それで間違いは起きないのでしょうか？ 第 <var>k</var> ラウンドの間、<var>k</var> 行と <var>k</var> 列は変わりません。<code>d[i][k] + d[k][k]</code> は少なくとも <code>d[i][k]</code> だからです（負閉路がなければ <code>d[k][k]</code> = 0）。そして各マスの更新に使うのは <var>k</var> 行と <var>k</var> 列だけなので、読み出す値はいつもこのラウンドの初めの値です。その場で書き換えてもまったく問題はなく、必要なメモリは Θ(<var>n</var><sup>2</sup>) だけです。</p>
+
+<h3>負閉路があるときは</h3>
+<p>グラフに負閉路があると、実行し終えたとき、閉路上のある頂点 <var>i</var> で <code>d[i][i]</code> が負になります。一周して自分に戻ってくるほうが、その場にとどまるより「近い」ことになってしまうのです。ですから対角線を確かめて、0 より小さいマスが 1 つでもあれば負閉路があります。そのときは、表のほかの数字にも意味がなくなります。</p>
+
+<h2>経路を復元する</h2>
+<p>距離表は「どれだけ遠いか」は教えてくれますが、「どう行けばよいか」は教えてくれません。いちばん手軽なのは、<code>nxt</code> 表をもう 1 枚記録しておく方法です。<code>nxt[i][j]</code> は「<var>i</var> から <var>j</var> へ向かうとき、最初の一歩でどの頂点へ進むか」です。</p>
+<ul>
+  <li>最初は、辺 <var>i</var> → <var>j</var> があれば、最初の一歩はもちろん <var>j</var> です。自分から自分へは自分自身を記録し、道がなければ <code>None</code> にします。</li>
+  <li><code>d[i][j]</code> が <var>k</var> を経由して小さくなったら、新しい経路は「まず <var>i</var> から <var>k</var> までの部分をたどる」ので、最初の一歩は <var>i</var> から <var>k</var> への最初の一歩と同じです：<code>nxt[i][j] = nxt[i][k]</code>。</li>
+</ul>
+<pre data-title="get_path.py"><code class="language-python">def get_path(nxt, i, j):
+    """floyd_warshall が返した nxt 表から、i から j への経路を復元する。たどり着けなければ [] を返す。"""
+    if nxt[i][j] is None:
+        return []
+    path = [i]
+    while i != j:
+        i = nxt[i][j]          # 一歩ずつ j へ近づく
+        path.append(i)
+    return path
+</code></pre>
+<p>図解の例で A から B を見てみると、<code>nxt[A][B]</code> = D、<code>nxt[D][B]</code> = C、<code>nxt[C][B]</code> = B なので、経路は A → D → C → B です。長さは 2 + 2 + (−1) = 3 で、距離表と一致します。</p>
+<p>同じくらいよく使われるもう 1 つの記録方法が「先行点行列」です。<code>pred[i][j]</code> には、<var>i</var> から <var>j</var> への最短路で <var>j</var> の<em>1 つ手前</em>の頂点を記録します。<var>k</var> を経由して短くなったら <code>pred[i][j] = pred[k][j]</code> に書き換え、復元するときは <var>j</var> から逆向きにたどります。どちらの方法でも効果は同じなので、使いやすいほうを選べば大丈夫です。</p>
+
+<h2>推移閉包：だれがだれに行けるか</h2>
+<p>距離はどうでもよくて、「たどり着けるかどうか」だけを知りたいこともあります。たとえば、ある科目より前に（直接・間接に）履修しておくべき科目はどれか、あるメッセージが転送の連鎖でだれまで届くか、といった問題です。「<var>i</var> から <var>j</var> へ行ける」を <code>t[i][j] = True</code> と記録した表を、グラフの<strong>推移閉包（transitive closure）</strong>といいます。</p>
+<p>やり方はフロイド–ワーシャル法とまったく同じで、「最小値と足し算」を「または（or）とかつ（and）」に置き換えるだけです。<var>k</var> を経由してよくなったあと、<var>i</var> から <var>j</var> へ行けるのは、「もともと行ける」か、「<var>i</var> から <var>k</var> へ行けて、かつ <var>k</var> から <var>j</var> へ行ける」かのどちらかのときです。</p>
+<pre data-title="transitive_closure.py"><code class="language-python">def transitive_closure(adj):
+    """adj[i][j] が True なら辺 i → j がある。だれがだれへ行けるかを返す（自分自身へは必ず行ける）。"""
+    n = len(adj)
+    t = [[adj[i][j] or i == j for j in range(n)] for i in range(n)]
+    for k in range(n):
+        for i in range(n):
+            if t[i][k]:                  # i から k へ行けるときだけ、k を経由する意味がある
+                for j in range(n):
+                    if t[k][j]:
+                        t[i][j] = True
+    return t
+</code></pre>
+<p>真偽値しか使わないので、足し算を使うよりメモリが少なくてすみ、速さも上がります。さらに一歩進めることもできます。各行をビットの並びとみなして 1 つの整数に詰めれば、「<var>i</var> 行に <var>k</var> 行を or する」のは <code>|</code> 演算 1 回ですみます。コンピューターは一度に 64 ビットを処理できるので、実際には数十倍速くなります。Python なら整数の長さに制限がないので、書くのもたった 1 行、<code>row[i] |= row[k]</code> です。</p>
+
+<h2>ジョンソン法：重みの付け替え</h2>
+<p>フロイド–ワーシャル法は、グラフが疎でも密でも、いつも Θ(<var>V</var><sup>3</sup>) かかります。頂点が 1 万個あって、各頂点から辺が 5 本ずつしか出ていないグラフなら、<var>V</var><sup>3</sup> は 1 兆です。一方、ダイクストラ法を <var>V</var> 回走らせれば、およそ <var>V</var> · <var>E</var> · log <var>V</var> ≈ 70 億ですみ、100 倍以上速くなります。問題は、ダイクストラ法が負の辺を扱えないことです。</p>
+<p>ジョンソンのアイデアはこうです。まず各頂点に数 <var>h</var>(<var>v</var>) を 1 つずつ選び、各辺の長さを次のように付け替えます。</p>
+<div class="formula"><var>ŵ</var>(<var>u</var>, <var>v</var>) = <var>w</var>(<var>u</var>, <var>v</var>) + <var>h</var>(<var>u</var>) − <var>h</var>(<var>v</var>)</div>
+<p><var>h</var> をうまく選べば、2 つのことが同時にかないます。1 つ目、最短路は同じ経路のままです。2 つ目、すべての辺が非負になります。これでダイクストラ法を安心して走らせられます。</p>
+
+<h3>なぜ最短路は変わらないのか</h3>
+<p>経路 <var>v</var><sub>0</sub> → <var>v</var><sub>1</sub> → … → <var>v</var><sub>k</sub> の、付け替えたあとの長さを考えてみましょう。各辺の <var>ŵ</var> を足し合わせると、途中の頂点はどれも 2 回ずつ現れます。1 回はある辺の始点として（+<var>h</var>）、もう 1 回はその前の辺の終点として（−<var>h</var>）で、ちょうど打ち消し合います。このように次々と打ち消し合って両端だけが残る和は、伸び縮みする望遠鏡にたとえて<strong>望遠鏡和（telescoping sum）</strong>と呼ばれます。</p>
+<div class="formula"><var>ŵ</var>(経路) = <var>w</var>(経路) + <var>h</var>(<var>v</var><sub>0</sub>) − <var>h</var>(<var>v</var><sub>k</sub>)</div>
+<p>つまり、<var>a</var> から <var>b</var> への<em>どの</em>経路にも、ちょうど同じ数 <var>h</var>(<var>a</var>) − <var>h</var>(<var>b</var>) が足されます。全員に同じ数を足しても、だれがいちばん短いかは変わりません。付け替え後の最短距離 <var>d̂</var>(<var>a</var>, <var>b</var>) を求めたら、足した分を引き戻せば元の答えになります：δ(<var>a</var>, <var>b</var>) = <var>d̂</var>(<var>a</var>, <var>b</var>) − <var>h</var>(<var>a</var>) + <var>h</var>(<var>b</var>)。また、閉路は始点と終点が同じ頂点なので、閉路の長さはまったく変わりません。負閉路は付け替えても負閉路のままで、隠れてしまうことはありません。</p>
+
+<h3>なぜすべての辺が非負になるのか</h3>
+<p>ここで <var>h</var> の選び方が効いてきます。ジョンソン法では、新しい頂点 <var>q</var> を 1 つ加え、<var>q</var> から各頂点へ長さ 0 の辺を張ってから、<var>q</var> を始点にベルマン–フォード法を走らせて、<var>h</var>(<var>v</var>) = δ(<var>q</var>, <var>v</var>) とします。（<var>q</var> には出ていく辺しかないので、元のグラフに新しい経路や新しい閉路が生まれることはありません。ベルマン–フォード法が負閉路を見つけたら、そこで止めて報告します。）</p>
+<p>前の章の三角不等式によれば、どの辺 (<var>u</var>, <var>v</var>) についても <var>h</var>(<var>v</var>) ≤ <var>h</var>(<var>u</var>) + <var>w</var>(<var>u</var>, <var>v</var>) が成り立ちます。「<var>q</var> から <var>u</var> へ行き、この辺をたどる」のは、もともと <var>v</var> へ行く候補の 1 つなので、最短距離がそれより長くなることはないからです。移項すると <var>w</var>(<var>u</var>, <var>v</var>) + <var>h</var>(<var>u</var>) − <var>h</var>(<var>v</var>) ≥ 0、つまり <var>ŵ</var>(<var>u</var>, <var>v</var>) ≥ 0 です。</p>
+<p>下の図解では、まずジョンソン法の流れを一通り見せてから、あなた自身に重みを付け替える役をやってもらいます。「h の出どころ」で「h を自分で決める」を選び、好きな数字をいくつか入れてみてください。同じ 2 頂点を結ぶ経路どうしの差はいつも変わらない（つまり最短路は変わらない）のに、辺のほうは負になりうることがわかるはずです。すべての辺が ≥ 0 になると保証してくれるのは、<var>q</var> から求めた <var>h</var> だけなのです。</p>
+
+<figure class="viz" data-viz="ch23-johnson">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code" aria-label="ジョンソン法の Python コード">
+<li>def johnson(n, edges):</li>
+<li>    q = n                          # 新しく加える頂点 q</li>
+<li>    extra = [(q, v, 0) for v in range(n)]</li>
+<li>    h = bellman_ford(n + 1, edges + extra, q)</li>
+<li>    if h is None:</li>
+<li>        return None                # 負閉路がある</li>
+<li>    new_edges = [(u, v, w + h[u] - h[v])</li>
+<li>                 for u, v, w in edges]   # どの辺も ≥ 0</li>
+<li>    dist = []</li>
+<li>    for a in range(n):</li>
+<li>        dh = dijkstra(n, new_edges, a)</li>
+<li>        dist.append([dh[b] - h[a] + h[b] for b in range(n)])</li>
+<li>    return dist</li>
+  </ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h3>一歩ずつ見てみよう</h3>
+<p>図解のグラフには A から E の 5 つの頂点と 6 本の辺があり、B → C は −3、D → E は −2 です。</p>
+<ol>
+  <li><strong>q を加えてベルマン–フォード法を走らせる：</strong>A、B、D は <var>q</var> から直接行くのが最短で、<var>h</var> = 0 です。C は <var>q</var> → B → C と行けるので <var>h</var>(C) = −3、E は <var>q</var> → D → E と行けるので <var>h</var>(E) = −2 です。</li>
+  <li><strong>重みを付け替える：</strong>B → C は −3 + 0 − (−3) = 0、D → E は −2 + 0 − (−2) = 0、A → C は 1 + 0 − (−3) = 4、C → D は 4 + (−3) − 0 = 1 になり、A → B と B → D は 2 と 3 のままです。6 本の辺はすべて ≥ 0 になりました。ちょうど 0 になった辺がいくつかありますが、それらは <var>q</var> から出発する最短路の上にぴったり乗っています。</li>
+  <li><strong>経路どうしの差は変わらない：</strong>A から E への経路は 3 本あり、もとの長さは 1、3、3 です（A → B → C → D → E が最短）。付け替えると 3、5、5 になり、どれもちょうど <var>h</var>(A) − <var>h</var>(E) = 2 だけ増えています。最短はやはり同じ経路です。</li>
+  <li><strong>各頂点からダイクストラ法を走らせ、元に戻す：</strong>たとえば <var>d̂</var>(A, E) = 3 なので、元の距離は 3 − 0 + (−2) = 1 です。</li>
+</ol>
+
+<h3>計算量</h3>
+<p>ベルマン–フォード法 1 回が O(<var>V</var><var>E</var>)、重みの付け替えが O(<var>E</var>)、そのあと二分ヒープを使ったダイクストラ法を <var>V</var> 回、1 回あたり O((<var>V</var> + <var>E</var>) log <var>V</var>) です。合わせて O(<var>V</var><var>E</var> log <var>V</var>) になります（各頂点に少なくとも 1 本は辺がつながっているとします）。<a href="{{link:ext-fib}}">フィボナッチヒープ</a>を使えば、O(<var>V</var><sup>2</sup> log <var>V</var> + <var>V</var><var>E</var>) まで下げられます。疎なグラフでは、フロイド–ワーシャル法の Θ(<var>V</var><sup>3</sup>) よりずっと速くなります。とても密なグラフでは両者に大きな差はなく、書くのが簡単で定数倍も小さいフロイド–ワーシャル法のほうが、たいていよい選択です。</p>
+
+<h2>まとめ：どの方法を選ぶか</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>計算量</th><th>負の辺</th><th>向いている場面</th></tr></thead>
+  <tbody>
+    <tr><td>各頂点からダイクストラ法</td><td>O(<var>V</var>(<var>V</var> + <var>E</var>) log <var>V</var>)</td><td>不可</td><td>疎なグラフで、負の辺がないとき</td></tr>
+    <tr><td>各頂点からベルマン–フォード法</td><td>O(<var>V</var><sup>2</sup><var>E</var>)</td><td>可</td><td>いちばんよい選択になることはほとんどない</td></tr>
+    <tr><td>「辺を 1 本増やす」行列の動的計画法</td><td>Θ(<var>V</var><sup>4</sup>)</td><td>可</td><td>最短路と行列の積の関係を理解するため</td></tr>
+    <tr><td>くり返し 2 乗</td><td>Θ(<var>V</var><sup>3</sup> log <var>V</var>)</td><td>可</td><td>同上。少し速い</td></tr>
+    <tr><td>フロイド–ワーシャル法</td><td>Θ(<var>V</var><sup>3</sup>)</td><td>可（負閉路も検出できる）</td><td>密なグラフ、頂点数が数百程度まで、短く書きたいとき</td></tr>
+    <tr><td>ジョンソン法</td><td>O(<var>V</var><var>E</var> log <var>V</var>)</td><td>可（負閉路も検出できる）</td><td>疎なグラフで、負の辺があるとき</td></tr>
+    <tr><td>推移閉包（フロイド–ワーシャル法の真偽値版）</td><td>Θ(<var>V</var><sup>3</sup>)。ビット演算でさらに数十倍速くなる</td><td>関係なし</td><td>だれがだれへ行けるかだけを知りたいとき</td></tr>
+  </tbody>
+</table></div>
+<p>メモリについては、行列を使う方法はどれも距離表のために Θ(<var>V</var><sup>2</sup>) が必要です（経路を復元するなら <code>nxt</code> 表がもう 1 枚）。ジョンソン法も出力そのものが <var>V</var><sup>2</sup> 個の数ですが、計算の途中で必要になる追加のメモリは O(<var>V</var> + <var>E</var>) だけです。</p>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary>3 つの頂点 X、Y、Z と 4 本の辺 X → Y（4）、X → Z（5）、Y → Z（−2）、Z → X（1）があります。X、Y、Z の順に中継点として解禁し、フロイド–ワーシャル法を手で計算してください。</summary>
+  <p>最初の距離表（行が始点、列が終点）は、X 行が 0、4、5、Y 行が ∞、0、−2、Z 行が 1、∞、0 です。</p>
+  <p>X を解禁：X へ向かうのは Z だけなので、Z から Y が d[Z][X] + d[X][Y] = 1 + 4 = 5 になります（もとは ∞）。Y を解禁：X から Z が 4 + (−2) = 2 になり、直通の 5 よりよくなります。Z から Z は 5 + (−2) = 3 で、0 より小さくはなりません。Z を解禁：Y から X が −2 + 1 = −1 になります（もとは ∞）。X から X は 2 + 1 = 3 で、0 より小さくはなりません。</p>
+  <p>最終的な表は、X 行が 0、4、2、Y 行が −1、0、−2、Z 行が 1、5、0 です。対角線はすべて 0 なので、負閉路はありません。たとえば Y から X の最短路は Y → Z → X で、長さは −2 + 1 = −1 です。</p>
+</details>
+<details class="exercise">
+  <summary>フロイド–ワーシャル法を実行したあと、対角線に負の数があるかどうかを見るだけで、グラフに負閉路があるかどうかがわかるのはなぜでしょう？</summary>
+  <p>負閉路が 1 つあるとします。閉路上でいちばん番号の大きい頂点を <var>k</var>、閉路上の任意の頂点を <var>i</var> とします。<var>k</var> を解禁する時点では、閉路上のほかの頂点はすべて解禁済みです。ですから「<var>i</var> から閉路に沿って <var>k</var> へ行く」部分と「<var>k</var> から閉路に沿って <var>i</var> へ戻る」部分は、すでに d[<var>i</var>][<var>k</var>] と d[<var>k</var>][<var>i</var>] に反映されています（短くなることはあっても、長くなることはありません）。2 つを足すと閉路の長さ以下、つまり負の数なので、d[<var>i</var>][<var>i</var>] は負の数に更新されます。</p>
+  <p>逆に、負閉路がなければ、<var>i</var> から出て <var>i</var> に戻るどの経路も負にはなりません。表の数字はいつも実在するどれかの経路の長さなので、d[<var>i</var>][<var>i</var>] はずっと 0 のままです。ですから、対角線に負の数が現れることと、負閉路があることは同じなのです。</p>
+</details>
+<details class="exercise">
+  <summary>くり返し 2 乗で全点対最短路を求めるとき、<var>n</var> = 100 なら min-plus 積を何回とればよいでしょう？ 多めにとっても間違いにならないのはなぜですか？</summary>
+  <p>最短路の辺は多くても <var>n</var> − 1 = 99 本です。くり返し 2 乗で得られるのは <var>L</var><sup>(1)</sup>、<var>L</var><sup>(2)</sup>、<var>L</var><sup>(4)</sup>、…、<var>L</var><sup>(64)</sup>、<var>L</var><sup>(128)</sup> で、辺の数の上限を 99 以上にするには ⌈log<sub>2</sub> 99⌉ = 7 回の 2 乗が必要です。</p>
+  <p>多めにとってもかまいません。負閉路がなければ、「辺が最大 128 本」の最短路と「辺が最大 99 本」の最短路は同じだからです。辺を増やしても、非負の閉路を回り道するだけで、短くはなりません。ですから <var>L</var><sup>(m)</sup> は、<var>m</var> ≥ <var>n</var> − 1 になったあとはもう変わりません。</p>
+</details>
+<details class="exercise">
+  <summary>こんな提案がありました。「辺をすべて非負にしたいなら、どの辺にも同じ大きな数を足せばいいだけでは？ なぜそんな面倒なことをするの？」 例を挙げて、なぜうまくいかないのかを説明してください。</summary>
+  <p>どの辺にも <var>c</var> を足すと、辺が <var>m</var> 本の経路には <var>m</var> · <var>c</var> が加わります。辺の本数が違う経路には違う数が足されるので、どれが最短かが変わってしまうことがあり、しかも辺の少ない経路がひいきされます。</p>
+  <p>たとえば A → C の直通は長さ 1、A → B（−1）と B → C（1）を通る回り道は長さ 0 で、もとは回り道のほうが短いとします。どの辺にも 2 を足すと、直通は 3、回り道は 1 + 3 = 4 になり、逆に直通のほうが短くなってしまいます。これでは答えが間違いです。ジョンソン法の <var>ŵ</var> がうまくいくのは、同じ 2 頂点を結ぶどの経路にも、辺の本数に関係なく同じ数 <var>h</var>(<var>a</var>) − <var>h</var>(<var>b</var>) を足すからです。</p>
+</details>
+<details class="exercise">
+  <summary>あるグラフの <code>nxt</code> 表で、<code>nxt[P][S]</code> = Q、<code>nxt[Q][S]</code> = R、<code>nxt[R][S]</code> = S でした。P から S への経路は何でしょう？ さらに <code>nxt[P][R]</code> = Q とわかっているとき、P から R への経路は？</summary>
+  <p>P から S へ向かうと、最初の一歩は Q です。Q から S への最初の一歩は R、R から S への最初の一歩は S そのものです。なので経路は P → Q → R → S です。</p>
+  <p>P から R：最初の一歩は Q です。Q から R への最初の一歩は、前の結果から推し量れます。Q から S の最短路は Q → R → S で、その前半の Q → R も最短路です（最適部分構造）。なので P から R は P → Q → R です。実際のプログラムでは、<code>nxt[Q][R]</code> を調べればすぐに確かめられます。</p>
+</details>
+
+{{practice}}
+
+<h2>次に学ぶこと</h2>
+<p>ここで最短路の話はひと区切りです。1 つの始点から求めるベルマン–フォード法、DAG の方法、ダイクストラ法から、すべての組を求めるフロイド–ワーシャル法とジョンソン法まで、どれも「緩和」という同じシンプルな操作の上に成り立っていました。次の章の<a href="{{link:ch24}}">最大流</a>では、グラフを別の角度から見ます。辺はもう「長さ」ではなく、「最大でどれだけ流せるか」が決まった水道管です。問いは、水源から行き先まで、ネットワーク全体で最大どれだけの水を送れるか。そこにもこの章と同じように、もうこれ以上よくならないところまで少しずつ改善していく、きれいなアイデアが待っています。復習したくなったら、<a href="{{link:ch22}}">単一始点最短路</a>に戻って、ベルマン–フォード法の図解をもう一度見てみてください。ジョンソン法の最初のステップは、まさにそれです。</p>

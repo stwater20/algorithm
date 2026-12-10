@@ -1,0 +1,223 @@
+<!--
+{
+  "id": "appD",
+  "kind": "chapter",
+  "chapter": "appD",
+  "slug": "math/matrices/",
+  "title": "行列の基本をわかりやすく図解：行列の積・転置・逆行列・行列式・階数（ランク）・正定値行列",
+  "h1": "行列（Matrices）",
+  "nav": "行列",
+  "desc": "行列の基本を、動かせる図解でやさしく解説します。ベクトルと行列の書き方、行列の積と転置、単位行列と逆行列、行列式が「向きのついた面積」である理由、行基本変形で線形独立と階数（ランク）を求める方法、正定値行列の意味まで。",
+  "card": "行列は表であり、ベクトルを変形する機械でもあります。",
+  "notebooks": ["appD-matrices"]
+}
+-->
+<p class="lede">行列と聞くと、数字がぎっしり並んだ、ちょっと怖いものを思い浮かべるかもしれません。でも行列の顔は、実は二つしかありません。きちんと整った表と、ベクトルを「変形」する機械です。この付録では、アルゴリズムを学ぶときに必要になる行列の知識をまとめます。どう掛け算するのか、どう転置するのか、どんなときに「元に戻せる」のか、行列式はいったい何を測っているのか、そしてよく出てくる階数と正定値という二つの言葉です。</p>
+
+<h2>まずはひとつの場面から</h2>
+<p>あるタピオカミルクティーのお店では、三種類のドリンクを売っています。1 杯あたりに使う材料の量は次のとおりです。紅茶ラテは茶葉 1、牛乳 2、砂糖 1。レモン緑茶は茶葉 2、牛乳 0、砂糖 3。ミルクティーは茶葉 1、牛乳 3、砂糖 0。これを表にして、ドリンクごとに 1 行、材料ごとに 1 列を割り当てます。</p>
+<pre data-title="recipe.py"><code class="language-python">recipe = [[1, 2, 1],    # 紅茶ラテ：茶葉、牛乳、砂糖
+          [2, 0, 3],    # レモン緑茶
+          [1, 3, 0]]    # ミルクティー</code></pre>
+<p>これが 3 × 3 の<strong>行列（matrix）</strong>です。一つ目の顔は「表」です。関係のある数を、きちんとそろえて並べたものです。</p>
+<p>ここで店長が材料の原価を教えてくれました。茶葉 1 単位 5 円、牛乳 1 単位 10 円、砂糖 1 単位 1 円です。これをベクトル (5, 10, 1) と書きます。紅茶ラテの原価は 1 × 5 + 2 × 10 + 1 × 1 = 26 円、レモン緑茶は 2 × 5 + 0 × 10 + 3 × 1 = 13 円、ミルクティーは 1 × 5 + 3 × 10 + 0 × 1 = 35 円です。いまあなたがしたことが「行列とベクトルの積」です。各行と原価ベクトルを成分ごとに掛けて足し合わせ、新しいベクトル (26, 13, 35) を得ました。</p>
+<p>これが行列の二つ目の顔、機械です。ベクトル（材料の単価）を入れると、別のベクトル（各ドリンクの原価）が出てきます。行列演算の章で連立方程式を解くときに考えるのは、ちょうどその逆の問いです。機械から出てきた結果がわかっているとき、入れたものを逆算できるでしょうか。</p>
+
+<h2>行列とベクトル</h2>
+<p><var>m</var> × <var>n</var> 行列には、<var>m</var> 個の行と <var>n</var> 個の列があります。日本の数学の習慣どおり、<strong>横の並びを「行」（row）、縦の並びを「列」（column）</strong>と呼びます。「行」という字には横棒が、「列」という字の右側には縦棒が入っている、と覚えると迷いません。また、Python に合わせて、このサイトでは<strong>番号を 0 から数えます</strong>。行 <var>i</var>、列 <var>j</var> にある数は <var>A</var>[<var>i</var>][<var>j</var>] と書き、Python では「リストのリスト」に入れて <code>A[i][j]</code> と書きます。</p>
+<p><strong>ベクトル（vector）</strong>は、数を一列に並べたものです。行列の世界では、ベクトルを縦に立てた 1 本の列、つまり <var>n</var> × 1 行列として考えるのがふつうで、これを列ベクトル（column vector）と呼びます。横に寝かせた 1 × <var>n</var> のものは行ベクトル（row vector）です。</p>
+<p>特別な形をした行列には名前がついていて、これからも何度も出てきます。</p>
+<ul>
+  <li><strong>零行列</strong>：すべての成分が 0 の行列です。</li>
+  <li><strong>単位行列（identity matrix）</strong> <var>I</var>：対角線（左上から右下）がすべて 1 で、ほかはすべて 0 です。どんなベクトルに掛けてもベクトルは変わりません。数でいう 1 のような存在です。</li>
+  <li><strong>対角行列（diagonal matrix）</strong>：対角線上だけが 0 でない可能性のある行列です。各座標をそれぞれ別々に伸ばしたり縮めたりする働きをします。</li>
+  <li><strong>上三角行列</strong>・<strong>下三角行列</strong>：対角線より左下（または右上）がすべて 0 の行列です。行列演算の章で、これらがなぜ便利なのかがわかります。</li>
+  <li><strong>置換行列（permutation matrix）</strong>：どの行にも、どの列にも、1 がちょうど一つだけある行列です。これを掛けると、ベクトルの成分の位置が並べ替わります。</li>
+  <li><strong>対称行列（symmetric matrix）</strong>：対角線で折り返すと両側がぴったり重なる行列、つまり <var>A</var>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>] を満たす行列です。都市どうしの距離の表がその例です。</li>
+</ul>
+
+<h2>足し算と掛け算</h2>
+<p>同じ大きさの行列どうしの足し算は、同じ位置の成分どうしを足すだけです。数（スカラー、scalar）を行列に掛けるときは、すべての成分にその数を掛けます。どちらもふつうの数の計算とほとんど同じで、直感どおりです。</p>
+<h3>行列の積：行と列を掛ける</h3>
+<p>行列の積は、さきほどの原価の計算を少しだけ一般化したものです。<var>A</var> が <var>m</var> × <var>k</var>、<var>B</var> が <var>k</var> × <var>n</var> のとき、積 <var>C</var> = <var>A</var><var>B</var> は <var>m</var> × <var>n</var> で、</p>
+<div class="formula"><var>C</var>[<var>i</var>][<var>j</var>] = ∑<sub><var>t</var></sub> <var>A</var>[<var>i</var>][<var>t</var>] · <var>B</var>[<var>t</var>][<var>j</var>]　（<var>A</var> の第 <var>i</var> 行と <var>B</var> の第 <var>j</var> 列を、成分ごとに掛けて足し合わせる）</div>
+<p>真ん中の <var>k</var> がそろっていなければならない点に注意してください。<var>A</var> の各行の長さと <var>B</var> の各列の長さが等しくないと、「成分ごとに掛ける」ことができません。原価ベクトルを 3 × 1 行列と考えれば、さきほどの計算は (3 × 3) と (3 × 1) の積で、結果は (3 × 1) になります。</p>
+<p>特別な例が二つあります。1 × <var>n</var> の行ベクトルに <var>n</var> × 1 の列ベクトルを掛けると、一つの数になります。これを<strong>内積（inner product）</strong>と呼びます。逆に <var>n</var> × 1 に 1 × <var>n</var> を掛けると <var>n</var> × <var>n</var> 行列になり、これを<strong>外積（outer product）</strong>と呼びます。</p>
+<h3>順番が大事</h3>
+<p>行列の積は結合法則 (<var>A</var><var>B</var>)<var>C</var> = <var>A</var>(<var>B</var><var>C</var>) と分配法則 <var>A</var>(<var>B</var> + <var>C</var>) = <var>A</var><var>B</var> + <var>A</var><var>C</var> を満たしますが、<strong>交換法則は成り立ちません</strong>。たとえば <var>A</var> = [[1, 2], [0, 1]]、<var>B</var> = [[0, 1], [1, 0]] とすると、</p>
+<div class="formula"><var>A</var><var>B</var> = [[2, 1], [1, 0]]　　<var>B</var><var>A</var> = [[0, 1], [1, 2]]</div>
+<p>機械として見れば、ふしぎなことではありません。<var>B</var> は「二つの座標を入れ替える」機械、<var>A</var> は「2 番目の座標の 2 倍を 1 番目の座標に足す」機械です。どちらを先にするかで結果が変わるのは当然で、「靴下をはいてから靴をはく」のと「靴をはいてから靴下をはく」のが別物であるのと同じです。</p>
+<p><var>n</var> × <var>n</var> 行列の積を定義どおりに計算すると、<var>n</var><sup>2</sup> 個の位置それぞれに <var>n</var> 回の掛け算が必要なので、Θ(<var>n</var><sup>3</sup>) かかります。<a href="{{link:ch04}}">分割統治法</a>の章で紹介するシュトラッセンのアルゴリズムは、工夫によってこれをおよそ Θ(<var>n</var><sup>2.81</sup>) まで減らします。</p>
+
+<h2>転置と対称性</h2>
+<p><strong>転置（transpose）</strong> <var>A</var><sup>T</sup> は、行と列を入れ替えたものです。<var>A</var><sup>T</sup>[<var>i</var>][<var>j</var>] = <var>A</var>[<var>j</var>][<var>i</var>] です。<var>m</var> × <var>n</var> 行列は転置すると <var>n</var> × <var>m</var> になり、列ベクトルは行ベクトルになります。転置を使うと、内積を <var>x</var><sup>T</sup><var>y</var> = ∑ <var>x</var>[<var>i</var>] · <var>y</var>[<var>i</var>] とすっきり書けます。対称行列とは、<var>A</var><sup>T</sup> = <var>A</var> を満たす行列のことです。</p>
+<p>転置と積を組み合わせるときには、とても大事なルールがあります。</p>
+<div class="formula">(<var>A</var><var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup><var>A</var><sup>T</sup></div>
+<p>順番が逆になりました。靴下のたとえを続けると、はくときは靴下が先で靴が後ですが、脱ぐときは靴が先で靴下が後です。このルールから、<var>A</var> がどんな行列でも <var>A</var><sup>T</sup><var>A</var> は必ず対称行列になることもわかります。(<var>A</var><sup>T</sup><var>A</var>)<sup>T</sup> = <var>A</var><sup>T</sup>(<var>A</var><sup>T</sup>)<sup>T</sup> = <var>A</var><sup>T</sup><var>A</var> だからです。行列演算の章の最小二乗法で使うのが、まさにこの形の行列です。</p>
+
+<h2>行列を変形として見る</h2>
+<p>2 × 2 行列 <var>A</var> = [[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]] を平面上の点 (<var>x</var>, <var>y</var>) に掛けると、新しい点 (<var>a</var><var>x</var> + <var>b</var><var>y</var>, <var>c</var><var>x</var> + <var>d</var><var>y</var>) が得られます。つまり行列は「平面全体を変形する」方法だと考えられます。</p>
+<p>その変形がどんなものかを知るには、とても手間の少ない見方があります。二つの点だけを見ればよいのです。x 方向の単位ベクトル <var>e</var><sub>0</sub> = (1, 0) は (<var>a</var>, <var>c</var>) に移ります。これは <var>A</var> の<strong>列 0</strong> です。y 方向の単位ベクトル <var>e</var><sub>1</sub> = (0, 1) は (<var>b</var>, <var>d</var>) に移ります。これは <var>A</var> の<strong>列 1</strong> です。ほかのどの点もこの二つのベクトルの組み合わせなので、いっしょに動いていきます。もとの単位正方形はこの二つのベクトルが張る平行四辺形になり、整ったマス目は、斜めにかたむいた平行四辺形のマス目になります。</p>
+<p>下の図解で実際に試してみましょう。オレンジと紫の矢印は、<var>e</var><sub>0</sub> と <var>e</var><sub>1</sub> の行き先です（図では <var>A</var>e₀、<var>A</var>e₁ と書いてあります）。矢印の先をドラッグすると行列が変わります。点線はもとの単位正方形、色のついた平行四辺形は変形後の姿、うすい斜めの線はマス目全体が変形した様子です。黒い F の字を見ると、向きが裏返ったかどうかがわかります。</p>
+
+<figure class="viz" data-viz="appD-transform">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">矢印の先をドラッグするか、a、b、c、d を直接入力して、単位正方形がどんな形になるかを見てみましょう。</p>
+  <noscript><p>このインタラクティブな図解を使うには JavaScript を有効にしてください。下の文章による説明だけでも内容は完全にわかります。</p></noscript>
+</figure>
+
+<p>下のボタンを順番に押してみてください。「2 倍に拡大」では面積が 4 倍になります。「30° 回転」は回すだけで面積は変わりません。「水平方向のせん断」はトランプの束を横に押してずらすような変形で、形は変わっても面積は変わりません。「左右反転」と「x と y を交換」では、F の字が鏡に映った姿になります。そして「一本の線につぶす」では、平面全体が 1 本の直線につぶれてしまいます。これらの観察が、このあとの逆行列と行列式の話そのものです。</p>
+
+<h2>逆行列</h2>
+<p>ある機械が行った変形を「元に戻せる」なら、元に戻すための機械を<strong>逆行列（inverse）</strong>と呼びます。正確には、<var>n</var> × <var>n</var> 行列 <var>A</var> の逆行列 <var>A</var><sup>−1</sup> は次を満たします。</p>
+<div class="formula"><var>A</var><var>A</var><sup>−1</sup> = <var>A</var><sup>−1</sup><var>A</var> = <var>I</var></div>
+<p>逆行列をもつ行列を<strong>正則（invertible、nonsingular）</strong>な行列といい、もたない行列を<strong>特異（singular）</strong>な行列といいます。図解の「一本の線につぶす」の行列は特異です。たくさんの異なる点が同じ場所につぶされるので、結果を見ても、もとがどの点だったのかわかりません。当然、元に戻すこともできません。</p>
+<p>逆行列は、存在するならただ一つです。<var>B</var> と <var>C</var> がどちらも <var>A</var> の逆行列だとすると、<var>B</var> = <var>B</var><var>I</var> = <var>B</var>(<var>A</var><var>C</var>) = (<var>B</var><var>A</var>)<var>C</var> = <var>I</var><var>C</var> = <var>C</var> となり、二つは実は同じものです。</p>
+<p>2 × 2 行列には便利な公式があります。</p>
+<div class="formula">[[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]]<sup>−1</sup> = (1 / (<var>a</var><var>d</var> − <var>b</var><var>c</var>)) × [[<var>d</var>, −<var>b</var>], [−<var>c</var>, <var>a</var>]]</div>
+<p>使えるのは <var>a</var><var>d</var> − <var>b</var><var>c</var> ≠ 0 のときだけです。この <var>a</var><var>d</var> − <var>b</var><var>c</var> が次の節の主役です。ほかによく使うルールとして、(<var>A</var><var>B</var>)<sup>−1</sup> = <var>B</var><sup>−1</sup><var>A</var><sup>−1</sup>（ここでも順番が逆になります。靴を脱ぐときと同じ理屈です）と (<var>A</var><sup>T</sup>)<sup>−1</sup> = (<var>A</var><sup>−1</sup>)<sup>T</sup> があります。2 × 2 より大きい行列の逆行列は、実際には<a href="{{link:ch28}}">行列演算</a>の章の LUP 分解を使って Θ(<var>n</var><sup>3</sup>) で求めます。</p>
+
+<h2>行列式</h2>
+<h3>2 × 2：向きのついた面積</h3>
+<p>図解を触っていて、気づいたかもしれません。単位正方形の面積は 1 で、変形後の平行四辺形の面積は、ちょうど |<var>a</var><var>d</var> − <var>b</var><var>c</var>| になっています。この数 <var>a</var><var>d</var> − <var>b</var><var>c</var> を <var>A</var> の<strong>行列式（determinant）</strong>と呼び、det(<var>A</var>) と書きます。</p>
+<p>行列式には符号もついています。変形しても向きが裏返らなければ（F の字が正しい向きのままなら）行列式は正、鏡に映ったように裏返れば行列式は負です。つまり行列式は「向きのついた面積が何倍になるか」を表す数だといえます。そして行列式が 0 なら、平行四辺形がつぶれて面積が 0 になったということで、そのとき行列は決して逆行列をもちません。</p>
+<h3>一般の定義：一つの行に沿って展開する</h3>
+<p>もっと大きな正方行列の行列式は、再帰的に定義できます。行 0 に沿って展開すると、</p>
+<div class="formula">det(<var>A</var>) = ∑<sub><var>j</var></sub> (−1)<sup><var>j</var></sup> · <var>A</var>[0][<var>j</var>] · det(<var>A</var> から行 0 と列 <var>j</var> を取り除いた残りの行列)</div>
+<p>行と列を一つずつ取り除いて残った小さな行列を<strong>小行列（minor）</strong>と呼びます。たとえば <var>A</var> = [[2, 4, −2], [1, 2, 3], [3, 7, 1]] なら、</p>
+<div class="formula">det(<var>A</var>) = 2 × (2 × 1 − 3 × 7) − 4 × (1 × 1 − 3 × 3) + (−2) × (1 × 7 − 2 × 3) = −38 + 32 − 2 = −8</div>
+<p>Python で書くと次のようになり、定義にとても近い形です。</p>
+<pre data-title="det_cofactor.py"><code class="language-python">def det_cofactor(A):
+    """定義どおり行 0 に沿って展開する：わかりやすいけれど、とても遅い。"""
+    n = len(A)
+    if n == 1:
+        return A[0][0]
+    total = 0
+    for j in range(n):
+        minor = [row[:j] + row[j + 1:] for row in A[1:]]   # 行 0 と列 j を取り除く
+        sign = -1 if j % 2 else 1
+        total += sign * A[0][j] * det_cofactor(minor)
+    return total
+
+
+print(det_cofactor([[2, 4, -2], [1, 2, 3], [3, 7, 1]]))   # -8</code></pre>
+<p>ただし、この方法はとても遅いのです。<var>n</var> × <var>n</var> の行列式を求めるのに (<var>n</var> − 1) × (<var>n</var> − 1) の行列式を <var>n</var> 回呼ぶので、全体で <var>n</var>! 程度の仕事量になります。<var>n</var> = 20 では 20! がおよそ 2.4 × 10<sup>18</sup> で、ふつうのコンピュータでは何十年もかかってしまいます。</p>
+<h3>便利な性質</h3>
+<p>幸い、行列式にはとても規則正しい性質がそろっていて、消去法を使えば速く計算できます。</p>
+<ul>
+  <li><strong>二つの行を入れ替えると、行列式の符号が変わります。</strong>（鏡に映すと向きが裏返るのと同じです。）</li>
+  <li><strong>ある行の定数倍を別の行に足しても、行列式は変わりません。</strong>（せん断しても面積が変わらないのと同じです。）</li>
+  <li><strong>ある行を <var>c</var> 倍すると、行列式も <var>c</var> 倍になります。</strong></li>
+  <li><strong>三角行列の行列式は、対角線上の数の積です。</strong></li>
+  <li>det(<var>A</var><var>B</var>) = det(<var>A</var>) · det(<var>B</var>)：変形を二回続けると、面積の倍率は掛け算になります。そのため det(<var>A</var><sup>−1</sup>) = 1 / det(<var>A</var>) です。</li>
+  <li>det(<var>A</var><sup>T</sup>) = det(<var>A</var>) なので、上の「行」についての性質は、「列」に置きかえても成り立ちます。</li>
+  <li><strong>det(<var>A</var>) ≠ 0 であるのは、<var>A</var> が逆行列をもつとき、かつそのときに限ります。</strong></li>
+</ul>
+<p>はじめの二つと四つ目の性質が、消去法で行列式を求めるコツです。「入れ替え」と「定数倍を足す」だけで行列を上三角行列に変形し、入れ替えの回数を覚えておきます。最後に対角線を掛け合わせ、入れ替えの回数で符号を決めます。これなら Θ(<var>n</var><sup>3</sup>) で済み、<var>n</var> = 20 でも掛け算は 3000 回足らずです。次の節の図解では、階数を数えながら、ついでに行列式も求めています。</p>
+
+<h2>線形独立と階数</h2>
+<p>いくつかのベクトルにそれぞれ数を掛けて足し合わせたものを、それらの<strong>線形結合（linear combination）</strong>と呼びます。あるベクトルがほかのベクトルの組み合わせで作れるなら、それは「新しい方向」をもたらしていません。逆に、どのベクトルもほかのベクトルの組み合わせでは作れないとき、そのベクトルたちは<strong>線形独立（一次独立、linearly independent）</strong>であるといいます。同じことを、<var>c</var><sub>0</sub><var>v</var><sub>0</sub> + <var>c</var><sub>1</sub><var>v</var><sub>1</sub> + … = 0 となる係数はすべて 0 のときだけ、と言いかえることもできます。</p>
+<p>行列の<strong>階数（rank、ランク）</strong>とは、その列の中から選べる線形独立な列の最大個数のことです。少しふしぎですが、とても大事な事実があります。「行」で数えても、答えはまったく同じになるのです。ですから階数は「この表に、本当に独立な情報が何個分入っているか」だと考えられます。<var>m</var> × <var>n</var> 行列の階数は min(<var>m</var>, <var>n</var>) を超えません。<var>n</var> × <var>n</var> 正方行列の階数が <var>n</var> のとき、<strong>フルランク（full rank）</strong>であるといいます。</p>
+<p>正方行列については、次のことがらは実はすべて同じことを言っています。どれか一つがわかれば、全部わかります。</p>
+<ul>
+  <li><var>A</var> は逆行列をもつ（正則である）。</li>
+  <li><var>A</var> はフルランクである。各列は線形独立で、各行も線形独立である。</li>
+  <li>det(<var>A</var>) ≠ 0。</li>
+  <li><var>A</var><var>x</var> = 0 を満たすベクトルは <var>x</var> = 0 だけである。0 でない <var>x</var> で <var>A</var><var>x</var> = 0 となるものがあれば、その <var>x</var> を <var>A</var> の<strong>零ベクトル解（null vector）</strong>と呼び、それが存在することは <var>A</var> が特異であることを意味します。</li>
+</ul>
+<h3>行基本変形で階数を数える</h3>
+<p>階数はどうやって求めるのでしょうか。行列を階段のような形の<strong>行階段形（row echelon form）</strong>に変形して、ピボットの個数を数えます。使う操作は二種類だけです。二つの行を入れ替えることと、ある行の定数倍を別の行に足すことです。どちらの操作も「元に戻せる」ので、独立な行が独立でなくなることはなく、階数は変わりません。</p>
+<p>やり方はこうです。左から右へ各列を見ていきます。まだ使っていない行の中から、最初に 0 でない数を探して<strong>ピボット（pivot）</strong>にし、その行をいちばん上に移してから、ピボットの下の数をすべて 0 に消去します。見つからなければ、その列は前の列の組み合わせで作れるということなので、飛ばします。最後にピボットがいくつあったかが階数です。図解の横の Python コードは、ノートブックの <code>rank</code> 関数とまったく同じです。<code>Fraction</code> で分数をそのまま正確に計算しているので、浮動小数点の誤差のせいで、本当は 0 の数を 0 でないと見誤ることがありません。</p>
+
+<figure class="viz" data-viz="appD-row-echelon">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code" aria-label="行基本変形で階数を求める Python コード">
+<li>def rank(A):</li>
+<li>    A = [[Fraction(v) for v in row] for row in A]</li>
+<li>    m, n = len(A), len(A[0])</li>
+<li>    r = 0                          # 次のピボットは行 r に置く</li>
+<li>    for c in range(n):</li>
+<li>        p = r</li>
+<li>        while p &lt; m and A[p][c] == 0:</li>
+<li>            p += 1</li>
+<li>        if p == m:</li>
+<li>            continue               # 列 c にはピボットがない</li>
+<li>        A[r], A[p] = A[p], A[r]    # 二つの行を入れ替える</li>
+<li>        for i in range(r + 1, m):</li>
+<li>            f = A[i][c] / A[r][c]</li>
+<li>            for j in range(c, n):</li>
+<li>                A[i][j] -= f * A[r][j]</li>
+<li>        r += 1</li>
+<li>    return r</li>
+  </ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の文章による説明だけでも内容は完全にわかります。</p></noscript>
+</figure>
+
+<p>「階数 2 の 3 × 3」の例 [[1, 2, 1], [2, 1, −1], [3, 3, 0]] を見てみましょう。列 0 のピボットは 1 です。行 1 から行 0 の 2 倍を引くと [0, −3, −3]、行 2 から行 0 の 3 倍を引いても [0, −3, −3] になります。列 1 のピボットは −3 で、行 2 から行 1 の 1 倍を引くと、行全体が 0 になります。列 2 には、ピボットにできる行がもう残っていません。したがって階数は 2 です。もとの行列を見直すと、行 2 はちょうど行 0 と行 1 の和になっていて、新しい情報を何ももたらしていません。消去法がそれを「見破った」わけです。この行列の行列式は 0 で、逆行列もありません。</p>
+<p>もう一つの例「逆行列をもつ 3 × 3」は [[2, 4, −2], [1, 2, 3], [3, 7, 1]] で、前の節で定義どおりに行列式を計算したものです。消去の途中で行を 1 回入れ替え、三つのピボットは 2、1、4 なので、行列式は (−1)<sup>1</sup> × 2 × 1 × 4 = −8 です。定義どおりに展開した結果と一致しますが、手間はずっと少なくて済みます。</p>
+
+<h2>正定値行列</h2>
+<p>最後の言葉は、最適化や統計、機械学習で特によく見かけるものです。対称行列 <var>A</var> が<strong>正定値（positive-definite）</strong>であるとは、0 でないどんなベクトル <var>x</var> についても、</p>
+<div class="formula"><var>x</var><sup>T</sup><var>A</var><var>x</var> &gt; 0</div>
+<p>が成り立つことです。≥ 0 しか保証されない場合は<strong>半正定値（positive-semidefinite）</strong>といいます。<var>f</var>(<var>x</var>) = <var>x</var><sup>T</sup><var>A</var><var>x</var> をおわんの形だと思ってください。正定値なら、おわんの底はちょうど原点にあり、どの方向に進んでも上り坂になります。だから「最小値を探す」問題で正定値行列が出てくると、「いちばん低い点は一つだけ」と保証されて、とても安心できるのです。</p>
+<p>たとえば [[2, −1], [−1, 2]] では、<var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> − 2<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 2<var>x</var><sub>1</sub><sup>2</sup> = <var>x</var><sub>0</sub><sup>2</sup> + <var>x</var><sub>1</sub><sup>2</sup> + (<var>x</var><sub>0</sub> − <var>x</var><sub>1</sub>)<sup>2</sup> です。三つの二乗の和なので、0 になるのは <var>x</var> = 0 のときだけです。よって正定値です。一方 [[1, 2], [2, 1]] は正定値ではありません。<var>x</var> = (1, −1) とすると、結果は −2 になります。</p>
+<p>覚えておくと役に立つ事実をいくつか挙げます。</p>
+<ul>
+  <li>正定値行列は必ず逆行列をもち、対角線上の数は必ず正です。</li>
+  <li>どんな行列 <var>A</var> についても、<var>A</var><sup>T</sup><var>A</var> は必ず半正定値です。<var>x</var><sup>T</sup><var>A</var><sup>T</sup><var>A</var><var>x</var> はベクトル <var>A</var><var>x</var> の長さの二乗だからです。<var>A</var> の各列が線形独立なら、正定値になります。</li>
+  <li>判定のしかた：対称行列が正定値であるのは、「行を入れ替えずに」消去したとき、ピボットがすべて正になるとき、かつそのときに限ります。[[2, −1], [−1, 2]] なら、ピボットは 2 と 2 − (1/2) = 3/2 で、どちらも正です。ノートブックの <code>is_positive_definite</code> はこの方法で書かれています。</li>
+</ul>
+<p>行列演算の章では、正定値行列が二回出てきます。一回目は、その LU 分解で行の入れ替えが要らない理由を説明するとき、二回目は最小二乗法で、正規方程式の解がただ一つに決まることを保証するときです。</p>
+
+<h2>まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>概念</th><th>ひとことで言うと</th><th>求め方</th><th>時間</th></tr></thead>
+  <tbody>
+    <tr><td>行列の積 <var>A</var><var>B</var></td><td>先に <var>B</var> の変形、次に <var>A</var> の変形</td><td>行と列を成分ごとに掛けて足す</td><td>Θ(<var>n</var><sup>3</sup>)、シュトラッセン法なら約 Θ(<var>n</var><sup>2.81</sup>)</td></tr>
+    <tr><td>転置 <var>A</var><sup>T</sup></td><td>行と列を入れ替える</td><td>位置をそのまま移す</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>逆行列 <var>A</var><sup>−1</sup></td><td>変形を元に戻す</td><td>LUP 分解してから <var>n</var> 個の方程式を解く</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td>行列式 det(<var>A</var>)</td><td>向きのついた面積（体積）の倍率</td><td>三角行列まで消去し、対角線を掛ける（符号に注意）</td><td>Θ(<var>n</var><sup>3</sup>)、定義どおり展開すると Θ(<var>n</var> · <var>n</var>!)</td></tr>
+    <tr><td>階数 rank(<var>A</var>)</td><td>本当に独立な行（または列）の個数</td><td>行階段形にしてピボットを数える</td><td>Θ(<var>m</var><var>n</var> · min(<var>m</var>, <var>n</var>))</td></tr>
+    <tr><td>正定値</td><td><var>x</var><sup>T</sup><var>A</var><var>x</var> がいつも 0 より大きい、おわんの形</td><td>行を入れ替えずに消去し、ピボットがすべて正</td><td>Θ(<var>n</var><sup>3</sup>)</td></tr>
+  </tbody>
+</table></div>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary><var>A</var> = [[1, 2], [3, 4]]、<var>B</var> = [[2, 0], [1, 1]] とします。<var>A</var><var>B</var> と <var>B</var><var>A</var> を計算してください。</summary>
+  <p><var>A</var><var>B</var> の左上は、<var>A</var> の行 0 [1, 2] と <var>B</var> の列 0 [2, 1] の内積で、1 × 2 + 2 × 1 = 4 です。同じやり方で四つの成分を計算すると、<var>A</var><var>B</var> = [[4, 2], [10, 4]] になります。</p>
+  <p><var>B</var><var>A</var> の左上は [2, 0] と [1, 3] の内積で 2 です。四つとも計算すると <var>B</var><var>A</var> = [[2, 4], [4, 6]] です。二つは一致しません。行列の積に交換法則がないことが、あらためて確かめられました。</p>
+</details>
+<details class="exercise">
+  <summary>(<var>A</var><var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup><var>A</var><sup>T</sup> となる理由を説明してください。</summary>
+  <p>両辺の (<var>i</var>, <var>j</var>) 成分を比べます。左辺は (<var>A</var><var>B</var>)<sup>T</sup>[<var>i</var>][<var>j</var>] = (<var>A</var><var>B</var>)[<var>j</var>][<var>i</var>] = ∑<sub><var>t</var></sub> <var>A</var>[<var>j</var>][<var>t</var>] · <var>B</var>[<var>t</var>][<var>i</var>] です。</p>
+  <p>右辺は ∑<sub><var>t</var></sub> <var>B</var><sup>T</sup>[<var>i</var>][<var>t</var>] · <var>A</var><sup>T</sup>[<var>t</var>][<var>j</var>] = ∑<sub><var>t</var></sub> <var>B</var>[<var>t</var>][<var>i</var>] · <var>A</var>[<var>j</var>][<var>t</var>] です。どの項も同じ二つの数の積で、書く順番が違うだけなので、両辺は等しくなります。もし <var>A</var><sup>T</sup><var>B</var><sup>T</sup> と書くと、多くの場合は形すら合いません（たとえば <var>A</var> が 2 × 3、<var>B</var> が 3 × 4 のとき）。これも、順番を逆にしなければならないことのヒントです。</p>
+</details>
+<details class="exercise">
+  <summary>[[3, 1], [5, 2]] の逆行列を求め、答えを確かめてください。</summary>
+  <p>行列式は 3 × 2 − 1 × 5 = 1 で 0 ではないので、逆行列をもちます。公式にあてはめると (1/1) × [[2, −1], [−5, 3]] = [[2, −1], [−5, 3]] です。</p>
+  <p>確かめてみましょう。[[3, 1], [5, 2]] に [[2, −1], [−5, 3]] を掛けると、左上は 3 × 2 + 1 × (−5) = 1、右上は 3 × (−1) + 1 × 3 = 0、左下は 5 × 2 + 2 × (−5) = 0、右下は 5 × (−1) + 2 × 3 = 1 で、単位行列になります。行列式がちょうど 1 なので、逆行列の成分はすべて整数です。</p>
+</details>
+<details class="exercise">
+  <summary>[[1, 2, 3], [0, 4, 5], [1, 0, 6]] の行列式を二通りの方法で計算してください。</summary>
+  <p>定義どおり行 0 に沿って展開すると、1 × (4 × 6 − 5 × 0) − 2 × (0 × 6 − 5 × 1) + 3 × (0 × 0 − 4 × 1) = 24 + 10 − 12 = 22 です。</p>
+  <p>消去法では、行 2 から行 0 を引いて [0, −2, 3] にします。列 1 のピボットは 4 で、行 2 から行 1 の −1/2 倍を引くと [0, 0, 3 + 5/2] = [0, 0, 11/2] になります。行の入れ替えはないので、対角線を掛けて 1 × 4 × 11/2 = 22 です。二つの方法の答えは一致します。</p>
+</details>
+<details class="exercise">
+  <summary>[[1, 2, 3], [2, 4, 6], [1, 1, 1]] の階数はいくつですか。また、0 でなく、<var>A</var><var>x</var> = 0 を満たすベクトル <var>x</var> を一つ見つけてください。</summary>
+  <p>行 1 はちょうど行 0 の 2 倍なので、消去すると行全体が 0 になります。行 0 と行 2 は比例していないので独立です。したがって階数は 2 で、この行列は特異であり、行列式は 0 です。</p>
+  <p>各列が線形従属なので、零ベクトル解が見つかるはずです。三つの列ベクトルは (1, 2, 1)、(2, 4, 1)、(3, 6, 1) です。<var>x</var> = (1, −2, 1) を試すと、(1 − 4 + 3, 2 − 8 + 6, 1 − 2 + 1) = (0, 0, 0) になります。つまり、列 0 と列 2 の和が、ちょうど列 1 の 2 倍になっています。</p>
+</details>
+<details class="exercise">
+  <summary>対称行列 [[2, 3], [3, 4]] は正定値ですか。</summary>
+  <p>行を入れ替えずに消去します。最初のピボットは 2 で、行 1 の乗数は 3/2、右下は 4 − (3/2) × 3 = −1/2 になります。負のピボットが現れたので、正定値ではありません。</p>
+  <p>反例を直接見つけることもできます。<var>x</var><sup>T</sup><var>A</var><var>x</var> = 2<var>x</var><sub>0</sub><sup>2</sup> + 6<var>x</var><sub>0</sub><var>x</var><sub>1</sub> + 4<var>x</var><sub>1</sub><sup>2</sup> で、<var>x</var> = (3, −2) とすると 18 − 36 + 16 = −2 &lt; 0 です。この行列の対角成分はどちらも正であることに注目してください。「対角線が正」は正定値であるための必要条件にすぎず、十分条件ではないのです。</p>
+</details>
+
+{{practice}}
+
+<h2>次に読むもの</h2>
+<p>ここでまとめた道具は、<a href="{{link:ch28}}">行列演算</a>の章でどれも活躍します。LUP 分解による連立方程式の解き方、逆行列の求め方、そして正規方程式を使った最小二乗法です。<a href="{{link:ch30}}">高速フーリエ変換</a>の章も、とびきりきれいな「行列とベクトルの積」の一つとして見ることができます。これで付録はおしまいです。最初からここまで読み進めてきたなら、本当にお疲れさまでした。気分を変えて最初から復習したくなったら、<a href="{{link:ch01}}">アルゴリズムの役割</a>に戻ってもいいですし、<a href="{{root}}#contents">目次</a>から好きな章を選んでもう一度読んでみるのもおすすめです。</p>

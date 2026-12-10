@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幅優先探索（BFS）をわかりやすく図解：迷路で最短経路を見つける仕組みと Python 実装｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="自分で壁を置ける迷路で、幅優先探索（BFS）が池の波紋のように一周ずつ広がる様子を見てみましょう。キューの役割、BFS が必ず最短経路を見つける理由、計算量 O(V + E) をやさしく解説します。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/graph/bfs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/bfs/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/bfs/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/bfs/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/bfs/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="幅優先探索（BFS）">
+<meta property="og:description" content="自分で壁を置ける迷路で、幅優先探索（BFS）が池の波紋のように一周ずつ広がる様子を見てみましょう。キューの役割、BFS が必ず最短経路を見つける理由、計算量 O(V + E) をやさしく解説します。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/graph/bfs/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "幅優先探索（BFS）",
+   "description": "自分で壁を置ける迷路で、幅優先探索（BFS）が池の波紋のように一周ずつ広がる様子を見てみましょう。キューの役割、BFS が必ず最短経路を見つける理由、計算量 O(V + E) をやさしく解説します。",
+   "url": "https://algorithm.sectools.tw/ja/graph/bfs/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "幅優先探索",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT6M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "第 20 章　基本的なグラフアルゴリズム",
+     "item": "https://algorithm.sectools.tw/ja/graph/elementary/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "幅優先探索",
+     "item": "https://algorithm.sectools.tw/ja/graph/bfs/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch20-bfs" class="kind-section">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../graph/bfs/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/bfs/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/graph/bfs/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs" aria-current="page">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VI">第 VI 部　グラフアルゴリズム</a></li><li><a href="../../../ja/graph/elementary/">第 20 章　基本的なグラフアルゴリズム</a></li><li aria-current="page">幅優先探索</li></ol></nav>
+<p class="eyebrow">第 20 章「基本的なグラフアルゴリズム」の節</p>
+<h1>幅優先探索（BFS）</h1>
+
+<ul class="chips"><li>約 6 分</li><li>インタラクティブ図解 × 1</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">幅優先探索（Breadth-First Search、よく BFS と略されます）は、「グラフ」を調べるいちばん基本的な方法の一つです。その動きは、池に小石を投げ入れたときの様子によく似ています。波紋が真ん中から生まれて、一周、また一周と、穏やかに、そして順序よく外へ広がっていくのです。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>あなたはいま迷路の入口に立っていて、出口まで最少で何歩かかるかを知りたいとします。友だちに手伝ってもらいましょう。最初の 1 分で、「一歩」で行ける場所をすべて調べます。次の 1 分で、そこからさらに進んで、「二歩」で行ける場所をすべて調べます。その次の 1 分では「三歩」の場所を……という具合です。</p>
+<p>こうして一周ずつ外へ調べていくと、ある周ではじめて出口に行き当たったとき、「最少でこれだけの歩数が必要だ」と自信をもって言えます。それより少ない歩数で行ける場所は、前の周までにすべて調べ終わっていて、そこに出口はなかったからです。</p>
+<p>これが幅優先探索の核心です。<strong>近い場所をすべて見終えてから、遠い場所を見に行く。</strong>「幅優先」という名前は、一本の道を行き止まりまで進むのではなく、まず「横の広がり」の方向へ展開していく、という意味なのです。</p>
+
+<h2 id="s2">「グラフ」とは？</h2>
+<p>アルゴリズムの世界で「グラフ」というと、いくつかの<strong>頂点</strong>と、それらを結ぶ<strong>辺</strong>の集まりのことを指します。都市と道路、Web ページとリンク、人と人との友だち関係は、どれもグラフとして描けます。</p>
+<p>迷路もグラフの一種です。通れるマス一つひとつが頂点で、上下左右に隣り合っていてどちらも壁でない二つのマスの間に、辺が一本あります。つまり迷路でいちばん短い道を探すことは、グラフの上で二つの頂点を結ぶ最短経路を探すことと同じなのです。</p>
+
+<h2 id="s3">インタラクティブ図解</h2>
+<p>これは自分で設計できる迷路です。<strong>好きなマスをクリックすると、壁を置いたり取り除いたりできます。</strong>変更するたびに、図解は最初から計算し直します。黄色のマスはキューに並んで順番を待っているマス、赤は今まさに処理しているマス、水色はもう探索し終えた場所で、最後に濃い青紫色で示されるのが見つかった最短経路です。</p>
+<p>再生しているあいだは、黄色の輪に注目してみてください。それが外へ広がっていく波紋です。また、目的地（G）を壁でぐるりと囲んでしまって、BFS がどうやって「たどり着けない」と確かめるのかも試してみましょう。</p>
+
+<figure class="viz" data-viz="bfs">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="幅優先探索の Python コード"><li><span class="tok-k">from</span> collections <span class="tok-k">import</span> deque</li><li></li><li><span class="tok-k">def</span> <span class="tok-f">bfs</span>(grid, start, goal):</li><li>    queue = deque([start])</li><li>    parent = {start: <span class="tok-k">None</span>}  <span class="tok-c"># 「発見済み」の印も兼ねる</span></li><li>    <span class="tok-k">while</span> queue:</li><li>        u = queue.popleft()</li><li>        <span class="tok-k">if</span> u == goal:</li><li>            <span class="tok-k">return</span> path_to(parent, u)</li><li>        <span class="tok-k">for</span> v <span class="tok-k">in</span> open_neighbors(grid, u):</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> parent:</li><li>                parent[v] = u</li><li>                queue.append(v)</li><li>    <span class="tok-k">return</span> <span class="tok-k">None</span>  <span class="tok-c"># たどり着けない</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h2 id="s4">一歩ずつ分解してみよう</h2>
+<p>BFS のいちばん大切な相棒は、<strong>キュー（queue）</strong>と呼ばれるデータ構造です。キューはお店の前の行列のようなもので、新しく来た人は列の最後に並び、いちばん先に来た人から順にサービスを受けます。この「先入れ先出し」の性質のおかげで、出発点に近いマスから先に処理されることが保証されます。</p>
+<p>はじめに、出発点をキューに入れます。あとは同じことをくり返すだけです。キューの先頭からマスを一つ取り出し、その上下左右の四つの隣を見ます。壁ではなく、まだ発見されていない隣のマスそれぞれについて、三つのことをします。「発見済み」の印をつけること、「どのマスから来たか」（これが <code>parent</code> です）を記録すること、そしてキューの最後に入れることです。</p>
+<p>「発見済みの印をつける」ステップはとても重要です。これがないと、同じマスが何度もキューに入れられてしまい、ひどいときには二つのマスの間を行ったり来たりして、いつまでたっても止まらなくなります。</p>
+<p>キューから取り出したマスが目的地だったら、そこで終わりにできます。このとき、各マスに記録した <code>parent</code> を目的地から出発点までたどっていけば、最短経路の全体を描き出せます。</p>
+
+<h2 id="s5">なぜ必ず最短なの？</h2>
+<p>キューは先入れ先出しなので、BFS はまず距離 0 のマス（出発点だけです）をすべて処理し、次に距離 1 のマスをすべて、その次に距離 2 のマスを……という順で処理していきます。言いかえると、マスが取り出される順番は、距離が近いものから遠いものへと進み、決して逆戻りしません。</p>
+<p>ですから、目的地がはじめて取り出されたとき、その距離はありうるすべての道のりの中で最短です。もしもっと短い道があったなら、目的地はもっと前の周で見つかっていたはずです。</p>
+<div class="note">ひとつ気をつけてほしいのは、この保証が成り立つのは「どの一歩もコストが同じ」ときだけだということです。迷路で一マス進むごとに一歩と数える場合がそうです。道によって長さが違うときは、次の記事で紹介するダイクストラ法が必要になります。</div>
+
+<h2 id="s6">どれくらい時間がかかる？</h2>
+<p>グラフに <var>V</var> 個の頂点と <var>E</var> 本の辺があるとします。どの頂点も、キューに入るのは多くて一回、取り出されるのも一回だけです。そしてどの辺も、両端からそれぞれ多くて一回ずつ調べられるだけです。なので BFS の時間計算量は <strong>O(<var>V</var> + <var>E</var>)</strong>、つまりグラフの大きさに比例します。キュー、印、<code>parent</code> に必要な領域は O(<var>V</var>) です。</p>
+<p>迷路でいえば、各マスの隣は多くて 4 つなので、辺の本数はマスの数の 4 倍を超えません。全体の時間は、マスの数に比例することになります。</p>
+
+<h2 id="s7">ほかにどこで使えるの？</h2>
+<ul>
+  <li><strong>SNS の「何人たどればつながるか」。</strong>あなたから BFS をすれば、一人ひとりがあなたから友だち関係を何段たどった先にいるかが分かります。</li>
+  <li><strong>Web クローラー。</strong>あるページから出発して、まずそこからリンクされているページをすべて見て、次にそれらのページからリンクされているページを見ていきます。</li>
+  <li><strong>ゲームやパズル。</strong>盤面の状態一つひとつを頂点と考えれば、BFS でパズルを解くのに最少で何手かかるかが分かります。</li>
+  <li><strong>グラフがつながっているかの確認。</strong>どれか一つの頂点から BFS をして、最後までにすべての頂点を訪れなかったら、グラフはいくつかの部分に分かれているということです。</li>
+</ul>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch20a-bfs.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">from</span> collections <span class="tok-k">import</span> deque
+
+
+<span class="tok-k">def</span> <span class="tok-f">bfs_distances</span>(graph, source):
+    <span class="tok-s">&quot;&quot;&quot;graph：隣接リスト（dict、頂点 → 隣の頂点の list）。source からたどり着ける各頂点 → 最少歩数 の dict を返す。&quot;&quot;&quot;</span>
+    dist = {source: <span class="tok-n">0</span>}
+    queue = deque([source])
+    <span class="tok-k">while</span> queue:
+        u = queue.popleft()
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph.get(u, []):
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> dist:               <span class="tok-c"># v をはじめて発見した</span>
+                dist[v] = dist[u] + <span class="tok-n">1</span>       <span class="tok-c"># u より一歩だけ遠い</span>
+                queue.append(v)
+    <span class="tok-k">return</span> dist
+
+
+<span class="tok-k">def</span> <span class="tok-f">shortest_path</span>(graph, source, target):
+    <span class="tok-s">&quot;&quot;&quot;source から target への最短経路を一本（list）返す。たどり着けなければ None を返す。&quot;&quot;&quot;</span>
+    parent = {source: <span class="tok-k">None</span>}            <span class="tok-c"># parent は「発見済み」の印も兼ねる</span>
+    queue = deque([source])
+    <span class="tok-k">while</span> queue:
+        u = queue.popleft()
+        <span class="tok-k">if</span> u == target:                <span class="tok-c"># 終点を取り出した時点で、その距離は最短に確定している</span>
+            <span class="tok-k">break</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> graph.get(u, []):
+            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> parent:
+                parent[v] = u
+                queue.append(v)
+    <span class="tok-k">if</span> target <span class="tok-k">not</span> <span class="tok-k">in</span> parent:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>
+    path = []
+    node = target
+    <span class="tok-k">while</span> node <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:            <span class="tok-c"># parent をたどって始点まで戻る</span>
+        path.append(node)
+        node = parent[node]
+    path.reverse()
+    <span class="tok-k">return</span> path</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>幅優先探索（BFS）</strong><span>ch20a-bfs.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch20a-bfs.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch20a-bfs.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch20a-bfs.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch20a-bfs.ipynb" download="ch20a-bfs.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s8">練習問題</h2>
+<details class="exercise">
+  <summary>キューを「後入れ先出し」のスタック（stack）に取り替えたら、どうなるでしょう？</summary>
+  <p>探索の順番が「一本の道を行けるところまで進み、行き止まりになったら引き返す」に変わります。これはもう一つの方法、深さ優先探索（DFS）の雰囲気です。たどり着けるマスはやはりすべて回れますが、はじめて目的地に行き当たったときの道が、最短だとは限らなくなります。</p>
+</details>
+<details class="exercise">
+  <summary>壁が一つもない 5 × 5 のマス目の迷路で、左上から右下まで行くには、最短で何歩かかるでしょう？</summary>
+  <p>8 歩です。右へ 4 歩、下へ 4 歩で、順番は自由に入れ替えてかまいません。このように上下左右にしか動けないときの距離を、マンハッタン距離といいます。</p>
+</details>
+<details class="exercise">
+  <summary>「取り出したとき」ではなく、「キューに入れたとき」に発見済みの印をつけるのはなぜでしょう？</summary>
+  <p>取り出すときまで待って印をつけると、同じマスが取り出される前に、いくつもの隣のマスから何度もキューに入れられてしまうことがあり、時間も領域も大きく無駄になります。入れたその瞬間に印をつければ、どのマスもキューに入るのは一回だけだと保証できます。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/439.pdf">UVa 439 - Knight Moves</a><span class="p-algo">幅優先探索（BFS）で 8 × 8 の盤上の最少手数を求める</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva439_knight_moves.py">解法を見る →</a></li>
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/5/532.pdf">UVa 532 - Dungeon Master</a><span class="p-algo">三次元の幅優先探索（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva532_dungeon_master.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/binary-tree-level-order-traversal/">102. Binary Tree Level Order Traversal</a><span class="p-algo">幅優先探索（BFS、1 層ずつまとめて処理）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0102_binary_tree_level_order_traversal.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/word-ladder/">127. Word Ladder</a><span class="p-algo">幅優先探索（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0127_word_ladder.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/number-of-islands/">200. Number of Islands</a><span class="p-algo">幅優先探索（BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0200_number_of_islands.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/rotting-oranges/">994. Rotting Oranges</a><span class="p-algo">多始点の幅優先探索（multi-source BFS）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0994_rotting_oranges.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-path-in-binary-matrix/">1091. Shortest Path in Binary Matrix</a><span class="p-algo">幅優先探索（BFS、8 方向）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1091_shortest_path_in_binary_matrix.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s9">次に学ぶこと</h2>
+<p>BFS は、どの一歩もコストが同じだと仮定しています。けれど実際の地図では、長い道もあれば短い道もあります。次の記事の<a href="../../../ja/graph/dijkstra/">ダイクストラ法（最短経路アルゴリズム）</a>では、BFS の考え方をもう一歩先へ進めて、距離のある地図の上でも本当に最短の道を見つけられるようにします。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch20-bfs"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/graph/elementary/"><small>前へ · 第 20 章</small><span>基本的なグラフアルゴリズム</span></a><a class="next" href="../../../ja/graph/minimum-spanning-trees/"><small>次へ · 第 21 章</small><span>最小全域木</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">「グラフ」とは？</a></li><li><a href="#s3">インタラクティブ図解</a></li><li><a href="#s4">一歩ずつ分解してみよう</a></li><li><a href="#s5">なぜ必ず最短なの？</a></li><li><a href="#s6">どれくらい時間がかかる？</a></li><li><a href="#s7">ほかにどこで使えるの？</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s8">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s9">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!--
+{
+  "id": "ch03",
+  "kind": "chapter",
+  "chapter": "ch03",
+  "notebooks": [
+    "ch03-big-o"
+  ],
+  "slug": "basics/big-o/",
+  "title": "計算量とオーダー記法をわかりやすく：Big-O・Ω・Θ を直感から正確な定義まで図解",
+  "h1": "実行時間の特徴づけ：直感から O・Ω・Θ へ",
+  "nav": "計算量",
+  "desc": "身近な例で計算量の直感をつかみ、O・Ω・Θ・o・ω の正確な定義と定数 c、n₀ の意味を一歩ずつ学びます。インタラクティブな図で n₀ を自分で見つけ、多項式・対数・指数・階乗・反復対数の増え方もまとめます。",
+  "card": "ステップを数える直感から、O・Ω・Θ の正確な定義とよく出る関数の増え方まで。"
+}
+-->
+<p class="lede">個々のアルゴリズムを学ぶ前に、一見かんたんそうなことについて話しておきましょう。ある方法が「速い」とは、どう言えばよいのでしょうか？この問いの答えには、アルゴリズムの世界でいちばん大切な考え方が隠れています。</p>
+
+<h2>身近な問題から始めよう</h2>
+<p>写真の束から、ある 1 枚を探したいとします。写真が 10 枚しかなければ、どんな方法でもたぶん数秒で見つかります。でも 1 万枚、100 万枚あったらどうでしょう？そうなると「方法」そのものの差が大きく広がります。余裕のままの方法もあれば、あきらめたくなるほど遅くなる方法もあります。</p>
+<p>ですから、アルゴリズムの速さを話すとき、本当に気になるのは「10 件のデータで何秒かかるか」ではなく、「データが増えるにつれて、必要な時間がどう大きくなっていくか」であることがほとんどです。この「大きくなり方」こそが、計算量が表そうとしているものです。</p>
+
+<h2>ストップウォッチではなく、ステップを数える</h2>
+<p>「ストップウォッチで測ればいいのでは？」と思うかもしれません。時間を測ることにももちろん意味はありますが、ほかの要因に左右されやすいのです。コンピュータが新しいか古いか、そのときほかのプログラムが動いているか、どのプログラミング言語を使っているか。同じコードでも、コンピュータが違えば何倍も差が出ることがあります。</p>
+<p>そこで、もっと安定した見方をします。アルゴリズムが「基本的な動作」をおよそ何回するかを数えるのです。たとえば二つの数を比べる、二つの位置を入れ替える、1 マスを読む、といった動作です。データの数を <var>n</var> とすれば、必要な動作の回数を <var>n</var> を使った式で書いてみます。そうすれば、どのコンピュータでも、同じものさしで方法を比べられます。</p>
+
+<h2>Big-O が言いたいのは「大きな流れ」</h2>
+<p>ある方法に 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 回の動作が必要だとします。<var>n</var> が小さいうちはどの項も効いてきますが、<var>n</var> が 1 万や 100 万になると、<var>n</var><sup>2</sup> の項が大きくなりすぎて、ほかの部分はほとんど無視できるようになります。前についている係数 3 も影響はしますが、「データが 2 倍になれば、時間はおよそ 4 倍になる」という増え方の形は変えません。</p>
+<p>Big-O 記法は、この大きな流れを取り出して書く方法です。この方法の計算量は <strong>O(<var>n</var><sup>2</sup>)</strong> だ、と言います。だいたい「データが十分多いとき、必要な動作の回数は多くても <var>n</var><sup>2</sup> と同じくらいの規模」という意味です。数学の厳密な定義はもう少し正確です（このページの後半「直感から正確な定義へ」でていねいに説明します）が、学び始めのうちは「いちばん速く増える項だけを見て、定数倍は無視する」という直感をつかめば、もう十分です。</p>
+
+<h2>やってみよう：n がだんだん大きくなると</h2>
+<p>下の小さな道具は、よく出てくるいくつかの計算量について、データ量ごとにおよそ何回の動作が必要かを計算してくれます。コンピュータが 1 秒に 1 億回の基本動作をこなせるとして、だいたいどれくらいの時間がかかるかにも換算します。データ量をゆっくり右へ動かして、どの方法が余裕で、どの方法が苦しくなってくるかを見てみましょう。</p>
+
+<figure class="viz" data-viz="growth">
+  <div class="viz-stage"></div>
+  <figcaption>棒の長さは対数目盛りで描いています。そうしないと、いちばん速く増えるものがほかの棒を押しつぶして、ほとんど見えなくしてしまうからです。実際の時間はコンピュータや書き方で変わるので、ここでの数字は直感をつかむための見積もりです。</figcaption>
+  <noscript><p>このインタラクティブな道具を使うには JavaScript が必要です。でも、下の表に同じ考え方をまとめています。</p></noscript>
+</figure>
+
+<p>ちょっと驚くことに気づくかもしれません。データが 100 万件になると、O(<var>n</var> log <var>n</var>) の方法は 1 秒もかからないのに、O(<var>n</var><sup>2</sup>) の方法は何時間も待たされ、O(2<sup><var>n</var></sup>) の方法は宇宙が終わるまで待っても終わりません。私たちがよりよいアルゴリズムを学ぶために時間をかけるのは、このためです。データが多いとき、よい方法は「ちょっと速い」のではなく、「できる」と「できない」の違いになるのです。</p>
+
+<h2>よく出てくる増え方</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>計算量</th><th>ふつうの言葉で言うと</th><th>身近な例・このサイトの例</th></tr></thead>
+  <tbody>
+    <tr><td>O(1)</td><td>データがいくら多くても、動作の回数はほぼ同じ</td><td>本の最初のページを開く</td></tr>
+    <tr><td>O(log <var>n</var>)</td><td>データが 2 倍になっても、1 ステップ増えるだけ</td><td><a href="{{link:ch02-binary-search}}">二分探索</a>、辞書を引く</td></tr>
+    <tr><td>O(<var>n</var>)</td><td>データが 2 倍になれば、時間も 2 倍</td><td>最初から最後まで出席をとる</td></tr>
+    <tr><td>O(<var>n</var> log <var>n</var>)</td><td>線形より少しだけ多く、まだとても効率的</td><td><a href="{{link:ch02-merge-sort}}">マージソート</a>、平均の場合の<a href="{{link:ch07}}">クイックソート</a></td></tr>
+    <tr><td>O(<var>n</var><sup>2</sup>)</td><td>データが 2 倍になれば、時間は 4 倍</td><td><a href="{{link:ch02-bubble-sort}}">バブルソート</a>、<a href="{{link:ch02-insertion-sort}}">挿入ソート</a>、全員がほかの全員と 1 回ずつ握手する</td></tr>
+    <tr><td>O(2<sup><var>n</var></sup>)</td><td>データが 1 件増えるごとに、時間が倍になる</td><td>考えられる組み合わせを全部試す</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>いくつかのやさしい注意</h2>
+<p><strong>定数が大切でないわけではなく、Big-O が気にする範囲の外にあるだけです。</strong>同じ O(<var>n</var>) の二つの方法でも、実際の速さが何倍も違うことはあります。Big-O が見分けてくれるのは「クラス」の違いです。同じクラスのなかでどちらが速いかは、やはり実際に測ってみないとわかりません。</p>
+<p><strong>同じアルゴリズムでも、いくつかの場合があります。</strong>たとえば挿入ソートは、データがほぼ並んでいるときはとても速く、完全に逆順のときは遅くなります。そのため「最良の場合」「平均の場合」「最悪の場合」を分けて考えることがよくあります。特に断りがなければ、ふつうは最悪の場合を指します。どんなに運が悪くてもこれより遅くはならない、という保証のようなものだからです。</p>
+<p><strong>時間だけがコストではありません。</strong>アルゴリズムは時間を使うだけでなく、メモリも使います。メモリの使用量を表すものを「空間計算量」と呼び、書き方は時間の計算量と同じです。少し多めのメモリを使って速さを手に入れることもあり、これはアルゴリズムを設計するときによくあるトレードオフです。</p>
+
+<h2>直感から正確な定義へ</h2>
+<p>ここまでは「いちばん速く増える項だけを見て、定数倍は無視する」という直感に頼ってきました。たいていはこの直感で十分ですが、「<var>n</var> log <var>n</var> と <var>n</var><sup>1.1</sup> はどちらが大きい？」「挿入ソートは O(<var>n</var><sup>2</sup>) なの、それとも O(<var>n</var>) なの？」といった微妙な問いに出会うと、直感だけでは足りなくなります。そんなときは、もう少し正確に言う必要があります。</p>
+<p>この節では、五つの<strong>漸近記法</strong>（asymptotic notation）、O・Ω・Θ・o・ω を紹介します。「漸近」とは「<var>n</var> がどんどん大きくなったときの姿だけを気にする」という意味です。どれも関数について述べるもので、たとえばあるアルゴリズムの最悪実行時間 <var>T</var>(<var>n</var>) が対象になります。ここでは <var>n</var> が十分大きくなってからは負にならない関数だけを考えます。実行時間やメモリの使用量は、この条件を満たしています。</p>
+<p>記号に驚かないでください。どの定義も、ふつうの言葉の一文をていねいに言い直しているだけです。「ある点から先（<var>n</var><sub>0</sub>）は、決まった倍率（<var>c</var>）をかけてよければ、一方の関数がもう一方をずっと押さえこめる」。</p>
+
+<h2>上界：O 記法</h2>
+<aside class="callout def"><p class="callout-title">定義：O 記法</p><p>正の定数 <var>c</var> と <var>n</var><sub>0</sub> を見つけて、<var>n</var> ≥ <var>n</var><sub>0</sub> であるどの <var>n</var> についても 0 ≤ <var>f</var>(<var>n</var>) ≤ <var>c</var> · <var>g</var>(<var>n</var>) が成り立つようにできるとき、<var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>)) と書き、「<var>f</var> は <var>g</var> のビッグオー」と読みます。</p></aside>
+<p>二つの定数には、それぞれ役割があります。<var>c</var> は <var>g</var> を何倍かに引き伸ばすことを許します。もともと定数倍は気にしないからです。<var>n</var><sub>0</sub> は最初の短い区間を無視することを許します。<var>n</var> が大きいときの姿だけを気にするからです。こうした <var>c</var> と <var>n</var><sub>0</sub> の組が<strong>一組</strong>見つかれば、定義は満たされます。この数の組は、その主張を証言してくれるので、よく「証人（witness）」と呼ばれます。</p>
+<p>さきほどの例 <var>f</var>(<var>n</var>) = 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 で試してみましょう。これが O(<var>n</var><sup>2</sup>) であることを示したいとします。</p>
+<ul>
+  <li><strong>証人その 1：<var>c</var> = 4。</strong>3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 ≤ 4<var>n</var><sup>2</sup> にするには、<var>n</var><sup>2</sup> − 5<var>n</var> − 20 ≥ 0 であればよいです。この 2 次不等式を解くと <var>n</var> ≥ 7.62… で成り立つので、<var>n</var><sub>0</sub> = 8 とします。実際に確かめると、<var>n</var> = 7 では左辺 202、右辺 196 でまだだめですが、<var>n</var> = 8 では左辺 252、右辺 256 で、ここから先はずっと成り立ちます。</li>
+  <li><strong>証人その 2：<var>c</var> = 28。</strong><var>n</var> ≥ 1 なら 5<var>n</var> ≤ 5<var>n</var><sup>2</sup>、20 ≤ 20<var>n</var><sup>2</sup> なので、<var>f</var>(<var>n</var>) ≤ 3<var>n</var><sup>2</sup> + 5<var>n</var><sup>2</sup> + 20<var>n</var><sup>2</sup> = 28<var>n</var><sup>2</sup> となり、<var>n</var><sub>0</sub> = 1 で十分です。</li>
+</ul>
+<p>どちらの証人も正しいです。<var>c</var> を大きくとるほど、<var>n</var><sub>0</sub> はたいてい小さくできます。証明では、いちばん計算しやすい組を選べばよいのです。</p>
+<p>反対に、ある関数が O(<var>g</var>) <strong>ではない</strong>ことを示すには、「<var>c</var> と <var>n</var><sub>0</sub> をどう選んでもだめ」だと示す必要があります。たとえば <var>n</var><sup>3</sup>/6 は O(<var>n</var><sup>2</sup>) ではありません。もし <var>n</var><sup>3</sup>/6 ≤ <var>c</var><var>n</var><sup>2</sup> なら、両辺を <var>n</var><sup>2</sup> で割って <var>n</var> ≤ 6<var>c</var> となります。でも <var>c</var> は決まった数なので、<var>n</var> が 6<var>c</var> より大きく（そして <var>n</var><sub>0</sub> より大きく）なったとたん、不等式は破れます。<var>c</var> をどれだけ大きくしても、しばらく持ちこたえるだけです。</p>
+<aside class="callout think"><p class="callout-title">この「=」は等号ではない</p><p><var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>)) の等号は、左から右へしか読めません。もっと正確には、O(<var>g</var>(<var>n</var>)) は「<var>c</var> · <var>g</var>(<var>n</var>) で押さえこめる関数をすべて集めた集合」で、<var>f</var> はその一員だと考えます。ですから <var>n</var> = O(<var>n</var><sup>2</sup>) は正しいですが、逆に O(<var>n</var><sup>2</sup>) = <var>n</var> と書くと意味をなしません。みんなが等号を使うのは、書きやすいからにすぎません。</p></aside>
+
+<h2>下界：Ω 記法</h2>
+<aside class="callout def"><p class="callout-title">定義：Ω 記法</p><p>正の定数 <var>c</var> と <var>n</var><sub>0</sub> を見つけて、<var>n</var> ≥ <var>n</var><sub>0</sub> であるどの <var>n</var> についても 0 ≤ <var>c</var> · <var>g</var>(<var>n</var>) ≤ <var>f</var>(<var>n</var>) が成り立つようにできるとき、<var>f</var>(<var>n</var>) = Ω(<var>g</var>(<var>n</var>)) と書き、「ビッグオメガ」と読みます。</p></aside>
+<p>Ω は O のちょうど裏返しで、「<var>f</var> は少なくとも <var>g</var> くらいの大きさがある」と言っています。たとえば 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 ≥ 3<var>n</var><sup>2</sup> はどの <var>n</var> ≥ 1 でも成り立つので、<var>c</var> = 3、<var>n</var><sub>0</sub> = 1 とすれば Ω(<var>n</var><sup>2</sup>) です。</p>
+<p>もう少し面白い例を見てみましょう。2<sup><var>n</var></sup> = Ω(<var>n</var><sup>3</sup>) です。<var>c</var> = 1 として、2<sup><var>n</var></sup> ≥ <var>n</var><sup>3</sup> がどこから成り立つかを見ます。<var>n</var> = 1 では 2 ≥ 1 で正しいのですが、<var>n</var> = 2 から 9 までは成り立ちません（たとえば <var>n</var> = 9 では 512 は 729 より小さい）。<var>n</var> = 10 で 1,024 ≥ 1,000 となり、そこから先は二度と負けません。定義は「<var>n</var> ≥ <var>n</var><sub>0</sub> であるすべての <var>n</var>」で成り立つことを求めるので、<var>n</var><sub>0</sub> は 1 ではなく 10 にしなければなりません。</p>
+<p>Ω はアルゴリズムの分析でとても役に立ちます。「このアルゴリズムには少なくともこれだけの時間がかかる」と言えるからです。たとえば、どんなソートのアルゴリズムも、すべての数を少なくとも 1 回は見なければならないので、実行時間は必ず Ω(<var>n</var>) です。第 8 章では、もっと強い結果を証明します。「大きさを比べる」ことだけで並べるアルゴリズムは、最悪の場合に必ず Ω(<var>n</var> log <var>n</var>) かかるのです。</p>
+
+<h2>ちょうどよい：Θ 記法</h2>
+<aside class="callout def"><p class="callout-title">定義：Θ 記法</p><p>正の定数 <var>c</var><sub>1</sub>、<var>c</var><sub>2</sub>、<var>n</var><sub>0</sub> を見つけて、<var>n</var> ≥ <var>n</var><sub>0</sub> であるどの <var>n</var> についても 0 ≤ <var>c</var><sub>1</sub> · <var>g</var>(<var>n</var>) ≤ <var>f</var>(<var>n</var>) ≤ <var>c</var><sub>2</sub> · <var>g</var>(<var>n</var>) が成り立つようにできるとき、<var>f</var>(<var>n</var>) = Θ(<var>g</var>(<var>n</var>)) と書き、「ビッグシータ」と読みます。</p></aside>
+<p>Θ は <var>f</var> を 2 本の曲線ではさみます。上が <var>c</var><sub>2</sub> · <var>g</var>、下が <var>c</var><sub>1</sub> · <var>g</var> です。定義からすぐに、とても大切な事実がわかります。</p>
+<div class="formula"><var>f</var>(<var>n</var>) = Θ(<var>g</var>(<var>n</var>))　⇔　<var>f</var>(<var>n</var>) = O(<var>g</var>(<var>n</var>)) かつ <var>f</var>(<var>n</var>) = Ω(<var>g</var>(<var>n</var>))</div>
+<p>たとえば 4<var>n</var> log<sub>2</sub> <var>n</var> + 10 = Θ(<var>n</var> log <var>n</var>) です。下界は <var>c</var><sub>1</sub> = 4 とします。余分な 10 は <var>f</var> を大きくするだけなので、<var>n</var> = 1 から成り立ちます。上界は <var>c</var><sub>2</sub> = 5 とします。4<var>n</var> log<sub>2</sub> <var>n</var> + 10 ≤ 5<var>n</var> log<sub>2</sub> <var>n</var>、つまり <var>n</var> log<sub>2</sub> <var>n</var> ≥ 10 が必要です。<var>n</var> = 4 では 8 で少し足りず、<var>n</var> = 5 では約 11.6 で足ります。なので <var>n</var><sub>0</sub> = 5 です。</p>
+
+<h3>「挿入ソートは O(n²)」と言うときは気をつけて</h3>
+<p>正確な定義を手に入れたので、次の文のどれが正しいかを見分けられます。</p>
+<ul>
+  <li>「挿入ソートの実行時間は O(<var>n</var><sup>2</sup>) である。」<strong>正しい。</strong>入力がどんな形でも、ある <var>c</var><var>n</var><sup>2</sup> を超えることはありません。</li>
+  <li>「挿入ソートの実行時間は Ω(<var>n</var>) である。」<strong>正しい。</strong>入力がもう並んでいても、すべての数を 1 回は見なければなりません。</li>
+  <li>「挿入ソートの実行時間は Θ(<var>n</var><sup>2</sup>) である。」<strong>正しくない。</strong>少なくとも、どんな入力についてもそう言えるわけではありません。もう並んだ入力なら Θ(<var>n</var>) で済みます。</li>
+  <li>「挿入ソートの<strong>最悪の場合の</strong>実行時間は Θ(<var>n</var><sup>2</sup>) である。」<strong>正しい。</strong>これがいちばん正確な言い方です。</li>
+</ul>
+<p>ふだんの会話や面接、ネットの多くの記事では、O を Θ の意味で使うことがよくあります。たとえば「マージソートは O(<var>n</var> log <var>n</var>)」と言うとき、本当に言いたいのは、ちょうどそのクラスだということです。それで大きな問題はありませんが、読むときには知っておいてください。O そのものが保証するのは「これより遅くはならない」ことだけで、実際にはずっと速いこともありえるのです。</p>
+
+<h2>c と n₀ を自分で見つけよう</h2>
+<p>下の道具は、<var>f</var>(<var>n</var>) と <var>c</var> · <var>g</var>(<var>n</var>) を同じグラフに描きます。<var>f</var>、<var>g</var> と確かめたい関係を選び、<var>c</var> のスライダーを動かしてみてください。グラフの緑の部分は「ここから先は不等式がずっと成り立つ」ところで、そのいちばん左の破線が <var>n</var><sub>0</sub> です。赤い部分は不等式が成り立たない <var>n</var> です。Θ を選ぶと <var>c</var><sub>1</sub> が増え、<var>f</var> を <var>c</var><sub>1</sub> · <var>g</var> と <var>c</var><sub>2</sub> · <var>g</var> の間に同時にはさまなければなりません。</p>
+
+<figure class="viz" data-viz="ch03-bounds">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">f、g と関係を選んで c のスライダーを動かし、n₀ がどこに来るか見てみましょう。</p>
+  <figcaption>図解は、描かれている範囲よりずっと広い範囲（10¹⁵ くらいまで）を確かめているので、「画面の外で逆転する」ような場合にもだまされません。</figcaption>
+  <noscript><p>このインタラクティブな道具を使うには JavaScript が必要です。でも、上の例で同じ計算を書き出しています。</p></noscript>
+</figure>
+
+<p>試してみる価値のある実験をいくつか挙げます。</p>
+<ul>
+  <li>最初の 3<var>n</var><sup>2</sup> + 5<var>n</var> + 20 と <var>n</var><sup>2</sup> のまま、<var>c</var> を 4 からゆっくり大きくして、<var>n</var><sub>0</sub> が左へ動くのを見てください。次に <var>c</var> を 3 より小さくすると、<var>n</var> をどれだけ大きくしても押さえこめないことがわかります。</li>
+  <li>「n³ / 6 は O(n²) ではない」を押して、<var>c</var> を 1,000 まで上げてみてください。大きくするたびに左側に緑の部分が一瞬現れますが、最後には必ず赤に追いつかれます。これが、さきほどの証明が言っていたことです。</li>
+  <li>Θ を選び、同じクラスではない <var>f</var> と <var>g</var>、たとえば 50<var>n</var> + 300 と <var>n</var><sup>2</sup> を試してみてください。上界はかんたんなのに、下界はどうやってもはさめません。</li>
+</ul>
+
+<h2>ゆるい上界と下界：o と ω</h2>
+<p>O の上界は「ぴったり寄りそう」こともあれば、「ずっとゆるい」こともあります。3<var>n</var><sup>2</sup> = O(<var>n</var><sup>2</sup>) はぴったりで、2<var>n</var> = O(<var>n</var><sup>2</sup>) はずいぶん離れています。小文字の o は、「ずっとゆるく、決してぴったりではない」上界を表すための記号です。</p>
+<aside class="callout def"><p class="callout-title">定義：o と ω</p><p><var>f</var>(<var>n</var>) = o(<var>g</var>(<var>n</var>))：<strong>どの</strong>正の定数 <var>c</var> に対しても <var>n</var><sub>0</sub> が見つかり、<var>n</var> ≥ <var>n</var><sub>0</sub> であるどの <var>n</var> についても 0 ≤ <var>f</var>(<var>n</var>) &lt; <var>c</var> · <var>g</var>(<var>n</var>) が成り立つ。<br><var>f</var>(<var>n</var>) = ω(<var>g</var>(<var>n</var>))：どの正の定数 <var>c</var> に対しても <var>n</var><sub>0</sub> が見つかり、<var>n</var> ≥ <var>n</var><sub>0</sub> であるどの <var>n</var> についても 0 ≤ <var>c</var> · <var>g</var>(<var>n</var>) &lt; <var>f</var>(<var>n</var>) が成り立つ。</p></aside>
+<p>O との違いは、「ある <var>c</var> が存在する」が「どの <var>c</var> でも」に変わったことです。つまり、<var>g</var> を 100 分の 1、1 万分の 1 に縮めても、最後には <var>f</var> のほうが小さくなります。たとえば 2<var>n</var> = o(<var>n</var><sup>2</sup>) です。どんな <var>c</var> が与えられても、<var>n</var> &gt; 2/<var>c</var> なら 2<var>n</var> &lt; <var>c</var><var>n</var><sup>2</sup> です。でも 2<var>n</var><sup>2</sup> は o(<var>n</var><sup>2</sup>) ではありません。<var>c</var> = 1 とすると、2<var>n</var><sup>2</sup> &lt; <var>n</var><sup>2</sup> は決して成り立たないからです。</p>
+<p><var>g</var>(<var>n</var>) が、<var>n</var> が十分大きくなってからずっと正なら、とても便利な判定方法もあります。<var>n</var> を無限大に近づけたときの比 <var>f</var>(<var>n</var>) / <var>g</var>(<var>n</var>) の極限を見るのです。極限が 0 なら <var>f</var> = o(<var>g</var>)、無限大なら <var>f</var> = ω(<var>g</var>)、正の定数なら <var>f</var> = Θ(<var>g</var>) です。</p>
+<p>五つの記号は、数の大小比べと並べて覚えることができます。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>記号</th><th>数で言うと</th><th>ふつうの言葉で</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><td><var>f</var> = O(<var>g</var>)</td><td><var>a</var> ≤ <var>b</var></td><td><var>f</var> は <var>g</var> より速くは増えない</td><td>3<var>n</var><sup>2</sup> = O(<var>n</var><sup>2</sup>)、2<var>n</var> = O(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td><var>f</var> = Ω(<var>g</var>)</td><td><var>a</var> ≥ <var>b</var></td><td><var>f</var> は <var>g</var> より遅くは増えない</td><td>2<sup><var>n</var></sup> = Ω(<var>n</var><sup>3</sup>)</td></tr>
+    <tr><td><var>f</var> = Θ(<var>g</var>)</td><td><var>a</var> = <var>b</var></td><td>同じクラス</td><td>4<var>n</var> log<sub>2</sub> <var>n</var> + 10 = Θ(<var>n</var> log <var>n</var>)</td></tr>
+    <tr><td><var>f</var> = o(<var>g</var>)</td><td><var>a</var> &lt; <var>b</var></td><td><var>f</var> のほうが真に遅く増える</td><td>2<var>n</var> = o(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td><var>f</var> = ω(<var>g</var>)</td><td><var>a</var> &gt; <var>b</var></td><td><var>f</var> のほうが真に速く増える</td><td><var>n</var><sup>2</sup>/2 = ω(<var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>このたとえには、一か所だけ成り立たないところがあります。どの二つの数も必ず大小を比べられますが、二つの関数はそうとは限りません。たとえば <var>f</var>(<var>n</var>) を、<var>n</var> が偶数なら <var>n</var>、奇数なら <var>n</var><sup>3</sup> とします。これは <var>n</var><sup>2</sup> と比べられません。偶数のときはずっと小さく、奇数のときはずっと大きいので、O(<var>n</var><sup>2</sup>) でも Ω(<var>n</var><sup>2</sup>) でもないのです。幸い、アルゴリズムの分析に出てくる関数は、ほとんどが比べられます。</p>
+
+<h2>記法の性質</h2>
+<p>一つの主張を証明するたびに定義に戻って <var>c</var> と <var>n</var><sub>0</sub> を探すのは疲れます。次の性質を使うと、ずいぶん手間が省けます。どれも定義からすぐに導けます。</p>
+<ul>
+  <li><strong>推移律</strong>：<var>f</var> = O(<var>g</var>) かつ <var>g</var> = O(<var>h</var>) なら、<var>f</var> = O(<var>h</var>)。理由はこうです。前者から <var>f</var> ≤ <var>c</var><sub>1</sub><var>g</var>（<var>n</var><sub>1</sub> から先）、後者から <var>g</var> ≤ <var>c</var><sub>2</sub><var>h</var>（<var>n</var><sub>2</sub> から先）が得られるので、max(<var>n</var><sub>1</sub>, <var>n</var><sub>2</sub>) から先では <var>f</var> ≤ <var>c</var><sub>1</sub><var>c</var><sub>2</sub><var>h</var> です。Ω・Θ・o・ω にも推移律があります。</li>
+  <li><strong>反射律</strong>：<var>f</var> = Θ(<var>f</var>)。なので O(<var>f</var>) でも Ω(<var>f</var>) でもあります。</li>
+  <li><strong>対称律</strong>：<var>f</var> = Θ(<var>g</var>) であるのは、<var>g</var> = Θ(<var>f</var>) であるとき、かつそのときに限ります。同じクラスというのはお互いさまです。</li>
+  <li><strong>転置対称性</strong>：<var>f</var> = O(<var>g</var>) ⇔ <var>g</var> = Ω(<var>f</var>)、<var>f</var> = o(<var>g</var>) ⇔ <var>g</var> = ω(<var>f</var>)。「私はあなたより速くない」と「あなたは私より遅くない」は同じことです。</li>
+  <li><strong>足し算は大きいほうだけ</strong>：<var>f</var><sub>1</sub> = O(<var>g</var><sub>1</sub>)、<var>f</var><sub>2</sub> = O(<var>g</var><sub>2</sub>) なら、<var>f</var><sub>1</sub> + <var>f</var><sub>2</sub> = O(max(<var>g</var><sub>1</sub>, <var>g</var><sub>2</sub>))。まず O(<var>n</var> log <var>n</var>) で並べてから O(<var>n</var>) で 1 回走査するプログラムは、全体で O(<var>n</var> log <var>n</var>) です。</li>
+  <li><strong>かけ算はそのままかける</strong>：<var>f</var><sub>1</sub> · <var>f</var><sub>2</sub> = O(<var>g</var><sub>1</sub> · <var>g</var><sub>2</sub>)。外側のループが <var>n</var> 回まわり、毎回 O(log <var>n</var>) の二分探索を 1 回するなら、全体で O(<var>n</var> log <var>n</var>) です。</li>
+</ul>
+<p>記法は式の途中にもよく出てきます。たとえばマージソートの漸化式は <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + Θ(<var>n</var>) と書きます。この Θ(<var>n</var>) は「Θ(<var>n</var>) に属するある関数」を表していて、それがちょうど 7<var>n</var> + 3 なのか <var>n</var> − 1 なのかは気にせず、線形であることだけを気にしています。こう書くと大事でない細部を隠せるので、式の要点がはっきりします。</p>
+
+<h2>よく出てくる関数の性質</h2>
+<p>アルゴリズムを分析していると、同じ顔ぶれの関数が何度も出てきます。この節ではその性質をまとめておきます。あとの章でたびたび戻ってくることになります。</p>
+
+<h3>切り捨てと切り上げ：⌊x⌋ と ⌈x⌉</h3>
+<p>⌊<var>x</var>⌋ は <var>x</var> 以下の最大の整数（切り捨て）、⌈<var>x</var>⌉ は <var>x</var> 以上の最小の整数（切り上げ）です。どんな実数 <var>x</var> でも <var>x</var> − 1 &lt; ⌊<var>x</var>⌋ ≤ <var>x</var> ≤ ⌈<var>x</var>⌉ &lt; <var>x</var> + 1 が成り立ちます。どんな整数 <var>n</var> でも ⌈<var>n</var>/2⌉ + ⌊<var>n</var>/2⌋ = <var>n</var> で、これはまさにマージソートが <var>n</var> 個の数を半分に分けるやり方です。7 個なら 4 個と 3 個に分けます。余りもこれで書けます。<var>a</var> mod <var>n</var> = <var>a</var> − <var>n</var>⌊<var>a</var>/<var>n</var>⌋、たとえば 17 mod 5 = 17 − 5 × 3 = 2 です。</p>
+
+<h3>多項式</h3>
+<p><var>p</var>(<var>n</var>) = <var>a</var><sub><var>d</var></sub><var>n</var><sup><var>d</var></sup> + … + <var>a</var><sub>1</sub><var>n</var> + <var>a</var><sub>0</sub> の形で、最高次の係数が <var>a</var><sub><var>d</var></sub> &gt; 0 の関数を <var>d</var> 次の多項式と呼びます。これは必ず Θ(<var>n</var><sup><var>d</var></sup>) で、「最高次の項だけ残して係数は無視する」という直感の正式な形です。あるアルゴリズムの実行時間が、ある定数 <var>k</var> について O(<var>n</var><sup><var>k</var></sup>) なら、それを<strong>多項式時間</strong>のアルゴリズムと呼びます。第 34 章では、「多項式時間の解き方があるかどうか」が、問題のやさしさと難しさを分ける大切な境界線であることを見ます。</p>
+
+<h3>指数関数</h3>
+<p>指数関数 <var>a</var><sup><var>n</var></sup>（<var>a</var> &gt; 1）は、どんな多項式よりも速く増えます。どんな定数 <var>a</var> &gt; 1 と <var>b</var> についても <var>n</var><sup><var>b</var></sup> = o(<var>a</var><sup><var>n</var></sup>) です。多項式の次数がとても高く、指数の底が 1 よりほんの少し大きいだけでも、たとえば <var>n</var><sup>10</sup> と 1.01<sup><var>n</var></sup> でも、最後には指数が追いつきます。ただ、長く待たなければなりません。思い浮かべやすい例では、2<sup><var>n</var></sup> は <var>n</var> = 10 から先で <var>n</var><sup>3</sup> を上回り、1.5<sup><var>n</var></sup> は <var>n</var> = 8 から先で <var>n</var><sup>1.5</sup> を上回ります。</p>
+<p>もう一つ注意すると、底の違う指数関数は同じクラス<strong>ではありません</strong>。3<sup><var>n</var></sup> / 2<sup><var>n</var></sup> = 1.5<sup><var>n</var></sup> はどこまでも大きくなるので、2<sup><var>n</var></sup> = o(3<sup><var>n</var></sup>) です。</p>
+
+<h3>対数</h3>
+<p>このサイトでは、2 を底とする対数を log<sub>2</sub> <var>n</var> と書きます。本によっては lg <var>n</var> と略すこともあります。ln <var>n</var> は <var>e</var> を底とする自然対数です。(log<sub>2</sub> <var>n</var>)<sup><var>k</var></sup> は「対数をとってから <var>k</var> 乗する」という意味で、log<sub>2</sub>(<var>n</var><sup><var>k</var></sup>) = <var>k</var> log<sub>2</sub> <var>n</var> とは違います。</p>
+<p>底の変換公式 log<sub><var>a</var></sub> <var>n</var> = log<sub><var>b</var></sub> <var>n</var> / log<sub><var>b</var></sub> <var>a</var> から、底の違う対数は定数倍しか違わないことがわかります。だから O や Θ のなかでは底は気にせず、ふつうは O(log <var>n</var>) とだけ書きます。でも対数が指数の肩に乗ると、底が効いてきます。2<sup>log<sub>2</sub> <var>n</var></sup> = <var>n</var> なのに、2<sup>log<sub>4</sub> <var>n</var></sup> は √<var>n</var> にしかなりません。よく使う変換に <var>a</var><sup>log<sub><var>b</var></sub> <var>n</var></sup> = <var>n</var><sup>log<sub><var>b</var></sub> <var>a</var></sup> があります。たとえば 3<sup>log<sub>2</sub> <var>n</var></sup> = <var>n</var><sup>log<sub>2</sub> 3</sup> ≈ <var>n</var><sup>1.585</sup> で、第 4 章で分割統治法を分析するときに使います。</p>
+<p>対数は、どんな多項式よりもゆっくり増えます。どんな定数 <var>k</var> と、どんな <var>ε</var> &gt; 0 についても (log <var>n</var>)<sup><var>k</var></sup> = o(<var>n</var><sup><var>ε</var></sup>) です。これも、待つべき <var>n</var> がとても大きいことがあります。(log<sub>2</sub> <var>n</var>)<sup>3</sup> は <var>n</var> = 3 から約 6.2 億まで √<var>n</var> より大きく、そのあとでやっと永遠に追い越されます。</p>
+
+<h3>階乗</h3>
+<p><var>n</var>! = 1 × 2 × … × <var>n</var> です。とても速く増えます。10! = 3,628,800 で、20! は約 2.4 × 10<sup>18</sup> です。<var>n</var> 個のものの並べ方は全部で <var>n</var>! 通りあるので、「すべての並べ方を試す」アルゴリズムは、ほとんど実用になりません。指数関数との関係は 2<sup><var>n</var></sup> = o(<var>n</var>!)、そして <var>n</var>! = o(<var>n</var><sup><var>n</var></sup>) です。</p>
+<p>階乗の対数については、とても大切な結果があります。log(<var>n</var>!) = Θ(<var>n</var> log <var>n</var>) です。上界はすぐにわかります。<var>n</var>! の因数はどれも <var>n</var> 以下なので <var>n</var>! ≤ <var>n</var><sup><var>n</var></sup>、対数をとって log(<var>n</var>!) ≤ <var>n</var> log <var>n</var> です。下界は、大きいほうの半分の因数だけを見ればよいのです。⌈<var>n</var>/2⌉ から <var>n</var> までには少なくとも <var>n</var>/2 個の因数があり、どれも <var>n</var>/2 以上なので、<var>n</var>! ≥ (<var>n</var>/2)<sup><var>n</var>/2</sup>、対数をとって log(<var>n</var>!) ≥ (<var>n</var>/2) log(<var>n</var>/2)、これは Ω(<var>n</var> log <var>n</var>) です。第 8 章で「比較によるソートには少なくとも Ω(<var>n</var> log <var>n</var>) かかる」ことを証明するとき、頼りにするのがまさにこの結果です。</p>
+
+<h3>反復対数</h3>
+<p><strong>反復対数</strong>（iterated logarithm）log* <var>n</var> は、<var>n</var> に log<sub>2</sub> をくり返しとっていったとき、何回で 1 以下になるかを表します。たとえば 16 → 4 → 2 → 1 は 3 回なので、log* 16 = 3 です。信じられないほどゆっくり増えます。</p>
+<div class="formula">log* 2 = 1、log* 4 = 2、log* 16 = 3、log* 65,536 = 4、log* 2<sup>65,536</sup> = 5</div>
+<p>2<sup>65,536</sup> は 2 万桁近くある数で、宇宙にある原子の数をはるかに超えています。ですから、実際に出会うどんな入力でも log* <var>n</var> は 5 を超えず、とても小さな定数と考えてかまいません。第 19 章の素集合データ構造では、これよりさらにゆっくり増える関数に出会います。</p>
+
+<h2>増え方ランキング</h2>
+<p>最後に、このページに出てきた関数を遅いものから速いものへ並べ、三つの <var>n</var> で値を計算してみましょう。2 のべき乗を選んだのは、対数がちょうど整数になるようにするためです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>関数</th><th><var>n</var> = 16</th><th><var>n</var> = 1,024</th><th><var>n</var> = 1,048,576（2<sup>20</sup>）</th></tr></thead>
+  <tbody>
+    <tr><td>log* <var>n</var></td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><td>log<sub>2</sub> <var>n</var></td><td>4</td><td>10</td><td>20</td></tr>
+    <tr><td>(log<sub>2</sub> <var>n</var>)<sup>2</sup></td><td>16</td><td>100</td><td>400</td></tr>
+    <tr><td>√<var>n</var></td><td>4</td><td>32</td><td>1,024</td></tr>
+    <tr><td><var>n</var></td><td>16</td><td>1,024</td><td>1,048,576</td></tr>
+    <tr><td><var>n</var> log<sub>2</sub> <var>n</var></td><td>64</td><td>10,240</td><td>約 2.1 × 10<sup>7</sup></td></tr>
+    <tr><td><var>n</var><sup>2</sup></td><td>256</td><td>1,048,576</td><td>約 1.1 × 10<sup>12</sup></td></tr>
+    <tr><td><var>n</var><sup>3</sup></td><td>4,096</td><td>約 1.1 × 10<sup>9</sup></td><td>約 1.2 × 10<sup>18</sup></td></tr>
+    <tr><td>2<sup><var>n</var></sup></td><td>65,536</td><td>約 1.8 × 10<sup>308</sup></td><td>315,653 桁の数</td></tr>
+    <tr><td><var>n</var>!</td><td>約 2.1 × 10<sup>13</sup></td><td>2,640 桁の数</td><td>約 586 万桁の数</td></tr>
+  </tbody>
+</table></div>
+<p><var>n</var> = 16 の列に注目してください。(log<sub>2</sub> <var>n</var>)<sup>2</sup> は <var>n</var> と同じ大きさ、√<var>n</var> も log<sub>2</sub> <var>n</var> と同じ大きさで、2<sup><var>n</var></sup> は <var>n</var>! よりずっと小さいくらいです。<var>n</var> が小さいうちは、順位が「最終的な順位」と違うことがよくあります。定義に <var>n</var><sub>0</sub> が必要なのはまさにこのためです。でも <var>n</var> が十分大きくなれば、表の順番は二度と変わりません。</p>
+
+{{python}}
+
+<h2>練習問題</h2>
+<details class="exercise">
+  <summary>ある方法に <var>n</var><sup>2</sup> / 2 + 100<var>n</var> 回の動作が必要なとき、その計算量はいくつでしょう？</summary>
+  <p>O(<var>n</var><sup>2</sup>) です。<var>n</var> が 200 を超えると <var>n</var><sup>2</sup> / 2 は 100<var>n</var> より大きくなり、その差はどんどん開いていきます。係数 1/2 も増え方の形を変えないので、最後に <var>n</var><sup>2</sup> だけが残ります。</p>
+</details>
+<details class="exercise">
+  <summary>O(log <var>n</var>) の方法が 1,000 件のデータを約 10 ステップで処理するとき、1,000,000 件ならおよそ何ステップかかるでしょう？</summary>
+  <p>約 20 ステップです。1,000,000 は 1,000 の 1,000 倍で、1,000 はおよそ 2<sup>10</sup> なので、約 10 ステップ増えるだけです。データが 1,000 倍に増えても、ステップ数は 2 倍になるだけ。これが対数の増え方のやさしいところです。</p>
+</details>
+<details class="exercise">
+  <summary>二つの方法がそれぞれ 100<var>n</var> 回と <var>n</var><sup>2</sup> 回の動作を必要とします。データがとても少ないときは、どちらが速いでしょう？</summary>
+  <p><var>n</var> が 100 より小さいときは <var>n</var><sup>2</sup> のほうが小さいので、O(<var>n</var><sup>2</sup>) の方法のほうが速くなります。実際の多くのプログラムが、データがとても少ないときにわざと「遅そうに見える」シンプルな方法に切りかえるのも、このためです。</p>
+</details>
+
+<details class="exercise">
+  <summary>「7<var>n</var> + 30 = O(<var>n</var>)」の証人 <var>c</var> と <var>n</var><sub>0</sub> を一組見つけ、さらに <var>n</var><sup>2</sup> が O(<var>n</var>) ではない理由を説明してください。</summary>
+  <p><var>c</var> = 8 とすると、7<var>n</var> + 30 ≤ 8<var>n</var> は <var>n</var> ≥ 30 と同じなので、<var>n</var><sub>0</sub> = 30 です。<var>c</var> = 37、<var>n</var><sub>0</sub> = 1 でもかまいません。<var>n</var> ≥ 1 なら 30 ≤ 30<var>n</var> なので、7<var>n</var> + 30 ≤ 37<var>n</var> だからです。どちらの組も正しいです。</p>
+  <p>もし <var>n</var><sup>2</sup> = O(<var>n</var>) なら、<var>n</var> ≥ <var>n</var><sub>0</sub> のすべての <var>n</var> で <var>n</var><sup>2</sup> ≤ <var>c</var><var>n</var> となる <var>c</var> と <var>n</var><sub>0</sub> があるはずで、両辺を <var>n</var> で割ると <var>n</var> ≤ <var>c</var> です。でも <var>n</var> = max(<var>n</var><sub>0</sub>, <var>c</var> + 1) とすれば、この不等式は成り立たないので、そんな <var>c</var> は存在しません。</p>
+</details>
+<details class="exercise">
+  <summary>次の八つの関数を、増え方の遅いものから速いものへ並べてください：<var>n</var> log<sub>2</sub> <var>n</var>、1.5<sup><var>n</var></sup>、100、√<var>n</var>、log<sub>2</sub>(<var>n</var><sup>2</sup>)、<var>n</var>!、(log<sub>2</sub> <var>n</var>)<sup>2</sup>、<var>n</var><sup>1.5</sup>。</summary>
+  <p>遅いものから順に、100、log<sub>2</sub>(<var>n</var><sup>2</sup>)、(log<sub>2</sub> <var>n</var>)<sup>2</sup>、√<var>n</var>、<var>n</var> log<sub>2</sub> <var>n</var>、<var>n</var><sup>1.5</sup>、1.5<sup><var>n</var></sup>、<var>n</var>! です。</p>
+  <p>少し考えるところがいくつかあります。log<sub>2</sub>(<var>n</var><sup>2</sup>) = 2 log<sub>2</sub> <var>n</var> は対数の 2 倍にすぎないので、(log<sub>2</sub> <var>n</var>)<sup>2</sup> より遅いです。(log<sub>2</sub> <var>n</var>)<sup>2</sup> は対数のべき乗で、どんな <var>n</var><sup><var>ε</var></sup> よりも遅いので、√<var>n</var> の前に来ます。<var>n</var> log<sub>2</sub> <var>n</var> と <var>n</var><sup>1.5</sup> はどちらも先に <var>n</var> で割ると、log<sub>2</sub> <var>n</var> と √<var>n</var> の比べ合いになるので、<var>n</var><sup>1.5</sup> のほうが速いです。1.5<sup><var>n</var></sup> は指数関数で、どんな多項式よりも速いですが、<var>n</var>! よりは遅いです。</p>
+</details>
+<details class="exercise">
+  <summary>log<sub>2</sub>(<var>n</var><sup>3</sup>) と log<sub>2</sub> <var>n</var> は同じクラスでしょうか？3<sup><var>n</var></sup> と 2<sup><var>n</var></sup> はどうでしょう？二つの答えが違うのはなぜでしょう？</summary>
+  <p>log<sub>2</sub>(<var>n</var><sup>3</sup>) = 3 log<sub>2</sub> <var>n</var> で、定数倍の 3 しか違わないので、同じクラスです：log<sub>2</sub>(<var>n</var><sup>3</sup>) = Θ(log <var>n</var>)。</p>
+  <p>3<sup><var>n</var></sup> / 2<sup><var>n</var></sup> = 1.5<sup><var>n</var></sup> で、この比は定数ではなくどこまでも大きくなるので、二つは違うクラスです：2<sup><var>n</var></sup> = o(3<sup><var>n</var></sup>)。</p>
+  <p>違いは「定数がどこにあるか」です。対数のなかのべき乗は、対数によって前に引き出されて係数になり、係数は Θ のなかでは無視できます。指数の底が違うのは、増え続ける関数 1.5<sup><var>n</var></sup> を余分にかけているのと同じなので、無視できません。</p>
+</details>
+
+{{practice}}
+
+<h2>次に学ぶこと</h2>
+<p>速さを測るこのものさしを手に入れたら、本物のアルゴリズムを新しい目で見られるようになります。第 2 章のソートをまだ読んでいなければ、いちばん思い浮かべやすい<a href="{{link:ch02-bubble-sort}}">バブルソート</a>から始めて、ばらばらの数の列が一歩ずつきれいに並んでいく様子を見てみましょう。</p>
+<p>章の順に読んでいるなら、次は<a href="{{link:ch04}}">分割統治法</a>の章です。このページの記法を使って <var>T</var>(<var>n</var>) = 2<var>T</var>(<var>n</var>/2) + Θ(<var>n</var>) のような漸化式を解き、そのまま当てはめられるマスター定理を学びます。</p>

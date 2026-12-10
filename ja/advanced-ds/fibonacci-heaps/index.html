@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>フィボナッチヒープをわかりやすく図解：なまけ者の根リスト・整理（consolidate）・連鎖的切り取り｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="フィボナッチヒープをインタラクティブな図解でやさしく解説します。insert・union・decrease-key が償却 O(1) で済む理由、extract-min が次数の表で根リストを整理する仕組み、印と連鎖的切り取りの役割、ポテンシャル t(H) + 2m(H) による解析、次数の上限とフィボナッチ数列の関係まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/advanced-ds/fibonacci-heaps/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/advanced-ds/fibonacci-heaps/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/advanced-ds/fibonacci-heaps/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/advanced-ds/fibonacci-heaps/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/advanced-ds/fibonacci-heaps/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="フィボナッチヒープ（Fibonacci Heap）">
+<meta property="og:description" content="フィボナッチヒープをインタラクティブな図解でやさしく解説します。insert・union・decrease-key が償却 O(1) で済む理由、extract-min が次数の表で根リストを整理する仕組み、印と連鎖的切り取りの役割、ポテンシャル t(H) + 2m(H) による解析、次数の上限とフィボナッチ数列の関係まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/advanced-ds/fibonacci-heaps/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/fibheap.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "フィボナッチヒープ（Fibonacci Heap）",
+   "description": "フィボナッチヒープをインタラクティブな図解でやさしく解説します。insert・union・decrease-key が償却 O(1) で済む理由、extract-min が次数の表で根リストを整理する仕組み、印と連鎖的切り取りの役割、ポテンシャル t(H) + 2m(H) による解析、次数の上限とフィボナッチ数列の関係まで。",
+   "url": "https://algorithm.sectools.tw/ja/advanced-ds/fibonacci-heaps/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "フィボナッチヒープ",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT20M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "フィボナッチヒープ",
+     "item": "https://algorithm.sectools.tw/ja/advanced-ds/fibonacci-heaps/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ext-fib" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../advanced-ds/fibonacci-heaps/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/advanced-ds/fibonacci-heaps/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/advanced-ds/fibonacci-heaps/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib" aria-current="page"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-V">第 V 部　高度なデータ構造</a></li><li aria-current="page">フィボナッチヒープ</li></ol></nav>
+<p class="eyebrow">補章 · 第 V 部 高度なデータ構造</p>
+<h1>フィボナッチヒープ（Fibonacci Heap）</h1>
+<p class="en" lang="en">Fibonacci Heaps</p>
+<ul class="chips"><li>約 20 分</li><li>インタラクティブ図解 × 2</li><li>Python ノートブック</li><li>第 3 版では第 19 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">二分ヒープだけでも十分便利なのに、なぜ別のヒープを学ぶのでしょうか。それは、ある種のアルゴリズム（たとえばダイクストラ法の最短経路やプリム法の最小全域木）が「ある値を小さくする」操作をものすごくたくさん行い、二分ヒープではそのたびに O(log <var>n</var>) かかってしまうからです。フィボナッチヒープは「後回しにできることは後回しにする」作戦で、挿入・併合・値を小さくする操作の 3 つをすべて償却 O(1) に抑え、最小値を取り出すときにだけまとめて片づけます。このページの内容は CLRS 第 3 版で扱われていたもので、第 4 版では外されましたが、その考え方はぜひ学ぶ価値があります。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>期末試験の 1 週間前、先生や TA、部活の先輩から次々に仕事が回ってきます。ある人は、プリントを受け取るたびにすぐ締め切り順にファイルへ綴じていきます。ファイルはいつもきれいですが、1 枚受け取るたびに差し込む場所を探す手間がかかります。別の人は、受け取ったら机の上にぽいっと置くだけで、まったく整理しません。「さあ、どれからやろう」と本当に決めなければならないときになって初めて、机の上のプリントをまとめて片づけ、ついでに同じ種類のものを重ねておきます。</p>
+<p>2 人目はいいかげんに見えますが、よく考えてみてください。手をつける前に締め切りが変わったり、取り消されたりするプリントもたくさんあるかもしれません。それなら早めに整理するのはまったくの無駄骨です。しかも「まとめて片づける」ときには同じものを重ねられるので、一度片づければ、机の上はしばらくすっきりしたままです。</p>
+<p>フィボナッチヒープは、まさにこの 2 人目です。ふだんは何も整理せず、extract-min のときにだけ帳尻をまとめて合わせます。<a href="../../../ja/techniques/amortized-analysis/">償却解析</a>の目で見ると、このなまけ方は十分に元が取れるのです。</p>
+
+<h2 id="s2">併合可能ヒープに必要な操作</h2>
+<p>フィボナッチヒープは<strong>併合可能ヒープ（mergeable heap）</strong>の一種で、次の操作ができます（ここでは最小ヒープで説明します）。</p>
+<ul>
+  <li><strong>insert(H, x)</strong>：新しい要素を入れる。</li>
+  <li><strong>minimum(H)</strong>：最小の要素が何かを見る。</li>
+  <li><strong>extract_min(H)</strong>：最小の要素を取り出して削除する。</li>
+  <li><strong>union(H1, H2)</strong>：2 つのヒープを 1 つにまとめる。</li>
+  <li><strong>decrease_key(H, x, k)</strong>：要素 <var>x</var> のキーを、より小さい <var>k</var> に変える。</li>
+  <li><strong>delete(H, x)</strong>：要素 <var>x</var> を削除する。まずキーをマイナス無限大に変えてから、extract_min を 1 回行います。</li>
+</ul>
+<p><a href="../../../ja/sorting/heapsort/">ヒープソート</a>の章で学んだ二分ヒープでは、union は 2 つの配列をつないでヒープを作り直す必要があり、Θ(<var>n</var>) かかります。ほかの操作はたいてい O(log <var>n</var>) です。フィボナッチヒープの目標は、extract_min と delete 以外の操作をすべて償却 O(1) にすることです。</p>
+
+<h2 id="s3">構造：ゆるく並んだ木たち</h2>
+<p>フィボナッチヒープは、いくつかの木の集まりです。どの木も<strong>最小ヒープのルール</strong>を守っています。親のキーは子のキーより大きくないので、各木の根はその木の中で最小です。すべての木の根は 1 本の<strong>根リスト（root list）</strong>につながっていて、<code>min</code> ポインタが根リストの中で最小の根を指しています。これがヒープ全体の最小値です。</p>
+<p>各節点は、キーのほかに次のものを覚えています。</p>
+<ul>
+  <li><code>parent</code> と <code>children</code>：親と子たち。</li>
+  <li><code>degree</code>（次数）：子の数。</li>
+  <li><code>mark</code>（印）：真偽値で、「この節点が誰かの子になってから、すでに子を 1 つ失ったことがあるか」を記録します。あとで decrease_key を紹介するときに使います。</li>
+</ul>
+<p>読みやすくするため、ここでは根リストと子たちを Python の list で持ちます。本物の実装では<strong>循環双方向連結リスト</strong>を使うので、2 本のリストをつないだり、途中から節点を 1 つ取り除いたりするのがどれも O(1) で済みます。以下の解析はすべて連結リストを前提にしています。</p>
+
+<h2 id="s4">なまけ者の insert と union</h2>
+<p>insert がすることはただ一つです。点が 1 つだけの木を作って根リストにそのまま入れ、必要なら <code>min</code> を更新します。比較も、上へ浮かせることも、整理もしません。O(1) で終わりです。union も同じくらいなまけ者で、2 本の根リストをつなぎ、<code>min</code> は 2 つのうち小さいほうを取るだけです。どの木にもまったく手を触れません。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">fib_insert.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">FibNode</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, key):
+        self.key = key
+        self.parent = <span class="tok-k">None</span>
+        self.children = []
+        self.mark = <span class="tok-k">False</span>
+
+    <span class="tok-k">@</span><span class="tok-b">property</span>
+    <span class="tok-k">def</span> <span class="tok-f">degree</span>(self):
+        <span class="tok-k">return</span> <span class="tok-b">len</span>(self.children)
+
+
+<span class="tok-k">class</span> <span class="tok-f">FibHeap</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self):
+        self.roots = []        <span class="tok-c"># 根リスト</span>
+        self.<span class="tok-b">min</span> = <span class="tok-k">None</span>        <span class="tok-c"># 最小の根を指す</span>
+        self.n = <span class="tok-n">0</span>             <span class="tok-c"># 節点の総数</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">insert</span>(heap, key):
+    x = FibNode(key)
+    heap.roots.append(x)       <span class="tok-c"># 根リストにそのまま入れて、何も整理しない</span>
+    heap.n += <span class="tok-n">1</span>
+    <span class="tok-k">if</span> heap.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> key &lt; heap.<span class="tok-b">min</span>.key:
+        heap.<span class="tok-b">min</span> = x
+    <span class="tok-k">return</span> x
+
+
+<span class="tok-k">def</span> <span class="tok-f">union</span>(h1, h2):
+    h = FibHeap()
+    h.roots = h1.roots + h2.roots          <span class="tok-c"># 2 本の根リストをつなぐ</span>
+    h.n = h1.n + h2.n
+    mins = [m <span class="tok-k">for</span> m <span class="tok-k">in</span> (h1.<span class="tok-b">min</span>, h2.<span class="tok-b">min</span>) <span class="tok-k">if</span> m <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>]
+    h.<span class="tok-b">min</span> = <span class="tok-b">min</span>(mins, key=<span class="tok-k">lambda</span> m: m.key, default=<span class="tok-k">None</span>)
+    <span class="tok-k">return</span> h
+
+
+a, b = FibHeap(), FibHeap()
+<span class="tok-k">for</span> k <span class="tok-k">in</span> (<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>):
+    insert(a, k)
+<span class="tok-k">for</span> k <span class="tok-k">in</span> (<span class="tok-n">8</span>, <span class="tok-n">1</span>):
+    insert(b, k)
+h = union(a, b)
+<span class="tok-b">print</span>(<span class="tok-b">len</span>(h.roots), h.<span class="tok-b">min</span>.key)   <span class="tok-c"># 5 1：点が 1 つだけの木が 5 本</span></code></pre></figure>
+<p>insert ばかりして extract_min を一度もしなければ、根リストはどんどん長くなり、ぽつんと 1 点だけの木がずらりと並びます。それでかまいません。どうせ誰も見ていないのです。最小値が本当に必要になったときに片づければよいのです。</p>
+
+<h2 id="s5">extract-min：帳尻をまとめて合わせる</h2>
+<p>最小値を取り出す手順は 2 段階に分かれます。1 段階目は素直です。</p>
+<ol>
+  <li><code>min</code> が指す根 <var>z</var> を取り出します。これが答えです。</li>
+  <li><var>z</var> の子たちを全部根リストに移し、それぞれ独立した木にします（ついでに印も消します）。</li>
+  <li><var>z</var> を根リストから取り除きます。</li>
+</ol>
+<p>さて、ここからが面倒です。根リストにはたくさんの木があるかもしれず、新しい最小値が誰なのかも分かりません。最小値を探して一度見渡すだけにすると、次の extract_min でもまた見渡すことになり、それまでなまけてきたツケをいつまでも払い終えられません。そこで 2 段階目では<strong>整理（consolidate）</strong>をします。<strong>次数が同じ</strong> 2 本の木を 1 本にまとめる（キーの大きい根を、小さい根の下につなぐ）ことを繰り返し、根リストの木がどの次数についても多くて 1 本になるまで続けます。</p>
+<p>整理には表 <var>A</var> を使います。<var>A</var>[<var>d</var>] には「これまでに見た木のうち、次数がちょうど <var>d</var> の木」を記録します。根リストの木を 1 本ずつ見ていき、<var>A</var>[<var>d</var>] が空ならそこに登録します。次数 <var>d</var> の木がすでにあれば、2 本をまとめて次数 <var>d</var> + 1 の木にし、続けて <var>A</var>[<var>d</var> + 1] を見ます。ちょうど 2 進数の足し算の繰り上がりと同じです。</p>
+
+<figure class="viz" data-viz="ext-fib-extract">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">「再生」を押して、extract-min が最小値を取り出したあと、残った 9 本の小さな木をどうやって 2 本に整理するか見てみましょう。自分でいくつか数を insert してから試すこともできます。</p>
+  <ol class="code py" aria-label="extract-min の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">extract_min</span>(heap):</li><li>    z = heap.<span class="tok-b">min</span>                 <span class="tok-c"># 最小の根</span></li><li>    <span class="tok-k">for</span> c <span class="tok-k">in</span> z.children:         <span class="tok-c"># 子たちを根リストへ</span></li><li>        c.parent, c.mark = <span class="tok-k">None</span>, <span class="tok-k">False</span></li><li>        heap.roots.append(c)</li><li>    heap.roots.remove(z)</li><li>    A = {}                       <span class="tok-c"># 次数 → 木の根</span></li><li>    <span class="tok-k">for</span> w <span class="tok-k">in</span> <span class="tok-b">list</span>(heap.roots):</li><li>        x = w</li><li>        <span class="tok-k">while</span> x.degree <span class="tok-k">in</span> A:</li><li>            y = A.pop(x.degree)  <span class="tok-c"># 次数が同じもう 1 本</span></li><li>            <span class="tok-k">if</span> y.key &lt; x.key:</li><li>                x, y = y, x      <span class="tok-c"># x が小さいほうの根</span></li><li>            link(y, x)           <span class="tok-c"># y を x の下につなぐ</span></li><li>        A[x.degree] = x</li><li>    heap.roots = <span class="tok-b">list</span>(A.values())</li><li>    heap.<span class="tok-b">min</span> = <span class="tok-b">min</span>(heap.roots, key=<span class="tok-k">lambda</span> r: r.key, default=<span class="tok-k">None</span>)</li><li>    <span class="tok-k">return</span> z</li></ol>
+  <noscript><p>このインタラクティブな図解を再生するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>コードの <code>link(y, x)</code> は、根 <var>y</var> を <var>x</var> の子としてつなぎ、<var>y</var> の印を消します。これで <var>x</var> の次数が 1 増えるので、<code>while</code> ループで新しい次数をもう一度調べる必要があります。ノートブックでは 7 行目以降を <code>consolidate</code> という独立した関数に分け、節点の総数 <code>n</code> もきちんと管理しています。</p>
+<p>図解の例で一度たどってみましょう。14、6、21、9、3、17、11、25、8、19 の順に insert すると、根リストには点が 1 つだけの木が 10 本並びます。extract_min が 3 を取り出すと 9 本が残り、整理が始まります。</p>
+<ul>
+  <li>14 を <var>A</var>[0] に登録します。6 も次数 0 なので 14 と比べると、6 のほうが小さいので 14 を 6 の下につなぎます。6 は次数 1 になり、<var>A</var>[1] に登録します。</li>
+  <li>21 を <var>A</var>[0] に登録します。9 が来ると、まず 21 とまとまって「9 の下に 21」という次数 1 の木になります。<var>A</var>[1] にはすでに 6 があるので、もう一度まとめます。6 のほうが 9 より小さく、次数 2 の木になって <var>A</var>[2] に登録します。</li>
+  <li>17 と 11 は次数 1 の「11」にまとまります。25 と 8 は次数 1 の「8」にまとまり、さらに <var>A</var>[1] の 11 とまとまって次数 2 の「8」になり、さらに <var>A</var>[2] の 6 とまとまって、6 を根とする次数 3、点が全部で 8 個の大きな木になります。</li>
+  <li>最後に 19 を <var>A</var>[0] に登録します。</li>
+</ul>
+<p>整理が終わると、残る木は 2 本だけ、6（次数 3）と 19（次数 0）で、新しい最小値は 6 です。点が 8 個のあの木は、ちょうど「点が 4 個の木を 2 本つないだもの」で、その 4 個の木もまた「点が 2 個の木を 2 本つないだもの」になっていて、とても整った形をしていることに注目してください。</p>
+
+<h2 id="s6">なまけても損しない理由：ポテンシャルによる解析</h2>
+<p>この整理ではたくさん仕事をしましたが、それはすべて、それまでなまけてきたことで「つけにしておいた」ものです。ポテンシャル法で帳簿をつけましょう。ヒープに次の<strong>ポテンシャル</strong>を定めます。</p>
+<div class="formula">Φ(<var>H</var>) = <var>t</var>(<var>H</var>) + 2 <var>m</var>(<var>H</var>)</div>
+<p>ここで <var>t</var>(<var>H</var>) は根リストにある木の本数、<var>m</var>(<var>H</var>) は印のついた節点の数です。それぞれの根にはコインが 1 枚、印のついた節点にはコインが 2 枚貯金してある、と考えてもかまいません。ある操作の<strong>償却コスト</strong>は「実際のコスト ＋ ポテンシャルの変化」です。ポテンシャルが最初 0 で、決して負にならなければ、償却コストの合計は実際のコストの合計の上界になります。</p>
+<p><var>D</var>(<var>n</var>) を「節点が <var>n</var> 個のフィボナッチヒープで、どの節点の次数も超えない上限」とします。<var>D</var>(<var>n</var>) = O(log <var>n</var>) であることは、このあと証明します。</p>
+<ul>
+  <li><strong>insert</strong>：実際のコストは O(1)。根が 1 本増えるので、ポテンシャルは 1 増えます。償却 O(1) です。</li>
+  <li><strong>union</strong>：実際のコストは O(1)。根の数も印の数も合計は変わらないので、ポテンシャルは変わりません。償却 O(1) です。</li>
+  <li><strong>extract_min</strong>：移す子は多くても <var>D</var>(<var>n</var>) 個です。整理で見る根は多くても <var>t</var>(<var>H</var>) + <var>D</var>(<var>n</var>) 本で、1 回まとめるたびに根が 1 本減るので、整理の実際のコストは O(<var>t</var>(<var>H</var>) + <var>D</var>(<var>n</var>)) です。整理が終わると各次数の木は多くて 1 本なので、根は多くても <var>D</var>(<var>n</var>) + 1 本しか残らず、印は増えていません。ポテンシャルの変化は多くても (<var>D</var>(<var>n</var>) + 1) − <var>t</var>(<var>H</var>) です。2 つを足すと <var>t</var>(<var>H</var>) が打ち消し合い（コイン 1 枚の額を、木 1 本の整理代を払える大きさにしておけばよいのです）、償却コストは O(<var>D</var>(<var>n</var>)) = O(log <var>n</var>) になります。</li>
+</ul>
+<p>直感的にはこういうことです。根リストに木が 1 本増えるたびに、insert のときにコインを 1 枚貯金してあります。整理で木を 1 本扱うたびに、その木が持っているコインを使います。だから根リストがどれほど長くなっても、整理の代金はとっくに誰かが払ってくれているのです。</p>
+
+<h2 id="s7">decrease-key：切り取ってしまえばいい</h2>
+<p>節点 <var>x</var> のキーを小さくしたあとも、それが親より小さくなっていなければ、ヒープのルールは破られていないので何もする必要はありません。面倒なのは、親より小さくなってしまった場合です。二分ヒープなら上へ上へと交換していくので O(log <var>n</var>) かかりますが、フィボナッチヒープのやり方はずっと思い切っています。<strong><var>x</var> をその下の部分木ごと切り取って、根リストに放り込む</strong>のです。ひと切りで O(1)、最小ヒープのルールはすぐに元どおりです。</p>
+<p>でも切り取ってばかりいると、木がすかすかになってしまうかもしれません。根には子がたくさんいるのに、どの子の下にも何もない、という状態です。このあとすぐ見るように、次数の上限 <var>D</var>(<var>n</var>) = O(log <var>n</var>) は「次数の大きい木は必ず大きい」ことに支えられているので、木がすかすかになりすぎるのは困ります。そこで登場するのが<strong>印</strong>と<strong>連鎖的切り取り（cascading cut）</strong>です。</p>
+<ul>
+  <li>ある節点が誰かの子になったあと、初めて子を失ったら、その節点に印をつけて「すでに子を 1 つ失った」ことを覚えておきます。</li>
+  <li>すでに印のある節点がもう 1 つ子を失ったら、その節点自身も切り取って根リストに入れ（印は消します）、もとの親についても同じことを調べます。印のない節点か根に着くまで、上へ上へと続けます。</li>
+</ul>
+<p>下の図解には、あらかじめヒープが用意してあります。根リストには 5、2、26 の 3 本の木があり、濃い色の 12 と 18 にはすでに印がついています。まず 14 を 11 に変えてみてください（ルールを破らないので何も起きません）。次に「連鎖的切り取りの実演」で、30 を 1 に変えてみましょう。</p>
+
+<figure class="viz" data-viz="ext-fib-decrease">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">節点を 1 つ選び、それより小さい新しい値を入れて、decrease-key を押してください。</p>
+  <ol class="code py" aria-label="decrease-key と連鎖的切り取りの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">decrease_key</span>(heap, x, k):</li><li>    x.key = k</li><li>    y = x.parent</li><li>    <span class="tok-k">if</span> y <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x.key &lt; y.key:  <span class="tok-c"># ヒープのルール違反</span></li><li>        cut(heap, x)                     <span class="tok-c"># 切り取って根リストへ</span></li><li>        cascading_cut(heap, y)</li><li>    <span class="tok-k">if</span> x.key &lt; heap.<span class="tok-b">min</span>.key:</li><li>        heap.<span class="tok-b">min</span> = x</li><li><span class="tok-k">def</span> <span class="tok-f">cascading_cut</span>(heap, y):</li><li>    <span class="tok-k">while</span> y.parent <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:          <span class="tok-c"># 根に着いたら止まる</span></li><li>        <span class="tok-k">if</span> <span class="tok-k">not</span> y.mark:</li><li>            y.mark = <span class="tok-k">True</span>                <span class="tok-c"># 1 回目：印をつける</span></li><li>            <span class="tok-k">return</span></li><li>        z = y.parent</li><li>        cut(heap, y)                     <span class="tok-c"># 2 回目：これも切り取る</span></li><li>        y = z</li></ol>
+  <noscript><p>このインタラクティブな図解を操作するには JavaScript を有効にしてください。下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>コードの中の <code>cut</code> はとても短く、節点を親の下から外し、印を消して、根リストに入れるだけです。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">fib_cut.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">cut</span>(heap, x):
+    y = x.parent
+    y.children.remove(x)       <span class="tok-c"># 親の下から外す</span>
+    x.parent = <span class="tok-k">None</span>
+    x.mark = <span class="tok-k">False</span>             <span class="tok-c"># 根になったので印を消す</span>
+    heap.roots.append(x)</code></pre></figure>
+<p>連鎖的切り取りの実演で起きていることは、こうです。30 を 1 に変えると親の 18 より小さくなるので、切り取ります。18 にはもともと印があり、いままた子を 1 つ失ったので、18 も切り取ります。その親の 12 にも印があるので、これも切り取ります。12 の親の 5 は根なので、連鎖はここで止まります。最後に新しい最小値は 1 になり、この 1 回の decrease_key で全部で 3 回切り取ったことになります。</p>
+<p>ポテンシャルで帳簿をつけてみましょう。1 回の decrease_key で全部で <var>c</var> 回切り取ったとします（<var>x</var> 自身の分も含みます）。実際のコストは O(<var>c</var>) です。根は <var>c</var> 本増えます。<var>x</var> 以外に切り取られた <var>c</var> − 1 個の節点にはどれも印があり、いまはすべて消えています。最後に印が増えるのは多くても 1 個です。したがって</p>
+<div class="formula">ΔΦ ≤ <var>c</var> + 2 · (−(<var>c</var> − 1) + 1) = 4 − <var>c</var></div>
+<p>実際のコスト O(<var>c</var>) に 4 − <var>c</var> を足すと、定数しか残りません。decrease_key の償却コストは O(1) です。ここから、印がコイン 2 枚分である理由も分かります。印のある節点を 1 つ切り取るたびに、根になるのにコインを 1 枚貯金する必要があり、印を消すとコインが 2 枚戻ってきます。差し引き 1 枚の黒字が、ちょうどその 1 回の切り取りの手間賃になるのです。</p>
+
+<h2 id="s8">なぜ「フィボナッチ」なのか：次数の上限</h2>
+<p>ここまでの解析は、ある 1 つの主張に頼ってきました。<var>D</var>(<var>n</var>) = O(log <var>n</var>) です。これはこの構造でいちばん美しいところであり、名前の由来でもあります。</p>
+<p>ある節点 <var>x</var> を考え、その子を「<var>x</var> の下につながれた順」に <var>y</var><sub>1</sub>、<var>y</var><sub>2</sub>、…、<var>y</var><sub><var>k</var></sub> と並べます。<var>y</var><sub><var>i</var></sub> がつながれた瞬間を考えてみましょう。そのとき <var>x</var> にはすでに <var>y</var><sub>1</sub> から <var>y</var><sub><var>i</var>−1</sub> までの子がいたので、次数は少なくとも <var>i</var> − 1 です。そして整理では次数が同じ 2 本の木しかまとめないので、そのときの <var>y</var><sub><var>i</var></sub> の次数も少なくとも <var>i</var> − 1 です。それ以降、<var>y</var><sub><var>i</var></sub> が失える子は多くても 1 つです（2 つ目を失うと連鎖的切り取りで切り取られてしまいます）。したがって</p>
+<aside class="callout key"><p class="callout-title">ポイント：i 番目の子の次数は少なくとも i − 2</p>
+<p>どの節点でも、<var>i</var> 番目の子（<var>i</var> ≥ 2）の次数は少なくとも <var>i</var> − 2 です。ここから、次数 <var>k</var> の節点の部分木には少なくとも <var>F</var><sub><var>k</var>+2</sub> 個の点があることが導けます。<var>F</var> はフィボナッチ数列です（<var>F</var><sub>1</sub> = <var>F</var><sub>2</sub> = 1、<var>F</var><sub><var>i</var></sub> = <var>F</var><sub><var>i</var>−1</sub> + <var>F</var><sub><var>i</var>−2</sub>）。</p>
+</aside>
+<p><var>s</var><sub><var>k</var></sub> を「次数 <var>k</var> の節点の部分木に、最低でも何個の点があるか」とします。数えてみましょう。自分自身で 1 個、1 番目の子で少なくとも 1 個、<var>i</var> 番目の子（<var>i</var> ≥ 2）は次数が少なくとも <var>i</var> − 2 なので、その部分木には少なくとも <var>s</var><sub><var>i</var>−2</sub> 個の点があります。したがって</p>
+<div class="formula"><var>s</var><sub><var>k</var></sub> ≥ 2 + <var>s</var><sub>0</sub> + <var>s</var><sub>1</sub> + … + <var>s</var><sub><var>k</var>−2</sub></div>
+<p><var>s</var><sub>0</sub> = 1、<var>s</var><sub>1</sub> = 2 から計算していくと、1、2、3、5、8、13、21……となり、まさにフィボナッチ数列です！ 帰納法で <var>s</var><sub><var>k</var></sub> ≥ <var>F</var><sub><var>k</var>+2</sub> が示せます。そしてフィボナッチ数列は、黄金比 φ = (1 + √5) / 2 ≈ 1.618 のべき乗と同じ速さで増えていきます。<var>F</var><sub><var>k</var>+2</sub> ≥ φ<sup><var>k</var></sup> です。</p>
+<p>部分木の点は多くても <var>n</var> 個なので、φ<sup><var>k</var></sup> ≤ <var>n</var>、つまり <var>k</var> ≤ log<sub>φ</sub> <var>n</var> ≈ 1.44 log<sub>2</sub> <var>n</var> です。これで <var>D</var>(<var>n</var>) = O(log <var>n</var>) が証明できました。図解の表 <var>A</var> が ⌊log<sub>φ</sub> <var>n</var>⌋ + 1 マスで足りる理由も、これで説明がつきます。</p>
+<div class="note">decrease_key をまったく行わなければ、フィボナッチヒープのどの木も「同じ形の木を 2 本つなぐ」ことで育つので、次数 <var>k</var> の木にはちょうど 2<sup><var>k</var></sup> 個の点があります。切り取ると木はやせていきますが、連鎖的切り取りのおかげで、フィボナッチ数列より速くやせることはありません。</div>
+
+<h2 id="s9">実際のところは？</h2>
+<p>理論上、フィボナッチヒープを使うと、<a href="../../../ja/graph/dijkstra/">ダイクストラ法</a>は二分ヒープでの O((<var>V</var> + <var>E</var>) log <var>V</var>) から O(<var>E</var> + <var>V</var> log <var>V</var>) に改善され、<a href="../../../ja/graph/minimum-spanning-trees/">プリム法による最小全域木</a>も同じように速くなります。グラフが密なとき（<var>E</var> が <var>V</var> よりずっと大きいとき）には、これは本物の改善です。</p>
+<p>ただし実際のプログラムでは、フィボナッチヒープは二分ヒープより遅いこともよくあります。理由はいくつかあります。各節点がポインタをいくつも持つのでメモリを多く使うこと、節点がメモリのあちこちに散らばるのでキャッシュと相性が悪いこと、そして定数倍も大きいことです。実務でよく使われる代わりの方法は次のとおりです。</p>
+<ul>
+  <li><strong>二分ヒープ＋「遅延削除」</strong>：decrease_key をせず、新しい（距離, 頂点）をもう一度 push しておき、取り出したときに古くなったものは飛ばします。Python の <code>heapq</code> で書くダイクストラ法は、ほとんどがこのやり方です。</li>
+  <li><strong>ペアリングヒープ（pairing heap）</strong>：構造がもっと単純で実際にとても速く、理論上の decrease_key がほんの少しだけ劣ります。</li>
+</ul>
+<p>ノートブックの最後の実験で、自分で比べてみることができます。結果に驚くかもしれません。それでもフィボナッチヒープは、「償却解析がどれほど強力か」を理解するための代表的な例です。しかもダイクストラ法の理論的な上界を示してくれるのは、二分ヒープにはできないことです。</p>
+
+<h2 id="s10">計算量のまとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>操作</th><th>二分ヒープ（最悪の場合）</th><th>フィボナッチヒープ（償却）</th><th>フィボナッチヒープでのやり方</th></tr></thead>
+  <tbody>
+    <tr><td>insert</td><td>Θ(log <var>n</var>)</td><td>Θ(1)</td><td>根リストにそのまま入れる</td></tr>
+    <tr><td>minimum</td><td>Θ(1)</td><td>Θ(1)</td><td>min ポインタを見る</td></tr>
+    <tr><td>extract_min</td><td>Θ(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>子を根リストに移し、次数ごとに 1 本になるよう整理する</td></tr>
+    <tr><td>union</td><td>Θ(<var>n</var>)</td><td>Θ(1)</td><td>2 本の根リストをつなぐ</td></tr>
+    <tr><td>decrease_key</td><td>Θ(log <var>n</var>)</td><td>Θ(1)</td><td>切り取って、連鎖的切り取りを加える</td></tr>
+    <tr><td>delete</td><td>Θ(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>マイナス無限大まで decrease_key してから extract_min</td></tr>
+    <tr><td>次数の上限</td><td colspan="2"><var>D</var>(<var>n</var>) ≤ ⌊log<sub>φ</sub> <var>n</var>⌋ ≈ 1.44 log<sub>2</sub> <var>n</var></td><td>次数 <var>k</var> の部分木には少なくとも <var>F</var><sub><var>k</var>+2</sub> 個の点がある</td></tr>
+  </tbody>
+</table></div>
+<p>注意してほしいのは、フィボナッチヒープの時間はすべて<strong>償却</strong>だということです。1 回だけの extract_min が、とても長い根リストを整理して Θ(<var>n</var>) かかることもあります。どの操作も毎回速くなければ困るプログラム（たとえばリアルタイムシステム）では、二分ヒープの最悪の場合の保証のほうが、むしろ頼りになります。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ext-fibonacci-heaps.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">consolidate</span>(heap):
+    <span class="tok-s">&quot;&quot;&quot;根リストを整理します。次数が同じ木を 2 本ずつまとめ、どの次数も多くて 1 本にしてから、heap.min を更新します。&quot;&quot;&quot;</span>
+    A = {}                                  <span class="tok-c"># 次数 → その木の根</span>
+    <span class="tok-k">for</span> w <span class="tok-k">in</span> <span class="tok-b">list</span>(heap.roots):
+        x = w
+        <span class="tok-k">while</span> x.degree <span class="tok-k">in</span> A:
+            y = A.pop(x.degree)             <span class="tok-c"># 次数が同じもう 1 本</span>
+            <span class="tok-k">if</span> y.key &lt; x.key:
+                x, y = y, x                 <span class="tok-c"># x を根の小さいほうの木にする</span>
+            link(y, x)                      <span class="tok-c"># x の次数が 1 増えたので、もう一度調べる</span>
+        A[x.degree] = x
+    heap.roots = <span class="tok-b">list</span>(A.values())
+    heap.<span class="tok-b">min</span> = <span class="tok-b">min</span>(heap.roots, key=<span class="tok-k">lambda</span> r: r.key)
+
+
+<span class="tok-k">def</span> <span class="tok-f">cut</span>(heap, x):
+    <span class="tok-s">&quot;&quot;&quot;x を親の下から切り取って、根リストに入れます。&quot;&quot;&quot;</span>
+    y = x.parent
+    y.children.remove(x)
+    x.parent = <span class="tok-k">None</span>
+    x.mark = <span class="tok-k">False</span>
+    heap.roots.append(x)
+
+
+<span class="tok-k">def</span> <span class="tok-f">cascading_cut</span>(heap, y):
+    <span class="tok-s">&quot;&quot;&quot;y は子を 1 つ失ったところ：1 回目なら印をつけ、2 回目なら y も切り取って、上へ続けます。&quot;&quot;&quot;</span>
+    <span class="tok-k">while</span> y.parent <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span>:
+        <span class="tok-k">if</span> <span class="tok-k">not</span> y.mark:
+            y.mark = <span class="tok-k">True</span>
+            <span class="tok-k">return</span>
+        z = y.parent
+        cut(heap, y)
+        y = z
+
+
+<span class="tok-k">def</span> <span class="tok-f">decrease_key</span>(heap, x, k):
+    <span class="tok-s">&quot;&quot;&quot;節点 x のキーを、より小さい k に変えます。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> k &gt; x.key:
+        <span class="tok-k">raise</span> <span class="tok-b">ValueError</span>(<span class="tok-s">&quot;decrease_key はキーを小さくすることしかできません&quot;</span>)
+    x.key = k
+    y = x.parent
+    <span class="tok-k">if</span> y <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x.key &lt; y.key:     <span class="tok-c"># ヒープの順序を破った：切り取る</span>
+        cut(heap, x)
+        cascading_cut(heap, y)
+    <span class="tok-k">if</span> x.key &lt; heap.<span class="tok-b">min</span>.key:
+        heap.<span class="tok-b">min</span> = x</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>フィボナッチヒープ（Fibonacci Heap）</strong><span>ext-fibonacci-heaps.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ext-fibonacci-heaps.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ext-fibonacci-heaps.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ext-fibonacci-heaps.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ext-fibonacci-heaps.ipynb" download="ext-fibonacci-heaps.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s11">練習問題</h2>
+<details class="exercise">
+  <summary>空のフィボナッチヒープに 7、3、9、1、5 をこの順に insert してから、extract_min を 1 回行います（根リストは挿入した順に整理します）。最後のヒープはどんな形になるでしょうか。ポテンシャルはいくつからいくつに変わりますか。</summary>
+  <p>insert が終わると点が 1 つだけの木が 5 本あり、ポテンシャルは 5 です。extract_min が 1 を取り出すと、根リストには 7、3、9、5 が残り、整理が始まります。7 を <var>A</var>[0] に登録します。3 は 7 と出会い、3 のほうが小さいので 7 を 3 の下につなぎます。3 の次数は 1 になり、<var>A</var>[1] に登録します。9 を <var>A</var>[0] に登録します。5 は 9 と出会って「5 の下に 9」という次数 1 の木になり、さらに <var>A</var>[1] の 3 と出会います。3 のほうが小さいので、5 を 3 の下につなぎます。</p>
+  <p>残る木は 1 本だけです。根は 3、子は 7 と 5 で、5 の下にさらに 9 があります。新しい最小値は 3 で、ポテンシャルは 1（木が 1 本、印はなし）になります。</p>
+</details>
+<details class="exercise">
+  <summary>図解の例のヒープでは、根リストに 5、2、26 の 3 本の木があり、12 と 18 に印がついています。30 を 1 に変えると、ポテンシャルはいくつからいくつに変わるでしょうか。この decrease_key の償却コストは何単位ですか。</summary>
+  <p>変える前は <var>t</var> = 3、<var>m</var> = 2 なので、Φ = 3 + 2 × 2 = 7 です。変えたあとは、根リストに 5、2、26、1、18、12 の 6 本の木があり、12 と 18 は切り取られたときに印が消えているので <var>m</var> = 0、Φ = 6 です。</p>
+  <p>今回は全部で <var>c</var> = 3 回切り取ったので実際のコストは 3 単位、ポテンシャルの変化は −1 で、償却コストは 3 + (−1) = 2 単位です。公式 ΔΦ ≤ 4 − <var>c</var> = 1 と照らし合わせると、たしかに成り立っています（今回は連鎖が根で止まり、新しい印がつかなかったので、上限より 2 少なくなっています）。</p>
+</details>
+<details class="exercise">
+  <summary>ポテンシャルを Φ = <var>t</var>(<var>H</var>) + <var>m</var>(<var>H</var>)（印をコイン 1 枚分とする）に変えると、decrease_key の解析ではどんな問題が起きるでしょうか。</summary>
+  <p>連鎖的切り取りで印のある節点を 1 つ切り取るたびに、根が 1 本増え（+1）、印が 1 つ減る（−1）ので、ポテンシャルはまったく変わりません。この 1 回の切り取りの手間賃を払うコインがどこにもないのです。すると <var>c</var> 回切り取る decrease_key の償却コストは O(<var>c</var>) になり、<var>c</var> は木の高さと同じくらい大きくなり得るので、decrease_key はもう O(1) ではなくなります。</p>
+  <p>印をコイン 2 枚分にしておけば、印を消したときに 2 枚戻ってきて、1 枚は新しい根に貯金し（あとで extract_min が整理するときに使います）、もう 1 枚でちょうどこの切り取りの代金を払えます。係数 2 はここから来ています。</p>
+</details>
+<details class="exercise">
+  <summary>節点が 100 個のフィボナッチヒープで、どの節点の次数も最大でいくつまででしょうか。フィボナッチ数列で計算してから、log<sub>φ</sub> 100 と比べてみてください。</summary>
+  <p>次数 <var>k</var> の節点の部分木には、少なくとも <var>F</var><sub><var>k</var>+2</sub> 個の点があります。フィボナッチ数列は 1、1、2、3、5、8、13、21、34、55、89、144……で、<var>F</var><sub>11</sub> = 89 ≤ 100、<var>F</var><sub>12</sub> = 144 &gt; 100 なので、<var>k</var> + 2 ≤ 11、次数は最大で 9 です。</p>
+  <p>一方、log<sub>φ</sub> 100 = ln 100 / ln 1.618 ≈ 4.605 / 0.481 ≈ 9.57 で、整数に切り捨てるとやはり 9 になり、2 つの計算は一致します。整理に使う表 <var>A</var> は 10 マスあれば足ります。</p>
+</details>
+<details class="exercise">
+  <summary>decrease_key が <var>x</var> を切り取るだけで、連鎖的切り取りをまったくしなかったら、どの保証が崩れるでしょうか。それはなぜですか。</summary>
+  <p>崩れるのは次数の上限 <var>D</var>(<var>n</var>) = O(log <var>n</var>) です。連鎖的切り取りがなければ、ある節点が子を全部残したまま、孫をすべて切り取られることがあり得ます。次数は <var>k</var> なのに、部分木の点は <var>k</var> + 1 個しかない、という状態です。こうした「やせた木」をまとめては切り取ることを繰り返すと、次数は log <var>n</var> をはるかに超えて大きくなれます。</p>
+  <p>次数の上限が守れなくなると、extract_min で子を移したり整理したりするコスト O(<var>D</var>(<var>n</var>)) が O(log <var>n</var>) ではなくなり、構造全体の保証もいっしょに崩れます。連鎖的切り取りは、どの節点も子を多くて 1 つしか失わないことを保証し、「次数の大きい木は必ず大きい」を成り立たせ続けているのです。</p>
+</details>
+<details class="exercise">
+  <summary><var>V</var> = 10<sup>4</sup> 個の頂点と <var>E</var> = 10<sup>7</sup> 本の辺をもつ密なグラフで、ダイクストラ法を二分ヒープで行う場合とフィボナッチヒープで行う場合、基本操作はそれぞれおよそ何回必要でしょうか。</summary>
+  <p>ダイクストラ法は extract_min を <var>V</var> 回、decrease_key を多くて <var>E</var> 回行います。log<sub>2</sub> 10<sup>4</sup> ≈ 14 です。</p>
+  <p>二分ヒープでは、どの操作も O(log <var>V</var>) かかるので、およそ (10<sup>4</sup> + 10<sup>7</sup>) × 14 ≈ 1.4 × 10<sup>8</sup> 回です。フィボナッチヒープでは decrease_key が O(1) なので、およそ 10<sup>7</sup> + 10<sup>4</sup> × 14 ≈ 1.0 × 10<sup>7</sup> 回で、1 桁以上少なくなります。ただし実際に動かすと、フィボナッチヒープは定数倍が大きいので、差はかなり縮まります。グラフが密であるほど、フィボナッチヒープの強みがはっきり表れます。</p>
+</details>
+
+
+
+<h2 id="s12">次に学ぶこと</h2>
+<p>フィボナッチヒープが教えてくれるのは、帳簿さえきちんとつけておけば、なまけることはとても効率のよい作戦になり得る、ということです。同じ考え方は、素集合データ構造の経路圧縮や、動的配列を 2 倍に広げるやり方にも見られます。ノートブックのチャレンジ問題では、自分で書いたフィボナッチヒープでダイクストラ法を実装します。LeetCode 743 と同じ考え方です。</p>
+<p>次の補足章は <a href="../../../ja/advanced-ds/van-emde-boas/">van Emde Boas 木</a>です。こちらは別の角度から考えます。キーがどれも範囲の狭い整数なら、O(log <var>n</var>) より速くできないだろうか、という問いです。それを読み終えたら、第 VI 部の<a href="../../../ja/graph/elementary/">基本的なグラフアルゴリズム</a>に進みましょう。そこでは、このページで学んだ extract_min と decrease_key が、最短経路で大活躍します。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ext-fib"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/advanced-ds/disjoint-sets/"><small>前へ · 第 19 章</small><span>素集合データ構造</span></a><a class="next" href="../../../ja/advanced-ds/van-emde-boas/"><small>次へ · 補章</small><span>van Emde Boas 木</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">併合可能ヒープに必要な操作</a></li><li><a href="#s3">構造：ゆるく並んだ木たち</a></li><li><a href="#s4">なまけ者の insert と union</a></li><li><a href="#s5">extract-min：帳尻をまとめて合わせる</a></li><li><a href="#s6">なまけても損しない理由：ポテンシャルによる解析</a></li><li><a href="#s7">decrease-key：切り取ってしまえばいい</a></li><li><a href="#s8">なぜ「フィボナッチ」なのか：次数の上限</a></li><li><a href="#s9">実際のところは？</a></li><li><a href="#s10">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s11">練習問題</a></li><li><a href="#s12">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

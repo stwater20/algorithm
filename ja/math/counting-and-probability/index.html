@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>場合の数と確率をわかりやすく図解：順列・組合せ・パスカルの三角形・ベイズの定理・二項分布｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="アルゴリズムの解析に使う場合の数と確率を、動く図でやさしく復習します。和の法則と積の法則、順列と組合せ、パスカルの三角形と二項定理、条件付き確率とベイズの定理、期待値と分散、幾何分布と二項分布、マルコフとチェビシェフの不等式まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/math/counting-and-probability/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/math/counting-and-probability/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/math/counting-and-probability/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/math/counting-and-probability/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/math/counting-and-probability/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="場合の数と確率（Counting and Probability）">
+<meta property="og:description" content="アルゴリズムの解析に使う場合の数と確率を、動く図でやさしく復習します。和の法則と積の法則、順列と組合せ、パスカルの三角形と二項定理、条件付き確率とベイズの定理、期待値と分散、幾何分布と二項分布、マルコフとチェビシェフの不等式まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/math/counting-and-probability/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/math-ac.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "場合の数と確率（Counting and Probability）",
+   "description": "アルゴリズムの解析に使う場合の数と確率を、動く図でやさしく復習します。和の法則と積の法則、順列と組合せ、パスカルの三角形と二項定理、条件付き確率とベイズの定理、期待値と分散、幾何分布と二項分布、マルコフとチェビシェフの不等式まで。",
+   "url": "https://algorithm.sectools.tw/ja/math/counting-and-probability/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "場合の数と確率",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT20M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "場合の数と確率",
+     "item": "https://algorithm.sectools.tw/ja/math/counting-and-probability/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="appC" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../math/counting-and-probability/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/math/counting-and-probability/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/math/counting-and-probability/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC" aria-current="page"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-A">付録　数学の基礎</a></li><li aria-current="page">場合の数と確率</li></ol></nav>
+<p class="eyebrow">付録 C · 付録 数学の基礎</p>
+<h1>場合の数と確率（Counting and Probability）</h1>
+<p class="en" lang="en">Counting and Probability</p>
+<ul class="chips"><li>約 20 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">アルゴリズムを解析していると、2 種類の問いによく出会います。「全部で何通りあるか？」と「あることがどれくらいの頻度で起こるか？」です。前者が場合の数、後者が確率です。この付録では、タピオカドリンクのお店のメニューから始めて、期待値、分散、そして裾の上界まで整理していきます。どの公式も、まず直感を説明し、次に正確な言い方を示し、最後に実際に計算できる例で締めくくります。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>近所のタピオカドリンクのお店には、お茶のベースが 5 種類、甘さが 5 段階（普通・少なめ・半分・控えめ・なし）、氷が 4 段階（普通・少なめ・ほんの少し・なし）あります。さらにトッピングが 6 種類あって、1 杯に 2 種類まで追加できます。店先の看板には「2000 通り以上の組み合わせから選べます」と書いてあります。これは本当でしょうか。</p>
+<p>ベース、甘さ、氷は続けて行う 3 つの選択で、それぞれの選択肢の数はほかの選択に左右されません。なので基本の味は 5 × 5 × 4 = 100 通りです。トッピングは、追加しないのが 1 通り、1 種類追加が 6 通り、2 種類追加が 15 通り（数え方はあとで説明します）で、全部で 22 通りです。この 2 つを掛けると 100 × 22 = 2200 通りで、看板はうそをついていません。</p>
+<p>アルゴリズムでの数え上げも同じことで、数える対象がデータに変わるだけです。<var>n</var> 個の数の並べ方は <var>n</var>! 通りあるので、比較だけでソートするには少なくとも lg <var>n</var>! 回の比較が必要です。<var>n</var> 個のものの部分集合は 2<sup><var>n</var></sup> 個あるので、部分集合をすべて力ずくで調べるアルゴリズムには指数時間がかかります。<var>n</var> 個の点から 2 つずつ組を作ると <var>n</var>(<var>n</var> − 1)/2 組あるので、「すべての点の組を比べる」アルゴリズムは Θ(<var>n</var><sup>2</sup>) です。</p>
+
+<h2 id="s2">和の法則と積の法則</h2>
+<p><strong>和の法則：</strong>あることが A 種類の方法でも B 種類の方法でもでき、2 つの種類に重なりがないなら、方法の数は両方を足したものです。たとえば今日はお茶（5 種類）かジュース（3 種類）のどちらか 1 杯だけ飲むなら、選択肢は 8 通りです。集合の言葉で書くと、共通部分のない 2 つの集合 A、B について |A ∪ B| = |A| + |B| です。2 つの種類に重なりがあると、重なった部分が 2 回数えられるので、その分を引き戻します。|A ∪ B| = |A| + |B| − |A ∩ B| で、これを<strong>包除原理</strong>といいます。</p>
+<p><strong>積の法則：</strong>あることがいくつかのステップに分かれていて、最初のステップのやり方が <var>a</var> 通り、最初にどれを選んでも次のステップのやり方が <var>b</var> 通りあるなら、全部で <var>a</var> × <var>b</var> 通りです。ドリンクの 5 × 5 × 4 はこうして出てきました。</p>
+<p>いちばんよく使う応用は「文字列」です。長さ <var>k</var> で、各位置に <var>m</var> 種類の記号から 1 つを選ぶ文字列は、全部で <var>m</var><sup><var>k</var></sup> 個あります。4 桁のダイヤル錠なら 10<sup>4</sup> = 10000 通り、長さ <var>n</var> の 0/1 の列なら 2<sup><var>n</var></sup> 個です。後者は別の角度からも見られます。<var>n</var> 個のものを並べておき、<var>i</var> 桁目が 1 なら「<var>i</var> 番目を選ぶ」と決めると、0/1 の列 1 つがちょうど 1 つの部分集合に対応するので、<var>n</var> 個のものの部分集合は 2<sup><var>n</var></sup> 個です。この「1 対 1 の対応を見つけて、数えにくいものを数えやすいものに置き換える」のは、数え上げでいちばん役に立つテクニックです。</p>
+
+<h2 id="s3">順列：順番を気にする</h2>
+<p><var>n</var> 個の異なるものを 1 列に並べます。最初の位置には <var>n</var> 通り、2 番目の位置には残りの <var>n</var> − 1 通り、……、最後の位置には 1 通りしか残りません。積の法則により、並べ方は全部で <var>n</var>! = <var>n</var> × (<var>n</var> − 1) × … × 1 通りです。</p>
+<p><var>k</var> 個だけ選んで並べるなら、最初の <var>k</var> 個の因数だけを掛けて、<var>n</var>(<var>n</var> − 1)⋯(<var>n</var> − <var>k</var> + 1) = <var>n</var>! / (<var>n</var> − <var>k</var>)! 通りになります。これを <var>k</var> 個の順列といいます。たとえば 30 人のクラスから学級委員長・副委員長・書記を 1 人ずつ選ぶなら、3 つの役職は別物で順番に意味があるので、30 × 29 × 28 = 24360 通りの結果があります。</p>
+
+<h2 id="s4">組合せ：順番を気にしない</h2>
+<p>今度は 30 人から日直を 3 人選ぶことにします。3 人の仕事は同じなので、だれが先でだれがあとかは関係ありません。さきほどの 24360 通りの中では、同じ 3 人の組が 3! = 6 通りの順番で 1 回ずつ現れるので、6 で割って 4060 通りです。一般に、<var>n</var> 個の異なるものから順番を気にせず <var>k</var> 個を選ぶ方法の数は次のとおりです。</p>
+<div class="formula">C(<var>n</var>, <var>k</var>) = <var>n</var>! / (<var>k</var>! (<var>n</var> − <var>k</var>)!)</div>
+<p>この数を<strong>二項係数</strong>といい、<var>n</var> と <var>k</var> を縦に重ねた記号や <sub><var>n</var></sub>C<sub><var>k</var></sub> と書くこともあります。最初に出てきた「トッピングを 2 種類追加」は C(6, 2) = 15 です。見ればすぐわかる対称性もあります。C(<var>n</var>, <var>k</var>) = C(<var>n</var>, <var>n</var> − <var>k</var>) です。ほしい <var>k</var> 個を選ぶことは、いらない <var>n</var> − <var>k</var> 個を選ぶことと同じだからです。</p>
+<p>二項係数は 1 行ずつ「育てる」こともできます。<var>n</var> 番目のものに注目しましょう。それを選ぶなら、残りは最初の <var>n</var> − 1 個から <var>k</var> − 1 個を選びます。選ばないなら、最初の <var>n</var> − 1 個から <var>k</var> 個を選びます。2 つの場合に重なりはないので、和の法則により次の式が成り立ちます。</p>
+<div class="formula">C(<var>n</var>, <var>k</var>) = C(<var>n</var> − 1, <var>k</var> − 1) + C(<var>n</var> − 1, <var>k</var>)</div>
+<p>これらの数を三角形に並べ、どの数も左上と真上の 2 つの数の和になるようにしたものが<strong>パスカルの三角形</strong>です。下の図解ではこれを 1 マスずつ埋めていき、その足し算がどんな選び方を表しているのかを、ステップごとに説明します。</p>
+
+<figure class="viz" data-viz="appC-pascal">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>パスカルの三角形の第 <var>n</var> 行は、ちょうど (<var>x</var> + <var>y</var>)<sup><var>n</var></sup> を展開したときの係数になっています。これを<strong>二項定理</strong>といいます。</p>
+<div class="formula">(<var>x</var> + <var>y</var>)<sup><var>n</var></sup> = Σ<sub><var>k</var>=0</sub><sup><var>n</var></sup> C(<var>n</var>, <var>k</var>) <var>x</var><sup><var>k</var></sup> <var>y</var><sup><var>n</var>−<var>k</var></sup></div>
+<p>なぜでしょうか。<var>n</var> 個の (<var>x</var> + <var>y</var>) を掛けて展開するとき、それぞれのかっこから <var>x</var> か <var>y</var> のどちらか 1 つを出します。最後に <var>x</var><sup><var>k</var></sup><var>y</var><sup><var>n</var>−<var>k</var></sup> になる出し方は、<var>n</var> 個のかっこから <var>x</var> を出す <var>k</var> 個を選ぶ方法の数、つまり C(<var>n</var>, <var>k</var>) 通りです。<var>x</var> = <var>y</var> = 1 を代入すると、各行の和は Σ C(<var>n</var>, <var>k</var>) = 2<sup><var>n</var></sup> になります。これは「部分集合は 2<sup><var>n</var></sup> 個」と同じことを、部分集合の大きさ別に数え直しただけです。</p>
+<p>Python の <code>math.comb</code> と <code>itertools</code> を使えば、これらの公式をそのまま確かめられます。ノートブックでは、パスカルの三角形の漸化式だけを使って <code>binomial(n, k)</code> を自分で書いてもらいます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">counting.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> itertools
+<span class="tok-k">import</span> math
+
+people = <span class="tok-b">range</span>(<span class="tok-n">30</span>)
+officers = itertools.permutations(people, <span class="tok-n">3</span>)   <span class="tok-c"># 順番を気にする</span>
+helpers = itertools.combinations(people, <span class="tok-n">3</span>)    <span class="tok-c"># 順番を気にしない</span>
+<span class="tok-b">print</span>(<span class="tok-b">sum</span>(<span class="tok-n">1</span> <span class="tok-k">for</span> _ <span class="tok-k">in</span> officers), math.perm(<span class="tok-n">30</span>, <span class="tok-n">3</span>))   <span class="tok-c"># 24360 24360</span>
+<span class="tok-b">print</span>(<span class="tok-b">sum</span>(<span class="tok-n">1</span> <span class="tok-k">for</span> _ <span class="tok-k">in</span> helpers), math.comb(<span class="tok-n">30</span>, <span class="tok-n">3</span>))    <span class="tok-c"># 4060 4060</span>
+<span class="tok-b">print</span>(<span class="tok-b">sum</span>(math.comb(<span class="tok-n">6</span>, k) <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">3</span>)))       <span class="tok-c"># トッピング：22</span></code></pre></figure>
+
+<h3>重複を許す選び方</h3>
+<p>同じものを何回選んでもよい場合はどう数えればよいでしょうか。たとえば 5 種類の味から 3 杯買い、同じ味を何杯買ってもよいとします。3 杯のドリンクを 3 つの星と考え、4 本の仕切りで 5 つの区画に分けます。<var>i</var> 番目の区画にある星の数が、<var>i</var> 番目の味を買った杯数です。どの買い方も「星 3 つと仕切り 4 本」の並べ方にちょうど 1 つずつ対応し、それは 7 か所から星を置く 3 か所を選ぶことなので、C(7, 3) = 35 通りです。一般に、<var>n</var> 種類のものから重複を許して <var>k</var> 個選ぶ方法は C(<var>n</var> + <var>k</var> − 1, <var>k</var>) 通りです。この方法は「星と仕切り」とよく呼ばれます。</p>
+
+<h3>大きさを見積もる</h3>
+<p>階乗と二項係数はものすごい勢いで大きくなるので、解析ではオーダーだけわかればよいことがよくあります。いちばん有名なのは<strong>スターリングの近似</strong>です。</p>
+<div class="formula"><var>n</var>! ≈ √(2π<var>n</var>) (<var>n</var>/e)<sup><var>n</var></sup></div>
+<p><var>n</var> = 10 を代入すると近似値はおよそ 3598696 で、本当の 10! = 3628800 との差は 1% 未満です。しかも <var>n</var> が大きいほど相対誤差は小さくなります。対数をとると lg <var>n</var>! = Θ(<var>n</var> log <var>n</var>) が得られ、<a href="../../../ja/math/summations/">付録 A</a> で積分ではさんで求めた結果と一致します。二項係数には、覚えやすい上界と下界があります。(<var>n</var>/<var>k</var>)<sup><var>k</var></sup> ≤ C(<var>n</var>, <var>k</var>) ≤ (e<var>n</var>/<var>k</var>)<sup><var>k</var></sup> です。</p>
+
+<h2 id="s5">確率の基本ルール</h2>
+<p>確率の話をする前に、「起こりうる結果全体」が何なのかをはっきりさせておく必要があります。この集合を<strong>標本空間</strong> S といい、その要素の 1 つ 1 つを根元事象といいます。S の部分集合を<strong>事象</strong>といいます。サイコロを 2 つ振るなら、標本空間は順番つきの 36 組 (1, 1)、(1, 2)、…、(6, 6) で、「目の和が 7」は 6 つの根元事象を含む事象です。</p>
+<p>確率とは、各事象に 1 つの数を割り当てる規則で、次の 3 つの条件を満たせばよいものです。どの事象の確率も 0 以上であること、標本空間全体の確率は 1 であること、共通部分のない事象の確率は足し合わせられること。よく使う性質はすべて、この 3 つから導けます。</p>
+<ul>
+  <li>余事象：P(A が起こらない) = 1 − P(A)。</li>
+  <li>A ⊆ B なら P(A) ≤ P(B)。</li>
+  <li>P(A ∪ B) = P(A) + P(B) − P(A ∩ B) ≤ P(A) + P(B)。最後の不等式を<strong>和集合の上界（ユニオンバウンド）</strong>といいます。事象どうしがどう重なっていても、「少なくとも 1 つが起こる」確率は、それぞれの確率の合計を超えません。<a href="../../../ja/basics/probabilistic-analysis/">第 5 章</a>で表が続く最長の長さを見積もるときに使っています。</li>
+</ul>
+<p>標本空間が有限で、どの根元事象も同じ確からしさで起こるなら、P(A) = |A| / |S| となり、確率の問題は数え上げの問題に変わります。サイコロ 2 つの目の和が 7 になる確率は 6/36 = 1/6 です。</p>
+<p><strong>余事象はいちばん役に立つ道具の 1 つです。</strong>サイコロを 4 回振って、少なくとも 1 回 6 が出る確率はいくつでしょうか。「少なくとも 1 回」を直接数えると場合分けがたくさん必要ですが、その反対の「1 回も出ない」は簡単に計算できます。毎回 6 以外が出る確率は 5/6 で、4 回とも 6 以外なのは (5/6)<sup>4</sup> = 625/1296 です。なので答えは 1 − 625/1296 ≈ 51.8% で、半分をほんの少しだけ超えています。</p>
+
+<h2 id="s6">条件付き確率と独立</h2>
+<p>B が起こったことがすでにわかっているとき、A が起こる確率はどう変わるでしょうか。直感的には、世界を B の中だけに縮めて、その中で A がどれだけを占めるかを見ればよいのです。</p>
+<div class="formula">P(A | B) = P(A ∩ B) / P(B)</div>
+<p>たとえばサイコロを 2 つ振って、目の和が 8 だとわかっているとします。1 つ目のサイコロが 6 である確率はいくつでしょうか。和が 8 になるのは (2, 6)、(3, 5)、(4, 4)、(5, 3)、(6, 2) の 5 通りで、そのうち 1 つ目が 6 なのは 1 通りだけなので、1/5 です。元の 1/6 より少し高くなっています。和が大きいとわかると、1 つ目が大きい目である可能性も高くなるのです。</p>
+<p>B が起こったとわかっても A の確率がまったく変わらないとき、つまり P(A ∩ B) = P(A) P(B) のとき、A と B は<strong>独立</strong>であるといいます。2 つのサイコロを別々に振るなら、「1 つ目が 6」と「2 つ目が 6」は独立です。気をつけたいのは、いくつかの事象が「2 つずつなら独立」でも、「全部まとめて独立」とは限らないことです。練習問題に例があります。</p>
+
+<h3>ベイズの定理：条件をひっくり返す</h3>
+<p>スマートフォンの詐欺メッセージ検出器は、今ではよく見かけます。メッセージ全体のうち 2% が詐欺だとします。検出器は詐欺メッセージの 95% を見つけます（検出率）が、普通のメッセージの 5% も詐欺だと誤判定してしまいます（誤判定率）。今、あるメッセージにフラグが付きました。これが本当に詐欺である確率はいくつでしょうか。</p>
+<p>多くの人はまず 95% だと思いますが、それは 2 つのことを取り違えています。95% は「詐欺だとわかっているときに、フラグが付く確率」で、知りたいのは「フラグが付いたとわかっているときに、詐欺である確率」です。この 2 つを行き来する公式が<strong>ベイズの定理</strong>です。</p>
+<div class="formula">P(詐欺 | フラグ付き) = P(フラグ付き | 詐欺) · P(詐欺) / P(フラグ付き)</div>
+<p>分母は 2 つの場合に分けて足せます。P(フラグ付き) = 0.95 × 0.02 + 0.05 × 0.98 = 0.019 + 0.049 = 0.068 です。なので答えは 0.019 / 0.068 ≈ 27.9% です。フラグが付いたメッセージのうち、本当に詐欺なのは 4 分の 1 を少し超える程度しかないのです！</p>
+<p>数えてみるともっと直感的です。メッセージが 1000 通あるとしましょう。20 通が詐欺で、そのうち 19 通が見つかります。普通のメッセージ 980 通のうち 5%、つまり 49 通が誤判定されます。フラグが付いたのは全部で 68 通で、本当に詐欺なのは 19 通だけです。問題は、普通のメッセージがあまりにも多いことです。ほんの一部が誤判定されるだけでも、その数が本物の詐欺を上回ってしまいます。下の図解では 1000 通のメッセージを 1000 個の小さな四角で描いています。3 つの数を変えて、答えがどう変わるか見てみましょう。</p>
+
+<figure class="viz" data-viz="appC-bayes">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">詐欺の割合・検出率・誤判定率を変えて、フラグが付いたメッセージのうち本当に詐欺なのがどれくらいかを見てみましょう。</p>
+  <noscript><p>この図解を操作するには JavaScript が必要ですが、上の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>公式がどうも信用できないなら、コンピュータにシミュレーションさせることもできます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">scam_sms.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> random
+
+<span class="tok-k">def</span> <span class="tok-f">simulate</span>(trials, prior=<span class="tok-n">0.02</span>, sens=<span class="tok-n">0.95</span>, fpr=<span class="tok-n">0.05</span>):
+    flagged = real = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(trials):
+        scam = random.random() &lt; prior
+        rate = sens <span class="tok-k">if</span> scam <span class="tok-k">else</span> fpr
+        <span class="tok-k">if</span> random.random() &lt; rate:      <span class="tok-c"># フラグが付いた</span>
+            flagged += <span class="tok-n">1</span>
+            real += scam
+    <span class="tok-k">return</span> real / flagged
+
+<span class="tok-b">print</span>(<span class="tok-b">round</span>(simulate(<span class="tok-n">200000</span>), <span class="tok-n">3</span>))       <span class="tok-c"># およそ 0.279</span></code></pre></figure>
+
+<h2 id="s7">確率変数・期待値・分散</h2>
+<p><strong>確率変数</strong>とは、根元事象の 1 つ 1 つに数を対応させる関数です。サイコロを 2 つ振るとき、「目の和」は確率変数 X で、(2, 5) を 7 に、(6, 6) を 12 に対応させます。</p>
+<p><strong>期待値</strong>は、とりうる値それぞれにその確率を掛けて足し合わせたものです。E[X] = Σ <var>x</var> · P(X = <var>x</var>)。「何度もくり返したときの平均」と考えるとよいでしょう。サイコロ 1 つの期待値は (1 + 2 + … + 6)/6 = 3.5 です。</p>
+<aside class="callout key"><p class="callout-title">期待値の線形性</p><p>X と Y に関係があってもなくても、E[X + Y] = E[X] + E[Y] が成り立ち、E[<var>a</var>X] = <var>a</var>E[X] もいつでも成り立ちます。サイコロ 2 つの目の和の期待値は、36 通りを書き出さなくても、3.5 + 3.5 = 7 です。0 か 1 しかとらない<strong>指示確率変数</strong>と組み合わせると、難しそうに見える期待値の多くが 1 行で計算できます。たとえば 10 人が傘をクロークに預け、返してもらうときにランダムに渡されるとします。自分の傘を返してもらえる人数の期待値はいくつでしょうか。どの人も正しい傘を受け取る確率は 1/10 で、10 人いるので、期待値は 10 × 1/10 = 1 です。人数が何人でも変わりません。<a href="../../../ja/basics/probabilistic-analysis/">第 5 章</a>ではこのテクニックをたくさん使います。</p></aside>
+<p>一方、掛け算はそれほど便利ではありません。E[XY] = E[X] E[Y] が保証されるのは、X と Y が独立なときだけです。</p>
+<p>期待値が教えてくれるのは「中心がどこか」だけです。<strong>分散</strong>は「ふだん中心からどれくらい離れるか」を表します。</p>
+<div class="formula">Var[X] = E[(X − E[X])<sup>2</sup>] = E[X<sup>2</sup>] − E[X]<sup>2</sup></div>
+<p>サイコロ 1 つでは E[X<sup>2</sup>] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 なので、Var[X] = 91/6 − 49/4 = 35/12 ≈ 2.92 です。分散の平方根を<strong>標準偏差</strong>といい、X と同じ単位なのでイメージしやすくなります。よく使う性質が 2 つあります。Var[<var>a</var>X] = <var>a</var><sup>2</sup> Var[X]、そして X と Y が独立なら Var[X + Y] = Var[X] + Var[Y] です。なので、サイコロ 2 つの目の和の分散は 35/6 です。</p>
+
+<h2 id="s8">よく出てくる 2 つの分布</h2>
+<p>乱択アルゴリズムの多くは、同じ実験をくり返していると見なせます。毎回、成功する確率は <var>p</var>、失敗する確率は <var>q</var> = 1 − <var>p</var> で、各回は互いに独立です。これを<strong>ベルヌーイ試行</strong>といいます。これについて、とくに大事な問いが 2 つあります。</p>
+<h3>幾何分布：どれくらい待つ？</h3>
+<p>初めて成功するまで試し続けると、全部で何回試すことになるでしょうか。この回数を X とすると、最初の <var>k</var> − 1 回はすべて失敗し、<var>k</var> 回目に成功する確率は P(X = <var>k</var>) = <var>q</var><sup><var>k</var>−1</sup><var>p</var> です。期待値は、<a href="../../../ja/math/summations/">付録 A</a> の微分した等比級数を使えばすぐに計算できます。</p>
+<div class="formula">E[X] = Σ<sub><var>k</var>=1</sub><sup>∞</sup> <var>k</var> <var>q</var><sup><var>k</var>−1</sup> <var>p</var> = <var>p</var> / (1 − <var>q</var>)<sup>2</sup> = 1/<var>p</var></div>
+<p>結果はとても直感に合っています。当たる確率 5% のガチャなら、平均 1/0.05 = 20 回引けば当たります。ただし平均はあくまで平均で、運が悪いと長く待つことになります。60 回引いてもまだ当たらない確率は 0.95<sup>60</sup> ≈ 4.6% で、およそ 22 人に 1 人がそういう目にあいます。幾何分布の分散は <var>q</var>/<var>p</var><sup>2</sup> です。</p>
+<h3>二項分布：何回成功する？</h3>
+<p>決まった <var>n</var> 回だけ試すとき、全部で何回成功するでしょうか。この回数を X とします。どの <var>k</var> 回が成功するかの決め方は C(<var>n</var>, <var>k</var>) 通りあり、どれも確率は <var>p</var><sup><var>k</var></sup><var>q</var><sup><var>n</var>−<var>k</var></sup> なので、次のようになります。</p>
+<div class="formula">P(X = <var>k</var>) = C(<var>n</var>, <var>k</var>) <var>p</var><sup><var>k</var></sup> <var>q</var><sup><var>n</var>−<var>k</var></sup></div>
+<p>名前に「二項」とついているのは、これらの確率がちょうど (<var>p</var> + <var>q</var>)<sup><var>n</var></sup> を展開した各項になっていて、合計が 1<sup><var>n</var></sup> = 1 になるからです。期待値は、この式で力ずくで計算しなくても求められます。X を <var>n</var> 個の指示確率変数の和として書くと、どれも期待値は <var>p</var> なので、線形性から E[X] = <var>np</var> です。各回は互いに独立なので分散もそのまま足せて、1 回分は <var>p</var> − <var>p</var><sup>2</sup> = <var>pq</var> なので、Var[X] = <var>npq</var> です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">binomial_check.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> math
+
+<span class="tok-k">def</span> <span class="tok-f">pmf</span>(n, p):
+    <span class="tok-k">return</span> [math.comb(n, k) * p**k * (<span class="tok-n">1</span> - p)**(n - k) <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n + <span class="tok-n">1</span>)]
+
+probs = pmf(<span class="tok-n">20</span>, <span class="tok-n">0.5</span>)
+mean = <span class="tok-b">sum</span>(k * pk <span class="tok-k">for</span> k, pk <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(probs))
+var = <span class="tok-b">sum</span>((k - mean) ** <span class="tok-n">2</span> * pk <span class="tok-k">for</span> k, pk <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(probs))
+<span class="tok-b">print</span>(<span class="tok-b">round</span>(<span class="tok-b">sum</span>(probs), <span class="tok-n">6</span>), <span class="tok-b">round</span>(mean, <span class="tok-n">6</span>), <span class="tok-b">round</span>(var, <span class="tok-n">6</span>))   <span class="tok-c"># 1.0 10.0 5.0</span></code></pre></figure>
+
+<h2 id="s9">裾はどれくらい小さい？</h2>
+<p>乱択アルゴリズムを解析するとき、期待値がわかるだけでは足りません。「とても運が悪い」ことがどれくらい起こりにくいか、つまり分布の<strong>裾</strong>がどれくらい小さいかも知りたくなります。いちばん基本的な 2 つの道具は、ほんの少しの情報しか必要としません。</p>
+<p><strong>マルコフの不等式：</strong>X が負にならないなら、どんな <var>t</var> &gt; 0 についても P(X ≥ <var>t</var>) ≤ E[X] / <var>t</var> です。理由はこうです。X ≥ <var>t</var> となる場合だけで、期待値に少なくとも <var>t</var> · P(X ≥ <var>t</var>) だけ寄与しますが、それが期待値全体を超えることはありえません。直感的には、平均年収 500 万円の会社で、年収 5000 万円以上の人が全体の 10 分の 1 を超えることはありえない、ということです。</p>
+<p><strong>チェビシェフの不等式：</strong>分散もわかっているなら、もっとよい見積もりができます。P(|X − E[X]| ≥ <var>t</var>) ≤ Var[X] / <var>t</var><sup>2</sup> です。証明は、負にならない確率変数 (X − E[X])<sup>2</sup> にマルコフの不等式を使うだけです。</p>
+<p><strong>例を 1 つ計算してみましょう。</strong>公平なコインを 20 回投げて、表が少なくとも 15 回出る確率はいくつでしょうか。正確な答えは 21700/2<sup>20</sup> ≈ 2.07% です。マルコフの不等式は平均が 10 であることしか知らないので、上界は 10/15 ≈ 66.7% です。チェビシェフの不等式は分散が 5 であることも知っているので、5/5<sup>2</sup> = 20% を与えます。どちらの上界も正しいのですが、あまり厳しくはありません。もっと強いチェルノフ上界は「各回が互いに独立」であることを使い、このような裾が <var>n</var> について指数的に小さくなることを証明できます。ハッシュや乱択アルゴリズムの解析でよく使われます。下の図解では <var>n</var>、<var>p</var>、しきい値を変えて、本当の裾と 2 つの上界を比べられます。</p>
+
+<figure class="viz" data-viz="appC-binomial">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">スライダーを動かして、二項分布の形と、裾と上界の差を見てみましょう。</p>
+  <noscript><p>この図解を操作するには JavaScript が必要ですが、上の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h2 id="s10">まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>数えるもの</th><th>個数</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><td>長さ <var>k</var>、各位置に <var>m</var> 種類の記号がある文字列</td><td><var>m</var><sup><var>k</var></sup></td><td>4 桁の暗証番号：10<sup>4</sup></td></tr>
+    <tr><td><var>n</var> 個のものの部分集合</td><td>2<sup><var>n</var></sup></td><td>6 種類のトッピングを自由に追加：64</td></tr>
+    <tr><td><var>n</var> 個のものを全部 1 列に並べる</td><td><var>n</var>!</td><td>ソートの入力の並び方</td></tr>
+    <tr><td><var>k</var> 個選んで並べる（順番を気にする）</td><td><var>n</var>!/(<var>n</var> − <var>k</var>)!</td><td>役員を 3 人選ぶ：30 × 29 × 28</td></tr>
+    <tr><td><var>k</var> 個選ぶ（順番を気にしない）</td><td>C(<var>n</var>, <var>k</var>)</td><td>日直を 3 人選ぶ：C(30, 3)</td></tr>
+    <tr><td>重複を許して <var>k</var> 個選ぶ</td><td>C(<var>n</var> + <var>k</var> − 1, <var>k</var>)</td><td>5 種類の味から 3 杯買う：C(7, 3)</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>分布</th><th>P(X = <var>k</var>)</th><th>期待値</th><th>分散</th></tr></thead>
+  <tbody>
+    <tr><td>ベルヌーイ（成功を 1 とする）</td><td><var>p</var> または <var>q</var></td><td><var>p</var></td><td><var>pq</var></td></tr>
+    <tr><td>幾何（初めて成功するまで待つ）</td><td><var>q</var><sup><var>k</var>−1</sup><var>p</var></td><td>1/<var>p</var></td><td><var>q</var>/<var>p</var><sup>2</sup></td></tr>
+    <tr><td>二項（<var>n</var> 回中の成功回数）</td><td>C(<var>n</var>, <var>k</var>)<var>p</var><sup><var>k</var></sup><var>q</var><sup><var>n</var>−<var>k</var></sup></td><td><var>np</var></td><td><var>npq</var></td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">appC-counting-and-probability.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">binomial</span>(n, k):
+    <span class="tok-s">&quot;&quot;&quot;パスカルの三角形の漸化式で C(n, k)（n ≥ 0）を計算します。k が 0～n の外なら 0 を返します。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> k &lt; <span class="tok-n">0</span> <span class="tok-k">or</span> k &gt; n:
+        <span class="tok-k">return</span> <span class="tok-n">0</span>
+    row = [<span class="tok-n">1</span>]                                   <span class="tok-c"># 第 0 行</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n):
+        row = [<span class="tok-n">1</span>] + [row[j - <span class="tok-n">1</span>] + row[j] <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(row))] + [<span class="tok-n">1</span>]
+    <span class="tok-k">return</span> row[k]
+
+
+<span class="tok-k">def</span> <span class="tok-f">posterior</span>(prior, sens, fpr):
+    <span class="tok-s">&quot;&quot;&quot;P(詐欺 | フラグ付き) を返します。prior、sens、fpr はどれも 0～1 の Fraction です。&quot;&quot;&quot;</span>
+    flagged_bad = prior * sens                  <span class="tok-c"># 詐欺で、フラグも付いた</span>
+    flagged_good = (<span class="tok-n">1</span> - prior) * fpr            <span class="tok-c"># 普通なのに、フラグが付いた</span>
+    <span class="tok-k">return</span> flagged_bad / (flagged_bad + flagged_good)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>付録 C：場合の数と確率（Counting and Probability）</strong><span>appC-counting-and-probability.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/appC-counting-and-probability.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/appC-counting-and-probability.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/appC-counting-and-probability.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/appC-counting-and-probability.ipynb" download="appC-counting-and-probability.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s11">練習問題</h2>
+<details class="exercise">
+  <summary>52 枚のトランプから 5 枚を取るとき、異なる手札は何通りありますか？ 5 枚とも同じマークになる確率はいくつですか？</summary>
+  <p>手札は順番を気にしないので、C(52, 5) = 2598960 通りです。同じマークの場合は、まずマークを選び（4 通り）、次にそのマークの 13 枚から 5 枚を選ぶ（C(13, 5) = 1287 通り）ので、積の法則により全部で 4 × 1287 = 5148 通りです。確率は 5148 / 2598960 ≈ 0.198% で、およそ 505 回に 1 回しか出ません。</p>
+</details>
+<details class="exercise">
+  <summary>クラスメイト 8 人が 1 列に並んで写真を撮ります。さくらさんとけんたさんは必ず隣どうしで並ぶとすると、並び方は何通りありますか？ でたらめに並んだとき、2 人がたまたま隣どうしになる確率はいくつですか？</summary>
+  <p>さくらさんとけんたさんを 1 つの「大きな人」としてまとめると、7 つのまとまりを 1 列に並べることになり、7! = 5040 通りです。2 人のうちどちらが左かで 2 通りあるので、全部で 2 × 5040 = 10080 通りです。でたらめに並ぶと 8! = 40320 通りなので、確率は 10080 / 40320 = 1/4 です。別の計算方法もあります。さくらさんが両端に立つ確率は 2/8 で、そのとき隣の場所は 1 つしかなく、けんたさんがそこに立つ確率は 1/7 です。さくらさんが真ん中に立つ確率は 6/8 で、隣の場所が 2 つあるので確率は 2/7 です。合わせると (2/8)(1/7) + (6/8)(2/7) = 14/56 = 1/4 で、2 つの計算方法の答えは一致します。</p>
+</details>
+<details class="exercise">
+  <summary>もっと正確な検出器に替えます。検出率 99%、誤判定率 1% ですが、詐欺は 0.5% しかありません。フラグが付いたメッセージが本当に詐欺である確率はいくつですか？ さらに、同じくらい正確な別の独立した検出器でも調べて、それにもフラグが付いたら、確率はいくつになりますか？</summary>
+  <p>ベイズの定理より、0.005 × 0.99 / (0.005 × 0.99 + 0.995 × 0.01) = 0.00495 / 0.0149 ≈ 33.2% です。検出器は 99% 正確に見えるのに、フラグが付いたメッセージのうち詐欺は 3 分の 1 しかありません。詐欺そのものがとても珍しいからです。</p>
+  <p>2 回目の検査では、33.2% を新しい「事前確率」としてもう一度計算します。0.332 × 0.99 / (0.332 × 0.99 + 0.668 × 0.01) ≈ 98.0% です。独立した 2 つの証拠が重なると、結論はかなり確かなものになります。健康診断で陽性が出たら精密検査を受けるのも、同じ理由です。</p>
+</details>
+<details class="exercise">
+  <summary>公平なサイコロを振ります。初めて 6 が出るまでに、平均何回振ればよいでしょうか？ 6 種類の目が少なくとも 1 回ずつ出るまでには、平均何回振ればよいでしょうか？</summary>
+  <p>1 つ目の問いは、成功確率 1/6 の幾何分布なので、期待値は 6 回です。</p>
+  <p>2 つ目の問いは、過程を 6 つの区間に分けます。すでに <var>i</var> 種類の目を見たとき、次に新しい目が出る確率は (6 − <var>i</var>)/6 なので、その区間は平均 6/(6 − <var>i</var>) 回待ちます。期待値の線形性より、合計回数の期待値は 6/6 + 6/5 + 6/4 + 6/3 + 6/2 + 6/1 = 6 × (1 + 1/2 + … + 1/6) = 6 × 49/20 = 14.7 回です。これは<a href="../../../ja/basics/probabilistic-analysis/">第 5 章</a>のクーポンコレクター問題（全種類そろえるまでの問題）で、かっこの中はまさに調和数 H<sub>6</sub> です。</p>
+</details>
+<details class="exercise">
+  <summary>公平なコインを 2 枚投げます。A：1 枚目が表、B：2 枚目が表、C：2 枚が同じ面。A、B、C は 2 つずつなら独立だが、3 つまとめては独立でないことを示してください。</summary>
+  <p>4 通りの結果（表表、表裏、裏表、裏裏）は同じ確からしさです。P(A) = P(B) = 1/2、P(C) = 2/4 = 1/2 です。A ∩ B は「表表」だけで確率 1/4 = P(A)P(B)、A ∩ C も「表表」だけで確率 1/4 = P(A)P(C)、B ∩ C も同じく「表表」で確率 1/4 です。なので 3 つの組はどれも独立です。</p>
+  <p>ところが A ∩ B ∩ C も「表表」だけで確率は 1/4 なのに、P(A)P(B)P(C) = 1/8 で、等しくありません。直感的には、A と B がわかれば C は完全に決まってしまうからです。このように「2 つずつ独立」は「まとめて独立」より弱い条件なので、証明ではどちらが必要なのかをよく確かめましょう。</p>
+</details>
+<details class="exercise">
+  <summary>サイコロを 2 つ振ります。目の和 X が 11 以上になる確率はいくつですか？ マルコフの不等式とチェビシェフの不等式で、それぞれ上界を見積もってください。</summary>
+  <p>正確な値：和が 11 になるのは 2 通り、12 になるのは 1 通りなので、3/36 = 1/12 ≈ 8.3% です。</p>
+  <p>マルコフ：E[X] = 7 なので、P(X ≥ 11) ≤ 7/11 ≈ 63.6% です。チェビシェフ：Var[X] = 35/6 で、X ≥ 11 なら X は 7 から少なくとも 4 離れているので、P(X ≥ 11) ≤ P(|X − 7| ≥ 4) ≤ (35/6)/16 = 35/96 ≈ 36.5% です。どちらの上界も正しく、使う情報が多いほど本当の 8.3% に近づきます。</p>
+</details>
+
+
+
+<h2 id="s12">次に読むもの</h2>
+<p>この付録の道具がいちばん直接役に立つのは、確率的解析と乱択アルゴリズムを扱う<a href="../../../ja/basics/probabilistic-analysis/">第 5 章</a>です。指示確率変数、誕生日のパラドックス、クーポンコレクター問題は、どれもここでの数え上げと期待値の上に成り立っています。そのあとの<a href="../../../ja/sorting/quick-sort/">クイックソート</a>や<a href="../../../ja/data-structures/hash-tables/">ハッシュ表</a>でも、期待値の線形性と裾の上界を何度も使います。和のテクニックを復習したい人は<a href="../../../ja/math/summations/">付録 A：数列の和</a>に戻ってください。次の付録<a href="../../../ja/math/matrices/">行列</a>では、線形代数の基本的な道具を整理します。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="appC"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/math/sets/"><small>前へ · 付録 B</small><span>集合とグラフ</span></a><a class="next" href="../../../ja/math/matrices/"><small>次へ · 付録 D</small><span>行列</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">和の法則と積の法則</a></li><li><a href="#s3">順列：順番を気にする</a></li><li><a href="#s4">組合せ：順番を気にしない</a></li><li><a href="#s5">確率の基本ルール</a></li><li><a href="#s6">条件付き確率と独立</a></li><li><a href="#s7">確率変数・期待値・分散</a></li><li><a href="#s8">よく出てくる 2 つの分布</a></li><li><a href="#s9">裾はどれくらい小さい？</a></li><li><a href="#s10">まとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s11">練習問題</a></li><li><a href="#s12">次に読むもの</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

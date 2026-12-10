@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>集合・関係・関数・グラフ・木をわかりやすく図解：同値関係・半順序・握手補題・自由木｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="アルゴリズムでよく使う数学の言葉を、動く図でやさしく復習します。集合の演算と直積、関係の 4 つの性質、同値関係と半順序、単射と全射、次数と握手補題、連結成分と閉路、自由木の言いかえ、根付き木の深さと高さまで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/math/sets/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/math/sets/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/math/sets/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/math/sets/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/math/sets/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="集合・関係・関数・グラフ・木">
+<meta property="og:description" content="アルゴリズムでよく使う数学の言葉を、動く図でやさしく復習します。集合の演算と直積、関係の 4 つの性質、同値関係と半順序、単射と全射、次数と握手補題、連結成分と閉路、自由木の言いかえ、根付き木の深さと高さまで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/math/sets/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/math-b.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "集合・関係・関数・グラフ・木",
+   "description": "アルゴリズムでよく使う数学の言葉を、動く図でやさしく復習します。集合の演算と直積、関係の 4 つの性質、同値関係と半順序、単射と全射、次数と握手補題、連結成分と閉路、自由木の言いかえ、根付き木の深さと高さまで。",
+   "url": "https://algorithm.sectools.tw/ja/math/sets/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "集合とグラフ",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT20M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "集合とグラフ",
+     "item": "https://algorithm.sectools.tw/ja/math/sets/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="appB" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../math/sets/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/math/sets/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/math/sets/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB" aria-current="page"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-A">付録　数学の基礎</a></li><li aria-current="page">集合とグラフ</li></ol></nav>
+<p class="eyebrow">付録 B · 付録 数学の基礎</p>
+<h1>集合・関係・関数・グラフ・木</h1>
+<p class="en" lang="en">Sets, Etc.</p>
+<ul class="chips"><li>約 20 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">アルゴリズムの本を読んでいると、「<var>G</var> = (<var>V</var>, <var>E</var>) を連結な無向グラフとする」「これは同値関係である」「この関数は 1 対 1 である」といった文によく出会います。どれも同じひとつの数学の言葉から来ています。このページでは、その言葉を最初から整理し直します。集合、関係、関数、グラフ、そして最後に木です。どの概念にも小さな例をつけ、3 つの図解では自分でクリックしながら、定義が本当は何を言っているのかを確かめられます。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>クラスの名簿を整理しているところを想像してください。クラス全員は 1 つの<strong>集合</strong>です。「だれとだれが同じ列に座っているか」は<strong>関係</strong>の一種で、同じ列の人たちは自然にいくつかのグループに分かれます。「各生徒の出席番号」は<strong>関数</strong>で、1 人にちょうど 1 つの番号が対応します。「だれとだれが友だちか」は<strong>グラフ</strong>として描けます。生徒が点、友だち関係が線です。そしてクラスの緊急連絡網は、担任の先生が何人かに連絡し、その人たちがまたそれぞれ何人かに連絡する、という形をした<strong>木</strong>です。</p>
+<p>こうした概念はふだんから身のまわりにあり、数学はそれをもっと正確に言い表しているだけです。アルゴリズムにはこの正確さが必要です。アルゴリズムが正しいことを証明するには、まず「正しい」とは何かをはっきりさせなければなりませんし、どれだけ速いかを解析するには、まず入力の形を知っておく必要があります。では、1 節ずつ見ていきましょう。</p>
+
+<h2 id="s2">集合</h2>
+<p><strong>集合（set）</strong>は、重複のないものの集まりで、順番は気にしません。{1, 2, 3} と {3, 1, 2} は同じ集合で、{1, 1, 2} は {1, 2} のことです。「<var>x</var> が集合 <var>A</var> に属する」は <var>x</var> ∈ <var>A</var> と書きます。要素が 1 つもない集合は<strong>空集合（empty set）</strong>といい、∅ と書きます。<var>A</var> のどの要素も <var>B</var> に入っているとき、<var>A</var> は <var>B</var> の<strong>部分集合（subset）</strong>であるといい、<var>A</var> ⊆ <var>B</var> と書きます。</p>
+<p>集合には基本的な演算が 3 つあります。<strong>和集合（union）</strong> <var>A</var> ∪ <var>B</var> は <var>A</var> か <var>B</var> に入っている要素、<strong>共通部分（intersection）</strong> <var>A</var> ∩ <var>B</var> は両方に入っている要素、<strong>差集合（difference）</strong> <var>A</var> − <var>B</var> は <var>A</var> には入っているが <var>B</var> には入っていない要素です。考える要素がすべて 1 つの大きな集合 <var>U</var> から来るとき、<var>A</var> の<strong>補集合（complement）</strong>は <var>U</var> − <var>A</var> で、<var>Ā</var> と書きます。</p>
+
+<figure class="diagram"><svg viewBox="0 0 420 200" role="img" aria-label="全体集合 U は 1 から 6。円 A には 1、2、3、4、円 B には 3、4、5 があり、2 つの円が重なる部分は 3 と 4、6 は両方の円の外にある">
+  <rect x="10" y="10" width="400" height="180" rx="14" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+  <text x="32" y="38" fill="var(--muted)" font-size="16" font-weight="700">U</text>
+  <circle cx="165" cy="102" r="72" fill="var(--c-key)" fill-opacity="0.12" stroke="var(--c-key)" stroke-width="2.5"/>
+  <circle cx="255" cy="102" r="72" fill="var(--c-found)" fill-opacity="0.12" stroke="var(--c-found)" stroke-width="2.5"/>
+  <text x="112" y="46" fill="currentColor" font-size="17" font-weight="700">A</text>
+  <text x="300" y="46" fill="currentColor" font-size="17" font-weight="700">B</text>
+  <text x="135" y="108" text-anchor="middle" fill="currentColor" font-size="18">1　2</text>
+  <text x="210" y="108" text-anchor="middle" fill="currentColor" font-size="18">3　4</text>
+  <text x="290" y="108" text-anchor="middle" fill="currentColor" font-size="18">5</text>
+  <text x="378" y="170" text-anchor="middle" fill="currentColor" font-size="18">6</text>
+</svg><figcaption>A = {1, 2, 3, 4}、B = {3, 4, 5}、全体集合 U = {1, 2, 3, 4, 5, 6}。重なっている部分が共通部分 {3, 4} です。</figcaption></figure>
+
+<p>上の例では、<var>A</var> ∪ <var>B</var> = {1, 2, 3, 4, 5}、<var>A</var> ∩ <var>B</var> = {3, 4}、<var>A</var> − <var>B</var> = {1, 2} です。よく使う規則に<strong>ド・モルガンの法則（De Morgan's laws）</strong>があります。</p>
+<div class="formula">(<var>A</var> ∪ <var>B</var>) の補集合 = <var>Ā</var> ∩ <var>B̄</var>　　　(<var>A</var> ∩ <var>B</var>) の補集合 = <var>Ā</var> ∪ <var>B̄</var></div>
+<p>ふつうの言葉で言うと、「<var>A</var> にも <var>B</var> にも入っていない」は「<var>A</var> に入っていなくて、しかも <var>B</var> に入っていない」ことで、「両方に入っているわけではない」は「少なくとも一方には入っていない」ことです。プログラムで <code>not (x or y)</code> を <code>not x and not y</code> と書き直すとき、使っているのはこの法則です。Python の <code>set</code> はこれらの演算をそのままサポートしています。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">set_ops.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python">A = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}
+B = {<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>}
+U = <span class="tok-b">set</span>(<span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-n">7</span>))
+<span class="tok-b">print</span>(A | B, A &amp; B, A - B)            <span class="tok-c"># {1, 2, 3, 4, 5} {3, 4} {1, 2}</span>
+<span class="tok-b">print</span>({<span class="tok-n">3</span>, <span class="tok-n">4</span>} &lt;= A)                     <span class="tok-c"># 部分集合：True</span>
+<span class="tok-b">print</span>(U - (A | B) == (U - A) &amp; (U - B))   <span class="tok-c"># ド・モルガンの法則：True</span></code></pre></figure>
+<p>集合の要素の個数を<strong>要素数（cardinality）</strong>といい、|<var>A</var>| と書きます。集合から新しい集合を作る方法のうち、アルゴリズムの解析でとくによく使うものが 2 つあります。</p>
+<ul>
+  <li><strong>べき集合（power set）</strong>：<var>A</var> の部分集合をすべて集めた集合です。どの要素も「入れる」か「入れない」かを選べるので、|<var>A</var>| = <var>n</var> のとき、部分集合は全部で 2<sup><var>n</var></sup> 個あります。部分集合をすべて調べ上げるアルゴリズムに少なくとも 2<sup><var>n</var></sup> の時間がかかるのは、このためです。</li>
+  <li><strong>直積（Cartesian product）</strong>：<var>A</var> × <var>B</var> は、「まず <var>A</var> から 1 つ、次に <var>B</var> から 1 つ選ぶ」<strong>順序対（ordered pair）</strong> (<var>a</var>, <var>b</var>) をすべて集めた集合で、要素数は |<var>A</var>| × |<var>B</var>| です。順序対は集合と違って順番に意味があり、(1, 2) と (2, 1) は別の順序対です。</li>
+</ul>
+
+<h2 id="s3">関係</h2>
+<p>集合 <var>A</var> 上の<strong>二項関係（binary relation）</strong> <var>R</var> とは、<var>A</var> × <var>A</var> の部分集合、つまり順序対の集まりのことです。(<var>a</var>, <var>b</var>) ∈ <var>R</var> のとき <var>a</var> <var>R</var> <var>b</var> と書き、「<var>a</var> と <var>b</var> は関係がある」と読みます。たとえば {1, 2, …, 6} 上の「<var>a</var> ≤ <var>b</var>」は関係の一つで、(1, 1)、(1, 2)、(2, 5) などの順序対を含みますが、(5, 2) は含みません。</p>
+<p>関係は表で描けます。<var>a</var> 行 <var>b</var> 列にチェックがあれば <var>a</var> <var>R</var> <var>b</var> という意味です。関係について、いちばん気になるのは次の 4 つの性質をもつかどうかです。</p>
+<ul>
+  <li><strong>反射律（reflexive）</strong>：どの <var>a</var> にも <var>a</var> <var>R</var> <var>a</var> が成り立つ。表では、対角線にすべてチェックが入っています。</li>
+  <li><strong>対称律（symmetric）</strong>：<var>a</var> <var>R</var> <var>b</var> なら必ず <var>b</var> <var>R</var> <var>a</var>。表では、対角線を鏡に見立てると、両側のチェックの並び方がまったく同じです。</li>
+  <li><strong>反対称律（antisymmetric）</strong>：<var>a</var> <var>R</var> <var>b</var> かつ <var>b</var> <var>R</var> <var>a</var> なら、必ず <var>a</var> = <var>b</var>。表では、対角線以外で、鏡の両側に同時にチェックが入ることはありません。</li>
+  <li><strong>推移律（transitive）</strong>：<var>a</var> <var>R</var> <var>b</var> かつ <var>b</var> <var>R</var> <var>c</var> なら、必ず <var>a</var> <var>R</var> <var>c</var>。リレーのように、<var>a</var> から <var>b</var>、<var>b</var> から <var>c</var> へ行けるなら、<var>a</var> から <var>c</var> へ直接行けなければなりません。</li>
+</ul>
+<p>下の図解では、これらを 1 つずつ確かめていきます。メニューから別の関係に切り替えることも、表のマスを直接クリックしてチェックを付けたり外したりして、自分で関係を作ることもできます。</p>
+
+<figure class="viz" data-viz="appB-relation">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="関係の 4 つの性質を確かめる Python のコード"><li><span class="tok-k">def</span> <span class="tok-f">relation_properties</span>(elements, pairs):</li><li>    R = <span class="tok-b">set</span>(pairs)</li><li>    refl = <span class="tok-b">all</span>((a, a) <span class="tok-k">in</span> R <span class="tok-k">for</span> a <span class="tok-k">in</span> elements)</li><li>    sym = <span class="tok-b">all</span>((b, a) <span class="tok-k">in</span> R <span class="tok-k">for</span> (a, b) <span class="tok-k">in</span> R)</li><li>    antisym = <span class="tok-b">all</span>(a == b <span class="tok-k">or</span> (b, a) <span class="tok-k">not</span> <span class="tok-k">in</span> R <span class="tok-k">for</span> (a, b) <span class="tok-k">in</span> R)</li><li>    after = {x: <span class="tok-b">set</span>() <span class="tok-k">for</span> x <span class="tok-k">in</span> elements}   <span class="tok-c"># x から直接行ける要素</span></li><li>    <span class="tok-k">for</span> (b, c) <span class="tok-k">in</span> R:</li><li>        after[b].add(c)</li><li>    trans = <span class="tok-b">all</span>(after[b] &lt;= after[a] <span class="tok-k">for</span> (a, b) <span class="tok-k">in</span> R)</li><li>    <span class="tok-k">return</span> (refl, sym, antisym, trans)</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>反射律・対称律・推移律をすべて満たす関係を<strong>同値関係（equivalence relation）</strong>といい、「ある観点から見て同じ」ことを表します。図解の最初に表示される「3 で割った余りが等しい」がその例で、1 と 4、2 と 5、3 と 6 がそれぞれ同じ仲間です。同値関係のいちばん大事な性質は、集合を重なりのないいくつかのかたまりに切り分けることです。それぞれのかたまりを<strong>同値類（equivalence class）</strong>といい、同じかたまりの要素どうしはすべて関係があり、異なるかたまりの間にはまったく関係がありません。逆に、集合をいくつかのかたまりに分ける分け方はどれも、「同じかたまりに入っている」という同値関係に対応します。のちに出てくる<a href="../../../ja/advanced-ds/disjoint-sets/">素集合データ構造</a>は、「今どのかたまりに分かれているか」を管理するための専用のデータ構造です。</p>
+<p>同値関係が「ある特徴が同じ」というものなら、同値類を求めるのは「特徴ごとにグループ分けする」だけなので、<code>dict</code> を使えば 1 回で済みます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">classes.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">classes_by</span>(elements, key):
+    groups = {}
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> elements:
+        groups.setdefault(key(x), []).append(x)   <span class="tok-c"># 特徴が同じものを同じグループに</span>
+    <span class="tok-k">return</span> <span class="tok-b">list</span>(groups.values())
+
+<span class="tok-b">print</span>(classes_by(<span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-n">7</span>), <span class="tok-k">lambda</span> x: x % <span class="tok-n">3</span>))   <span class="tok-c"># [[1, 4], [2, 5], [3, 6]]</span>
+<span class="tok-b">print</span>(classes_by([<span class="tok-s">&quot;cat&quot;</span>, <span class="tok-s">&quot;dog&quot;</span>, <span class="tok-s">&quot;cow&quot;</span>, <span class="tok-s">&quot;ant&quot;</span>], <span class="tok-k">lambda</span> w: w[<span class="tok-n">0</span>]))
+<span class="tok-c"># [[&#x27;cat&#x27;, &#x27;cow&#x27;], [&#x27;dog&#x27;], [&#x27;ant&#x27;]]</span></code></pre></figure>
+<p>反射律・反対称律・推移律をすべて満たす関係を<strong>半順序（partial order）</strong>といい、「ある種の順位づけ」を表します。「<var>a</var> が <var>b</var> を割り切る」は半順序です。1 はどの数も割り切り、2 は 4 と 6 を割り切ります。でも 2 と 3 はどちらも相手を割り切らないので、「比べられない」のです。これが「半」の意味です。≤ のように、どの 2 つの要素も比べられるなら<strong>全順序（total order）</strong>といい、すべての要素を一直線に並べられます。ソートのアルゴリズムがものを並べられるのは、キーの間に全順序があるからです。</p>
+<p>見方を変えると、関係は有向グラフそのものです。要素を点にして、<var>a</var> <var>R</var> <var>b</var> なら <var>a</var> から <var>b</var> へ矢印を引きます。反射律は、どの点にも自分に戻る矢印があること。対称律は、どの矢印にも逆向きの相棒があることで、いっそ向きのない辺と見なしてもかまいません。推移律は、矢印を 2 本たどって <var>a</var> から <var>c</var> へ行けるなら、<var>a</var> から <var>c</var> へ直接行く近道が必ずあることです。グラフの「<var>a</var> から <var>b</var> へたどり着ける」という関係は、もともと推移的です。どんな関係でも、足りない近道を全部付け足して推移的にしたものを、その関係の<strong>推移閉包（transitive closure）</strong>といい、<a href="../../../ja/graph/all-pairs-shortest-paths/">全点対最短経路</a>でまた出会います。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう：対称と反対称は反対の意味？</p>
+<p>いいえ。「等しい」という関係（対角線だけにチェック）は、対称でもあり反対称でもあります。「|<var>a</var> − <var>b</var>| ≤ 1」は対称ですが反対称ではありません。そして {1, 2, 3} 上で (1, 2)、(2, 1)、(2, 3) だけを含む関係は、どちらの性質ももっていません。(1, 2) と (2, 1) が両方あるので反対称ではなく、(2, 3) に対応する (3, 2) がないので対称でもないのです。図解で「自分でマスをクリックして決める」を選んで、これらの場合を作ってみてください。</p>
+</aside>
+
+<h2 id="s4">関数</h2>
+<p>集合 <var>A</var> から集合 <var>B</var> への<strong>関数（function）</strong> <var>f</var>：<var>A</var> → <var>B</var> は、<var>A</var> の<strong>すべての</strong>要素に、<var>B</var> の要素を<strong>ちょうど 1 つ</strong>ずつ割り当てるものです。<var>A</var> を<strong>定義域（domain）</strong>、<var>B</var> を<strong>終域（codomain）</strong>といい、実際に割り当てられた要素の集まりを<strong>値域（range）</strong>といいます。見方を変えると、関数も特別な関係です。<var>A</var> × <var>B</var> の部分集合で、どの <var>a</var> もちょうど 1 つの順序対にだけ現れるものです。</p>
+<p>関数には、知っておきたい性質が 3 つあります。</p>
+<ul>
+  <li><strong>単射（injective）</strong>、または 1 対 1：異なる要素は必ず異なる値に対応します。出席番号は単射で、2 人の生徒が同じ番号になることはありません。</li>
+  <li><strong>全射（surjective）</strong>：<var>B</var> のどの要素にも、対応してくる要素があります。値域が <var>B</var> 全体になります。</li>
+  <li><strong>全単射（bijective）</strong>：単射でもあり全射でもあるもの。このとき <var>A</var> と <var>B</var> の要素は 1 つずつ組になって過不足なく対応するので、2 つの有限集合は同じ大きさです。しかも矢印を逆向きにすれば<strong>逆関数（inverse function）</strong>が得られます。</li>
+</ul>
+<p>Python では、<code>dict</code> が有限集合の上の関数そのものです。どのキーにもちょうど 1 つの値が対応します。単射かどうか、全射かどうかを確かめるには、値に重複がないか、値が終域全体を覆っているかを見ればよいのです。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">injective.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">is_injective</span>(f):
+    <span class="tok-k">return</span> <span class="tok-b">len</span>(<span class="tok-b">set</span>(f.values())) == <span class="tok-b">len</span>(f)      <span class="tok-c"># 値に重複がない</span>
+
+<span class="tok-k">def</span> <span class="tok-f">is_surjective</span>(f, codomain):
+    <span class="tok-k">return</span> <span class="tok-b">set</span>(f.values()) == <span class="tok-b">set</span>(codomain)    <span class="tok-c"># どの値にも対応してくるものがある</span>
+
+seat = {<span class="tok-s">&quot;さくら&quot;</span>: <span class="tok-n">1</span>, <span class="tok-s">&quot;けんた&quot;</span>: <span class="tok-n">2</span>, <span class="tok-s">&quot;ゆい&quot;</span>: <span class="tok-n">3</span>}
+<span class="tok-b">print</span>(is_injective(seat), is_surjective(seat, [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>]))   <span class="tok-c"># True False</span></code></pre></figure>
+<p>「全単射があれば同じ大きさ」という事実は、多くの数え上げの議論の核心です。ものの個数を知りたいとき、それと 1 対 1 に対応していて、もっと数えやすいものを見つけるのがよくあるテクニックです。たとえば <var>n</var> 個の要素の部分集合は、長さ <var>n</var> の 0/1 の列と 1 対 1 に対応する（<var>i</var> 桁目が 1 なら <var>i</var> 番目の要素を選ぶ）ので、部分集合はちょうど 2<sup><var>n</var></sup> 個です。次の<a href="../../../ja/math/counting-and-probability/">場合の数と確率</a>では、この考え方をたくさん使います。</p>
+
+<h2 id="s5">グラフ</h2>
+<p><strong>グラフ（graph）</strong> <var>G</var> = (<var>V</var>, <var>E</var>) は、点の集合 <var>V</var> と辺の集合 <var>E</var> からできています。点は<strong>頂点（vertex）</strong>と呼ばれ、それぞれの<strong>辺（edge）</strong>は 2 つの頂点を結びます。一方通行の道のように辺に向きがあるなら<strong>有向グラフ（directed graph）</strong>で、辺は順序対 (<var>u</var>, <var>v</var>) です。双方向の道路のように向きがないなら<strong>無向グラフ（undirected graph）</strong>で、辺は順序のない {<var>u</var>, <var>v</var>} です。この節で扱うのはすべて無向グラフで、自分自身に戻る辺は認めないことにします。</p>
+<p>ある頂点につながっている辺の本数を、その頂点の<strong>次数（degree）</strong>といいます。全頂点の次数を足し合わせると、おもしろいことが起こります。</p>
+<div class="formula">全頂点の次数の合計 = 2 × |<var>E</var>|</div>
+<p>これを<strong>握手補題（handshake lemma）</strong>といいます。どの辺にも端点が 2 つあるので、次数を足し合わせるとき、各辺は両端で 1 回ずつ数えられ、ちょうど 2 ずつ寄与するからです。何人かで握手をしたとき、「1 人 1 人が何回握手したか」を足すと、必ず「握手の総回数」の 2 倍になるのと同じです。ここからすぐに、次数が奇数の頂点は必ず偶数個ある、という結論も得られます。合計が偶数でなければならないからです。</p>
+<p>ある頂点から出発して辺を 1 本ずつたどると、通った頂点が順に並んだものを<strong>道（path）</strong>といいます。道の上の頂点に重複がなければ<strong>単純道（simple path）</strong>です。頂点を少なくとも 3 つ通り、出発点に戻ってきて、途中の頂点に重複がないものを<strong>閉路（cycle）</strong>といいます。どの 2 頂点の間にも道があるグラフは<strong>連結（connected）</strong>です。連結でないグラフは自然にいくつかのかたまりに分かれ、それぞれのかたまりは内部で連結し、かたまりどうしの間には辺がありません。これを<strong>連結成分（connected component）</strong>といいます。よく考えると、「2 頂点の間に道がある」はまさに同値関係で、連結成分はその同値類です。</p>
+<p>下の図解では、頂点を 1 つクリックしてから別の頂点をクリックすると、その間に辺を加えたり、すでにある辺を取り除いたりできます。変更するたびに、図解が各頂点の次数を計算し、連結成分と閉路を見つけ、最後にそれが木か森かを判定します。</p>
+
+<figure class="viz" data-viz="appB-graph">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="無向グラフの特徴を調べる Python のコード"><li><span class="tok-k">def</span> <span class="tok-f">describe_graph</span>(n, edges):</li><li>    deg = [<span class="tok-n">0</span>] * n</li><li>    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:                 <span class="tok-c"># 各辺は両端の次数を 1 ずつ増やす</span></li><li>        deg[u] += <span class="tok-n">1</span></li><li>        deg[v] += <span class="tok-n">1</span></li><li>    c = count_components(n, edges)</li><li>    has_cycle = <span class="tok-b">len</span>(edges) &gt; n - c    <span class="tok-c"># 閉路がなければ、辺はちょうど n − c 本</span></li><li>    <span class="tok-k">if</span> has_cycle:</li><li>        <span class="tok-k">return</span> deg, c, <span class="tok-s">&quot;閉路あり&quot;</span></li><li>    <span class="tok-k">return</span> deg, c, <span class="tok-s">&quot;木&quot;</span> <span class="tok-k">if</span> c == <span class="tok-n">1</span> <span class="tok-k">else</span> <span class="tok-s">&quot;森&quot;</span></li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>コードの 7 行目で使っている「閉路がなければ、辺はちょうど <var>n</var> − <var>c</var> 本」の理由は、次の節で説明します。<code>count_components</code> はノートブックで自分で書きます。まだ見ていない頂点から出発してたどり着ける頂点をすべて印をつけ、何回出発したかを数えるものです。</p>
+<p>特別なグラフを 2 つ知っておきましょう。どの 2 頂点の間にも辺があるグラフを<strong>完全グラフ（complete graph）</strong>といいます。<var>n</var> 頂点の完全グラフには <var>n</var>(<var>n</var> − 1)/2 本の辺があり、これは単純な無向グラフがもてる辺の最大数でもあります。頂点を 2 つのグループに分けられて、どの辺も 2 つのグループをまたぎ、グループの中には辺がないとき、<strong>二部グラフ（bipartite graph）</strong>といいます。たとえば「生徒」と「部活」の間の所属関係がそうです。</p>
+<p>有向グラフでは、次数が 2 種類あります。その頂点に入ってくる矢印の数を<strong>入次数（in-degree）</strong>、出ていく矢印の数を<strong>出次数（out-degree）</strong>といいます。どの矢印もちょうど 1 つの出次数と 1 つの入次数に寄与するので、全頂点の入次数の合計も出次数の合計も、ちょうど辺の数に等しくなります。これが有向グラフ版の握手補題です。有向グラフの閉路は、矢印の向きにしたがって出発点に戻らなければなりません。そのような閉路をまったくもたない有向グラフを<strong>有向非巡回グラフ（directed acyclic graph、DAG）</strong>といい、「何が先で何があとか」を表すのにぴったりです。科目の履修条件や、作業の流れでどれを先に終わらせるべきかは、どれも DAG です。</p>
+
+<h2 id="s6">自由木</h2>
+<p>連結で閉路のない無向グラフを<strong>自由木（free tree）</strong>、または単に木といいます。連結とは限らないが閉路のないグラフは<strong>森（forest）</strong>といい、その連結成分はどれも木です。</p>
+<p>木が大事なのは、「連結」と「閉路なし」のちょうど境目に立っているからです。木は、最も少ない辺ですべての頂点をつないでいます。<var>n</var> 頂点の無向グラフ <var>G</var> について、次の文はすべて同値です。どれか 1 つが成り立つとわかれば、ほかもすべて成り立ちます。</p>
+<aside class="callout def"><p class="callout-title">自由木のいろいろな言い方</p>
+<p>1. <var>G</var> は連結で、閉路がない。<br>
+2. <var>G</var> のどの 2 頂点の間にも、単純道がちょうど 1 本だけある。<br>
+3. <var>G</var> は連結だが、どの辺を 1 本取り除いても連結でなくなる。<br>
+4. <var>G</var> は連結で、辺がちょうど <var>n</var> − 1 本ある。<br>
+5. <var>G</var> は閉路がなく、辺がちょうど <var>n</var> − 1 本ある。<br>
+6. <var>G</var> は閉路がないが、新しい辺をどれか 1 本加えると閉路ができる。</p>
+</aside>
+<p>なぜ木の辺はちょうど <var>n</var> − 1 本なのでしょうか。まず、頂点が 2 つ以上ある木には必ず<strong>葉</strong>、つまり次数 1 の頂点があることに注目します。どこかの頂点から出発し、まだ通っていない辺をたどって進み続けると、閉路がないので一度通った頂点には戻りません。頂点は有限個しかないので、いつかは「来たときの辺のほかに辺がない」頂点にたどり着きます。それが葉です。この葉とそれにつながる 1 本の辺をいっしょに取り除いても、残ったグラフは連結のままで閉路もなく、<var>n</var> − 1 頂点の木になります。これをくり返すと、頂点を 1 つ取り除くたびに辺も 1 本取り除かれ、最後は頂点 1 つ、辺 0 本になります。だから辺の数は頂点の数より 1 少ないのです。</p>
+<p>同じ考え方は森にも使えます。<var>c</var> 本の木からなる森では、どの木も辺が頂点より 1 少ないので、合計すると辺は <var>n</var> − <var>c</var> 本です。逆に、連結成分が <var>c</var> 個あるのに辺が <var>n</var> − <var>c</var> 本より多いグラフでは、どこかの成分に「ぎりぎり連結にするのに必要な数」より多い辺があるので、必ず閉路があります。これが上のコードで <code>has_cycle</code> を判定する根拠で、ノートブックの <code>is_tree</code> も「辺が <var>n</var> − 1 本」と「連結成分が 1 つだけ」の 2 つを確かめれば十分です。</p>
+
+<h2 id="s7">根付き木と二分木</h2>
+<p>自由木には上下の区別がありません。頂点を 1 つ選んで<strong>根（root）</strong>とし、それを「持ち上げる」と、ほかの頂点は自然に下へ垂れ下がり、<strong>根付き木（rooted tree）</strong>になります。このとき、どの辺にも向きができます。根に近いほうの端が<strong>親（parent）</strong>、もう一方の端が<strong>子（child）</strong>です。根からある頂点までの道の上にある頂点はすべて、その頂点の<strong>祖先（ancestor）</strong>です。子をもたない頂点を<strong>葉（leaf）</strong>、子をもつ頂点を<strong>内部節点（internal node）</strong>といいます。</p>
+<p>頂点の<strong>深さ（depth）</strong>は、根からその頂点まで歩くときに通る辺の数で、木全体の<strong>高さ（height）</strong>は、すべての頂点の深さの最大値です。下の図解でいろいろな頂点を根に選んで、同じ自由木でも持ち上げ方によって形がどれだけ変わるかを見てみましょう。</p>
+
+<figure class="viz" data-viz="appB-rooted-tree">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="根から 1 層ずつ深さを求める Python のコード"><li><span class="tok-k">def</span> <span class="tok-f">depths</span>(adj, root):</li><li>    depth = {root: <span class="tok-n">0</span>}</li><li>    level = [root]</li><li>    <span class="tok-k">while</span> level:</li><li>        nxt = []</li><li>        <span class="tok-k">for</span> u <span class="tok-k">in</span> level:</li><li>            <span class="tok-k">for</span> v <span class="tok-k">in</span> adj[u]:</li><li>                <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> depth:      <span class="tok-c"># v は u の子</span></li><li>                    depth[v] = depth[u] + <span class="tok-n">1</span></li><li>                    nxt.append(v)</li><li>        level = nxt</li><li>    <span class="tok-k">return</span> depth</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>木の中心あたりを根に選ぶと、木は低くて幅の広い形になります。端の葉を根に選ぶと、高くて細い形になります。頂点の数も辺も変わっておらず、変わったのは見方だけです。この 1 層ずつ外へ広がっていくコードは、実はのちに<a href="../../../ja/graph/elementary/">グラフの基本アルゴリズム</a>で出てくる幅優先探索そのものです。</p>
+<p>各頂点の子の間に「1 番目の子、2 番目の子」のような順番があるものを<strong>順序木（ordered tree）</strong>といいます。さらに<strong>二分木（binary tree）</strong>では、どの頂点も子を 2 つまでしかもたず、しかもそれが<strong>左の子</strong>か<strong>右の子</strong>かをはっきり区別します。子が 1 つしかないとき、それが左にあるか右にあるかで、別の二分木になります。</p>
+<p>二分木については、数え上げの結果が 2 つとてもよく使われます。</p>
+<ul>
+  <li>深さ <var>d</var> の層には頂点が多くても 2<sup><var>d</var></sup> 個しかないので、高さ <var>h</var> の二分木の頂点は多くても 1 + 2 + 4 + ⋯ + 2<sup><var>h</var></sup> = 2<sup><var>h</var>+1</sup> − 1 個です。逆に言えば、<var>n</var> 頂点の二分木の高さは少なくとも ⌊log<sub>2</sub> <var>n</var>⌋ です。バランスのとれた探索木が O(log <var>n</var>) を実現できるのは、このためです。</li>
+  <li>どの内部節点もちょうど 2 つの子をもつ木（<strong>全二分木（full binary tree）</strong>といいます）では、葉はいつも内部節点より 1 つ多くなります。内部節点を <var>i</var> 個、葉を <var>L</var> 個とすると、辺の数は、一方では頂点数から 1 を引いた <var>i</var> + <var>L</var> − 1 で、もう一方では各内部節点から下へ 2 本ずつ出るので 2<var>i</var> です。この 2 つが等しいので、<var>L</var> = <var>i</var> + 1 となります。</li>
+</ul>
+<p>「子は 2 つまで」を「子は <var>k</var> 個まで」に替えると、<var>k</var> 分木になります。どの層もいっぱいに埋まり、葉がすべていちばん下の層にある <var>k</var> 分木は、高さ <var>h</var> のとき葉が <var>k</var><sup><var>h</var></sup> 枚、頂点は全部で 1 + <var>k</var> + <var>k</var><sup>2</sup> + ⋯ + <var>k</var><sup><var>h</var></sup> = (<var>k</var><sup><var>h</var>+1</sup> − 1)/(<var>k</var> − 1) 個です。<var>k</var> が大きいほど、同じ頂点数に必要な高さは小さくなります。<a href="../../../ja/advanced-ds/b-trees/">B 木</a>がわざと各ノードにたくさんの子をもたせているのは、まさにこの理由からです。</p>
+
+<h2 id="s8">まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>対象</th><th>覚えておきたい数や性質</th><th>理由</th></tr></thead>
+  <tbody>
+    <tr><td><var>n</var> 個の要素の集合</td><td>部分集合は 2<sup><var>n</var></sup> 個</td><td>どの要素も「選ぶか選ばないか」</td></tr>
+    <tr><td><var>A</var> × <var>B</var></td><td>順序対が |<var>A</var>| × |<var>B</var>| 個</td><td>両側から 1 つずつ選ぶ</td></tr>
+    <tr><td>同値関係</td><td>集合を重なりのない同値類に切り分ける</td><td>反射律＋対称律＋推移律</td></tr>
+    <tr><td>半順序と全順序</td><td>半順序は「比べられない」を許し、全順序は許さない</td><td>反射律＋反対称律＋推移律</td></tr>
+    <tr><td>無向グラフ</td><td>次数の合計 = 2|<var>E</var>|、奇数次数の頂点は偶数個</td><td>各辺は両端で 1 回ずつ数えられる</td></tr>
+    <tr><td><var>n</var> 頂点の完全グラフ</td><td>辺は <var>n</var>(<var>n</var> − 1)/2 本</td><td>2 頂点ごとに辺が 1 本</td></tr>
+    <tr><td><var>n</var> 頂点の木</td><td>辺は <var>n</var> − 1 本、どの 2 頂点の間にも単純道がちょうど 1 本</td><td>葉を 1 枚ずつ取り除く</td></tr>
+    <tr><td><var>c</var> 本の木からなる森</td><td>辺は <var>n</var> − <var>c</var> 本</td><td>木 1 本ごとに 1 本少ない</td></tr>
+    <tr><td>高さ <var>h</var> の二分木</td><td>頂点は多くても 2<sup><var>h</var>+1</sup> − 1 個</td><td>1 層下がるごとに多くても 2 倍</td></tr>
+    <tr><td>全二分木</td><td>葉 = 内部節点 + 1</td><td>辺を 2 通りの方法で数える</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">appB-sets.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">relation_properties</span>(elements, pairs):
+    <span class="tok-s">&quot;&quot;&quot;(reflexive, symmetric, antisymmetric, transitive) を返します。&quot;&quot;&quot;</span>
+    R = <span class="tok-b">set</span>(pairs)
+    refl = <span class="tok-b">all</span>((a, a) <span class="tok-k">in</span> R <span class="tok-k">for</span> a <span class="tok-k">in</span> elements)
+    sym = <span class="tok-b">all</span>((b, a) <span class="tok-k">in</span> R <span class="tok-k">for</span> (a, b) <span class="tok-k">in</span> R)
+    antisym = <span class="tok-b">all</span>(a == b <span class="tok-k">or</span> (b, a) <span class="tok-k">not</span> <span class="tok-k">in</span> R <span class="tok-k">for</span> (a, b) <span class="tok-k">in</span> R)
+    after = {x: <span class="tok-b">set</span>() <span class="tok-k">for</span> x <span class="tok-k">in</span> elements}     <span class="tok-c"># after[x]：x から直接行ける要素</span>
+    <span class="tok-k">for</span> (b, c) <span class="tok-k">in</span> R:
+        after[b].add(c)
+    trans = <span class="tok-b">all</span>(after[b] &lt;= after[a] <span class="tok-k">for</span> (a, b) <span class="tok-k">in</span> R)   <span class="tok-c"># b が行けるところには、a も行けなければならない</span>
+    <span class="tok-k">return</span> (refl, sym, antisym, trans)
+
+
+<span class="tok-k">def</span> <span class="tok-f">is_tree</span>(n, edges):
+    <span class="tok-s">&quot;&quot;&quot;頂点は 0..n−1。この無向グラフが木かどうかを返します。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">len</span>(edges) == n - <span class="tok-n">1</span> <span class="tok-k">and</span> count_components(n, edges) == <span class="tok-n">1</span></code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>集合・関係・関数・グラフ・木</strong><span>appB-sets.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/appB-sets.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/appB-sets.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/appB-sets.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/appB-sets.ipynb" download="appB-sets.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s9">練習問題</h2>
+<details class="exercise">
+  <summary>全体集合を <var>U</var> = {1, 2, …, 8}、<var>A</var> = {2, 4, 6, 8}、<var>B</var> = {1, 2, 3, 4} とします。<var>A</var> ∪ <var>B</var>、<var>A</var> ∩ <var>B</var>、<var>B</var> − <var>A</var> を求め、この例で (<var>A</var> ∩ <var>B</var>) の補集合 = <var>Ā</var> ∪ <var>B̄</var> を確かめてください。|<var>A</var> × <var>B</var>| と <var>A</var> の部分集合の個数はそれぞれいくつですか？</summary>
+  <p><var>A</var> ∪ <var>B</var> = {1, 2, 3, 4, 6, 8}、<var>A</var> ∩ <var>B</var> = {2, 4}、<var>B</var> − <var>A</var> = {1, 3} です。</p>
+  <p>左辺：<var>A</var> ∩ <var>B</var> の補集合は {1, 3, 5, 6, 7, 8} です。右辺：<var>Ā</var> = {1, 3, 5, 7}、<var>B̄</var> = {5, 6, 7, 8} で、その和集合は {1, 3, 5, 6, 7, 8} です。両辺は一致します。|<var>A</var> × <var>B</var>| = 4 × 4 = 16 で、<var>A</var> の部分集合は 2<sup>4</sup> = 16 個（空集合と <var>A</var> 自身を含む）です。</p>
+</details>
+<details class="exercise">
+  <summary>{1, 2, …, 6} 上に、関係「<var>a</var> は <var>b</var> の真の約数」、つまり <var>a</var> が <var>b</var> を割り切り、かつ <var>a</var> ≠ <var>b</var> という関係を定めます。どんな性質をもっていますか？ どの種類の関係でしょうか？</summary>
+  <p>反射的ではありません。自分自身の真の約数になる数はなく、対角線には 1 つもチェックが入りません（これを非反射的といいます）。対称的でもありません。1 は 2 の真の約数ですが、2 は 1 の真の約数ではありません。</p>
+  <p>反対称的です。<var>a</var> が <var>b</var> の真の約数なら <var>a</var> &lt; <var>b</var> なので、逆に <var>b</var> が <var>a</var> の真の約数になることはありえません。「両方向に成り立つ」場合がそもそも起こらないので、反対称律の条件は自動的に満たされます。推移的でもあります。<var>a</var> が <var>b</var> を割り切り、<var>b</var> が <var>c</var> を割り切るなら <var>a</var> は <var>c</var> を割り切り、さらに <var>a</var> &lt; <var>b</var> &lt; <var>c</var> なので <var>a</var> ≠ <var>c</var>、つまり <var>a</var> は <var>c</var> の真の約数です。非反射的で推移的なので、これは狭義半順序です。「より小さい」と「以下」の違いと同じように、「割り切る」という半順序から対角線を取り除いたものになっています。</p>
+</details>
+<details class="exercise">
+  <summary>要素が 3 個の集合から要素が 5 個の集合への関数は、全部でいくつありますか？ そのうち単射はいくつですか？ 全射はありますか？ 要素が 5 個の集合からそれ自身への全単射はいくつありますか？</summary>
+  <p>どの要素にも 5 通りの選び方があり、互いに独立なので、関数は全部で 5 × 5 × 5 = 125 個です。単射では 3 つの要素が異なる値に対応しなければならないので、1 つ目は 5 通り、2 つ目は残り 4 通り、3 つ目は残り 3 通りで、全部で 60 個です。</p>
+  <p>全射は 1 つもありません。3 つの要素は多くても 3 つの異なる値にしか対応できず、5 つを覆いきれないからです。要素が 5 個の集合からそれ自身への全単射は、5 つの要素を並べ替えることそのもので、5! = 120 個あります。「定義域が終域より小さければ全射にはなれず、大きければ単射にはなれない」というこの観察が、まさに鳩の巣原理です。</p>
+</details>
+<details class="exercise">
+  <summary>頂点が 7 個で、どの頂点の次数も 3 の無向グラフはありますか？ 頂点が 8 個ならどうでしょう？</summary>
+  <p>頂点が 7 個のときはありえません。次数の合計は 7 × 3 = 21 で奇数になりますが、握手補題によれば次数の合計は辺の数の 2 倍なので、偶数でなければならないからです。</p>
+  <p>頂点が 8 個ならあります。次数の合計は 24 で、辺が 12 本必要です。例を 1 つ挙げると、8 個の頂点を円形に並べて、それぞれを左右の隣とつなぎ（8 本）、さらにそれぞれを円の真向かいの頂点とつなぎます（4 本）。どの頂点の次数もちょうど 2 + 1 = 3 になります。立方体の 8 個の頂点と 12 本の辺も、もう 1 つの例です。</p>
+</details>
+<details class="exercise">
+  <summary>頂点が 20 個、辺が 14 本の森は、何本の木からできていますか？ 葉が 10 枚の全二分木には、内部節点が何個、辺が何本ありますか？</summary>
+  <p>森の辺の数は <var>n</var> − <var>c</var> なので、<var>c</var> = 20 − 14 = 6 本の木です。</p>
+  <p>全二分木では葉が内部節点より 1 つ多いので、内部節点は 10 − 1 = 9 個、頂点は全部で 19 個です。これも木なので、辺の数は頂点数から 1 を引いた 18 本です。別の方法で数えると、各内部節点から下へ 2 本ずつ出るので 9 × 2 = 18 で、2 つの数え方が一致します。</p>
+</details>
+
+
+
+<h2 id="s10">次に読むもの</h2>
+<p>このページの言葉は、この先ずっとあなたについてきます。<a href="../../../ja/data-structures/elementary/">基本的なデータ構造</a>ではポインタで木を表し、<a href="../../../ja/data-structures/binary-search-trees/">二分探索木</a>の効率は高さで決まり、<a href="../../../ja/advanced-ds/disjoint-sets/">素集合データ構造</a>が管理するのは同値類で、<a href="../../../ja/graph/elementary/">グラフの基本アルゴリズム</a>はここで定義したグラフ・道・連結成分から出発します。数学の基礎をもっと固めたい人は、次の<a href="../../../ja/math/counting-and-probability/">場合の数と確率</a>に進んでください。「何通りの選び方があるか」から始めて、乱択アルゴリズムの解析に必要な期待値まで話を進めます。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="appB"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/math/summations/"><small>前へ · 付録 A</small><span>数列の和</span></a><a class="next" href="../../../ja/math/counting-and-probability/"><small>次へ · 付録 C</small><span>場合の数と確率</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">集合</a></li><li><a href="#s3">関係</a></li><li><a href="#s4">関数</a></li><li><a href="#s5">グラフ</a></li><li><a href="#s6">自由木</a></li><li><a href="#s7">根付き木と二分木</a></li><li><a href="#s8">まとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s9">練習問題</a></li><li><a href="#s10">次に読むもの</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

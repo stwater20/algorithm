@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>オンラインアルゴリズムをわかりやすく解説：競合比、スキーレンタル問題、Move-to-Front、LRU キャッシュ｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="未来が見えないとき、どう決めれば大きく損をせずに済むのでしょうか。オンラインアルゴリズムと競合比を、インタラクティブな図解でやさしく解説します。借りるか買うかの損益分岐戦略（スキーレンタル問題）、探索リストの Move-to-Front、LRU・FIFO と最適なオフラインのキャッシュ戦略まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/topics/online-algorithms/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/online-algorithms/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/online-algorithms/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/topics/online-algorithms/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/online-algorithms/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="オンラインアルゴリズム（Online Algorithms）">
+<meta property="og:description" content="未来が見えないとき、どう決めれば大きく損をせずに済むのでしょうか。オンラインアルゴリズムと競合比を、インタラクティブな図解でやさしく解説します。借りるか買うかの損益分岐戦略（スキーレンタル問題）、探索リストの Move-to-Front、LRU・FIFO と最適なオフラインのキャッシュ戦略まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/topics/online-algorithms/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/online.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "オンラインアルゴリズム（Online Algorithms）",
+   "description": "未来が見えないとき、どう決めれば大きく損をせずに済むのでしょうか。オンラインアルゴリズムと競合比を、インタラクティブな図解でやさしく解説します。借りるか買うかの損益分岐戦略（スキーレンタル問題）、探索リストの Move-to-Front、LRU・FIFO と最適なオフラインのキャッシュ戦略まで。",
+   "url": "https://algorithm.sectools.tw/ja/topics/online-algorithms/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "オンラインアルゴリズム",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT29M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "オンラインアルゴリズム",
+     "item": "https://algorithm.sectools.tw/ja/topics/online-algorithms/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch27" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../topics/online-algorithms/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/online-algorithms/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/topics/online-algorithms/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27" aria-current="page"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VII">第 VII 部　精選トピック</a></li><li aria-current="page">オンラインアルゴリズム</li></ol></nav>
+<p class="eyebrow">第 27 章 · 第 VII 部 精選トピック</p>
+<h1>オンラインアルゴリズム（Online Algorithms）</h1>
+<p class="en" lang="en">Online Algorithms</p>
+<ul class="chips"><li>約 29 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>第 4 版で新設</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">決断の中には、全体が見えないうちに下さなければならないものがあります。今日は自転車を借りるか、いっそ買ってしまうか。キャッシュがいっぱいになったら、どのデータに出ていってもらうか。リストの中でいま見つけたものを、前のほうへ移しておくかどうか。この章では「オンラインアルゴリズム」、つまりデータが一つずつ届き、そのたびにすぐ応えなければならないアルゴリズムと、それを測るものさしである「競合比」を学びます。未来がまったく見えなくても、「最悪でもこれ以上は損をしない」と保証できることが分かるはずです。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>新しい街に引っ越したばかりで、毎日シェアサイクルで通勤しているところを想像してください。借りると 1 日およそ 50 ドルかかります。近所の自転車屋では中古の自転車が 500 ドルで売られていて、買ってしまえば、その後はどれだけ乗ってもお金はかかりません。</p>
+<p>この街に 3 日しかいないと最初から分かっていれば、答えは一目瞭然です。借りれば 150 ドルで済みます。まる 1 年いると分かっていても迷いません。初日に買えば 500 ドルです。困るのは、それが分からないことです。来月には別の街へ転勤になるかもしれないし、2 週間乗って飽きて地下鉄通勤に切り替えるかもしれないし、ずっと乗り続けるかもしれません。確かなのは「今朝も乗る」ということだけです。</p>
+<p>毎朝、あなたはこの不確かさの中で一度ずつ決めなければなりません。今日も借りるか、それとも今買うか。借り続けすぎれば、振り返って「初日に買っておけばよかった」と思うでしょう。早く買いすぎれば、2 日乗っただけでやめてしまい、500 ドルが惜しくなるかもしれません。「後から振り返れば最善の手が分かるのに、その場で決めなければならない」という状況こそ、オンラインアルゴリズムが向き合う問題です。</p>
+<p>この章で答えたいのは、こんな状況でも、未来がどう転んでもひどく後悔せずに済むやり方はあるのか、という問いです。答えは「あります」。しかもその理屈は、驚くほどすっきりしています。</p>
+
+<h2 id="s2">オンラインとオフライン</h2>
+<p>ここまでこのサイトで紹介してきたアルゴリズムは、ほとんどが<strong>オフラインアルゴリズム（offline algorithm）</strong>でした。仕事を始める前に、入力全体が目の前にそろっています。ソートするときはすべての数が見えていますし、最短路を探すときは地図全体が机の上に広げてあります。</p>
+<p><strong>オンラインアルゴリズム（online algorithm）</strong>は違います。入力は次々と届く<strong>リクエスト（request）</strong>の列で、σ = σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub>, … と書きます。リクエストが一つ届くたびに、アルゴリズムはすぐに応えなければならず、応えたあとで取り消すことはできません。過去のリクエストはすべて見えますが、次のリクエストが何なのかは見えませんし、全部でいくつ来るのかも分かりません。</p>
+<p>身の回りにもコンピュータの中にも、オンラインの問題はあふれています。</p>
+<ul>
+  <li><strong>キャッシュ（cache）。</strong>CPU も、ブラウザも、データベースも、よく使うデータを小さくて速い場所に置いておきます。そこがいっぱいのときに新しいデータが来たら、この先どれが使われるか分からないまま、どれに出ていってもらうかをすぐに決めなければなりません。</li>
+  <li><strong>配車アプリやフードデリバリー。</strong>注文は一件ずつ入ってきて、そのたびにすぐ誰かのドライバーへ割り当てる必要があります。夜まで待って一日分の注文をまとめて計画する、というわけにはいきません。</li>
+  <li><strong>サーバーへの仕事の振り分け。</strong>接続が来るたびに、どのマシンで処理するかをすぐに決めます。</li>
+  <li><strong>待ち続けるかどうか。</strong>ほかの人が持っているロック、なかなか来ないエレベーター、まだ返事のないメール。このまま待つか、今すぐ別の道に切り替えるか。</li>
+</ul>
+<p>オンラインの問題では、「平均でどれくらいかかるか」に答えるのが難しいことがよくあります。未来のリクエストがどんな確率で現れるのか、そもそも分からないからです。そこでこの章では見方を変えて、オンラインアルゴリズムを<strong>予言者</strong>と比べます。予言者はリクエストの列全体を前もって知っていて、後から見て最善の選択ができます。予言者のコストを OPT（optimal の略）と書きます。これは同じ問題の<strong>オフライン最適解</strong>でもあります。</p>
+
+<h2 id="s3">競合比：予言者と比べる</h2>
+<p>オンラインアルゴリズムが予言者に勝てないのは、アルゴリズムのせいではありません。私たちが望むのは、負けすぎないことだけです。「どれだけ負けるか」は、何倍かで測るのがいちばん自然です。</p>
+<aside class="callout def"><p class="callout-title">定義：競合比</p><p>ある決まった定数 <var>a</var> があって、考えられる<strong>どの</strong>リクエスト列 σ に対しても、オンラインアルゴリズム A のコストが下の不等式を満たすとき、A は <var>c</var>-<strong>競合的（<var>c</var>-competitive）</strong>であるといいます。これが成り立つような最小の <var>c</var> を、A の<strong>競合比（competitive ratio）</strong>と呼びます。</p></aside>
+<div class="formula">cost<sub>A</sub>(σ) ≤ <var>c</var> · OPT(σ) + <var>a</var></div>
+<p>この定義には、ゆっくり味わっておきたい点が三つあります。</p>
+<p>一つ目に、「どの」リクエスト列でも成り立つことを求めているので、これは最悪の場合の保証です。あなたのアルゴリズムの動きを知り尽くし、いちばん困るリクエストの順番をわざわざ選んでくる<strong>敵対者（adversary）</strong>を思い浮かべてください。競合比が 2 というのは、そんな意地悪な敵対者が相手でも、あなたのコストは予言者のせいぜい 2 倍で済む、という意味です。</p>
+<p>二つ目に、定数 <var>a</var> は決まった額の「入場料」を許しています。たとえば最初はキャッシュが空なので、はじめの数回は必ずミスになります。これはアルゴリズムが賢いかどうかとは関係がないので、<var>a</var> で吸収してしまいます。<var>a</var> すら要らない（<var>a</var> = 0）ときは、特に「厳密に」<var>c</var>-競合的だということもあります。</p>
+<p>三つ目に、競合比は<strong>悲観的</strong>な量です。最悪の場合にどうなるかを教えてくれますが、現実のリクエストはふつう、そこまで意地悪ではありません。ですから、あるアルゴリズムの競合比が 1000 だからといって、実際に使うとひどいとは限りません。逆に、競合比の良いアルゴリズムなら、少なくとも夜は安心して眠れます。</p>
+
+<h2 id="s4">ウォーミングアップ：借りるか買うか</h2>
+<p>シェアサイクルの話に戻りましょう。問題を少し正確に書いておきます。1 日借りると <var>r</var> ドル、買うと <var>B</var> ドルかかるとし、<var>k</var> = <var>B</var> / <var>r</var>、つまり「何日分のレンタル代でちょうど 1 台買えるか」を表す数を決めます。私たちの例では <var>r</var> = 50、<var>B</var> = 500 なので、<var>k</var> = 10 です。この問題は、スキー板を借りるか買うかの話として紹介されることも多く、「スキーレンタル問題」という名前でも知られています。</p>
+<p>予言者のやり方ははっきりしています。全部で <var>d</var> 日乗るなら、コストは OPT = min(<var>r</var> · <var>d</var>, <var>B</var>) です。10 日未満しか乗らないなら最後まで借り、10 日以上乗るなら初日に買います。</p>
+<p>オンラインのあなたはどうでしょう。「今日も乗る」ということ以外は何も分からないので、決定的な戦略が決められることは実は一つだけです。<strong>ずっと乗り続けるとしたら、何日目に買うか</strong>。この日を <var>x</var> と呼びましょう。まず両極端を見てみます。</p>
+<ul>
+  <li><strong>ずっと借りる（<var>x</var> = ∞）。</strong>結局 100 日乗ったとすると、合計 5000 ドルかかります。予言者は 500 ドルしか払わないので 10 倍です。1000 日乗れば 100 倍になります。未来が長いほど損が大きくなり、決まった倍率で保証することはできません。</li>
+  <li><strong>初日に買う（<var>x</var> = 1）。</strong>1 日しか乗らなかったとすると、500 ドル払ったことになります。予言者は 1 日借りるだけなので 50 ドル。やはり 10 倍、つまり <var>k</var> 倍です。</li>
+</ul>
+<p>どちらのやり方にも、ひどく後悔する未来が一つずつあります。そこで、二つの後悔のバランスをとるのが良い考え方です。<strong>まず借りて、払ったレンタル代が自転車の値段に届きそうになったら買う</strong>。具体的には、最初の <var>k</var> − 1 日は借り、<var>k</var> 日目にもまだ乗るなら、その日に買います。これを<strong>損益分岐戦略（break-even strategy）</strong>といいます。</p>
+
+<figure class="viz" data-viz="ch27-rent-or-buy">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一日ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="借りるか買うかのオンライン戦略"><li><span class="tok-k">def</span> <span class="tok-f">rent_or_buy_cost</span>(days, buy_day, rent, buy):</li><li>    spent, bought = <span class="tok-n">0</span>, <span class="tok-k">False</span></li><li>    <span class="tok-k">for</span> t <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, days + <span class="tok-n">1</span>):  <span class="tok-c"># 乗るかどうかは毎朝になって分かる</span></li><li>        <span class="tok-k">if</span> bought:</li><li>            <span class="tok-k">continue</span>  <span class="tok-c"># もう自転車がある：無料で乗れる</span></li><li>        <span class="tok-k">if</span> t == buy_day:</li><li>            spent += buy  <span class="tok-c"># 買う日になった：買う</span></li><li>            bought = <span class="tok-k">True</span></li><li>        <span class="tok-k">else</span>:</li><li>            spent += rent  <span class="tok-c"># まだ買っていない：シェアサイクルを借りる</span></li><li>    <span class="tok-k">return</span> spent  <span class="tok-c"># もう乗らない：合計の支出を計算</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+<p>図の青い線はあなたの実際の累計支出、緑の線は「今日が最後の日だったら」予言者が払う金額、灰色の部分はまだ見えない未来です。いくつか戦略を切り替えてから「この戦略に最悪の未来」を押して、敵対者がどの日にあなたを止めるのか見てみましょう。</p>
+
+<h3>損益分岐戦略が 2 倍以上は負けない理由</h3>
+<p>実際に <var>d</var> 日乗ったとして、二つの場合に分けるとよく分かります。</p>
+<ul>
+  <li><strong><var>k</var> 日未満しか乗らない（<var>d</var> &lt; <var>k</var>）。</strong>あなたは最後まで借りるので <var>r</var> · <var>d</var> を払います。予言者も最後まで借りるので、同じ金額です。比は 1 で、まったく負けていません。</li>
+  <li><strong><var>k</var> 日以上乗る（<var>d</var> ≥ <var>k</var>）。</strong>あなたは <var>k</var> − 1 日借りてから買うので、(<var>k</var> − 1) · <var>r</var> + <var>B</var> = (2<var>k</var> − 1) · <var>r</var> を払います。予言者は初日に買うので <var>B</var> = <var>k</var> · <var>r</var> です。比は (2<var>k</var> − 1) / <var>k</var> = 2 − 1/<var>k</var> です。</li>
+</ul>
+<p>未来がどうなっても比は 2 − 1/<var>k</var> &lt; 2 を超えないので、損益分岐戦略は 2-競合的です。私たちの数字でいえば、最悪でも 950 ドル対 500 ドル、つまり 1.9 倍です。</p>
+<p>この戦略の考え方は覚えておく価値があります。<strong>二つの後悔を同じ大きさにする</strong>のです。自転車を買う瞬間、それまでに払ったレンタル代（450 ドル）は自転車の値段（500 ドル）とほぼ同じです。明日から乗らなくなれば「買わなければよかった」と後悔し、その損は 500 ドル。その後もずっと乗るなら「もっと早く買えばよかった」と後悔し、その損は 450 ドル。どちらもほぼ同じなので、どちらに転んでも大きく損をすることはありません。</p>
+
+<h3>これより良い決定的な戦略はない</h3>
+<p>損益分岐戦略をさらに改良することはできるでしょうか。決定的な戦略に限れば、できません。敵対者は、あなたが自転車を買った日を最後に乗るのをやめさせる、つまり <var>d</var> = <var>x</var> にするだけで、「<var>x</var> − 1 日借りたうえに自転車も買った」という全額をあなたに払わせることができます。</p>
+<ul>
+  <li><var>x</var> ≤ <var>k</var> なら、予言者は <var>x</var> 日借りるだけで済むので、比は ((<var>x</var> − 1) + <var>k</var>) / <var>x</var> = 1 + (<var>k</var> − 1) / <var>x</var> です。<var>x</var> が小さいほど悪く、いちばん良くても <var>x</var> = <var>k</var> のときの 2 − 1/<var>k</var> です。</li>
+  <li><var>x</var> ≥ <var>k</var> なら、予言者は初日に買うので、比は ((<var>x</var> − 1) + <var>k</var>) / <var>k</var> です。<var>x</var> が大きいほど悪く、いちばん良くてもやはり <var>x</var> = <var>k</var> のときの 2 − 1/<var>k</var> です。</li>
+</ul>
+<p>両側から挟むと、最善の選択はちょうど <var>x</var> = <var>k</var> になります。つまり、すべての決定的な戦略の中で、損益分岐戦略がすでに最善なのです。</p>
+<div class="note">買う日を<strong>サイコロ</strong>で決めてもよい（<var>k</var> 日目に近い日ほど確率を高くする）とし、敵対者はあなたの戦略は知っていてもサイコロの目は知らないとすると、比の期待値はおよそ e / (e − 1) ≈ 1.58 まで下げられます。ランダムにすることで、敵対者は「あなたが買った翌日にぴたりと止める」ことができなくなるのです。この考え方は、章の最後のキャッシュの問題でもう一度登場します。</div>
+<p>借りるか買うかの問題は、形を変えてコンピュータのあちこちに現れます。ほかの人が持っているロックを待つとき、その場で空回りしながら何秒待ったら諦めて CPU を手放し、眠りにつくべきか。スマートフォンの画面は、何も操作がなければ何秒で消すべきか。クラウドのマシンは 1 時間単位で借りるか、1 年分まとめて契約するか。どれも「少額を払い続ける」か「一度に大きく払う」かの選択で、損益分岐の考え方がそのまま役に立ちます。</p>
+
+<h2 id="s5">探索リストを整える</h2>
+<p>二つ目の例は、借りるか買うかより少し複雑です。<var>n</var> 個のものを<strong>連結リスト（linked list）</strong>に入れているとしましょう。誰かがあるもの <var>x</var> を探すたびに、先頭から一つずつ順に見ていくしかありません。<var>x</var> が <var>i</var> 番目にあれば、手間は <var>i</var> です。見つけたあとでリストの順番を並べ替えて、次に探すときに速くなるようにしてもかまいません。</p>
+<p>それぞれのものが探される確率が前もって分かっていれば、確率の高いものを前に並べておけば済みます。でもオンラインの私たちには分からないので、探しながら並べ替えていくしかありません。このように自分で自分を整えていくリストを<strong>自己組織化リスト（self-organizing list）</strong>といいます。よく使われる並べ替え方は三つあります。</p>
+<ul>
+  <li><strong>先頭へ移す（Move-to-Front、MTF）。</strong>見つけたら、そのまま先頭へ移します。</li>
+  <li><strong>一つ前と入れ替える（Transpose）。</strong>見つけたら、すぐ前にある一つとだけ位置を入れ替えます。</li>
+  <li><strong>回数順に並べる（Frequency Count）。</strong>それぞれのものが探された回数を記録しておき、リストをいつも回数の多い順に並べます。</li>
+</ul>
+<p>直感的には、Transpose は穏やかで、MTF は少し衝動的に見えます。一度探されただけで先頭へ飛んでいくのは、ひいきが過ぎるようにも思えます。ところが下の図解を見ると、衝動的なほうがかえっていちばん頼りになることが分かります。</p>
+
+<figure class="viz" data-viz="ch27-move-to-front">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="自己組織化リストで一つのものにアクセスする"><li><span class="tok-k">def</span> <span class="tok-f">access</span>(lst, x, rule):</li><li>    i = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> lst[i] != x:  <span class="tok-c"># 先頭から探す。見つけたときのコストは i + 1</span></li><li>        i += <span class="tok-n">1</span></li><li>    <span class="tok-k">if</span> i == <span class="tok-n">0</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-n">1</span>  <span class="tok-c"># もう先頭にあるので、動かさない</span></li><li>    <span class="tok-k">if</span> rule == <span class="tok-s">&quot;mtf&quot;</span>:</li><li>        lst.insert(<span class="tok-n">0</span>, lst.pop(i))  <span class="tok-c"># MTF：先頭へ移す</span></li><li>    <span class="tok-k">else</span>:  <span class="tok-c"># Transpose：一つ前と入れ替える</span></li><li>        lst[i - <span class="tok-n">1</span>], lst[i] = lst[i], lst[i - <span class="tok-n">1</span>]</li><li>    <span class="tok-k">return</span> i + <span class="tok-n">1</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+<p>上の段が MTF、下の段が Transpose で、二つのリストは最初まったく同じです。リクエストを自分で入力することもできますし（A から F までの文字を空白で区切って入力します）、「Transpose に最も不利」を押して、Transpose がどう追い詰められるかを見ることもできます。</p>
+
+<h3>Transpose と回数順が頼りにならない理由</h3>
+<p>敵対者が Transpose を攻めるには、リストのいちばん後ろの二つを交互に探します。最後の一つが探されると、それは後ろから 2 番目と入れ替わります。すると敵対者は、いま最後に押しやられたほうを探し、二つはまた入れ替わります。二つのものは最後の 2 マスで永遠に入れ替わり続け、敵対者は毎回そのとき最後にあるほうを探すので、どのリクエストにも <var>n</var> かかります。予言者は最初にこの二つを先頭へ移しておくだけで、その後は毎回 1 か 2 しか払いません。予言者の 1 回あたりのコストは平均およそ 1.5 なので、リクエストが増えるほど比は 2<var>n</var>/3 に近づきます。リストが長いほど負けが大きくなり、決まった倍率では保証できません。</p>
+<p>回数順に並べるやり方にも弱点があります。敵対者は、まず 1 つ目のものを大量に探し、次に 2 つ目を大量に探し、さらに 3 つ目を……と続けます。後ろに並んでいるものは、何度も探されてやっと前のものの回数に追いつきますが、それまでは毎回ずっと後ろまで歩かなければなりません。リストが長いほど、負けは大きくなります。</p>
+<p>MTF はこうした意地悪を怖がりません。敵対者が何を要求しても、要求されたものはすぐ先頭に来るので、次にまた同じものを要求されても 1 しかかかりません。</p>
+
+<h2 id="s6">MTF が負けすぎない理由</h2>
+<p>MTF の保証は次のとおりです。「<var>i</var> 番目で見つけるとコストは <var>i</var>」とし、さらに隣り合う二つを 1 回入れ替えるごとにも 1 かかるとします（つまり MTF が <var>i</var> 番目のものを先頭へ移すと、合計でおよそ 2<var>i</var> かかります）。すると、どんなリクエスト列に対しても、MTF の合計コストは<strong>どんな</strong>やり方の 4 倍も超えません。リクエストを全部前もって知っていて、いつでも好きなように並べ替えられる予言者が相手でもです。つまり MTF は 4-競合的です。「見つけたものを前へ移す」操作を無料とみなせば、同じ議論で倍率を 2 まで改善できます。</p>
+<p>ここは少し抽象的なので、ゆっくり進みましょう。まず直感を話してから、証明を書きます。初めて読むときは、証明の細かいところは飛ばしてもかまいません。</p>
+
+<h3>直感：食い違いは貯金になる</h3>
+<p>MTF のリストと予言者のリストを並べて置いたところを想像してください。今回 MTF が大きな手間を払ったなら、<var>x</var> は MTF のリストでかなり後ろにあり、その前にたくさんのものが立ちふさがっていたということです。でも予言者のリストで <var>x</var> がかなり前にあるなら、MTF で立ちふさがっていたものの大部分は、予言者のリストでは <var>x</var> より後ろにあります。言いかえると、二つのリストは「どちらが前にあるべきか」について、これらのものに関して意見が食い違っているのです。</p>
+<p><var>x</var> を先頭へ移すと、ちょうどこの食い違いが解消されます。ですから MTF が「大金を払う」たびに、二つのリストは同時に似てきます。「食い違いの大きさ」を貯金箱だと考えてみましょう。ふだんは食い違いが少しずつたまっていき、MTF が大金を払わなければならないときには、貯金箱からお金を引き出して支払います。この記帳のしかたを<strong>ポテンシャル法（potential method）</strong>といい、<a href="../../../ja/techniques/amortized-analysis/">償却解析</a>の章で正式に紹介します。</p>
+<p>「意見の食い違い」はどう数えればよいでしょうか。二つのリストで、ある一組のものが、片方のリストでは <var>y</var> が <var>x</var> より前、もう片方では <var>x</var> が <var>y</var> より前になっているとき、この一組を<strong>転倒（inversion）</strong>と呼びます。ソートで「転倒数」を数えるときと同じ考え方です。</p>
+
+<h3>証明（初めて読むときは飛ばしてもかまいません）</h3>
+<p>貯金箱の金額 Φ を、二つのリストのあいだの転倒の個数の 2 倍とします。二つのリストは最初同じなので Φ は 0 から始まり、負になることは決してありません。</p>
+<p>今回 <var>x</var> を探すとし、<var>x</var> は MTF のリストで <var>m</var> 番目、予言者のリストで <var>i</var> 番目にあるとします。MTF のリストで <var>x</var> より前にある <var>m</var> − 1 個のものを、二つのグループに分けます。</p>
+<ul>
+  <li><var>p</var> 個：予言者のリストで<strong>も</strong> <var>x</var> より前にあるもの。予言者のリストで <var>x</var> より前には <var>i</var> − 1 個しかないので、<var>p</var> ≤ <var>i</var> − 1 です。</li>
+  <li><var>q</var> 個：予言者のリストでは <var>x</var> より<strong>後ろ</strong>にあるもの。つまり、いま <var>x</var> と転倒をつくっているものです。</li>
+</ul>
+<p><var>p</var> + <var>q</var> = <var>m</var> − 1 です。MTF が今回実際に払うのは、<var>m</var>（後ろへ探していく分）と <var>m</var> − 1（先頭まで入れ替えていく分）で、合わせて 2<var>m</var> − 1 です。先頭へ移したあと、<var>q</var> 個の転倒は消え、新しく <var>p</var> 個の転倒が生まれるので、Φ は 2<var>p</var> − 2<var>q</var> だけ変化します。実際のコストと貯金箱の変化を足すと、</p>
+<div class="formula">(2<var>m</var> − 1) + 2<var>p</var> − 2<var>q</var> = 4<var>p</var> + 1 ≤ 4(<var>i</var> − 1) + 1 &lt; 4<var>i</var></div>
+<p>途中の式は、<var>m</var> = <var>p</var> + <var>q</var> + 1 を代入したものです。予言者は今回 <var>x</var> を探すのに <var>i</var> を払うので、MTF の「実際のコスト＋貯金箱の変化」は予言者のコストの 4 倍を超えません。予言者が自分で並べ替えるときは、1 回入れ替えるごとに 1 を払います。1 回の入れ替えで転倒はせいぜい 1 個、Φ はせいぜい 2 増えるだけなので、やはり予言者が払った分の 4 倍以内に収まります。</p>
+<p>すべてのステップを足し合わせると、貯金箱の変化は次々と打ち消し合い、「最後の Φ − 最初の Φ」だけが残ります。最後の Φ は負にならず、最初の Φ は 0 なので、MTF の合計コストは予言者の合計コストの 4 倍を超えません。これで証明は終わりです。</p>
+<p>MTF は実際にもよく使われます。データ圧縮には「Move-to-Front 変換」という手順があり、「直前に出てきた記号は、すぐまた出てくることが多い」という性質を利用して、そうした記号をとても小さな数に置き換え、その後の圧縮を効きやすくしています。</p>
+
+<h2 id="s7">キャッシュとページング</h2>
+<p>最後に、いちばん大切な例、キャッシュです。コンピュータの記憶装置には速いものと遅いものがあり、速い場所は小さくて高価、遅い場所は大きくて安価です。CPU のそばのキャッシュには、データのごく一部しか入りません。メモリに入りきらない部分は、オペレーティングシステムが決まった大きさの<strong>ページ（page）</strong>単位でディスクに置いておきます。どちらも同じ問題に向き合っています。</p>
+<ul>
+  <li>キャッシュには最大 <var>k</var> ページまで入ります。</li>
+  <li>リクエストが一つずつ届き、それぞれがどれか 1 ページを使います。そのページがすでにキャッシュにあれば<strong>ヒット（hit）</strong>で、コストはかかりません。なければ<strong>ミス（miss）</strong>で、遅い場所から運び込むのにコスト 1 がかかります。</li>
+  <li>キャッシュがいっぱいのときにミスしたら、先に 1 ページを<strong>追い出して（evict）</strong>場所を空けなければなりません。</li>
+</ul>
+<p>決めなければならないのは「どのページを追い出すか」だけです。これを<strong>ページング問題（paging problem）</strong>といい、オンラインのキャッシュ問題そのものです。よく使われる戦略には次のものがあります。</p>
+<ul>
+  <li><strong>LRU（Least Recently Used）。</strong>いちばん長く使われていないページを追い出します。</li>
+  <li><strong>FIFO（First In, First Out）。</strong>いちばん早く入ってきたページを追い出します。行列と同じです。</li>
+  <li><strong>LFU（Least Frequently Used）。</strong>使われた回数がいちばん少ないページを追い出します。</li>
+  <li><strong>ランダム（Random）。</strong>適当に 1 ページ選んで追い出します。</li>
+</ul>
+<p>LRU の背後にある信念は<strong>局所性（locality）</strong>です。プログラムがいま使ったデータは、すぐにまた使われることが多く、長いあいだ使われていないデータは、当分使われないだろう、という考え方です。これは現実のプログラムではたいてい成り立つので、LRU とそのさまざまな近似版は、もっともよく使われるキャッシュ戦略になっています。</p>
+
+<figure class="viz" data-viz="ch27-paging">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」でリクエストを一つずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="キャッシュへのリクエスト列を処理する"><li><span class="tok-k">def</span> <span class="tok-f">count_misses</span>(requests, k, pick_victim):</li><li>    cache, misses = [], <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> t, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(requests):</li><li>        <span class="tok-k">if</span> p <span class="tok-k">in</span> cache:</li><li>            <span class="tok-k">continue</span>  <span class="tok-c"># ヒット：何もしなくてよい</span></li><li>        misses += <span class="tok-n">1</span>  <span class="tok-c"># ミス：p を運び込む</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(cache) == k:  <span class="tok-c"># キャッシュがいっぱいなので、先に 1 ページ追い出す</span></li><li>            <span class="tok-c"># LRU：いちばん長く使われていないページを追い出す</span></li><li>            <span class="tok-c"># FIFO：いちばん早く入ってきたページを追い出す</span></li><li>            <span class="tok-c"># OPT：次に使われるのがいちばん遅いページを追い出す</span></li><li>            cache.remove(pick_victim(cache, requests, t))</li><li>        cache.append(p)  <span class="tok-c"># キャッシュに入れる</span></li><li>    <span class="tok-k">return</span> misses</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+<p>表のいちばん上の行はリクエストの順番で、その下の 3 組のマスは、3 つの戦略で各リクエストを処理したあとのキャッシュの中身です。リクエストを自分で入力したり（数字か英字を空白で区切って入力します）、キャッシュの大きさを変えたりできます。ぜひ「LRU に最も不利なリクエスト」を試してください。<var>k</var> + 1 ページを順に回すだけで、LRU は一度もヒットしなくなります。</p>
+<p>図解の横の Python プログラムは、3 つの戦略を同じ骨組みで書いています。ヒットなら飛ばし、ミスでキャッシュがいっぱいなら、<code>pick_victim</code> に追い出す 1 ページを選んでもらいます。3 つの戦略の違いは、<code>pick_victim</code> の選び方だけです。ここでの <code>cache</code> は入ってきた順に並んでいるので、FIFO はいちばん前のページを選ぶだけで済みます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">victims.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">lru_victim</span>(cache, requests, t):
+    <span class="tok-c"># 各ページが最後に使われた時刻。早いほど長く使われていない</span>
+    last = {q: <span class="tok-b">max</span>(s <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(t) <span class="tok-k">if</span> requests[s] == q) <span class="tok-k">for</span> q <span class="tok-k">in</span> cache}
+    <span class="tok-k">return</span> <span class="tok-b">min</span>(cache, key=last.get)
+
+
+<span class="tok-k">def</span> <span class="tok-f">fifo_victim</span>(cache, requests, t):
+    <span class="tok-k">return</span> cache[<span class="tok-n">0</span>]  <span class="tok-c"># cache は入ってきた順に並んでいて、いちばん前が最も早い</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">opt_victim</span>(cache, requests, t):
+    <span class="tok-k">def</span> <span class="tok-f">next_use</span>(q):
+        <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(t + <span class="tok-n">1</span>, <span class="tok-b">len</span>(requests)):
+            <span class="tok-k">if</span> requests[s] == q:
+                <span class="tok-k">return</span> s
+        <span class="tok-k">return</span> <span class="tok-b">len</span>(requests)  <span class="tok-c"># この先二度と使われない：いちばん遅いとみなす</span>
+    <span class="tok-k">return</span> <span class="tok-b">max</span>(cache, key=next_use)
+
+
+reqs = [<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>]
+<span class="tok-k">for</span> pick <span class="tok-k">in</span> (lru_victim, fifo_victim, opt_victim):
+    <span class="tok-b">print</span>(pick.__name__, count_misses(reqs, <span class="tok-n">3</span>, pick))  <span class="tok-c"># 10、9、7</span></code></pre></figure>
+<p>OPT の <code>opt_victim</code> は <code>requests[t + 1:]</code>、つまり未来のリクエストをのぞき見していることに注意してください。LRU と FIFO は過去の情報しか使いません。これがまさに「オフライン」と「オンライン」の違いです。</p>
+
+<h2 id="s8">最適なオフライン戦略</h2>
+<p>未来をのぞき見できるなら、どのページを追い出すべきでしょうか。答えは、<strong>次に使われるのがいちばん遅いページを追い出す</strong>ことです。この先二度と使われないページがあれば、まずそれを追い出します。この規則は「いちばん先の未来まで使われないものから追い出す（furthest-in-future）」と呼ばれることが多く、図解の OPT がこれです。</p>
+<p>直感はこうです。あるページを追い出すと、その代償は、次にそのページが使われるときにもう一度運び込むことです。次に使われるのがいちばん遅いページを追い出すのは、その代償をできるだけ先へ延ばすことにあたります。延ばしているあいだ、ほかのページは安心してキャッシュの中で使われ続けられます。</p>
+<p>これが本当に最善であることは、<strong>交換論法（exchange argument）</strong>で確かめられます。<a href="../../../ja/techniques/greedy/">貪欲アルゴリズム</a>の章でよく使う手法と同じです。ある最善のやり方が、ある時点で <var>a</var> を追い出し、OPT の規則なら <var>b</var> を追い出すとします。そして <var>a</var> のほうが <var>b</var> より先に再び使われるとします。その最善のやり方を少し変えて、この時点では <var>b</var> を追い出し、ほかのときはできるだけ元のやり方をまねることにします。<var>a</var> が要求されたとき、元のやり方はミスしますが、変えたやり方はヒットするので、まず 1 回分得をします。そのあと両方のキャッシュをそろえ直すために 1 回余計に払ったとしても、差し引きゼロです。ですから、変えたやり方が悪くなることはありません。この変更を何度も繰り返せば、どんな最善のやり方も OPT の形に変えられるので、OPT も最善だと分かります。細部は少し込み入っているので、ここでは直感の部分だけにとどめておきます。</p>
+<p>OPT は未来を知る必要があるので、オンラインの戦略としては使えません。でも、とても良いものさしになります。キャッシュの設計を研究する人は、実際のプログラムのリクエストを記録しておき、OPT のミスの回数を「これ以上は良くならない」という下限として比べることがよくあります。コンパイラがレジスタを割り当てるときも、プログラム全体を前もって見られるので、似た考え方を使います。</p>
+
+<h2 id="s9">LRU が k-競合的である理由</h2>
+<p>LRU と FIFO は、どちらも <var>k</var>-競合的です。どんなリクエスト列でも、ミスの回数は OPT の <var>k</var> 倍に定数を足したものを超えません。ここでは LRU を使って説明します。</p>
+<p>証明の鍵は、リクエスト列をいくつかの<strong>フェーズ（phase）</strong>に区切ることです。最初のリクエストから始めて、あと一つリクエストを加えると <var>k</var> + 1 種類目の異なるページが現れる、というところまでできるだけ延ばします。次のフェーズは、そのリクエストから始めます。こうすると、各フェーズで使われる異なるページは最大 <var>k</var> 種類になります。</p>
+<p><strong>LRU は各フェーズで最大 <var>k</var> 回しかミスしません。</strong>あるページがこのフェーズで初めて使われたあと、同じフェーズのうちに追い出されることはありません。LRU がそのページを追い出すには、それがキャッシュの中でいちばん長く使われていないページでなければならず、つまりキャッシュの残りの <var>k</var> − 1 ページと、今回運び込むページが、どれもそのページより後に使われていることになります。そうなると同じフェーズに <var>k</var> + 1 種類の異なるページがあることになり、フェーズの区切り方に矛盾します。ですから、どのページも一つのフェーズの中では LRU を最大 1 回しかミスさせず、一つのフェーズでのミスは最大 <var>k</var> 回です。</p>
+<p><strong>OPT は、フェーズを一つ通過するごとに少なくとも 1 回はミスします。</strong>あるフェーズの最初のリクエストを見て、それが <var>p</var> を要求しているとします。そこから「次のフェーズの最初のリクエスト」までに、<var>p</var> とは異なるページが全部で <var>k</var> 種類使われます（このフェーズのほかの <var>k</var> − 1 種類と、次のフェーズの最初に現れる新しいページ）。<var>p</var> を処理した直後は <var>p</var> が必ず OPT のキャッシュにあるので、この <var>k</var> 種類のページに使える場所は <var>k</var> − 1 個しかなく、少なくとも 1 種類はミスになります。フェーズごとのこれらの区間は互いに重ならないので、OPT のミスの回数は少なくとも「フェーズの数 − 1」です。</p>
+<p>二つを合わせると、LRU のミスの回数 ≤ <var>k</var> × フェーズの数 ≤ <var>k</var> × (OPT + 1)、つまり <var>k</var> · OPT + <var>k</var> です。LRU は <var>k</var>-競合的です。</p>
+
+<h3>決定的な戦略ではこれ以上良くできない</h3>
+<p><var>k</var> 倍と聞くと大きく感じます（キャッシュには数千ページあることも珍しくありません）。でもこれが、決定的な戦略にできる最善なのです。敵対者は <var>k</var> + 1 種類のページを用意するだけで十分です。キャッシュには最大 <var>k</var> ページしか入らないので、いつでも 1 ページはキャッシュの外にあり、敵対者は毎回そのページを要求します。戦略は決定的なので、敵対者はどのページが追い出されるかを完全に計算でき、オンラインの戦略は毎回ミスすることになります。</p>
+<p>OPT はどうでしょう。ミスするたびに、OPT は次に使われるのがいちばん遅いページを追い出します。ページは全部で <var>k</var> + 1 種類しかないので、そのページが再び要求されるまでは、ほかの <var>k</var> ページがすべてキャッシュにあり、ミスは起きません。しかも、もともとキャッシュにあったほかの <var>k</var> − 1 ページはどれもそのページより先に使われるので、次にミスするまでに少なくとも <var>k</var> − 1 回はヒットが続きます。ですから OPT はおよそ <var>k</var> 回のリクエストに 1 回しかミスせず、オンラインの戦略との比は <var>k</var> に近づきます。図解の「LRU に最も不利なリクエスト」がしているのも、まさにこのことです。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう</p><p>最悪の場合がこんなに悲観的なのに、なぜみんな LRU を好んで使うのでしょうか。一つの理由は、現実のリクエストには局所性があり、敵対者ほど意地悪ではないことです。もう一つの理由は、LRU のキャッシュを予言者のものより少し大きくしてあげると、状況がずっと良くなることです。たとえば LRU が <var>k</var> 枠、予言者が <var>h</var> 枠のとき、比は <var>k</var> / (<var>k</var> − <var>h</var> + 1) を超えないことが証明できます。LRU のキャッシュが予言者の 2 倍の大きさなら、比は 2 未満になります。</p></aside>
+
+<h2 id="s10">ランダムさが助けになる</h2>
+<p>敵対者が決定的な戦略を <var>k</var> 倍まで追い詰められるのは、あなたが次にどのページを追い出すかを知っているからです。追い出すページをサイコロで決めるなら、敵対者には読み切れません。</p>
+<p><strong>マーキングアルゴリズム（marking algorithm）</strong>はそんな戦略です。これもリクエストをフェーズに分けます。ページがこのフェーズで使われたら、そのページに「印」をつけます。ミスしてページを追い出す必要があるときは、<strong>まだ印のない</strong>ページの中からランダムに 1 ページ選んで追い出します。キャッシュのどのページにも印がついていたら、印をすべて消して、新しいフェーズを始めます。</p>
+<p>アルゴリズムは知っていてもサイコロの目は見えない敵対者に対して、マーキングアルゴリズムのミスの回数の期待値は OPT の 2<var>H</var><sub><var>k</var></sub> 倍を超えないことが証明できます。ここで <var>H</var><sub><var>k</var></sub> = 1 + 1/2 + 1/3 + … + 1/<var>k</var> はおよそ ln <var>k</var> です。キャッシュが 1000 ページのとき、決定的な戦略の保証は 1000 倍ですが、ランダムにすると約 15 倍で済みます。しかも、どんなランダムな戦略も <var>H</var><sub><var>k</var></sub> 倍より良くはなれないので、マーキングアルゴリズムは 2 倍ほどの定数しか損をしていません。期待値や乱択アルゴリズムを復習したいときは、<a href="../../../ja/basics/probabilistic-analysis/">確率的解析と乱択アルゴリズム</a>の章に戻ってみてください。</p>
+
+<h2 id="s11">まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>オンライン戦略</th><th>競合比</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>借りるか買うか（購入価格はレンタル代の <var>k</var> 倍）</td><td>損益分岐戦略：<var>k</var> 日目に買う</td><td>2 − 1/<var>k</var></td><td>決定的な戦略の中で最善</td></tr>
+    <tr><td>借りるか買うか</td><td>買う日をランダムに決める</td><td>約 e / (e − 1) ≈ 1.58</td><td>期待値。敵対者にはサイコロの目が見えない</td></tr>
+    <tr><td>探索リスト</td><td>Move-to-Front</td><td>4（移動が無料なら 2）</td><td>転倒を貯金箱にしたポテンシャルによる議論</td></tr>
+    <tr><td>探索リスト</td><td>Transpose、回数順</td><td>決まった倍率なし</td><td>敵対者は <var>n</var> が大きいほど負けを大きくできる</td></tr>
+    <tr><td>キャッシュ（<var>k</var> ページ）</td><td>LRU、FIFO</td><td><var>k</var></td><td>どんな決定的な戦略も <var>k</var> より良くはなれない</td></tr>
+    <tr><td>キャッシュ（<var>k</var> ページ）</td><td>ランダムなマーキングアルゴリズム</td><td>2<var>H</var><sub><var>k</var></sub> ≈ 2 ln <var>k</var></td><td>期待値。ランダムな戦略の下限は <var>H</var><sub><var>k</var></sub></td></tr>
+    <tr><td>キャッシュ（<var>k</var> ページ）</td><td>OPT：いちばん先まで使われないものから追い出す</td><td>1（これが最適解そのもの）</td><td>未来を知る必要があり、オフラインでしか使えない</td></tr>
+  </tbody>
+</table></div>
+<p>実装にかかる時間にも触れておきましょう。「ハッシュ表＋双方向連結リスト」で LRU を実装すれば、リクエスト 1 つあたり O(1) 時間で済みます（ノートブックの挑戦問題で一度作ってみます）。MTF は連結リストで探すのに O(<var>n</var>)、先頭へ移すのは O(1) です。OPT は、各リクエストについて「次に現れる位置」を前もって計算しておき、優先度付きキューと組み合わせれば、<var>N</var> 個のリクエストをおよそ O(<var>N</var> log <var>N</var>) で処理できます。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch27-online-algorithms.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">rent_or_buy_cost</span>(days, buy_day, rent, buy):
+    <span class="tok-s">&quot;&quot;&quot;実際に days 日乗り、buy_day 日目に買うつもり（None ならずっと借りる）のときの合計の支出。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> buy_day <span class="tok-k">is</span> <span class="tok-k">None</span> <span class="tok-k">or</span> days &lt; buy_day:
+        <span class="tok-k">return</span> rent * days                  <span class="tok-c"># 買う日になる前にやめた：全部レンタル代</span>
+    <span class="tok-k">return</span> rent * (buy_day - <span class="tok-n">1</span>) + buy       <span class="tok-c"># 最初の buy_day − 1 日は借り、buy_day 日目に買う</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">offline_best</span>(days, rent, buy):
+    <span class="tok-s">&quot;&quot;&quot;後から振り返って：days 日乗ると分かっていたときの、いちばん安い支出。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">min</span>(rent * days, buy)
+
+
+<span class="tok-k">def</span> <span class="tok-f">mtf_cost</span>(items, requests):
+    <span class="tok-s">&quot;&quot;&quot;requests を順に処理する。i 番目で見つけたらコスト i、見つけたら先頭へ移す。合計のコストを返す。&quot;&quot;&quot;</span>
+    lst = <span class="tok-b">list</span>(items)                    <span class="tok-c"># コピーを作り、渡されたリストは変えない</span>
+    total = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> requests:
+        i = lst.index(x)                 <span class="tok-c"># 先頭から探す。位置 i（0 から数える）ならコストは i + 1</span>
+        total += i + <span class="tok-n">1</span>
+        lst.insert(<span class="tok-n">0</span>, lst.pop(i))        <span class="tok-c"># 先頭へ移す</span>
+    <span class="tok-k">return</span> total
+
+
+<span class="tok-k">def</span> <span class="tok-f">lru_misses</span>(requests, k):
+    <span class="tok-s">&quot;&quot;&quot;LRU：ミスしてキャッシュがいっぱいのとき、いちばん長く使われていないページを追い出す。ミスの回数を返す。&quot;&quot;&quot;</span>
+    last_used = {}                       <span class="tok-c"># キャッシュにある各ページ → 最後に使われた時刻</span>
+    misses = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> t, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(requests):
+        <span class="tok-k">if</span> p <span class="tok-k">not</span> <span class="tok-k">in</span> last_used:
+            misses += <span class="tok-n">1</span>
+            <span class="tok-k">if</span> <span class="tok-b">len</span>(last_used) == k:
+                victim = <span class="tok-b">min</span>(last_used, key=last_used.get)
+                <span class="tok-k">del</span> last_used[victim]
+        last_used[p] = t                 <span class="tok-c"># ヒットでも運び込んだ直後でも、「いま使った」に更新する</span>
+    <span class="tok-k">return</span> misses
+
+
+<span class="tok-k">def</span> <span class="tok-f">opt_misses</span>(requests, k):
+    <span class="tok-s">&quot;&quot;&quot;OPT：ミスしてキャッシュがいっぱいのとき、次に使われるのがいちばん遅いページを追い出す。ミスの回数を返す。&quot;&quot;&quot;</span>
+    cache, misses = <span class="tok-b">set</span>(), <span class="tok-n">0</span>
+    <span class="tok-k">for</span> t, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(requests):
+        <span class="tok-k">if</span> p <span class="tok-k">in</span> cache:
+            <span class="tok-k">continue</span>
+        misses += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> <span class="tok-b">len</span>(cache) == k:
+            <span class="tok-k">def</span> <span class="tok-f">next_use</span>(q):
+                <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(t + <span class="tok-n">1</span>, <span class="tok-b">len</span>(requests)):
+                    <span class="tok-k">if</span> requests[s] == q:
+                        <span class="tok-k">return</span> s
+                <span class="tok-k">return</span> <span class="tok-b">float</span>(<span class="tok-s">&quot;inf&quot;</span>)      <span class="tok-c"># この先二度と使われない</span>
+            cache.remove(<span class="tok-b">max</span>(cache, key=next_use))
+        cache.add(p)
+    <span class="tok-k">return</span> misses</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>オンラインアルゴリズム（Online Algorithms）</strong><span>ch27-online-algorithms.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch27-online-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch27-online-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch27-online-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch27-online-algorithms.ipynb" download="ch27-online-algorithms.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s12">確認問題</h2>
+<details class="exercise">
+  <summary>1 日借りるのに 40 ドル、1 台買うのに 600 ドルかかるとき、損益分岐戦略は何日目に買いますか。最悪の比はいくつですか。</summary>
+  <p><var>k</var> = 600 / 40 = 15 なので、最初の 14 日は借り、15 日目にもまだ乗るならその日に買います。最悪の未来は、ちょうど 15 日乗る場合です。あなたは 14 × 40 + 600 = 1160 ドル払い、予言者は初日に買って 600 ドルしか払いません。比は 1160 / 600 ≈ 1.93、つまり 2 − 1/15 です。15 日より短ければ、あなたも予言者も最後まで借りるので比は 1 です。15 日より長ければ、あなたの支出はもう増えないので、比は 1.93 のままです。</p>
+</details>
+<details class="exercise">
+  <summary>引き続き <var>r</var> = 50、<var>B</var> = 500 とします。「5 日目に買う」と決めた場合、敵対者はあなたを何日乗らせるでしょうか。そのときの比はいくつですか。</summary>
+  <p>敵対者は、あなたにちょうど 5 日乗らせ、自転車を買った翌日に止めます。あなたは 4 × 50 + 500 = 700 ドル払います。予言者は 5 日しか乗らないと知っているので、最後まで借りて 250 ドルで済みます。比は 700 / 250 = 2.8 で、損益分岐戦略の 1.9 よりずっと悪くなります。原因は買うのが早すぎることです。予言者がまだ少しのお金で借りているうちに、あなたはもう自転車 1 台分の値段を払ってしまっています。図解で「買う日を自分で決める」を選んで 5 を入力し、「この戦略に最悪の未来」を押して確かめてみてください。</p>
+</details>
+<details class="exercise">
+  <summary>リストは最初 A、B、C、D で、リクエストは順に D、D、C、D、A です。Move-to-Front と Transpose では、それぞれいくらかかりますか。</summary>
+  <p><strong>Move-to-Front：</strong>D は 4 番目にあるのでコスト 4、リストは D、A、B、C になります。次の D は 1 番目でコスト 1。C は 4 番目でコスト 4、リストは C、D、A、B。D は 2 番目でコスト 2、リストは D、C、A、B。A は 3 番目でコスト 3。合計 4 + 1 + 4 + 2 + 3 = 14 です。</p>
+  <p><strong>Transpose：</strong>D を探してコスト 4、C と入れ替わって A、B、D、C。D を探してコスト 3、A、D、B、C。C を探してコスト 4、A、D、C、B。D を探してコスト 2、D、A、C、B。A を探してコスト 2、A、D、C、B。合計 4 + 3 + 4 + 2 + 2 = 15 です。</p>
+  <p>今回は MTF のほうが少しだけ安く済みました。まったく並べ替えなければ、4 + 4 + 3 + 4 + 1 = 16 かかります。</p>
+</details>
+<details class="exercise">
+  <summary>キャッシュの大きさ <var>k</var> = 2 で、リクエストが順に 1、2、3、1、2、3 のとき、LRU、FIFO、OPT はそれぞれ何回ミスしますか。</summary>
+  <p><strong>LRU：</strong>1、2 を運び込みます（2 回）。3 が来ると、いちばん長く使われていない 1 を追い出します。1 が来ると 2 を、2 が来ると 3 を、3 が来ると 1 を追い出します。毎回ミスで、合計 6 回です。これがまさに「<var>k</var> + 1 ページを順に回す」最悪の場合です。</p>
+  <p><strong>FIFO：</strong>このリクエスト列では、いちばん早く入ってきたページが、ちょうどいちばん長く使われていないページでもあるので、LRU と同じく 6 回です。</p>
+  <p><strong>OPT：</strong>1、2 を運び込みます（2 回）。3 が来たとき、1 は次に 4 番目のリクエストで、2 は 5 番目で使われるので、より遅く使われる 2 を追い出します。1 はヒット。2 が来たとき、キャッシュには 1 と 3 があり、1 はこの先もう使われないので 1 を追い出します。3 はヒット。合計 4 回です。</p>
+</details>
+<details class="exercise">
+  <summary>キャッシュに 1 ページしか入らない（<var>k</var> = 1）とき、LRU の競合比はいくつですか。「LRU は <var>k</var>-競合的」という結果と合っていますか。</summary>
+  <p>キャッシュが 1 枠しかなければ、ミスするたびに唯一のページを追い出すしかなく、どんな戦略にも（OPT にも）選択の余地はありません。ですから LRU のコストは OPT とまったく同じで、競合比は 1 です。これは <var>k</var> = 1 のときの <var>k</var> そのものなので、ちゃんと合っています。別の方向からも理解できます。「決定的な戦略は少なくとも <var>k</var> 倍」の議論には <var>k</var> + 1 = 2 種類のページを交互に要求する必要がありますが、このとき予言者も毎回ミスするしかないので、敵対者は少しも得をできないのです。</p>
+</details>
+
+
+
+<h2 id="s13">次のステップ</h2>
+<p>この章では、未来が見えないときでも、「最大で何倍負けるか」で決断の良し悪しを測れることを学びました。損益分岐、先頭へ移す、いちばん長く使われていないものを追い出す。こうした素朴な規則の裏には、しっかりした保証があります。次の章の<a href="../../../ja/topics/matrix-operations/">行列演算</a>では向きを変えて、「データ全体が手元にある」世界に戻り、大きな連立一次方程式を速く安定して解く方法を見ていきます。MTF の証明で使った「貯金箱」の記帳法がもっと知りたくなったら、<a href="../../../ja/techniques/amortized-analysis/">償却解析</a>を読み返すのもおすすめです。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch27"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/topics/parallel-algorithms/"><small>前へ · 第 26 章</small><span>並列アルゴリズム</span></a><a class="next" href="../../../ja/topics/matrix-operations/"><small>次へ · 第 28 章</small><span>行列演算</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">オンラインとオフライン</a></li><li><a href="#s3">競合比：予言者と比べる</a></li><li><a href="#s4">ウォーミングアップ：借りるか買うか</a></li><li><a href="#s5">探索リストを整える</a></li><li><a href="#s6">MTF が負けすぎない理由</a></li><li><a href="#s7">キャッシュとページング</a></li><li><a href="#s8">最適なオフライン戦略</a></li><li><a href="#s9">LRU が k-競合的である理由</a></li><li><a href="#s10">ランダムさが助けになる</a></li><li><a href="#s11">まとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s12">確認問題</a></li><li><a href="#s13">次のステップ</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

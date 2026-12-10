@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>並列アルゴリズムをわかりやすく解説：spawn と sync、仕事量とスパン、貪欲スケジューラ、並列マージソート｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="並列アルゴリズムを図解でやさしく解説します。fork-join モデルの spawn と sync、計算 DAG、仕事量 T₁ とスパン T∞、並列度と速度向上、貪欲スケジューラの保証 T_P ≤ T₁/P + T∞、並列ループと行列の積、競合状態、並列マージソートのスパンの解析まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/topics/parallel-algorithms/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/parallel-algorithms/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/parallel-algorithms/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/topics/parallel-algorithms/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/parallel-algorithms/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="並列アルゴリズム（Parallel Algorithms）">
+<meta property="og:description" content="並列アルゴリズムを図解でやさしく解説します。fork-join モデルの spawn と sync、計算 DAG、仕事量 T₁ とスパン T∞、並列度と速度向上、貪欲スケジューラの保証 T_P ≤ T₁/P + T∞、並列ループと行列の積、競合状態、並列マージソートのスパンの解析まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/topics/parallel-algorithms/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/parallel.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "並列アルゴリズム（Parallel Algorithms）",
+   "description": "並列アルゴリズムを図解でやさしく解説します。fork-join モデルの spawn と sync、計算 DAG、仕事量 T₁ とスパン T∞、並列度と速度向上、貪欲スケジューラの保証 T_P ≤ T₁/P + T∞、並列ループと行列の積、競合状態、並列マージソートのスパンの解析まで。",
+   "url": "https://algorithm.sectools.tw/ja/topics/parallel-algorithms/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "並列アルゴリズム",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT21M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "並列アルゴリズム",
+     "item": "https://algorithm.sectools.tw/ja/topics/parallel-algorithms/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch26" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../topics/parallel-algorithms/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/parallel-algorithms/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/topics/parallel-algorithms/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26" aria-current="page"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VII">第 VII 部　精選トピック</a></li><li aria-current="page">並列アルゴリズム</li></ol></nav>
+<p class="eyebrow">第 26 章 · 第 VII 部 精選トピック</p>
+<h1>並列アルゴリズム（Parallel Algorithms）</h1>
+<p class="en" lang="en">Parallel Algorithms</p>
+<ul class="chips"><li>約 21 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>第 3 版では第 27 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">いまのパソコンやスマートフォンには、プロセッサのコアがいくつも入っています。それらに協力して働いてもらうには、ただ「人数を増やす」だけでは足りません。どの作業なら同時にできるのか、どの作業はほかの作業が終わるまで待たなければならないのか、人を増やすと実際どれくらい速くなるのか。こうしたことをきちんと考える必要があります。この章では、並列プログラムをとてもシンプルなモデルで表し、「仕事量」と「スパン」という二つの数で並列アルゴリズムの良し悪しを測れるようになります。最後に、おなじみのマージソートを、本当に並列に動く形に書き直します。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>クラスで文化祭の出し物を準備することになり、あなたが実行委員長になったと想像してください。やることはたくさんあります。会場を借りる、ポスターをデザインする、ポスターを印刷する、食材を買う、料理を作る、ブースを飾りつける……。あなたが一人ですべてを一つずつこなすなら、かかる時間は、それぞれの作業時間の合計です。</p>
+<p>さて、手伝ってくれるクラスメイトが何人か現れました。「ポスターのデザイン」と「食材の買い出し」はお互いに関係がないので、二人に頼んで同時に進められます。でも「ポスターの印刷」はデザインができあがるまで待たなければなりませんし、「料理」は食材が届くまで始められません。たとえクラスの 40 人全員が手伝ってくれても、「デザイン → 印刷 → 掲示」という一連の作業は一つずつ順番に進めるしかなく、人数をいくら増やしても短くはなりません。</p>
+<p>この場面には、この章の二人の主役が隠れています。</p>
+<ul>
+  <li><strong>すべての作業を合計するとどれくらいになるか</strong>：人手が少ないときにかかる時間を決めます。</li>
+  <li><strong>「前の作業が終わるまで待つしかない」作業の、いちばん長いつながりはどれくらいか</strong>：人手をいくら増やしても超えられない限界を決めます。</li>
+</ul>
+<p>並列アルゴリズムの設計とは、この二つのバランスをとることです。仕事量はもとのアルゴリズムより増やしすぎず、いちばん長いつながりはできるだけ短くするのです。</p>
+
+<h2 id="s2">fork-join モデル：spawn と sync</h2>
+<p>並列プログラムを、とても簡潔な方法で書くことにします。ふつうのプログラムに、命令を二つ追加するだけです。</p>
+<ul>
+  <li><strong>spawn</strong>：「この関数呼び出しは、ほかの人に任せてもかまいません」という意味です。呼び出した側は戻ってくるのを待たずに、自分の作業を続けられます。</li>
+  <li><strong>sync</strong>：「ちょっと待って。これまでに spawn した呼び出しがすべて終わるまで、先に進みません」という意味です。</li>
+</ul>
+<p>このように、いったん分かれて（fork）、あとで合流する（join）書き方を <strong>fork-join 並列</strong>と呼びます。これでフィボナッチ数列を書くと、次のようになります（spawn と sync はコメントに書いてあります）。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">pfib.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">pfib</span>(n):
+    <span class="tok-k">if</span> n &lt;= <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> n
+    x = pfib(n - <span class="tok-n">1</span>)     <span class="tok-c"># spawn：この呼び出しは別のプロセッサに任せられる</span>
+    y = pfib(n - <span class="tok-n">2</span>)     <span class="tok-c"># 同時に、自分はこちらを計算する</span>
+    <span class="tok-c"># sync：spawn した呼び出しが終わるのを待ってから x を使う</span>
+    <span class="tok-k">return</span> x + y
+
+
+<span class="tok-b">print</span>(pfib(<span class="tok-n">10</span>))         <span class="tok-c"># 55</span></code></pre></figure>
+<aside class="callout key">
+  <p class="callout-title">ポイント：spawn と sync を取り除けば、もとのプログラムになる</p>
+  <p>spawn と sync は「どの作業を同時に<strong>してもよいか</strong>」を伝えているだけで、「必ず同時にしなさい」と決めているわけではありません。取り除けば、残るのはふつうの逐次プログラムで、答えもまったく同じです。おかげで、まず正しさをしっかり考えてから、速さの話に進めます。実際にいくつのプロセッサに分けるのか、だれがどの部分を受け持つのかは、システムの<strong>スケジューラ（scheduler）</strong>が決めます。</p>
+</aside>
+<p>Python では、スレッドを使って同じ構造を作れます。<code>start()</code> が spawn に、<code>join()</code> が sync にあたります。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">spawn_sync.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> threading
+
+
+<span class="tok-k">def</span> <span class="tok-f">part_sum</span>(nums, lo, hi, out, slot):
+    out[slot] = <span class="tok-b">sum</span>(nums[lo:hi])
+
+
+nums = <span class="tok-b">list</span>(<span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-n">101</span>))
+out = [<span class="tok-n">0</span>, <span class="tok-n">0</span>]
+left = threading.Thread(target=part_sum, args=(nums, <span class="tok-n">0</span>, <span class="tok-n">50</span>, out, <span class="tok-n">0</span>))
+left.start()                     <span class="tok-c"># spawn：左半分は別のスレッドに任せる</span>
+part_sum(nums, <span class="tok-n">50</span>, <span class="tok-n">100</span>, out, <span class="tok-n">1</span>)  <span class="tok-c"># 同時に、自分は右半分を計算する</span>
+left.join()                      <span class="tok-c"># sync：左半分が終わるのを待つ</span>
+<span class="tok-b">print</span>(out[<span class="tok-n">0</span>] + out[<span class="tok-n">1</span>])           <span class="tok-c"># 5050</span></code></pre></figure>
+<p>ひとこと注意です。CPython では、同時に Python のコードを実行できるスレッドは一つだけです（この制限を GIL といいます）。そのため、上のプログラムが示しているのは「構造」であって、実際に速くなるわけではありません。複数のコアを使いたいとき、Python ではふつう複数のプロセス（<code>multiprocessing</code>）を使います。この章で大切なのは分析の方法で、それはどの言語を使うかには関係ありません。</p>
+
+<h2 id="s3">計算 DAG：並列プログラムを図にする</h2>
+<p>並列プログラムを分析するために、その実行の流れを、向きがあって閉路のないグラフとして描きます。これを<strong>計算 DAG（computation DAG）</strong>と呼びます。</p>
+<ul>
+  <li>各ノードは<strong>連続した命令のまとまり（ストランド、strand）</strong>で、途中に spawn も sync も、関数の呼び出しや戻りもありません。</li>
+  <li><var>u</var> から <var>v</var> への矢印は、「<var>v</var> は <var>u</var> が終わるまで始められない」ことを表します。</li>
+</ul>
+<p><code>pfib(k)</code>（<var>k</var> ≥ 2）を例にすると、1 回の呼び出しは三つの部分に分かれます。「<var>k</var>」は <var>k</var> ≤ 1 かどうかを調べて <code>pfib(k - 1)</code> を spawn する部分、「<var>k</var>′」は自分で <code>pfib(k - 2)</code> を呼び出す部分、「<var>k</var>+」は sync のあとで二つの答えを足す部分です。<var>k</var> ≤ 1 の呼び出しは一つの部分だけです。図を簡単にするため、どのノードも 1 単位の時間がかかるとします。</p>
+<p>二つのノードが経路でつながっていれば、それらは必ず順番に実行されます。どんな経路でもつながっていなければ、二つは<strong>論理的に並列</strong>で、同時に実行できます。下の図解では、プロセッサが無限にあると考えます。各ステップで、前提となる作業がすべて終わったノードを一度に実行します。</p>
+
+<figure class="viz" data-viz="ch26-fib-dag">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>PFib(4) の場合、図のノードは全部で 17 個です。プロセッサが無限にあっても 8 ステップかかります。いちばん長い経路に 8 個のノードがあるからです。この二つの数が、次に定義する仕事量とスパンです。</p>
+
+<h2 id="s4">仕事量とスパン</h2>
+<aside class="callout def">
+  <p class="callout-title">定義：仕事量、スパン、並列度</p>
+  <p><var>T</var><sub><var>P</var></sub> で、<var>P</var> 個のプロセッサで実行したときにかかる時間を表します。</p>
+  <p><strong>仕事量（work）</strong> <var>T</var><sub>1</sub>：プロセッサが 1 個のときにかかる時間です。つまり、計算 DAG のすべてのノードの時間の合計です。</p>
+  <p><strong>スパン（span）</strong> <var>T</var><sub>∞</sub>：プロセッサが無限にあるときにかかる時間です。つまり、DAG の中でいちばん長い経路（クリティカルパス、critical path）の長さです。</p>
+  <p><strong>並列度（parallelism）</strong>：<var>T</var><sub>1</sub> / <var>T</var><sub>∞</sub> です。平均して、同時にだいたいいくつの作業を進められるかを表します。</p>
+</aside>
+<p>この二つの数から、どんなスケジュールでも逃れられない下限が二つ、すぐに得られます。</p>
+<div class="formula">仕事量の法則：<var>T</var><sub><var>P</var></sub> ≥ <var>T</var><sub>1</sub> / <var>P</var>&emsp;&emsp;&emsp;スパンの法則：<var>T</var><sub><var>P</var></sub> ≥ <var>T</var><sub>∞</sub></div>
+<p>一つめは、<var>P</var> 個のプロセッサが 1 ステップでこなせる仕事は多くても <var>P</var> 単位だからです。二つめは、プロセッサの数が限られているときに、無限にあるときより速くなることはありえないからです。</p>
+<p><var>T</var><sub>1</sub> / <var>T</var><sub><var>P</var></sub> を<strong>速度向上（speedup）</strong>と呼びます。「プロセッサ 1 個のときの何倍速いか」です。仕事量の法則から、速度向上はせいぜい <var>P</var> 倍です。速度向上が <var>P</var> に比例するときは<strong>線形の速度向上</strong>といい、ちょうど <var>P</var> 倍になるのが理想の状態です。一方、スパンの法則から、速度向上は並列度を超えられません。プロセッサの数が並列度を超えたら、それ以上増やしても無駄になります。並列度を <var>P</var> で割ったものを<strong>余裕度（slackness）</strong>と呼びます。あとで見るように、これが大きいほど、完璧に近い速度向上が得やすくなります。</p>
+
+<h3>組み合わせるとどうなる？</h3>
+<p>並列プログラムを分析するときは、小さな部分の結果を組み合わせることがよくあります。</p>
+<ul>
+  <li>二つの作業を<strong>順番に</strong>行う場合：仕事量は足し算、スパンも足し算です。</li>
+  <li>二つの作業を<strong>同時に</strong>行う場合（spawn で分かれて、最後に sync）：仕事量はやはり足し算ですが、スパンは<strong>大きいほう</strong>だけをとります。</li>
+</ul>
+<p>この二つのルールで <code>pfib</code> を見てみましょう。仕事量は <var>T</var><sub>1</sub>(<var>n</var>) = <var>T</var><sub>1</sub>(<var>n</var> − 1) + <var>T</var><sub>1</sub>(<var>n</var> − 2) + Θ(1) を満たし、フィボナッチ数と同じように指数的に増えて Θ(φ<sup><var>n</var></sup>) になります。φ ≈ 1.618 は黄金比です。一方、スパンは <var>T</var><sub>∞</sub>(<var>n</var>) = max(<var>T</var><sub>∞</sub>(<var>n</var> − 1), <var>T</var><sub>∞</sub>(<var>n</var> − 2)) + Θ(1) = Θ(<var>n</var>) です。並列度 Θ(φ<sup><var>n</var></sup> / <var>n</var>) はとても速く大きくなります。図解の数え方では、PFib(5) の仕事量は 29、スパンは 10 で、並列度は 3 に届きません。PFib(12) になると仕事量は 929、スパンは 24 で、並列度はもう 39 近くになります。（この方法でフィボナッチ数を計算するのはとても無駄が多いので、ここでは分析の練習台として使っているだけです。）</p>
+
+<h2 id="s5">貪欲スケジューラ：プロセッサが限られているとき</h2>
+<p>本物のコンピュータには <var>P</var> 個のプロセッサしかありません。スケジューラは各ステップで、「準備ができた」ノードの中からどれを実行するかを決めなければなりません。いちばん自然な考え方が<strong>貪欲スケジューリング</strong>です。実行できるだけ実行し、仕事があるのにプロセッサを遊ばせることは決してしません。</p>
+<ul>
+  <li>準備ができたノードが <var>P</var> 個以上あるとき：<var>P</var> 個を選んで実行します。このステップを<strong>完全ステップ</strong>と呼びます。</li>
+  <li><var>P</var> 個に満たないとき：全部を実行し、一部のプロセッサは手が空きます。このステップを<strong>不完全ステップ</strong>と呼びます。</li>
+</ul>
+<p>下のプログラムと図解は同じルールを使っています。各ステップで、準備ができたノードの中から番号の小さいものを選びます。「プロセッサ」のスライダーを動かして、ステップ数がどう変わるか見てみましょう。</p>
+
+<figure class="viz" data-viz="ch26-greedy">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="貪欲スケジューラ（Python）"><li><span class="tok-k">def</span> <span class="tok-f">greedy_steps</span>(n_nodes, edges, p):</li><li>    waiting = [<span class="tok-n">0</span>] * n_nodes        <span class="tok-c"># 終わっていない前提の作業がいくつあるか</span></li><li>    succs = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes)]</li><li>    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:</li><li>        waiting[v] += <span class="tok-n">1</span></li><li>        succs[u].append(v)</li><li>    ready = [v <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes) <span class="tok-k">if</span> waiting[v] == <span class="tok-n">0</span>]</li><li>    steps = <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> ready:</li><li>        steps += <span class="tok-n">1</span></li><li>        ready.sort()               <span class="tok-c"># 番号の小さいものから実行する</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">len</span>(ready) &gt;= p:        <span class="tok-c"># 完全ステップ：p 個のプロセッサすべてに仕事がある</span></li><li>            run, ready = ready[:p], ready[p:]</li><li>        <span class="tok-k">else</span>:                      <span class="tok-c"># 不完全ステップ：全部実行し、手が空くプロセッサがある</span></li><li>            run, ready = ready, []</li><li>        <span class="tok-k">for</span> u <span class="tok-k">in</span> run:</li><li>            <span class="tok-k">for</span> v <span class="tok-k">in</span> succs[u]:</li><li>                waiting[v] -= <span class="tok-n">1</span></li><li>                <span class="tok-k">if</span> waiting[v] == <span class="tok-n">0</span>:</li><li>                    ready.append(v)</li><li>    <span class="tok-k">return</span> steps</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>PFib(5) の場合、仕事量は 29、スパンは 10 です。プロセッサが 1 個なら 29 ステップ、2 個なら 16 ステップ、3 個なら 13 ステップです。4 個になるとステップ数は 10 まで下がってスパンと等しくなり、それ以上プロセッサを増やしても速くなりません。これが「並列度が 3 に届かない」ということの意味です。</p>
+
+<h3>貪欲スケジューリングの保証</h3>
+<aside class="callout key">
+  <p class="callout-title">定理：貪欲スケジューラ</p>
+  <p><var>P</var> 個のプロセッサで、貪欲スケジューラがどんな計算 DAG を実行しても、かかる時間は次を満たします。</p>
+  <p class="formula"><var>T</var><sub><var>P</var></sub> ≤ <var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub></p>
+</aside>
+<p>証明では、ステップを二種類に分けて数えます。</p>
+<p><strong>完全ステップは多くても <var>T</var><sub>1</sub> / <var>P</var> 個です。</strong>完全ステップでは毎回 <var>P</var> 個のノードを実行しますが、ノードは全部で <var>T</var><sub>1</sub> 個しかないので、完全ステップの数が <var>T</var><sub>1</sub> / <var>P</var> を超えることはありません。</p>
+<p><strong>不完全ステップは多くても <var>T</var><sub>∞</sub> 個です。</strong>「まだ実行していないノード」だけでできた小さなグラフを考えます。その中でいちばん長い経路の最初のノードには、まだ終わっていない前提の作業がありません。つまり、すでに準備ができています。不完全ステップでは準備ができたノードを全部実行するので、いちばん長い経路はどれも最初のノードを失い、残りのグラフのスパンは少なくとも 1 減ります。スパンは最初 <var>T</var><sub>∞</sub> なので、不完全ステップは多くても <var>T</var><sub>∞</sub> 個です。</p>
+<p>二種類のステップ数を足すと、定理の上限になります。この上限からは、とても役に立つことが二つ導けます。</p>
+<ol>
+  <li><strong>最善のスケジュールの 2 倍を超えない。</strong>どんなスケジュールでも少なくとも max(<var>T</var><sub>1</sub> / <var>P</var>, <var>T</var><sub>∞</sub>) ステップかかり、<var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub> はこの下限の 2 倍を超えません。</li>
+  <li><strong>余裕度が十分大きければ、ほぼ完璧な線形の速度向上になる。</strong><var>P</var> が並列度 <var>T</var><sub>1</sub> / <var>T</var><sub>∞</sub> よりずっと小さければ、<var>T</var><sub>∞</sub> は <var>T</var><sub>1</sub> / <var>P</var> よりずっと小さくなり、<var>T</var><sub><var>P</var></sub> ≈ <var>T</var><sub>1</sub> / <var>P</var>、つまり速度向上はほぼ <var>P</var> 倍です。</li>
+</ol>
+<p>ここから、並列アルゴリズムを設計するときのはっきりした目標が見えてきます。<strong>仕事量は最良の逐次アルゴリズムより増やしすぎず、並列度はプロセッサの数よりずっと大きくすること。</strong>実際のシステムでは「ワークスティーリング（work stealing）」と呼ばれる方法で、手の空いたプロセッサがほかのプロセッサから仕事をもらってきます。その効果は、貪欲スケジューリングにかなり近いものです。</p>
+
+<h2 id="s6">並列ループ</h2>
+<p>多くの計算は「それぞれの <var>i</var> に同じことをする」形で、しかも各回の処理はお互いに関係がありません。そんなときは、ループに<strong>並列ループ（parallel for）</strong>という印をつけられます。すべての回を同時に実行してよい、という意味です。実際には、システムが分割統治で範囲を半分ずつに分けながら spawn していくので、<var>n</var> 回の並列ループそのものに Θ(log <var>n</var>) のスパンがあります。ループ全体のスパンは、Θ(log <var>n</var>) に、いちばん時間のかかる 1 回分を足したものです。</p>
+<p>「行列とベクトルの積」を例にしましょう。各行の結果は <code>y[i]</code> にしか書き込まないので衝突せず、外側のループは並列にできます。内側の合計は同じ <code>y[i]</code> に書き込むので、順番に行います。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">mat_vec.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">mat_vec</span>(a, x):
+    n = <span class="tok-b">len</span>(a)
+    y = [<span class="tok-n">0</span>] * n
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):          <span class="tok-c"># parallel for：各行はお互いに関係がない</span>
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):      <span class="tok-c"># この段は順番に行う。どれも y[i] に書き込むから</span>
+            y[i] += a[i][j] * x[j]
+    <span class="tok-k">return</span> y
+
+
+<span class="tok-b">print</span>(mat_vec([[<span class="tok-n">1</span>, <span class="tok-n">2</span>], [<span class="tok-n">3</span>, <span class="tok-n">4</span>]], [<span class="tok-n">10</span>, <span class="tok-n">1</span>]))   <span class="tok-c"># [12, 34]</span></code></pre></figure>
+<p>仕事量は Θ(<var>n</var><sup>2</sup>) で、逐次版と同じです。スパンは並列ループの Θ(log <var>n</var>) に、内側のループ 1 回分の Θ(<var>n</var>) を足したもので、Θ(<var>n</var>) です。並列度は Θ(<var>n</var><sup>2</sup>) / Θ(<var>n</var>) = Θ(<var>n</var>) です。</p>
+
+<h2 id="s7">並列の行列積</h2>
+<p>二つの <var>n</var> × <var>n</var> 行列の積では、<code>c[i][j]</code> は第 <var>i</var> 行と第 <var>j</var> 列だけに関係するので、外側の二つのループはどちらも並列にできます。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">mat_mul.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">mat_mul</span>(a, b):
+    n = <span class="tok-b">len</span>(a)
+    c = [[<span class="tok-n">0</span>] * n <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(n):              <span class="tok-c"># parallel for</span>
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(n):          <span class="tok-c"># parallel for</span>
+            <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(n):      <span class="tok-c"># 順番に：みんな c[i][j] に書き込む</span>
+                c[i][j] += a[i][k] * b[k][j]
+    <span class="tok-k">return</span> c
+
+
+<span class="tok-b">print</span>(mat_mul([[<span class="tok-n">1</span>, <span class="tok-n">2</span>], [<span class="tok-n">3</span>, <span class="tok-n">4</span>]], [[<span class="tok-n">5</span>, <span class="tok-n">6</span>], [<span class="tok-n">7</span>, <span class="tok-n">8</span>]]))   <span class="tok-c"># [[19, 22], [43, 50]]</span></code></pre></figure>
+<p>仕事量は Θ(<var>n</var><sup>3</sup>) です。スパンは二重の並列ループの Θ(log <var>n</var>) + Θ(log <var>n</var>) に、いちばん内側の Θ(<var>n</var>) を足して、合計 Θ(<var>n</var>) です。並列度は Θ(<var>n</var><sup>2</sup>) です。<var>n</var> = 1000 なら並列度はおよそ 100 万で、どんなコンピュータのコア数よりはるかに大きいので、貪欲スケジューリングでほぼ完璧な速度向上が得られます。</p>
+<p>スパンをもっと小さくしたければ、分割統治を使えます。行列を四つのブロックに分け、八つの小さな積を同時に計算し（そのうち四つの結果を入れる一時的な行列を別に用意します）、最後に並列ループで二つの結果を足し合わせます。スパンは <var>S</var>(<var>n</var>) = <var>S</var>(<var>n</var> / 2) + Θ(log <var>n</var>) を満たして Θ(log<sup>2</sup> <var>n</var>) になります。その代わり、Θ(<var>n</var><sup>2</sup>) の一時的な記憶領域が余分に必要です。</p>
+
+<h2 id="s8">競合状態：並列プログラムでいちばんよくある間違い</h2>
+<p><code>mat_mul</code> のいちばん内側のループも並列にできないのはなぜでしょう？ いちばん内側のループは、どの回も同じ <code>c[i][j]</code> を書き換えるからです。二つの作業が同時に同じ場所を書き換えると、思いがけない結果になることがあります。</p>
+<aside class="callout def">
+  <p class="callout-title">定義：競合状態</p>
+  <p><strong>論理的に並列</strong>な二つの命令が同じメモリの場所にアクセスし、少なくとも一方が<strong>書き込み</strong>であるとき、これを<strong>競合状態（determinacy race）</strong>と呼びます。競合状態のあるプログラムは、実行するたびに結果が変わるかもしれません。</p>
+</aside>
+<p>いちばん小さな例を見てみましょう。申し込みシステムにカウンター <code>x</code> があり、今は 10 です。二人の作業者が同時に一人ずつ申し込みを受け付け、それぞれ <code>x = x + 1</code> を 1 回実行します。答えは 12 になるはずです。ところが <code>x = x + 1</code> は、コンピュータの中では実は三つの動作です。<code>x</code> を読み出し、自分のレジスタで 1 を足し、<code>x</code> に書き戻します。下のプログラムでは、この三つの動作を分けて書いています。左の作業者は <code>r1</code>、右の作業者は <code>r2</code> を使います。</p>
+
+<figure class="viz" data-viz="ch26-race">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="二人の作業者が同時に x に 1 を足す（Python）"><li>x = <span class="tok-n">10</span>                  <span class="tok-c"># 共有のカウンター</span></li><li><span class="tok-k">def</span> <span class="tok-f">left_worker</span>():</li><li>    <span class="tok-k">global</span> x</li><li>    r1 = x              <span class="tok-c"># 読む：x を自分のレジスタに写す</span></li><li>    r1 = r1 + <span class="tok-n">1</span>         <span class="tok-c"># 足す：自分のレジスタだけを変える</span></li><li>    x = r1              <span class="tok-c"># 書く：結果を x に書き戻す</span></li><li><span class="tok-k">def</span> <span class="tok-f">right_worker</span>():</li><li>    <span class="tok-k">global</span> x</li><li>    r2 = x</li><li>    r2 = r2 + <span class="tok-n">1</span></li><li>    x = r2</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>二人とも、相手が書き戻す前に 10 を読んでしまうと、それぞれ 11 を計算し、あとから書いたほうが先に書いたほうを上書きして、結果は 11 になってしまいます。「20 通りすべて表示」を押すと、ありうるすべての交互実行のうち、正しいのは「一人が完全に終わってから、もう一人が始める」二通りだけだと分かります。さらにやっかいなのは、この種の間違いはテストではめったに起きないのに、本番で動かすとたまに顔を出すことがあり、原因を突き止めるのがとても難しいことです。</p>
+<p>競合状態を避けるいちばんの方法は、設計の段階で並列な部分が<strong>それぞれ別の場所に書く</strong>ようにすることです。たとえば数の列を合計するとき、並列ループの各回が同じ <code>total</code> に足し込むのではなく、分割統治を使います。二つの半分がそれぞれ自分の合計を求め、sync のあとで足し合わせるのです。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">p_sum.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">p_sum</span>(nums, lo, hi):
+    <span class="tok-k">if</span> hi - lo == <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> nums[lo]
+    mid = (lo + hi) // <span class="tok-n">2</span>
+    left = p_sum(nums, lo, mid)     <span class="tok-c"># spawn</span>
+    right = p_sum(nums, mid, hi)    <span class="tok-c"># 前の行と同時に実行する</span>
+    <span class="tok-c"># sync：二つの小計がそろった。それぞれ別の場所に書いたので競合はない</span>
+    <span class="tok-k">return</span> left + right
+
+
+<span class="tok-b">print</span>(p_sum([<span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">6</span>], <span class="tok-n">0</span>, <span class="tok-n">8</span>))   <span class="tok-c"># 31</span></code></pre></figure>
+<p>こうすれば仕事量は Θ(<var>n</var>) のまま、スパンは Θ(log <var>n</var>) だけです。別の方法として、ロック（lock）を使って「読む、足す、書く」を途中で割り込まれない一つのまとまりにすることもできますが、ロックはみんなを順番待ちさせるので、並列にする利点が減ってしまいます。ノートブックには実際にスレッドを動かす実験があり、数え漏れが起きる様子と、ロックをかけたあとの結果を自分の目で確かめられます。</p>
+
+<h2 id="s9">並列マージソート</h2>
+<p>マージソートは、もともと並列化に向いています。左右の半分のソートはお互いに関係がないので、片方を spawn し、もう片方を自分で行い、sync してからマージすればよいのです。残念ながら、マージを「二つのポインタで一つずつ比べる」方法のままにすると、マージのステップ自体のスパンが Θ(<var>n</var>) になります。</p>
+<div class="formula"><var>T</var><sub>∞</sub>(<var>n</var>) = <var>T</var><sub>∞</sub>(<var>n</var> / 2) + Θ(<var>n</var>) = Θ(<var>n</var>)</div>
+<p>仕事量は Θ(<var>n</var> log <var>n</var>) で、並列度は Θ(log <var>n</var>) しかありません。100 万件のデータなら log <var>n</var> はおよそ 20 なので、プロセッサをいくら増やしても 20 倍程度しか速くなりません。ボトルネックはマージなので、マージそのものも並列にする必要があります。</p>
+
+<h3>マージも二つに分ける</h3>
+<p>ソート済みの二つのリスト <var>a</var> と <var>b</var> をマージする考え方は、次のとおりです。</p>
+<ol>
+  <li><var>a</var> を長いほうのリストとし、そのちょうど真ん中の数 <var>x</var> を取り出します。</li>
+  <li>二分探索で <var>b</var> の中に <var>x</var> より小さい数がいくつあるかを求め、<var>b</var> を「<var>x</var> より小さい」部分と「<var>x</var> 以上」の部分に分けます。</li>
+  <li>「<var>a</var> の左半分と <var>b</var> の前の部分」のマージと、「<var>a</var> の右半分と <var>b</var> の後ろの部分」のマージは<strong>同時に行えます</strong>。<var>x</var> は二つの結果の間に置きます。</li>
+</ol>
+<figure class="diagram">
+  <svg viewBox="0 0 600 250" role="img" aria-label="並列マージの分け方：a は 2、5、8、11、14、17、20 で、真ん中の 11 が x です。二分探索で、b のうち 3、9 は 11 より小さく、12、16 は 11 以上だと分かります。a の 2、5、8 と b の 3、9 をマージし、a の 14、17、20 と b の 12、16 をマージします。二つの作業は同時に行い、11 は真ん中に置きます">
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="60" y="20" width="50" height="40"/>
+      <rect x="110" y="20" width="50" height="40"/>
+      <rect x="160" y="20" width="50" height="40"/>
+      <rect x="210" y="20" width="50" height="40" stroke="var(--c-pivot)" stroke-width="3"/>
+      <rect x="260" y="20" width="50" height="40"/>
+      <rect x="310" y="20" width="50" height="40"/>
+      <rect x="360" y="20" width="50" height="40"/>
+      <rect x="60" y="120" width="50" height="40"/>
+      <rect x="110" y="120" width="50" height="40"/>
+      <rect x="160" y="120" width="50" height="40"/>
+      <rect x="210" y="120" width="50" height="40"/>
+      <line x1="160" y1="110" x2="160" y2="170" stroke="var(--c-pivot)" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <path d="M62,68 v8 h146 v-8"/>
+      <path d="M262,68 v8 h146 v-8"/>
+      <path d="M62,168 v8 h96 v-8"/>
+      <path d="M162,168 v8 h96 v-8"/>
+    </g>
+    <g fill="currentColor" font-size="16" text-anchor="middle">
+      <text x="30" y="46">a</text>
+      <text x="30" y="146">b</text>
+      <text x="85" y="46">2</text>
+      <text x="135" y="46">5</text>
+      <text x="185" y="46">8</text>
+      <text x="235" y="46" font-weight="bold">11</text>
+      <text x="285" y="46">14</text>
+      <text x="335" y="46">17</text>
+      <text x="385" y="46">20</text>
+      <text x="85" y="146">3</text>
+      <text x="135" y="146">9</text>
+      <text x="185" y="146">12</text>
+      <text x="235" y="146">16</text>
+    </g>
+    <g fill="currentColor" font-size="14">
+      <text x="135" y="96" text-anchor="middle">① 11 より小さい</text>
+      <text x="335" y="96" text-anchor="middle">② 11 以上</text>
+      <text x="110" y="196" text-anchor="middle">①</text>
+      <text x="210" y="196" text-anchor="middle">②</text>
+      <text x="420" y="46">← x = 11（a の真ん中）</text>
+      <text x="275" y="146">← 二分探索：11 より小さいのは 2 個</text>
+      <text x="300" y="236" text-anchor="middle">① 同士、② 同士を同時にマージし、11 を真ん中に置く</text>
+    </g>
+  </svg>
+  <figcaption>並列マージ：長いほうのリストの真ん中の値で両方のリストを二つに分けると、左右のマージを同時に行えます。</figcaption>
+</figure>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">p_merge.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> bisect
+
+
+<span class="tok-k">def</span> <span class="tok-f">p_merge</span>(a, b):
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt; <span class="tok-b">len</span>(b):
+        a, b = b, a                    <span class="tok-c"># a を長いほうにする</span>
+    <span class="tok-k">if</span> <span class="tok-k">not</span> a:
+        <span class="tok-k">return</span> []
+    mid = <span class="tok-b">len</span>(a) // <span class="tok-n">2</span>
+    x = a[mid]
+    k = bisect.bisect_left(b, x)       <span class="tok-c"># b[:k] はすべて x より小さい</span>
+    left = p_merge(a[:mid], b[:k])     <span class="tok-c"># spawn</span>
+    right = p_merge(a[mid + <span class="tok-n">1</span>:], b[k:])  <span class="tok-c"># 前の行と同時に実行する</span>
+    <span class="tok-c"># sync</span>
+    <span class="tok-k">return</span> left + [x] + right
+
+
+<span class="tok-k">def</span> <span class="tok-f">p_merge_sort</span>(a):
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt;= <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> a[:]
+    half = <span class="tok-b">len</span>(a) // <span class="tok-n">2</span>
+    left = p_merge_sort(a[:half])      <span class="tok-c"># spawn</span>
+    right = p_merge_sort(a[half:])     <span class="tok-c"># 前の行と同時に実行する</span>
+    <span class="tok-c"># sync</span>
+    <span class="tok-k">return</span> p_merge(left, right)
+
+
+<span class="tok-b">print</span>(p_merge([<span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">8</span>, <span class="tok-n">11</span>, <span class="tok-n">14</span>, <span class="tok-n">17</span>, <span class="tok-n">20</span>], [<span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">12</span>, <span class="tok-n">16</span>]))
+<span class="tok-b">print</span>(p_merge_sort([<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">9</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">3</span>]))   <span class="tok-c"># [1, 2, 3, 5, 5, 6, 9]</span></code></pre></figure>
+<p>（読みやすさを優先して、ここではスライスを使っています。本当の実装ではインデックスを渡し、同じ出力配列の別々の位置に直接書き込みます。左右が書き込む位置は重ならないので、競合状態は起きません。）</p>
+
+<h3>スパンの解析：なぜ 3/4 なのか</h3>
+<p>二つのリストに合わせて <var>n</var> 個の数があり、<var>a</var> に <var>n</var><sub><var>a</var></sub> 個、<var>b</var> に <var>n</var><sub><var>b</var></sub> 個あるとします。<var>a</var> のほうが長いので、<var>n</var><sub><var>a</var></sub> ≥ <var>n</var> / 2 です。それぞれの再帰呼び出しが受け取るのは、多くても <var>a</var> の半分と <var>b</var> の全部、つまり次の数までです。</p>
+<div class="formula"><var>n</var><sub><var>a</var></sub> / 2 + <var>n</var><sub><var>b</var></sub> = <var>n</var> − <var>n</var><sub><var>a</var></sub> / 2 ≤ <var>n</var> − <var>n</var> / 4 = 3<var>n</var> / 4</div>
+<p>したがって、一段下がるごとに、問題は少なくとも 3/4 に縮みます。二つの再帰呼び出しは同時に行うので、スパンは大きいほうだけを数えます。各段で余分にかかるのは二分探索の Θ(log <var>n</var>) です。</p>
+<div class="formula">マージのスパン：<var>M</var>(<var>n</var>) ≤ <var>M</var>(3<var>n</var> / 4) + Θ(log <var>n</var>) = Θ(log<sup>2</sup> <var>n</var>)</div>
+<p>段数はおよそ log<sub>4/3</sub> <var>n</var> で、各段が Θ(log <var>n</var>) なので、掛け合わせて Θ(log<sup>2</sup> <var>n</var>) になります。では、マージの仕事量はどうでしょう？ どの数もちょうど一度だけ <var>x</var> になり、ほとんどの呼び出しはとても小さいので、二分探索のコストを全部足しても Θ(<var>n</var>) のままで、ふつうのマージと同じです（きちんと証明するにはもう少し細かい漸化式を解く必要がありますが、ここではこの結果を受け入れておきましょう）。</p>
+<p>これをマージソートに戻すと、次のようになります。</p>
+<div class="formula">ソートのスパン：<var>T</var><sub>∞</sub>(<var>n</var>) = <var>T</var><sub>∞</sub>(<var>n</var> / 2) + Θ(log<sup>2</sup> <var>n</var>) = Θ(log<sup>3</sup> <var>n</var>)</div>
+<p>仕事量は Θ(<var>n</var> log <var>n</var>) のままで、並列度は Θ(<var>n</var> log <var>n</var> / log<sup>3</sup> <var>n</var>) = Θ(<var>n</var> / log<sup>2</sup> <var>n</var>) になります。100 万件のデータなら、およそ 10<sup>6</sup> / 400 = 2500 で、もとの 20 より 100 倍以上大きくなりました。ノートブックには、二種類のマージのスパンを実際に数えて、<var>n</var> とともにどう変わるかを見る小さな実験があります。</p>
+
+<h2 id="s10">まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>アルゴリズム</th><th>仕事量 <var>T</var><sub>1</sub></th><th>スパン <var>T</var><sub>∞</sub></th><th>並列度</th></tr></thead>
+  <tbody>
+    <tr><td>pfib(<var>n</var>)</td><td>Θ(φ<sup><var>n</var></sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(φ<sup><var>n</var></sup> / <var>n</var>)</td></tr>
+    <tr><td>並列ループでの合計（分割統治の p_sum）</td><td>Θ(<var>n</var>)</td><td>Θ(log <var>n</var>)</td><td>Θ(<var>n</var> / log <var>n</var>)</td></tr>
+    <tr><td>行列とベクトルの積（外側を並列）</td><td>Θ(<var>n</var><sup>2</sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(<var>n</var>)</td></tr>
+    <tr><td>行列積（外側の二重ループを並列）</td><td>Θ(<var>n</var><sup>3</sup>)</td><td>Θ(<var>n</var>)</td><td>Θ(<var>n</var><sup>2</sup>)</td></tr>
+    <tr><td>マージソート（ふつうのマージ）</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>Θ(<var>n</var>)</td><td>Θ(log <var>n</var>)</td></tr>
+    <tr><td>並列マージ p_merge</td><td>Θ(<var>n</var>)</td><td>Θ(log<sup>2</sup> <var>n</var>)</td><td>Θ(<var>n</var> / log<sup>2</sup> <var>n</var>)</td></tr>
+    <tr><td>並列マージソート</td><td>Θ(<var>n</var> log <var>n</var>)</td><td>Θ(log<sup>3</sup> <var>n</var>)</td><td>Θ(<var>n</var> / log<sup>2</sup> <var>n</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>ほかに覚えておきたい関係が二つあります。どんなスケジュールでも <var>T</var><sub><var>P</var></sub> ≥ max(<var>T</var><sub>1</sub> / <var>P</var>, <var>T</var><sub>∞</sub>) で、貪欲スケジューリングなら <var>T</var><sub><var>P</var></sub> ≤ <var>T</var><sub>1</sub> / <var>P</var> + <var>T</var><sub>∞</sub> が保証されます。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch26-parallel-algorithms.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">work_and_span</span>(n_nodes, edges):
+    <span class="tok-s">&quot;&quot;&quot;(仕事量, スパン) を返す：仕事量はノードの数、スパンはいちばん長い経路にあるノードの数。&quot;&quot;&quot;</span>
+    succs = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes)]
+    indegree = [<span class="tok-n">0</span>] * n_nodes
+    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:
+        succs[u].append(v)
+        indegree[v] += <span class="tok-n">1</span>
+    longest = [<span class="tok-n">1</span>] * n_nodes          <span class="tok-c"># longest[v]：v で終わるいちばん長い経路にあるノードの数</span>
+    queue = [v <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes) <span class="tok-k">if</span> indegree[v] == <span class="tok-n">0</span>]
+    <span class="tok-k">for</span> u <span class="tok-k">in</span> queue:                  <span class="tok-c"># トポロジカル順：u の前提の作業はすべて処理済み</span>
+        <span class="tok-k">for</span> v <span class="tok-k">in</span> succs[u]:
+            longest[v] = <span class="tok-b">max</span>(longest[v], longest[u] + <span class="tok-n">1</span>)
+            indegree[v] -= <span class="tok-n">1</span>
+            <span class="tok-k">if</span> indegree[v] == <span class="tok-n">0</span>:
+                queue.append(v)
+    <span class="tok-k">return</span> n_nodes, <span class="tok-b">max</span>(longest, default=<span class="tok-n">0</span>)
+
+
+<span class="tok-k">def</span> <span class="tok-f">greedy_steps</span>(n_nodes, edges, p):
+    <span class="tok-s">&quot;&quot;&quot;貪欲スケジューリング：各ステップで準備ができたノードを最大 p 個（番号の小さい順に）選び、必要なステップ数を返す。&quot;&quot;&quot;</span>
+    waiting = [<span class="tok-n">0</span>] * n_nodes        <span class="tok-c"># 終わっていない前提の作業がいくつあるか</span>
+    succs = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes)]
+    <span class="tok-k">for</span> u, v <span class="tok-k">in</span> edges:
+        waiting[v] += <span class="tok-n">1</span>
+        succs[u].append(v)
+    ready = [v <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(n_nodes) <span class="tok-k">if</span> waiting[v] == <span class="tok-n">0</span>]
+    steps = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> ready:
+        steps += <span class="tok-n">1</span>
+        ready.sort()               <span class="tok-c"># 番号の小さいものから実行する</span>
+        <span class="tok-k">if</span> <span class="tok-b">len</span>(ready) &gt;= p:        <span class="tok-c"># 完全ステップ：p 個のプロセッサすべてに仕事がある</span>
+            run, ready = ready[:p], ready[p:]
+        <span class="tok-k">else</span>:                      <span class="tok-c"># 不完全ステップ：全部実行し、手が空くプロセッサがある</span>
+            run, ready = ready, []
+        <span class="tok-k">for</span> u <span class="tok-k">in</span> run:
+            <span class="tok-k">for</span> v <span class="tok-k">in</span> succs[u]:
+                waiting[v] -= <span class="tok-n">1</span>
+                <span class="tok-k">if</span> waiting[v] == <span class="tok-n">0</span>:
+                    ready.append(v)
+    <span class="tok-k">return</span> steps
+
+
+<span class="tok-k">def</span> <span class="tok-f">all_outcomes</span>(prog_a, prog_b, x0):
+    <span class="tok-s">&quot;&quot;&quot;A と B の動作の並びについて、あらゆる交互実行を試し、最後に x がとりうる値を（小さい順に）返す。&quot;&quot;&quot;</span>
+    results = <span class="tok-b">set</span>()
+
+    <span class="tok-k">def</span> <span class="tok-f">go</span>(i, j, x, ra, rb):
+        <span class="tok-k">if</span> i == <span class="tok-b">len</span>(prog_a) <span class="tok-k">and</span> j == <span class="tok-b">len</span>(prog_b):
+            results.add(x)                     <span class="tok-c"># 二人とも終わった</span>
+            <span class="tok-k">return</span>
+        <span class="tok-k">if</span> i &lt; <span class="tok-b">len</span>(prog_a):                    <span class="tok-c"># 次の動作を A に任せる</span>
+            nx, nra = apply(prog_a[i], x, ra)
+            go(i + <span class="tok-n">1</span>, j, nx, nra, rb)
+        <span class="tok-k">if</span> j &lt; <span class="tok-b">len</span>(prog_b):                    <span class="tok-c"># または B に任せる</span>
+            nx, nrb = apply(prog_b[j], x, rb)
+            go(i, j + <span class="tok-n">1</span>, nx, ra, nrb)
+
+    go(<span class="tok-n">0</span>, <span class="tok-n">0</span>, x0, <span class="tok-n">0</span>, <span class="tok-n">0</span>)
+    <span class="tok-k">return</span> <span class="tok-b">sorted</span>(results)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>並列アルゴリズム（Parallel Algorithms）</strong><span>ch26-parallel-algorithms.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch26-parallel-algorithms.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch26-parallel-algorithms.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch26-parallel-algorithms.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch26-parallel-algorithms.ipynb" download="ch26-parallel-algorithms.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s11">確認問題</h2>
+<details class="exercise">
+  <summary>あるプログラムは、まず 2 単位かけて準備をし、次に 5 単位かかる作業 X を spawn して、同時に自分では 3 単位かかる作業 Y を行います。sync のあとは 1 単位かけて後片づけをします。仕事量、スパン、並列度はそれぞれいくつでしょう？</summary>
+  <p>仕事量はすべての作業の合計で、2 + 5 + 3 + 1 = 11 です。</p>
+  <p>スパンはいちばん長い経路です。準備に 2、次に X と Y を同時に行うので長いほうの 5、最後の後片づけが 1 で、合計 2 + 5 + 1 = 8 です。並列度は 11 / 8 ≈ 1.4 なので、プロセッサをいくら増やしても、1 個のときの約 1.4 倍しか速くなりません。</p>
+</details>
+<details class="exercise">
+  <summary>ある並列プログラムの仕事量は <var>T</var><sub>1</sub> = 48、スパンは <var>T</var><sub>∞</sub> = 8 です。ある人は「4 個のプロセッサで、たった 10 ステップで終わった」と言い、別の人は「100 個のプロセッサで 7 ステップかかった」と言っています。この二つの話は本当でしょうか？</summary>
+  <p>どちらもありえません。プロセッサが 4 個なら、仕事量の法則から <var>T</var><sub>4</sub> ≥ 48 / 4 = 12 が必要で、10 ステップでは少なすぎます。</p>
+  <p>プロセッサが 100 個なら、仕事量の法則が求めるのは 0.48 ステップ以上だけですが、スパンの法則から <var>T</var><sub>100</sub> ≥ <var>T</var><sub>∞</sub> = 8 が必要なので、7 ステップもありえません。プロセッサをいくら増やしても、いちばん長い経路は一歩ずつたどるしかないのです。</p>
+</details>
+<details class="exercise">
+  <summary>あるプログラムの仕事量は 1200、スパンは 30 です。8 個のプロセッサで貪欲スケジューラを使って実行すると、多くても何ステップかかるでしょう？ 少なくとも何ステップは必要でしょう？ 並列度と余裕度はいくつですか？</summary>
+  <p>貪欲スケジューリングの上限は 1200 / 8 + 30 = 180 ステップ、どんなスケジュールでも下限は max(1200 / 8, 30) = 150 ステップです。したがって、実際のステップ数は 150 から 180 の間です。</p>
+  <p>並列度は 1200 / 30 = 40、余裕度は 40 / 8 = 5 です。余裕度が 1 よりかなり大きいので、スパンの項（30）は <var>T</var><sub>1</sub> / <var>P</var>（150）よりずっと小さく、速度向上は少なくとも 1200 / 180 ≈ 6.7 倍あり、理想の 8 倍に近くなります。</p>
+</details>
+<details class="exercise">
+  <summary><code>mat_mul</code> で、いちばん内側の <code>for k in range(n)</code> も並列ループにしたら、何が起きるでしょう？ <var>k</var> のループも並列にしつつ、間違いが起きないようにするにはどうすればよいでしょう？</summary>
+  <p>同じ (<var>i</var>, <var>j</var>) に対する <var>n</var> 回が、どれも <code>c[i][j] += …</code> を実行します。これは「読む、足す、書く」の三つの動作なので、論理的に並列な回どうしが互いに上書きしてしまいます。これが競合状態で、計算結果が正しい値より小さくなることがあります。</p>
+  <p>正しいやり方は、<var>k</var> のループを「それぞれ別の場所に書く」形にすることです。<code>p_sum</code> と同じ分割統治で、<var>n</var> 個の積を二つずつ足していき、各段では二つの小計を足すだけにして、最後に <code>c[i][j]</code> に書き込みます。こうすると各 <code>c[i][j]</code> のスパンは Θ(log <var>n</var>) になり、行列積全体のスパンも Θ(log <var>n</var>) まで下がります。その代わり、途中の小計をしまっておく余分な記憶領域が必要です。</p>
+</details>
+<details class="exercise">
+  <summary><code>p_merge</code> で <var>a</var> = [1, 4, 6, 10, 13, 15] と <var>b</var> = [2, 3, 11, 12] をマージします。最初の段では、どの数が <var>x</var> に選ばれるでしょう？ 二つの再帰呼び出しは、それぞれいくつの数を受け取りますか？ 3/4 を超えていますか？</summary>
+  <p><var>a</var> のほうが長く、その真ん中は <code>a[3]</code> = 10 なので、<var>x</var> = 10 です。<var>b</var> のうち 10 より小さいのは 2 と 3 で、<code>k</code> = 2 です。</p>
+  <p>左の呼び出しは [1, 4, 6] と [2, 3] をマージするので合計 5 個、右の呼び出しは [13, 15] と [11, 12] をマージするので合計 4 個です。全体で <var>n</var> = 10 個あり、その 3/4 は 7.5 なので、どちらも超えていません。いちばん偏るのは <var>b</var> の数がすべて同じ側に入る場合で、そのときその側は <var>a</var> の半分と <var>b</var> の全部を受け取ります。これがちょうど、上で求めた上限です。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/print-in-order/">1114. Print in Order</a><span class="p-algo">fork-join 並列モデル、計算 DAG の前後関係（threading.Event で同期）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1114_print_in_order.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s12">次のステップ</h2>
+<p>この章のアルゴリズムには、共通の前提がありました。すべてのデータが最初から手元にあり、どう分担するかだけを決めればよい、ということです。次の章<a href="../../../ja/topics/online-algorithms/">オンラインアルゴリズム</a>では状況が変わります。データは一件ずつ届き、届くたびにすぐ応答しなければならず、しかも未来は見えません。並列マージソートのもとになったアルゴリズムを復習したければ、<a href="../../../ja/sorting/merge-sort/">マージソート</a>に戻ってみてください。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch26"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/graph/bipartite-matching/"><small>前へ · 第 25 章</small><span>二部グラフのマッチング</span></a><a class="next" href="../../../ja/topics/online-algorithms/"><small>次へ · 第 27 章</small><span>オンラインアルゴリズム</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">fork-join モデル：spawn と sync</a></li><li><a href="#s3">計算 DAG：並列プログラムを図にする</a></li><li><a href="#s4">仕事量とスパン</a></li><li><a href="#s5">貪欲スケジューラ：プロセッサが限られているとき</a></li><li><a href="#s6">並列ループ</a></li><li><a href="#s7">並列の行列積</a></li><li><a href="#s8">競合状態：並列プログラムでいちばんよくある間違い</a></li><li><a href="#s9">並列マージソート</a></li><li><a href="#s10">まとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s11">確認問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s12">次のステップ</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>van Emde Boas 木（vEB 木）をわかりやすく図解：クラスター・summary・O(log log u) の後続探索｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="van Emde Boas 木（vEB 木）を図解でやさしく解説します。ビットベクトルから 2 段の要約、再帰的な構造へ。high・low・index で数を分ける方法、最小値を外に置くと各段の再帰が 1 回で済む理由、successor と insert が O(log log u) になる仕組み、空間と実用上のトレードオフまで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/advanced-ds/van-emde-boas/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/advanced-ds/van-emde-boas/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="van Emde Boas 木（van Emde Boas Trees）">
+<meta property="og:description" content="van Emde Boas 木（vEB 木）を図解でやさしく解説します。ビットベクトルから 2 段の要約、再帰的な構造へ。high・low・index で数を分ける方法、最小値を外に置くと各段の再帰が 1 回で済む理由、successor と insert が O(log log u) になる仕組み、空間と実用上のトレードオフまで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/advanced-ds/van-emde-boas/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/veb.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "van Emde Boas 木（van Emde Boas Trees）",
+   "description": "van Emde Boas 木（vEB 木）を図解でやさしく解説します。ビットベクトルから 2 段の要約、再帰的な構造へ。high・low・index で数を分ける方法、最小値を外に置くと各段の再帰が 1 回で済む理由、successor と insert が O(log log u) になる仕組み、空間と実用上のトレードオフまで。",
+   "url": "https://algorithm.sectools.tw/ja/advanced-ds/van-emde-boas/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "van Emde Boas 木",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT18M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "van Emde Boas 木",
+     "item": "https://algorithm.sectools.tw/ja/advanced-ds/van-emde-boas/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ext-veb" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../advanced-ds/van-emde-boas/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/advanced-ds/van-emde-boas/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/advanced-ds/van-emde-boas/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb" aria-current="page"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-V">第 V 部　高度なデータ構造</a></li><li aria-current="page">van Emde Boas 木</li></ol></nav>
+<p class="eyebrow">補章 · 第 V 部 高度なデータ構造</p>
+<h1>van Emde Boas 木（van Emde Boas Trees）</h1>
+<p class="en" lang="en">van Emde Boas Trees</p>
+<ul class="chips"><li>約 18 分</li><li>インタラクティブ図解 × 2</li><li>Python ノートブック</li><li>第 3 版では第 20 章</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">平衡二分探索木は、挿入・削除・後続の探索を O(log <var>n</var>) の時間でこなし、しかも「キーどうしを比べられる」ことさえあれば使えます。では、もう少し多くのことが分かっているとしたらどうでしょう。キーはすべて 0 から <var>u</var> − 1 までの整数だ、と分かっていたら、もっと速くできるでしょうか？ van Emde Boas 木（略して vEB 木）は驚くべき答えをくれます。どの操作もたった O(log log <var>u</var>) で済むのです。<var>u</var> = 2<sup>32</sup> なら、log log <var>u</var> はたったの 5 です。このページは CLRS 第 3 版の第 20 章の内容です。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>256 台分の区画がある大きな駐車場を想像してください。管理人はよくこんな質問をされます。「100 番の区画より後ろで、最初に車が止まっているのは何番？」（たとえば、次に料金を受け取るべき車を探したいときです。）</p>
+<p>いちばん素朴なのは、101 番から 1 区画ずつ歩いて見ていく方法で、運が悪いと 200 区画以上歩くことになります。少し賢い管理人なら、駐車場を 16 区画ずつの 16 エリアに分け、各エリアの入口に「このエリアに車はある？」を示すランプを付けるでしょう。こうすれば、まず自分のエリアの残りの区画を見て、なければうしろのエリアのランプを見て、最初に点いているエリアへ飛び、そのエリアの先頭から探せば済みます。1 ステップで見るのは多くても 16 個なので、ずっと速くなります。</p>
+<p>もっと賢くしてみましょう。各エリアの入口にランプだけでなく、「このエリアのいちばん前といちばん後ろの車は何番の区画にいるか」も書いておくのです。そうすれば「自分のエリアのうしろにまだ車はある？」は掲示板の「いちばん後ろ」をひと目見れば分かりますし、次に点いているエリアへ飛んだら、答えは掲示板の「いちばん前」で、中に入る必要さえありません。「次に点いているエリアを探す」こと自体は同じ問題で、規模が 256 から 16 に小さくなっただけなので、同じ方法で再帰的に処理できます。</p>
+<p>これが vEB 木の考え方のすべてです。<strong>エリアに分ける、要約を作る、最小値と最大値を入口に書いておく</strong>。そしてそれを 1 段ずつ当てはめていくのです。</p>
+
+<h2 id="s2">どんな問題？</h2>
+<p>整数の集合 <var>S</var> を管理します。中の数はすべて<strong>宇宙</strong> {0, 1, …, <var>u</var> − 1} から来ます。話を簡単にするため、<var>u</var> は 2 のべき乗だとします。サポートしたい操作は次のとおりです。</p>
+<ul>
+  <li><strong>member(x)</strong>：<var>x</var> が集合に入っているか。</li>
+  <li><strong>insert(x)</strong>、<strong>delete(x)</strong>：数を 1 つ加える、消す。</li>
+  <li><strong>minimum</strong>、<strong>maximum</strong>：最小値、最大値。</li>
+  <li><strong>successor(x)</strong>：集合の中で <var>x</var> より大きい数のうち、いちばん小さいもの（後続）。<strong>predecessor(x)</strong> は <var>x</var> より小さい数のうち、いちばん大きいもの（先行）です。</li>
+</ul>
+<p>member、insert、delete だけなら、<a href="../../../ja/data-structures/hash-tables/">ハッシュ表</a>で期待 O(1) を実現できます。本当に難しいのは successor と predecessor です。ハッシュ表は数をばらばらに散らしてしまうので、「次」が誰なのかまったく分かりません。<a href="../../../ja/data-structures/red-black-trees/">赤黒木</a>ならできますが、O(log <var>n</var>) かかります。vEB 木がめざすのは、successor でも O(log <var>n</var>) に勝つことです。</p>
+
+<h2 id="s3">ステップ 1：ビットベクトル</h2>
+<p>いちばん素直な表し方は、長さ <var>u</var> のビットの配列で、<var>x</var> 番目のマスが 1 なら <var>x</var> が集合に入っている、とするものです。member、insert、delete はどれもマスを 1 つ変えるだけなので O(1) です。けれども successor(<var>x</var>) は <var>x</var> + 1 から 1 マスずつうしろへ探さなければならず、最悪で Θ(<var>u</var>) マス見ることになります。minimum と maximum も同じです。</p>
+
+<h2 id="s4">ステップ 2：要約を 1 段重ねる</h2>
+<p>駐車場をエリアに分けたのと同じように、<var>u</var> 個のマスを √<var>u</var> 個の<strong>クラスター（cluster）</strong>に分け、各クラスターに √<var>u</var> 個のマスを入れます。さらに長さ √<var>u</var> の<strong>要約（summary）</strong>配列を用意します。summary[<var>h</var>] が 1 なら、<var>h</var> 番目のクラスターには 1 が少なくとも 1 つある、という意味です。</p>
+<p>数 <var>x</var> がどこに住んでいるかは、3 つの小さな関数で表せます（以下の √<var>u</var> はどれも各クラスターの大きさを指します）。</p>
+<aside class="callout def"><p class="callout-title">定義：数を 2 つに分ける</p>
+<p><strong>high(x)</strong> = ⌊<var>x</var> / √<var>u</var>⌋：<var>x</var> が何番目のクラスターに住んでいるか。<br>
+<strong>low(x)</strong> = <var>x</var> mod √<var>u</var>：<var>x</var> がそのクラスターの何番目のマスか。<br>
+<strong>index(h, l)</strong> = <var>h</var> · √<var>u</var> + <var>l</var>：逆に、クラスター番号とマス番号を元の数に戻す。</p>
+</aside>
+<p>たとえば <var>u</var> = 16 なら、各クラスターは 4 マスです。13 = 3 × 4 + 1 なので high(13) = 3、low(13) = 1、つまり 13 はクラスター 3 の 1 番目のマスに住んでいます。<var>x</var> を 2 進数で書くと、high と low はちょうど「前半のビット」と「後半のビット」です。13 は 1101 で、前半の 11 が 3、後半の 01 が 1 です。</p>
+<p>要約があれば、successor(<var>x</var>) は 3 つのステップで求められます。まず <var>x</var> 自身のクラスターの中でうしろを探し、見つからなければ summary の中でうしろにある最初の空でないクラスターを探し、最後にそのクラスターの中で最初の 1 を探します。どのステップも見るのは多くても √<var>u</var> マスなので、全部で O(√<var>u</var>) です。<var>u</var> = 2<sup>32</sup> なら √<var>u</var> = 65536 で、40 億よりはずっとよいのですが、log <var>n</var> と比べるとまだ遅すぎます。ノートブックの最初の練習では、この 2 段の版を書いてもらいます。</p>
+<div class="note">もう 1 つよくある考え方は、ビットベクトルの上に完全二分木を建てて、各内部ノードに「下に 1 があるか」（つまり 2 つの子の OR）を入れておくものです。後続を探すときは、まず上へ登ってから下へ下りるので、O(log <var>u</var>) かかります。2 段の要約は、この木を押しつぶして 2 段だけにし、各ノードに √<var>u</var> 個の子を持たせた版だと見ることができます。</div>
+
+<h2 id="s5">ステップ 3：再帰させる</h2>
+<p>2 段の要約のネックは、「クラスターの中を探す」のも「summary の中を探す」のも 1 マスずつ調べていることです。けれどもよく考えると、クラスターも summary も、それ自体が「大きさ √<var>u</var> の整数の集合」で、それらに聞きたいのはまさに同じ質問、つまりある数の後続は誰かということです。それなら、<strong>各クラスターと summary そのものも、大きさ √<var>u</var> の vEB 木</strong>にしてしまえばよいのでは？</p>
+<p>こうすると、大きさ <var>u</var> の構造の中には、大きさ √<var>u</var> のクラスターが √<var>u</var> 個と、大きさ √<var>u</var> の summary が 1 つあり、それぞれがさらに <var>u</var><sup>1/4</sup> 個のもっと小さなクラスターに分かれ……と、大きさ 2 になるまで分かれていきます。</p>
+<p>でも、これだけではまだ速くなりません。上の 3 ステップのやり方では、successor はクラスターの中で 1 回再帰し、見つからなければ summary の中で 1 回再帰し、最後に別のクラスターの中で最小値を探す（これも再帰）かもしれず、各段で何回も再帰することになります。各段で 2 回再帰すると、実行時間は次のようになります。</p>
+<div class="formula"><var>T</var>(<var>u</var>) = 2 <var>T</var>(√<var>u</var>) + O(1)</div>
+<p><var>m</var> = log<sub>2</sub> <var>u</var> とおくと √<var>u</var> は 2<sup><var>m</var>/2</sup> で、<var>S</var>(<var>m</var>) = <var>T</var>(2<sup><var>m</var></sup>) を代入すると <var>S</var>(<var>m</var>) = 2 <var>S</var>(<var>m</var>/2) + O(1) となり、解は O(<var>m</var>) = O(log <var>u</var>) です。これは二分木を建てたのと同じで、まったく進歩していません。必要なのは<strong>各段で再帰を 1 回だけにすること</strong>です。</p>
+<div class="formula"><var>T</var>(<var>u</var>) = <var>T</var>(√<var>u</var>) + O(1)　⟹　<var>S</var>(<var>m</var>) = <var>S</var>(<var>m</var>/2) + O(1) = O(log <var>m</var>) = O(log log <var>u</var>)</div>
+<p>平方根を 1 回とるたびに、ビット数は半分になります。ビット数が <var>m</var> から半分ずつ減って 1 になるまでには、log <var>m</var> 回しかかかりません。これが log log <var>u</var> の正体です。</p>
+
+<h2 id="s6">鍵となる工夫：最小値と最大値を外に置く</h2>
+<p>どうすれば各段で再帰を 1 回だけにできるでしょう？ 答えは駐車場の掲示板の工夫です。どの vEB 構造も、自分の <strong>min</strong> と <strong>max</strong> を別に覚えておくのです。しかも、ちょっと変わった決まりが 1 つあります。</p>
+<aside class="callout key"><p class="callout-title">ポイント：min はどのクラスターにも入れない</p>
+<p>どの vEB 構造でも、最小値は自分の <code>min</code> フィールドにだけ記録し、下のクラスターには<strong>入れません</strong>。それ以外の数（最大値も含む）は、ふつうどおりクラスターに入れます。大きさ 2 の構造にはクラスターがなく、<code>min</code> と <code>max</code> の 2 つのフィールドだけで {0, 1} のどんな部分集合も表せます。</p>
+</aside>
+<p>この決まりには、うれしいことが 2 つあります。</p>
+<ul>
+  <li><strong>後続を探すとき、中に入らなくても答えがそこにあるか分かる。</strong>クラスターの <code>max</code> をひと目見ます。low(<var>x</var>) がそれより小さければ、答えは必ずこのクラスターにあるので、クラスターにだけ再帰します。そうでなければ答えは必ずうしろのクラスターにあるので、summary にだけ再帰して次の空でないクラスターを探し、そのクラスターの <code>min</code> を読めば一発です。どちらの道を通っても、再帰は 1 回だけです。</li>
+  <li><strong>空の構造への挿入が O(1) で済む。</strong>最小値は下に置かないので、空の構造への挿入は <code>min</code> と <code>max</code> の両方を <var>x</var> にするだけで完了します。ですから挿入のとき、行き先のクラスターが空なら summary に再帰して登録しますが、クラスターのほうは一発で終わります。クラスターが空でなければ summary にはとっくに登録済みなので、クラスターに再帰するだけです。やはり再帰は 1 回だけです。</li>
+</ul>
+<p>下の図解は <var>u</var> = 16 の vEB 木で、{1, 4, 6, 9, 11, 14} を入れてあります。いちばん上はビットベクトル（見比べるためだけのもので、本物の vEB 木にはありません）、真ん中は全体の min と max です。下の表の各行は 1 つのクラスターで、その 4 マス、summary の中の対応するマス、クラスター自身の min と max が並んでいます。最小値の 1 は上の min フィールドにしか書かれておらず、クラスター 0 は空になっていることに注意してください。</p>
+
+<figure class="viz" data-viz="ext-veb-successor">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">数 x を入力して「後続を探す」を押しましょう。ビットベクトルのマスをクリックして、数を加えたり消したりすることもできます。</p>
+  <ol class="code py" aria-label="vEB 木で後続を探す Python コード"><li><span class="tok-k">def</span> <span class="tok-f">veb_successor</span>(V, x):</li><li>    <span class="tok-k">if</span> V.u == <span class="tok-n">2</span>:                       <span class="tok-c"># いちばん小さい構造</span></li><li>        <span class="tok-k">return</span> <span class="tok-n">1</span> <span class="tok-k">if</span> x == <span class="tok-n">0</span> <span class="tok-k">and</span> V.<span class="tok-b">max</span> == <span class="tok-n">1</span> <span class="tok-k">else</span> <span class="tok-k">None</span></li><li>    <span class="tok-k">if</span> V.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x &lt; V.<span class="tok-b">min</span>:</li><li>        <span class="tok-k">return</span> V.<span class="tok-b">min</span>                   <span class="tok-c"># 最小値よりも小さい</span></li><li>    h, l = V.high(x), V.low(x)</li><li>    max_low = V.cluster[h].<span class="tok-b">max</span></li><li>    <span class="tok-k">if</span> max_low <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> l &lt; max_low:</li><li>        <span class="tok-k">return</span> V.index(h, veb_successor(V.cluster[h], l))</li><li>    nxt = veb_successor(V.summary, h)  <span class="tok-c"># 次の空でないクラスター</span></li><li>    <span class="tok-k">if</span> nxt <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        <span class="tok-k">return</span> <span class="tok-k">None</span></li><li>    <span class="tok-k">return</span> V.index(nxt, V.cluster[nxt].<span class="tok-b">min</span>)</li></ol>
+  <noscript><p>このインタラクティブ図解を操作するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>2 つの例でたどってみましょう。</p>
+<ul>
+  <li><strong>successor(4)</strong>：4 は min の 1 より小さくありません。high(4) = 1、low(4) = 0 です。クラスター 1 には low の値 0 と 2（4 と 6 を表します）が入っていて、その max は 2 です。0 より大きいので、答えはクラスター 1 の中にあります。再帰して low の値 2 が見つかり、元に戻すと 1 × 4 + 2 = 6 です。</li>
+  <li><strong>successor(6)</strong>：high(6) = 1、low(6) = 2 です。クラスター 1 の max は 2 で、2 より大きいものはないので、答えはうしろのクラスターにあります。summary で 1 の後続を探すと 2 が得られ、クラスター 2 の min は 1 なので、元に戻すと 2 × 4 + 1 = 9 です。今回は summary にだけ再帰し、クラスター 2 はフィールドを 1 つ読んだだけです。</li>
+</ul>
+<p>2、3 行目は再帰の終点です。大きさ 2 の構造には 0 と 1 の 2 つの可能性しかなく、<var>x</var> より大きいものがあるとすれば 1 だけです。しかもそれには <var>x</var> = 0 で、かつ 1 が集合に入っている（つまり max が 1 である）必要があります。</p>
+
+<h2 id="s7">挿入</h2>
+<p><var>x</var> を挿入する規則は、「min は外に置く」という決まりとちょうど呼応しています。</p>
+<ol>
+  <li>構造が空なら、<code>min</code> と <code>max</code> の両方を <var>x</var> にして終わりです。</li>
+  <li><var>x</var> がいまの min より小さければ、<var>x</var> が min の座につき、代わりに<strong>古い min</strong> を下に置くことにします。こうすれば、min はいつも「クラスターに入れていない」ものになります。</li>
+  <li>下に置く数を high と low に分けます。行き先のクラスターが空なら、まず summary に再帰して登録し、それからクラスターの min と max を直接設定します。空でなければ、クラスターに再帰します。</li>
+  <li>最後に、それが max より大きければ max を更新します。</li>
+</ol>
+
+<figure class="viz" data-viz="ext-veb-insert">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">数を入力して「挿入」を押すか、ビットベクトルの 0 をクリックしましょう。どの段でも再帰が 1 回だけかどうか確かめてみてください。</p>
+  <ol class="code py" aria-label="vEB 木の挿入の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">veb_insert</span>(V, x):</li><li>    <span class="tok-k">if</span> V.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span>:</li><li>        V.<span class="tok-b">min</span> = V.<span class="tok-b">max</span> = x                <span class="tok-c"># 空：一発で完了</span></li><li>        <span class="tok-k">return</span></li><li>    <span class="tok-k">if</span> x &lt; V.<span class="tok-b">min</span>:</li><li>        V.<span class="tok-b">min</span>, x = x, V.<span class="tok-b">min</span>              <span class="tok-c"># 新しい min は外に置く</span></li><li>    <span class="tok-k">if</span> V.u &gt; <span class="tok-n">2</span>:</li><li>        h, l = V.high(x), V.low(x)</li><li>        <span class="tok-k">if</span> V.cluster[h].<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span>:     <span class="tok-c"># クラスターが空</span></li><li>            veb_insert(V.summary, h)     <span class="tok-c"># summary に登録する</span></li><li>            V.cluster[h].<span class="tok-b">min</span> = V.cluster[h].<span class="tok-b">max</span> = l</li><li>        <span class="tok-k">else</span>:</li><li>            veb_insert(V.cluster[h], l)  <span class="tok-c"># クラスターに入れる</span></li><li>    <span class="tok-k">if</span> x &gt; V.<span class="tok-b">max</span>:</li><li>        V.<span class="tok-b">max</span> = x</li></ol>
+  <noscript><p>このインタラクティブ図解を操作するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<p>図解の最初の集合は {3, 9, 10} です。試してみましょう。13 を挿入すると、クラスター 3 は空なので summary に再帰して登録し、クラスター 3 の min と max を一発で 1 に設定します。11 を挿入すると、クラスター 2 にはすでに 9 と 10 があるので、クラスター 2 に再帰するだけです。「新しい最小値を挿入」を押して 1 を挿入すると、1 が min の座につき、押し出された 3 のほうがクラスター 0 に下ろされます。</p>
+
+<h2 id="s8">削除とそのほかの操作</h2>
+<p>min と max のフィールドがあるので、minimum と maximum はどちらも O(1) です。member(<var>x</var>) は、まず <var>x</var> が min か max かを見て、違えば high(<var>x</var>) のクラスターに再帰します。各段 1 回なので O(log log <var>u</var>) です。predecessor は successor と対称ですが、小さな落とし穴が 1 つあります。min はどのクラスターにも入っていないので、summary で「前にある空でないクラスター」が見つからなかったときは、min が <var>x</var> より小さいかどうかも確かめなければなりません。それが答えかもしれないからです。</p>
+<p>削除はもう少し複雑で、完全なコードはノートブックにあります。気をつける場合は次のとおりです。</p>
+<ul>
+  <li>構造に数が 1 つしか残っていない：min と max を空にすれば終わりです。</li>
+  <li>消すのが min：最初の空でないクラスターからその最小値を取り出して新しい min に昇格させ、代わりにその数を削除することにします。</li>
+  <li>消したあとクラスターが空になった：summary からもそのクラスターを消す必要があります。再帰が 2 回あるように見えますが、クラスターが空になったということは、元々数が 1 つしか入っていなかったということで、その削除は O(1) で済みます。ですから本当に深く入る再帰は、やはり 1 回だけです。</li>
+  <li>消すのが max：新しい max を計算し直す必要があります。summary の max から最後の空でないクラスターを見つけ、その max を読めば分かります。</li>
+</ul>
+<p>こうして insert、delete、member、successor、predecessor はすべて O(log log <var>u</var>) になります。おもしろい応用の 1 つが並べ替えです。0 から <var>u</var> − 1 までの重複のない整数 <var>n</var> 個を vEB 木に挿入し、minimum から始めて後続を順にたどっていけば、O(<var>n</var> log log <var>u</var>) の時間で並べ替えられます。これは<a href="../../../ja/sorting/linear-time-sorting/">比較ソートの Ω(<var>n</var> log <var>n</var>) という下界</a>を破っています（「キーは整数である」という追加の情報を使っているからです）。</p>
+
+<h2 id="s9">代償：空間と、実用上のやり方</h2>
+<p>vEB 木のいちばんの欠点は空間です。集合にいくつ数が入っていても、宇宙全体のためにすべてのクラスターを用意しておかなければならず、空間は Θ(<var>u</var>) です。<var>u</var> = 2<sup>32</sup> なら、数 1 つにフィールドを 1 つ割り当てるだけで数十 GB になり、集合に数が 10 個しかなくても同じです。さらに、空の vEB 木を作ること自体にも Θ(<var>u</var>) の時間がかかります。</p>
+<p>実際には、いくつかの改良があります。</p>
+<ul>
+  <li><strong>空でないクラスターにだけ空間を割り当てる</strong>：クラスターをハッシュ表に入れ、使うときになってから作ります。1 回の挿入で新しく作る小さな構造は多くても O(log log <var>u</var>) 個なので、空間は O(<var>n</var> log log <var>u</var>) まで下がります。その代わり、時間は期待値になります。</li>
+  <li><strong>x-fast トライと y-fast トライ</strong>：別の系統の構造で、O(<var>n</var>) の空間で同じく O(log log <var>u</var>) の後続探索を実現します。</li>
+  <li><strong>64 分岐のビットマップ木</strong>：各ノードを 1 つの 64 ビット整数にして、CPU の「いちばん下の 1 を探す」命令で次の 1 を一発で見つけます。1 段ごとに範囲を 64 分の 1 に絞れるので、<var>u</var> = 2<sup>24</sup> ならたった 4 段です。オペレーティングシステムのスケジューラー、メモリアロケーター、タイマーホイールなどで、この種の技がよく使われています。</li>
+</ul>
+<p>下は、いちばん下の段で使うこの技の Python 版です。「1 ワードで一発」とはどういうことか、感じてみてください。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">word_successor.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">lowest_bit</span>(w):
+    <span class="tok-k">return</span> (w &amp; -w).bit_length() - <span class="tok-n">1</span>      <span class="tok-c"># いちばん下の 1 は何ビット目か</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">successor_in_word</span>(word, l):
+    <span class="tok-s">&quot;&quot;&quot;64 ビットのワードの中で、l より大きい最小の 1 を探します。なければ None を返します。&quot;&quot;&quot;</span>
+    rest = word &gt;&gt; (l + <span class="tok-n">1</span>) &lt;&lt; (l + <span class="tok-n">1</span>)    <span class="tok-c"># l ビット目とそれより下のビットを消す</span>
+    <span class="tok-k">return</span> lowest_bit(rest) <span class="tok-k">if</span> rest <span class="tok-k">else</span> <span class="tok-k">None</span>
+
+
+word = <span class="tok-n">0</span>
+<span class="tok-k">for</span> x <span class="tok-k">in</span> (<span class="tok-n">3</span>, <span class="tok-n">17</span>, <span class="tok-n">40</span>):
+    word |= <span class="tok-n">1</span> &lt;&lt; x
+<span class="tok-b">print</span>(successor_in_word(word, <span class="tok-n">3</span>), successor_in_word(word, <span class="tok-n">17</span>), successor_in_word(word, <span class="tok-n">40</span>))   <span class="tok-c"># 17 40 None</span></code></pre></figure>
+<p>vEB 木そのものが実務でそのまま使われることはあまりありませんが、「毎回平方根をとり、各段で再帰を 1 回だけにする」という考え方はとても大切で、整数のデータ構造やキャッシュを意識しない（cache-oblivious）データの配置でも、また出会うことになります。</p>
+
+<h2 id="s10">計算量のまとめ</h2>
+<p>下の表の <var>u</var> は宇宙の大きさ、<var>n</var> は集合に入っている数の個数です。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>構造</th><th>member</th><th>insert / delete</th><th>successor / predecessor</th><th>min / max</th><th>空間</th></tr></thead>
+  <tbody>
+    <tr><td>ビットベクトル</td><td>O(1)</td><td>O(1)</td><td>O(<var>u</var>)</td><td>O(<var>u</var>)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>2 段の要約</td><td>O(1)</td><td>O(1) / O(√<var>u</var>)</td><td>O(√<var>u</var>)</td><td>O(√<var>u</var>)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>平衡二分探索木</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(log <var>n</var>)</td><td>O(<var>n</var>)</td></tr>
+    <tr><td>vEB 木</td><td>O(log log <var>u</var>)</td><td>O(log log <var>u</var>)</td><td>O(log log <var>u</var>)</td><td>O(1)</td><td>O(<var>u</var>)</td></tr>
+    <tr><td>vEB 木 + クラスターをハッシュ表に入れる</td><td colspan="3">期待 O(log log <var>u</var>)</td><td>O(1)</td><td>O(<var>n</var> log log <var>u</var>)</td></tr>
+  </tbody>
+</table></div>
+<p>2 段の要約の delete が O(√<var>u</var>) なのは、1 を 1 つ消したあと、summary のそのマスを 0 にすべきかどうかを知るために、クラスター全体を一通り調べなければならないからです。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ext-van-emde-boas.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">class</span> <span class="tok-f">TwoLevel</span>:
+    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(self, u):
+        self.u = u
+        self.upper, self.lower = split_sizes(u)
+        self.bits = [<span class="tok-k">False</span>] * u
+        self.summary = [<span class="tok-k">False</span>] * self.upper
+
+    <span class="tok-k">def</span> <span class="tok-f">insert</span>(self, x):
+        self.bits[x] = <span class="tok-k">True</span>
+        self.summary[x // self.lower] = <span class="tok-k">True</span>
+
+    <span class="tok-k">def</span> <span class="tok-f">delete</span>(self, x):
+        self.bits[x] = <span class="tok-k">False</span>
+        h = x // self.lower
+        start = h * self.lower
+        self.summary[h] = <span class="tok-b">any</span>(self.bits[start:start + self.lower])
+
+    <span class="tok-k">def</span> <span class="tok-f">successor</span>(self, x):
+        <span class="tok-s">&quot;&quot;&quot;x より大きい最小の要素を返します。なければ None を返します。&quot;&quot;&quot;</span>
+        h, l = <span class="tok-b">divmod</span>(x, self.lower)
+        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(l + <span class="tok-n">1</span>, self.lower):              <span class="tok-c"># 1. 自分のクラスターの中でうしろを探す</span>
+            <span class="tok-k">if</span> self.bits[h * self.lower + j]:
+                <span class="tok-k">return</span> h * self.lower + j
+        <span class="tok-k">for</span> g <span class="tok-k">in</span> <span class="tok-b">range</span>(h + <span class="tok-n">1</span>, self.upper):              <span class="tok-c"># 2. 次の空でないクラスター</span>
+            <span class="tok-k">if</span> self.summary[g]:
+                <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(self.lower):             <span class="tok-c"># 3. そのクラスターの最初の 1</span>
+                    <span class="tok-k">if</span> self.bits[g * self.lower + j]:
+                        <span class="tok-k">return</span> g * self.lower + j
+        <span class="tok-k">return</span> <span class="tok-k">None</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">veb_insert</span>(V, x):
+    <span class="tok-s">&quot;&quot;&quot;x を vEB 木 V に挿入します（x は元々 V の中にありません）。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> V.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span>:                       <span class="tok-c"># 空：一発で完了</span>
+        V.<span class="tok-b">min</span> = V.<span class="tok-b">max</span> = x
+        <span class="tok-k">return</span>
+    <span class="tok-k">if</span> x &lt; V.<span class="tok-b">min</span>:                           <span class="tok-c"># 新しい最小値は外に置き、古いほうを下へ</span>
+        V.<span class="tok-b">min</span>, x = x, V.<span class="tok-b">min</span>
+    <span class="tok-k">if</span> V.u &gt; <span class="tok-n">2</span>:
+        h, l = V.high(x), V.low(x)
+        <span class="tok-k">if</span> V.cluster[h].<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">None</span>:
+            veb_insert(V.summary, h)        <span class="tok-c"># ただ 1 回の再帰：クラスター h に中身ができたと登録する</span>
+            V.cluster[h].<span class="tok-b">min</span> = V.cluster[h].<span class="tok-b">max</span> = l
+        <span class="tok-k">else</span>:
+            veb_insert(V.cluster[h], l)     <span class="tok-c"># ただ 1 回の再帰：クラスター h に入れる</span>
+    <span class="tok-k">if</span> x &gt; V.<span class="tok-b">max</span>:
+        V.<span class="tok-b">max</span> = x
+
+
+<span class="tok-k">def</span> <span class="tok-f">veb_successor</span>(V, x):
+    <span class="tok-s">&quot;&quot;&quot;V の中で x より大きい最小の要素を返します。なければ None を返します。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> V.u == <span class="tok-n">2</span>:
+        <span class="tok-k">return</span> <span class="tok-n">1</span> <span class="tok-k">if</span> x == <span class="tok-n">0</span> <span class="tok-k">and</span> V.<span class="tok-b">max</span> == <span class="tok-n">1</span> <span class="tok-k">else</span> <span class="tok-k">None</span>
+    <span class="tok-k">if</span> V.<span class="tok-b">min</span> <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> x &lt; V.<span class="tok-b">min</span>:
+        <span class="tok-k">return</span> V.<span class="tok-b">min</span>
+    h, l = V.high(x), V.low(x)
+    max_low = V.cluster[h].<span class="tok-b">max</span>
+    <span class="tok-k">if</span> max_low <span class="tok-k">is</span> <span class="tok-k">not</span> <span class="tok-k">None</span> <span class="tok-k">and</span> l &lt; max_low:         <span class="tok-c"># 答えは自分のクラスターにある</span>
+        <span class="tok-k">return</span> V.index(h, veb_successor(V.cluster[h], l))
+    nxt = veb_successor(V.summary, h)               <span class="tok-c"># 次の空でないクラスター</span>
+    <span class="tok-k">if</span> nxt <span class="tok-k">is</span> <span class="tok-k">None</span>:
+        <span class="tok-k">return</span> <span class="tok-k">None</span>
+    <span class="tok-k">return</span> V.index(nxt, V.cluster[nxt].<span class="tok-b">min</span>)</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>van Emde Boas 木</strong><span>ext-van-emde-boas.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ext-van-emde-boas.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ext-van-emde-boas.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ext-van-emde-boas.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ext-van-emde-boas.ipynb" download="ext-van-emde-boas.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s11">練習問題</h2>
+<details class="exercise">
+  <summary><var>u</var> = 16 のとき、high(13) と low(13) はそれぞれいくつですか？ <var>u</var> = 256（クラスター 16 個、各 16 マス）のとき、high(200) と low(200) は？</summary>
+  <p><var>u</var> = 16 のとき各クラスターは 4 マスです。13 = 3 × 4 + 1 なので、high(13) = 3、low(13) = 1、index(3, 1) = 13 です。</p>
+  <p><var>u</var> = 256 のとき各クラスターは 16 マスです。200 = 12 × 16 + 8 なので、high(200) = 12、low(200) = 8 です。2 進数で見るともっと速く分かります。200 は 1100 1000 で、前の 4 ビット 1100 が 12、うしろの 4 ビット 1000 が 8 です。</p>
+</details>
+<details class="exercise">
+  <summary><var>u</var> = 2<sup>16</sup> の vEB 木で、いちばん上の段から大きさ 2 の構造まで再帰していくと、全部で何段を通りますか？ <var>u</var> = 2<sup>64</sup> なら？</summary>
+  <p>1 段再帰するたびに宇宙の大きさの平方根をとるので、ビット数が半分になります。2<sup>16</sup> → 2<sup>8</sup> → 2<sup>4</sup> → 2<sup>2</sup> → 2<sup>1</sup> です。平方根を 4 回とり（ちょうど log<sub>2</sub> 16 = log log <var>u</var> です）、いちばん上の段も合わせると全部で 5 段を通ります。</p>
+  <p><var>u</var> = 2<sup>64</sup> なら、ビット数は 64 → 32 → 16 → 8 → 4 → 2 → 1 で、平方根を 6 回とり、全部で 7 段です。宇宙は 6 万あまりから 1800 京にまで大きくなったのに、段数は 2 段増えただけです。</p>
+</details>
+<details class="exercise">
+  <summary><var>u</var> = 16 で、集合は {2, 3, 7, 14} です。いちばん上の段の min、max、各クラスターに入っている low の値、そして summary の中身を書いてください。それから successor(7) をたどってください。</summary>
+  <p>min = 2（外にだけ記録し、クラスターには入れません）、max = 14 です。ほかの数は下に置きます。3 → クラスター 0 の 3 番目のマス、7 → クラスター 1 の 3 番目のマス、14 → クラスター 3 の 2 番目のマスです。ですからクラスター 0 = {3}、クラスター 1 = {3}、クラスター 2 は空、クラスター 3 = {2} で、summary = {0, 1, 3} です。</p>
+  <p>successor(7)：7 は min の 2 より小さくありません。high(7) = 1、low(7) = 3 で、クラスター 1 の max は 3 なので、3 より大きいものはなく、うしろを探しに行きます。summary で 1 の後続を探すと、クラスター 2 は空なので 3 が得られます。クラスター 3 の min は 2 なので、答えは 3 × 4 + 2 = 14 です。</p>
+</details>
+<details class="exercise">
+  <summary>決まりを変えて、min もクラスターに入れる（別にもう 1 つ記録しておくだけ）ことにしたら、挿入は遅くなるでしょうか？ それはなぜでしょう？</summary>
+  <p>遅くなります。空のクラスターに挿入するとき、元は min と max を設定するだけで O(1) で済んでいました。min もクラスターに入れることにすると、本当にクラスターの中へ再帰しなければならず、そのクラスターのクラスターも空なのでまた再帰し……となります。同時に summary にも、このクラスターを登録するために 1 回再帰しなければなりません。</p>
+  <p>すると各段で 2 回再帰することがあり、<var>T</var>(<var>u</var>) = 2 <var>T</var>(√<var>u</var>) + O(1) となって、解は O(log <var>u</var>) です。vEB 木の強みが失われてしまいます。「min は下に置かない」ことこそが、空のクラスターに一発で挿入できる鍵なのです。</p>
+</details>
+<details class="exercise">
+  <summary>集合が {1, 4, 6, 9, 11, 14}（図解と同じ）のとき、predecessor(4) をたどってください。successor と対称に書くと、どこで間違えるでしょう？</summary>
+  <p>high(4) = 1、low(4) = 0 です。クラスター 1 の min は 0 で、0 より小さいものはないので、前のクラスターを探しに行きます。summary で 1 の先行を探すと、クラスター 0 は空なので、summary には 1 より小さい要素がなく、「なし」が返ります。</p>
+  <p>ここで「先行なし」と答えてしまうと間違いです！ 正しい答えは 1 です。1 は全体の min で、外にだけ記録されていてどのクラスターにも入っていないので、summary から見えないのは当然です。ですから predecessor では、summary で何も見つからなかったとき、もう 1 ステップ確認が必要です。min があって、しかも <var>x</var> より小さければ、答えは min です。</p>
+</details>
+<details class="exercise">
+  <summary>vEB 木で 32 ビットの整数（<var>u</var> = 2<sup>32</sup>）を扱うには、だいたいどれくらいの空間が必要でしょう？ 集合に数が 100 万個しかないなら、あなたならどうしますか？</summary>
+  <p>vEB 木の空間は Θ(<var>u</var>) で、およそ 43 億個の場所が必要です。どの構造も少なくとも min、max とクラスターへの参照を持たなければならないので、1 か所あたり 8 バイトとしても数十 GB になり、ふつうのコンピューターには入りきりません。</p>
+  <p>数が 100 万個しかないなら、ハッシュ表を使って空でないクラスターだけを保存すれば、空間はおよそ 10<sup>6</sup> × log log 2<sup>32</sup> = 5 × 10<sup>6</sup> 個の小さな構造で済み、十分に受け入れられます。あるいはいっそ平衡二分探索木を使う手もあります。log<sub>2</sub> 10<sup>6</sup> ≈ 20 で、vEB の 5 段と比べれば多いのですが、定数が小さく実装も簡単なので、実際には同じくらい速いことがよくあります。</p>
+</details>
+
+
+
+<h2 id="s12">次に学ぶこと</h2>
+<p>第 5 部の高度なデータ構造は、ここでひと区切りです。振り返ってみると、どの構造もある特定の要求のために作られていました。B 木はディスクのため、素集合データ構造は「同じグループ？」のため、フィボナッチヒープは大量の decrease_key のため、そして vEB 木は「キーは小さな整数」という追加の情報を使って、対数のさらに対数をとるためです。ノートブックのチャレンジ問題では、vEB 木で座席予約システムを作ります。LeetCode 1845 と同じ考え方です。</p>
+<p>次は第 6 部の<a href="../../../ja/graph/elementary/">基本的なグラフアルゴリズム</a>です。頂点と辺でできた世界を扱い始めます。これまでに学んだキュー、ヒープ、素集合データ構造は、そこで問題を解く主力の道具になります。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ext-veb"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/advanced-ds/fibonacci-heaps/"><small>前へ · 補章</small><span>フィボナッチヒープ</span></a><a class="next" href="../../../ja/graph/elementary/"><small>次へ · 第 20 章</small><span>基本的なグラフアルゴリズム</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">どんな問題？</a></li><li><a href="#s3">ステップ 1：ビットベクトル</a></li><li><a href="#s4">ステップ 2：要約を 1 段重ねる</a></li><li><a href="#s5">ステップ 3：再帰させる</a></li><li><a href="#s6">鍵となる工夫：最小値と最大値を外に置く</a></li><li><a href="#s7">挿入</a></li><li><a href="#s8">削除とそのほかの操作</a></li><li><a href="#s9">代償：空間と、実用上のやり方</a></li><li><a href="#s10">計算量のまとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s11">練習問題</a></li><li><a href="#s12">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

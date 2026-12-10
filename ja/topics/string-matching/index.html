@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>文字列探索アルゴリズムをわかりやすく図解：素朴法・ラビン–カープ法（ローリングハッシュ）・有限オートマトン・KMP法・接尾辞配列｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="長いテキストからパターンを探す文字列探索を、動く図解でわかりやすく解説します。素朴法が遅くなる理由、ラビン–カープ法のローリングハッシュと偽ヒット、KMP法の π 表（接頭辞関数）で線形時間になるしくみ、接尾辞配列と LCP 配列の使い方まで。UVa と LeetCode の解法つき。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/topics/string-matching/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/string-matching/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/string-matching/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/topics/string-matching/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/string-matching/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="文字列照合（String Matching）">
+<meta property="og:description" content="長いテキストからパターンを探す文字列探索を、動く図解でわかりやすく解説します。素朴法が遅くなる理由、ラビン–カープ法のローリングハッシュと偽ヒット、KMP法の π 表（接頭辞関数）で線形時間になるしくみ、接尾辞配列と LCP 配列の使い方まで。UVa と LeetCode の解法つき。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/topics/string-matching/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/strings.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "文字列照合（String Matching）",
+   "description": "長いテキストからパターンを探す文字列探索を、動く図解でわかりやすく解説します。素朴法が遅くなる理由、ラビン–カープ法のローリングハッシュと偽ヒット、KMP法の π 表（接頭辞関数）で線形時間になるしくみ、接尾辞配列と LCP 配列の使い方まで。UVa と LeetCode の解法つき。",
+   "url": "https://algorithm.sectools.tw/ja/topics/string-matching/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "文字列照合",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT23M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "文字列照合",
+     "item": "https://algorithm.sectools.tw/ja/topics/string-matching/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch32" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../topics/string-matching/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/string-matching/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/topics/string-matching/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32" aria-current="page"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VII">第 VII 部　精選トピック</a></li><li aria-current="page">文字列照合</li></ol></nav>
+<p class="eyebrow">第 32 章 · 第 VII 部 精選トピック</p>
+<h1>文字列照合（String Matching）</h1>
+<p class="en" lang="en">String Matching</p>
+<ul class="chips"><li>約 23 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">Ctrl + F を押して単語を入力すると、エディタは一瞬で、その単語が現れる場所をすべて強調表示してくれます。生物学者が何十億もの塩基からなる DNA の中から短い遺伝子配列を探すのも、ウイルス対策ソフトがファイルの中から既知のウイルスのシグネチャを探すのも、やっていることは同じ<strong>文字列照合</strong>（文字列探索）です。この章では、いちばん素直な方法から出発し、それがどんなときに遅くなるかを見てから、ラビン–カープ法、有限オートマトン、KMP 法を一歩ずつ紹介します。最後に「先に整理しておき、あとで何度も検索する」ための道具、接尾辞配列を紹介します。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>文字がびっしり書かれた細長い紙テープと、探したい短い文字列が書かれた透明な定規を持っているところを想像してください。いちばん自然な探し方は、定規を紙テープのいちばん左に置き、1 文字ずつ見比べることです。合わなければ定規を 1 文字ぶん右へずらし、また最初から見比べます。紙テープの終わりまでずらしていけば、現れる場所がすべて見つかります。</p>
+<p>この方法はまったく正しく、ふつうの文章ならそれほど遅くもありません。たいてい 1 文字目か 2 文字目で違いが見つかるからです。でも紙テープに「aaaaaaaaab」、定規に「aaab」と書かれていたらどうでしょう。1 文字ずらすたびに、いくつもの a を苦労して見比べ、最後の b のところで失敗し、また 1 文字ずらして全部やり直すことになります。さっき見たばかりの a を、何度も何度も見直しているのです。</p>
+<p>この章に出てくる賢い方法は、どれも同じ問いに答えようとしています。<strong>さっき見比べたときに得た情報を残しておいて、次の見比べを少しでも楽にできないだろうか？</strong></p>
+
+<h2 id="s2">問題と記号</h2>
+<p>探される側の長い文字列を<strong>テキスト（text）</strong> <var>T</var> と呼び、長さを <var>n</var> とします。探したい短い文字列を<strong>パターン（pattern）</strong> <var>P</var> と呼び、長さを <var>m</var> とします。ふつう <var>m</var> は <var>n</var> よりずっと小さいです。文字列の各文字は、ある<strong>アルファベット（alphabet）</strong> Σ からとられます。26 文字の英字かもしれないし、0 から 9 の数字や、DNA の A、C、G、T かもしれません。</p>
+<p><var>T</var> の位置 <var>s</var> から始まる <var>m</var> 文字がちょうど <var>P</var> に等しいとき、<var>P</var> は位置 <var>s</var> に現れるといい、<var>s</var> を<strong>有効なシフト（valid shift）</strong>とも呼びます。位置はどれも 0 から数えるので、<var>s</var> の範囲は 0 から <var>n</var> − <var>m</var> です。目標は有効なシフトを<strong>すべて</strong>見つけることで、現れる場所どうしが重なってもかまいません。たとえば「abababa」から「aba」を探すと、答えは 0、2、4 です。</p>
+
+<h2 id="s3">素朴法</h2>
+<p>素朴法（naive algorithm）は、さっきの透明な定規そのものです。各開始位置 <var>s</var> = 0, 1, …, <var>n</var> − <var>m</var> について、<var>T</var>[<var>s</var> + <var>j</var>] と <var>P</var>[<var>j</var>] を左から右へ比べ、違う文字に出会ったら次の開始位置へ移り、全部同じなら <var>s</var> を記録します。</p>
+<p>かかる時間は「開始位置ごとに何文字比べるか」で決まります。最良の場合は、どの開始位置でも 1 文字目で失敗し、比較は全部でおよそ <var>n</var> 回です。最悪の場合は、どの開始位置でも最後の文字まで比べることになり、全部で (<var>n</var> − <var>m</var> + 1) × <var>m</var> 回、つまり O(<var>n</var><var>m</var>) です。さっきの「aaaaaaaaab」から「aaab」を探す例が、まさにこの場合です。</p>
+<p>素朴法が遅い根本的な理由は、<strong>忘れっぽい</strong>ことです。開始位置 <var>s</var> で苦労して比べた文字を、開始位置 <var>s</var> + 1 ではすっかり忘れて、最初から比べ直します。あとで紹介する KMP 法は、まさに「さっき何を比べたか」をきちんと覚えておく方法です。</p>
+
+<h3>図解：素朴法と KMP 法</h3>
+<p>上の段がテキスト、下の段がパターンで、照合が進むにつれてパターンが右へずれていきます。緑はすでに一致した文字、黄色はいま比べている文字、赤は一致しなかった文字、青緑はパターン全体が一致したことを表します。下には、いまの比較回数がずっと表示されます。</p>
+<p>「アルゴリズム」のメニューで素朴法と KMP 法を切り替え、同じテキストで比較回数を比べてみましょう。横の Python コードも、それに合わせて対応するほうに切り替わります。テキストとパターンを自分で入力することもできます。特におすすめなのは、「素朴法の最悪ケース」を押してから、2 つのアルゴリズムをそれぞれ 1 回ずつ再生してみることです。差がとてもはっきりわかります。KMP 法のモードでは、パターンの各文字の下にある「π=」という小さな文字が、あとで紹介する π 表です。</p>
+
+<figure class="viz" data-viz="ch32-match">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="KMP 法による文字列照合の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">kmp_search</span>(text, pattern):</li><li>    pi = prefix_function(pattern)       <span class="tok-c"># まず π 表を用意する</span></li><li>    m, q, found = <span class="tok-b">len</span>(pattern), <span class="tok-n">0</span>, []   <span class="tok-c"># q：すでに一致した文字数</span></li><li>    <span class="tok-k">for</span> i, ch <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(text):</li><li>        <span class="tok-k">while</span> q &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> ch != pattern[q]:</li><li>            q = pi[q - <span class="tok-n">1</span>]               <span class="tok-c"># パターンを右へずらす。i は戻らない</span></li><li>        <span class="tok-k">if</span> ch == pattern[q]:</li><li>            q += <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> q == m:</li><li>            found.append(i - m + <span class="tok-n">1</span>)</li><li>            q = pi[q - <span class="tok-n">1</span>]               <span class="tok-c"># 次を探し続ける（重なってもよい）</span></li><li>    <span class="tok-k">return</span> found</li></ol>
+  <ol class="code py" aria-label="素朴法の Python コード（「アルゴリズム」メニューで素朴法を選んだときに表示）"><li><span class="tok-k">def</span> <span class="tok-f">naive_search</span>(text, pattern):</li><li>    n, m, found = <span class="tok-b">len</span>(text), <span class="tok-b">len</span>(pattern), []</li><li>    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):          <span class="tok-c"># ありうる開始位置ひとつひとつ</span></li><li>        j = <span class="tok-n">0</span></li><li>        <span class="tok-k">while</span> j &lt; m <span class="tok-k">and</span> text[s + j] == pattern[j]:</li><li>            j += <span class="tok-n">1</span></li><li>        <span class="tok-k">if</span> j == m:                      <span class="tok-c"># 全部一致した</span></li><li>            found.append(s)</li><li>    <span class="tok-k">return</span> found</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h2 id="s4">ラビン–カープ法：指紋でふるいにかける</h2>
+<p>視点を変えてみましょう。長さ <var>m</var> の文字列どうしを比べるには O(<var>m</var>) の時間がかかりますが、整数どうしの比較なら 1 ステップで済みます。文字列の各区間に「指紋」となる数を計算しておき、まず指紋を比べて、違えばすぐに飛ばすことにすれば、ずっと速くなるのではないでしょうか。</p>
+<h3>文字列を数に変える</h3>
+<p>わかりやすくするために、まずテキストが 0 から 9 の数字だけでできているとします。すると長さ <var>m</var> の区間は、そのまま <var>m</var> 桁の数と見なせます。たとえばパターン「26」は整数 26 です。数はとても大きくなりうるので、ある数 <var>q</var> で割った余りをとり、その余りを指紋（つまり<strong>ハッシュ値（hash）</strong>）として使います。</p>
+<p>指紋には大切な性質があります。<strong>中身が同じなら指紋も必ず同じ。指紋が違えば中身も必ず違う。</strong>でも逆は成り立ちません。違う 2 つの数字の並びが、たまたま同じ余りになることがあるからです。ですから指紋が同じときは、やはり 1 文字ずつ確かめる必要があります。指紋は同じなのに中身が違う場合を、<strong>偽ヒット（spurious hit）</strong>と呼びます。</p>
+<h3>ローリングハッシュ</h3>
+<p>ウィンドウ（いま見ている区間）ごとに指紋を計算し直していたら、また O(<var>m</var>) に戻ってしまいます。ラビン–カープ法の鍵はこうです。開始位置 <var>s</var> から <var>s</var> + 1 へずらすとき、新しいウィンドウは「いちばん左の 1 桁を取り除き、右に 1 桁を足した」ものにすぎません。10 進数で書くと、</p>
+<div class="formula"><var>t</var><sub><var>s</var>+1</sub> = (10 × (<var>t</var><sub><var>s</var></sub> − <var>T</var>[<var>s</var>] × <var>h</var>) + <var>T</var>[<var>s</var> + <var>m</var>]) mod <var>q</var>、ただし <var>h</var> = 10<sup><var>m</var> − 1</sup> mod <var>q</var></div>
+<p><var>T</var>[<var>s</var>] × <var>h</var> を引くのは最上位の桁を取り除くため、10 を掛けるのは残りの数字を 1 桁左へずらすため、<var>T</var>[<var>s</var> + <var>m</var>] を足すのは新しい最下位の桁を補うためです。1 ステップごとに定数回の加減乗算をするだけで、次のウィンドウの指紋が得られます。このように、ずらしながら次々に計算できるハッシュを<strong>ローリングハッシュ（rolling hash）</strong>と呼びます。</p>
+<p>小さな例を見てみましょう。<var>T</var> = 4152698 から <var>P</var> = 26 を探し、<var>q</var> = 11 とします。パターンの指紋は 26 mod 11 = 4、<var>h</var> = 10 mod 11 = 10 です。最初のウィンドウ 41 の指紋は 41 mod 11 = 8 で、4 とは違うので飛ばします。次のウィンドウ 15 へずらすと、(10 × (8 − 4 × 10) + 5) mod 11 = (−315) mod 11 = 4 で、パターンの指紋と同じです！ 1 文字ずつ確かめると、1 と 2 が違うので、これは偽ヒットです。さらに 52 へずらすと指紋は 8、26 へずらすと指紋は 4 で、1 文字ずつ確かめると 2 文字とも同じなので、本当に見つかりました。そのあとの 69 と 98 は指紋が 3 と 10 なので、どちらもすぐに飛ばします。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>最上位の桁を引くとき、かっこの中の値が負になることがあります。たとえば上の 8 − 40 = −32 です。数学の mod なら 0 から <var>q</var> − 1 の間の数が返りますが、C、C++、Java の <code>%</code> は負の数に対して負の結果を返します。これらの言語では、結果にもう一度 <var>q</var> を足すか、先に <var>q</var> の倍数を足してから余りをとるのを忘れないでください。Python の <code>%</code> なら心配いりません。</p></aside>
+
+<h3>図解：ローリングハッシュと偽ヒット</h3>
+<p>テキストの各マスの下にある小さな数字は、「そのマスから始まるウィンドウ」の指紋です。黄色はいまのウィンドウ、薄い青はずらしてきたばかりのウィンドウ、赤は偽ヒットのときに 1 文字ずつ比べて違っていたところです。法 <var>q</var> を小さくすると偽ヒットが増え、101 にすると偽ヒットはほとんど起きなくなります。</p>
+
+<figure class="viz" data-viz="ch32-rabin-karp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="ラビン–カープ法の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">rabin_karp</span>(T, P, q):              <span class="tok-c"># T、P：0～9 からなるリスト</span></li><li>    n, m = <span class="tok-b">len</span>(T), <span class="tok-b">len</span>(P)</li><li>    <span class="tok-k">if</span> m &gt; n:</li><li>        <span class="tok-k">return</span> []</li><li>    h = <span class="tok-b">pow</span>(<span class="tok-n">10</span>, m - <span class="tok-n">1</span>, q)             <span class="tok-c"># 最上位の桁の重み</span></li><li>    p, t, found = <span class="tok-n">0</span>, <span class="tok-n">0</span>, []</li><li>    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(m):</li><li>        p = (<span class="tok-n">10</span> * p + P[k]) % q       <span class="tok-c"># パターンの指紋</span></li><li>        t = (<span class="tok-n">10</span> * t + T[k]) % q       <span class="tok-c"># 最初のウィンドウの指紋</span></li><li>    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):</li><li>        <span class="tok-k">if</span> p == t <span class="tok-k">and</span> T[s:s + m] == P:   <span class="tok-c"># 指紋が同じときだけ 1 文字ずつ比べる</span></li><li>            found.append(s)</li><li>        <span class="tok-k">if</span> s &lt; n - m:                 <span class="tok-c"># 最上位の桁を除き、新しい桁を足す</span></li><li>            t = (<span class="tok-n">10</span> * (t - T[s] * h) + T[s + m]) % q</li><li>    <span class="tok-k">return</span> found</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h3>どれくらい時間がかかるか</h3>
+<p>パターンの指紋と最初のウィンドウの指紋を計算するのに O(<var>m</var>) かかり、そのあとは 1 つずらすごとに O(1) で済みます。本当に時間がかかるのは 1 文字ずつの確認で、指紋が同じになるたびに O(<var>m</var>) 文字を比べます。<var>q</var> が大きな素数なら、中身が違うのに指紋が一致してしまう確率はおよそ 1/<var>q</var> しかなく、偽ヒットはほとんど起きません。時間の期待値は O(<var>n</var> + <var>m</var>) に、本当に見つかった回数 × <var>m</var> を足したものです。ただし運がとても悪いと（あるいはだれかがわざとデータを作ると）、どのウィンドウも偽ヒットになりうるので、最悪の場合はやはり O(<var>n</var><var>m</var>) です。</p>
+<p>実際のテキストは数字だけではありませんが、やり方はまったく同じです。各文字をその文字コードに置き換え、もっと大きな「基数」、たとえば 256 や 131 を使います。ラビン–カープ法は、「たくさんのパターンを同時に探す」場合に特に向いています。すべてのパターンの指紋をハッシュ表（<a href="../../../ja/data-structures/hash-tables/">ハッシュ表</a>を参照）に入れておけば、テキストを 1 回なぞるだけで、ウィンドウごとに表を 1 回引けば済みます。盗用の検出や、ファイルの中の重複した断片を探すときにも、この考え方が使われています。</p>
+
+<h2 id="s5">有限オートマトン</h2>
+<p>この節では、とてもきれいな考え方を手短に見ておきます。KMP 法を理解するための良い橋渡しにもなります。小さな機械を想像してください。この機械には 0 から <var>m</var> までの <var>m</var> + 1 個の<strong>状態</strong>があり、状態 <var>k</var> は「いままでに読んだテキストの末尾が、ちょうどパターンの最初の <var>k</var> 文字に一致している」という意味です。機械は状態 0 から始まり、1 文字読むたびに表にしたがって次の状態へ移ります。状態 <var>m</var> に入ったら、パターンが 1 回見つかったということです。</p>
+<p>その表はどう埋めればよいでしょうか。状態 <var>k</var> で文字 <var>c</var> を読んだときの次の状態は、「<var>P</var> の最初の <var>k</var> 文字のあとに <var>c</var> をつなげた」文字列の末尾のうち、<var>P</var> の先頭とも一致するいちばん長い部分の長さです。パターン「aab」を例にすると、</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>いまの状態（一致した部分）</th><th>a を読む</th><th>b を読む</th></tr></thead>
+  <tbody>
+    <tr><td>0（まだ一致なし）</td><td>1</td><td>0</td></tr>
+    <tr><td>1（a）</td><td>2</td><td>0</td></tr>
+    <tr><td>2（aa）</td><td>2</td><td>3</td></tr>
+    <tr><td>3（aab、見つかった）</td><td>1</td><td>0</td></tr>
+  </tbody>
+</table></div>
+<p>状態 2 で a を読むマスに注目してください。すでに「aa」が一致していて、さらに a が来ると「aaa」になります。最後の 2 文字「aa」はまだパターンの先頭と一致しているので、0 に戻らず状態 2 にとどまります。これが「さっき見たものを忘れない」ということです。</p>
+<p>この表があれば、照合はテキストを最初から最後まで 1 回読み、1 文字ごとに表を 1 回引くだけで済み、全部で O(<var>n</var>) です。その代わり、表には (<var>m</var> + 1) × |Σ| 個のマスがあり、前もって計算しておく必要があります。アルファベットがとても大きい場合（たとえば漢字全部）は、この表は大きすぎます。KMP 法は、この機械の「省スペース版」と見ることができます。表全体を計算するのではなく、長さ <var>m</var> の π 表だけを用意し、必要になったときにその場で次の状態を導くのです。</p>
+
+<h2 id="s6">KMP 法と π 表</h2>
+<p>KMP 法という名前は、3 人の考案者 Knuth、Morris、Pratt に由来します。この方法が解決するのは、まさに素朴法の忘れっぽさです。照合に失敗したとき、テキストを読む位置を戻すのではなく、「さっき一致した部分」を利用して、パターンを右へ最大どこまでずらせるかを直接計算します。</p>
+<h3>失敗したとき、実はたくさんのことがわかっている</h3>
+<p>パターンが <var>q</var> 文字まで一致したのに、<var>q</var> + 1 文字目で失敗したとします。このとき、とても大切なことがひとつわかっています。テキストのさっきの <var>q</var> 文字は、<var>P</var> の最初の <var>q</var> 文字そのものだ、ということです。ですから「次に成功しうる開始位置はどこか」という問いは、パターンだけで決まり、テキストには関係ありません。つまり<strong>前もって</strong>計算しておけるのです。</p>
+<p>パターンを右へずらしたあと、新しい位置にまだ望みがあるなら、パターンの先頭は、さっきの <var>q</var> 文字の<strong>末尾</strong>と一致していなければなりません。言いかえると、探しているのは、<var>P</var> の最初の <var>q</var> 文字の中に「先頭でもあり、末尾でもある」部分があるかどうかです。答えを見逃さないように、<strong>いちばん長い</strong>ものを選びます。そうすればずらす距離がいちばん短く、いちばん慎重になります。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p>π[<var>i</var>] は、<var>P</var>[0..<var>i</var>] という区間の中で、「先頭でもあり末尾でもあり」、しかも区間全体そのものではない部分のうち、いちばん長いものの長さです。このような部分は<strong>ボーダー（border）</strong>とも呼ばれ、π 表は<strong>接頭辞関数（prefix function）</strong>や<strong>失敗関数（failure function）</strong>とも呼ばれます。</p></aside>
+<p>パターン「aabaaab」を例にすると、π 表は次のとおりです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th><var>i</var></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+  <tbody>
+    <tr><th><var>P</var>[<var>i</var>]</th><td>a</td><td>a</td><td>b</td><td>a</td><td>a</td><td>a</td><td>b</td></tr>
+    <tr><th>π[<var>i</var>]</th><td>0</td><td>1</td><td>0</td><td>1</td><td>2</td><td>2</td><td>3</td></tr>
+  </tbody>
+</table></div>
+<p>たとえば π[6] = 3 です。「aabaaab」全体の先頭「aab」が末尾でもあるからです。π[5] = 2 なのは、「aabaaa」の先頭「aa」が末尾でもあり、長さ 3 の先頭「aab」と末尾「aaa」は違うからです。</p>
+
+<h3>π 表を使って照合する</h3>
+<p>π 表があれば、KMP 法の照合のルールは次のようになります。<var>q</var> で「何文字まで一致したか」を覚え、<var>i</var> でテキストの各文字を順に読んでいきます。</p>
+<ul>
+  <li><var>T</var>[<var>i</var>] と <var>P</var>[<var>q</var>] が同じ：一致が 1 文字増えるので、<var>q</var> に 1 を足し、<var>i</var> を進めます。</li>
+  <li>違っていて、<var>q</var> &gt; 0：<var>q</var> を π[<var>q</var> − 1] に変えます。つまりパターンを右へずらし、いちばん長いボーダーをさっきの末尾にそろえます。<var>i</var> は動かさず、もう一度比べます。</li>
+  <li>違っていて、<var>q</var> = 0：1 文字目すら一致しないので、<var>i</var> を進めます。</li>
+  <li><var>q</var> が <var>m</var> に等しい：1 回見つかりました！ 開始位置 <var>i</var> − <var>m</var> + 1 を記録し、<var>q</var> を π[<var>m</var> − 1] に変えて、次を探し続けます。こうすれば、重なった出現位置も見逃しません。</li>
+</ul>
+<p>上の図解の最初のデータで 1 回たどってみましょう。テキストは「abaabaababaab」、パターンは「abaab」で、π 表は [0, 0, 1, 1, 2] です。最初の 5 文字がそのまま一致し、位置 0 で 1 回目が見つかります。このとき π[4] = 2 で、「ab」が先頭でもあり末尾でもあるので、パターンは開始位置 3 へずれ、最初の 2 文字は比べ直さなくて済みます。続けてまた一致が続き、位置 3 で 2 回目が見つかり、同じように開始位置 6 へずれます。今度は <var>T</var>[9] = b と <var>P</var>[3] = a を比べたところで失敗します。すでに一致した「aba」の π の値は 1 なので、パターンは a を 1 文字残して開始位置 8 へずれ、最後に位置 8 で 3 回目が見つかります。全体で比較はたった 14 回で、素朴法なら 26 回かかります。</p>
+<h3>ずらしても答えを見逃さないのはなぜか</h3>
+<p>いまの開始位置と、ずらしたあとの新しい開始位置の間に、実は答えになっている開始位置 <var>s'</var> があったとします。するとパターンを <var>s'</var> に置いたとき、その先頭はさっき一致したテキストの末尾と重なり、しかも重なった部分は完全に同じです。これは、さっき一致した部分に「π の値より長い」ボーダーがあることを意味し、π の定義（いちばん長いボーダー）と矛盾します。ですから、飛ばされた開始位置はどれも答えにはなりえず、安心してずらせるのです。</p>
+
+<h3>図解：π 表を 1 マスずつ作る</h3>
+<p>π 表そのものも O(<var>m</var>) の時間で計算でき、しかも使うのは同じ考え方です。パターンを自分自身と比べるのです。<var>k</var> で「1 つ前のマスの π の値」、つまりいまのいちばん長いボーダーの長さを覚えておきます。π[<var>i</var>] を求めたいときは、このボーダーを 1 文字延ばせるかを確かめます。<var>P</var>[<var>i</var>] と <var>P</var>[<var>k</var>] を比べ、同じなら π[<var>i</var>] = <var>k</var> + 1 です。違うなら「次に短いボーダー」π[<var>k</var> − 1] に下がってもう一度試し、成功するか <var>k</var> が 0 になるまで続けます。</p>
+<p>「次に短いボーダー」が π[<var>k</var> − 1] なのはなぜでしょうか。長さ <var>k</var> のボーダーは先頭でもあり末尾でもあるので、「ボーダーのボーダー」も、区間全体の先頭であると同時に末尾でもあるからです。下の図解では、いま延ばそうとしている先頭と末尾が薄い青で示され、小さな文字 i と k が、いま比べている 2 つの位置を示しています。</p>
+
+<figure class="viz" data-viz="ch32-prefix">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="π 表を作る Python コード"><li><span class="tok-k">def</span> <span class="tok-f">prefix_function</span>(p):</li><li>    pi = [<span class="tok-n">0</span>] * <span class="tok-b">len</span>(p)             <span class="tok-c"># pi[0] は必ず 0</span></li><li>    k = <span class="tok-n">0</span>                         <span class="tok-c"># いまのいちばん長いボーダーの長さ</span></li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(p)):</li><li>        <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> p[i] != p[k]:</li><li>            k = pi[k - <span class="tok-n">1</span>]         <span class="tok-c"># もっと短いボーダーで試してみる</span></li><li>        <span class="tok-k">if</span> p[i] == p[k]:</li><li>            k += <span class="tok-n">1</span></li><li>        pi[i] = k</li><li>    <span class="tok-k">return</span> pi</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h3>線形時間になるのはなぜか</h3>
+<p>KMP 法のプログラムでは、<code>for</code> ループの中に <code>while</code> ループが隠れているので、一見すると O(<var>n</var><var>m</var>) になりそうに見えます。ここは数え方を変える必要があるので、ゆっくり進みましょう。</p>
+<p><var>q</var> の値に注目します。テキストの文字を 1 つ読むごとに、<var>q</var> は多くても 1 しか増えないので、全体を通じて <var>q</var> が増える量は合計で多くても <var>n</var> です。一方、<code>while</code> ループが 1 回実行されるたびに、<var>q</var> は少なくとも 1 減ります（π[<var>q</var> − 1] &lt; <var>q</var> だからです）。<var>q</var> が 0 より小さくなることはないので、「減る」回数の合計が「増える」量の合計を超えることはなく、多くても <var>n</var> 回です。成功した比較と失敗した比較を合わせても、KMP 法の比較はおよそ 2<var>n</var> 回以下で、時間は O(<var>n</var>) です。π 表を作るのもまったく同じ議論で O(<var>m</var>) なので、全体で O(<var>n</var> + <var>m</var>) です。</p>
+<p>このように「各ステップではなく、ある量の変化の合計を見る」解析の方法を<strong>償却解析</strong>と呼び、<a href="../../../ja/techniques/amortized-analysis/">償却解析</a>の章でくわしく紹介します。</p>
+<aside class="callout key"><p class="callout-title">ポイント</p><p>KMP 法では、テキストを読む位置 <var>i</var> は決して戻りません。照合に失敗したときに戻るのはパターンの側（<var>q</var>）で、どこまで戻るかはパターン自身の π 表だけで決まります。だから「1 回しか読めない」データの流れ、たとえばネットワークから少しずつ届く内容を扱うのに特に向いています。</p></aside>
+
+<h2 id="s7">接尾辞配列と LCP 配列</h2>
+<p>ここまでの方法は、どれも「1 つのパターンについて、テキストを 1 回読む」ものでした。では、テキストは変わらないのに、何千、何万もの異なるパターンを検索したいときはどうでしょう。たとえば電子書籍では、読者がいろいろな言葉を次々に検索します。こういうときは、先に少し時間をかけて<strong>テキスト</strong>のほうを整理しておき、あとの検索を毎回速くするほうがずっと得です。接尾辞配列は、そのための道具です。</p>
+<h3>接尾辞配列とは</h3>
+<p>文字列のある位置から終わりまでの部分を<strong>接尾辞（suffix）</strong>と呼びます。長さ <var>n</var> の文字列には <var>n</var> 個の接尾辞があります。すべての接尾辞を辞書順に並べ、それぞれの開始位置を書き留めたものが<strong>接尾辞配列（suffix array）</strong>です。「papaya」を例にすると、</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>順位</th><th>開始位置</th><th>接尾辞</th><th>次の接尾辞との共通の先頭（LCP）</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>5</td><td>a</td><td>1（a）</td></tr>
+    <tr><td>1</td><td>1</td><td>apaya</td><td>1（a）</td></tr>
+    <tr><td>2</td><td>3</td><td>aya</td><td>0</td></tr>
+    <tr><td>3</td><td>0</td><td>papaya</td><td>2（pa）</td></tr>
+    <tr><td>4</td><td>2</td><td>paya</td><td>0</td></tr>
+    <tr><td>5</td><td>4</td><td>ya</td><td>—</td></tr>
+  </tbody>
+</table></div>
+<p>したがって接尾辞配列は [5, 1, 3, 0, 2, 4] です。いちばん右の列は、隣り合う 2 つの接尾辞の<strong>最長共通接頭辞（longest common prefix）</strong>の長さで、これを並べたものを <strong>LCP 配列</strong>と呼びます。ここでは [1, 1, 0, 2, 0] です。</p>
+<h3>何ができるのか</h3>
+<ul>
+  <li><strong>パターンを探す：</strong>パターンがテキストに現れるということは、それがある接尾辞の先頭になっているということです。接尾辞はもう並べてあるので、「パターンで始まる」接尾辞はすべてひとかたまりに並んでいます。その範囲は<a href="../../../ja/searching/binary-search/">二分探索</a>で見つけられ、1 回の検索は O(<var>m</var> log <var>n</var>) です。たとえば「pa」を探すと、順位 3 と 4 の 2 つの接尾辞が見つかり、開始位置は 0 と 2 です。</li>
+  <li><strong>異なる部分文字列を数える：</strong>どの部分文字列も、ある接尾辞の先頭です。順位の順に見ていくと、各接尾辞は「自分の長さ − 1 つ前の接尾辞との LCP」個の新しい部分文字列をもたらします。「papaya」では「開始位置と長さ」の選び方が全部で 6 × 7 ÷ 2 = 21 通りあり、LCP の合計 4 を引くと、異なる部分文字列は 17 個です。</li>
+  <li><strong>最長の繰り返し部分文字列：</strong>2 回以上現れる部分文字列は、必ず 2 つの接尾辞の共通の先頭です。そしていちばん長いものは、並べたあとで隣り合う 2 つの接尾辞の間に現れます。ですから答えは LCP 配列の最大値で、「papaya」では「pa」です。</li>
+  <li><strong>2 つの文字列の最長共通部分文字列：</strong>2 つの文字列を、どちらにも現れない記号でつなぎ、接尾辞配列と LCP 配列を作ります。そして「隣り合っていて、しかも別々の文字列から来た」接尾辞の間で、最大の LCP を探します。</li>
+</ul>
+<h3>どうやって作るのか</h3>
+<p>いちばん直接的な方法は <var>n</var> 個の接尾辞をそのまま並べ替えることですが、2 つの接尾辞を 1 回比べるのに O(<var>n</var>) 文字かかることがあり、全体で O(<var>n</var><sup>2</sup> log <var>n</var>) になります。簡単で十分に速い改良として、<strong>ダブリング（prefix doubling）</strong>があります。</p>
+<ol>
+  <li>まず各接尾辞の 1 文字目だけを見て、順位をつけます（同じ文字なら同じ順位）。</li>
+  <li>次に最初の 2 文字を見ます。最初の 2 文字の大小は、「1 文字目の順位、2 文字目の順位」という数の組で決められます。</li>
+  <li>さらに最初の 4 文字を見ます。「最初の 2 文字の順位、その次の 2 文字の順位」という組で決めます。その次は 8、16……と続きます。</li>
+  <li>1 回ごとに長さが 2 倍になるので、O(log <var>n</var>) 回のあとには、どの接尾辞も順位が異なるようになり、並べ替えが完成します。</li>
+</ol>
+<p>各回でふつうのソートを使うと O(<var>n</var> log <var>n</var>)、全体で O(<var>n</var> log<sup>2</sup> <var>n</var>) です。ノートブックではこのやり方で書いています。各回を<a href="../../../ja/sorting/linear-time-sorting/">基数ソート</a>に変えれば O(<var>n</var> log <var>n</var>) まで下げられます。O(<var>n</var>) でできる、より高度な方法もあります。</p>
+<p>LCP 配列は、Kasai らが提案した方法で O(<var>n</var>) で計算できます。鍵となる観察はこうです。開始位置 <var>i</var> の接尾辞と、並べた順でその次にある接尾辞との共通の先頭が長さ <var>h</var> なら、両方から 1 文字目を取り除くと、開始位置 <var>i</var> + 1 の接尾辞と、それより後ろに並ぶある接尾辞とは、少なくとも <var>h</var> − 1 文字が共通です。ですから「元の文字列の順」に接尾辞を処理していくと、共通の長さは 1 回ごとに多くても 1 しか減らず、増える回数の合計は 2<var>n</var> を超えません。これもまた償却解析の例です。</p>
+
+<h2 id="s8">どれを選べばよいか</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>前処理</th><th>照合の時間</th><th>向いている場面</th></tr></thead>
+  <tbody>
+    <tr><td>素朴法</td><td>不要</td><td>O((<var>n</var> − <var>m</var> + 1) <var>m</var>)</td><td>データが小さい、ふつうのテキスト。いちばん間違えにくい</td></tr>
+    <tr><td>ラビン–カープ法</td><td>O(<var>m</var>)</td><td>期待値 O(<var>n</var> + <var>m</var>)、最悪 O(<var>n</var><var>m</var>)</td><td>たくさんのパターンを同時に探す、部分文字列が同じかを比べる</td></tr>
+    <tr><td>有限オートマトン</td><td>O(<var>m</var> |Σ|)</td><td>O(<var>n</var>)</td><td>アルファベットが小さい、たとえば DNA やビット列</td></tr>
+    <tr><td>KMP 法</td><td>O(<var>m</var>)</td><td>O(<var>n</var>)</td><td>いちばんよく使われる線形時間の方法。周期やボーダーも求められる</td></tr>
+    <tr><td>接尾辞配列＋LCP</td><td>O(<var>n</var> log<sup>2</sup> <var>n</var>)</td><td>1 回の検索あたり O(<var>m</var> log <var>n</var>)</td><td>テキストが固定で何度も検索する、部分文字列に関するさまざまな集計</td></tr>
+  </tbody>
+</table></div>
+<p>実際には、プログラミング言語に組み込まれた文字列検索（たとえば Python の <code>str.find</code>）がたいていとても速いので、ふだんはそれを呼べば十分です。これらのアルゴリズムを学ぶ価値は、組み込み関数では歯が立たない問題、たとえば文字列の周期を求める、いちばん長い回文の先頭を探す、異なる部分文字列を数える、といった問題に出会ったときに、どの道具を取り出せばよいかがわかることにあります。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch32-string-matching.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">prefix_function</span>(p):
+    <span class="tok-s">&quot;&quot;&quot;π 表を返す：pi[i] は p[:i + 1] の中で、先頭でもあり末尾でもある（全体は除く）部分のいちばん長い長さ。&quot;&quot;&quot;</span>
+    pi = [<span class="tok-n">0</span>] * <span class="tok-b">len</span>(p)
+    k = <span class="tok-n">0</span>                                   <span class="tok-c"># いまのいちばん長いボーダーの長さ</span>
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(p)):
+        <span class="tok-k">while</span> k &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> p[i] != p[k]:
+            k = pi[k - <span class="tok-n">1</span>]                   <span class="tok-c"># 延ばせなかった：次に短い候補に替える</span>
+        <span class="tok-k">if</span> p[i] == p[k]:
+            k += <span class="tok-n">1</span>
+        pi[i] = k
+    <span class="tok-k">return</span> pi
+
+
+<span class="tok-k">def</span> <span class="tok-f">kmp_search</span>(text, pattern):
+    <span class="tok-s">&quot;&quot;&quot;text の中で pattern が現れる開始位置をすべて返す（重なってもよい）。時間は O(n + m)。&quot;&quot;&quot;</span>
+    pi = prefix_function(pattern)
+    m, q, found = <span class="tok-b">len</span>(pattern), <span class="tok-n">0</span>, []
+    <span class="tok-k">for</span> i, ch <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(text):
+        <span class="tok-k">while</span> q &gt; <span class="tok-n">0</span> <span class="tok-k">and</span> ch != pattern[q]:
+            q = pi[q - <span class="tok-n">1</span>]                   <span class="tok-c"># パターンを右へずらす。i は戻らない</span>
+        <span class="tok-k">if</span> ch == pattern[q]:
+            q += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> q == m:
+            found.append(i - m + <span class="tok-n">1</span>)
+            q = pi[q - <span class="tok-n">1</span>]                   <span class="tok-c"># 次を探し続ける（重なってもよい）</span>
+    <span class="tok-k">return</span> found
+
+
+<span class="tok-k">def</span> <span class="tok-f">rabin_karp</span>(text, pattern, base=<span class="tok-n">256</span>, mod=<span class="tok-n">1_000_000_007</span>):
+    <span class="tok-s">&quot;&quot;&quot;ローリングハッシュで pattern が現れる開始位置をすべて見つける。指紋が同じときは 1 文字ずつ確かめる。&quot;&quot;&quot;</span>
+    n, m = <span class="tok-b">len</span>(text), <span class="tok-b">len</span>(pattern)
+    <span class="tok-k">if</span> m &gt; n:
+        <span class="tok-k">return</span> []
+    h = <span class="tok-b">pow</span>(base, m - <span class="tok-n">1</span>, mod)               <span class="tok-c"># 最上位の桁の重み</span>
+    p = t = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> k <span class="tok-k">in</span> <span class="tok-b">range</span>(m):                      <span class="tok-c"># まずパターンと最初のウィンドウの指紋を計算する</span>
+        p = (p * base + <span class="tok-b">ord</span>(pattern[k])) % mod
+        t = (t * base + <span class="tok-b">ord</span>(text[k])) % mod
+    found = []
+    <span class="tok-k">for</span> s <span class="tok-k">in</span> <span class="tok-b">range</span>(n - m + <span class="tok-n">1</span>):
+        <span class="tok-k">if</span> p == t <span class="tok-k">and</span> text[s:s + m] == pattern:   <span class="tok-c"># 指紋が同じでも、1 文字ずつ確かめる</span>
+            found.append(s)
+        <span class="tok-k">if</span> s &lt; n - m:                       <span class="tok-c"># 次のウィンドウへ：いちばん左を除き、いちばん右を足す</span>
+            t = ((t - <span class="tok-b">ord</span>(text[s]) * h) * base + <span class="tok-b">ord</span>(text[s + m])) % mod
+    <span class="tok-k">return</span> found</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>文字列照合（String Matching）</strong><span>ch32-string-matching.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch32-string-matching.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch32-string-matching.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch32-string-matching.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch32-string-matching.ipynb" download="ch32-string-matching.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s9">練習問題</h2>
+<details class="exercise">
+  <summary>パターン「abacabab」の π 表を書いてください。</summary>
+  <p>1 マスずつ進めます。π[0] = 0。「ab」には同じ先頭と末尾がないので π[1] = 0。「aba」は先頭も末尾も a なので π[2] = 1。「abac」は c で終わり、先頭は c ではないので π[3] = 0。「abaca」は π[4] = 1（a）。「abacab」は π[5] = 2（ab）。「abacaba」は π[6] = 3（aba）。</p>
+  <p>最後のマス「abacabab」：長さ 3 のボーダー「aba」を延ばしたいので、<var>P</var>[7] = b と <var>P</var>[3] = c を比べると違います。π[2] = 1 に下がり、<var>P</var>[7] = b と <var>P</var>[1] = b を比べると同じなので、π[7] = 2（ab）です。答えは [0, 0, 1, 0, 1, 2, 3, 2] です。</p>
+</details>
+<details class="exercise">
+  <summary>「aaaaaaab」から「aab」を探すとき、素朴法と KMP 法ではそれぞれ何回比較するでしょうか。</summary>
+  <p>素朴法：開始位置 0 から 4 では、毎回 a、a が一致し、3 文字目の a と b が違うので、それぞれ 3 回比べて計 15 回です。開始位置 5 は「aab」で、3 回比べて見つかります。全部で 18 回です。</p>
+  <p>KMP 法：パターンの π 表は [0, 1, 0] です。最初の 2 つの a が一致します（2 回）。そのあとは a を 1 つ読むたびに、まず b と比べて失敗し、π[1] = 1 に下がってから a と a を比べて成功するので、1 文字につき 2 回です。<var>T</var>[2] から <var>T</var>[6] までの 5 文字で 10 回です。最後の b は <var>P</var>[2] = b と同じで 1 回、位置 5 が見つかります。全部で 13 回です。テキストのどの文字も比べられるのは多くても 2 回なので、2<var>n</var> = 16 回を超えることはありません。</p>
+</details>
+<details class="exercise">
+  <summary>10 進数で <var>q</var> = 7 のラビン–カープ法を使い、<var>T</var> = 4152698 から <var>P</var> = 26 を探すとき、偽ヒットが起きる開始位置はどこでしょうか。</summary>
+  <p>パターンの指紋は 26 mod 7 = 5 です。6 つのウィンドウは順に 41、15、52、26、69、98 で、7 で割った余りはそれぞれ 6、1、3、5、6、0 です。指紋が 5 なのは開始位置 3 だけで、1 文字ずつ確かめると本当に答えなので、今回は偽ヒットが<strong>ありません</strong>。</p>
+  <p>本文の <var>q</var> = 11 の例と比べると、15 と 26 はどちらも 11 で割ると 4 余るので、開始位置 1 で偽ヒットが起きていました。どの位置がぶつかるかは、<var>q</var> の選び方しだいです。<var>q</var> が大きいほど、ぶつかる確率は小さくなります。</p>
+</details>
+<details class="exercise">
+  <summary>文字列の最小の周期が <var>n</var> − π[<var>n</var> − 1]（それが <var>n</var> を割り切るなら）になるのはなぜでしょうか。</summary>
+  <p><var>L</var> = π[<var>n</var> − 1]、<var>k</var> = <var>n</var> − <var>L</var> とします。長さ <var>L</var> の先頭が長さ <var>L</var> の末尾に等しいことを、1 文字ずつの関係で書くと、0 ≤ <var>i</var> &lt; <var>L</var> のすべてについて <var>s</var>[<var>i</var>] = <var>s</var>[<var>i</var> + <var>k</var>] です。つまり、文字列を右へ <var>k</var> マスずらすと、重なった部分が完全に一致します。<var>k</var> が <var>n</var> を割り切るなら、先頭から <var>k</var> 文字ずつ区切ると、どの区切りも 1 つ前と同じなので、文字列は最初の <var>k</var> 文字を <var>n</var> / <var>k</var> 回くり返したものです。</p>
+  <p>しかもこれが最小です。もっと小さい <var>k'</var> でも、文字列が最初の <var>k'</var> 文字のくり返しになっているなら、長さ <var>n</var> − <var>k'</var> の先頭が同じ長さの末尾に等しく、<var>L</var> より長いボーダーがあることになって、π の定義と矛盾します。<var>k</var> が <var>n</var> を割り切らないとき答えが必ず <var>n</var> になる理由には、Fine–Wilf の補題と呼ばれるものが必要なので、ここでは結論だけ述べます。そのとき文字列は、どんなに短い断片のくり返しでもきっちり作ることはできません。これがまさに、ノートブックのチャレンジ問題と UVa 455 の解き方です。</p>
+</details>
+<details class="exercise">
+  <summary>接尾辞配列と LCP 配列を使って、「aaaa」の異なる部分文字列の個数を求めてください。</summary>
+  <p>「aaaa」の 4 つの接尾辞を並べると a、aa、aaa、aaaa で、接尾辞配列は [3, 2, 1, 0] です。隣り合う 2 つの共通の先頭の長さは 1、2、3 です。</p>
+  <p>「開始位置と長さ」の選び方は全部で 4 × 5 ÷ 2 = 10 通りあり、LCP の合計 1 + 2 + 3 = 6 を引くと、異なる部分文字列は 4 個です。a、aa、aaa、aaaa で、直接書き出した結果と一致します。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/4/455.pdf">UVa 455 - Periodic Strings</a><span class="p-algo">KMP の接頭辞関数 π（接頭辞と接尾辞が一致する最長の長さから最小周期が決まる）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva455_periodic_strings.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/">28. Find the Index of the First Occurrence in a String</a><span class="p-algo">KMP 法による文字列照合（接頭辞関数 π）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0028_find_the_index_of_the_first_occurrence_in_a_string.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shortest-palindrome/">214. Shortest Palindrome</a><span class="p-algo">KMP の接頭辞関数 π（回文になっている最長の先頭部分を探す）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0214_shortest_palindrome.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s10">次に読むもの</h2>
+<p>文字列照合を通して、同じ問題にもいろいろな見方があることがわかりました。力ずくで比べる、指紋でふるいにかける、オートマトンで状態を覚える、π 表でボーダーを覚える、あるいは先にテキストを整理しておく。次の章の<a href="../../../ja/topics/machine-learning/">機械学習のアルゴリズム</a>では、まったく違う方向へ進みます。私たちがコンピュータにルールを教えるのではなく、コンピュータにデータから自分で規則性を見つけさせるのです。平面上の点や線分、多角形を先に見てみたいなら、補足の章の<a href="../../../ja/topics/computational-geometry/">計算幾何学</a>を続けて読むのもおすすめです。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch32"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/topics/number-theory/"><small>前へ · 第 31 章</small><span>整数論のアルゴリズム</span></a><a class="next" href="../../../ja/topics/machine-learning/"><small>次へ · 第 33 章</small><span>機械学習</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">問題と記号</a></li><li><a href="#s3">素朴法</a></li><li><a href="#s4">ラビン–カープ法：指紋でふるいにかける</a></li><li><a href="#s5">有限オートマトン</a></li><li><a href="#s6">KMP 法と π 表</a></li><li><a href="#s7">接尾辞配列と LCP 配列</a></li><li><a href="#s8">どれを選べばよいか</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s9">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s10">次に読むもの</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

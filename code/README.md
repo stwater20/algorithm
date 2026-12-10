@@ -12,6 +12,7 @@
 | [`templates/`](templates/) | 可以直接複製使用的解題模板（快速輸入輸出、二分搜尋、BFS、Dijkstra、並查集、DP、數論、字串……） |
 | [`tests/`](tests/) | 一次檢查上面全部的測試 |
 | [`notebooks/en/`](notebooks/en/)、[`templates/en/`](templates/en/) | 英文版的筆記本（練習版與 `solutions/` 解答版）與模板；English editions of the notebooks and templates |
+| [`notebooks/ja/`](notebooks/ja/)、[`templates/ja/`](templates/ja/) | 日文版的筆記本與模板；ノートブックとテンプレートの日本語版 |
 
 ## 打開筆記本
 

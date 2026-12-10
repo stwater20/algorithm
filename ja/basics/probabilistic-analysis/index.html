@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>確率的解析と乱択アルゴリズムをやさしく解説：雇用問題・指示確率変数・Fisher–Yates シャッフル・誕生日問題｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="確率的解析と乱択アルゴリズムを、動かせるシミュレーションで理解します。雇用問題（引っ越し問題）と調和級数、指示確率変数と期待値の線形性、公平な Fisher–Yates シャッフルと素朴なシャッフルのかたより、誕生日問題、ボールと箱、クーポン収集、連続する表、一度しか選べないときの 1/e の法則まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/basics/probabilistic-analysis/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/basics/probabilistic-analysis/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/basics/probabilistic-analysis/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/basics/probabilistic-analysis/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/basics/probabilistic-analysis/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="確率的解析と乱択アルゴリズム">
+<meta property="og:description" content="確率的解析と乱択アルゴリズムを、動かせるシミュレーションで理解します。雇用問題（引っ越し問題）と調和級数、指示確率変数と期待値の線形性、公平な Fisher–Yates シャッフルと素朴なシャッフルのかたより、誕生日問題、ボールと箱、クーポン収集、連続する表、一度しか選べないときの 1/e の法則まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/basics/probabilistic-analysis/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/probability.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "確率的解析と乱択アルゴリズム",
+   "description": "確率的解析と乱択アルゴリズムを、動かせるシミュレーションで理解します。雇用問題（引っ越し問題）と調和級数、指示確率変数と期待値の線形性、公平な Fisher–Yates シャッフルと素朴なシャッフルのかたより、誕生日問題、ボールと箱、クーポン収集、連続する表、一度しか選べないときの 1/e の法則まで。",
+   "url": "https://algorithm.sectools.tw/ja/basics/probabilistic-analysis/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "確率と乱択",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT21M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "確率と乱択",
+     "item": "https://algorithm.sectools.tw/ja/basics/probabilistic-analysis/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch05" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../basics/probabilistic-analysis/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/basics/probabilistic-analysis/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/basics/probabilistic-analysis/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05" aria-current="page"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-I">第 I 部　基礎</a></li><li aria-current="page">確率と乱択</li></ol></nav>
+<p class="eyebrow">第 5 章 · 第 I 部 基礎</p>
+<h1>確率的解析と乱択アルゴリズム</h1>
+<p class="en" lang="en">Probabilistic Analysis and Randomized Algorithms</p>
+<ul class="chips"><li>約 21 分</li><li>インタラクティブ図解 × 4</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">ここまでアルゴリズムを解析するときは、いつも「最悪の場合にどれくらい時間がかかるか」を問いかけてきました。でも実際には、最悪の場合はめったに起こらず、ふだんの動きはずっと良いことがよくあります。この章で学ぶのは、もう一つの見方です。入力をランダムなものと考えて、アルゴリズムの「平均的な」ふるまいを計算します。さらに一歩進んで、アルゴリズム自身にサイコロを振らせ、不運がわざと狙ってやってくることができないようにします。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>あなたは仕事で新しい街に来たばかりで、住む家を探しています。不動産屋さんは、これから毎週末に 1 軒ずつ家を案内するので、見たその場で借りるかどうか決めてほしいと言います。現実的なあなたは、自分にひとつルールを課しました。<strong>いま住んでいる家より良ければ、引っ越す</strong>。最初の 1 軒には必ず入居し（野宿するわけにはいきませんから）、そのあとはもっと良い家に出会うたびに引っ越します。</p>
+<p>家を見ること自体にはほとんどお金がかかりませんが、引っ越しは高くつきます。引っ越し業者を頼み、新しい敷金を払い、インターネットも申し込み直さなければなりません。そこで心配になってきます。このルールだと、全部で何回引っ越すことになるのだろう？</p>
+<p>最悪の場合は簡単に想像できます。不動産屋さんがたまたま「1 軒ごとに前より良くなる」順番で案内したら、毎週末引っ越すことになり、見た軒数だけ引っ越します。でもふつう、不動産屋さんはそんな順番にはしません。家が出てくる順番は、ランダムに近いものです。では「平均すると」何回引っ越すのでしょうか？答えを聞くとほっとするはずです。100 軒見るとしても、平均の引っ越し回数は 5 回を少し超える程度です。この章はこの問題から出発して、確率的解析の基本的な道具をいくつか紹介していきます。</p>
+
+<h2 id="s2">引っ越し問題</h2>
+<p>アルゴリズムの本では、この問題はよく<strong>雇用問題（hiring problem）</strong>と呼ばれます。応募者を一人ずつ面接し、いまの社員より良い人がいれば入れ替える、という問題です。ここでは家探し版で考えますが、理屈はまったく同じです。ルールを Python で書くと、下のインタラクティブ図解の横にある <code>count_moves</code> になります。<code>best</code> でいま住んでいる家の良さを覚えておき、1 軒見るたびにそれと比べ、<code>moves</code> で引っ越した回数を数えます。<code>rand_int(lo, hi)</code> や <code>scores</code> などの名前は、ノートブックの書き方とまったく同じです。</p>
+<p>家を 1 軒見るコストを <var>c</var><sub>見</sub>（小さい）、1 回引っ越すコストを <var>c</var><sub>引</sub>（大きい）とします。<var>n</var> 軒見て <var>m</var> 回引っ越したら、総コストは <var>n</var> · <var>c</var><sub>見</sub> + <var>m</var> · <var>c</var><sub>引</sub> です。最初の項はどうやっても避けられないので、本当に気になるのは <var>m</var> です。最悪の場合は <var>m</var> = <var>n</var>、最良の場合は <var>m</var> = 1（最初の家がいちばん良い）です。</p>
+<p>「平均」を語るには、まず「何について平均をとるのか」をはっきりさせる必要があります。ここではひとつの仮定を置きます。<strong>家が出てくる順番はランダムである</strong>、つまり <var>n</var> 軒の家の並べ方 <var>n</var>! 通りが、どれも同じ確率で起こるということです。このように「入力がある確率分布に従うと仮定して、期待されるふるまいを計算する」方法を、<strong>確率的解析（probabilistic analysis）</strong>といいます。</p>
+
+<h3>インタラクティブ図解：1 軒ずつ家を見る</h3>
+<p>マスの数字は、あなたが心の中でつけた各家の点数で、まだ見ていない家は「?」になっています。黄色は今週末に見た家、青緑はいま住んでいる家、水色は前に住んでいて引っ越した家で、下の小さな文字は何回目の引っ越しかを記録しています。一通り見たら、「いちばん不運」と「いちばん幸運」の順番も試してみてください。さらに「ランダムな順番を 2000 通り試す」を押して、平均で何回引っ越すかを見て、下で導く理論値と比べてみましょう。</p>
+<figure class="viz" data-viz="ch05-hiring">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 週末ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="引っ越し問題の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">count_moves</span>(scores):</li><li>    best = <span class="tok-b">float</span>(<span class="tok-s">&quot;-inf&quot;</span>)     <span class="tok-c"># いま住んでいる家の点数</span></li><li>    moves = <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> s <span class="tok-k">in</span> scores:         <span class="tok-c"># 1 週末に 1 軒見る</span></li><li>        <span class="tok-k">if</span> s &gt; best:         <span class="tok-c"># いま住んでいる家より良い</span></li><li>            best = s         <span class="tok-c"># 引っ越す（お金がかかる）</span></li><li>            moves += <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> moves</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h2 id="s3">指示確率変数</h2>
+<p>平均の引っ越し回数を求めるいちばん素直な方法は、<var>n</var>! 通りの順番をすべて書き出し、それぞれで引っ越し回数を数えて平均をとることです。<var>n</var> = 3 ならまだ手で計算できますが、<var>n</var> = 10 では 300 万通りを超え、もう手計算でできることではありません。もっと賢い道具が必要です。名前は少し長くて<strong>指示確率変数（indicator random variable）</strong>といいますが、考え方はとても素朴です。</p>
+<aside class="callout def"><p class="callout-title">定義</p><p>事象 <var>A</var> に対して、その指示確率変数 I{<var>A</var>} は、<var>A</var> が起きたとき 1、起きなかったとき 0 になります。</p></aside>
+<p>小さなランプのようなものだと思ってください。事象が起きれば点灯し、起きなければ消えたままです。このランプにはとても便利な性質があります。<strong>ランプの期待値は、事象が起きる確率にちょうど等しい</strong>、つまり E[I{<var>A</var>}] = P(<var>A</var>) です。理由は単純で、値は 1 と 0 の二つしかないので、期待値は 1 · P(<var>A</var>) + 0 · P(起きない) = P(<var>A</var>) になるからです。</p>
+<p>これと組み合わせて使う道具が<strong>期待値の線形性（linearity of expectation）</strong>です。<var>X</var> と <var>Y</var> のあいだに関係があってもなくても、E[<var>X</var> + <var>Y</var>] = E[<var>X</var>] + E[<var>Y</var>] は必ず成り立ちます。この性質の威力は「関係があってもなくても」というところにあります。多くの確率変数は互いに複雑にからみ合っていて、その和の分布を直接求めるのはとても大変ですが、期待値なら一つずつ別々に計算して足し合わせればよいのです。</p>
+<p>ウォーミングアップの例を見てみましょう。公平なコインを <var>n</var> 回投げると、平均で何回表が出るでしょうか？<var>X</var><sub><var>i</var></sub> = I{<var>i</var> 回目が表} とすると、表の総数は <var>X</var> = <var>X</var><sub>1</sub> + … + <var>X</var><sub><var>n</var></sub> です。それぞれ E[<var>X</var><sub><var>i</var></sub>] = 1/2 なので、足し合わせて E[<var>X</var>] = <var>n</var>/2 です。この技を使わないと、まず「ちょうど <var>k</var> 回表が出る」確率を求め、二項係数を含む和を計算しなければならず、ずっと面倒です。</p>
+
+<h3>ランプで引っ越し回数を数える</h3>
+<p>引っ越し問題に戻りましょう。家 1 軒ごとに小さなランプを置きます。</p>
+<div class="formula"><var>X</var><sub><var>i</var></sub> = I{<var>i</var> 軒目の家で引っ越す}、引っ越しの総回数 <var>X</var> = <var>X</var><sub>1</sub> + <var>X</var><sub>2</sub> + … + <var>X</var><sub><var>n</var></sub></div>
+<p><var>i</var> 軒目の家で引っ越すのは、それが前の <var>i</var> − 1 軒のどれよりも良いとき、つまり「最初の <var>i</var> 軒の中でいちばん良い家」であるときだけです。ランダムな順番では、最初の <var>i</var> 軒もランダムに並んでいるので、その中でいちばん良い家が <var>i</var> 個の位置のどこにあるかは等しく起こりやすく、最後の位置にある確率は 1/<var>i</var> です。したがって E[<var>X</var><sub><var>i</var></sub>] = 1/<var>i</var> で、足し合わせると次のようになります。</p>
+<div class="formula">E[<var>X</var>] = 1 + 1/2 + 1/3 + … + 1/<var>n</var> = <var>H</var><sub><var>n</var></sub> = ln <var>n</var> + O(1)</div>
+<p>この和は<strong>調和級数（harmonic series）</strong>と呼ばれ、とてもゆっくりとしか増えません。<var>n</var> = 10 でおよそ 2.93、<var>n</var> = 100 でおよそ 5.19、<var>n</var> = 100 万でもたった 14.4 くらいです（なぜ ln <var>n</var> とほぼ同じになるのかは、<a href="../../../ja/math/summations/">付録 A</a> にわかりやすい図があります）。つまりランダムな順番なら、引っ越しの平均総コストは O(<var>c</var><sub>引</sub> · ln <var>n</var>) で、最悪の場合の O(<var>c</var><sub>引</sub> · <var>n</var>) よりずっと良いのです。</p>
+<aside class="callout warn"><p class="callout-title">よくある間違い</p><p>線形性が成り立つのは「足し算」だけです。E[<var>X</var> · <var>Y</var>] = E[<var>X</var>] · E[<var>Y</var>] は一般には<strong>成り立ちません</strong>。<var>X</var> と <var>Y</var> が独立なときに限ります。また、ここでの <var>X</var><sub><var>i</var></sub> は実は互いに関係しています（たとえば 2 軒目で引っ越したかどうかで、そのあとの比較の基準が変わります）。それでも、その関係をまったく扱わなくて済むところが、線形性のいちばんありがたいところです。</p></aside>
+
+<h2 id="s4">乱択アルゴリズム：ランダムさを自分で作る</h2>
+<p>確率的解析には弱点がひとつあります。「入力がランダムである」という仮定に頼っていることです。もし不動産屋さんが仲介手数料を何回も稼ぎたくて、わざと悪い家から良い家の順に案内したら？平均の保証はなくなってしまいます。</p>
+<p>解決法は意外なほど簡単です。<strong>入力の順番を信用せず、自分でシャッフルする</strong>のです。不動産屋さんがまず <var>n</var> 軒の家のリストを渡してくれて、見る順番はあなたが決められるとしましょう。リストを公平に一度シャッフルしてから、その順番で見に行きます。こうすれば、リストがもともとどう並んでいても、あなたが見る順番はランダムになり、平均の引っ越し回数は <var>H</var><sub><var>n</var></sub> だと保証されます。</p>
+<p>このように「アルゴリズムの中でランダムな選択を使う」アルゴリズムを、<strong>乱択アルゴリズム（randomized algorithm）</strong>といいます。確率的解析とのちがいは微妙ですが、大切です。</p>
+<ul>
+  <li>確率的解析が言うのは、<strong>もし</strong>入力がランダムなら、平均のふるまいはこうなる、ということです。悪い入力はやはり存在し、それがあまり現れないと仮定しているだけです。</li>
+  <li>乱択アルゴリズムが言うのは、<strong>どんな</strong>入力に対しても、アルゴリズムが自分でサイコロを振ったあとの期待されるふるまいはこうなる、ということです。特定の入力でかならず悪くなる、ということはありません。悪くなるのはサイコロの目が悪かったときだけで、それは確率の小さいできごとです。</li>
+</ul>
+<p>乱択アルゴリズムの期待される時間を<strong>期待実行時間（expected running time）</strong>、確率的解析で得られるものを<strong>平均時の実行時間（average-case running time）</strong>と呼びます。<a href="../../../ja/sorting/quick-sort/">クイックソート</a>で見た「ピボットをランダムに選ぶ」のも同じ考え方で、「すでに整列済みのデータ」のような入力に遅くさせる隙を与えません。</p>
+
+<h2 id="s5">公平なシャッフル：Fisher–Yates</h2>
+<p>リストを「公平に」シャッフルするとは、<var>n</var>! 通りの並べ方のどれもが 1/<var>n</var>! の確率で現れるということです。いちばんよく使われる方法は Fisher–Yates のシャッフル（Knuth シャッフルとも呼ばれます）です。最後の位置から前に向かって、1 か所ずつ決めていきます。位置 <var>i</var> の番になったら、まだ決まっていない位置 0〜<var>i</var> から公平に <var>j</var> を 1 つ引き、A[<var>i</var>] と A[<var>j</var>] を入れ替えます。入れ替えたあと、位置 <var>i</var> は確定し、もう動きません。</p>
+<figure class="viz" data-viz="ch05-fisher-yates">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="Fisher–Yates シャッフルの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">fisher_yates</span>(a, rand_int):</li><li>    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(a) - <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):</li><li>        j = rand_int(<span class="tok-n">0</span>, i)         <span class="tok-c"># 0〜i から公平に引く</span></li><li>        a[i], a[j] = a[j], a[i]    <span class="tok-c"># 位置 i が確定する</span></li><li>    <span class="tok-k">return</span> a</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h3>なぜ公平なのか？</h3>
+<p>見方は二つあり、どちらも知っておく価値があります。</p>
+<p><strong>数えてみる見方。</strong>全体で <var>n</var> − 1 回くじを引きます。1 回目は <var>n</var> 通り、2 回目は <var>n</var> − 1 通り……最後は 2 通りなので、「引き方」は全部で <var>n</var> × (<var>n</var> − 1) × … × 2 = <var>n</var>! 通りあり、どれも確率 1/<var>n</var>! です。次に、引き方がちがえば必ずちがう並びになることに注目します（最後の位置から比べていくと、最初に引いた値がちがうステップで、その位置には別のカードが入り、そのあと二度と変わりません）。<var>n</var>! 通りの引き方が <var>n</var>! 通りの異なる並べ方にちょうど一対一で対応するので、どの並べ方の確率も 1/<var>n</var>! です。</p>
+<p><strong>1 か所ずつ見る見方。</strong>最後の位置について、どのカードも引かれてそこへ移る確率は 1/<var>n</var> です。最後から 2 番目の位置にあるカードが入るには、「1 回目に引かれず」（確率 (<var>n</var> − 1)/<var>n</var>）、かつ「2 回目に引かれる」（確率 1/(<var>n</var> − 1)）必要があり、かけるとやはり 1/<var>n</var> です。こうして順に考えていくと、どのカードがどの位置に入る確率も同じになります。ここで「<var>j</var> は <var>i</var> と等しくてもよい」ことに特に注意してください。カードはその場にとどまることもできるのです。この選択肢がなければ、もともと位置 <var>i</var> にあったカードは決してそこに残れず、シャッフルは公平でなくなります。</p>
+<p>Fisher–Yates は Θ(<var>n</var>) の時間で済み、追加の領域もいらないので、実務での標準的な方法です。Python の <code>random.shuffle</code> もこれを使っています。別の方法として、各要素にランダムな「優先度」（たとえば 0 から 1 のあいだの実数）を引いてから、優先度の順にソートするやり方もあります。引く範囲が十分広く、ほとんど重ならなければこれも公平ですが、ソートに Θ(<var>n</var> log <var>n</var>) かかるので遅くなります。</p>
+
+<h3>素朴なシャッフルが公平でない理由</h3>
+<p>はじめてシャッフルを書く人の多くは、「どの位置も<strong>任意の</strong>位置と入れ替える」と書きます。<var>i</var> を 0 から <var>n</var> − 1 まで動かし、毎回 <var>j</var> を 0〜<var>n</var> − 1 から引くのです。こちらのほうが「よく混ざる」ように見えますが、実はかえって公平ではありません。</p>
+<p>やはり数えてみるとわかります。この書き方では、<var>n</var> 通りのくじを <var>n</var> 回引くので、同じくらい起こりやすい引き方が <var>n</var><sup><var>n</var></sup> 通りあり、それを <var>n</var>! 通りの並べ方に配ることになります。<var>n</var> = 3 なら、27 通りの引き方を 6 通りの並べ方に配りますが、27 ÷ 6 は整数ではないので、全員に同じ数ずつ配ることはできません。実際には 3 通りの並べ方が 5 回ずつ、残りの 3 通りが 4 回ずつになります。差は大きくありませんが、まぎれもないかたよりです。オンラインポーカーや抽選のプログラムを書いているなら、このかたよりを悪用されるかもしれません。下の図では二つの方法を並べて比べています。「実際に 30000 回ずつシャッフル」を押して、自分の目で確かめることもできます。</p>
+<figure class="viz" data-viz="ch05-shuffle-bias">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">図解が読み込まれると、ここで二つのシャッフルのちがいを説明します。</p>
+  <noscript><p>このインタラクティブ図解を使うには JavaScript が必要です。でも、上の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h2 id="s6">誕生日問題</h2>
+<p>部屋に何人いれば、「誕生日が同じ二人がいる」確率が半分を超えるでしょうか？一年は 365 日あるので、直感では 100 人以上と思う人が多いでしょう。本当の答えはたった <strong>23 人</strong>です。</p>
+<p>先に反対の確率、つまり「全員の誕生日がばらばら」である確率を求めるほうが簡単です。1 人目は何日でもかまいません。2 人目は 1 日を避ける必要があり、確率は 364/365。3 人目は 2 日を避ける必要があり、確率は 363/365……。それぞれの人の誕生日が独立に、365 日のどれかに均等に決まる（2 月 29 日はとりあえず考えない）と仮定すると、<var>k</var> 人全員がばらばらである確率は</p>
+<div class="formula">P(全員ばらばら) = (364/365) × (363/365) × … × ((365 − <var>k</var> + 1)/365)</div>
+<p>です。<var>k</var> = 23 のとき、この積はおよそ 0.493 なので、少なくとも二人の誕生日が同じである確率はおよそ 50.7% です。</p>
+<p>なぜこんなに少ない人数で足りるのでしょうか？鍵は、比べているのが「人」ではなく「二人の組」だということです。指示確率変数で見てみましょう。二人の組ごとにランプを置き、誕生日が同じなら点灯させます。それぞれの組が点灯する確率は 1/365 で、<var>k</var> 人からは <var>k</var>(<var>k</var> − 1)/2 組できるので、誕生日が重なる組は平均で <var>k</var>(<var>k</var> − 1)/730 組あります。23 人なら 253 組で平均およそ 0.69 組、28 人なら 378 組で、平均はもう 1 組を超えます。人数が 2 倍になると組の数はおよそ 4 倍になる、これが確率がこんなに速く上がる理由です。</p>
+<figure class="viz" data-viz="ch05-birthday">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">図解が読み込まれたら、人数を動かして確率がどう変わるかを見てみましょう。</p>
+  <noscript><p>このインタラクティブ図解を使うには JavaScript が必要です。でも、上の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+<p>誕生日問題は、コンピュータサイエンスではとても実用的です。データを<a href="../../../ja/data-structures/hash-tables/">ハッシュ表</a>に入れるとき、「誕生日」はハッシュ値、「365 日」は表の大きさにあたります。表がどんなに大きくても、データの量が表の大きさの平方根くらいに達すると、衝突はほぼ確実に起こります。ハッシュ表の設計でも、パスワードのハッシュで同じ値がぶつかる危険性を見積もるときでも、この見積もりが使われます。</p>
+
+<h2 id="s7">ボールと箱、クーポン収集</h2>
+<p>もう一つの定番のモデルが<strong>ボールと箱（balls and bins）</strong>です。ボールを 1 個ずつランダムに <var>b</var> 個の箱へ投げ入れます。どのボールもどの箱にも同じ確率で入り、互いに独立です。ハッシュ、負荷分散、ランダムサンプリングなど、多くの問題がこの形で描けます。</p>
+<p><strong>空の箱はいくつあるでしょうか？</strong>箱ごとにランプを置き、「空」なら点灯させます。1 回投げるとき、ある箱が選ばれない確率は 1 − 1/<var>b</var> なので、<var>n</var> 個投げたあともまだ空である確率は (1 − 1/<var>b</var>)<sup><var>n</var></sup> です。したがって空の箱の個数の期待値は <var>b</var>(1 − 1/<var>b</var>)<sup><var>n</var></sup> です。ボールと箱が同じ数（<var>n</var> = <var>b</var>）のとき、(1 − 1/<var>n</var>)<sup><var>n</var></sup> はおよそ 1/<var>e</var> ≈ 0.368 なので、ボールが箱と同じ数だけあっても、およそ 37% の箱は空のままです。</p>
+<p><strong>すべての箱に少なくとも 1 個入るまでに、何個投げればよいでしょうか？</strong>これは言いかえると<strong>クーポン収集問題（coupon collector）</strong>です。コンビニのおまけのフィギュアが <var>n</var> 種類あり、1 回ごとにランダムに 1 種類もらえるとき、全種類そろえるには平均で何回買えばよいでしょうか？過程をいくつかの段階に分けて考えます。すでに <var>i</var> 種類持っているとき、次に新しい種類が出る確率は (<var>n</var> − <var>i</var>)/<var>n</var> なので、平均で <var>n</var>/(<var>n</var> − <var>i</var>) 回待つことになります（成功確率が <var>p</var> のことは平均 1/<var>p</var> 回試す必要があります。理由は<a href="../../../ja/math/counting-and-probability/">付録 C</a> で説明します）。すべての段階を足し合わせると次のようになります。</p>
+<div class="formula"><var>n</var>/<var>n</var> + <var>n</var>/(<var>n</var> − 1) + … + <var>n</var>/1 = <var>n</var> · <var>H</var><sub><var>n</var></sub> ≈ <var>n</var> ln <var>n</var></div>
+<p>10 種類そろえるには平均でおよそ 29 回、50 種類なら平均 225 回です。はじめのうちはほとんど毎回新しいものが出るのに、最後の 1、2 種類はなかなか出てきません。これがコレクションの大変なところです。</p>
+
+<h2 id="s8">連続する表</h2>
+<p>公平なコインを <var>n</var> 回投げると、いちばん長い「表の連続」はどれくらいの長さになるでしょうか？答えはおよそ log<sub>2</sub> <var>n</var> です。1000 回投げれば、いちばん長い連続はふつう 9 回前後、100 万回投げても 20 回前後にしかなりません。</p>
+<p>まず、長くなりすぎない理由です。ある位置から始まる長さ <var>k</var> の表の連続が現れる確率は 1/2<sup><var>k</var></sup> です。始まる位置は多くても <var>n</var> 個なので、「どこかに長さ <var>k</var> の表の連続が現れる」確率は多くても <var>n</var>/2<sup><var>k</var></sup> です（始まる位置ごとの確率を足し合わせています。この不等式は和集合上界（union bound）と呼ばれ、事象どうしが重なっていても成り立ちます）。<var>k</var> = 2 log<sub>2</sub> <var>n</var> のとき、この上界は <var>n</var>/<var>n</var><sup>2</sup> = 1/<var>n</var> で、とても小さくなります。</p>
+<p>次に、短くなりすぎない理由です。長さ <var>k</var> の表の連続が現れる回数の期待値は、およそ <var>n</var>/2<sup><var>k</var></sup> です。<var>k</var> が log<sub>2</sub> <var>n</var> より少し小さいと、この期待値は 1 より大きくなります。しかも始まる位置はたくさんあって、互いにほとんど関係がないので、実際に現れる可能性がとても高いのです。こうして、いちばん長い表の連続は log<sub>2</sub> <var>n</var> の近くに落ち着きます。ノートブックの実験では、シミュレーションの結果が log<sub>2</sub> <var>n</var> にとても近くなることを確かめられます。</p>
+<p>この結果は、やさしい注意も与えてくれます。表が長く続いたり（あるいは幸運や不運が続いたり）しても、特別な理由があるとは限りません。十分に長いランダムな列の中では、長さ log<sub>2</sub> <var>n</var> くらいの偶然は、もともと起こるものなのです。</p>
+
+<h2 id="s9">一度しか引っ越せない家探し</h2>
+<p>家探しに戻りましょう。今度はルールが変わります。引っ越しは一度しかできません。家主さんたちは引く手あまたで、見たその場で借りなかった家はほかの人に取られてしまいます。そしてあなたは、<var>n</var> 軒全体の中でいちばん良い家を一度で借りたいと思っています。このように「データが一つずつ現れ、その場で決めなければならず、あとから取り消せない」問題を<strong>オンライン（online）</strong>問題といいます。</p>
+<p>シンプルで美しい戦略があります。<strong>最初の <var>k</var> 軒は見るだけで借りず</strong>、その中のいちばん良い点数を覚えておきます。そのあと、この点数を超える家に初めて出会ったら、すぐに借ります（ずっと出会わなければ、最後の 1 軒を借りるしかありません）。<var>k</var> はいくつにすればよいでしょうか？小さすぎると観察が足りず、ふつうの家にあっさりつられてしまいます。大きすぎると、いちばん良い家を観察期間中に見逃してしまう可能性が高くなります。</p>
+<p>成功する確率を計算してみましょう。いちばん良い家が <var>i</var> 番目にある確率は 1/<var>n</var> です。それが観察期間中（<var>i</var> ≤ <var>k</var>）にあれば、必ず失敗します。観察期間のあとにあるなら、成功するのは「最初の <var>i</var> − 1 軒の中でいちばん良い家が観察期間の中にある」ときに限ります。そうであれば、<var>k</var> + 1 軒目から <var>i</var> − 1 軒目までの家は観察期間の基準を超えられず、<var>i</var> 軒目まで待ち続けることになるからです。そうなる確率は <var>k</var>/(<var>i</var> − 1) です。すべて足し合わせると次のようになります。</p>
+<div class="formula">P(成功) = (<var>k</var>/<var>n</var>) · (1/<var>k</var> + 1/(<var>k</var> + 1) + … + 1/(<var>n</var> − 1)) ≈ (<var>k</var>/<var>n</var>) · ln(<var>n</var>/<var>k</var>)</div>
+<p><var>x</var> = <var>k</var>/<var>n</var> とおき、<var>x</var> ln(1/<var>x</var>) を最大にします。微分して 0 とおくと ln(1/<var>x</var>) = 1、つまり <var>x</var> = 1/<var>e</var> が得られます。代入し直すと、成功率も 1/<var>e</var> ≈ 37% です。結論は覚えやすいものです。<strong>まず選択肢のおよそ 37% を観察し、そのあと観察期間のどれよりも良いものに出会ったら、すぐに決める</strong>。そうすれば、およそ 37% の確率で全体の中でいちばん良いものを選べます。<var>n</var> が 10 でも 1 万でもこの確率が下がらないところが、とても驚くべき点です。</p>
+<div class="note">この結論は「秘書問題」や「37% ルール」と呼ばれることがよくあります。前提は、「いちばん良いものかどうか」だけを気にすること、そして順番がランダムであることです。現実の人生の決断はふつうこれほど単純ではありませんが、「しばらく観察して基準を作り、それから思い切って決める」という考え方は、たしかに参考になります。</div>
+
+<h2 id="s10">まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>使った道具</th><th>結論</th></tr></thead>
+  <tbody>
+    <tr><td>引っ越し問題（ランダムな順番）</td><td>指示確率変数、期待値の線形性</td><td>平均 <var>H</var><sub><var>n</var></sub> ≈ ln <var>n</var> 回、最悪 <var>n</var> 回</td></tr>
+    <tr><td>入力をランダムにする</td><td>乱択アルゴリズム（先にシャッフル）</td><td>どんな入力でも、期待値 <var>H</var><sub><var>n</var></sub> 回</td></tr>
+    <tr><td>公平なシャッフル</td><td>Fisher–Yates</td><td>どの並べ方も 1/<var>n</var>!、Θ(<var>n</var>) 時間</td></tr>
+    <tr><td>素朴なシャッフル</td><td>数えてみる：<var>n</var><sup><var>n</var></sup> 通りの引き方を <var>n</var>! 通りの並べ方に配る</td><td><var>n</var> ≥ 3 なら必ずかたよる</td></tr>
+    <tr><td>誕生日問題</td><td>余事象、二人の組に対する指示確率変数</td><td>23 人で 50% を超える。誕生日が重なる組は平均 <var>k</var>(<var>k</var> − 1)/730 組</td></tr>
+    <tr><td>ボールと箱</td><td>指示確率変数</td><td><var>n</var> 個のボールを <var>n</var> 個の箱に入れると、空の箱は約 <var>n</var>/<var>e</var> 個</td></tr>
+    <tr><td>クーポン収集</td><td>段階に分ける＋待ち時間の期待値</td><td>平均 <var>n</var><var>H</var><sub><var>n</var></sub> ≈ <var>n</var> ln <var>n</var> 回</td></tr>
+    <tr><td>いちばん長い表の連続</td><td>和集合上界、期待個数</td><td>およそ log<sub>2</sub> <var>n</var></td></tr>
+    <tr><td>一度しか選べない</td><td>最初の <var>n</var>/<var>e</var> 個を観察する</td><td>約 1/<var>e</var> ≈ 37% の確率で最良のものを選べる</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch05-probabilistic-analysis.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">count_moves</span>(scores):
+    <span class="tok-s">&quot;&quot;&quot;家を順に見て、いま住んでいる家より良ければ引っ越します。引っ越しの回数を返します（最初の 1 軒も 1 回と数えます）。&quot;&quot;&quot;</span>
+    best = <span class="tok-b">float</span>(<span class="tok-s">&quot;-inf&quot;</span>)
+    moves = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> s <span class="tok-k">in</span> scores:
+        <span class="tok-k">if</span> s &gt; best:          <span class="tok-c"># 「ここまででいちばん良い」家に出会った</span>
+            best = s
+            moves += <span class="tok-n">1</span>
+    <span class="tok-k">return</span> moves
+
+
+<span class="tok-k">def</span> <span class="tok-f">fisher_yates</span>(a, rand_int):
+    <span class="tok-s">&quot;&quot;&quot;リスト a をその場でシャッフルして a を返します。i を n − 1 から 1 まで下げ、毎回 j = rand_int(0, i) として a[i] と a[j] を入れ替えます。&quot;&quot;&quot;</span>
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(a) - <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):
+        j = rand_int(<span class="tok-n">0</span>, i)            <span class="tok-c"># まだ決まっていない位置から公平に 1 つ引く</span>
+        a[i], a[j] = a[j], a[i]
+    <span class="tok-k">return</span> a</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>確率的解析と乱択アルゴリズム</strong><span>ch05-probabilistic-analysis.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch05-probabilistic-analysis.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch05-probabilistic-analysis.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch05-probabilistic-analysis.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch05-probabilistic-analysis.ipynb" download="ch05-probabilistic-analysis.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s11">練習問題</h2>
+<details class="exercise">
+  <summary>ハナさんはスマートフォンを買い替えたいと思っています。ランダムな順番で 8 台を試し、手元のものより良ければ乗り換えるつもりです（最初の 1 台はとりあえず必ず手元に置きます）。平均で何回乗り換えるでしょうか？ちょうど 1 回だけ乗り換える確率はいくつでしょうか？</summary>
+  <p>これは <var>n</var> = 8 の引っ越し問題です。平均回数は <var>H</var><sub>8</sub> = 1 + 1/2 + … + 1/8 = 761/280 ≈ 2.72 回です。</p>
+  <p>「ちょうど 1 回だけ」とは、最初の 1 台を手にしたあと、それより良いものが二度と現れないこと、つまり最初の 1 台が 8 台の中でいちばん良いということです。ランダムな順番では、いちばん良い 1 台が最初の位置にある確率は 1/8 です。</p>
+</details>
+<details class="exercise">
+  <summary>1, 2, …, <var>n</var> をランダムにシャッフルしたとき、「もとの位置にそのまま残る」数は平均でいくつあるでしょうか？</summary>
+  <p>位置ごとにランプを置きます。<var>X</var><sub><var>i</var></sub> = I{数 <var>i</var> がまだ <var>i</var> 番目の位置にある}。ランダムにシャッフルしたあと、<var>i</var> 番目の位置にどの数が入る確率も同じなので、それがちょうど <var>i</var> である確率は 1/<var>n</var> です。線形性で足し合わせると、期待値は <var>n</var> × 1/<var>n</var> = 1 です。</p>
+  <p>おもしろいことに、<var>n</var> が 3 でも 100 万でも答えは 1 です。これらのランプは互いに関係しています（たとえば最初の <var>n</var> − 1 個がすべてもとの位置に残れば、最後の 1 個も必ずもとの位置に残ります）が、線形性のおかげで、その関係をまったく気にしなくて済みます。</p>
+</details>
+<details class="exercise">
+  <summary>ランダムにシャッフルした配列には、転倒（前の数のほうが後ろの数より大きい組）が平均でいくつあるでしょうか？これは<a href="../../../ja/sorting/insertion-sort/">挿入ソート</a>の平均時間にとってどんな意味があるでしょうか？</summary>
+  <p><var>i</var> &lt; <var>j</var> となる位置の組 (<var>i</var>, <var>j</var>) は全部で <var>n</var>(<var>n</var> − 1)/2 組あります。組ごとにランプを置き、「A[<var>i</var>] &gt; A[<var>j</var>]」なら点灯させます。ランダムな順番では、異なる二つの数のどちらが前に来るかは半々なので、各ランプが点灯する確率は 1/2 で、転倒の個数の期待値は <var>n</var>(<var>n</var> − 1)/4 です。</p>
+  <p>挿入ソートは「1 つ右へずらす」たびに、ちょうど 1 つの転倒を解消します。したがって平均の仕事量もおよそ <var>n</var>(<var>n</var> − 1)/4 で、平均の場合も最悪の場合と同じく Θ(<var>n</var><sup>2</sup>)、定数が半分になるだけです。</p>
+</details>
+<details class="exercise">
+  <summary>素朴なシャッフルは、<var>n</var> = 2 のとき公平でしょうか？<var>n</var> ≥ 3 のときは、なぜ必ず公平でなくなるのでしょうか？</summary>
+  <p><var>n</var> = 2 のとき、引き方は 2<sup>2</sup> = 4 通りです。[A, B] から始めて一つずつ確かめると、2 回とも 0 を引けば BA、0 のあと 1 なら AB、1 のあと 0 なら AB、2 回とも 1 なら BA です。AB と BA がそれぞれ 2 通りなので、ちょうど公平です。</p>
+  <p><var>n</var> ≥ 3 のとき、公平であるためには <var>n</var>! が <var>n</var><sup><var>n</var></sup> を割り切る必要があります。ところが <var>n</var> − 1 は <var>n</var>! の約数であり、<var>n</var> − 1 と <var>n</var> は互いに素（となり合う二つの整数には 1 より大きい公約数がありません）なので、<var>n</var> − 1 と <var>n</var><sup><var>n</var></sup> も互いに素です。<var>n</var> − 1 ≥ 2 が <var>n</var><sup><var>n</var></sup> を割り切れない以上、<var>n</var>! も割り切れず、均等に配ることはできません。</p>
+</details>
+<details class="exercise">
+  <summary>公平なサイコロを振り続けるとき、1〜6 のすべての目が少なくとも 1 回ずつ出るまでに、平均で何回振る必要があるでしょうか？</summary>
+  <p>これは <var>n</var> = 6 のクーポン収集問題です。すでに <var>i</var> 種類の目を見ているとき、次に新しい目が出る確率は (6 − <var>i</var>)/6 なので、平均で 6/(6 − <var>i</var>) 回待つことになります。足し合わせると 6/6 + 6/5 + 6/4 + 6/3 + 6/2 + 6/1 = 6 · <var>H</var><sub>6</sub> = 14.7 回です。最後の 1 つの目だけで平均 6 回待つことになり、全体の半分近くを占めます。</p>
+</details>
+<details class="exercise">
+  <summary>あるクラスには 30 人の生徒がいます。誕生日が同じ二人の組は平均でいくつあるでしょうか？少なくとも 1 組ある確率はおよそいくつでしょうか？</summary>
+  <p>30 人からは 30 × 29 / 2 = 435 組できて、それぞれの組の誕生日が同じである確率は 1/365 なので、平均で 435/365 ≈ 1.19 組です。</p>
+  <p>少なくとも 1 組ある確率は 1 − (364/365)(363/365)…(336/365) で、計算するとおよそ 70.6% です。30 人のクラスでは、誕生日が同じ人がいるほうが、むしろよくあることなのです。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/linked-list-random-node/">382. Linked List Random Node</a><span class="p-algo">リザーバーサンプリング（reservoir sampling）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0382_linked_list_random_node.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/shuffle-an-array/">384. Shuffle an Array</a><span class="p-algo">Fisher–Yates のシャッフル</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0384_shuffle_an_array.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s12">次に学ぶこと</h2>
+<p>この章の道具は、この先何度も登場します。<a href="../../../ja/sorting/quick-sort/">クイックソート</a>の期待実行時間、<a href="../../../ja/data-structures/hash-tables/">ハッシュ表</a>の衝突の解析、<a href="../../../ja/sorting/order-statistics/">ランダムに <var>k</var> 番目に小さい数を選ぶ方法</a>は、どれも指示確率変数と期待値の線形性に支えられています。確率の基本ルールをもっとしっかり固めたいなら、<a href="../../../ja/math/counting-and-probability/">付録 C：場合の数と確率</a>を読んでみてください。次の章の<a href="../../../ja/sorting/heapsort/">ヒープソート</a>では、確定的な世界に戻り、「親はいつも子以上」という木と、それを使ってどうソートするかを学びます。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch05"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/basics/divide-and-conquer/"><small>前へ · 第 4 章</small><span>分割統治法</span></a><a class="next" href="../../../ja/sorting/heapsort/"><small>次へ · 第 6 章</small><span>ヒープソート</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">引っ越し問題</a></li><li><a href="#s3">指示確率変数</a></li><li><a href="#s4">乱択アルゴリズム：ランダムさを自分で作る</a></li><li><a href="#s5">公平なシャッフル：Fisher–Yates</a></li><li><a href="#s6">誕生日問題</a></li><li><a href="#s7">ボールと箱、クーポン収集</a></li><li><a href="#s8">連続する表</a></li><li><a href="#s9">一度しか引っ越せない家探し</a></li><li><a href="#s10">まとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s11">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s12">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>機械学習アルゴリズムをわかりやすく図解：k-means法・重み付き多数決・勾配降下法｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="k-means法がクラスタリングで距離の2乗和を1回ずつ減らすしくみ、専門家から学ぶ重み付き多数決とミス回数の上限、勾配降下法の学習率の選び方と凸関数が扱いやすい理由を、動く図解とPythonでわかりやすく解説します。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/topics/machine-learning/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/machine-learning/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/machine-learning/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/topics/machine-learning/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/machine-learning/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="機械学習のアルゴリズム（Machine-Learning Algorithms）">
+<meta property="og:description" content="k-means法がクラスタリングで距離の2乗和を1回ずつ減らすしくみ、専門家から学ぶ重み付き多数決とミス回数の上限、勾配降下法の学習率の選び方と凸関数が扱いやすい理由を、動く図解とPythonでわかりやすく解説します。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/topics/machine-learning/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/ml.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "機械学習のアルゴリズム（Machine-Learning Algorithms）",
+   "description": "k-means法がクラスタリングで距離の2乗和を1回ずつ減らすしくみ、専門家から学ぶ重み付き多数決とミス回数の上限、勾配降下法の学習率の選び方と凸関数が扱いやすい理由を、動く図解とPythonでわかりやすく解説します。",
+   "url": "https://algorithm.sectools.tw/ja/topics/machine-learning/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "機械学習",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT30M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "機械学習",
+     "item": "https://algorithm.sectools.tw/ja/topics/machine-learning/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch33" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../topics/machine-learning/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/machine-learning/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/topics/machine-learning/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33" aria-current="page"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VII">第 VII 部　精選トピック</a></li><li aria-current="page">機械学習</li></ol></nav>
+<p class="eyebrow">第 33 章 · 第 VII 部 精選トピック</p>
+<h1>機械学習のアルゴリズム（Machine-Learning Algorithms）</h1>
+<p class="en" lang="en">Machine-Learning Algorithms</p>
+<ul class="chips"><li>約 30 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>第 4 版で新設</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">「機械学習」と聞くと、コンピュータがひとりでに知恵を身につけたような、神秘的な響きがあります。でも分解してみると、その中身はとても地に足のついたアルゴリズムの集まりです。まず「何をもって良しとするか」をはっきり決め、それから結果を一歩ずつ良くしていきます。この章では、いちばん古典的で、しかも自分の手で確かめやすい例を 3 つ取り上げます。データをグループに分ける k-means 法、専門家たちから学ぶ重み付き多数決、そしてディープラーニングのほぼすべてを支えている勾配降下法です。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>知らない町に引っ越したばかりで、毎朝、傘を持って出るかどうかを決めなければならないとします。手もとにはいくつかの「情報源」があります。スマートフォンの天気アプリ、近所の食堂の常連のおじさん、ちょっと痛む自分の膝、そして雨の前になるといつもベッドの下に隠れる隣の家の猫。最初はだれを信じればよいかわからないので、全員の言うことを聞いてみます。何週間かたつと、自然と気づくはずです。天気アプリはわりと当たるけれど、猫はよく見当違いの時に隠れる、と。そこであなたは、アプリを前より信じ、猫のことはあまり気にしなくなります。</p>
+<p>この過程が「学習」です。だれも答えを教えてくれなかったのに、毎日の経験から自分の判断を少しずつ調整しました。しかも、その調整のしかたには決まったルールがあります。外れた人は、少しだけ信じるのをやめる。このルールを正確な手順として書き下したものが、この章で紹介する重み付き多数決です。</p>
+<p>もうひとつ、別の場面を思い浮かべてみましょう。あなたは濃い霧のかかった山の斜面にいて、谷のいちばん低いところまで歩きたいのですが、霧が濃すぎて何も見えません。できるのは、足の裏で地面がどちらに傾いているかを感じ取り、下り坂のほうへ一歩だけ進むことです。進んだらまた感じ取り、また一歩。地形がよほど意地悪でなければ、最後には谷底にたどり着きます。この「霧の中で山を下りる」方法が、勾配降下法です。</p>
+<p>2 つの場面には共通点があります。どちらにも「良し悪しの基準」（外れた回数、いまいる高さ）があり、「それを少しずつ良くする」手順があります。機械学習のアルゴリズムは、ほとんどがこの形をしています。</p>
+
+<h2 id="s2">学習とはどういうことか</h2>
+<p>アルゴリズムの立場から見ると、「学習」にはたいてい 3 つの部品があります。</p>
+<ul>
+  <li><strong>データ。</strong>たくさんの例です。お客さんの購入履歴、写真の束、毎日の天気などがそうです。</li>
+  <li><strong>モデル。</strong>データをどんな形で表すつもりか、ということです。たとえば「データは <var>k</var> 個のグループに分かれ、それぞれに中心がある」とか、「<var>y</var> はだいたい <var>w</var>·<var>x</var> + <var>b</var> に等しい」といったものです。モデルの中には、まだ決まっていない数がいくつか含まれていて、これを<strong>パラメータ（parameter）</strong>と呼びます。</li>
+  <li><strong>目的関数（objective function）。</strong>点数をつけるための式です。パラメータを 1 組与えると、それが「どれくらいダメか」を教えてくれます。たとえば、各点が自分の中心からどれだけ離れているか、予測が本当の答えからどれだけずれているか、などです。学習とは、この点数ができるだけ小さくなるパラメータを探すことです。</li>
+</ul>
+<p>データの形によって、学習はおおまかにいくつかの種類に分かれます。どの例にも「正解」がついている場合（たとえば、写真ごとに猫か犬かのラベルがついている）は<strong>教師あり学習（supervised learning）</strong>と呼びます。データだけがあって答えはなく、データの中の構造を自分で見つけなければならない場合（たとえば、お客さんを自動的にいくつかのタイプに分ける）は<strong>教師なし学習（unsupervised learning）</strong>です。さらに、データが 1 件ずつ届き、届くたびにすぐ判断しなければならず、当たったかどうかはあとでわかる、という種類もあります。これは<a href="../../../ja/topics/online-algorithms/">オンラインアルゴリズム</a>の考え方にとても近いものです。</p>
+<p>この章の 3 人の主役は、ちょうどそれぞれの種類の代表になっています。k-means 法は教師なしのクラスタリング、重み付き多数決は 1 件ずつ届くオンライン学習、勾配降下法は目的関数を小さくするための汎用の道具で、いちばんよく使われるのは教師あり学習です。</p>
+
+<h2 id="s3">k-means 法によるクラスタリング</h2>
+<p>まずはクラスタリング（グループ分け）から始めましょう。平面上にたくさんの点があり、ひと目見ただけで、いくつかのかたまりに集まっているようだとわかるとします。でも、コンピュータにもそれを「見抜かせる」にはどうすればよいでしょうか。まず「うまく分けた」とはどういうことかを、はっきりさせる必要があります。</p>
+
+<h3>目標：どの点も自分の中心の近くに</h3>
+<p>k-means 法の考え方はこうです。点を <var>k</var> 個のグループに分け、グループごとに代表の位置を 1 つ選びます。これを<strong>中心（center、セントロイド）</strong>と呼びます。良い分け方なら、どの点も自分のグループの中心のすぐ近くにあるはずです。計算しやすいように「距離の 2 乗」で測り、すべての点について、自分の中心までの距離の 2 乗を足し合わせます。</p>
+<div class="formula">目的関数の値 = ∑（各点から、その点が属する中心までの距離）<sup>2</sup></div>
+<p>この値が小さいほど、どのグループもぎゅっとまとまっています。k-means 法の仕事は、目的関数の値ができるだけ小さくなるようなグループ分けと <var>k</var> 個の中心を見つけることです。距離そのものではなく距離の 2 乗を使うと、平方根を計算しなくてよいだけでなく、もうひとつすてきな利点があります。それはあとの証明で使います。</p>
+<p>残念ながら、「本当に最小」の分け方を見つけるのはとても難しいことがわかっています。平面上の点に限っても、この問題は NP 困難（NP-hard）であることが証明されているのです（どういう意味かは次の章で説明します）。そこで、ひとまず次善の策として、簡潔で実用的な方法を使い、目的関数の値を一歩ずつ小さくしていきます。</p>
+
+<h3>Lloyd のアルゴリズム：割り当てて、更新する</h3>
+<p>k-means 法でいちばんよく使われるやり方は、<strong>Lloyd のアルゴリズム（Lloyd's algorithm）</strong>と呼ばれます。最初に適当な <var>k</var> 個の位置を初期中心として選び、次の 2 つをくり返します。</p>
+<ol>
+  <li><strong>割り当て（assignment）。</strong>中心は動かさずに、各点がいちばん近い中心を探し、そのグループに入ります。</li>
+  <li><strong>更新（update）。</strong>グループ分けは動かさずに、各中心を自分のグループの全点の平均位置へ移します。</li>
+</ol>
+<p>ある割り当てのあとで、グループを変える点が 1 つもなければ、アルゴリズムは止まります。下の図解では、色がそれぞれ 1 つのグループを表し、黒い枠のひし形が中心です。「割り当て」のステップでは、細い線が各点と、その点が選んだ中心とを結びます。「更新」のステップでは、点線が中心の引っ越しのルートを描きます。各ステップの説明には目的関数の値がいくつになったかが書いてあり、それが下がる一方で、一度も上がらないことに気づくはずです。</p>
+<p><strong>画面をクリックして新しい点を追加</strong>したり、<var>k</var> を変えたりすることもできます。「悪い初期中心（デモ）」のボタンはぜひ試してみてください。点は明らかに 3 つのかたまりになっているのに、2 つの中心が同じかたまりに押し込まれていて、Lloyd のアルゴリズムはあまり良くない分け方のまま素直に止まってしまいます。</p>
+
+<figure class="viz" data-viz="ch33-kmeans">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="k-means 法（Lloyd のアルゴリズム）の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">lloyd_kmeans</span>(points, centers):</li><li>    labels = <span class="tok-k">None</span></li><li>    <span class="tok-k">while</span> <span class="tok-k">True</span>:</li><li>        new = []                    <span class="tok-c"># 割り当て：各点が最も近い中心を探す</span></li><li>        <span class="tok-k">for</span> p <span class="tok-k">in</span> points:</li><li>            d = [dist2(p, c) <span class="tok-k">for</span> c <span class="tok-k">in</span> centers]</li><li>            new.append(d.index(<span class="tok-b">min</span>(d)))</li><li>        <span class="tok-k">if</span> new == labels:           <span class="tok-c"># グループを変える点がない：止まる</span></li><li>            <span class="tok-k">return</span> labels, centers</li><li>        labels = new</li><li>        <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-b">len</span>(centers)):   <span class="tok-c"># 更新：平均の位置へ移る</span></li><li>            group = [p <span class="tok-k">for</span> p, g <span class="tok-k">in</span> <span class="tok-b">zip</span>(points, new) <span class="tok-k">if</span> g == j]</li><li>            <span class="tok-k">if</span> group:               <span class="tok-c"># 空のグループはその場に残す</span></li><li>                centers[j] = mean_point(group)</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+  <figcaption>図の空いているところをクリックすると、新しい点を追加できます。「初期中心を選び直す」はデータを変えずに初期中心だけを変えるので、出発点の影響を比べるのに便利です。</figcaption>
+</figure>
+
+<h3>一歩ずつ分解する：数直線上の 6 つの点</h3>
+<p>計算しやすいように、点を数直線の上に置きます。1、2、4、9、10、12 の 6 つを、<var>k</var> = 2 のグループに分けます。わざとあまり良くない初期中心を選び、2 つの中心を 1 と 2 に置きます。</p>
+<ol>
+  <li><strong>1 回目の割り当て。</strong>1 は中心 1 にいちばん近く、2、4、9、10、12 はどれも中心 2 のほうが近いです。グループは {1} と {2, 4, 9, 10, 12} で、目的関数の値は 0 + (0 + 4 + 49 + 64 + 100) = 217 です。</li>
+  <li><strong>1 回目の更新。</strong>1 つ目のグループの平均は 1 のまま、2 つ目のグループの平均は (2 + 4 + 9 + 10 + 12) ÷ 5 = 7.4 です。中心を 7.4 に移すと、2 つ目のグループの距離の 2 乗の和は 29.16 + 11.56 + 2.56 + 6.76 + 21.16 = 71.2 になり、目的関数の値は 217 から 71.2 に下がります。</li>
+  <li><strong>2 回目の割り当て。</strong>いまの中心は 1 と 7.4 です。点 2 は 1 から 1 しか離れておらず、7.4 からは 5.4 離れているので、1 つ目のグループに移ります。点 4 も 1 から 3、7.4 から 3.4 なので、1 つ目のグループに移ります。グループは {1, 2, 4} と {9, 10, 12} になり、目的関数の値は (0 + 1 + 9) + (2.56 + 6.76 + 21.16) = 40.48 です。</li>
+  <li><strong>2 回目の更新。</strong>2 つのグループの平均はそれぞれ 7/3 ≈ 2.33 と 31/3 ≈ 10.33 で、どちらのグループも距離の 2 乗の和は 14/3 ≈ 4.67 です。目的関数の値はおよそ 9.33 まで下がります。</li>
+  <li><strong>3 回目の割り当て。</strong>各点がもう一度いちばん近い中心を探しますが、グループを変える点は 1 つもないので、アルゴリズムは止まります。</li>
+</ol>
+<p>目的関数の値は 217 → 71.2 → 40.48 → 9.33 と、毎回下がっています。これは偶然ではありません。その理由を次に説明します。</p>
+
+<h3>必ず止まるのはなぜか</h3>
+<p>初めて読むときは証明を飛ばして、結論だけ覚えておいてもかまいません。<strong>割り当ても更新も、目的関数の値を大きくすることはない</strong>。そして、ありうるグループ分けは有限通りしかないので、アルゴリズムは有限回のうちに必ず止まります。</p>
+<p>まず割り当てを見てみましょう。中心が固定されているとき、各点はそれぞれ最も近い中心を選ぶので、その点の距離の 2 乗の項は小さくなるか、変わらないかのどちらかです。どの項も大きくならないのだから、合計も大きくなりません。</p>
+<p>次に更新です。グループ分けが固定されているとき、あるグループについて、中心をどこに置けばそのグループの距離の 2 乗の和が最小になるでしょうか。答えは平均の位置です。ここで、とても便利な等式があります。あるグループに <var>m</var> 個の点があり、その平均の位置が μ なら、中心を任意の位置 <var>c</var> に置いたとき、</p>
+<div class="formula">∑ ‖<var>p</var> − <var>c</var>‖<sup>2</sup> = ∑ ‖<var>p</var> − μ‖<sup>2</sup> + <var>m</var> · ‖μ − <var>c</var>‖<sup>2</sup></div>
+<p>右辺の 2 つ目の項は決して負にならず、<var>c</var> = μ のときだけ 0 になります。だから中心は平均の位置に置くのがいちばんです。この等式が成り立つのは、まさに距離を「2 乗」しているからです。物理の「重心」を思い浮かべるとわかりやすいでしょう。平均の位置は、そのグループの点のつり合いの点なのです。</p>
+<p>最後に、<var>n</var> 個の点を <var>k</var> 個のグループに分ける方法は、多くても <var>k</var><sup><var>n</var></sup> 通りしかありません。「同じ距離ならグループを変えない」と約束しておけば、グループを変える点がある回では目的関数の値が必ず真に小さくなるので、同じグループ分けが 2 度現れることはありません。分け方は有限通りで、しかも繰り返されないのだから、アルゴリズムは必ず止まります。</p>
+<aside class="callout warn"><p class="callout-title">よくある誤解</p><p>「必ず止まる」は「必ず最良の分け方が見つかる」という意味ではありません。Lloyd のアルゴリズムが止まる場所は、「割り当てでも更新でも、もう改善できない」というだけの<strong>局所最適解（local optimum）</strong>です。図解の「悪い初期中心」がその例です。2 つの中心が同じかたまりに押し込まれてそれを分け合い、残りの 2 つのかたまりは 1 つの中心を共有させられます。目的関数の値は最良の分け方の何倍にもなっているのに、アルゴリズムはもう動けません。</p></aside>
+
+<h3>出発点が大事：何回も試すことと k-means++</h3>
+<p>結果が出発点に左右されるのなら、いちばん直接的な対策は<strong>何回も実行する</strong>ことです。ランダムな初期中心を変えてやり直し、目的関数の値がいちばん小さかった回を残します。図解の最後のステップの説明でも、こうして 20 組の初期中心で試した結果と、あなたが見ている結果とを比べています。</p>
+<p>もうひとつの、とても賢い改良が <strong>k-means++</strong> です。初期中心を完全にランダムに選ぶのではなく、まずデータ点を 1 つランダムに選びます。そのあと新しい中心を選ぶたびに、「すでに選んだ中心」から遠い点ほど選ばれやすくします（確率は距離の 2 乗に比例させます）。こうすると中心は自然に別々のかたまりへと散らばり、2 つの中心が押し合うことはめったに起きません。理論的な保証もあり、初期中心を選んだ時点で、目的関数の値の期待値は最適解の高々 O(log <var>k</var>) 倍に収まります。図解の「k-means++ で初期中心を選ぶ」ボタンで試してみてください。</p>
+
+<h3>k はいくつにすればよいか</h3>
+<p>k-means 法では、いくつのグループに分けるかを前もって指定する必要があります。でも実際のデータでは、この数に決まった正解がないことがよくあります。注意したいのは、<var>k</var> を大きくするほど、目的関数の値は必ず小さくなるということです。極端な話、1 点ずつ別のグループにすれば目的関数の値は 0 ですが、そんな「クラスタリング」には何の意味もありません。よく使われるのは、<var>k</var> = 1, 2, 3, … のときの最良の目的関数の値を曲線にして、「グループを 1 つ増やしてもあまり良くならなくなる」折れ目を探す方法です。その形から「エルボー（ひじ）」と呼ばれています。もっと大切なのは、問題そのものに立ち返ることです。何のためにグループ分けをするのでしょうか。マーケティングで 3 種類の顧客向けプランが必要なら、<var>k</var> は 3 です。</p>
+
+<h3>どれくらい時間がかかるか</h3>
+<p>1 回の割り当てでは、すべての点からすべての中心までの距離を計算します。点が <var>n</var> 個、中心が <var>k</var> 個、各点の座標が <var>d</var> 個なら O(<var>nkd</var>) です。更新は各点を自分のグループに足し込むだけなので O(<var>nd</var>) です。したがって 1 回あたり O(<var>nkd</var>) かかります。何回くり返すかについては、理論上はとてつもなく多くの回数が必要になる意地悪な例がありますが、実際のデータでは数回から数十回で止まるのがふつうです。これが、今でもとても人気がある理由のひとつです。</p>
+
+<h2 id="s4">専門家から学ぶ：重み付き多数決</h2>
+<p>次は、がらりと違う場面です。毎日、<var>n</var> 人の「専門家」が、結果が 2 通りしかない出来事（明日は雨が降るか、株は上がるか下がるか）をそれぞれ予想します。あなたは全員の予想を見たうえで自分の予想を言い、そのあとで答えが明らかになって、だれが当たりでだれが外れかがわかります。これを毎日くり返しながら、自分が外す回数を、「あとから見ていちばん正確だった専門家」よりあまり多くしたくありません。</p>
+<p>この問題のいちばん面白いところは、天気についても専門家についても、何の仮定も置かないことです。専門家はとても正確かもしれないし、わざとでたらめを言うかもしれません。天気さえ「意地の悪い相手」が決めていて、こちらが外す方向ばかり選んでくるかもしれません。それほど不利な状況でも、私たちは保証を与えることができます。</p>
+
+<h3>準備運動：決して外さない専門家がいるなら</h3>
+<p>まず、もう少しやさしい状況を見てみましょう。専門家の中に、いつも正しい人が少なくとも 1 人いることはわかっていて、それがだれかはわからない、とします。このときは<strong>半減アルゴリズム（halving algorithm）</strong>という、とてもきれいな方法があります。毎日、「まだ一度も外していない専門家」の多数意見に従い、外した人はみな候補から外すのです。</p>
+<p>こちらが外すたびに、残っている専門家の少なくとも半分が外れたことになり、その人たちは全員脱落するので、候補の人数は少なくとも半分になります。人数は <var>n</var> から始まり、こちらが 1 回外すたびに少なくとも半分になり、いつも正しい専門家は決して脱落しません。だから、こちらが外すのは多くても log<sub>2</sub> <var>n</var> 回です。専門家が 1000 人いても、外すのは多くて 10 回です！</p>
+
+<h3>重み付き多数決アルゴリズム</h3>
+<p>残念ながら、現実の世界で一度も間違えない人はめったにいません。1 回外しただけで脱落させていたら、いちばん優秀な専門家でさえ早々にいなくなってしまうかもしれません。<strong>重み付き多数決アルゴリズム（weighted majority algorithm）</strong>の改良はおだやかです。外しても脱落させず、「少しだけ信じるのをやめる」のです。</p>
+<ul>
+  <li>最初は、どの専門家の重み（weight）も 1 です。</li>
+  <li>毎日、「雨」と言った専門家の重みの合計と、「晴れ」と言った専門家の重みの合計を比べ、重いほうに従います。</li>
+  <li>答えが明らかになったら、外した専門家それぞれの重みに、0 と 1 の間の数 β（たとえば 1/2）を掛けます。</li>
+</ul>
+<p>このように「重みに倍率を掛ける」更新のしかたを、<strong>乗法的重み更新（multiplicative weights）</strong>と呼びます。下の図解には、個性豊かな 5 人の専門家が登場します。よく当たる天気アプリ、なかなか当たる天気通のおじさん、当たったり外れたりの膝の痛み、ただのコイン投げ、そしてよく逆のことを言う隣の猫です。緑は当たり、赤は外れで、いちばん右の 2 列は各専門家が外した回数といまの重みです。私たちの行の重みの列には、全専門家の重みの合計 <var>W</var> が表示されます。</p>
+
+<figure class="viz" data-viz="ch33-weighted-majority">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="重み付き多数決アルゴリズムの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">weighted_majority</span>(predictions, outcomes, beta):</li><li>    weights = [<span class="tok-n">1.0</span>] * <span class="tok-b">len</span>(predictions)  <span class="tok-c"># 最初は全員 1</span></li><li>    mistakes = <span class="tok-n">0</span></li><li>    <span class="tok-k">for</span> t, truth <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(outcomes):</li><li>        vote = [<span class="tok-n">0.0</span>, <span class="tok-n">0.0</span>]           <span class="tok-c"># 晴れ（0）と雨（1）と言った人の重みの合計</span></li><li>        <span class="tok-k">for</span> w, p <span class="tok-k">in</span> <span class="tok-b">zip</span>(weights, predictions):</li><li>            vote[p[t]] += w</li><li>        guess = <span class="tok-n">1</span> <span class="tok-k">if</span> vote[<span class="tok-n">1</span>] &gt;= vote[<span class="tok-n">0</span>] <span class="tok-k">else</span> <span class="tok-n">0</span></li><li>        <span class="tok-k">if</span> guess != truth:</li><li>            mistakes += <span class="tok-n">1</span></li><li>        <span class="tok-k">for</span> i, p <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(predictions):</li><li>            <span class="tok-k">if</span> p[t] != truth:       <span class="tok-c"># 外したら割り引く</span></li><li>                weights[i] *= beta</li><li>    <span class="tok-k">return</span> mistakes, weights</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<p>何回か再生してみると、猫とコイン投げの重みがあっという間に小さくなり、天気アプリの重みはずっと大きめに保たれるのがわかります。アルゴリズムは、だれの的中率がどれくらいかをまったく知らないのに、「だれがよく外すか」からそれを学び取っているのです。</p>
+
+<h3>ミスの回数に上限があるのはなぜか</h3>
+<p>ここの議論はこの章でいちばん美しいところです。初めて読むときは飛ばして、結論だけ覚えておいてもかまいません。β = 1/2 のとき、いちばん正確な専門家が全部で <var>m</var>* 回外したなら、私たちのミスの回数 <var>m</var> は必ず次を満たします。</p>
+<div class="formula"><var>m</var> ≤ (<var>m</var>* + log<sub>2</sub> <var>n</var>) ÷ log<sub>2</sub>(4/3) ≈ 2.41 · (<var>m</var>* + log<sub>2</sub> <var>n</var>)</div>
+<p>証明の鍵は、「全専門家の重みの合計」<var>W</var> に注目することです。最初は <var>W</var> = <var>n</var> です。</p>
+<ol>
+  <li><strong>私たちが外すたびに、<var>W</var> は元の 3/4 以下に縮みます。</strong>私たちは重いほうに従ったので、外したということは、重みの少なくとも半分が外れた側にあったということです。その重みが全部半分になるので、<var>W</var> から少なくとも (<var>W</var>/2) × (1/2) = <var>W</var>/4 が取り除かれ、残りは多くても 3<var>W</var>/4 です。（私たちが当たった日にも <var>W</var> が小さくなることはありますが、大きくなることはありません。）</li>
+  <li><strong>したがって <var>m</var> 回外したあとには、<var>W</var> ≤ <var>n</var> · (3/4)<sup><var>m</var></sup> です。</strong></li>
+  <li><strong>一方で、<var>W</var> は少なくとも、いちばん正確な専門家の重み以上あります。</strong>その人は <var>m</var>* 回外したので重みは (1/2)<sup><var>m</var>*</sup> であり、(1/2)<sup><var>m</var>*</sup> ≤ <var>W</var> です。</li>
+  <li>2 つをつなげると (1/2)<sup><var>m</var>*</sup> ≤ <var>n</var> · (3/4)<sup><var>m</var></sup> となります。両辺の 2 を底とする対数をとって整理すると、上の不等式が得られます。</li>
+</ol>
+<p>この議論には独特の味わいがあります。どの専門家が「なぜ」外したのかは一度も追いかけていません。合計 <var>W</var> という 1 つの量を、片側からは「私たちが 1 回外すたびに大きく下がる」、もう片側からは「いちばん優秀な専門家より下には下がれない」とはさみ込んでいるだけです。この「ある量を見つけて、両側からはさみ込む」技は、アルゴリズムの解析でとてもよく使われます（<a href="../../../ja/techniques/amortized-analysis/">償却解析</a>のポテンシャル法も似た発想です）。</p>
+<p>β を別の値にしても、似たような保証があります。ミスの回数は多くても (<var>m</var>* · ln(1/β) + ln <var>n</var>) ÷ ln(2/(1 + β)) 回です。図解の最後のステップの説明では、この式を使って上限を計算しているので、β を変えて比べてみてください。</p>
+
+<h3>ランダムにした版と「リグレット」</h3>
+<p>2.41 という倍率は、もっと小さくできないのでしょうか。アルゴリズムが「決定的」（同じ状況なら必ず同じ判断をする）である限り、答えは「2 倍より良くはできない」です。専門家が 2 人だけで、1 人はいつも「雨」、もう 1 人はいつも「晴れ」と言い、意地の悪い相手が毎日、私たちの予想と逆の天気を選ぶとしましょう。私たちは毎日外しますが、2 人の専門家のうち外した回数が少ないほうは、多くても全日数の半分しか外していません。</p>
+<p>これを突破する方法は、少しだけランダムさを加えることです。多数派に従うのではなく、<strong>重みに比例した確率で専門家を 1 人ランダムに選び、その人の言うとおりに予想する</strong>のです。重みの大きい専門家ほどよく選ばれますが、だれが選ばれるかを相手は前もって知ることができません。β を 1 − ε（ε は小さな正の数）にすると、ミスの回数の期待値はおおよそ次の値を超えないことが証明できます。</p>
+<div class="formula">(1 + ε) · <var>m</var>* + (ln <var>n</var>) ÷ ε</div>
+<p>私たちのミスの回数から、いちばん正確な専門家のミスの回数を引いたものには、<strong>リグレット（regret、後悔）</strong>という、うまい名前がついています。あとから振り返って「最初からあの専門家の言うことを聞いていればよかった」というわけです。全部で <var>T</var> 日あるとき、ε をおよそ √(ln <var>n</var> / <var>T</var>) に選ぶと、リグレットは √(<var>T</var> ln <var>n</var>) 程度の速さでしか増えません。1 日あたりに平均すると、リグレットはどんどん 0 に近づきます。つまり日数が十分に長ければ、あとから見て最良の専門家とほとんど同じくらいうまくやれるのです。しかも、それがだれかを前もって知る必要はまったくありません。</p>
+<p>乗法的重み更新は、とても応用の広い道具です。機械学習のブースティング（boosting）、2 人ゼロサムゲームの解法、<a href="../../../ja/topics/linear-programming/">線形計画法</a>の近似解法などの裏側にも、この考え方が隠れています。</p>
+
+<h2 id="s5">勾配降下法</h2>
+<p>最後の主役は、現代の機械学習でいちばん重要な道具です。ほとんどの学習問題は、最終的に「ある関数ができるだけ小さくなるパラメータを探す」問題になります。勾配降下法（gradient descent）は、霧の中を一歩ずつ下っていくあの人です。</p>
+
+<h3>傾きが下り坂の向きを教えてくれる</h3>
+<p>まず、変数が 1 つだけの関数 <var>f</var>(<var>x</var>) を考えます。ある点での<strong>導関数（derivative）</strong>の値 <var>f</var>′(<var>x</var>) は、そこでの傾きです。正なら右へ行くほど高くなるので、左へ行くのが下り坂です。負なら右へ行くのが下り坂です。そこで「下り坂へ一歩だけ進む」は 1 行で書けます。</p>
+<div class="formula"><var>x</var> ← <var>x</var> − η · <var>f</var>′(<var>x</var>)</div>
+<p>ここで η（イータと読みます）は小さな正の数で、<strong>学習率（learning rate）</strong>またはステップ幅と呼ばれ、1 歩でどれだけ進むかを決めます。傾きが急なほど 1 歩は自動的に大きくなり、谷底に近づいて傾きがゆるやかになると、歩みもそれに合わせて遅くなります。</p>
+<p>変数がたくさんあるとき、たとえば <var>f</var>(<var>w</var>, <var>b</var>) なら、変数ごとに別々に微分（偏微分）し、それらを並べたベクトルを<strong>勾配（gradient）</strong>と呼んで ∇<var>f</var> と書きます。勾配は「いちばん急な上り坂」の向きを指すので、勾配にマイナスをつけたものがいちばん急な下り坂の向きです。更新のルールはまったく同じで、各パラメータから η と自分の偏微分の積を引きます。</p>
+
+<figure class="viz" data-viz="ch33-gradient-descent">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="勾配降下法の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">gradient_descent</span>(df, x, eta, steps=<span class="tok-n">30</span>):</li><li>    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(steps):</li><li>        g = df(x)                   <span class="tok-c"># 足もとの傾き</span></li><li>        <span class="tok-k">if</span> <span class="tok-b">abs</span>(g) &lt; <span class="tok-n">0.001</span>:         <span class="tok-c"># 十分に平ら：谷底に着いた</span></li><li>            <span class="tok-k">return</span> x</li><li>        x = x - eta * g             <span class="tok-c"># 下り坂へ小さく一歩</span></li><li>    <span class="tok-k">return</span> x</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+  <figcaption>学習率のスライダーを動かすと、図解はいきなり最後のステップへ飛び、たどった道筋全体がひと目でわかります。「最初から」を押せば、はじめから 1 ステップずつ見られます。</figcaption>
+</figure>
+
+<h3>歩幅はどれくらいがちょうどよいか</h3>
+<p>学習率は、勾配降下法でいちばん気をつけなければならないところです。図解の 4 つのボタンは、ちょうど 4 つの状況を見せてくれます。<var>f</var>(<var>x</var>) = (<var>x</var> − 3)<sup>2</sup> + 1 で計算してみましょう。谷底は <var>x</var> = 3 にあり、導関数は <var>f</var>′(<var>x</var>) = 2(<var>x</var> − 3) です。更新のルールに代入すると、</p>
+<div class="formula"><var>x</var><sub>新</sub> − 3 = (1 − 2η) · (<var>x</var> − 3)</div>
+<p>つまり 1 歩進むごとに、「谷底までの距離」が (1 − 2η) 倍になります。<var>x</var> = 0 から出発すると、</p>
+<ul>
+  <li><strong>η = 0.25：</strong>倍率は 0.5 で、距離は 1 歩ごとに半分になります。0 → 1.5 → 2.25 → 2.625 → 2.8125 → … と、着実に 3 へ近づきます。</li>
+  <li><strong>η = 0.5：</strong>倍率は 0 で、1 歩で 3 に跳びます。これは 2 次関数だからこその偶然で、一般の関数ではこうはうまくいきません。</li>
+  <li><strong>η = 0.75：</strong>倍率は −0.5 で、1 歩ごとに谷底を飛び越えて反対側へ出ますが、距離はやはり半分ずつになります。0 → 4.5 → 2.25 → 3.375 → … と、左右に振れながら収束します。</li>
+  <li><strong>η = 1：</strong>倍率は −1 で、0 と 6 の間を行ったり来たりし、いつまでも止まりません。</li>
+  <li><strong>η &gt; 1：</strong>倍率の絶対値が 1 より大きく、1 歩ごとに前より遠くへ跳んでしまいます。これを<strong>発散（diverge）</strong>といいます。</li>
+  <li><strong>η がとても小さいとき、たとえば 0.01：</strong>倍率は 0.98 です。向きはまったく正しいのですが、1 歩で 2% しか縮まらないので、たどり着くまでに何百歩もかかります。</li>
+</ul>
+<p>一般に、関数が強く曲がっているほど（2 階導関数が大きいほど）、使える学習率は小さくなります。「どこでも曲がり具合が <var>a</var>」のお椀なら、η が 2/<var>a</var> より小さくないと収束しません。図解の「狭くて急なお椀」は、これを体感するためのものです。広いお椀ではうまくいった学習率でも、急なお椀に変えると発散してしまうことがあります。実際には、まず桁をいくつか試してみて（0.1、0.01、0.001……）、それから少しずつ調整することがよくあります。</p>
+
+<h3>凸関数：局所的な最小が全体の最小</h3>
+<p>勾配降下法に見えるのは足もとの傾きだけなので、いちばん苦手なのは谷がいくつもある地形です。浅いほうの谷に落ちると周りはすべて上り坂なので、そこが底だと思い込んでしまいます。図解の「2 つの谷」の関数がまさにそうで、<var>x</var> = 0.5 から出発すると右側の浅い谷底で止まり、−0.5 から出発したときだけ、左側の本当にいちばん低いところへたどり着きます。</p>
+<p>この悩みとまったく無縁な関数のグループがあり、<strong>凸関数（convex function）</strong>と呼ばれます。直感的には、グラフがお椀のような形をしている関数です。グラフ上の 2 点を選んで線分で結ぶと、その線分はいつもグラフの上側にあります（またはグラフに接しています）。式で書くと、任意の <var>x</var>、<var>y</var> と 0 ≤ λ ≤ 1 について、</p>
+<div class="formula"><var>f</var>(λ<var>x</var> + (1 − λ)<var>y</var>) ≤ λ<var>f</var>(<var>x</var>) + (1 − λ)<var>f</var>(<var>y</var>)</div>
+<p>凸関数には、とても貴重な性質があります。<strong>局所的な最小点は、どれも全体での最小点（大域的最小点）でもある</strong>のです。理由は次のとおりです（初めて読むときは飛ばしてもかまいません）。<var>x</var> が局所的な最小点なのに、もっと値の小さい <var>y</var> があったとします。<var>x</var> から <var>y</var> の方向へほんの少し進むと、線分がグラフの上側にあるので、新しい位置での関数の値は「<var>f</var>(<var>x</var>) と <var>f</var>(<var>y</var>) の重み付き平均」を超えません。そしてこの平均は <var>f</var>(<var>x</var>) より小さいのです。つまり、<var>x</var> にどれだけ近いところでも、もっと低い点が見つかってしまいます。これは「<var>x</var> が局所的な最小点である」ことと矛盾します。</p>
+<p>ですから凸関数なら、学習率を十分に小さく選びさえすれば、勾配降下法は必ず本当の最小点へ向かいます。より精密な理論によると、十分になめらかな凸関数では、<var>t</var> 歩進んだあとの最小値との差はおよそ 1/<var>t</var> の速さで縮みます。さらに関数が「十分はっきり曲がっている」（強凸）なら、差は等比数列の速さで消えていきます。上で見た、1 歩ごとに半分になる例と同じです。</p>
+
+<h3>勾配降下法で直線を当てはめる</h3>
+<p>本物の学習問題を見てみましょう。<strong>線形回帰（linear regression）</strong>です。いくつかのデータ点 (<var>x</var><sub>i</sub>, <var>y</var><sub>i</sub>) が与えられたとき、それらにできるだけ寄り添う直線 <var>y</var> = <var>w</var>·<var>x</var> + <var>b</var> を見つけたいとします。「寄り添う」の度合いは、平均二乗誤差（mean squared error）で測ります。</p>
+<div class="formula"><var>L</var>(<var>w</var>, <var>b</var>) = (1/<var>n</var>) · ∑ (<var>w</var>·<var>x</var><sub>i</sub> + <var>b</var> − <var>y</var><sub>i</sub>)<sup>2</sup></div>
+<p><var>w</var> と <var>b</var> でそれぞれ偏微分すると、</p>
+<div class="formula">∂<var>L</var>/∂<var>w</var> = (2/<var>n</var>) · ∑ (<var>w</var>·<var>x</var><sub>i</sub> + <var>b</var> − <var>y</var><sub>i</sub>) · <var>x</var><sub>i</sub>&emsp;&emsp;∂<var>L</var>/∂<var>b</var> = (2/<var>n</var>) · ∑ (<var>w</var>·<var>x</var><sub>i</sub> + <var>b</var> − <var>y</var><sub>i</sub>)</div>
+<p>かっこの中の <var>w</var>·<var>x</var><sub>i</sub> + <var>b</var> − <var>y</var><sub>i</sub> は、<var>i</var> 番目の点でこの直線の「予測がどれだけずれているか」です。勾配の意味は直感的です。予測が全体的に低すぎる（差がマイナス）なら、2 つの偏微分はどちらも負になり、それを引くと <var>w</var> も <var>b</var> も大きくなって、直線が持ち上がります。</p>
+<p>3 つの点 (1, 2)、(2, 3)、(3, 5) で 1 歩進んでみましょう。<var>w</var> = <var>b</var> = 0 から出発すると、このときの平均二乗誤差は (4 + 9 + 25) ÷ 3 ≈ 12.67 です。3 つの点の差はそれぞれ −2、−3、−5 なので、</p>
+<ul>
+  <li>∂<var>L</var>/∂<var>w</var> = (2/3) × (−2×1 − 3×2 − 5×3) = −46/3 ≈ −15.33</li>
+  <li>∂<var>L</var>/∂<var>b</var> = (2/3) × (−2 − 3 − 5) = −20/3 ≈ −6.67</li>
+</ul>
+<p>学習率を η = 0.1 にすると、新しいパラメータは <var>w</var> ≈ 1.53、<var>b</var> ≈ 0.67 です。3 つの予測値は 2.2、3.73、5.27 になり、平均二乗誤差は一気におよそ 0.22 まで下がります。このまま進めると、最良の直線 <var>y</var> = 1.5<var>x</var> + 1/3 へ少しずつ近づいていきます。</p>
+<p>線形回帰の誤差関数は凸です（「1 次関数の 2 乗」をたくさん足したものだからです）。だから勾配降下法は必ず大域的な最適解を見つけます。実はこの問題には公式による解があり、勾配降下法を使わなくても計算できます。それでも勾配降下法の強みは、とても汎用的なことです。何百万ものパラメータがあって公式の解がないニューラルネットワークに変えても、同じ更新のルールがそのまま使えます。ノートブックでは実際に自分で書いてみて、公式の解と照らし合わせて確かめます。</p>
+
+<h3>確率的勾配降下法</h3>
+<p>データが何億件もあるとき、1 歩進むたびに全データを見渡して勾配を計算するのは、遅すぎて現実的ではありません。<strong>確率的勾配降下法（stochastic gradient descent、SGD）</strong>では、1 歩ごとにデータを 1 件（または小さなまとまり）だけランダムに選び、それで「おおよその勾配」を計算して進みます。1 歩だけ見ると向きが少しずれているかもしれませんが、平均すれば正しい向きです。少し酔っぱらってはいても、だいたいの方角はわかっている登山者が、よろよろしながらも谷までたどり着くようなものです。1 歩がずっと安く済むので、同じ時間でとても多くの歩数を進めます。これが現代のディープラーニングを訓練する基本のやり方です。</p>
+
+<h2 id="s6">3 つの方法に共通すること</h2>
+<p>3 つのアルゴリズムを振り返ってみると、実はよく似た骨組みをしています。</p>
+<ul>
+  <li><strong>どれにもはっきりした目標がある。</strong>k-means 法なら距離の 2 乗の和、重み付き多数決なら外した回数、勾配降下法なら小さくしたい関数です。</li>
+  <li><strong>どれもくり返し改善する。</strong>一気に答えを出そうとはせず、毎回「悪くならないことが保証された」あるいは「平均すれば良くなる」小さな調整をします。</li>
+  <li><strong>解析のしかたも似ている。</strong>一方向にしか変化しない量（目的関数の値、重みの合計 <var>W</var>、関数の値）を見つけ、毎ステップそれが正しい方向へ動くことを示し、どこまで動けるかを調べます。</li>
+</ul>
+<p>つまり機械学習は、アルゴリズムの世界の外にある別の魔法ではありません。これらの方法の裏側にあるのは、このサイト全体でくり返し使ってきたのと同じ考え方なのです。</p>
+
+<h2 id="s7">まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>方法</th><th>解く問題</th><th>1 回あたりの時間</th><th>保証</th></tr></thead>
+  <tbody>
+    <tr><td>k-means 法（Lloyd のアルゴリズム）</td><td><var>n</var> 個の <var>d</var> 次元の点を <var>k</var> 個のグループに分ける</td><td>O(<var>nkd</var>)</td><td>目的関数の値は毎ステップ大きくならず、有限回で止まる。保証されるのは局所最適解だけで、結果は出発点に左右される</td></tr>
+    <tr><td>k-means++ による初期中心の選択</td><td>Lloyd のアルゴリズムのために良い初期中心を選ぶ</td><td>O(<var>nkd</var>)（1 回だけ）</td><td>目的関数の値の期待値は最適解の高々 O(log <var>k</var>) 倍</td></tr>
+    <tr><td>半減アルゴリズム</td><td>いつも正しい人がいるとわかっている <var>n</var> 人の専門家から学ぶ</td><td>O(<var>n</var>)</td><td>外すのは多くても log<sub>2</sub> <var>n</var> 回</td></tr>
+    <tr><td>重み付き多数決（β = 1/2）</td><td>何の仮定もなく <var>n</var> 人の専門家から学ぶ</td><td>O(<var>n</var>)</td><td>ミスの回数 ≤ 2.41 · (<var>m</var>* + log<sub>2</sub> <var>n</var>)</td></tr>
+    <tr><td>ランダム化した重み付き多数決（β = 1 − ε）</td><td>同上</td><td>O(<var>n</var>)</td><td>ミスの回数の期待値はおよそ ≤ (1 + ε)<var>m</var>* + (ln <var>n</var>)/ε で、平均のリグレットは 0 に近づく</td></tr>
+    <tr><td>勾配降下法</td><td>微分できる関数を小さくする</td><td>勾配を 1 回計算する（線形回帰なら O(<var>nd</var>)）</td><td>凸関数で学習率が十分小さければ大域的な最小へ向かう。凸でなければ局所的な最小で止まることがある</td></tr>
+    <tr><td>確率的勾配降下法</td><td>同上、データがとても多いとき</td><td>データを 1 件か小さなまとまりだけ見る</td><td>各ステップには雑音があるが、平均すれば向きは正しい</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch33-machine-learning.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">lloyd_kmeans</span>(points, centers):
+    <span class="tok-s">&quot;&quot;&quot;Lloyd のアルゴリズム：グループを変える点がなくなるまで「割り当て、更新」をくり返し、(labels, centers) を返す。&quot;&quot;&quot;</span>
+    centers = [<span class="tok-b">tuple</span>(c) <span class="tok-k">for</span> c <span class="tok-k">in</span> centers]
+    labels = <span class="tok-k">None</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1000</span>):                       <span class="tok-c"># 念のための上限。実際にはすぐに止まる</span>
+        <span class="tok-c"># 割り当て：各点が最も近い中心を探す（同じ距離なら番号の小さいほう）</span>
+        new_labels = []
+        <span class="tok-k">for</span> p <span class="tok-k">in</span> points:
+            best = <span class="tok-n">0</span>
+            <span class="tok-k">for</span> j <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-b">len</span>(centers)):
+                <span class="tok-k">if</span> dist2(p, centers[j]) &lt; dist2(p, centers[best]):
+                    best = j
+            new_labels.append(best)
+        <span class="tok-k">if</span> new_labels == labels:                <span class="tok-c"># グループを変える点がない：止まる</span>
+            <span class="tok-k">break</span>
+        labels = new_labels
+        <span class="tok-c"># 更新：各中心を自分のグループの平均へ移す（空のグループはその場に残す）</span>
+        new_centers = []
+        <span class="tok-k">for</span> j, c <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(centers):
+            group = [p <span class="tok-k">for</span> p, lab <span class="tok-k">in</span> <span class="tok-b">zip</span>(points, labels) <span class="tok-k">if</span> lab == j]
+            new_centers.append(mean_point(group) <span class="tok-k">if</span> group <span class="tok-k">else</span> c)
+        centers = new_centers
+    <span class="tok-k">return</span> labels, centers
+
+
+<span class="tok-k">def</span> <span class="tok-f">weighted_majority</span>(predictions, outcomes, beta):
+    <span class="tok-s">&quot;&quot;&quot;重み付き多数決アルゴリズム。(私たちのミスの回数, 最後の重みのリスト) を返す。&quot;&quot;&quot;</span>
+    weights = [<span class="tok-n">1.0</span>] * <span class="tok-b">len</span>(predictions)
+    mistakes = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> t, truth <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(outcomes):
+        vote_one = <span class="tok-b">sum</span>(w <span class="tok-k">for</span> w, pred <span class="tok-k">in</span> <span class="tok-b">zip</span>(weights, predictions) <span class="tok-k">if</span> pred[t] == <span class="tok-n">1</span>)
+        vote_zero = <span class="tok-b">sum</span>(w <span class="tok-k">for</span> w, pred <span class="tok-k">in</span> <span class="tok-b">zip</span>(weights, predictions) <span class="tok-k">if</span> pred[t] == <span class="tok-n">0</span>)
+        guess = <span class="tok-n">1</span> <span class="tok-k">if</span> vote_one &gt;= vote_zero <span class="tok-k">else</span> <span class="tok-n">0</span>      <span class="tok-c"># 同じ重さなら 1 と言う</span>
+        <span class="tok-k">if</span> guess != truth:
+            mistakes += <span class="tok-n">1</span>
+        <span class="tok-k">for</span> i, pred <span class="tok-k">in</span> <span class="tok-b">enumerate</span>(predictions):
+            <span class="tok-k">if</span> pred[t] != truth:
+                weights[i] *= beta                      <span class="tok-c"># 外したら割り引く</span>
+    <span class="tok-k">return</span> mistakes, weights
+
+
+<span class="tok-k">def</span> <span class="tok-f">fit_line_gd</span>(xs, ys, eta=<span class="tok-n">0.1</span>, steps=<span class="tok-n">2000</span>):
+    <span class="tok-s">&quot;&quot;&quot;勾配降下法で、平均二乗誤差が最小になる直線 y = w·x + b を探し、(w, b) を返す。&quot;&quot;&quot;</span>
+    n = <span class="tok-b">len</span>(xs)
+    w = b = <span class="tok-n">0.0</span>
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(steps):
+        grad_w = grad_b = <span class="tok-n">0.0</span>
+        <span class="tok-k">for</span> x, y <span class="tok-k">in</span> <span class="tok-b">zip</span>(xs, ys):
+            err = w * x + b - y                 <span class="tok-c"># この点での予測のずれ</span>
+            grad_w += <span class="tok-n">2</span> * err * x / n
+            grad_b += <span class="tok-n">2</span> * err / n
+        w -= eta * grad_w                       <span class="tok-c"># 下り坂へ小さく一歩</span>
+        b -= eta * grad_b
+    <span class="tok-k">return</span> w, b</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>機械学習のアルゴリズム（Machine-Learning Algorithms）</strong><span>ch33-machine-learning.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch33-machine-learning.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch33-machine-learning.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch33-machine-learning.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch33-machine-learning.ipynb" download="ch33-machine-learning.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s8">練習問題</h2>
+<details class="exercise">
+  <summary>数直線上に 0、1、5、6、7 の 5 つの点があります。初期中心を 0 と 1 として、k-means 法で 2 つのグループに分けてください。1 回ごとに、グループ分け、中心、目的関数の値を書き出してみましょう。</summary>
+  <p><strong>1 回目の割り当て：</strong>0 は中心 0 に入り、1、5、6、7 はどれも中心 1 のほうが近いです。グループは {0} と {1, 5, 6, 7} で、目的関数の値は 0 + (0 + 16 + 25 + 36) = 77 です。</p>
+  <p><strong>1 回目の更新：</strong>中心は 0 と (1 + 5 + 6 + 7) ÷ 4 = 4.75 になります。目的関数の値は 0 + (14.0625 + 0.0625 + 1.5625 + 5.0625) = 20.75 です。</p>
+  <p><strong>2 回目の割り当て：</strong>点 1 は 0 から 1 しか離れておらず、4.75 からは 3.75 離れているので、1 つ目のグループに移ります。グループは {0, 1} と {5, 6, 7} で、目的関数の値は (0 + 1) + (0.0625 + 1.5625 + 5.0625) = 7.6875 です。</p>
+  <p><strong>2 回目の更新：</strong>中心は 0.5 と 6 になり、目的関数の値は (0.25 + 0.25) + (1 + 0 + 1) = 2.5 です。</p>
+  <p><strong>3 回目の割り当て：</strong>グループを変える点はないので止まります。目的関数の値は 77 → 20.75 → 7.6875 → 2.5 と、毎ステップ小さくなっています。</p>
+</details>
+<details class="exercise">
+  <summary>なぜ「同じ距離ならグループを変えない」と約束するのでしょうか。「同じ距離ならどちらかを適当に選ぶ」に変えると、どんな問題が起きるでしょうか。</summary>
+  <p>「必ず止まる」という証明は、「グループを変える点があれば目的関数の値は真に小さくなるので、同じグループ分けが 2 度現れることはない」ことに頼っています。ある点が 2 つの中心からちょうど同じ距離にあるとき、そちらへ移っても目的関数の値は小さくなりません。毎回「適当に選ぶ」と、その点は 2 つのグループの間を行ったり来たりするのに目的関数の値はまったく変わらず、アルゴリズムは永遠に止まらないかもしれません（あるいは「まだグループを変えている点がある」といつまでも誤解し続けます）。「同じ距離ならその場に残る」（または番号の小さいほうの中心を必ず選ぶ）と約束すれば、グループを変えることは必ず真に近づくことを意味し、証明が成り立ちます。</p>
+</details>
+<details class="exercise">
+  <summary>16 人の専門家がいて、そのうち 1 人はいつも正しいとします。半減アルゴリズムでは、多くても何回外すでしょうか。代わりに β = 1/2 の重み付き多数決を使い、いちばん正確な専門家が実際には 3 回外したとすると、ミスの回数の上限はいくつでしょうか。</summary>
+  <p>半減アルゴリズムでは、1 回外すたびに候補の専門家が少なくとも半分になります。16 → 8 → 4 → 2 → 1 です。1 人だけ残ったとき、それは必ずいつも正しい専門家なので、それ以降は外しません。したがって、外すのは多くても log<sub>2</sub> 16 = 4 回です。</p>
+  <p>重み付き多数決の保証は <var>m</var> ≤ 2.41 × (<var>m</var>* + log<sub>2</sub> <var>n</var>) = 2.41 × (3 + 4) ≈ 16.9 です。ミスの回数は整数なので、多くても 16 回です。この上限は少しゆるく見えますが、「どんな」天気でも「どんな」専門家でも、つまり、わざと私たちの邪魔をしてくる場合でも成り立つことを忘れないでください。</p>
+</details>
+<details class="exercise">
+  <summary><var>f</var>(<var>x</var>) = 5<var>x</var><sup>2</sup> に勾配降下法を使うとき、学習率 η がどの範囲なら収束するでしょうか。1 歩で着くのはいつで、左右に振れるのはいつでしょうか。</summary>
+  <p><var>f</var>′(<var>x</var>) = 10<var>x</var> なので、更新は <var>x</var> ← <var>x</var> − η · 10<var>x</var> = (1 − 10η)<var>x</var> です。1 歩ごとに <var>x</var> が (1 − 10η) 倍になるので、0 に収束するには |1 − 10η| &lt; 1、つまり 0 &lt; η &lt; 0.2 が必要です。</p>
+  <p>η = 0.1 のとき倍率は 0 で、1 歩で 0 に着きます。0 &lt; η &lt; 0.1 のとき倍率は正で、同じ側からゆっくり近づきます。0.1 &lt; η &lt; 0.2 のとき倍率は負で、1 歩ごとに反対側へ飛び越え、左右に振れながら収束します。η = 0.2 のとき倍率は −1 で、<var>x</var> と −<var>x</var> の間を永遠に行き来します。η &gt; 0.2 なら発散します。これは本文の「η は 2/<var>a</var> より小さくなければならない」と一致しています。ここでは 2 階導関数が 10 なので、2/10 = 0.2 です。</p>
+</details>
+<details class="exercise">
+  <summary><var>f</var>(<var>x</var>) = <var>x</var><sup>4</sup> − 2<var>x</var><sup>2</sup> は凸関数でしょうか。勾配降下法がたまたま <var>x</var> = 0 から出発すると、何が起きるでしょうか。</summary>
+  <p>凸関数ではありません。2 階導関数は 12<var>x</var><sup>2</sup> − 4 で、0 の近くでは負です。つまりそこではグラフが下向きに曲がっていて、お椀ではなく小さな丘のような形をしています。最小点は <var>x</var> = ±1 の 2 つ（値はどちらも −1）で、その間の <var>x</var> = 0 は局所的な最大点（値は 0）です。</p>
+  <p><var>x</var> = 0 では導関数 4<var>x</var><sup>3</sup> − 4<var>x</var> がちょうど 0 なので、勾配降下法は 1 歩も動きません。谷底に着いたと思い込んでいますが、実は山のてっぺんに立っているのです。「勾配が 0」というのは、そこが平らだという意味でしかなく、最小点だとは限りません。実際には、ランダムな出発点や、確率的勾配降下法がもたらすわずかな雑音があれば、たいていこういう場所から押し出されます。</p>
+</details>
+<details class="exercise">
+  <summary>線形回帰の例で、すべての <var>x</var> を 10 倍（10、20、30）にすると、もともとうまくいっていた学習率 η = 0.1 はまだ使えるでしょうか。</summary>
+  <p>使えません。発散します。∂<var>L</var>/∂<var>w</var> には <var>x</var><sub>i</sub> という因子が含まれていて、<var>L</var> の <var>w</var> 方向の曲がり具合は、およそ <var>x</var><sub>i</sub><sup>2</sup> の平均に比例します。<var>x</var> を 10 倍にすると曲がり具合はおよそ 100 倍になり、使える学習率もおよそ 100 分の 1 にしなければなりません。だから実際には、勾配降下法の前に各特徴量を同じくらいの範囲に「スケーリング」する（たとえば平均を引いて標準偏差で割る）ことがよくあります。地形が丸くなり、1 つの学習率でどの方向にも対応できるようになるのです。</p>
+</details>
+
+
+
+<h2 id="s9">次に読むもの</h2>
+<p>この章の 3 つのアルゴリズムには共通点があります。「完璧な」答えが見つかるとは限りませんが、妥当な時間で十分に良い答えを見つけ、しかも「どれくらい良いか」をはっきり言えるのです。では、なぜ完璧な答えを探さないのでしょうか。k-means 法の場合は、問題そのものがとても難しいからです。次の章の<a href="../../../ja/topics/np-completeness/">NP 完全性</a>では、「今のところ、だれも速く解く方法を知らない」問題の大きな集まりと、ある問題がどれくらい難しいかを証明する方法を紹介します。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch33"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/topics/string-matching/"><small>前へ · 第 32 章</small><span>文字列照合</span></a><a class="next" href="../../../ja/topics/np-completeness/"><small>次へ · 第 34 章</small><span>NP完全性</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">学習とはどういうことか</a></li><li><a href="#s3">k-means 法によるクラスタリング</a></li><li><a href="#s4">専門家から学ぶ：重み付き多数決</a></li><li><a href="#s5">勾配降下法</a></li><li><a href="#s6">3 つの方法に共通すること</a></li><li><a href="#s7">まとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s8">練習問題</a></li><li><a href="#s9">次に読むもの</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

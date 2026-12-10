@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ダイクストラ法をわかりやすく図解：最短経路アルゴリズムの仕組みと Python 実装｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="道の長さがまちまちな地図で、ダイクストラ法が最短経路を見つける仕組みをインタラクティブ図解でわかりやすく解説します。いちばん近い地点から確定させていく考え方、辺の緩和（relax）、辺の長さがマイナスではいけない理由まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/graph/dijkstra/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/dijkstra/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/dijkstra/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/dijkstra/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/dijkstra/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="ダイクストラ法（Dijkstra&#x27;s algorithm）">
+<meta property="og:description" content="道の長さがまちまちな地図で、ダイクストラ法が最短経路を見つける仕組みをインタラクティブ図解でわかりやすく解説します。いちばん近い地点から確定させていく考え方、辺の緩和（relax）、辺の長さがマイナスではいけない理由まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/graph/dijkstra/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "ダイクストラ法（Dijkstra's algorithm）",
+   "description": "道の長さがまちまちな地図で、ダイクストラ法が最短経路を見つける仕組みをインタラクティブ図解でわかりやすく解説します。いちばん近い地点から確定させていく考え方、辺の緩和（relax）、辺の長さがマイナスではいけない理由まで。",
+   "url": "https://algorithm.sectools.tw/ja/graph/dijkstra/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "ダイクストラ法",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT6M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "第 22 章　単一始点最短路",
+     "item": "https://algorithm.sectools.tw/ja/graph/shortest-paths/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ダイクストラ法",
+     "item": "https://algorithm.sectools.tw/ja/graph/dijkstra/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch22-dijkstra" class="kind-section">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../graph/dijkstra/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/graph/dijkstra/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/graph/dijkstra/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra" aria-current="page">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VI">第 VI 部　グラフアルゴリズム</a></li><li><a href="../../../ja/graph/shortest-paths/">第 22 章　単一始点最短路</a></li><li aria-current="page">ダイクストラ法</li></ol></nav>
+<p class="eyebrow">第 22 章「単一始点最短路」の節</p>
+<h1>ダイクストラ法（Dijkstra&#x27;s algorithm）</h1>
+
+<ul class="chips"><li>約 6 分</li><li>インタラクティブ図解 × 1</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">地図の上の道がそれぞれ違う長さをもっていると、「歩数がいちばん少ない」ことは、もう「距離がいちばん短い」ことと同じではなくなります。ダイクストラ法は、この問題をとても落ち着いた作戦で解きます。毎回、いま出発点からいちばん近い場所を、先に一つ確定させていくのです。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>あなたは小さな町に住んでいて、町にはいくつかの場所があり、場所と場所の間には長さのまちまちな小道が通っているとします。家から出発して、それぞれの場所まで最短でどれくらい歩くのかを知りたいとしましょう。</p>
+<p>地に足のついたやり方があります。はじめに確かなのは一つだけ、家から家までの距離が 0 だということです。次に、家から直接行ける場所を調べて、その道の長さを「仮の最短距離」として書き留めておきます。</p>
+<p>そのあと、まだ確定していない場所の中から、仮の距離がいちばん小さいものを一つ選びます。この場所の距離は、もう安心して確定させてかまいません。なぜでしょうか。そこへ行くほかの道は、どれも先にもっと遠い場所を通らなければなりません。道の長さはマイナスにならないので、回り道をしても遠くなるだけで、近くなることはないからです。</p>
+<p>その場所を確定させたら、今度はそこから出発して、ほかの場所の仮の距離をもっと短くできないかを調べます。こうして、いちばん近い場所を一つずつ確定させていき、すべての場所が確定したら終わりです。</p>
+
+<h2 id="s2">インタラクティブ図解</h2>
+<p>図の丸は場所、線の上の数字は道の長さ、丸の横の小さな数字は、いま記録されている最短距離です。オレンジ色の丸は処理中の場所、薄い緑色は距離が確定した場所、黄色の太い線はいま調べている道、緑色の線は、いまの時点で各地点への最短経路が通る道です。下の表には、各地点の距離と「どこから来たか」が同時に記録されていきます。</p>
+<p>「出発点」を変えて、最短経路の形がどう変わるかも見てみましょう。</p>
+
+<figure class="viz" data-viz="dijkstra">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="ダイクストラ法の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">dijkstra</span>(graph, s):</li><li>    dist = {v: <span class="tok-b">float</span>(<span class="tok-s">&quot;inf&quot;</span>) <span class="tok-k">for</span> v <span class="tok-k">in</span> graph}</li><li>    dist[s] = <span class="tok-n">0</span></li><li>    done = <span class="tok-b">set</span>()</li><li>    <span class="tok-k">while</span> <span class="tok-b">len</span>(done) &lt; <span class="tok-b">len</span>(graph):</li><li>        u = <span class="tok-b">min</span>((v <span class="tok-k">for</span> v <span class="tok-k">in</span> graph <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> done), key=dist.get)</li><li>        <span class="tok-k">if</span> dist[u] == <span class="tok-b">float</span>(<span class="tok-s">&quot;inf&quot;</span>):</li><li>            <span class="tok-k">break</span>  <span class="tok-c"># 残りの場所にはどれもたどり着けない</span></li><li>        done.add(u)  <span class="tok-c"># u の最短距離が確定した</span></li><li>        <span class="tok-k">for</span> v, w <span class="tok-k">in</span> graph[u]:</li><li>            <span class="tok-k">if</span> v <span class="tok-k">not</span> <span class="tok-k">in</span> done <span class="tok-k">and</span> dist[u] + w &lt; dist[v]:</li><li>                dist[v] = dist[u] + w</li><li>    <span class="tok-k">return</span> dist</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。ただ、下の説明だけでも内容はすべて分かるようになっています。</p></noscript>
+</figure>
+
+<h2 id="s3">一歩ずつ分解してみよう</h2>
+<p>ダイクストラ法は、場所ごとに二つの記録を用意します。<code>dist</code> は「いままでに見つかった最短距離」、<code>prev</code> は「その最短の道は、最後にどの場所から来たか」です。はじめは出発点の <code>dist</code> だけが 0 で、ほかの場所はすべて ∞ です。行き方がまだ分からない、という意味です。</p>
+<p>各ラウンドで、アルゴリズムはまだ確定していない場所の中から <code>dist</code> がいちばん小さい <code>u</code> を選び、「確定済み」の印をつけます。そして <code>u</code> から出ている道を一本ずつ調べます。先に <code>u</code> まで行き、そこからその道で <code>v</code> まで進んだときの合計の距離が、<code>v</code> にいま記録されている距離より短ければ、<code>v</code> の距離を更新して、<code>prev[v] = u</code> と書いておきます。</p>
+<p>この「別の道を通れば短くならないか確かめる」操作には、<strong>緩和（relax）</strong>という専用の名前がついています。少し不思議な名前ですが、こんなふうに考えてみてください。きつく張りつめていた距離の見積もりが、もっとよい行き方が見つかったおかげで、少しゆるんだ、というイメージです。</p>
+<p>すべての場所が確定したら、どの場所からでも <code>prev</code> をたどって戻っていけば、出発点からそこまでの最短経路を復元できます。</p>
+
+<h2 id="s4">BFS との関係</h2>
+<p>前の記事の<a href="../../../ja/graph/bfs/">幅優先探索</a>を読んだ人は、二つがよく似ていると感じたかもしれません。その通りです！ BFS は「歩数」の近い順に探索し、ダイクストラ法は「実際の距離」の近い順に探索します。どの道の長さも 1 のとき、ダイクストラ法がすることは、実は BFS とまったく同じです。</p>
+<p>違いは、BFS はふつうのキューで済むことです。先に発見されたマスのほうが必ず近いからです。一方ダイクストラ法は、毎回「いま距離がいちばん小さい」場所を選び出す必要があるので、最小値をすばやく見つけられる道具が必要になります。</p>
+
+<h2 id="s5">大事な前提：道の長さはマイナスにしない</h2>
+<p>ダイクストラ法が「一度確定したらもう変えない」と言い切れるのは、「回り道は遠くなるだけで、近くはならない」と信じているからです。でも、もし長さがマイナスの道があったら（たとえば、そこを通ると距離が差し引かれる道）、この信念は成り立ちません。すでに確定した場所が、あとから見つかったマイナスの長さの道のおかげでもっと近くなるかもしれないのに、アルゴリズムはもうそこを見直してはくれないのです。</p>
+<p>なので、グラフに長さがマイナスの辺があるときは、ほかの方法を使う必要があります。たとえばベルマン–フォード法（Bellman–Ford）です。少し遅くなりますが、マイナスの辺の長さを正しく扱えますし、「一周するたびに距離がどんどん小さくなる」負閉路を見つけることまでできます。</p>
+
+<h2 id="s6">どれくらい時間がかかる？</h2>
+<p>場所が <var>V</var> 個、道が <var>E</var> 本あるとします。時間がかかるのは主に二つ、各ラウンドで距離がいちばん小さい場所を探すことと、すべての道を緩和することです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>最小値の探し方</th><th>時間計算量</th><th>向いている場面</th></tr></thead>
+  <tbody>
+    <tr><td>毎回すべての場所をひと通り調べる</td><td>O(<var>V</var><sup>2</sup>)</td><td>道がとても多く、ほとんどどの二つの場所の間にも道があるとき</td></tr>
+    <tr><td>二分ヒープ（優先度付きキュー）を使う</td><td>O((<var>V</var> + <var>E</var>) log <var>V</var>)</td><td>道が比較的少ないとき。たとえば実際の道路地図</td></tr>
+  </tbody>
+</table></div>
+<p>図解では、流れを分かりやすくするために一つ目の方法を使っています。実際のプログラムでは、たいていのプログラミング言語に優先度付きキューが用意されているので、使ってもそれほど複雑にはなりません。</p>
+
+<h2 id="s7">ほかにどこで使えるの？</h2>
+<ul>
+  <li><strong>地図アプリの経路案内。</strong>二つの場所を結ぶ、いちばん短い（または速い）ルートを探します。本物のナビにはさらにたくさんの高速化の工夫が加わっていますが、中心にある考え方はダイクストラ法とよく似ています。</li>
+  <li><strong>ネットワークのルーティング。</strong>インターネット上のパケットをあるコンピュータから別のコンピュータへ送るとき、ルーターはどの回線を通すかを決めなければなりません。ダイクストラ法を使っているルーティングプロトコルもあります。</li>
+  <li><strong>いろいろな「最小コスト」の問題。</strong>状態を移るのにかかる手間など、辺の長さがマイナスにならないグラフとして描ける問題なら、いちばん手間の少ないやり方を見つけるのに使えます。</li>
+</ul>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch22a-dijkstra.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">dijkstra</span>(n, adj, s):
+    <span class="tok-s">&quot;&quot;&quot;adj[u] は (v, w) のリストで、w &gt;= 0。s から各頂点までの最短距離を返す（たどり着けない頂点は INF）。&quot;&quot;&quot;</span>
+    dist = [INF] * n
+    dist[s] = <span class="tok-n">0</span>
+    heap = [(<span class="tok-n">0</span>, s)]                          <span class="tok-c"># (いまの距離, 頂点)</span>
+    <span class="tok-k">while</span> heap:
+        d, u = heapq.heappop(heap)
+        <span class="tok-k">if</span> d &gt; dist[u]:
+            <span class="tok-k">continue</span>                         <span class="tok-c"># 古いデータ：u はもっと短い距離で処理済み</span>
+        <span class="tok-k">for</span> v, w <span class="tok-k">in</span> adj[u]:
+            <span class="tok-k">if</span> d + w &lt; dist[v]:              <span class="tok-c"># 緩和：u を通って v へ行くほうが近い</span>
+                dist[v] = d + w
+                heapq.heappush(heap, (dist[v], v))   <span class="tok-c"># 古いものは消さずに、新しいものを入れる</span>
+    <span class="tok-k">return</span> dist
+
+
+<span class="tok-k">def</span> <span class="tok-f">shortest_path</span>(n, adj, s, t):
+    <span class="tok-s">&quot;&quot;&quot;(最短距離, s から t への経路) を返す。たどり着けないときは (INF, []) を返す。&quot;&quot;&quot;</span>
+    dist = [INF] * n
+    prev = [-<span class="tok-n">1</span>] * n                          <span class="tok-c"># prev[v]：最短経路の上で v の一つ前の頂点</span>
+    dist[s] = <span class="tok-n">0</span>
+    heap = [(<span class="tok-n">0</span>, s)]
+    <span class="tok-k">while</span> heap:
+        d, u = heapq.heappop(heap)
+        <span class="tok-k">if</span> d &gt; dist[u]:
+            <span class="tok-k">continue</span>
+        <span class="tok-k">if</span> u == t:
+            <span class="tok-k">break</span>                            <span class="tok-c"># 終点を取り出した時点で距離は確定。早めに終われる</span>
+        <span class="tok-k">for</span> v, w <span class="tok-k">in</span> adj[u]:
+            <span class="tok-k">if</span> d + w &lt; dist[v]:
+                dist[v] = d + w
+                prev[v] = u
+                heapq.heappush(heap, (dist[v], v))
+    <span class="tok-k">if</span> dist[t] == INF:
+        <span class="tok-k">return</span> INF, []
+    path = [t]
+    <span class="tok-k">while</span> path[-<span class="tok-n">1</span>] != s:                     <span class="tok-c"># prev をたどって終点から始点へ戻る</span>
+        path.append(prev[path[-<span class="tok-n">1</span>]])
+    <span class="tok-k">return</span> dist[t], path[::-<span class="tok-n">1</span>]</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>ダイクストラ法（最短経路アルゴリズム）</strong><span>ch22a-dijkstra.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch22a-dijkstra.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch22a-dijkstra.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch22a-dijkstra.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch22a-dijkstra.ipynb" download="ch22a-dijkstra.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s8">練習問題</h2>
+<details class="exercise">
+  <summary>図解の地図で A から出発したとき、B までの最短距離が、直接つながっている道の 4 ではなく 3 になるのはなぜでしょう？</summary>
+  <p>A から D までは 1、D から B までは 2 なので、回り道をすると合計 3 になり、直接行く 4 より短いからです。これがまさに緩和の意味です。直接つながっている道が、いちばん短い道だとは限りません。</p>
+</details>
+<details class="exercise">
+  <summary>どの道の長さも 1 だとしたら、ダイクストラ法が場所を確定させていく順番は、BFS とどんな関係になるでしょう？</summary>
+  <p>どちらも同じ「距離の段」に沿って場所を処理します。まず距離 0 の出発点を確定させ、次に距離 1 の場所をすべて、その次に距離 2 の場所を確定させます。同じ段の中での順番は違うことがありますが、各場所について求まる最短距離はまったく同じになります。</p>
+</details>
+<details class="exercise">
+  <summary>図解の E から C への長さを 1 から −5 に変えたら、ダイクストラ法はまだ正しく動くでしょうか？</summary>
+  <p>正しいとは保証できません。長さがマイナスの辺が現れると、「確定した距離はもう短くならない」という前提が崩れてしまいます。このときは、マイナスの辺を扱える方法、たとえばベルマン–フォード法に切り替えるべきです。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/109/10986.pdf">UVa 10986 - Sending email</a><span class="p-algo">ダイクストラ法による最短路（heapq を優先度付きキューとして使う）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10986_sending_email.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/network-delay-time/">743. Network Delay Time</a><span class="p-algo">ダイクストラ法による最短路</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0743_network_delay_time.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/path-with-maximum-probability/">1514. Path with Maximum Probability</a><span class="p-algo">ダイクストラ法による最短路（成功確率が最大の経路を探すように変更）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1514_path_with_maximum_probability.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/path-with-minimum-effort/">1631. Path With Minimum Effort</a><span class="p-algo">ダイクストラ法による最短路（経路のコストを「途中で最大の高低差」に置き換える）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/1631_path_with_minimum_effort.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s9">次に学ぶこと</h2>
+<p>ここまでたどり着いたあなた、おめでとうございます！ 速さを測る時間計算量から始まって、ソート、探索、そしてグラフ上の最短経路まで、アルゴリズムの世界でいちばん中心になる考え方のいくつかに、もう出会ってきました。「すべての二点間」の最短距離をまとめて求める方法が気になったら、続けて<a href="../../../ja/graph/all-pairs-shortest-paths/">全点対最短路</a>を読んでみてください。いつでも<a href="../../../ja/#contents">目次全体に戻って</a>、気に入った記事をもう一度読み返すのも大歓迎です。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch22-dijkstra"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/graph/shortest-paths/"><small>前へ · 第 22 章</small><span>単一始点最短路</span></a><a class="next" href="../../../ja/graph/all-pairs-shortest-paths/"><small>次へ · 第 23 章</small><span>全点対最短路</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">インタラクティブ図解</a></li><li><a href="#s3">一歩ずつ分解してみよう</a></li><li><a href="#s4">BFS との関係</a></li><li><a href="#s5">大事な前提：道の長さはマイナスにしない</a></li><li><a href="#s6">どれくらい時間がかかる？</a></li><li><a href="#s7">ほかにどこで使えるの？</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s8">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s9">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>マージソートを図解でわかりやすく：分割統治法と O(n log n)｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="「まず分けて、それから合わせる」という分割統治法の考え方から、マージソートの再帰とマージの流れをインタラクティブなアニメーションで理解し、どんな入力でも O(n log n) で済む理由を解説します。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/sorting/merge-sort/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/sorting/merge-sort/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/sorting/merge-sort/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/sorting/merge-sort/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/sorting/merge-sort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="マージソート（Merge Sort）">
+<meta property="og:description" content="「まず分けて、それから合わせる」という分割統治法の考え方から、マージソートの再帰とマージの流れをインタラクティブなアニメーションで理解し、どんな入力でも O(n log n) で済む理由を解説します。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/sorting/merge-sort/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "マージソート（Merge Sort）",
+   "description": "「まず分けて、それから合わせる」という分割統治法の考え方から、マージソートの再帰とマージの流れをインタラクティブなアニメーションで理解し、どんな入力でも O(n log n) で済む理由を解説します。",
+   "url": "https://algorithm.sectools.tw/ja/sorting/merge-sort/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "マージソート",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT6M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "第 2 章　はじめの一歩",
+     "item": "https://algorithm.sectools.tw/ja/basics/getting-started/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "マージソート",
+     "item": "https://algorithm.sectools.tw/ja/sorting/merge-sort/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch02-merge-sort" class="kind-section">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../sorting/merge-sort/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/sorting/merge-sort/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/sorting/merge-sort/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort" aria-current="page">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-I">第 I 部　基礎</a></li><li><a href="../../../ja/basics/getting-started/">第 2 章　はじめの一歩</a></li><li aria-current="page">マージソート</li></ol></nav>
+<p class="eyebrow">第 2 章「はじめの一歩」の節</p>
+<h1>マージソート（Merge Sort）</h1>
+
+<ul class="chips"><li>約 6 分</li><li>インタラクティブ図解 × 1</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">マージソートは、私たちが出会う最初の「分割統治法」のアルゴリズムです。その考え方は、ちょっと手抜きにさえ聞こえます。大きな山は並べにくいから、まず小さな山二つに分け、それぞれを並べてから一つにまとめよう、というのです。不思議なことに、この考え方こそが、マージソートがこれほど効率的な理由なのです。</p>
+
+<h2 id="s1">まずはイメージから</h2>
+<p>先生が分厚い答案の束を持っていて、出席番号順に並べたいとします。一人で並べるのは大変なので、先生は束を半分に分けて、二人の係の生徒にそれぞれ並べてもらいます。二人もまだ多すぎると感じて、手元の答案をさらに半分に分け、もっと多くのクラスメイトに渡します。こうして分け続けると、最後には一人が 1 枚ずつ持つことになります。1 枚だけなら、もちろん並べる必要はありません。</p>
+<p>ここからがマージの番です。並んだ小さな束を持った二人が向かい合って座ります。毎回、二つの束の「いちばん上」の 1 枚だけを見て、出席番号の小さいほうを取り出して新しい束に置き、これを両方の束がなくなるまでくり返します。二つの束はもともと並んでいるので、いちばん上の 1 枚はそれぞれの束で最も小さい答案です。だから毎回 1 回比べるだけで、次の 1 枚が決まります。</p>
+<p>こうして一段ずつマージしながら戻っていくと、最後に先生の手元には、きれいに並んだ答案の束が 1 つできあがります。</p>
+
+<h2 id="s2">インタラクティブ図解</h2>
+<p>図解では、薄い灰色の部分は今は扱っていないところで、分けたりマージしたりしている区間に集中できるようにしています。黄色は比べている二つの数、赤は今入れたばかりの数、緑はマージを終えて並んだばかりの区間です。</p>
+
+<figure class="viz" data-viz="merge-sort">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="マージソートの Python コード"><li><span class="tok-k">def</span> <span class="tok-f">merge_sort</span>(a, lo, hi):</li><li>    <span class="tok-k">if</span> lo &gt;= hi:</li><li>        <span class="tok-k">return</span>  <span class="tok-c"># 数が 1 つだけ：もう並んでいる</span></li><li>    mid = (lo + hi) // <span class="tok-n">2</span></li><li>    merge_sort(a, lo, mid)  <span class="tok-c"># 左半分を並べる</span></li><li>    merge_sort(a, mid + <span class="tok-n">1</span>, hi)  <span class="tok-c"># 右半分を並べる</span></li><li>    a[lo:hi + <span class="tok-n">1</span>] = merge(a[lo:mid + <span class="tok-n">1</span>], a[mid + <span class="tok-n">1</span>:hi + <span class="tok-n">1</span>])</li><li></li><li><span class="tok-k">def</span> <span class="tok-f">merge</span>(left, right):</li><li>    result, i, j = [], <span class="tok-n">0</span>, <span class="tok-n">0</span></li><li>    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(left) <span class="tok-k">and</span> j &lt; <span class="tok-b">len</span>(right):</li><li>        <span class="tok-k">if</span> left[i] &lt;= right[j]:  <span class="tok-c"># 同じなら左を先に取る</span></li><li>            result.append(left[i])</li><li>            i += <span class="tok-n">1</span></li><li>        <span class="tok-k">else</span>:</li><li>            result.append(right[j])</li><li>            j += <span class="tok-n">1</span></li><li>    <span class="tok-k">return</span> result + left[i:] + right[j:]</li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<div class="note">ふつうのマージソートでは、作業用の配列を用意してマージの結果を順に書きこみ、最後にもとへコピーし直します。図解では、一つ一つの数の動きが見えるように、「小さいほうの数を前に差しこみ、ほかの数を後ろへずらす」という見せ方にしています。どちらのやり方でも結果はまったく同じです。</div>
+
+<h2 id="s3">一歩ずつ分解してみよう</h2>
+<p>マージソートは、<strong>分ける</strong>部分と<strong>マージする</strong>部分の二つに分けて考えるとわかりやすくなります。</p>
+<p>分ける部分はシンプルです。<code>merge_sort</code> はある範囲を受け取るたびに、それをちょうど真ん中で切り、左半分と右半分をそれぞれ自分自身に任せます。このように「関数が自分自身を呼ぶ」書き方を<strong>再帰</strong>と呼びます。永遠に切り続けないように、止まる条件が必要です。範囲に数が 1 つしか残っていなければ、そのまま戻ります。数が 1 つなら、もともと並んでいるからです。</p>
+<p>本当の仕事は、すべてマージのときに起こります。<code>merge</code> が受け取る左右の区間はどちらもすでに並んでいるので、指を 2 本用意して、それぞれの区間の先頭を指せばよいのです。毎回、2 本の指が指している数を比べて、小さいほうを結果に入れ、その指を 1 つ先へ進めます。片方の区間を使い切ったら、もう片方に残った数をそのまま後ろにつなげます。どの数も 1 回しか見ないので、長さの合計が <var>k</var> の二つの区間をマージするのに、約 <var>k</var> ステップしかかかりません。</p>
+<p>小さな細部がもう一つあります。左右の数が同じ大きさのとき、左を先に取ることにしています。何気ない選択に見えますが、これのおかげでマージソートは<strong>安定</strong>なソートになり、同じ大きさの数はもとの順番を保ちます。</p>
+
+<h2 id="s4">なぜ O(<var>n</var> log <var>n</var>) なの？</h2>
+<p>全体の流れを、逆さまの木として思い浮かべてみましょう。いちばん上の段は配列全体、次の段は半分に切った二つ、その次は 4 等分、というように続きます。1 段下がるごとに区間の長さは半分になるので、<var>n</var> 個の数を 1 つずつに切り分けるには、全部で約 log<sub>2</sub> <var>n</var> 段が必要です。</p>
+<p>そしてどの段でも、すべてのマージを合わせると、<var>n</var> 個の数をちょうど 1 回ずつ処理することになり、約 <var>n</var> ステップです。段の数に 1 段あたりの仕事をかけると、<var>n</var> × log <var>n</var> になります。たとえば 100 万個の数を並べるとき、log<sub>2</sub> <var>n</var> は約 20 にすぎないので、マージソートのステップ数は O(<var>n</var><sup>2</sup>) の方法のおよそ 5 万分の 1 です。</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>場合</th><th>計算量</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>最良の場合</td><td>O(<var>n</var> log <var>n</var>)</td><td>データがどんな形でも、全部分けてからマージし直す</td></tr>
+    <tr><td>平均の場合</td><td>O(<var>n</var> log <var>n</var>)</td><td>同上</td></tr>
+    <tr><td>最悪の場合</td><td>O(<var>n</var> log <var>n</var>)</td><td>同上。ここがいちばん安心できるところ</td></tr>
+    <tr><td>追加の領域</td><td>O(<var>n</var>)</td><td>マージのときに作業用の配列が必要</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s5">どんなときに使われる？</h2>
+<p>マージソートのいちばんの長所は「安定していて予測できる」ことです。どんなに意地悪なデータでも O(<var>n</var> log <var>n</var>) が保証され、しかも安定なソートです。多くのプログラミング言語がオブジェクトを並べるときに使う方法は、マージソートを土台にして、小さな部分は挿入ソートで処理する、混ぜ合わせた版です。</p>
+<p>また、データが大きすぎてメモリに入らず、ディスクに置くしかないときにも、マージソートの考え方はとても役に立ちます。まずデータをメモリに収まる小さなかたまりに分け、それぞれを並べてディスクに書き戻し、それから各かたまりの先頭を読みこんで、少しずつマージしていきます。このやり方を外部ソートと呼びます。</p>
+<p>短所は、マージのために O(<var>n</var>) の追加の領域が必要なことです。メモリがとても貴重なときは、これがほかの方法を検討する理由になるかもしれません。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch02b-merge-sort.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">merge</span>(left, right):
+    <span class="tok-s">&quot;&quot;&quot;left と right はどちらも小さい順に並んでいます。二つをマージした、並んだ新しい list を返します。&quot;&quot;&quot;</span>
+    result = []
+    i = j = <span class="tok-n">0</span>
+    <span class="tok-k">while</span> i &lt; <span class="tok-b">len</span>(left) <span class="tok-k">and</span> j &lt; <span class="tok-b">len</span>(right):
+        <span class="tok-k">if</span> left[i] &lt;= right[j]:       <span class="tok-c"># 同じ大きさなら左を先に取ると、ソートが安定になる</span>
+            result.append(left[i])
+            i += <span class="tok-n">1</span>
+        <span class="tok-k">else</span>:
+            result.append(right[j])
+            j += <span class="tok-n">1</span>
+    result.extend(left[i:])           <span class="tok-c"># 片方を使い切ったら、もう片方の残りをそのままつなげる</span>
+    result.extend(right[j:])
+    <span class="tok-k">return</span> result
+
+
+<span class="tok-k">def</span> <span class="tok-f">merge_sort</span>(a):
+    <span class="tok-s">&quot;&quot;&quot;小さい順に並んだ新しい list を返します（a は書きかえません）。&quot;&quot;&quot;</span>
+    <span class="tok-k">if</span> <span class="tok-b">len</span>(a) &lt;= <span class="tok-n">1</span>:
+        <span class="tok-k">return</span> <span class="tok-b">list</span>(a)
+    mid = <span class="tok-b">len</span>(a) // <span class="tok-n">2</span>
+    <span class="tok-k">return</span> merge(merge_sort(a[:mid]), merge_sort(a[mid:]))</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>マージソート（Merge Sort）</strong><span>ch02b-merge-sort.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch02b-merge-sort.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch02b-merge-sort.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch02b-merge-sort.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch02b-merge-sort.ipynb" download="ch02b-merge-sort.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s6">練習問題</h2>
+<details class="exercise">
+  <summary>[2, 5, 8] と [1, 6, 7, 9] をマージするには、何回比べる必要があるでしょう？</summary>
+  <p>6 回です。順に、2 と 1（1 を取る）、2 と 6（2 を取る）、5 と 6（5 を取る）、8 と 6（6 を取る）、8 と 7（7 を取る）、8 と 9（8 を取る）。この時点で左側は使い切ったので、右に残った 9 は比べずにそのまま最後につなげます。一般に、長さ <var>a</var> と <var>b</var> の二つの区間をマージするには、多くても <var>a</var> + <var>b</var> − 1 回比べれば済みます。</p>
+</details>
+<details class="exercise">
+  <summary>マージのときに同じ大きさの数に出会ったら、右を先に取るように変えると、何が起こるでしょう？</summary>
+  <p>結果はやはり正しく並びますが、同じ大きさの数の順番が入れ替わることがあり、マージソートは安定ではなくなります。</p>
+</details>
+<details class="exercise">
+  <summary>8 個の数を並べるとき、再帰の木でマージを行う段は全部でいくつあるでしょう？</summary>
+  <p>3 段です。8 個の数はまず 2 個ずつの 4 組にマージされ、次に 4 個ずつの 2 組、最後に 8 個の 1 組にマージされます。ちょうど log<sub>2</sub> 8 = 3 です。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/108/10810.pdf">UVa 10810 - Ultra-QuickSort</a><span class="p-algo">マージソート（マージしながら転倒数を数える）、ボトムアップのループで実装</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10810_ultra_quicksort.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/merge-sorted-array/">88. Merge Sorted Array</a><span class="p-algo">マージソートの「マージ」ステップ（後ろから埋めていく）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0088_merge_sorted_array.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-list/">148. Sort List</a><span class="p-algo">マージソート（ボトムアップ、再帰を使わない版）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0148_sort_list.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/reverse-pairs/">493. Reverse Pairs</a><span class="p-algo">マージソート（マージの直前に、ついでに数える）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0493_reverse_pairs.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sort-an-array/">912. Sort an Array</a><span class="p-algo">マージソート</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0912_sort_an_array.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s7">次に学ぶこと</h2>
+<p>マージソートは「合わせる」ときに手間をかけます。第 7 章の<a href="../../../ja/sorting/quick-sort/">クイックソート</a>は反対に、「分ける」ときに手間をかけます。うまく分けられさえすれば、合わせるときには何もしなくてよいのです。実際にもっともよく使われるソートの方法の一つでもあります。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch02-merge-sort"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/sorting/insertion-sort/"><small>前へ · 節</small><span>挿入ソート</span></a><a class="next" href="../../../ja/sorting/bubble-sort/"><small>次へ · 節</small><span>バブルソート</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはイメージから</a></li><li><a href="#s2">インタラクティブ図解</a></li><li><a href="#s3">一歩ずつ分解してみよう</a></li><li><a href="#s4">なぜ O(n log n) なの？</a></li><li><a href="#s5">どんなときに使われる？</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s6">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s7">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

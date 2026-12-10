@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>二分探索を図解でわかりやすく：毎回範囲を半分にしぼる探し方｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="二分探索を数当てゲームの感覚で理解しましょう。lo・mid・hi が動く様子をインタラクティブなアニメーションで確かめながら、使うための前提条件、O(log n) の速さ、よくある境界のミスまで解説します。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/searching/binary-search/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/searching/binary-search/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/searching/binary-search/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/searching/binary-search/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/searching/binary-search/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="二分探索（Binary Search）">
+<meta property="og:description" content="二分探索を数当てゲームの感覚で理解しましょう。lo・mid・hi が動く様子をインタラクティブなアニメーションで確かめながら、使うための前提条件、O(log n) の速さ、よくある境界のミスまで解説します。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/searching/binary-search/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "二分探索（Binary Search）",
+   "description": "二分探索を数当てゲームの感覚で理解しましょう。lo・mid・hi が動く様子をインタラクティブなアニメーションで確かめながら、使うための前提条件、O(log n) の速さ、よくある境界のミスまで解説します。",
+   "url": "https://algorithm.sectools.tw/ja/searching/binary-search/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "二分探索",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT5M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "第 2 章　はじめの一歩",
+     "item": "https://algorithm.sectools.tw/ja/basics/getting-started/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "二分探索",
+     "item": "https://algorithm.sectools.tw/ja/searching/binary-search/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch02-binary-search" class="kind-section">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../searching/binary-search/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/searching/binary-search/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/searching/binary-search/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part" open><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search" aria-current="page">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-I">第 I 部　基礎</a></li><li><a href="../../../ja/basics/getting-started/">第 2 章　はじめの一歩</a></li><li aria-current="page">二分探索</li></ol></nav>
+<p class="eyebrow">第 2 章「はじめの一歩」の節</p>
+<h1>二分探索（Binary Search）</h1>
+
+<ul class="chips"><li>約 5 分</li><li>インタラクティブ図解 × 1</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">二分探索は、アルゴリズムの世界でもっとも少ない手間で、もっとも大きな見返りをくれる考え方の一つかもしれません。求める条件はただ一つ、データが並んでいることです。その条件さえ満たせば、巨大なデータのなかから、探しているものをまたたく間に見つけてくれます。</p>
+
+<h2 id="s1">まずはゲームから</h2>
+<p>「数当てゲーム」をしたことがあるでしょう。友だちが 1 から 100 までの数を一つ思い浮かべ、あなたが当てるたびに「大きすぎ」か「小さすぎ」かを教えてくれます。いちばん賢い作戦は何でしょうか？</p>
+<p>1 から順に一つずつ当てていくと、運が悪ければ 100 回かかります。でも最初に 50 と言えば、友だちが「大きすぎ」と言っても「小さすぎ」と言っても、一気に可能性の半分を消せます。次に残った範囲のちょうど真ん中を言えば、また半分が消えます。これを続ければ、多くても 7 回で必ず当たります。100 を 7 回半分にすると、数は 1 つしか残らないからです。</p>
+<p>二分探索がしているのは、まさにこのことです。小さい順に並んだ数の列で、毎回ちょうど真ん中の数を見ます。それが探している数なら見つかりました。真ん中の数が小さすぎれば、答えは必ず右半分にあります。大きすぎれば、必ず左半分にあります。1 回見るたびに、範囲が半分にしぼられます。</p>
+
+<h2 id="s2">インタラクティブ図解</h2>
+<p>各マスの上が数で、下の小さな字はその位置（0 から数えます）です。黄色は今回見ている真ん中の位置、灰色はもう答えがありえないとわかって、安心して無視できる範囲です。「探す数字」に好きな数を入れてもいいですし、存在しない数を探してみて、二分探索がどうやって「見つからない」と確信するのかを見るのもおすすめです。</p>
+
+<figure class="viz" data-viz="binary-search">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で一歩ずつ見ていきましょう。</p>
+  <ol class="code py" aria-label="二分探索の Python コード"><li><span class="tok-k">def</span> <span class="tok-f">binary_search</span>(a, target):</li><li>    lo, hi = <span class="tok-n">0</span>, <span class="tok-b">len</span>(a) - <span class="tok-n">1</span></li><li>    <span class="tok-k">while</span> lo &lt;= hi:</li><li>        mid = (lo + hi) // <span class="tok-n">2</span></li><li>        <span class="tok-k">if</span> a[mid] == target:</li><li>            <span class="tok-k">return</span> mid</li><li>        <span class="tok-k">elif</span> a[mid] &lt; target:</li><li>            lo = mid + <span class="tok-n">1</span>  <span class="tok-c"># 右半分にしかありえない</span></li><li>        <span class="tok-k">else</span>:</li><li>            hi = mid - <span class="tok-n">1</span>  <span class="tok-c"># 左半分にしかありえない</span></li><li>    <span class="tok-k">return</span> -<span class="tok-n">1</span>  <span class="tok-c"># 見つからない</span></li></ol>
+  <noscript><p>このインタラクティブ図解を再生するには JavaScript が必要です。でも、下の説明だけでも内容はすべて分かります。</p></noscript>
+</figure>
+
+<h2 id="s3">一歩ずつ分解してみよう</h2>
+<p>二つの変数 <code>lo</code> と <code>hi</code> で、「答えがまだありうる範囲」を囲みます。最初は配列全体がありうるので、<code>lo</code> は 0、<code>hi</code> は最後の位置です。</p>
+<p>各回では、真ん中の位置 <code>mid</code> を計算して、そこの数を見ます。それが目標より小さければ、配列は並んでいるので、<code>mid</code> とその左のすべての数も目標より小さいはずです。そこで <code>lo</code> を <code>mid + 1</code> へ動かします。反対に、目標より大きければ、<code>hi</code> を <code>mid − 1</code> へ動かします。</p>
+<p><code>lo ≤ hi</code> であるかぎり、範囲にはまだ確かめる数が残っています。<code>lo</code> が <code>hi</code> の右へ出てしまったら範囲は空で、目標は配列のなかにないということなので、自信を持って「見つからない」と言えます。</p>
+
+<h2 id="s4">なぜこんなに速いの？</h2>
+<p>1 回見るたびに範囲は半分になります。<var>n</var> 個の数から始めて <var>k</var> 回半分にすると、残りは約 <var>n</var> / 2<sup><var>k</var></sup> 個です。これが 1 より小さくなれば探索は終わるので、多くても約 log<sub>2</sub> <var>n</var> 回で済みます。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>データ量</th><th>一つずつ探す（最大）</th><th>二分探索（最大）</th></tr></thead>
+  <tbody>
+    <tr><td>100</td><td>100 回</td><td>7 回</td></tr>
+    <tr><td>10,000</td><td>10,000 回</td><td>14 回</td></tr>
+    <tr><td>1,000,000</td><td>1,000,000 回</td><td>20 回</td></tr>
+    <tr><td>10 億</td><td>10 億回</td><td>30 回</td></tr>
+  </tbody>
+</table></div>
+<p>データが 100 万から 10 億へ 1,000 倍に増えても、二分探索が見る回数は 10 回増えるだけです。これが O(log <var>n</var>) の力です。追加で必要な領域も変数がいくつかだけで、O(1) です。</p>
+
+<h2 id="s5">やさしい注意：境界に気をつけて</h2>
+<p>二分探索の考え方はシンプルですが、正しく書くには意外なほど注意が必要です。とても経験のあるエンジニアでも、初めて二分探索を書くとよく間違える、と言われるほどです。よくある小さな落とし穴をいくつか挙げておきます。</p>
+<ul>
+  <li><strong>ループの条件。</strong>ここでは等号を含めて <code>lo ≤ hi</code> と書いています。<code>lo</code> と <code>hi</code> が等しいとき、範囲にはまだ確かめるべき数が 1 つ残っているからです。<code>lo &lt; hi</code> と書くと、それを見逃すかもしれません。</li>
+  <li><strong>範囲を動かすときは 1 足すか 1 引く。</strong><code>lo = mid + 1</code> ではなく <code>lo = mid</code> と書くと、範囲に数が 2 つしか残っていないとき、<code>mid</code> がずっと <code>lo</code> と等しくなり、プログラムがその場でぐるぐる回り続けることがあります。</li>
+  <li><strong>整数のオーバーフロー。</strong>プログラミング言語によっては、整数の大きさが決まっています。<code>lo</code> と <code>hi</code> がどちらもとても大きいと、<code>lo + hi</code> が範囲を超えてしまうことがあります。より安全な書き方は <code>lo + (hi − lo) / 2</code> で、結果は同じなのにオーバーフローしません。</li>
+  <li><strong>データは必ず先に並べておく。</strong>データが並んでいなければ、二分探索が捨てた半分に、ちょうど答えが隠れているかもしれません。</li>
+</ul>
+
+<h2 id="s6">数を探すだけじゃない</h2>
+<p>二分探索の本当の魅力は、その考え方が「数を探す」とは関係なさそうな多くの問題にも使えることです。問題が「ある点まではずっと NO、そこから先はずっと YES」という単調な性質を持っていれば、二分探索でその境目を見つけられます。たとえば「並んだ成績のなかで、最初に合格点に届いた人はどこか？」「すべての荷物を入れるには、最小でどれくらいの大きさの箱が必要か？」といった問題も、同じように毎回可能性の半分を消していく考え方で解けます。</p>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch02d-binary-search.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">binary_search</span>(a, target):
+    <span class="tok-s">&quot;&quot;&quot;a は小さい順に並んでいて重複なし。target の位置を返し、見つからなければ -1 を返します。&quot;&quot;&quot;</span>
+    lo, hi = <span class="tok-n">0</span>, <span class="tok-b">len</span>(a) - <span class="tok-n">1</span>
+    <span class="tok-k">while</span> lo &lt;= hi:                  <span class="tok-c"># 範囲 [lo, hi] にまだ数がある</span>
+        mid = (lo + hi) // <span class="tok-n">2</span>
+        <span class="tok-k">if</span> a[mid] == target:
+            <span class="tok-k">return</span> mid
+        <span class="tok-k">if</span> a[mid] &lt; target:
+            lo = mid + <span class="tok-n">1</span>             <span class="tok-c"># mid とその左はどれも小さすぎる</span>
+        <span class="tok-k">else</span>:
+            hi = mid - <span class="tok-n">1</span>             <span class="tok-c"># mid とその右はどれも大きすぎる</span>
+    <span class="tok-k">return</span> -<span class="tok-n">1</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">lower_bound</span>(a, x):
+    <span class="tok-s">&quot;&quot;&quot;a[i] &gt;= x となる最初の位置 i を返します。なければ len(a) を返します。&quot;&quot;&quot;</span>
+    lo, hi = <span class="tok-n">0</span>, <span class="tok-b">len</span>(a)               <span class="tok-c"># 探索範囲は [lo, hi)、答えは最大で len(a) になりうる</span>
+    <span class="tok-k">while</span> lo &lt; hi:
+        mid = (lo + hi) // <span class="tok-n">2</span>
+        <span class="tok-k">if</span> a[mid] &lt; x:
+            lo = mid + <span class="tok-n">1</span>             <span class="tok-c"># mid は小さすぎるので、答えは右側</span>
+        <span class="tok-k">else</span>:
+            hi = mid                 <span class="tok-c"># mid が答えかもしれないので残しておく</span>
+    <span class="tok-k">return</span> lo
+
+
+<span class="tok-k">def</span> <span class="tok-f">upper_bound</span>(a, x):
+    <span class="tok-s">&quot;&quot;&quot;a[i] &gt; x となる最初の位置 i を返します。なければ len(a) を返します。&quot;&quot;&quot;</span>
+    lo, hi = <span class="tok-n">0</span>, <span class="tok-b">len</span>(a)
+    <span class="tok-k">while</span> lo &lt; hi:
+        mid = (lo + hi) // <span class="tok-n">2</span>
+        <span class="tok-k">if</span> a[mid] &lt;= x:              <span class="tok-c"># lower_bound との違いはここだけ：x と等しいときも右へ進む</span>
+            lo = mid + <span class="tok-n">1</span>
+        <span class="tok-k">else</span>:
+            hi = mid
+    <span class="tok-k">return</span> lo</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>二分探索</strong><span>ch02d-binary-search.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch02d-binary-search.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch02d-binary-search.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch02d-binary-search.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch02d-binary-search.ipynb" download="ch02d-binary-search.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s7">練習問題</h2>
+<details class="exercise">
+  <summary>[3, 8, 15, 21, 27, 34, 42] から 27 を探すとき、<code>mid</code> は順にどの位置になるでしょう？</summary>
+  <p>1 回目は lo = 0、hi = 6 で mid = 3。a[3] = 21 は 27 より小さいので lo = 4。2 回目は mid = ⌊(4 + 6) / 2⌋ = 5。a[5] = 34 は 27 より大きいので hi = 4。3 回目は mid = 4 で a[4] = 27、見つかりました。順に位置 3、5、4 です。</p>
+</details>
+<details class="exercise">
+  <summary>配列に目標の数が何個も入っているとき、上のコードはどれを返すでしょう？必ずいちばん左のものを返すには、どう変えればよいでしょう？</summary>
+  <p>上のコードは「たまたま mid が最初に当たったもの」を返すので、いちばん左とは限りません。いちばん左を探すには、見つかってもすぐに返さず、その位置を覚えておいてから hi を mid − 1 にし、左半分にもっと前のものがないか探し続けます。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge cpe">CPE · UVa</span><a class="p-title" href="https://onlinejudge.org/external/104/10474.pdf">UVa 10474 - Where is the Marble?</a><span class="p-algo">先にソートし、二分探索で「x 以上になる最初の位置」を求める（lower_bound）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/cpe/uva10474_where_is_the_marble.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/search-in-rotated-sorted-array/">33. Search in Rotated Sorted Array</a><span class="p-algo">二分探索</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0033_search_in_rotated_sorted_array.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/">34. Find First and Last Position of Element in Sorted Array</a><span class="p-algo">二分探索（lower_bound / upper_bound）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0034_find_first_and_last_position_of_element_in_sorted_array.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/search-insert-position/">35. Search Insert Position</a><span class="p-algo">二分探索</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0035_search_insert_position.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/sqrtx/">69. Sqrt(x)</a><span class="p-algo">二分探索（答えそのものを二分探索する）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0069_sqrtx.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/first-bad-version/">278. First Bad Version</a><span class="p-algo">二分探索（境界を探す）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0278_first_bad_version.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/binary-search/">704. Binary Search</a><span class="p-algo">二分探索</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0704_binary_search.py">解法を見る →</a></li>
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/koko-eating-bananas/">875. Koko Eating Bananas</a><span class="p-algo">二分探索（答えそのものを二分探索する）</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0875_koko_eating_bananas.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s8">次に学ぶこと</h2>
+<p>ここまで扱ってきたのは、すべて一列に並んだデータでした。でも世界には、互いにつながっているものがたくさんあります。都市を結ぶ道路、人と人との友だち関係、迷路の通路などです。第 20 章の<a href="../../../ja/graph/bfs/">幅優先探索</a>では、「グラフ」の世界へ足を踏み入れ、迷路のなかで最短の道を見つけます。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch02-binary-search"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/sorting/bubble-sort/"><small>前へ · 節</small><span>バブルソート</span></a><a class="next" href="../../../ja/basics/big-o/"><small>次へ · 第 3 章</small><span>計算量</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはゲームから</a></li><li><a href="#s2">インタラクティブ図解</a></li><li><a href="#s3">一歩ずつ分解してみよう</a></li><li><a href="#s4">なぜこんなに速いの？</a></li><li><a href="#s5">やさしい注意：境界に気をつけて</a></li><li><a href="#s6">数を探すだけじゃない</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s7">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s8">次に学ぶこと</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>近似アルゴリズムを図解でやさしく解説：頂点被覆・巡回セールスマン問題・集合被覆・乱択・FPTAS｜アルゴリズム、ゆっくりと</title>
+<meta name="description" content="NP困難な問題に、品質が保証された答えを出す近似アルゴリズムを、動く図でやさしく解説します。近似比、頂点被覆の 2 近似、最小全域木と Christofides 法による巡回セールスマン問題、貪欲法による集合被覆と ln n の保証、MAX-3-SAT の 7/8、LP の丸め、部分和問題の FPTAS まで。">
+<link rel="canonical" href="https://algorithm.sectools.tw/ja/topics/approximation/">
+<link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/topics/approximation/">
+<link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/topics/approximation/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/topics/approximation/">
+<link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/topics/approximation/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="アルゴリズム、ゆっくりと">
+<meta property="og:title" content="近似アルゴリズム（Approximation Algorithms）">
+<meta property="og:description" content="NP困難な問題に、品質が保証された答えを出す近似アルゴリズムを、動く図でやさしく解説します。近似比、頂点被覆の 2 近似、最小全域木と Christofides 法による巡回セールスマン問題、貪欲法による集合被覆と ln n の保証、MAX-3-SAT の 7/8、LP の丸め、部分和問題の FPTAS まで。">
+<meta property="og:url" content="https://algorithm.sectools.tw/ja/topics/approximation/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta property="article:modified_time" content="2026-12-10">
+<meta name="theme-color" content="#fcf3e8">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/site.js" defer></script>
+<script src="../../../assets/viz.js" defer></script>
+<script src="../../../assets/viz/approx.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "近似アルゴリズム（Approximation Algorithms）",
+   "description": "NP困難な問題に、品質が保証された答えを出す近似アルゴリズムを、動く図でやさしく解説します。近似比、頂点被覆の 2 近似、最小全域木と Christofides 法による巡回セールスマン問題、貪欲法による集合被覆と ln n の保証、MAX-3-SAT の 7/8、LP の丸め、部分和問題の FPTAS まで。",
+   "url": "https://algorithm.sectools.tw/ja/topics/approximation/",
+   "inLanguage": "ja",
+   "dateModified": "2026-12-10",
+   "isPartOf": {
+    "@id": "https://algorithm.sectools.tw/ja/#website"
+   },
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   },
+   "about": "近似アルゴリズム",
+   "learningResourceType": "インタラクティブ教材",
+   "timeRequired": "PT25M"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://algorithm.sectools.tw/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "近似アルゴリズム",
+     "item": "https://algorithm.sectools.tw/ja/topics/approximation/"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://algorithm.sectools.tw/ja/#website",
+   "name": "アルゴリズム、ゆっくりと",
+   "description": "インタラクティブな図解、Python ノートブック、解法テンプレートで、CLRS（Introduction to Algorithms）を一章ずつ読み解く",
+   "url": "https://algorithm.sectools.tw/ja/",
+   "inLanguage": "ja",
+   "publisher": {
+    "@type": "Organization",
+    "name": "SecTools.tw",
+    "url": "https://sectools.tw/"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body data-root="../../../" data-page="ch35" class="kind-chapter">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="site-header">
+  <div class="bar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="目次を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="brand" href="../../../ja/" aria-label="アルゴリズム、ゆっくりと ホーム">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="17" width="5" height="10" rx="2.5"/><rect x="13.5" y="11" width="5" height="16" rx="2.5"/><rect x="22" y="5" width="5" height="22" rx="2.5"/></svg></span>
+      <span class="brand-text"><strong>アルゴリズム、ゆっくりと</strong><small>CLRS をやさしく読むガイド</small></span>
+    </a>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <a href="../../../ja/#contents">目次</a>
+      <a href="../../../ja/practice/">演習</a>
+      <a href="../../../ja/practice/templates/">テンプレート</a>
+      <a href="../../../ja/about/">サイトについて</a>
+    </nav>
+    <div class="bar-actions">
+      <nav class="lang-switch" aria-label="言語"><a href="../../../topics/approximation/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文">中</a><a href="../../../en/topics/approximation/" hreflang="en" lang="en" title="English">EN</a><a href="../../../ja/topics/approximation/" hreflang="ja" lang="ja" title="日本語" aria-current="true">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="サイト内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>検索</span><kbd>/</kbd></button>
+      <a class="cta" href="https://sectools.tw/">SecTools.tw を見る</a>
+      <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="GitHub でこのプロジェクトにスターを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>スター</span></a>
+    </div>
+  </div>
+</header>
+<div class="page has-toc">
+<aside class="sidebar" id="sidebar" aria-label="目次">
+<div class="side-card">
+<p class="side-eyebrow">やさしい CLRS ガイド</p>
+<p class="side-tag">全 35 章と付録を、一章ずつゆっくりと。読み終えたら、ページの最後で「読んだ」を押してください。</p>
+<div class="progress"><div class="progress-head"><span>読んだ章</span><b data-read-count data-total="48">0 / 48</b></div><div class="meter"><i></i></div></div>
+</div>
+<nav class="book-nav">
+<details class="part"><summary><span class="part-no">第 I 部</span><span class="part-name">基礎</span></summary><ol>
+<li><a href="../../../ja/basics/role-of-algorithms/" data-page-id="ch01"><span class="no">1</span><span>計算におけるアルゴリズムの役割</span></a>
+</li>
+<li><a href="../../../ja/basics/getting-started/" data-page-id="ch02"><span class="no">2</span><span>はじめの一歩</span></a>
+<ol class="secs">
+<li><a href="../../../ja/sorting/insertion-sort/" data-page-id="ch02-insertion-sort">挿入ソート</a></li>
+<li><a href="../../../ja/sorting/merge-sort/" data-page-id="ch02-merge-sort">マージソート</a></li>
+<li><a href="../../../ja/sorting/bubble-sort/" data-page-id="ch02-bubble-sort">バブルソート</a></li>
+<li><a href="../../../ja/searching/binary-search/" data-page-id="ch02-binary-search">二分探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/basics/big-o/" data-page-id="ch03"><span class="no">3</span><span>実行時間の特徴づけ</span></a>
+</li>
+<li><a href="../../../ja/basics/divide-and-conquer/" data-page-id="ch04"><span class="no">4</span><span>分割統治法</span></a>
+</li>
+<li><a href="../../../ja/basics/probabilistic-analysis/" data-page-id="ch05"><span class="no">5</span><span>確率的解析と乱択アルゴリズム</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 II 部</span><span class="part-name">ソートと順序統計量</span></summary><ol>
+<li><a href="../../../ja/sorting/heapsort/" data-page-id="ch06"><span class="no">6</span><span>ヒープソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/quick-sort/" data-page-id="ch07"><span class="no">7</span><span>クイックソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/linear-time-sorting/" data-page-id="ch08"><span class="no">8</span><span>線形時間ソート</span></a>
+</li>
+<li><a href="../../../ja/sorting/order-statistics/" data-page-id="ch09"><span class="no">9</span><span>中央値と順序統計量</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 III 部</span><span class="part-name">データ構造</span></summary><ol>
+<li><a href="../../../ja/data-structures/elementary/" data-page-id="ch10"><span class="no">10</span><span>基本的なデータ構造</span></a>
+</li>
+<li><a href="../../../ja/data-structures/hash-tables/" data-page-id="ch11"><span class="no">11</span><span>ハッシュ表</span></a>
+</li>
+<li><a href="../../../ja/data-structures/binary-search-trees/" data-page-id="ch12"><span class="no">12</span><span>二分探索木</span></a>
+</li>
+<li><a href="../../../ja/data-structures/red-black-trees/" data-page-id="ch13"><span class="no">13</span><span>赤黒木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 IV 部</span><span class="part-name">高度な設計と解析の手法</span></summary><ol>
+<li><a href="../../../ja/techniques/dynamic-programming/" data-page-id="ch14"><span class="no">14</span><span>動的計画法</span></a>
+</li>
+<li><a href="../../../ja/techniques/greedy/" data-page-id="ch15"><span class="no">15</span><span>貪欲アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/techniques/amortized-analysis/" data-page-id="ch16"><span class="no">16</span><span>償却解析</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 V 部</span><span class="part-name">高度なデータ構造</span></summary><ol>
+<li><a href="../../../ja/advanced-ds/augmenting/" data-page-id="ch17"><span class="no">17</span><span>データ構造の拡張</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/b-trees/" data-page-id="ch18"><span class="no">18</span><span>B 木</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/disjoint-sets/" data-page-id="ch19"><span class="no">19</span><span>素集合のためのデータ構造</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/fibonacci-heaps/" data-page-id="ext-fib"><span class="no">＋</span><span>フィボナッチヒープ</span></a>
+</li>
+<li><a href="../../../ja/advanced-ds/van-emde-boas/" data-page-id="ext-veb"><span class="no">＋</span><span>van Emde Boas 木</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">第 VI 部</span><span class="part-name">グラフアルゴリズム</span></summary><ol>
+<li><a href="../../../ja/graph/elementary/" data-page-id="ch20"><span class="no">20</span><span>基本的なグラフアルゴリズム</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/bfs/" data-page-id="ch20-bfs">幅優先探索</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/minimum-spanning-trees/" data-page-id="ch21"><span class="no">21</span><span>最小全域木</span></a>
+</li>
+<li><a href="../../../ja/graph/shortest-paths/" data-page-id="ch22"><span class="no">22</span><span>単一始点最短路</span></a>
+<ol class="secs">
+<li><a href="../../../ja/graph/dijkstra/" data-page-id="ch22-dijkstra">ダイクストラ法</a></li>
+</ol>
+</li>
+<li><a href="../../../ja/graph/all-pairs-shortest-paths/" data-page-id="ch23"><span class="no">23</span><span>全点対最短路</span></a>
+</li>
+<li><a href="../../../ja/graph/maximum-flow/" data-page-id="ch24"><span class="no">24</span><span>最大フロー</span></a>
+</li>
+<li><a href="../../../ja/graph/bipartite-matching/" data-page-id="ch25"><span class="no">25</span><span>二部グラフのマッチング</span></a>
+</li>
+</ol></details>
+<details class="part" open><summary><span class="part-no">第 VII 部</span><span class="part-name">精選トピック</span></summary><ol>
+<li><a href="../../../ja/topics/parallel-algorithms/" data-page-id="ch26"><span class="no">26</span><span>並列アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/online-algorithms/" data-page-id="ch27"><span class="no">27</span><span>オンラインアルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/matrix-operations/" data-page-id="ch28"><span class="no">28</span><span>行列演算</span></a>
+</li>
+<li><a href="../../../ja/topics/linear-programming/" data-page-id="ch29"><span class="no">29</span><span>線形計画法</span></a>
+</li>
+<li><a href="../../../ja/topics/fft/" data-page-id="ch30"><span class="no">30</span><span>多項式と FFT</span></a>
+</li>
+<li><a href="../../../ja/topics/number-theory/" data-page-id="ch31"><span class="no">31</span><span>整数論的アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/string-matching/" data-page-id="ch32"><span class="no">32</span><span>文字列照合</span></a>
+</li>
+<li><a href="../../../ja/topics/machine-learning/" data-page-id="ch33"><span class="no">33</span><span>機械学習アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/np-completeness/" data-page-id="ch34"><span class="no">34</span><span>NP 完全性</span></a>
+</li>
+<li><a href="../../../ja/topics/approximation/" data-page-id="ch35" aria-current="page"><span class="no">35</span><span>近似アルゴリズム</span></a>
+</li>
+<li><a href="../../../ja/topics/computational-geometry/" data-page-id="ext-geo"><span class="no">＋</span><span>計算幾何学</span></a>
+</li>
+</ol></details>
+<details class="part"><summary><span class="part-no">付録</span><span class="part-name">数学の基礎</span></summary><ol>
+<li><a href="../../../ja/math/summations/" data-page-id="appA"><span class="no">A</span><span>和</span></a>
+</li>
+<li><a href="../../../ja/math/sets/" data-page-id="appB"><span class="no">B</span><span>集合・関係・関数・グラフ・木</span></a>
+</li>
+<li><a href="../../../ja/math/counting-and-probability/" data-page-id="appC"><span class="no">C</span><span>数え上げと確率</span></a>
+</li>
+<li><a href="../../../ja/math/matrices/" data-page-id="appD"><span class="no">D</span><span>行列</span></a>
+</li>
+</ol></details>
+<p class="side-links"><a href="../../../ja/practice/">演習とノートブック</a><a href="../../../ja/practice/templates/">解法テンプレート</a><a href="../../../ja/about/">このサイトについて</a></p>
+</nav>
+</aside>
+<main id="main" class="doc">
+<header class="doc-hero">
+<nav class="crumbs" aria-label="現在の位置"><ol><li><a href="../../../ja/">ホーム</a></li><li><a href="../../../ja/#part-VII">第 VII 部　精選トピック</a></li><li aria-current="page">近似アルゴリズム</li></ol></nav>
+<p class="eyebrow">第 35 章 · 第 VII 部 精選トピック</p>
+<h1>近似アルゴリズム（Approximation Algorithms）</h1>
+<p class="en" lang="en">Approximation Algorithms</p>
+<ul class="chips"><li>約 25 分</li><li>インタラクティブ図解 × 3</li><li>Python ノートブック</li><li>更新日 2026-12-10</li></ul>
+</header>
+<article class="prose">
+<p class="lede">前の章では NP完全問題に出会いました。速くて正確なアルゴリズムは、おそらく存在しない問題たちです。それでも会社はシフトを組まなければならず、配達員はルートを決めなければならず、携帯電話の基地局はどこかに建てなければなりません。NP困難だからといって、問題が消えてくれるわけではないのです。この章では、地に足のついた考え方を紹介します。「最適な」答えにこだわるのをやめて、その代わりに、「最適からそれほど離れていない」ことを<strong>証明できる</strong>答えを、多項式時間で見つけるのです。</p>
+
+<h2 id="s1">まずはひとつの場面から</h2>
+<p>引っ越しをするところだとしましょう。重さのばらばらな荷物が全部で 53 kg あり、段ボール箱 1 つには 10 kg までしか入りません。箱はいくつあれば足りるでしょうか。これは実は NP困難な問題（ビンパッキング問題）で、本当の最小値を求めるには、いろいろな組み合わせを試さなければならないかもしれません。</p>
+<p>でも、すぐにわかることが 1 つあります。<strong>箱は少なくとも 6 つ必要</strong>です。5 箱には多くても 50 kg しか入らないからです。この「6」が<strong>下限</strong>です。最適な詰め方で箱がいくつになるかはまだわかりませんが、6 より少なくはならないことは、もう確信できています。</p>
+<p>次に、とても大ざっぱなやり方で詰めていきます。次の荷物が入らなくなるまで箱に詰め、入らなくなったら封をして新しい箱を開けるのです。このやり方には小さな保証がついています。隣り合う 2 つの箱の中身を合わせると、必ず 10 kg を超えます（そうでなければ、2 つ目の箱の最初の荷物は 1 つ目の箱に入ったはずです）。最初から箱を 2 つずつ組にしていくと、どの組も 10 kg を超えていて、合計は 53 kg しかないので、そんな組は多くても 5 組です。つまり箱は多くても 11 個で、下限の 6 のおよそ 2 倍を超えません。</p>
+<p>この推論の形に注目してください。<strong>最適な答えがいくつなのかは最後までわからない</strong>のに、自分の答えがその 2 倍くらいを超えないことは証明できました。秘密は、間にはさんだ計算しやすい下限にあります。最適な答え ≥ 下限、そして自分の答え ≤ 2 × 下限。2 つの不等式をつなげると、自分の答え ≤ 2 × 最適な答え が得られます。この章のほとんどすべてのアルゴリズムが、これと同じ形をしています。</p>
+
+<h2 id="s2">近似比：「十分よい」をどう言うか</h2>
+<p>「十分よい」を正確に言い表しましょう。最小化問題（たとえば箱は少ないほどよい）で、最適な答えのコストを <var>C</var>*、アルゴリズムが出した答えのコストを <var>C</var> とします。大きさ <var>n</var> のどの入力についても</p>
+<div class="formula"><var>C</var> / <var>C</var>* ≤ ρ(<var>n</var>)</div>
+<p>が成り立つとき、このアルゴリズムの<strong>近似比</strong>は ρ(<var>n</var>) であるといい、<strong>ρ(<var>n</var>) 近似アルゴリズム</strong>と呼びます。最大化問題（たとえば満たす条件は多いほどよい）では、分数を逆にして <var>C</var>* / <var>C</var> ≤ ρ(<var>n</var>) と書きます。こうすると、どちらの種類の問題でも比はいつも 1 以上になり、1 に近いほどよいことになります。比がちょうど 1 なら、そのアルゴリズムはいつも最適な答えを見つけるということです。</p>
+<p>近似比は決まった定数（たとえば 2）のこともあれば、入力が大きくなるにつれてゆっくり増えていく（たとえば ln <var>n</var>）こともあります。そして、さらに運のよい問題もあります。どれくらい正確にしたいかを、自分で選べるのです。</p>
+<aside class="callout def"><p class="callout-title">近似スキーム</p><p>入力のほかにパラメータ ε &gt; 0 を受け取り、どの ε についても (1 + ε) 近似になっているアルゴリズムを<strong>近似スキーム</strong>といいます。ε を固定するごとに実行時間が <var>n</var> の多項式になるなら <strong>PTAS</strong>、実行時間が <var>n</var> と 1/ε の両方について多項式なら<strong>完全多項式時間近似スキーム（FPTAS）</strong>です。この章の最後に出てくる部分和問題には FPTAS があります。誤差を 1% にしたければ、時間がおよそ 100 倍になるだけで、指数的に増えるわけではありません。</p></aside>
+<aside class="callout key"><p class="callout-title">ポイント：近似アルゴリズムの定番の組み立て方</p><p><strong>計算しやすく、しかも最適な答えを決して超えない</strong>下限 <var>L</var> を見つけます（最大化問題なら上限を見つけます）。そして、アルゴリズムの答えが ≤ ρ × <var>L</var> であることを証明します。<var>L</var> ≤ <var>C</var>* なので、<var>C</var> ≤ ρ × <var>C</var>* が得られます。この章では 4 種類の下限が出てきます。端点を共有しない辺、最小全域木、「残りの要素に必要な集合の数」、そして線形計画の最適値です。</p></aside>
+
+<h2 id="s3">頂点被覆：両端をどちらも取る</h2>
+<p>頂点被覆を覚えていますか。グラフが与えられたとき、どの辺も少なくとも一方の端点が選ばれているように、できるだけ少ない頂点を選ぶ問題です。頂点を交差点、辺を道路と考えてもよいでしょう。すべての道路を見張るには、最少でいくつの交差点に見張り番を置けばよいか、という問題です。前の章で、これが NP完全であることを証明しました。</p>
+<p>近似の方法は拍子抜けするほど素朴です。<strong>まだだれも見張っていない道路を 1 本選び、その両端の交差点にどちらも見張り番を置く</strong>のです。この 2 人の見張り番は、その 2 つの交差点から出ているほかの道路も見張れるので、それらの道路を消し、残りから次の道路を選ぶ、ということを、すべての道路が見張られるまで繰り返します。</p>
+<p>なぜ「両端とも」取るのでしょうか。どちらの端がよいのかわからないからです。最初は少しもったいなく見えますが、まさにこの「もったいなさ」のおかげで、答えが悪くなりすぎないことを証明できるのです。</p>
+
+<h3>図解で見てみよう</h3>
+<p>太い黄色の線がこのステップで選んだ辺、紫の頂点が近似解 <var>S</var>、緑の辺がこれまでに選んだ辺で、薄くなった辺はすでに覆われた辺です。アルゴリズムが終わると、コンピュータが総当たりで本当の最適解（青緑）を見つけて比べてくれます。「辺を選ぶ順番を変える」を試してみてください。同じグラフでも、答えの大きさが変わることがあります。次に 2 つの特別なグラフも試してみましょう。近似比がちょうど 2 になります。</p>
+
+<figure class="viz" data-viz="ch35-vertex-cover">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="頂点被覆の 2 近似アルゴリズムの Python のコード"><li><span class="tok-k">def</span> <span class="tok-f">approx_vertex_cover</span>(edges):</li><li>    cover = <span class="tok-b">set</span>()</li><li>    remaining = <span class="tok-b">list</span>(edges)            <span class="tok-c"># まだ覆われていない辺</span></li><li>    <span class="tok-k">while</span> remaining:</li><li>        u, v = remaining[<span class="tok-n">0</span>]            <span class="tok-c"># どれか 1 本の辺を選ぶ</span></li><li>        cover.update((u, v))           <span class="tok-c"># 両端をどちらも取る</span></li><li>        remaining = [(a, b) <span class="tok-k">for</span> a, b <span class="tok-k">in</span> remaining</li><li>                     <span class="tok-k">if</span> a <span class="tok-k">not</span> <span class="tok-k">in</span> cover <span class="tok-k">and</span> b <span class="tok-k">not</span> <span class="tok-k">in</span> cover]</li><li>    <span class="tok-k">return</span> cover</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h3>なぜ 2 倍を超えないのか</h3>
+<p>鍵になるのは、選んだ緑の辺です。辺を 1 本選ぶたびに、その両端に接する辺はすべて消されるので、あとで選ぶ辺が、前に選んだ辺と端点を共有することはありえません。つまり緑の辺は<strong>どの 2 本も隣接していません</strong>。これを「マッチング」といいます。緑の辺を <var>t</var> 本選んだとしましょう。</p>
+<ul>
+  <li><strong>最適な答えには少なくとも <var>t</var> 個の頂点があります。</strong> どんな頂点被覆も、緑の辺それぞれに少なくとも 1 つの端点を用意しなければなりません。緑の辺はどの 2 本も端点を共有しないので、1 つの頂点が面倒を見られる緑の辺は多くても 1 本です。なので <var>C</var>* ≥ <var>t</var> です。</li>
+  <li><strong>自分の答えはちょうど 2<var>t</var> 個の頂点です。</strong> 辺を 1 本選ぶごとに頂点が 2 つ増え、どれも重複しません。</li>
+</ul>
+<p>合わせると、<var>C</var> = 2<var>t</var> ≤ 2<var>C</var>* です。証明のどこでも、<var>C</var>* がいくつなのかを知る必要はありませんでした。使ったのは「緑の辺の本数」という下限だけです。</p>
+<p>2 倍という係数は改善できるでしょうか。このアルゴリズムでは無理です。離ればなれの 4 本の辺からなるグラフでは、最適な答えは各辺の端点を 1 つずつ取って 4 個ですが、アルゴリズムは 8 個すべてを取ってしまい、ちょうど 2 倍になります。このことを、この解析は「タイト」であるといいます。さらにおもしろいことに、何十年も努力が続けられてきたのに、近似比が 2 をはっきり下回る多項式時間アルゴリズムは、まだだれも見つけていません。</p>
+<aside class="callout think"><p class="callout-title">考えてみよう：いちばん多くの辺に接する頂点を選ぶほうが賢いのでは？</p><p>もっともらしく聞こえますし、多くのグラフでは実際によい結果になります。でも、この貪欲法の答えが最適のおよそ ln <var>n</var> 倍になってしまう特別なグラフが作られていて、2 倍よりずっと悪くなります。「賢そうに見える」ことと「よくなることが保証されている」ことは別物です。近似アルゴリズムが証明を求めるのは、まさにそのためです。</p></aside>
+
+<h2 id="s4">巡回セールスマン問題：最小全域木に沿って歩く</h2>
+<p>フードデリバリーの配達員が店を出発し、すべての住所に料理を届けて店に戻ってきます。移動する距離の合計はできるだけ短くしたいところです。これが巡回セールスマン問題（TSP）です。前の章で NP困難だと言いましたが、近似しようとするだけでも大きな落とし穴があります。それはあとで説明するとして、まずはよく出てくる、とても役に立つ特別な場合を見てみましょう。</p>
+<p>距離が<strong>三角不等式</strong>を満たす場合、つまりどの 3 地点 <var>a</var>、<var>b</var>、<var>c</var> についても dist(<var>a</var>, <var>c</var>) ≤ dist(<var>a</var>, <var>b</var>) + dist(<var>b</var>, <var>c</var>) が成り立つ、言いかえると「まっすぐ行くほうが回り道より長くなることはない」場合を、<strong>メトリック TSP</strong> といいます。平面上の直線距離は、この性質をもっています。</p>
+<p>このときは、たった 3 ステップのきれいな 2 近似があります。</p>
+<ol>
+  <li>出発地点から<a href="../../../ja/graph/minimum-spanning-trees/">最小全域木</a>（MST）を育てる。</li>
+  <li>木を行きがけ順（先行順）でたどる。つまり、まずその地点を訪れ、次に子を順番に訪れていき、各地点を初めて訪れた順番を記録する。</li>
+  <li>その順番どおりに回り、最後に出発地点に戻る。</li>
+</ol>
+
+<h3>図解で見てみよう</h3>
+<p>まず、緑の最小全域木が 1 本ずつ育っていくところを見てください。次に、行きがけ順でたどったときの訪問の順番が、各地点に書き込まれます。続いて青い矢印が、訪問先をつないで巡回路にしていきます。木をたどる途中で「引き返す」ところでは、巡回路は次の新しい地点へまっすぐ近道し、メッセージがそれでどれだけ短くなったかを教えてくれます。最後に、コンピュータがあらゆる巡回路を試して、本当に最短の巡回路を藍色で描いて比べてくれます。</p>
+
+<figure class="viz" data-viz="ch35-tsp">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="最小全域木で TSP を近似する Python のコード"><li><span class="tok-k">def</span> <span class="tok-f">approx_tsp</span>(dist):                   <span class="tok-c"># dist[i][j]：2 地点間の距離</span></li><li>    parent = prim_mst(dist)             <span class="tok-c"># 地点 0 から MST を育てる</span></li><li>    n = <span class="tok-b">len</span>(dist)</li><li>    children = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]</li><li>    <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n):</li><li>        children[parent[v]].append(v)</li><li>    order = []</li><li>    <span class="tok-k">def</span> <span class="tok-f">preorder</span>(u):</li><li>        order.append(u)                 <span class="tok-c"># 初めて訪れたときに記録する</span></li><li>        <span class="tok-k">for</span> c <span class="tok-k">in</span> children[u]:</li><li>            preorder(c)</li><li>    preorder(<span class="tok-n">0</span>)</li><li>    <span class="tok-k">return</span> order + [<span class="tok-n">0</span>]                  <span class="tok-c"># 順番どおりに回り、出発地点に戻る</span></li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+<p>コードの中の <code>prim_mst(dist)</code> は第 21 章のプリム法で、各地点の木の中での親を返します。完全なものはこの章のノートブックにあります。</p>
+
+<h3>なぜ 2 倍を超えないのか</h3>
+<p>この証明もまた「下限を見つけて比べる」形です。3 つのステップに分けて、ゆっくり見ていきましょう。</p>
+<ol>
+  <li><strong>MST ≤ 最適な巡回路。</strong> 最適な巡回路から区間を 1 つ取り除くと、残りはすべての地点を通る道になり、これも全域木の一種です。最小全域木はすべての全域木の中でいちばん短いので、MST ≤ 最適な巡回路から 1 区間を除いたもの ≤ 最適な巡回路 です。</li>
+  <li><strong>木を 1 周まるごと歩く = 2 × MST。</strong> 指で木の輪郭をなぞるように、木の外側をぐるりと歩くところを想像してください。木のどの辺も、下りるときと戻るときに 1 回ずつ、合わせて 2 回歩きます。この歩き方の長さは、ちょうど MST の 2 倍です。</li>
+  <li><strong>近道をしても長くはならない。</strong> 木を 1 周する歩き方では、いくつかの地点を何度も通ります。巡回路がすでに訪れた地点にさしかかったら、次の新しい地点へまっすぐ飛びます。三角不等式により、まっすぐ行くほうが、それらの地点を回っていくより遠くなることはありません。</li>
+</ol>
+<p>まとめると、近似の巡回路 ≤ 木を 1 周する歩き方 = 2 × MST ≤ 2 × 最適な巡回路 です。</p>
+<p>もっとよくできるでしょうか。1976 年、ニコス・クリストフィデスがあるアイデアを思いつきました。木を 1 周する歩き方で MST の 2 倍のコストがかかるのは、どの地点も「入って出られる」ようにしたいからです。実は、困ったことを起こすのは木の中で次数が奇数の地点だけで、その数はいつも偶数です。これらの地点を「長さの合計が最小のマッチング」で 2 つずつ組にしてつなぐと、グラフ全体が一筆書きできるようになり、あとは前と同じように近道をします。このマッチングの長さは最適な巡回路の半分以下であることが証明できるので、合計は最適の 1.5 倍以下です。この 1.5 は半世紀近く記録として残り、2020 年になってようやく、研究者たちがほんのわずかだけ改善しました。</p>
+
+<h3>大きな落とし穴：三角不等式がないとき</h3>
+<p>距離が三角不等式を満たさない場合（たとえば、ある道路の通行料がとても高く、回り道のほうが安いような場合）、状況はまったく変わります。<strong>P = NP でない限り、決まった近似比をもつ多項式時間アルゴリズムは存在しません。</strong></p>
+<p>その理由は、すてきな背理法の証明です。この部分は少し抽象的なので、ゆっくり進みましょう。だれかが「自分のアルゴリズムは ρ 近似だ」と主張したとします。それを使って、グラフ <var>G</var> にハミルトン閉路があるかどうかを判定してみます。<var>G</var> で辺で結ばれた 2 頂点の間の距離を 1 に、結ばれていない 2 頂点の間の距離を巨大な数 ρ<var>n</var> + 1 にします。<var>G</var> にハミルトン閉路があれば、最適な巡回路の長さは <var>n</var> なので、ρ 近似アルゴリズムは長さ ρ<var>n</var> 以下の巡回路を返さなければならず、それは <var>G</var> の辺しか使えません。<var>G</var> にハミルトン閉路がなければ、どの巡回路も少なくとも 1 本は「高い道路」を使わなければならないので、長さは ρ<var>n</var> を超えます。返ってきた長さが ρ<var>n</var> を超えるかどうかを見るだけでハミルトン閉路を判定できてしまい、P = NP になってしまうのです。</p>
+
+<h2 id="s5">集合被覆：毎回いちばんお得なものを選ぶ</h2>
+<p>あなたの学科で国際交流イベントを開くことになり、いろいろな言語を話せるボランティアが必要です。英語、中国語、韓国語、ベトナム語、インドネシア語、タイ語……。応募してくれた学生は、それぞれそのうちいくつかを話せます。どの言語も少なくとも 1 人は話せるようにしつつ、ボランティアの人数をできるだけ<strong>少なく</strong>したいとします。これが<strong>集合被覆</strong>です。全体集合 <var>U</var>（すべての言語）と、部分集合の集まり（各ボランティアが話せる言語）が与えられたとき、できるだけ少ない部分集合を選んで <var>U</var> 全体を覆います。頂点被覆を一般化した問題で、これも NP困難です。</p>
+<p>いちばん自然な貪欲法は、<strong>毎回「新しい要素をいちばん多く覆える」集合を選ぶ</strong>というもので、すべて覆われるまで続けます。「新しい」に注意してください。すでにだれかが話せる言語に、話せる人がもう 1 人増えても助けにはなりません。</p>
+
+<h3>図解で見てみよう</h3>
+<p>表の各行が集合、各列が要素で、● はその集合がその要素を含むことを表します。いちばん右の列は「あと何個の新しい要素を覆えるか」です。黄色はこの回でいちばんお得な集合、緑はすでに答えに選んだ集合で、薄くなった ● はその要素がもうほかの集合に覆われていることを表します。最後に、コンピュータが総当たりで、本当は最少でいくつの集合が必要かを探してくれます。「貪欲法が損をする例」もぜひ試してみてください。最初のステップでいちばんお得に見えた大きな集合が、結局は全体の結果の足を引っ張ってしまいます。</p>
+
+<figure class="viz" data-viz="ch35-set-cover">
+  <div class="viz-stage"></div>
+  <p class="viz-msg" aria-live="polite">準備ができたら「再生」を押すか、「次へ」で 1 ステップずつゆっくり見てみましょう。</p>
+  <ol class="code py" aria-label="貪欲法による集合被覆の Python のコード"><li><span class="tok-k">def</span> <span class="tok-f">greedy_set_cover</span>(universe, sets):</li><li>    uncovered = <span class="tok-b">set</span>(universe)          <span class="tok-c"># まだ覆われていない要素</span></li><li>    chosen = []</li><li>    <span class="tok-k">while</span> uncovered:</li><li>        best = <span class="tok-b">max</span>(<span class="tok-b">range</span>(<span class="tok-b">len</span>(sets)),</li><li>                   key=<span class="tok-k">lambda</span> i: <span class="tok-b">len</span>(sets[i] &amp; uncovered))</li><li>        chosen.append(best)</li><li>        uncovered -= sets[best]</li><li>    <span class="tok-k">return</span> chosen</li></ol>
+  <noscript><p>この図解を動かすには JavaScript が必要ですが、下の文章だけでも内容はすべてわかるように書いてあります。</p></noscript>
+</figure>
+
+<h3>なぜおよそ ln <var>n</var> 倍なのか</h3>
+<p>この証明には、かわいらしいアイデアが使われています。<strong>費用を要素たちに分担してもらう</strong>のです。集合を 1 つ選ぶたびに 1 円かかり、その 1 円を、その回に「新しく覆われた」要素で均等に分けます。ある回に新しく覆われた要素が 4 個なら、それぞれ 1/4 円ずつ払います。すべての要素が払った額を合計すると、ちょうど貪欲法が選んだ集合の数になります。</p>
+<p>では、ある回の始まりに、まだ覆われていない要素が <var>r</var> 個あるとしましょう。最適な答えは <var>C</var>* 個の集合ですべての要素を覆うので、もちろんこの <var>r</var> 個も覆います。したがって、その <var>C</var>* 個の集合のうち少なくとも 1 つは、<var>r</var> / <var>C</var>* 個以上を新しく覆えます。貪欲法はいちばんお得な集合を選ぶので、少なくともそれだけの数を覆い、この回に各要素が払う額は <var>C</var>* / <var>r</var> を超えません。</p>
+<p>要素を、覆われた順に並べてみます。1 つ目が覆われるときは <var>n</var> 個の要素が残っているので、払う額は多くても <var>C</var>* / <var>n</var>。2 つ目は多くても <var>C</var>* / (<var>n</var> − 1)。……最後の 1 つは多くても <var>C</var>* / 1 です。全部足すと、次のようになります。</p>
+<div class="formula">貪欲法が使う集合の数 ≤ <var>C</var>* · (1 + 1/2 + 1/3 + … + 1/<var>n</var>) = <var>C</var>* · <var>H</var>(<var>n</var>) ≤ <var>C</var>* · (ln <var>n</var> + 1)</div>
+<p>ここで <var>H</var>(<var>n</var>) は調和数です。ln <var>n</var> との関係は、<a href="../../../ja/math/summations/">数列の和の付録</a>で確かめられます。もう少していねいに解析すると、<var>n</var> を「いちばん大きな集合の大きさ」<var>s</var> に置きかえられます。これが図解の最後のステップで出てくる <var>H</var>(<var>s</var>) です。</p>
+<p>ln <var>n</var> は定数ではないので、十分よいとは思えないかもしれません。でも、驚くべき事実があります。P = NP でない限り、(1 − ε) ln <var>n</var> 倍を達成できる多項式時間アルゴリズムはないことが証明されているのです。つまり、このいちばん素朴な貪欲法は、すでにほとんど最善なのです。</p>
+
+<h2 id="s6">乱択：MAX-3-SAT の 8 分の 7</h2>
+<p>今度は別の道具、コイン投げを使います。MAX-3-SAT は、3-CNF の論理式（各節には 3 つの異なる変数のリテラルがある）が与えられたとき、成り立つ節が<strong>できるだけ多く</strong>なるような真偽の設定を見つける問題です。もしすべての節を成り立たせられるなら、それは前の章の 3-SAT 問題なので、この問題は少なくともそれと同じくらい難しいことになります。</p>
+<p>いちばん手抜きの方法はこうです。各変数について公平なコインを独立に投げ、表なら真、裏なら偽にします。節 (<var>a</var> ∨ <var>b</var> ∨ <var>c</var>) が成り立たないのは、3 つのリテラルがすべて<strong>偽</strong>のときだけで、その確率は 1/2 × 1/2 × 1/2 = 1/8 です。なので、各節が成り立つ確率は 7/8 です。</p>
+<p>論理式に <var>m</var> 個の節があるなら、期待値の線形性（<a href="../../../ja/basics/probabilistic-analysis/">確率的解析の章</a>で紹介しました）により、成り立つ節の数の期待値は 7<var>m</var>/8 です。最適な答えでも成り立たせられるのは多くても <var>m</var> 個なので、ランダムな設定は、期待値で見て最適の少なくとも 7/8 の成績をあげることになります。つまり期待近似比は 8/7 です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">max3sat.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">import</span> random
+
+
+<span class="tok-k">def</span> <span class="tok-f">random_assignment</span>(n):
+    <span class="tok-s">&quot;&quot;&quot;各変数についてコインを投げます。表なら真、裏なら偽。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> {v: random.random() &lt; <span class="tok-n">0.5</span> <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n + <span class="tok-n">1</span>)}
+
+
+<span class="tok-k">def</span> <span class="tok-f">count_satisfied</span>(clauses, values):
+    <span class="tok-s">&quot;&quot;&quot;成り立つ節はいくつか？ リテラル 3 は x3、-3 は ¬x3 を表します。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> <span class="tok-b">sum</span>(<span class="tok-b">any</span>(values[<span class="tok-b">abs</span>(x)] == (x &gt; <span class="tok-n">0</span>) <span class="tok-k">for</span> x <span class="tok-k">in</span> c) <span class="tok-k">for</span> c <span class="tok-k">in</span> clauses)
+
+
+random.seed(<span class="tok-n">35</span>)
+clauses = [random.sample(<span class="tok-b">range</span>(<span class="tok-n">1</span>, <span class="tok-n">11</span>), <span class="tok-n">3</span>) <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">80</span>)]
+clauses = [[x <span class="tok-k">if</span> random.random() &lt; <span class="tok-n">0.5</span> <span class="tok-k">else</span> -x <span class="tok-k">for</span> x <span class="tok-k">in</span> c] <span class="tok-k">for</span> c <span class="tok-k">in</span> clauses]
+trials = [count_satisfied(clauses, random_assignment(<span class="tok-n">10</span>)) <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">2000</span>)]
+<span class="tok-b">print</span>(<span class="tok-b">sum</span>(trials) / <span class="tok-b">len</span>(trials), <span class="tok-s">&quot;≈&quot;</span>, <span class="tok-n">7</span> * <span class="tok-b">len</span>(clauses) / <span class="tok-n">8</span>)   <span class="tok-c"># 平均はおよそ 70</span></code></pre></figure>
+<p>「平均するとよい」というのは、まだ少し運任せに聞こえるかもしれません。うれしいことに、この乱択アルゴリズムは「脱乱択化」できます。変数を 1 つずつ決めていき、そのたびに、この変数を真にした場合と偽にした場合とで（残りの変数はランダムのまま）成り立つ節の数の期待値を比べ、大きいほうを選ぶのです。途中で期待値が下がることはないので、最後には、少なくとも 7<var>m</var>/8 個の節を成り立たせる、決まった設定が得られます。このテクニックを<strong>条件付き期待値法</strong>といいます。さらに驚いたことに、P = NP でない限り、7/8 より良い保証をもつ多項式時間アルゴリズムはないことが証明されています。コイン投げが、すでに最善なのです。</p>
+
+<h2 id="s7">線形計画法と丸め</h2>
+<p>頂点被覆に戻りますが、今度は頂点ごとにコストが違います。人通りの多い交差点に見張り番を置くのは高く、静かな交差点なら安く済みます。コストの合計をできるだけ小さくしたいとします。「両端とも取る」方法は、コストをまったく考えないので、もう使えません。</p>
+<p>ここで<a href="../../../ja/topics/linear-programming/">線形計画法</a>の力を借ります。各頂点 <var>v</var> に変数 <var>x</var><sub><var>v</var></sub> を用意し、1 なら選ぶ、0 なら選ばないとします。すると問題は次のように書けます。</p>
+<div class="formula">最小化 ∑ <var>w</var><sub><var>v</var></sub> · <var>x</var><sub><var>v</var></sub>、条件：どの辺 (<var>u</var>, <var>v</var>) についても <var>x</var><sub><var>u</var></sub> + <var>x</var><sub><var>v</var></sub> ≥ 1、かつ <var>x</var><sub><var>v</var></sub> ∈ {0, 1}</div>
+<p>問題を難しくしているのは「0 か 1 だけ」という条件です。これを 0 ≤ <var>x</var><sub><var>v</var></sub> ≤ 1 にゆるめ、「頂点を半分だけ選ぶ」ことも許します。ゆるめたあとはふつうの線形計画問題なので、多項式時間で解けます。ゆるめると選択肢が増えるだけなので、線形計画の最適値 <var>L</var> はいつも本当の最適な答え <var>C</var>* 以下です。ここでも下限が手に入りました。</p>
+<p>分数を含むかもしれない解が得られたら、簡単なルールで<strong>丸め</strong>ます。<var>x</var><sub><var>v</var></sub> ≥ 1/2 の頂点はすべて選び、それ以外は選びません。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">lp_rounding.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">round_half</span>(x):
+    <span class="tok-s">&quot;&quot;&quot;x[v] は線形計画で得た値（0 から 1 の間）。1/2 以上の頂点をすべて選びます。&quot;&quot;&quot;</span>
+    <span class="tok-k">return</span> {v <span class="tok-k">for</span> v, value <span class="tok-k">in</span> x.items() <span class="tok-k">if</span> value &gt;= <span class="tok-n">0.5</span>}
+
+
+<span class="tok-c"># コストが 3、4、5 の三角形 A、B、C。線形計画の最適解では 3 つとも 1/2 になる</span>
+weights = {<span class="tok-s">&quot;A&quot;</span>: <span class="tok-n">3</span>, <span class="tok-s">&quot;B&quot;</span>: <span class="tok-n">4</span>, <span class="tok-s">&quot;C&quot;</span>: <span class="tok-n">5</span>}
+x = {<span class="tok-s">&quot;A&quot;</span>: <span class="tok-n">0.5</span>, <span class="tok-s">&quot;B&quot;</span>: <span class="tok-n">0.5</span>, <span class="tok-s">&quot;C&quot;</span>: <span class="tok-n">0.5</span>}
+cover = round_half(x)
+<span class="tok-b">print</span>(<span class="tok-b">sorted</span>(cover), <span class="tok-b">sum</span>(weights[v] <span class="tok-k">for</span> v <span class="tok-k">in</span> cover))          <span class="tok-c"># すべて選ばれ、コストは 12</span>
+<span class="tok-b">print</span>(<span class="tok-s">&quot;線形計画による下限：&quot;</span>, <span class="tok-b">sum</span>(weights[v] * x[v] <span class="tok-k">for</span> v <span class="tok-k">in</span> x))   <span class="tok-c"># 6.0</span></code></pre></figure>
+<p>丸めた結果は、なぜ正しい被覆になるのでしょうか。どの辺も <var>x</var><sub><var>u</var></sub> + <var>x</var><sub><var>v</var></sub> ≥ 1 を満たします。足して 1 以上になる 2 つの数のうち、少なくとも一方は 1/2 以上なので、その辺には選ばれた端点が少なくとも 1 つあります。では、なぜ 2 倍を超えないのでしょうか。選ばれた頂点はどれも <var>x</var><sub><var>v</var></sub> ≥ 1/2、つまり 1 ≤ 2<var>x</var><sub><var>v</var></sub> なので、丸めたあとのコスト ≤ ∑ <var>w</var><sub><var>v</var></sub> · 2<var>x</var><sub><var>v</var></sub> = 2<var>L</var> ≤ 2<var>C</var>* です。上の三角形では、丸めた結果は 12、下限は 6 で、本当の最適な答えは A と B を選んで合計 7 です。たしかに 12 ≤ 2 × 7 になっています。</p>
+
+<h2 id="s8">部分和問題：好きなだけ正確に</h2>
+<p>最後の例はよい知らせです。NP困難な問題の中には、望むだけ正確に近似できるものがあります。部分和問題の最適化版はこうです。正の整数のリストと上限 <var>t</var> が与えられたとき、いくつかの数を選んで、合計が <var>t</var> を超えない範囲でできるだけ大きくします。<var>t</var> 円分の商品券を持っていて、いくつか品物を選んで、できるだけ使い切りたい場面を想像してください。</p>
+<p>正確に解く方法は直感的です。「これまでに作れる合計」をすべて並べたリストを持っておきます。最初は 0 だけです。新しい数 <var>x</var> が来るたびに、リストのすべての合計に <var>x</var> を足し、その結果を元のリストと合わせ、<var>t</var> を超えるものを捨てます。最後に、リストのいちばん大きな数が答えです。問題は、リストの長さが 2<sup><var>n</var></sup> にもなりうることです。</p>
+<p>近似の鍵になる操作を<strong>刈り込み（trimming）</strong>といいます。リストの中に 100 と 103 のようにとても近い 2 つの合計があったら、100 だけ残せば十分です。103 にできることは、3% 以内の誤差で、ほとんど 100 にもできるからです。正確には、リストを小さいほうから順に見ていき、最後に残した合計の (1 + δ) 倍より大きいときだけ、その合計を残します。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">fptas.py</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">trim</span>(sums, delta):
+    <span class="tok-s">&quot;&quot;&quot;sums は小さい順に並んでいるとします。最後に残した数に近すぎるものを捨てます。&quot;&quot;&quot;</span>
+    kept = [sums[<span class="tok-n">0</span>]]
+    <span class="tok-k">for</span> y <span class="tok-k">in</span> sums[<span class="tok-n">1</span>:]:
+        <span class="tok-k">if</span> y &gt; kept[-<span class="tok-n">1</span>] * (<span class="tok-n">1</span> + delta):
+            kept.append(y)
+    <span class="tok-k">return</span> kept
+
+
+<span class="tok-k">def</span> <span class="tok-f">approx_subset_sum</span>(nums, target, eps):
+    <span class="tok-s">&quot;&quot;&quot;target を超えない合計で、最適な答えの 1 / (1 + eps) 以上のものを返します。&quot;&quot;&quot;</span>
+    delta = eps / (<span class="tok-n">2</span> * <span class="tok-b">len</span>(nums))
+    sums = [<span class="tok-n">0</span>]
+    <span class="tok-k">for</span> x <span class="tok-k">in</span> nums:
+        merged = <span class="tok-b">sorted</span>(<span class="tok-b">set</span>(sums + [s + x <span class="tok-k">for</span> s <span class="tok-k">in</span> sums]))
+        sums = [s <span class="tok-k">for</span> s <span class="tok-k">in</span> trim(merged, delta) <span class="tok-k">if</span> s &lt;= target]
+    <span class="tok-k">return</span> <span class="tok-b">max</span>(sums)
+
+
+<span class="tok-b">print</span>(approx_subset_sum([<span class="tok-n">42</span>, <span class="tok-n">58</span>, <span class="tok-n">61</span>, <span class="tok-n">77</span>, <span class="tok-n">95</span>], <span class="tok-n">200</span>, <span class="tok-n">0.5</span>))   <span class="tok-c"># 195（最適は 198）</span></code></pre></figure>
+<p>上の例を追ってみましょう。数は 42、58、61、77、95、上限は 200、ε = 0.5 なので δ = 0.5 / 10 = 0.05 です。42 と 58 を処理したあと、リストは 0、42、58、100 です。61 を加えて合わせると 0、42、58、61、100、103、119、161 になりますが、103 ≤ 100 × 1.05 = 105 なので、103 は 100 に近すぎて刈り込まれます。77 と 95 も同じように処理し、リストはずっと短いままです。最後の答えは 195（42 + 58 + 95）で、本当の最適は 198（42 + 61 + 95）です。差はわずか 1.5% で、保証された 50% よりずっと小さくなっています。</p>
+<p>なぜ誤差が保証されるのでしょうか。刈り込むたびに、捨てた合計には、(1 + δ) 倍以内の「代表」がリストに残っています。数を処理するにつれて誤差はたまっていきますが、全部で <var>n</var> 回しかないので、誤差の合計は多くても (1 + ε/(2<var>n</var>))<sup><var>n</var></sup> ≤ <var>e</var><sup>ε/2</sup> ≤ 1 + ε（ε ≤ 1 のとき）です。なぜリストが長くなりすぎないのでしょうか。残した数の隣どうしは少なくとも (1 + δ) 倍離れていて、どれも 1 から <var>t</var> の間にあるので、リストの長さはおよそ log<sub>1+δ</sub> <var>t</var>、つまり O(<var>n</var> log <var>t</var> / ε) で、入力のビット数と 1/ε の両方について多項式です。これで FPTAS になります。</p>
+<aside class="callout warn"><p class="callout-title">どの問題でもできるわけではない</p><p>FPTAS は貴重です。頂点被覆、集合被覆、MAX-3-SAT はどれも、（P ≠ NP を仮定すると）いくらでも正確にできる近似スキームはないことが証明されていますし、一般の TSP では決まった倍率すら達成できません。NP困難な問題どうしは、正確に解く難しさは同じでも、近似する難しさは大きく違うことがあるのです。</p></aside>
+
+<h2 id="s9">まとめ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>問題</th><th>アルゴリズム</th><th>近似比</th><th>下限または鍵となる考え</th><th>時間</th></tr></thead>
+  <tbody>
+    <tr><td>頂点被覆</td><td>辺を選んで両端を取ることを繰り返す</td><td>2</td><td>選んだ辺は端点を共有しない（マッチング）</td><td>O(<var>V</var> + <var>E</var>)</td></tr>
+    <tr><td>メトリック TSP</td><td>MST ＋ 行きがけ順 ＋ 近道</td><td>2</td><td>MST ≤ 最適な巡回路、三角不等式</td><td>O(<var>V</var><sup>2</sup>)</td></tr>
+    <tr><td>メトリック TSP</td><td>Christofides の方法</td><td>1.5</td><td>奇数次数の頂点の最短マッチング ≤ 最適な巡回路の半分</td><td>O(<var>V</var><sup>3</sup>)</td></tr>
+    <tr><td>一般の TSP</td><td>（存在しない）</td><td>定数は不可能</td><td>できたらハミルトン閉路を判定できてしまう</td><td>—</td></tr>
+    <tr><td>集合被覆</td><td>新しい要素をいちばん多く覆う集合を選ぶことを繰り返す</td><td><var>H</var>(<var>s</var>) ≤ ln <var>n</var> + 1</td><td>各要素が費用を分担する</td><td>多項式</td></tr>
+    <tr><td>MAX-3-SAT</td><td>変数ごとにコインを投げる（脱乱択化できる）</td><td>期待値で 8/7</td><td>各節が成り立つ確率は 7/8</td><td>O(<var>n</var> + <var>m</var>)</td></tr>
+    <tr><td>重み付き頂点被覆</td><td>線形計画法 ＋ 1/2 で丸める</td><td>2</td><td>LP の最適値 ≤ 最適な答え</td><td>多項式</td></tr>
+    <tr><td>部分和問題</td><td>リストを合わせる ＋ 刈り込み</td><td>1 + ε（FPTAS）</td><td>1 回の刈り込みで失うのは多くても (1 + δ) 倍</td><td>O(<var>n</var><sup>2</sup> log <var>t</var> / ε)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="python">Python で書いてみよう</h2>
+<p>下の Python コードは、このページの Jupyter ノートブックから抜粋したもので、自分のパソコンでそのまま実行できます。まずは「練習版」を開いてみてください。大事なところは空欄になっていて、書き終えたらテストのセルを実行すると、正しいかどうかを教えてくれます。行き詰まったら「解答版」と見比べれば大丈夫です。</p>
+<figure class="codeblock" data-lang="python"><figcaption><span class="cb-title">ch35-approximation.py · ノートブックより抜粋</span><span class="cb-actions"><button type="button" class="cb-copy">コピー</button></span></figcaption><pre><code class="hl lang-python"><span class="tok-k">def</span> <span class="tok-f">approx_vertex_cover</span>(edges):
+    <span class="tok-s">&quot;&quot;&quot;頂点被覆の 2 近似：頂点の集合を返します。大きさは最適な答えの 2 倍以下であることが保証されます。&quot;&quot;&quot;</span>
+    cover = <span class="tok-b">set</span>()
+    remaining = <span class="tok-b">list</span>(edges)                  <span class="tok-c"># まだ覆われていない辺</span>
+    <span class="tok-k">while</span> remaining:
+        u, v = remaining[<span class="tok-n">0</span>]                  <span class="tok-c"># どれか 1 本の辺を選ぶ</span>
+        cover.update((u, v))                 <span class="tok-c"># 両端をどちらも取る</span>
+        remaining = [(a, b) <span class="tok-k">for</span> a, b <span class="tok-k">in</span> remaining
+                     <span class="tok-k">if</span> a <span class="tok-k">not</span> <span class="tok-k">in</span> cover <span class="tok-k">and</span> b <span class="tok-k">not</span> <span class="tok-k">in</span> cover]
+    <span class="tok-k">return</span> cover
+
+
+<span class="tok-k">def</span> <span class="tok-f">approx_tsp</span>(dist):
+    <span class="tok-s">&quot;&quot;&quot;メトリック TSP の 2 近似：最小全域木を行きがけ順でたどり、出発地点に戻ります。&quot;&quot;&quot;</span>
+    parent = prim_mst(dist)                  <span class="tok-c"># 地点 0 から MST を育てる</span>
+    n = <span class="tok-b">len</span>(dist)
+    children = [[] <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-b">range</span>(n)]
+    <span class="tok-k">for</span> v <span class="tok-k">in</span> <span class="tok-b">range</span>(<span class="tok-n">1</span>, n):
+        children[parent[v]].append(v)        <span class="tok-c"># 番号の小さい順に加わる</span>
+    order = []
+
+    <span class="tok-k">def</span> <span class="tok-f">preorder</span>(u):
+        order.append(u)                      <span class="tok-c"># 初めて訪れたときに記録する</span>
+        <span class="tok-k">for</span> c <span class="tok-k">in</span> children[u]:
+            preorder(c)
+
+    preorder(<span class="tok-n">0</span>)
+    <span class="tok-k">return</span> order + [<span class="tok-n">0</span>]                       <span class="tok-c"># 順番どおりに回り、出発地点に戻る</span>
+
+
+<span class="tok-k">def</span> <span class="tok-f">greedy_set_cover</span>(universe, sets):
+    <span class="tok-s">&quot;&quot;&quot;集合被覆の貪欲法：毎回、新しい要素をいちばん多く覆う集合を選びます。&quot;&quot;&quot;</span>
+    uncovered = <span class="tok-b">set</span>(universe)                <span class="tok-c"># まだ覆われていない要素</span>
+    chosen = []
+    <span class="tok-k">while</span> uncovered:
+        best = <span class="tok-b">max</span>(<span class="tok-b">range</span>(<span class="tok-b">len</span>(sets)),
+                   key=<span class="tok-k">lambda</span> i: <span class="tok-b">len</span>(sets[i] &amp; uncovered))   <span class="tok-c"># 同点なら max は最初のものを残す</span>
+        chosen.append(best)
+        uncovered -= sets[best]
+    <span class="tok-k">return</span> chosen</code></pre></figure>
+<div class="nb-card"><div class="nb-info"><span class="nb-icon" aria-hidden="true">📓</span><div><strong>近似アルゴリズム（Approximation Algorithms）</strong><span>ch35-approximation.ipynb · 練習版は自動チェックつき、解答版は完成した参考解答です</span></div></div><div class="nb-actions"><a class="button primary" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/ch35-approximation.ipynb">練習版</a><a class="button" href="https://github.com/stwater20/algorithm/blob/main/code/notebooks/ja/solutions/ch35-approximation.ipynb">解答版</a><a class="button" href="https://colab.research.google.com/github/stwater20/algorithm/blob/main/code/notebooks/ja/ch35-approximation.ipynb">Colab</a><a class="button ghost" href="https://raw.githubusercontent.com/stwater20/algorithm/main/code/notebooks/ja/ch35-approximation.ipynb" download="ch35-approximation.ipynb">ダウンロード</a></div></div>
+<p class="fine">自分のパソコンで Jupyter を動かすのは初めてですか？ <a href="../../../ja/practice/#setup">手順をひとつずつ説明したセットアップガイドはこちら</a>。</p>
+
+<h2 id="s10">練習問題</h2>
+<details class="exercise">
+  <summary>「星形グラフ」（中心の A が 5 つの頂点 B、C、D、E、F と結ばれている）では、頂点被覆の 2 近似アルゴリズムは何個の頂点を返しますか？ 最適な答えは何個ですか？</summary>
+  <p>最初にどの辺を選んでも、それは A とどこかの外側の頂点を結ぶ辺で、たとえば A–C です。アルゴリズムは A と C を取り、どの辺も A に接しているので、一度ですべて覆われます。答えは 2 個です。最適な答えは A だけで足ります。比はちょうど 2 で、保証された上限にぴったり届いています。このことからも、2 倍という解析はこれ以上改善できないことがわかります。</p>
+</details>
+<details class="exercise">
+  <summary>はるとさんは「少し節約」しようと、辺を選ぶたびに両端ではなく片方の端点だけを取ることにしました。それでも 2 倍は保証されるでしょうか？</summary>
+  <p>保証されません。しかも、とても悪くなることがあります。もう一度星形グラフを見てみましょう。A–B、A–C、……と選ぶたびに運悪く外側の頂点を取ってしまうと、A は一度も選ばれず、最後には外側の <var>n</var> − 1 個の頂点を全部取ることになりますが、最適な答えは 1 個だけです。比は <var>n</var> − 1 になり、グラフが大きくなるほど際限なく悪くなります。「両方取る」のはもったいなく見えますが、まさにそのおかげで、「選んだ辺は端点を共有しないので、最適な答えにも少なくともその数の頂点が必要」という議論が成り立つのです。</p>
+</details>
+<details class="exercise">
+  <summary>TSP の MST 近似の証明では三角不等式を使っています。三角不等式が成り立たず、「近道」をすると道のりが長くなってしまう小さな例を挙げてください。</summary>
+  <p>3 つの地点 A、B、C を考えます。A–B は 1、B–C は 1 ですが、A–C は 100 です（間に橋のない川があるのかもしれません）。100 &gt; 1 + 1 なので、三角不等式が成り立っていません。木を 1 周する歩き方が A → B → C → B → A だとすると、C からまっすぐ A へ戻る近道は 100 かかり、木に沿って戻る 1 + 1 = 2 よりずっと長くなります。このように三角不等式がないと、「近道をしても短くなるだけ」というステップが成り立たず、2 倍の保証全体が崩れてしまいます。</p>
+</details>
+<details class="exercise">
+  <summary>全体集合は {1, 2, 3, 4, 5, 6}、集合は S1 = {1, 2, 3}、S2 = {4, 5, 6}、S3 = {1, 2, 4, 5}、S4 = {3, 6} です。貪欲法はどの集合を選びますか？ 最適な答えはいくつですか？</summary>
+  <p>1 回目：S1 と S2 はそれぞれ 3 個、S3 は 4 個、S4 は 2 個を新しく覆えるので、S3 を選び、1、2、4、5 が覆われます。2 回目：残りは 3 と 6 です。S1 は 3 だけ、S2 は 6 だけしか覆えませんが、S4 は両方を一度に覆えるので、S4 を選んですべて覆われます。貪欲法が選んだのは S3 と S4 の 2 個で、最適な答えも 2 個（S1 と S2、または S3 と S4）です。今回は貪欲法の運がよかったのです。もし S4 がなかったら、2 回目はどの集合も 1 個しか覆えず、貪欲法は 3 個になってしまいますが、最適は 2 個です。図解の「貪欲法が損をする例」は、まさにこの考え方で作られています。</p>
+</details>
+<details class="exercise">
+  <summary>変数をランダムに設定するとき、節 (<var>x</var><sub>1</sub> ∨ <var>x</var><sub>1</sub> ∨ <var>x</var><sub>2</sub>) が成り立つ確率はいくつですか？ 節 (<var>x</var><sub>1</sub> ∨ ¬<var>x</var><sub>1</sub> ∨ <var>x</var><sub>2</sub>) ではどうでしょう？ 7/8 の保証に「3 つの異なる変数」が必要なのはなぜですか？</summary>
+  <p>1 つ目の節には、実は異なる変数が 2 つしかありません。成り立たないのは <var>x</var><sub>1</sub> と <var>x</var><sub>2</sub> がどちらも偽のときだけで、その確率は 1/4 なので、成り立つ確率は 3/4 で、7/8 より低くなります。2 つ目の節には <var>x</var><sub>1</sub> と ¬<var>x</var><sub>1</sub> の両方が入っているので、何があっても成り立ち、確率は 1 です。「3 つのリテラルがすべて偽になる確率は 1/8」という計算には、3 つのリテラルが独立であることが必要で、そのためには 3 つの異なる変数から来ていなければなりません。変数が重なると、それらの事象はもう独立ではなくなります。</p>
+</details>
+<details class="exercise">
+  <summary>上の三角形（コストが 3、4、5 の A、B、C）で、3 つの頂点をすべて 1/2 にするのが線形計画の最適解なのはなぜですか？ 丸めた答えと、本当の最適な答えはそれぞれいくつですか？</summary>
+  <p>3 本の辺の条件を足すと 2(<var>x</var><sub>A</sub> + <var>x</var><sub>B</sub> + <var>x</var><sub>C</sub>) ≥ 3 です。コストが 6 を下回れないことを示すには、条件を別の組み合わせ方で足します。A–B の条件を 1 倍、B–C の条件を 3 倍、A–C の条件を 2 倍して足すと、3<var>x</var><sub>A</sub> + 4<var>x</var><sub>B</sub> + 5<var>x</var><sub>C</sub> ≥ 1 + 3 + 2 = 6 が得られます。3 つの頂点がすべて 1/2 のとき、コストはちょうど 6 なので、これが最適です（この「条件を組み合わせて下限を得る」考え方が、線形計画法の双対性です）。丸めると 3 つの頂点がすべて選ばれ、コストは 12 です。本当の最適な答えは A と B を選んでコスト 7 です。12 / 7 ≈ 1.71 で、2 倍以内に収まっています。</p>
+</details>
+
+<h2 id="practice">CPE・LeetCode の問題に挑戦</h2>
+<p>理解できたら、これらの問題で腕試しをしてみましょう。どの問題にも、私たちが書いた実行できる Python の解法へのリンクがあります（コメントは繁体字中国語です）。問題文の全文は元のサイトで読んでください。まず自分で考えて、本当に行き詰まったときだけ解法を見るのが、いちばん身につくやり方です。</p>
+<ul class="problem-list">
+<li class="problem"><span class="judge leetcode">LeetCode</span><a class="p-title" href="https://leetcode.com/problems/find-the-shortest-superstring/">943. Find the Shortest Superstring</a><span class="p-algo">ビット DP（巡回セールスマン問題の Held–Karp 法に近い）。貪欲マージはよく使われる近似アルゴリズム</span><a class="p-sol" href="https://github.com/stwater20/algorithm/blob/main/code/problems/leetcode/0943_find_the_shortest_superstring.py">解法を見る →</a></li>
+</ul>
+
+<h2 id="s11">次に読むもの</h2>
+<p>NP完全性と近似アルゴリズムの 2 つの章を読み終えました。おつかれさまでした！ ふり返ってみると、この章の保証はどれも、同じひとことの上に成り立っていました。「計算しやすい下限を見つけて、そこから遠く離れていないことを証明する」。次に新しい難しい問題に出会ったら、まずは自分に問いかけてみてください。この問題には、どんな計算しやすい限界があるだろうか、と。</p>
+<p>本編の章はここまでです。この 2 つの章を読んでいて、和や調和数、対数の見積もりにまだ少し不安を感じたなら、<a href="../../../ja/math/summations/">付録 A：数列の和</a>に進んで、それらの道具をしっかり固めておきましょう。<a href="../../../ja/#contents">目次に戻って</a>、もう一度読みたい章を選ぶのもおすすめです。</p>
+</article>
+<section class="finish-card" aria-label="読み終えたら">
+<div><p class="finish-title">このページを読み終えましたか？</p><p>全部を一度に覚えなくても大丈夫です。印をつけると、ホームと目次がどこまで読んだかを覚えておいてくれます（記録はあなたのブラウザの中だけに保存されます）。</p></div>
+<button class="button primary" type="button" data-mark-read="ch35"><span class="when-unread">読んだ印をつける</span><span class="when-read">読了 ✓ もう一度押すと取り消し</span></button>
+</section>
+<nav class="pager" aria-label="前後のページ"><a class="prev" href="../../../ja/topics/np-completeness/"><small>前へ · 第 34 章</small><span>NP完全性</span></a><a class="next" href="../../../ja/topics/computational-geometry/"><small>次へ · 補章</small><span>計算幾何学</span></a></nav>
+<section class="closing" aria-label="さらに学ぶ">
+<p class="closing-eyebrow">KEEP LEARNING, GENTLY</p>
+<p class="closing-title">ゆっくり進むのが、いちばんの近道。</p>
+<p>アルゴリズムは一生使える考え方です。情報セキュリティにも興味があれば、SecTools.tw にはほかにも無料の学習リソースがあります。</p>
+<a class="button primary" href="https://sectools.tw/">SecTools.tw を見る</a>
+</section>
+</main>
+<aside class="toc" aria-label="このページの内容">
+<div class="toc-card">
+<p class="toc-title">このページの内容</p>
+<ol><li><a href="#s1">まずはひとつの場面から</a></li><li><a href="#s2">近似比：「十分よい」をどう言うか</a></li><li><a href="#s3">頂点被覆：両端をどちらも取る</a></li><li><a href="#s4">巡回セールスマン問題：最小全域木に沿って歩く</a></li><li><a href="#s5">集合被覆：毎回いちばんお得なものを選ぶ</a></li><li><a href="#s6">乱択：MAX-3-SAT の 8 分の 7</a></li><li><a href="#s7">線形計画法と丸め</a></li><li><a href="#s8">部分和問題：好きなだけ正確に</a></li><li><a href="#s9">まとめ</a></li><li><a href="#python">Python で書いてみよう</a></li><li><a href="#s10">練習問題</a></li><li><a href="#practice">CPE・LeetCode の問題に挑戦</a></li><li><a href="#s11">次に読むもの</a></li></ol>
+<div class="read-progress"><div class="progress-head"><span>読んだ割合</span><b data-scroll-progress>0%</b></div><div class="meter"><i></i></div></div>
+</div>
+</aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://sectools.tw/">SecTools.tw</a> が運営しています</p>
+  <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">サイト企画：陳勝舢 博士（Dr. Sheng-Shan Chen）</a></p>
+</footer>
+</body>
+</html>

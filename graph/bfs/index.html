@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://algorithm.sectools.tw/graph/bfs/">
 <link rel="alternate" hreflang="zh-Hant" href="https://algorithm.sectools.tw/graph/bfs/">
 <link rel="alternate" hreflang="en" href="https://algorithm.sectools.tw/en/graph/bfs/">
+<link rel="alternate" hreflang="ja" href="https://algorithm.sectools.tw/ja/graph/bfs/">
 <link rel="alternate" hreflang="x-default" href="https://algorithm.sectools.tw/graph/bfs/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="演算法，慢慢來">
@@ -16,6 +17,7 @@
 <meta property="og:url" content="https://algorithm.sectools.tw/graph/bfs/">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
 <meta name="twitter:card" content="summary">
 <meta property="article:modified_time" content="2026-12-10">
 <meta name="theme-color" content="#fcf3e8">
@@ -104,7 +106,7 @@
       <a href="../../about/">關於</a>
     </nav>
     <div class="bar-actions">
-      <nav class="lang-switch" aria-label="語言"><a href="../../graph/bfs/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/graph/bfs/" hreflang="en" lang="en" title="English">EN</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
+      <nav class="lang-switch" aria-label="語言"><a href="../../graph/bfs/" hreflang="zh-Hant" lang="zh-Hant-TW" title="繁體中文" aria-current="true">中</a><a href="../../en/graph/bfs/" hreflang="en" lang="en" title="English">EN</a><a href="../../ja/graph/bfs/" hreflang="ja" lang="ja" title="日本語">日</a></nav><button class="search-btn" type="button" data-search-open aria-label="搜尋全站"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜尋章節</span><kbd>/</kbd></button>
       <a class="cta" href="https://sectools.tw/">探索 SecTools.tw</a>
       <a class="icon-btn gh" href="https://github.com/stwater20/algorithm" aria-label="到 GitHub 幫這個專案按星星"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span>按星星</span></a>
     </div>
@@ -254,7 +256,7 @@
 <p>迷宮也是一種圖：每一個可以走的格子是一個點，相鄰（上下左右）而且都不是牆的兩個格子之間，就有一條邊。所以在迷宮裡找最短的路，就是在圖上找兩個點之間最短的路徑。</p>
 
 <h2 id="s3">互動圖解</h2>
-<p>這是一座可以自己設計的迷宮。<strong>點一下任何格子，就可以放上或移除牆壁</strong>，每次修改後，圖解都會從頭重新計算。黃色的格子正在佇列裡排隊等待，紅色是正在處理的格子，淺綠色是已經探索過的地方，最後的深綠色則是找到的最短路徑。</p>
+<p>這是一座可以自己設計的迷宮。<strong>點一下任何格子，就可以放上或移除牆壁</strong>，每次修改後，圖解都會從頭重新計算。淺黃色的格子正在佇列裡排隊等待，橘色是正在處理的格子，淺藍色是已經探索過的地方，最後的藍紫色則是找到的最短路徑。</p>
 <p>播放的時候，請留意黃色的那一圈：它就是不斷往外擴散的漣漪。也試試把終點用牆壁完全圍起來，看看 BFS 怎麼確定「到不了」。</p>
 
 <figure class="viz" data-viz="bfs">
