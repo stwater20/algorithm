@@ -525,18 +525,18 @@ def notebook_links(stem: str) -> str:
 # --------------------------------------------------------------------------
 SUPPORT_STYLE = """<style>
 /* Buy Me a Coffee */
-.st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 12px; }
-a.st-coffee {
+.st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 0 0; }
+.st-support a.st-coffee {
   display: inline-flex; align-items: center; justify-content: center;
   box-sizing: border-box; max-width: 100%; width: fit-content; min-height: 44px;
   padding: 10px 18px; gap: 8px; border: 0; border-radius: 24px;
   background: #ffdd00; color: #202419; text-decoration: none; text-transform: none;
   font: 700 15px/1.4 system-ui, sans-serif; letter-spacing: normal; white-space: nowrap;
 }
-a.st-coffee svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; }
-a.st-coffee span { font: inherit; color: inherit; letter-spacing: inherit; }
-a.st-coffee:hover { background: #ffcf00; color: #202419; text-decoration: underline; text-underline-offset: 3px; }
-a.st-coffee:focus-visible { outline: 3px solid #356c76; outline-offset: 4px; }
+.st-support a.st-coffee svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; }
+.st-support a.st-coffee span { font: inherit; color: inherit; letter-spacing: inherit; }
+.st-support a.st-coffee:hover { background: #ffcf00; color: #202419; text-decoration: underline; text-underline-offset: 3px; }
+.st-support a.st-coffee:focus-visible { outline: 3px solid #356c76; outline-offset: 4px; }
 @media print { .st-support, a.st-coffee { display: none; } }
 </style>"""
 SUPPORT_LABELS = {"zh": "請我喝杯咖啡", "en": "Buy me a coffee", "ja": "コーヒーをおごる"}
@@ -759,11 +759,12 @@ class Site:
   </div>
 </header>"""
 
-    def footer(self, href) -> str:
+    def footer(self, href, home=False) -> str:
+        support = SUPPORT.format(label=SUPPORT_LABELS[self.lang]) if home else ""
         return f"""<footer class="site-footer">
   <p>{T["footer"].format(sectools=SECTOOLS)}</p>
   <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">{esc(T["credit"])}</a></p>
-</footer>"""
+{support}</footer>"""
 
     def sidebar(self, page, href) -> str:
         current_part = CH[page["chapter"]]["part"] if page.get("chapter") else None
@@ -1096,7 +1097,6 @@ class Site:
         body = self.body_html(page, href)
         if kind == "home":
             main = f'<main id="main" class="home">\n{body}\n</main>'
-            main += "\n" + SUPPORT.format(label=SUPPORT_LABELS[self.lang])
         elif kind == "404":
             # GitHub Pages 只有一個 404 頁：替其他語言的讀者留一條回家的路
             lost = {"en": "Page not found. <a href=\"{href}\">Go to the English home page</a>",
@@ -1124,7 +1124,7 @@ class Site:
 </div>"""
         attrs = f' data-root="{esc(href())}" data-page="{esc(page["id"])}" class="kind-{kind}"'
         return "\n".join([self.head(page, href), f"<body{attrs}>", self.header(page, href), main,
-                          self.footer(href), "</body>", "</html>", ""])
+                          self.footer(href, home=kind == "home"), "</body>", "</html>", ""])
 
     def search_index(self) -> list[dict]:
         out = []
