@@ -524,7 +524,7 @@ def notebook_links(stem: str) -> str:
 # 網站
 # --------------------------------------------------------------------------
 SUPPORT_STYLE = """<style>
-/* Buy Me a Coffee */
+/* Ko-fi */
 .st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 0 0; }
 .st-support a.st-coffee {
   display: inline-flex; align-items: center; justify-content: center;
@@ -539,8 +539,8 @@ SUPPORT_STYLE = """<style>
 .st-support a.st-coffee:focus-visible { outline: 3px solid #356c76; outline-offset: 4px; }
 @media print { .st-support, a.st-coffee { display: none; } }
 </style>"""
-SUPPORT_LABELS = {"zh": "請我喝杯咖啡", "en": "Buy me a coffee", "ja": "コーヒーをおごる"}
-SUPPORT = '<div class="st-support"><a class="st-coffee" href="https://buymeacoffee.com/stwater20" target="_blank" rel="noopener noreferrer" title="Buy Me a Coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{label}</span></a></div>'
+SUPPORT_LABELS = {"zh": "請我喝杯咖啡", "en": "Support on Ko-fi", "ja": "コーヒーをおごる"}
+SUPPORT = '<div class="st-support"><a class="st-coffee" href="https://ko-fi.com/stwater20" target="_blank" rel="noopener noreferrer" title="Ko-fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{label}</span></a></div>'
 
 
 class Site:
