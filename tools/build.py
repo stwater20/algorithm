@@ -540,7 +540,7 @@ SUPPORT_STYLE = """<style>
 @media print { .st-support, a.st-coffee { display: none; } }
 </style>"""
 SUPPORT_LABELS = {"zh": "小額贊助", "en": "Donate", "ja": "少額で応援"}
-SUPPORT = '<div class="st-support"><a class="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{label}</span></a></div>'
+SUPPORT = '<div class="st-support"><a class="st-coffee" href="{support_url}" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>{label}</span></a></div>'
 
 
 class Site:
@@ -760,7 +760,7 @@ class Site:
 </header>"""
 
     def footer(self, href, home=False) -> str:
-        support = SUPPORT.format(label=SUPPORT_LABELS[self.lang]) if home else ""
+        support = SUPPORT.format(support_url="https://sectools.tw/en/support" if self.lang == "en" else "https://sectools.tw/support", label=SUPPORT_LABELS[self.lang]) if home else ""
         return f"""<footer class="site-footer">
   <p>{T["footer"].format(sectools=SECTOOLS)}</p>
   <p class="credit"><a href="https://sectools.tw/about/sean" rel="author">{esc(T["credit"])}</a></p>
